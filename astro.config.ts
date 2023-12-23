@@ -3,8 +3,14 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
+import vercel from "@astrojs/vercel/serverless";
 
 // https://astro.build/config
 export default defineConfig({
+  adapter: vercel({
+    speedInsights: { enabled: true },
+    webAnalytics: { enabled: true },
+  }),
   integrations: [tailwind(), mdx(), sitemap()],
+  output: "server",
 });
