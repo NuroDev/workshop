@@ -22,8 +22,8 @@ const notes = defineCollection({
     title: z.string(),
     description: z.string(),
     createdAt: z.coerce.date(),
-    publishedAt: z.coerce.date().nullish().default(null),
     updatedAt: z.coerce.date().optional(),
+    draft: z.boolean().optional().default(true),
     heroImageUrl: z.string().optional(),
   }),
 });
