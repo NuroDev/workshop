@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import Document from "~/layouts/Document.astro";
 
-const notes = await getCollection('notes');
+const notes = await getCollection("notes");
 const sortedNotes = notes
   .filter((note) => !note.data.draft)
   .sort((a, b) => a.data.createdAt.valueOf() - b.data.createdAt.valueOf());
