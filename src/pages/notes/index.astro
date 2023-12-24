@@ -1,0 +1,27 @@
+---
+import { getCollection } from "astro:content";
+import Document from "~/layouts/Document.astro";
+
+const notes = await getCollection('notes');
+const sortedNotes = notes
+  .filter((note) => note.data.publishedAt)
+  // @ts-expect-error `.filter` doesn't narrow the `publishedAt` type here
+  .sort((a, b) => a.data.publishedAt.valueOf() - b.data.publishedAt.valueOf());
+---
+
+<Document>
+  <h1>Notes</h1>
+
+  <ul>
+    {
+      sortedNotes.map((note) => (
+        <li>
+          <a href={`/blog/${note.slug}/`}>
+            <img width={720} height={360} src={note.data.heroImageUrl} alt="" />
+            <h4 class="title">{note.data.title}</h4>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Document>
