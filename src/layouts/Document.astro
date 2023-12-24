@@ -1,5 +1,6 @@
 ---
 import { AstroFont } from 'astro-font';
+import { ViewTransitions } from 'astro:transitions';
 ---
 
 <!doctype html>
@@ -11,6 +12,7 @@ import { AstroFont } from 'astro-font';
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <AstroFont config={[ ]} />
+    <ViewTransitions />
   </head>
   <body>
     <slot />
