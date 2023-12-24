@@ -1,6 +1,6 @@
 import { defineCollection, z } from "astro:content";
 
-const event = defineCollection({
+const events = defineCollection({
   type: "data",
   schema: z.object({
     title: z.string(),
@@ -16,19 +16,19 @@ const event = defineCollection({
   }),
 });
 
-const note = defineCollection({
+const notes = defineCollection({
   type: "content",
   schema: z.object({
     title: z.string(),
     description: z.string(),
     createdAt: z.coerce.date(),
-    publishedAt: z.coerce.date(),
+    publishedAt: z.coerce.date().nullish().default(null),
     updatedAt: z.coerce.date().optional(),
     heroImageUrl: z.string().optional(),
   }),
 });
 
 export const collections = {
-  event,
-  note,
+  events,
+  notes,
 };
