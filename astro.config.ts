@@ -1,4 +1,6 @@
 import { defineConfig } from "astro/config";
+import { readFile } from "node:fs/promises";
+import JSON5 from "json5";
 
 import compress from "astro-compress";
 import mdx from "@astrojs/mdx";
@@ -9,6 +11,20 @@ import vercel from "@astrojs/vercel/serverless";
 
 import { getSite } from "./src/utils/site";
 
+// These themes are forked / downloaded from the official Tokyo night theme repository
+// https://github.com/enkia/tokyo-night-vscode-theme/tree/master/themes
+//
+// However, the themse use JSON5 / JSONC (JSON with comments) which is not supported by
+// by the standard JSON parser. So we use JSON5 to parse the json files.
+const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
+  readFile("./public/shiki/tokyo-night-color-theme.json", "utf-8").then(
+    JSON5.parse
+  ),
+  readFile("./public/shiki/tokyo-night-light-color-theme.json", "utf-8").then(
+    JSON5.parse
+  ),
+]);
+
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel({
@@ -16,6 +32,16 @@ export default defineConfig({
     webAnalytics: { enabled: true },
   }),
   integrations: [compress(), mdx(), robots(), sitemap(), tailwind()],
+  markdown: {
+    shikiConfig: {
+      theme: shikiDarkTheme,
+      experimentalThemes: {
+        light: shikiLightTheme,
+        dark: shikiDarkTheme,
+      },
+    },
+    syntaxHighlight: "shiki",
+  },
   output: "server",
   site: getSite(),
 });
