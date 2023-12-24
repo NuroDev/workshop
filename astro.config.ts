@@ -28,8 +28,8 @@ const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel({
-    speedInsights: { enabled: true },
-    webAnalytics: { enabled: true },
+    speedInsights: { enabled: import.meta.env.PROD },
+    webAnalytics: { enabled: import.meta.env.PROD },
   }),
   integrations: [compress(), mdx(), robots(), sitemap(), tailwind()],
   markdown: {
