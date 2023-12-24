@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 
+import compress from "astro-compress";
 import mdx from "@astrojs/mdx";
 import robots from "astro-robots-txt";
 import sitemap from "@astrojs/sitemap";
@@ -14,7 +15,7 @@ export default defineConfig({
     speedInsights: { enabled: true },
     webAnalytics: { enabled: true },
   }),
-  integrations: [mdx(), robots(), sitemap(), tailwind()],
+  integrations: [compress(), mdx(), robots(), sitemap(), tailwind()],
   output: "server",
   site: getSite(),
 });
