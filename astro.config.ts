@@ -18,10 +18,10 @@ import { getSite } from "./src/utils/site";
 // by the standard JSON parser. So we use JSON5 to parse the json files.
 const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
   readFile("./public/shiki/tokyo-night-color-theme.json", "utf-8").then(
-    JSON5.parse
+    JSON5.parse,
   ),
   readFile("./public/shiki/tokyo-night-light-color-theme.json", "utf-8").then(
-    JSON5.parse
+    JSON5.parse,
   ),
 ]);
 
