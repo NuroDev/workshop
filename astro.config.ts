@@ -31,7 +31,15 @@ export default defineConfig({
     speedInsights: { enabled: import.meta.env.PROD },
     webAnalytics: { enabled: import.meta.env.PROD },
   }),
-  integrations: [compress(), mdx(), robots(), sitemap(), tailwind()],
+  integrations: [
+    mdx(),
+    robots(),
+    sitemap(),
+    tailwind(),
+
+    // Make sure this runs last to compress stuff after all other integrations
+    compress(),
+  ],
   markdown: {
     shikiConfig: {
       theme: shikiDarkTheme,
