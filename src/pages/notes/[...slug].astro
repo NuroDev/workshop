@@ -1,0 +1,29 @@
+---
+import { getCollection } from "astro:content";
+
+import Document from "~/layouts/Document.astro";
+
+import type { CollectionEntry } from "astro:content";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const posts = await getCollection("notes");
+
+  return posts.map((props) => ({
+    params: { slug: props.slug },
+    props,
+  }));
+}
+
+type Props = CollectionEntry<"notes">;
+
+const post = Astro.props;
+console.log(post)
+// const { Content } = await post.render();
+---
+
+<Document>
+  <h1>A single note</h1>
+  <!-- <Content /> -->
+</Document>
