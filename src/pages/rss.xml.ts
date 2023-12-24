@@ -23,7 +23,7 @@ export const GET: APIRoute = async (context) => {
           link: `/note/${post.slug}/`,
           pubDate: post.data.createdAt,
           title: post.data.title,
-        })
+        }),
       ),
   });
 };
