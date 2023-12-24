@@ -5,10 +5,7 @@ const defineConfig = <T extends Config>(config: T): T => config;
 export default defineConfig({
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   darkMode: "class",
-  plugins: [
-    require('@tailwindcss/typography'),
-    require('tailwindcss-animate'),
-  ],
+  plugins: [require("@tailwindcss/typography"), require("tailwindcss-animate")],
   theme: {
     extend: {
       colors: {
