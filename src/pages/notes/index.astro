@@ -1,26 +1,26 @@
 ---
-import { getCollection } from "astro:content";
-import Document from "~/layouts/Document.astro";
+import { getCollection } from 'astro:content';
+import Document from '~/layouts/Document.astro';
 
-const notes = await getCollection("notes");
+const notes = await getCollection('notes');
 const sortedNotes = notes
-  .filter((note) => !note.data.draft)
-  .sort((a, b) => a.data.createdAt.valueOf() - b.data.createdAt.valueOf());
+	.filter((note) => !note.data.draft)
+	.sort((a, b) => a.data.createdAt.valueOf() - b.data.createdAt.valueOf());
 ---
 
 <Document>
-  <h1>Notes</h1>
+	<h1>Notes</h1>
 
-  <ul>
-    {
-      sortedNotes.map((note) => (
-        <li>
-          <a href={`/notes/${note.slug}/`}>
-            <img width={720} height={360} src={note.data.heroImageUrl} alt="" />
-            <h4 class="title">{note.data.title}</h4>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+	<ul>
+		{
+			sortedNotes.map((note) => (
+				<li>
+					<a href={`/notes/${note.slug}/`}>
+						<img width={720} height={360} src={note.data.heroImageUrl} alt='' />
+						<h4 class='title'>{note.data.title}</h4>
+					</a>
+				</li>
+			))
+		}
+	</ul>
 </Document>

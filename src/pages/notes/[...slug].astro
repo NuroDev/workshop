@@ -1,41 +1,37 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection } from 'astro:content';
 
-import Note from "~/layouts/Note.astro";
+import Note from '~/layouts/Note.astro';
 
-import type { CollectionEntry } from "astro:content";
+import type { CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection("notes");
+	const posts = await getCollection('notes');
 
-  return posts.map((props) => ({
-    params: { slug: props.slug },
-    props,
-  }));
+	return posts.map((props) => ({
+		params: { slug: props.slug },
+		props,
+	}));
 }
 
-type Props = CollectionEntry<"notes">;
+type Props = CollectionEntry<'notes'>;
 
 const { render: renderPost, data: post } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
-const { format: formatDate } = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-  hour: "numeric",
-  minute: "numeric",
+const { format: formatDate } = new Intl.DateTimeFormat('en', {
+	year: 'numeric',
+	month: 'numeric',
+	day: 'numeric',
+	hour: 'numeric',
+	minute: 'numeric',
 });
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
 const lastModifiedAtStr = formatDate(lastModifiedAt);
-console.log("lastModifiedAt", lastModifiedAtStr);
+console.log('lastModifiedAt', lastModifiedAtStr);
 ---
 
-<Note
-  title={post.title}
-  description={post.description}
-  heroImageUrl={post.heroImageUrl || ""}
->
-  <Content />
+<Note title={post.title} description={post.description} heroImageUrl={post.heroImageUrl || ''}>
+	<Content />
 </Note>
