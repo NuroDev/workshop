@@ -7,7 +7,7 @@
     "build": "astro check && astro build",
     "check": "astro check",
     "dev": "astro dev",
-    "format": "prettier --write .",
+    "format": "prettier --write --plugin=prettier-plugin-astro .",
     "preview": "astro preview",
     "start": "astro dev"
   },
