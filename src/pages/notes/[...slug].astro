@@ -19,11 +19,10 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"notes">;
 
 const post = Astro.props;
-console.log(post)
-// const { Content } = await post.render();
+const { Content } = await post.render();
 ---
 
 <Document>
   <h1>A single note</h1>
-  <!-- <Content /> -->
+  <Content />
 </Document>
