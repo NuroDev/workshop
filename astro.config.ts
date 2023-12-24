@@ -26,13 +26,14 @@ const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
   ),
 ]);
 
+const enableVercel =
+  import.meta.env.PROD && import.meta.env.VERCEL_ANALYTICS_ID;
+
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel({
-    speedInsights: { enabled: import.meta.env.PROD },
-    webAnalytics: {
-      enabled: import.meta.env.PROD && import.meta.env.VERCEL_ANALYTICS_ID,
-    },
+    speedInsights: { enabled: enableVercel },
+    webAnalytics: { enabled: enableVercel },
   }),
   integrations: [
     mdx(),
