@@ -30,7 +30,9 @@ const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
 export default defineConfig({
   adapter: vercel({
     speedInsights: { enabled: import.meta.env.PROD },
-    webAnalytics: { enabled: import.meta.env.PROD },
+    webAnalytics: {
+      enabled: import.meta.env.PROD && import.meta.env.VERCEL_ANALYTICS_ID,
+    },
   }),
   integrations: [
     mdx(),
