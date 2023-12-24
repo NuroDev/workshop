@@ -1,13 +1,14 @@
 ---
 import { AstroFont } from "astro-font";
 import { ViewTransitions } from "astro:transitions";
+import { SITE_DESCRIPTION, SITE_TITLE } from "~/constants";
 
 interface Props {
   title?: string;
   description?: string;
 }
 
-const { description, title = "nuro" } = Astro.props;
+const { description = SITE_DESCRIPTION, title = SITE_TITLE } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
