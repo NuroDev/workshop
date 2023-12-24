@@ -20,7 +20,11 @@ const { render: renderPost, data: post } = Astro.props;
 const { Content } = await renderPost();
 ---
 
-<Note title={post.title} description={post.description} heroImageUrl={post.heroImageUrl || ''}>
+<Note
+  title={post.title}
+  description={post.description}
+  heroImageUrl={post.heroImageUrl || ""}
+>
   <h1>A single note</h1>
   <Content />
 </Note>
