@@ -58,6 +58,9 @@ devDependencies:
   prettier:
     specifier: ^3.1.1
     version: 3.1.1
+  prettier-config-standard:
+    specifier: ^7.0.0
+    version: 7.0.0(prettier@3.1.1)
   prettier-plugin-astro:
     specifier: ^0.12.2
     version: 0.12.2
@@ -4680,6 +4683,14 @@ packages:
       path-exists: 4.0.0
       which-pm: 2.0.0
     dev: false
+
+  /prettier-config-standard@7.0.0(prettier@3.1.1):
+    resolution: {integrity: sha512-NgZy4TYupJR6aMMuV/Aqs0ONnVhlFT8PXVkYRskxREq8EUhJHOddVfBxPV6fWpgcASpJSgvvhVLk0CBO5M3Hvw==}
+    peerDependencies:
+      prettier: ^2.6.0 || ^3.0.0
+    dependencies:
+      prettier: 3.1.1
+    dev: true
 
   /prettier-plugin-astro@0.12.2:
     resolution: {integrity: sha512-1OXSEht27zrnX7rCa0bEpLdspeumFW4hnj4+JzPuG5bRlSOAhD0rbXBNZfRD9q0Qbr00EcCcnjd6k6M8q+GfTA==}
