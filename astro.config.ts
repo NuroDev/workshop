@@ -11,6 +11,6 @@ export default defineConfig({
     speedInsights: { enabled: true },
     webAnalytics: { enabled: true },
   }),
-  integrations: [tailwind(), mdx(), sitemap()],
+  integrations: [mdx(), sitemap(), tailwind()],
   output: "server",
 });
