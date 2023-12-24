@@ -5,6 +5,8 @@ import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
 import vercel from "@astrojs/vercel/serverless";
 
+import { getSite } from "~/utils/site";
+
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel({
@@ -13,4 +15,5 @@ export default defineConfig({
   }),
   integrations: [mdx(), sitemap(), tailwind()],
   output: "server",
+  site: getSite(),
 });
