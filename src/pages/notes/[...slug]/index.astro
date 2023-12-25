@@ -19,19 +19,17 @@ type Props = CollectionEntry<'notes'>;
 const { render: renderPost, data: note } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
-const { format: formatDate } = new Intl.DateTimeFormat('en', {
-	year: 'numeric',
-	month: 'numeric',
-	day: 'numeric',
-	hour: 'numeric',
-	minute: 'numeric',
-});
+// const { format: formatDate } = new Intl.DateTimeFormat('en', {
+// 	year: 'numeric',
+// 	month: 'numeric',
+// 	day: 'numeric',
+// 	hour: 'numeric',
+// 	minute: 'numeric',
+// });
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
-const lastModifiedAtStr = formatDate(lastModifiedAt);
-console.log('lastModifiedAt', lastModifiedAtStr);
 ---
 
-<Note note={note}>
+<Note note={note} lastModifiedAt={lastModifiedAt}>
 	<Content />
 </Note>

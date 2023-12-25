@@ -1,18 +1,25 @@
 ---
 import Document from '~/layouts/Document.astro';
+import Head from '~/components/Head.astro';
 
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
+	lastModifiedAt: Date;
 	note: CollectionEntry<'notes'>['data'];
 }
 
-const { note } = Astro.props;
+const { note, lastModifiedAt } = Astro.props;
 ---
 
-<head slot='head'>
-	<meta property='article:published_time' content={note.createdAt.toISOString()} />
-</head>
+<Head
+	title={`${note.title} ─ nuro`}
+	description={note.description}
+	image='https://nuro.dev/notes/og-image.png'
+	publishedAt={note.createdAt.toISOString()}
+	modifiedAt={lastModifiedAt.toISOString()}
+	type='article'
+/>
 
 <Document title={`${note.title} ─ nuro`} description={note.description}>
 	<main class='bg-white px-6 py-32 lg:px-8'>
