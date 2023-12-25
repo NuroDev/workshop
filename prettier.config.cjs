@@ -13,7 +13,10 @@ const config = {
 			},
 		},
 	],
-	plugins: [require.resolve('prettier-plugin-astro')],
+	plugins: [
+		require.resolve('prettier-plugin-astro'),
+		require.resolve('prettier-plugin-tailwindcss'),
+	],
 	printWidth: 100,
 	semi: true,
 	singleQuote: true,
