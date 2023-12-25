@@ -1,0 +1,58 @@
+---
+import { AstroFont } from 'astro-font';
+
+import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
+
+interface Props {
+	description?: string;
+	fonts?: Parameters<typeof AstroFont>[0]['config'];
+	image?: string;
+	title?: string;
+	modifiedAt?: string | undefined;
+	publishedAt?: string;
+	type?: 'article' | 'website';
+}
+
+const {
+	description = SITE_DESCRIPTION,
+	fonts = [],
+	image = '/og.png', // TODO: Add default opengraph image to `public/`
+	publishedAt,
+	title = SITE_TITLE,
+	type = 'website',
+	modifiedAt,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<head slot='head'>
+	<AstroFont config={fonts} />
+
+	<!-- Canonical URL -->
+	<link rel='canonical' href={canonicalURL} />
+
+	<!-- Primary Meta Tags -->
+	<title>{title}</title>
+	<meta name='description' content={description} />
+	<meta name='title' content={title} />
+	<meta name='description' content={description} />
+
+	<!-- Open Graph / Facebook -->
+	<meta property='og:description' content={description} />
+	<meta property='og:image' content={image} />
+	<meta property='og:title' content={title} />
+	<meta property='og:type' content={type} />
+	<meta property='og:url' content={canonicalURL} />
+
+	<!-- Twitter -->
+	<meta property='twitter:card' content='summary_large_image' />
+	<meta property='twitter:url' content={Astro.url} />
+	<meta property='twitter:title' content={title} />
+	<meta property='twitter:description' content={description} />
+	<meta property='twitter:image' content={image} />
+
+	<!-- Article -->
+	{publishedAt && <meta property='article:published_time' content={publishedAt} />}
+	{modifiedAt && <meta property='article:modified_time' content={modifiedAt} />}
+</head>

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Head from '~/components/Head.astro';
 import Document from '~/layouts/Document.astro';
 
 const notes = await getCollection('notes');
@@ -7,6 +8,8 @@ const sortedNotes = notes
 	.filter((note) => !note.data.draft)
 	.sort((a, b) => a.data.createdAt.valueOf() - b.data.createdAt.valueOf());
 ---
+
+<Head />
 
 <Document>
 	<h1>Notes</h1>
