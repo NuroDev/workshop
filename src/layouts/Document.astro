@@ -49,6 +49,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta property='twitter:description' content={description} />
 		<meta property='twitter:image' content={new URL('/', Astro.url)} />
 		<!-- TODO: Add new image prop for this -->
+
+		<slot name='head' />
 	</head>
 	<body>
 		<slot />
