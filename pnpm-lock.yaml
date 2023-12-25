@@ -47,6 +47,9 @@ dependencies:
   lucide-astro:
     specifier: ^0.301.0
     version: 0.301.0(astro@4.0.7)
+  preact:
+    specifier: ^10.19.3
+    version: 10.19.3
   tailwindcss:
     specifier: ^3.4.0
     version: 3.4.0
@@ -5238,6 +5241,10 @@ packages:
       nanoid: 3.3.7
       picocolors: 1.0.0
       source-map-js: 1.0.2
+
+  /preact@10.19.3:
+    resolution: {integrity: sha512-nHHTeFVBTHRGxJXKkKu5hT8C/YWBkPso4/Gad6xuj5dbptt9iF9NZr9pHbPhBrnT2klheu7mHTxTZ/LjwJiEiQ==}
+    dev: false
 
   /prebuild-install@7.1.1:
     resolution: {integrity: sha512-jAXscXWMcCK8GgCoHOfIr0ODh5ai8mj63L2nWrjuAgXE6tDyYGnx4/8o/rCgU+B4JSyZBKbeZqzhtwtC3ovxjw==}
