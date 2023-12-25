@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
 type Props = CollectionEntry<'notes'>;
 
-const { render: renderPost, data: post } = Astro.props;
+const { render: renderPost, data: note } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
 const { format: formatDate } = new Intl.DateTimeFormat('en', {
@@ -32,6 +32,6 @@ const lastModifiedAtStr = formatDate(lastModifiedAt);
 console.log('lastModifiedAt', lastModifiedAtStr);
 ---
 
-<Note title={post.title} description={post.description} heroImageUrl={post.heroImageUrl || ''}>
+<Note note={note}>
 	<Content />
 </Note>
