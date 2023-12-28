@@ -1,3 +1,5 @@
+import defaultTheme from 'tailwindcss/defaultTheme';
+
 import type { Config } from 'tailwindcss';
 
 const defineConfig = <T extends Config>(config: T): T => config;
@@ -33,6 +35,9 @@ export default defineConfig({
 					800: '#0054e1',
 					900: '#004ad7',
 				},
+			},
+			fontFamily: {
+				sans: ['Inter', ...defaultTheme.fontFamily.sans],
 			},
 		},
 	},

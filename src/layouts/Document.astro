@@ -1,5 +1,7 @@
 ---
 import { ViewTransitions } from 'astro:transitions';
+
+import 'inter-ui/inter.css';
 ---
 
 <!doctype html>
@@ -8,7 +10,7 @@ import { ViewTransitions } from 'astro:transitions';
 		<ViewTransitions />
 		<slot name='head' />
 	</head>
-	<body class='antialiased'>
+	<body class='font-sans antialiased'>
 		<slot />
 	</body>
 </html>
