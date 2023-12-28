@@ -44,6 +44,9 @@ dependencies:
   clsx:
     specifier: ^2.0.0
     version: 2.0.0
+  inter-ui:
+    specifier: ^4.0.1
+    version: 4.0.1
   lucide-astro:
     specifier: ^0.301.0
     version: 0.301.0(astro@4.0.7)
@@ -3668,6 +3671,11 @@ packages:
 
   /inline-style-parser@0.2.2:
     resolution: {integrity: sha512-EcKzdTHVe8wFVOGEYXiW9WmJXPjqi1T+234YpJr98RiFYKHV3cdy1+3mkTE+KHTHxFFLH51SfaGOoUdW+v7ViQ==}
+    dev: false
+
+  /inter-ui@4.0.1:
+    resolution: {integrity: sha512-hg6LBzJIYSDDpEX45b4X90ieGh0CJ7XnaaXRt9zZS65y/fiW2WwAEyXArjToJJKFO8H6MSozLO2T35WVOhJFrg==}
+    engines: {node: '>=16.0.0'}
     dev: false
 
   /is-alphabetical@2.0.1:
