@@ -1,6 +1,8 @@
 ---
 import { ViewTransitions } from 'astro:transitions';
 
+import Sidebar from '~/components/Sidebar.astro';
+
 import 'inter-ui/inter.css';
 ---
 
@@ -10,7 +12,19 @@ import 'inter-ui/inter.css';
 		<ViewTransitions />
 		<slot name='head' />
 	</head>
-	<body class='font-sans antialiased'>
-		<slot />
+	<body
+		class='bg-white font-sans tracking-tight text-gray-800 antialiased dark:bg-gray-900 dark:text-gray-200'
+	>
+		<div class='mx-auto max-w-7xl'>
+			<div class='flex min-h-screen'>
+				<Sidebar />
+
+				<div class='grow overflow-hidden px-6'>
+					<div class='mx-auto flex h-full w-full max-w-[1072px] flex-col'>
+						<slot />
+					</div>
+				</div>
+			</div>
+		</div>
 	</body>
 </html>
