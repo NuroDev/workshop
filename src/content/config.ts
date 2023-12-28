@@ -28,7 +28,23 @@ const notes = defineCollection({
 	}),
 });
 
+const referrals = defineCollection({
+	type: 'data',
+	schema: z.object({
+		aliases: z.array(z.string()).optional(),
+		bonus: z.string().optional(),
+		code: z.string(),
+		description: z.string(),
+		homepage: z.string().url(),
+		icon: z.string(),
+		name: z.string(),
+		slug: z.string(),
+		url: z.string(),
+	}),
+});
+
 export const collections = {
 	events,
 	notes,
+	referrals,
 };
