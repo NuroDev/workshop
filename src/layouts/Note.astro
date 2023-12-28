@@ -10,12 +10,14 @@ interface Props {
 }
 
 const { note, lastModifiedAt } = Astro.props;
+
+const imageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 ---
 
 <Head
 	title={`${note.title} ─ nuro`}
 	description={note.description}
-	image='https://nuro.dev/notes/og-image.png'
+	image={imageUrl.href}
 	publishedAt={note.createdAt.toISOString()}
 	modifiedAt={lastModifiedAt.toISOString()}
 	type='article'
