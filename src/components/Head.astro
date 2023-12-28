@@ -1,11 +1,8 @@
 ---
-import { AstroFont } from 'astro-font';
-
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 
 interface Props {
 	description?: string;
-	fonts?: Parameters<typeof AstroFont>[0]['config'];
 	image?: string;
 	title?: string;
 	modifiedAt?: string | undefined;
@@ -15,7 +12,6 @@ interface Props {
 
 const {
 	description = SITE_DESCRIPTION,
-	fonts = [],
 	image = '/og.png', // TODO: Add default opengraph image to `public/`
 	publishedAt,
 	title = SITE_TITLE,
@@ -27,8 +23,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <head slot='head'>
-	<AstroFont config={fonts} />
-
 	<!-- Canonical URL -->
 	<link rel='canonical' href={canonicalURL} />
 
