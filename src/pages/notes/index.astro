@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import Head from '~/components/Head.astro';
 import Document from '~/layouts/Document.astro';
 
+export const prerender = true;
+
 const notes = await getCollection('notes');
 const sortedNotes = notes
 	.filter((note) => !note.data.draft)

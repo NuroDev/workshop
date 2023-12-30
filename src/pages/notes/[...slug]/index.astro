@@ -5,6 +5,8 @@ import Note from '~/layouts/Note.astro';
 
 import type { CollectionEntry } from 'astro:content';
 
+export const prerender = true;
+
 export async function getStaticPaths() {
 	const posts = await getCollection('notes');
 
