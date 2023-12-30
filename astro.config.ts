@@ -2,13 +2,13 @@ import { defineConfig } from 'astro/config';
 import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 
+import cloudflare from '@astrojs/cloudflare';
 import compress from 'astro-compress';
 import JSON5 from 'json5';
 import mdx from '@astrojs/mdx';
 import robots from 'astro-robots-txt';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
-import vercel from '@astrojs/vercel/static';
 
 import { getSite } from './src/utils/site';
 
@@ -22,13 +22,11 @@ const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
 	readFile('./public/shiki/tokyo-night-light-color-theme.json', 'utf-8').then(JSON5.parse),
 ]);
 
-const enableVercel = import.meta.env.PROD && import.meta.env.VERCEL_ANALYTICS_ID;
-
 // https://astro.build/config
 export default defineConfig({
-	adapter: vercel({
-		speedInsights: { enabled: enableVercel },
-		webAnalytics: { enabled: enableVercel },
+	adapter: cloudflare({
+		imageService: 'cloudflare',
+		wasmModuleImports: true,
 	}),
 	integrations: [
 		mdx(),
@@ -64,5 +62,6 @@ export default defineConfig({
 		],
 		syntaxHighlight: 'shiki',
 	},
+	output: 'server',
 	site: getSite(),
 });
