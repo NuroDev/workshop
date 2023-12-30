@@ -1,0 +1,11 @@
+{
+	"aliases": ["phone", "sim"],
+	"code": "X704rL",
+	"color": "#8ED6C9",
+	"description": "Simple, honest mobile.",
+	"homepage": "https://smarty.co.uk/",
+	"icon": "heroicons-outline:phone",
+	"name": "Smarty",
+	"slug": "smarty",
+	"url": "https://i.smarty.co.uk/X704rL"
+}
