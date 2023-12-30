@@ -35,6 +35,9 @@ dependencies:
   astro-compress:
     specifier: ^2.2.5
     version: 2.2.5
+  astro-global:
+    specifier: ^1.2.1
+    version: 1.2.1(astro@4.0.7)
   astro-robots-txt:
     specifier: ^1.0.0
     version: 1.0.0
@@ -1929,6 +1932,14 @@ packages:
     transitivePeerDependencies:
       - supports-color
     dev: true
+
+  /astro-global@1.2.1(astro@4.0.7):
+    resolution: {integrity: sha512-3xv8f6GzqSERcCaRvm+1di7MYesDzc1ChIJztijHQf3WOpcgKt3IuOyTxSHEXhe7ddBX8/RUDI2de/A07o6YLQ==}
+    peerDependencies:
+      astro: ^3.5.2 || 4
+    dependencies:
+      astro: 4.0.7(typescript@5.3.3)
+    dev: false
 
   /astro-robots-txt@1.0.0:
     resolution: {integrity: sha512-6JQSLid4gMhoWjOm85UHLkgrw0+hHIjnJVIUqxjU2D6feKlVyYukMNYjH44ZDZBK1P8hNxd33PgWlHzCASvedA==}
