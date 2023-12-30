@@ -5,6 +5,17 @@ import { NoteOG } from '~/components/og/Note';
 
 import type { CollectionEntry } from 'astro:content';
 
+export const prerender = true;
+
+export async function getStaticPaths() {
+	const notes = await getCollection('notes');
+
+	return notes.map((post) => ({
+		params: { slug: post.slug },
+		props: { post },
+	}));
+}
+
 interface Props {
 	params: { slug: string };
 	props: { post: CollectionEntry<'notes'> };
@@ -20,13 +31,4 @@ export async function GET({ props: { post } }: Props) {
 			width: 1200,
 		},
 	);
-}
-
-export async function getStaticPaths() {
-	const notes = await getCollection('notes');
-
-	return notes.map((post) => ({
-		params: { slug: post.slug },
-		props: { post },
-	}));
 }

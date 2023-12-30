@@ -7,6 +7,8 @@ import type { APIRoute } from 'astro';
 
 import type { RSSFeedItem } from '~/types/rss';
 
+export const prerender = true;
+
 export const GET: APIRoute = async (context) => {
 	const posts = await getCollection('notes');
 
