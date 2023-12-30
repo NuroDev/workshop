@@ -23,6 +23,7 @@
 		"@vercel/og": "^0.6.1",
 		"astro": "^4.0.7",
 		"astro-compress": "^2.2.5",
+		"astro-global": "^1.2.1",
 		"astro-robots-txt": "^1.0.0",
 		"clsx": "^2.0.0",
 		"inter-ui": "^4.0.1",
