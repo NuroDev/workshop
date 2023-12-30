@@ -1,0 +1,10 @@
+{
+	"code": "nuro",
+	"color": "#853bce",
+	"description": "Build apps. Not infrastructure.",
+	"homepage": "https://railway.app",
+	"icon": "heroicons-outline:cloud",
+	"name": "Railway",
+	"slug": "railway",
+	"url": "https://railway.app?referralCode=nuro"
+}

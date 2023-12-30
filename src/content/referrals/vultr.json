@@ -1,0 +1,11 @@
+{
+	"bonus": "Free $10 credit over 30 days",
+	"code": "7299996",
+	"color": "#007bfc",
+	"description": "Deploy public cloud, storage & single tenant bare metal services",
+	"homepage": "https://vultr.com",
+	"icon": "heroicons-outline:server",
+	"name": "Vultr",
+	"slug": "vultr",
+	"url": "https://www.vultr.com/?ref=7299996"
+}
