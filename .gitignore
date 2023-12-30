@@ -134,6 +134,3 @@ dist
 
 # macOS-specific files
 .DS_Store
-
-# Vercel build output
-.vercel
