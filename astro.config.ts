@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 import cloudflare from '@astrojs/cloudflare';
 import compress from 'astro-compress';
+import global from 'astro-global';
 import JSON5 from 'json5';
 import mdx from '@astrojs/mdx';
 import robots from 'astro-robots-txt';
@@ -29,6 +30,7 @@ export default defineConfig({
 		wasmModuleImports: true,
 	}),
 	integrations: [
+		global(),
 		mdx(),
 		robots(),
 		sitemap(),
