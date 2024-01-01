@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 
+import * as components from '~/components/Content';
 import Note from '~/layouts/Note.astro';
 
 import type { CollectionEntry } from 'astro:content';
@@ -33,5 +34,5 @@ const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
 ---
 
 <Note note={note} lastModifiedAt={lastModifiedAt}>
-	<Content />
+	<Content components={components} />
 </Note>
