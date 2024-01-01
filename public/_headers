@@ -1,6 +1,6 @@
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' static.cloudflareinsights.com; connect-src 'self' cloudflareinsights.com; style-src 'self' 'unsafe-inline';
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: run-ad-auction=(), attribution-reporting=(), join-ad-interest-group=(), browsing-topics=(), interest-cohort=()
   Referrer-Policy: origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
