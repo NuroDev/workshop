@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src static.cloudflareinsights.com; connect-src cloudflareinsights.com;
+  Content-Security-Policy: default-src 'self';
   Permissions-Policy: interest-cohort=()
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
