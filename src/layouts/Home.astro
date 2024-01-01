@@ -1,0 +1,13 @@
+---
+import Document from '~/layouts/Document.astro';
+import Head from '~/components/Head.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
+---
+
+<Head title={SITE_TITLE} description={SITE_DESCRIPTION} image='/og.png' type='website' />
+
+<Document>
+	<main class='mx-8 max-w-md lg:mx-auto lg:max-w-4xl'>
+		<slot />
+	</main>
+</Document>

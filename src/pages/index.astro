@@ -1,12 +1,34 @@
 ---
+import { Image } from 'astro:assets';
+
 import Head from '~/components/Head.astro';
-import Document from '~/layouts/Document.astro';
+import Home from '~/layouts/Home.astro';
+import avatarSrc from '~/../public/avatar.jpg';
 
 export const prerender = true;
 ---
 
 <Head />
 
-<Document>
-	<h1 class='text-4xl font-bold'>Hello World</h1>
-</Document>
+<Home>
+	<section class='my-32 flex flex-col gap-8' id='hero'>
+		<Image
+			alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
+			class='w-24 rounded-full animate-in zoom-in lg:w-32'
+			src={avatarSrc}
+		/>
+
+		<div
+			class='max-w-2xl space-y-4 px-2 text-4xl font-semibold not-italic leading-9 tracking-tighter'
+		>
+			<h1 class='text-black'>Hey, I'm Ben ─ an engineer</h1>
+
+			<p class='text-gray-300'>
+				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+				incididunt ut labore et dolore magna aliqua.
+			</p>
+		</div>
+	</section>
+
+	<section class='' id='notes'></section>
+</Home>
