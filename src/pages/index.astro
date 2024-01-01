@@ -1,34 +1,53 @@
 ---
 import { Image } from 'astro:assets';
 
-import Head from '~/components/Head.astro';
-import Home from '~/layouts/Home.astro';
 import avatarSrc from '~/../public/avatar.jpg';
+import Document from '~/layouts/Document.astro';
+import Head from '~/components/Head.astro';
 
 export const prerender = true;
 ---
 
 <Head />
 
-<Home>
-	<section class='my-32 flex flex-col gap-8' id='hero'>
-		<Image
-			alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
-			class='w-24 rounded-full animate-in zoom-in lg:w-32'
-			src={avatarSrc}
-		/>
+<Document>
+	<main class='mx-8 max-w-md lg:mx-auto lg:max-w-4xl'>
+		<section class='my-32 flex flex-col gap-8' id='hero'>
+			<div class=''>
+				<Image
+					alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
+					class='w-24 rounded-full animate-in zoom-in lg:w-32'
+					src={avatarSrc}
+				/>
+				<div class='w-24 rounded-full bg-gray-100'></div>
+			</div>
 
-		<div
-			class='max-w-2xl space-y-4 px-2 text-4xl font-semibold not-italic leading-9 tracking-tighter'
-		>
-			<h1 class='text-black'>Hey, I'm Ben ─ an engineer</h1>
+			<div
+				class='max-w-3xl space-y-4 px-2 text-4xl font-semibold not-italic leading-9 tracking-tighter'
+			>
+				<h1 class='text-black'>Hey, I'm Ben ─ an engineer</h1>
 
-			<p class='text-gray-300'>
-				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-				incididunt ut labore et dolore magna aliqua.
-			</p>
+				<h1 class='text-gray-300'>
+					Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+					incididunt ut labore et dolore magna aliqua.
+				</h1>
+			</div>
+		</section>
+	</main>
+
+	<footer class='bg-gray-100 py-20 sm:py-24'>
+		<div class='mx-8 max-w-md lg:mx-auto lg:max-w-4xl'>
+			<div class='my-32 flex flex-col gap-8' id='hero'>
+				<div
+					class='max-w-3xl space-y-4 px-2 text-4xl font-semibold not-italic leading-9 tracking-tighter'
+				>
+					<h1 class='text-gray-300'>
+						<span class='text-black'>Lorem ipsum dolor sit amet</span>, consectetur
+						adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
+						aliqua.
+					</h1>
+				</div>
+			</div>
 		</div>
-	</section>
-
-	<section class='' id='notes'></section>
-</Home>
+	</footer>
+</Document>
