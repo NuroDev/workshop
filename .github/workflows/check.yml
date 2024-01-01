@@ -16,6 +16,8 @@ jobs:
 
             - name: Setup PNPM
               uses: pnpm/action-setup@v2
+              with:
+                  version: 8.11.0
 
             - name: Setup Node
               uses: actions/setup-node@v3
@@ -37,6 +39,8 @@ jobs:
 
             - name: Setup PNPM
               uses: pnpm/action-setup@v2
+              with:
+                  version: 8.11.0
 
             - name: Setup Node
               uses: actions/setup-node@v3
