@@ -26,7 +26,7 @@ const [shikiDarkTheme, shikiLightTheme] = await Promise.all([
 // https://astro.build/config
 export default defineConfig({
 	adapter: cloudflare({
-		imageService: 'cloudflare',
+		imageService: 'passthrough',
 		wasmModuleImports: true,
 	}),
 	integrations: [
