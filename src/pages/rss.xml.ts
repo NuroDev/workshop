@@ -16,16 +16,14 @@ export const GET: APIRoute = async (context) => {
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site as URL,
-		items: posts
-			.filter((post) => !post.data.draft)
-			.map(
-				(post): RSSFeedItem => ({
-					description: post.data.description,
-					lastBuildDate: post.data.updatedAt,
-					link: `/note/${post.slug}/`,
-					pubDate: post.data.createdAt,
-					title: post.data.title,
-				}),
-			),
+		items: posts.map(
+			(post): RSSFeedItem => ({
+				description: post.data.description,
+				lastBuildDate: post.data.lastModifiedAt,
+				link: `/note/${post.slug}`,
+				pubDate: post.data.publishedAt,
+				title: post.data.title,
+			}),
+		),
 	});
 };

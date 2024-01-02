@@ -23,14 +23,6 @@ type Props = CollectionEntry<'notes'>;
 const { render: renderPost, data: note } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
-// const { format: formatDate } = new Intl.DateTimeFormat('en', {
-// 	year: 'numeric',
-// 	month: 'numeric',
-// 	day: 'numeric',
-// 	hour: 'numeric',
-// 	minute: 'numeric',
-// });
-
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
 
 const imageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
@@ -40,7 +32,7 @@ const imageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 	title={`${note.title} ─ nuro`}
 	description={note.description}
 	image={imageUrl.href}
-	publishedAt={note.createdAt.toISOString()}
+	publishedAt={note.publishedAt.toISOString()}
 	modifiedAt={lastModifiedAt.toISOString()}
 	type='article'
 />
