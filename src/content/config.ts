@@ -20,16 +20,19 @@ const events = defineCollection({
 
 const notes = defineCollection({
 	type: 'content',
-	schema: z
-		.object({
-			title: z.string(),
-			description: z.string(),
-			createdAt: z.coerce.date(),
-			updatedAt: z.coerce.date().optional(),
-			draft: z.boolean().optional().default(true),
-			heroImageUrl: z.string().optional(),
-		})
-		.strict(),
+	schema: ({ image }) =>
+		z
+			.object({
+				title: z.string(),
+				description: z.string(),
+				publishedAt: z.coerce.date(),
+				lastModifiedAt: z.coerce.date().optional(),
+				banner: z.object({
+					alt: z.string(),
+					src: image(),
+				}),
+			})
+			.strict(),
 });
 
 const referrals = defineCollection({

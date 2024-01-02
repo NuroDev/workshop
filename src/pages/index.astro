@@ -11,8 +11,7 @@ import Head from '~/components/Head.astro';
 
 const notes = await getCollection('notes');
 const latestNotes = notes
-	// .filter((note) => !note.data.draft)
-	.sort((a, b) => a.data.createdAt.valueOf() - b.data.createdAt.valueOf())
+	.sort((a, b) => a.data.publishedAt.valueOf() - b.data.publishedAt.valueOf())
 	.slice(0, 4);
 
 export const prerender = true;
