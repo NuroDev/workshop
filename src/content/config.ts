@@ -39,6 +39,7 @@ const referrals = defineCollection({
 			aliases: z.array(z.string()).optional(),
 			bonus: z.string().optional(),
 			code: z.string(),
+			color: z.string().startsWith('#'),
 			description: z.string(),
 			homepage: z.string().url(),
 			icon: z.string(),
