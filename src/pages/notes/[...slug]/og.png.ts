@@ -22,13 +22,8 @@ interface Props {
 }
 
 export async function GET({ props: { post } }: Props) {
-	return new ImageResponse(
-		NoteOG({
-			title: post.data.title,
-		}),
-		{
-			height: 600,
-			width: 1200,
-		},
-	);
+	return new ImageResponse(NoteOG(post), {
+		height: 600,
+		width: 1200,
+	});
 }
