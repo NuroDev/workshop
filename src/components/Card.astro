@@ -1,42 +1,36 @@
 ---
 import { Image } from 'astro:assets';
-
-import { formatNumericDate } from '~/utils/date';
+import { format } from 'date-fns';
 
 import type { CollectionEntry } from 'astro:content';
 
-interface Props extends Pick<CollectionEntry<'notes'>['data'], 'banner' | 'publishedAt' | 'title'> {
-	external?: boolean;
+interface Props {
+	note: CollectionEntry<'notes'>;
 	href: string;
 }
 
-const { external = false, href, title, banner, publishedAt } = Astro.props;
+const { href, note } = Astro.props;
 ---
 
 <a
-	class='default-transition default-focus relative -mx-1 -mt-1 flex aspect-square items-center justify-center rounded-3xl bg-gray-200'
+	class='default-transition default-focus flex flex-col items-start justify-between space-y-4 rounded-xl px-1 py-2'
 	href={href}
-	target={external ? '_blank' : undefined}
 >
+	<div class='space-y-2'>
+		<h3 class='text-2xl font-semibold leading-6 text-gray-900'>
+			{note.data.title}
+		</h3>
+
+		<time datetime={note.data.publishedAt.toISOString()} class='text-sm text-gray-300'>
+			{format(note.data.publishedAt, 'PPP')}
+		</time>
+	</div>
+
 	<Image
-		alt={banner.alt}
-		class='absolute h-full w-auto rounded-3xl'
+		alt={note.data.banner.alt}
+		class='aspect-[16/9] w-full rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]'
 		loading='lazy'
-		src={banner.src}
+		src={note.data.banner.src}
 		transition:name='note-banner'
 	/>
-
-	<div class='absolute left-6 right-6 top-8'>
-		<div class='not-italic leading-9 tracking-tighter'>
-			<h3
-				class='line-clamp-1 text-2xl font-extrabold text-black lg:text-4xl'
-				transition:name='note-title'
-			>
-				{title}
-			</h3>
-			<p class='font-semibold text-gray-400' transition:name='note-published-at'>
-				Published on {formatNumericDate(publishedAt)}
-			</p>
-		</div>
-	</div>
 </a>

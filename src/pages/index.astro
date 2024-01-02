@@ -57,16 +57,7 @@ export const prerender = true;
 			<hr class='rounded-full border border-gray-100 dark:border-gray-500' />
 
 			<div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
-				{
-					latestNotes.map((note) => (
-						<Card
-							banner={note.data.banner}
-							href={`/notes/${note.slug}`}
-							publishedAt={note.data.publishedAt}
-							title={note.data.title}
-						/>
-					))
-				}
+				{latestNotes.map((note) => <Card href={`/notes/${note.slug}`} note={note} />)}
 			</div>
 
 			{
@@ -74,8 +65,7 @@ export const prerender = true;
 					<div class='flex items-center justify-center md:justify-end'>
 						<a
 							class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-							href='/notes'
-						>
+							href='/notes'>
 							<span>Read more</span>
 							<ArrowRight class='default-transition transform group-hover:translate-x-1' />
 						</a>
