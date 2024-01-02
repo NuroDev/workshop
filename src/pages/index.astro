@@ -47,32 +47,34 @@ export const prerender = true;
 			</div>
 		</section>
 
-		<section class='flex flex-col gap-4' id='notes'>
-			<h3
-				class='max-w-3xl space-y-4 text-3xl font-semibold not-italic leading-9 tracking-tighter text-gray-300 selection:bg-primary-500 selection:text-white lg:text-2xl dark:text-white'
-			>
-				Writing
-			</h3>
+		{
+			latestNotes.length > 0 && (
+				<section class='flex flex-col gap-4' id='notes'>
+					<h3 class='max-w-3xl space-y-4 text-3xl font-semibold not-italic leading-9 tracking-tighter text-gray-300 selection:bg-primary-500 selection:text-white lg:text-2xl dark:text-white'>
+						Writing
+					</h3>
 
-			<hr class='rounded-full border border-gray-100 dark:border-gray-500' />
+					<hr class='rounded-full border border-gray-100 dark:border-gray-500' />
 
-			<div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
-				{latestNotes.map((note) => <Card href={`/notes/${note.slug}`} note={note} />)}
-			</div>
-
-			{
-				latestNotes.length > 4 && (
-					<div class='flex items-center justify-center md:justify-end'>
-						<a
-							class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-							href='/notes'>
-							<span>Read more</span>
-							<ArrowRight class='default-transition transform group-hover:translate-x-1' />
-						</a>
+					<div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
+						{latestNotes.map((note) => (
+							<Card href={`/notes/${note.slug}`} note={note} />
+						))}
 					</div>
-				)
-			}
-		</section>
+
+					{latestNotes.length > 4 && (
+						<div class='flex items-center justify-center md:justify-end'>
+							<a
+								class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
+								href='/notes'>
+								<span>Read more</span>
+								<ArrowRight class='default-transition transform group-hover:translate-x-1' />
+							</a>
+						</div>
+					)}
+				</section>
+			)
+		}
 	</main>
 
 	<Footer />
