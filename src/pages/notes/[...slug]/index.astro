@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 
 import * as components from '~/components/notes/Content';
-import Note from '~/layouts/Note.astro';
+import Document from '~/layouts/Document.astro';
+import Head from '~/components/Head.astro';
 
 import type { CollectionEntry } from 'astro:content';
 
@@ -31,8 +32,33 @@ const { Content, remarkPluginFrontmatter } = await renderPost();
 // });
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
+
+const imageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 ---
 
-<Note note={note} lastModifiedAt={lastModifiedAt}>
-	<Content components={components} />
-</Note>
+<Head
+	title={`${note.title} ─ nuro`}
+	description={note.description}
+	image={imageUrl.href}
+	publishedAt={note.createdAt.toISOString()}
+	modifiedAt={lastModifiedAt.toISOString()}
+	type='article'
+/>
+
+<Document title={`${note.title} ─ nuro`} description={note.description}>
+	<main class='bg-white px-6 py-32 lg:px-8'>
+		<article class='mx-auto max-w-3xl text-base leading-7 text-gray-700'>
+			<h1 class='mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl'>
+				{note.title}
+			</h1>
+
+			<p class='mt-6 text-xl leading-8'>{note.description}</p>
+
+			<section
+				class='prose max-w-none dark:prose-invert prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl'
+			>
+				<Content components={components} />
+			</section>
+		</article>
+	</main>
+</Document>
