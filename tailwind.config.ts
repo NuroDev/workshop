@@ -39,6 +39,9 @@ export default defineConfig({
 			fontFamily: {
 				sans: ['Inter', ...defaultTheme.fontFamily.sans],
 			},
+			scale: {
+				102: '1.02',
+			},
 		},
 	},
 });
