@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import { format } from 'date-fns';
 
-import { formatNumericDate } from '~/utils/date';
 import { SITE_TITLE } from '~/constants';
 import * as components from '~/components/notes/Content';
 import Document from '~/layouts/Document.astro';
@@ -46,24 +46,21 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 			<div
 				class='my-8 not-italic leading-9 tracking-tighter selection:bg-primary-500 selection:text-white'
 			>
-				<h1
-					class='text-6xl font-extrabold text-black dark:text-white'
-					transition:name='note-title'
-				>
+				<h1 class='text-6xl font-extrabold text-black dark:text-white'>
 					{note.title}
 				</h1>
 
-				<p
+				<time
 					class='text-xl font-normal text-gray-300 dark:text-gray-500'
-					transition:name='note-published-at'
+					datetime={note.publishedAt.toISOString()}
 				>
-					Published on {formatNumericDate(note.publishedAt)}
-				</p>
+					{format(note.publishedAt, 'PPP')}
+				</time>
 			</div>
 
 			<Image
 				alt={note.banner.alt}
-				class='max-w-34l max-h-96 w-full rounded-3xl'
+				class='max-w-34 aspect-[16/9] w-full rounded-3xl sm:aspect-[2/1] lg:aspect-[3/2]'
 				loading='lazy'
 				src={note.banner.src}
 				transition:name='note-banner'
