@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-astro';
 import avatarSrc from '~/../public/avatar.jpg';
 import Card from '~/components/Card.astro';
 import Document from '~/layouts/Document.astro';
+import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 
 const notes = await getCollection('notes');
@@ -84,19 +85,5 @@ export const prerender = true;
 		</section>
 	</main>
 
-	<footer class='bg-primary-500 py-20 sm:py-24'>
-		<div class='mx-8 max-w-md sm:max-w-2xl lg:mx-auto lg:max-w-4xl'>
-			<div class='my-32 flex flex-col gap-8' id='hero'>
-				<div
-					class='max-w-3xl space-y-4 px-2 text-4xl font-semibold not-italic leading-9 tracking-tighter'
-				>
-					<h1 class='text-primary-50'>
-						<span class='text-white'>Lorem ipsum dolor sit amet</span>, consectetur
-						adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
-						aliqua.
-					</h1>
-				</div>
-			</div>
-		</div>
-	</footer>
+	<Footer />
 </Document>
