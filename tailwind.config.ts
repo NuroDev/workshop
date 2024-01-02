@@ -40,7 +40,7 @@ export default defineConfig({
 				sans: ['Inter', ...defaultTheme.fontFamily.sans],
 			},
 			scale: {
-				102: '1.02',
+				105: '1.05',
 			},
 		},
 	},

@@ -16,7 +16,7 @@ const { description, external = false, href, image, title } = Astro.props;
 ---
 
 <a
-	class='default-transition default-focus hover:scale-102 focus:scale-102 relative -mx-1 -mt-1 flex aspect-square items-center justify-center rounded-3xl bg-gray-200 motion-safe:transform'
+	class='default-transition default-focus relative -mx-1 -mt-1 flex aspect-square items-center justify-center rounded-3xl bg-gray-200 hover:rotate-2 hover:scale-105 focus:rotate-2 focus:scale-105 motion-safe:transform'
 	href={href}
 	target={external ? '_blank' : undefined}
 >
@@ -30,7 +30,7 @@ const { description, external = false, href, image, title } = Astro.props;
 	<div class='absolute bottom-8 left-6 right-6'>
 		<div class='font-semibold not-italic leading-9 tracking-tighter text-white'>
 			<h3 class='line-clamp-1 text-2xl lg:text-4xl'>{title}</h3>
-			<p aria-label={description} class='text-md line-clamp-1 lg:text-lg'>
+			<p class='text-md line-clamp-1 lg:text-lg' title={description}>
 				{description}
 			</p>
 		</div>
