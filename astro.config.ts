@@ -42,10 +42,11 @@ export default defineConfig({
 	markdown: {
 		shikiConfig: {
 			theme: shikiDarkTheme,
-			experimentalThemes: {
-				light: shikiLightTheme,
-				dark: shikiDarkTheme,
-			},
+			// Temporarily disable until I add proper theme support
+			// experimentalThemes: {
+			// 	light: shikiLightTheme,
+			// 	dark: shikiDarkTheme,
+			// },
 		},
 		remarkPlugins: [
 			// @TODO Move to a dedicated file with dedicated / correct types.
