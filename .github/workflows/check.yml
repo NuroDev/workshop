@@ -8,7 +8,7 @@ on:
 
 jobs:
     check:
-        name: astro check
+        name: Check
         runs-on: ubuntu-latest
         steps:
             - name: Check out repository
@@ -31,7 +31,7 @@ jobs:
             - name: Build
               run: pnpm run build
     lint:
-        name: lint
+        name: Lint
         runs-on: ubuntu-latest
         steps:
             - name: Check out repository
