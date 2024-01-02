@@ -1,6 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 
+import { formatNumericDate } from '~/utils/date';
+import { SITE_TITLE } from '~/constants';
 import * as components from '~/components/notes/Content';
 import Document from '~/layouts/Document.astro';
 import Head from '~/components/Head.astro';
@@ -25,29 +28,49 @@ const { Content, remarkPluginFrontmatter } = await renderPost();
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
 
-const imageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
+const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 ---
 
 <Head
-	title={`${note.title} ─ nuro`}
+	title={`${note.title} ─ ${SITE_TITLE}`}
 	description={note.description}
-	image={imageUrl.href}
+	image={openGraphImageUrl.href}
 	publishedAt={note.publishedAt.toISOString()}
 	modifiedAt={lastModifiedAt.toISOString()}
 	type='article'
 />
 
-<Document title={`${note.title} ─ nuro`} description={note.description}>
+<Document title={`${note.title} ─ ${SITE_TITLE}`} description={note.description}>
 	<main class='bg-white px-6 py-32 lg:px-8'>
-		<article class='mx-auto max-w-3xl text-base leading-7 text-gray-700'>
-			<h1 class='mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl'>
-				{note.title}
-			</h1>
+		<article class='mx-auto my-16 max-w-4xl space-y-4 text-base leading-7 text-gray-700'>
+			<div
+				class='my-8 not-italic leading-9 tracking-tighter selection:bg-primary-500 selection:text-white'
+			>
+				<h1
+					class='text-6xl font-extrabold text-black dark:text-white'
+					transition:name='note-title'
+				>
+					{note.title}
+				</h1>
 
-			<p class='mt-6 text-xl leading-8'>{note.description}</p>
+				<p
+					class='text-xl font-normal text-gray-300 dark:text-gray-500'
+					transition:name='note-published-at'
+				>
+					Published on {formatNumericDate(note.publishedAt)}
+				</p>
+			</div>
+
+			<Image
+				alt={note.banner.alt}
+				class='max-w-34l max-h-96 w-full rounded-3xl'
+				loading='lazy'
+				src={note.banner.src}
+				transition:name='note-banner'
+			/>
 
 			<section
-				class='prose max-w-none dark:prose-invert prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl'
+				class='prose mx-auto max-w-4xl dark:prose-invert prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl'
 			>
 				<Content components={components} />
 			</section>
