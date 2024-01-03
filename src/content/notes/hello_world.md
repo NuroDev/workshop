@@ -3,10 +3,10 @@ title: 👋🏻 Hello World
 description: This site has been long overdue a re-design & fresh lick of paint, so here's how I did it.
 publishedAt: 2021-10-22
 lastModifiedAt: 2021-10-22
-banner:
+hero:
     {
         alt: 'A photo of a forest overlooking the bright white sky in the background',
-        src: '../../../public/notes/hello_world/banner.jpeg',
+        src: '../../../public/notes/hello_world/hero.jpeg',
     }
 ---
 
