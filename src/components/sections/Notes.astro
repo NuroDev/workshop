@@ -55,7 +55,7 @@ const { showHeader = true } = Astro.props;
 
 						<time
 							datetime={note.data.publishedAt.toISOString()}
-							class='text-sm text-gray-300'
+							class='text-sm text-gray-300 dark:text-gray-400'
 							transition:name={`note-published-at-${note.slug}`}
 						>
 							{format(note.data.publishedAt, 'PPP')}
