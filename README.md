@@ -2,20 +2,36 @@
 
 🪴 My home on the internet
 
+## 🧰 Built with
+
+-   [Astro](https://astro.build)
+-   [Tailwind CSS](https://tailwindcss.com)
+-   [PNPM](https://pnpm.io)
+-   [TypeScript](https://www.typescriptlang.org)
+-   [Cloudflare](https://www.cloudflare.com)
+
 ## 🚀 Project Structure
 
 Inside of your Astro project, you'll see the following folders and files:
 
 ```text
+├── .github/
+├── .vscode/
 ├── public/
 ├── src/
 │   ├── components/
 │   ├── content/
 │   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
+│   ├── pages/
+│   ├── styles/
+│   ├── types/
+│   └── utils/
+├── .eslintrc.cjs
+├── astro.config.ts
+├── prettier.config.cjs
 ├── README.md
 ├── package.json
+├── tailwind.config.ts
 └── tsconfig.json
 ```
 
