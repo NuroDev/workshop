@@ -19,8 +19,8 @@ const { showHeader = true } = Astro.props;
 <section class='flex flex-col gap-4' id='notes' transition:name='notes'>
 	{
 		showHeader && (
-			<div class='flex items-center justify-between'>
-				<h3 class='max-w-3xl space-y-4 text-3xl font-semibold not-italic leading-9 tracking-tighter text-gray-300 selection:bg-primary-500 selection:text-white lg:text-2xl dark:text-white'>
+			<div class='flex items-center justify-between selection:bg-primary-500 selection:text-white'>
+				<h3 class='max-w-3xl space-y-4 text-3xl font-semibold not-italic leading-9 tracking-tighter text-gray-300 lg:text-2xl dark:text-white'>
 					Writing
 				</h3>
 
@@ -42,8 +42,8 @@ const { showHeader = true } = Astro.props;
 				<a
 					class='default-transition default-focus flex flex-col items-start justify-between space-y-4 rounded-xl px-1 py-2'
 					href={`/notes/${note.slug}`}>
-					<div class='space-y-2'>
-						<h3 class='text-2xl font-semibold leading-6 text-gray-900'>
+					<div class='space-y-2 selection:bg-primary-500 selection:text-white'>
+						<h3 class='text-2xl font-semibold leading-6 text-gray-900 dark:text-white'>
 							{note.data.title}
 						</h3>
 
