@@ -30,6 +30,7 @@ const notes = defineCollection({
 				draft: z.boolean().optional().default(false),
 				hero: z.object({
 					alt: z.string(),
+					originalSrc: z.string().url().optional(),
 					src: image(),
 				}),
 			})

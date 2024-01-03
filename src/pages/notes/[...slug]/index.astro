@@ -72,6 +72,22 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 				transition:name={`note-hero-${slug}`}
 			/>
 
+			<div class='flex w-full items-center justify-center text-sm text-gray-400'>
+				{
+					note.hero.originalSrc ? (
+						<a
+							class='default-transition default-focus rounded-md px-4 py-1'
+							href={note.hero.originalSrc}
+							target='_blank'
+						>
+							{note.hero.alt}
+						</a>
+					) : (
+						<span class='rounded-md px-4 py-1'>{note.hero.alt}</span>
+					)
+				}
+			</div>
+
 			<section
 				class='prose mx-auto max-w-4xl dark:prose-invert prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl'
 			>
