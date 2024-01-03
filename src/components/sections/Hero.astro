@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+
+import avatarSrc from '~/../public/avatar.jpg';
+---
+
+<section class='flex flex-col gap-8' id='hero'>
+	<div class='relative h-24 w-full lg:h-32'>
+		<div
+			class='absolute h-24 w-24 rounded-full bg-gray-100 motion-safe:animate-pulse lg:h-32 lg:w-32 dark:bg-gray-800'
+		>
+		</div>
+
+		<Image
+			alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
+			class='absolute w-24 rounded-full lg:w-32'
+			src={avatarSrc}
+		/>
+	</div>
+
+	<div
+		class='max-w-3xl space-y-4 text-4xl font-semibold not-italic leading-9 tracking-tighter selection:bg-primary-500 selection:text-white'
+	>
+		<h1 class='text-black dark:text-white'>Hey, I'm Ben ─ an engineer</h1>
+
+		<h1 class='text-gray-300 dark:text-gray-500'>
+			Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+			incididunt ut labore et dolore magna aliqua.
+		</h1>
+	</div>
+</section>
