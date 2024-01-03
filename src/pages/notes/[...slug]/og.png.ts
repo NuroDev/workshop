@@ -10,10 +10,12 @@ export const prerender = true;
 export async function getStaticPaths() {
 	const notes = await getCollection('notes');
 
-	return notes.map((post) => ({
-		params: { slug: post.slug },
-		props: { post },
-	}));
+	return notes
+		.filter((note) => (import.meta.env.PROD ? !note.data.draft : true))
+		.map((post) => ({
+			params: { slug: post.slug },
+			props: { post },
+		}));
 }
 
 interface Props {

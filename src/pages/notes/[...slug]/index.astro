@@ -13,12 +13,14 @@ import type { CollectionEntry } from 'astro:content';
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const posts = await getCollection('notes');
+	const notes = await getCollection('notes');
 
-	return posts.map((props) => ({
-		params: { slug: props.slug },
-		props,
-	}));
+	return notes
+		.filter((note) => (import.meta.env.PROD ? !note.data.draft : true))
+		.map((props) => ({
+			params: { slug: props.slug },
+			props,
+		}));
 }
 
 type Props = CollectionEntry<'notes'>;
