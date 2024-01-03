@@ -8,24 +8,31 @@ const notes = await getCollection('notes');
 const latestNotes = notes
 	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 	.slice(0, 4);
+
+interface Props {
+	showHeader?: boolean;
+}
+
+const { showHeader = true } = Astro.props;
 ---
 
-<section class='flex flex-col gap-4' id='notes'>
-	<div class='flex items-center justify-between'>
-		<h3
-			class='max-w-3xl space-y-4 text-3xl font-semibold not-italic leading-9 tracking-tighter text-gray-300 selection:bg-primary-500 selection:text-white lg:text-2xl dark:text-white'
-		>
-			Writing
-		</h3>
+<section class='flex flex-col gap-4' id='notes' transition:name='notes'>
+	{
+		showHeader && (
+			<div class='flex items-center justify-between'>
+				<h3 class='max-w-3xl space-y-4 text-3xl font-semibold not-italic leading-9 tracking-tighter text-gray-300 selection:bg-primary-500 selection:text-white lg:text-2xl dark:text-white'>
+					Writing
+				</h3>
 
-		<a
-			class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-			href='/notes'
-		>
-			<span>Read more</span>
-			<ArrowRight class='default-transition transform group-hover:translate-x-1' />
-		</a>
-	</div>
+				<a
+					class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
+					href='/notes'>
+					<span>Read more</span>
+					<ArrowRight class='default-transition transform group-hover:translate-x-1' />
+				</a>
+			</div>
+		)
+	}
 
 	<hr class='rounded-full border border-gray-100 dark:border-gray-500' />
 
