@@ -27,7 +27,7 @@ const notes = defineCollection({
 				description: z.string(),
 				publishedAt: z.coerce.date(),
 				lastModifiedAt: z.coerce.date().optional(),
-				banner: z.object({
+				hero: z.object({
 					alt: z.string(),
 					src: image(),
 				}),

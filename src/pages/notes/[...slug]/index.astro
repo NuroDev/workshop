@@ -59,11 +59,11 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 			</div>
 
 			<Image
-				alt={note.banner.alt}
+				alt={note.hero.alt}
 				class='max-w-34 aspect-[16/9] w-full rounded-3xl sm:aspect-[2/1] lg:aspect-[3/2]'
 				loading='lazy'
-				src={note.banner.src}
-				transition:name='note-banner'
+				src={note.hero.src}
+				transition:name='note-hero'
 			/>
 
 			<section

@@ -3,10 +3,10 @@ title: 2021 in review
 description: It's been a long year & a lot has happened so I wanted to recap it all
 publishedAt: 2021-12-31
 lastModifiedAt: 2021-12-31
-banner:
+hero:
     {
         alt: 'A photo of 3 cupcakes, each with a number on it to spell out 2021',
-        src: '../../../public/notes/2021_in_review/banner.jpeg',
+        src: '../../../public/notes/2021_in_review/hero.jpeg',
     }
 ---
 
