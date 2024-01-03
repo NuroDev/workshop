@@ -48,13 +48,17 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 			<div
 				class='my-8 not-italic leading-9 tracking-tighter selection:bg-primary-500 selection:text-white'
 			>
-				<h1 class='text-6xl font-extrabold text-black dark:text-white'>
+				<h1
+					class='text-6xl font-extrabold text-black dark:text-white'
+					transition:name={`note-title-${slug}`}
+				>
 					{note.title}
 				</h1>
 
 				<time
 					class='text-xl font-normal text-gray-300 dark:text-gray-500'
 					datetime={note.publishedAt.toISOString()}
+					transition:name={`note-published-at-${slug}`}
 				>
 					{format(note.publishedAt, 'PPP')}
 				</time>
