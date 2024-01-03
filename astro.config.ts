@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 
 import cloudflare from '@astrojs/cloudflare';
@@ -51,21 +50,7 @@ export default defineConfig({
 			// 	dark: shikiDarkTheme,
 			// },
 		},
-		remarkPlugins: [
-			// @TODO Move to a dedicated file with dedicated / correct types.
-			function remarkModifiedAtTime() {
-				return (_tree, file) => {
-					const filePath = file.history[0];
-					const modifiedAtBuffer = execSync(
-						`git log -1 --pretty="format:%cI" "${filePath}"`,
-					);
-					// @ts-expect-error - `file` is not fully typed
-					file.data.astro.frontmatter.lastModifiedAt = new Date(
-						modifiedAtBuffer.toString(),
-					);
-				};
-			},
-		],
+		remarkPlugins: [],
 		syntaxHighlight: 'shiki',
 	},
 	output: 'server',
