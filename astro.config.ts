@@ -1,11 +1,12 @@
-import { defineConfig } from 'astro/config';
 import { readFile } from 'node:fs/promises';
 
+import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import compress from 'astro-compress';
 import global from 'astro-global';
 import JSON5 from 'json5';
 import mdx from '@astrojs/mdx';
+import RehypeAutolinkHeadings from 'rehype-autolink-headings';
 import robots from 'astro-robots-txt';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
@@ -50,6 +51,7 @@ export default defineConfig({
 			// 	dark: shikiDarkTheme,
 			// },
 		},
+		rehypePlugins: [RehypeAutolinkHeadings],
 		remarkPlugins: [],
 		syntaxHighlight: 'shiki',
 	},
