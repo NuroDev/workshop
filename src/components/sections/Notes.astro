@@ -45,13 +45,17 @@ const { showHeader = true } = Astro.props;
 					href={`/notes/${note.slug}`}
 				>
 					<div class='space-y-2 selection:bg-primary-500 selection:text-white'>
-						<h3 class='text-2xl font-semibold leading-6 text-gray-900 dark:text-white'>
+						<h3
+							class='text-2xl font-semibold leading-6 text-gray-900 dark:text-white'
+							transition:name={`note-title-${note.slug}`}
+						>
 							{note.data.title}
 						</h3>
 
 						<time
 							datetime={note.data.publishedAt.toISOString()}
 							class='text-sm text-gray-300'
+							transition:name={`note-published-at-${note.slug}`}
 						>
 							{format(note.data.publishedAt, 'PPP')}
 						</time>
