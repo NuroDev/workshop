@@ -23,7 +23,7 @@ export async function getStaticPaths() {
 
 type Props = CollectionEntry<'notes'>;
 
-const { render: renderPost, data: note } = Astro.props;
+const { render: renderPost, data: note, slug } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
@@ -63,7 +63,7 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 				class='max-w-34 aspect-[16/9] w-full rounded-3xl sm:aspect-[2/1] lg:aspect-[3/2]'
 				loading='lazy'
 				src={note.hero.src}
-				transition:name='note-hero'
+				transition:name={`note-hero-${slug}`}
 			/>
 
 			<section
