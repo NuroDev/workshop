@@ -6,7 +6,7 @@ import { Image } from 'astro:assets';
 
 const notes = await getCollection('notes');
 const latestNotes = notes
-	.sort((a, b) => a.data.publishedAt.valueOf() - b.data.publishedAt.valueOf())
+	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 	.slice(0, 4);
 ---
 
