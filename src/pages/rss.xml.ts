@@ -1,3 +1,5 @@
+import { execSync } from 'node:child_process';
+
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 
@@ -16,14 +18,19 @@ export const GET: APIRoute = async (context) => {
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site as URL,
-		items: posts.map(
-			(post): RSSFeedItem => ({
+		items: posts.map((post): RSSFeedItem => {
+			const filePath = new URL(`../../../src/content/notes/${post.id}`, import.meta.url);
+			const lastModifiedAt = new Date(
+				execSync(`git log -1 --pretty="format:%cI" "${filePath.pathname}"`).toString(),
+			);
+
+			return {
 				description: post.data.description,
-				lastBuildDate: post.data.lastModifiedAt,
+				lastBuildDate: lastModifiedAt,
 				link: `/note/${post.slug}`,
 				pubDate: post.data.publishedAt,
 				title: post.data.title,
-			}),
-		),
+			};
+		}),
 	});
 };
