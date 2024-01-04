@@ -29,7 +29,7 @@ const [
 // https://astro.build/config
 export default defineConfig({
 	adapter: cloudflare({
-		imageService: 'passthrough',
+		imageService: 'cloudflare',
 		wasmModuleImports: true,
 	}),
 	integrations: [
