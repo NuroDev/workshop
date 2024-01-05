@@ -43,7 +43,7 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 />
 
 <Document title={`${post.title} ─ ${SITE_TITLE}`} description={post.description}>
-	<main class='bg-white px-6 py-32 lg:px-8'>
+	<main class='mx-8 my-24 max-w-md space-y-64 sm:max-w-2xl md:my-48 md:max-w-4xl lg:mx-auto'>
 		<article class='mx-auto my-16 max-w-4xl space-y-4 text-base leading-7 text-gray-700'>
 			<div
 				class='my-8 not-italic leading-9 tracking-tighter selection:bg-primary-500 selection:text-white'
@@ -95,4 +95,3 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 		</article>
 	</main>
 </Document>
- ~/components/posts/Content
