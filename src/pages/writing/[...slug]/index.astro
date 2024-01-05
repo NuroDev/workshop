@@ -66,7 +66,7 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 
 			<Image
 				alt={post.hero.alt}
-				class='max-w-34 aspect-[16/9] w-full rounded-3xl sm:aspect-[2/1] lg:aspect-[3/2]'
+				class='max-w-34 aspect-[16/9] w-full rounded-3xl sm:aspect-[3/2]'
 				src={post.hero.src}
 				transition:name={`post-hero-${slug}`}
 			/>
