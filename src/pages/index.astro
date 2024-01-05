@@ -5,11 +5,12 @@ import Head from '~/components/Head.astro';
 import Hero from '~/components/sections/Hero.astro';
 import Notes from '~/components/sections/Posts.astro';
 import Referrals from '~/components/sections/Referrals.astro';
+import { SITE_TITLE } from '~/constants';
 
 export const prerender = true;
 ---
 
-<Head />
+<Head title={`${SITE_TITLE} ─ engineer`} />
 
 <Document>
 	<main class='mx-8 my-24 max-w-md space-y-64 sm:max-w-2xl md:my-48 md:max-w-4xl lg:mx-auto'>
