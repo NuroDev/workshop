@@ -1,17 +1,17 @@
 import { getCollection } from 'astro:content';
 import { ImageResponse } from '@vercel/og';
 
-import { NoteOG } from '~/components/og/Note';
+import { NoteOG } from '~/components/og/Post';
 
 import type { CollectionEntry } from 'astro:content';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const notes = await getCollection('notes');
+	const posts = await getCollection('posts');
 
-	return notes
-		.filter((note) => (import.meta.env.PROD ? !note.data.draft : true))
+	return posts
+		.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
 		.map((post) => ({
 			params: { slug: post.slug },
 			props: { post },
@@ -20,7 +20,7 @@ export async function getStaticPaths() {
 
 interface Props {
 	params: { slug: string };
-	props: { post: CollectionEntry<'notes'> };
+	props: { post: CollectionEntry<'posts'> };
 }
 
 export async function GET({ props: { post } }: Props) {
