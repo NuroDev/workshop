@@ -42,7 +42,7 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 	type='article'
 />
 
-<Document title={`${post.title} ─ ${SITE_TITLE}`} description={post.description}>
+<Document>
 	<main class='mx-8 my-24 max-w-md space-y-64 sm:max-w-2xl md:my-48 md:max-w-4xl lg:mx-auto'>
 		<article class='mx-auto my-16 max-w-4xl space-y-4 text-base leading-7 text-gray-700'>
 			<div
@@ -56,7 +56,7 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 				</h1>
 
 				<time
-					class='text-xl font-normal text-gray-300 dark:text-gray-500'
+					class='text-xl font-normal text-gray-300 dark:text-gray-400'
 					datetime={post.publishedAt.toISOString()}
 					transition:name={`post-published-at-${slug}`}
 				>
