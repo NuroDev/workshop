@@ -17,7 +17,7 @@ interface Props {
 const { showHeader = true } = Astro.props;
 ---
 
-<section class='flex flex-col gap-4' id='writing' transition:name='posts'>
+<section class='flex flex-col gap-4' id='posts' transition:name='posts'>
 	{
 		showHeader && (
 			<div class='flex items-center justify-between selection:bg-primary-500 selection:text-white'>
