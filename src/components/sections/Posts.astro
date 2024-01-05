@@ -7,14 +7,14 @@ import { Image } from 'astro:assets';
 const posts = await getCollection('posts');
 const latestPosts = posts
 	.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
-	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-	.slice(0, 4);
+	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 
 interface Props {
+	limit?: number;
 	showHeader?: boolean;
 }
 
-const { showHeader = true } = Astro.props;
+const { limit, showHeader = true } = Astro.props;
 ---
 
 <section class='flex flex-col gap-4' id='posts' transition:name='posts'>
@@ -25,13 +25,15 @@ const { showHeader = true } = Astro.props;
 					Writing
 				</h3>
 
-				<a
-					class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-					href='/writing'
-				>
-					<span>Read more</span>
-					<ArrowRight class='default-transition transform group-hover:translate-x-1' />
-				</a>
+				{latestPosts.length > 4 && (
+					<a
+						class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
+						href='/writing'
+					>
+						<span>Read more</span>
+						<ArrowRight class='default-transition transform group-hover:translate-x-1' />
+					</a>
+				)}
 			</div>
 		)
 	}
@@ -40,7 +42,7 @@ const { showHeader = true } = Astro.props;
 
 	<div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
 		{
-			latestPosts.map((post) => (
+			(limit ? latestPosts.slice(0, limit) : latestPosts).map((post) => (
 				<a
 					class='default-transition default-focus flex flex-col items-start justify-between space-y-4 rounded-xl px-1 py-2'
 					href={`/writing/${post.slug}`}
@@ -73,18 +75,4 @@ const { showHeader = true } = Astro.props;
 			))
 		}
 	</div>
-
-	{
-		latestPosts.length > 4 && (
-			<div class='flex items-center justify-center md:justify-end'>
-				<a
-					class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-					href='/writing'
-				>
-					<span>Read more</span>
-					<ArrowRight class='default-transition transform group-hover:translate-x-1' />
-				</a>
-			</div>
-		)
-	}
 </section>
