@@ -4,9 +4,9 @@ import { format } from 'date-fns';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 
-const notes = await getCollection('notes');
-const latestNotes = notes
-	.filter((note) => (import.meta.env.PROD ? !note.data.draft : true))
+const posts = await getCollection('posts');
+const latestPosts = posts
+	.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
 	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 	.slice(0, 4);
 
@@ -17,7 +17,7 @@ interface Props {
 const { showHeader = true } = Astro.props;
 ---
 
-<section class='flex flex-col gap-4' id='notes' transition:name='notes'>
+<section class='flex flex-col gap-4' id='writing' transition:name='posts'>
 	{
 		showHeader && (
 			<div class='flex items-center justify-between selection:bg-primary-500 selection:text-white'>
@@ -27,8 +27,7 @@ const { showHeader = true } = Astro.props;
 
 				<a
 					class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-					href='/notes'
-				>
+					href='/writing'>
 					<span>Read more</span>
 					<ArrowRight class='default-transition transform group-hover:translate-x-1' />
 				</a>
@@ -40,34 +39,31 @@ const { showHeader = true } = Astro.props;
 
 	<div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
 		{
-			latestNotes.map((note) => (
+			latestPosts.map((post) => (
 				<a
 					class='default-transition default-focus flex flex-col items-start justify-between space-y-4 rounded-xl px-1 py-2'
-					href={`/notes/${note.slug}`}
-				>
+					href={`/writing/${post.slug}`}>
 					<div class='space-y-2 selection:bg-primary-500 selection:text-white'>
 						<h3
 							class='text-2xl font-semibold leading-6 text-gray-900 dark:text-white'
-							transition:name={`note-title-${note.slug}`}
-						>
-							{note.data.title}
+							transition:name={`post-title-${post.slug}`}>
+							{post.data.title}
 						</h3>
 
 						<time
-							datetime={note.data.publishedAt.toISOString()}
+							datetime={post.data.publishedAt.toISOString()}
 							class='text-sm text-gray-300 dark:text-gray-400'
-							transition:name={`note-published-at-${note.slug}`}
-						>
-							{format(note.data.publishedAt, 'PPP')}
+							transition:name={`post-published-at-${post.slug}`}>
+							{format(post.data.publishedAt, 'PPP')}
 						</time>
 					</div>
 
 					<Image
-						alt={note.data.hero.alt}
+						alt={post.data.hero.alt}
 						class='aspect-[16/9] w-full rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]'
 						loading='lazy'
-						src={note.data.hero.src}
-						transition:name={`note-hero-${note.slug}`}
+						src={post.data.hero.src}
+						transition:name={`post-hero-${post.slug}`}
 					/>
 				</a>
 			))
@@ -75,12 +71,11 @@ const { showHeader = true } = Astro.props;
 	</div>
 
 	{
-		latestNotes.length > 4 && (
+		latestPosts.length > 4 && (
 			<div class='flex items-center justify-center md:justify-end'>
 				<a
 					class='default-focus default-transition text-md group flex items-center space-x-2 rounded-md px-2 py-1 font-medium not-italic leading-9 tracking-tighter text-gray-200 lg:text-lg'
-					href='/notes'
-				>
+					href='/writing'>
 					<span>Read more</span>
 					<ArrowRight class='default-transition transform group-hover:translate-x-1' />
 				</a>

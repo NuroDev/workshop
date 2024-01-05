@@ -18,7 +18,7 @@ const events = defineCollection({
 		.strict(),
 });
 
-const notes = defineCollection({
+const posts = defineCollection({
 	type: 'content',
 	schema: ({ image }) =>
 		z
@@ -57,6 +57,6 @@ const referrals = defineCollection({
 
 export const collections = {
 	events,
-	notes,
+	posts,
 	referrals,
 };

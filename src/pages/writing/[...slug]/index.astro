@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import { format } from 'date-fns';
 
 import { SITE_TITLE } from '~/constants';
-import * as components from '~/components/notes/Content';
+import * as components from '~/components/PostContent';
 import Document from '~/layouts/Document.astro';
 import Head from '~/components/Head.astro';
 
@@ -13,19 +13,19 @@ import type { CollectionEntry } from 'astro:content';
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const notes = await getCollection('notes');
+	const posts = await getCollection('posts');
 
-	return notes
-		.filter((note) => (import.meta.env.PROD ? !note.data.draft : true))
+	return posts
+		.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
 		.map((props) => ({
 			params: { slug: props.slug },
 			props,
 		}));
 }
 
-type Props = CollectionEntry<'notes'>;
+type Props = CollectionEntry<'posts'>;
 
-const { render: renderPost, data: note, slug } = Astro.props;
+const { render: renderPost, data: post, slug } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
@@ -34,15 +34,15 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 ---
 
 <Head
-	title={`${note.title} ─ ${SITE_TITLE}`}
-	description={note.description}
+	title={`${post.title} ─ ${SITE_TITLE}`}
+	description={post.description}
 	image={openGraphImageUrl.href}
-	publishedAt={note.publishedAt.toISOString()}
+	publishedAt={post.publishedAt.toISOString()}
 	modifiedAt={lastModifiedAt.toISOString()}
 	type='article'
 />
 
-<Document title={`${note.title} ─ ${SITE_TITLE}`} description={note.description}>
+<Document title={`${post.title} ─ ${SITE_TITLE}`} description={post.description}>
 	<main class='bg-white px-6 py-32 lg:px-8'>
 		<article class='mx-auto my-16 max-w-4xl space-y-4 text-base leading-7 text-gray-700'>
 			<div
@@ -50,39 +50,38 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 			>
 				<h1
 					class='text-6xl font-extrabold text-black dark:text-white'
-					transition:name={`note-title-${slug}`}
+					transition:name={`post-title-${slug}`}
 				>
-					{note.title}
+					{post.title}
 				</h1>
 
 				<time
 					class='text-xl font-normal text-gray-300 dark:text-gray-500'
-					datetime={note.publishedAt.toISOString()}
-					transition:name={`note-published-at-${slug}`}
+					datetime={post.publishedAt.toISOString()}
+					transition:name={`post-published-at-${slug}`}
 				>
-					{format(note.publishedAt, 'PPP')}
+					{format(post.publishedAt, 'PPP')}
 				</time>
 			</div>
 
 			<Image
-				alt={note.hero.alt}
+				alt={post.hero.alt}
 				class='max-w-34 aspect-[16/9] w-full rounded-3xl sm:aspect-[2/1] lg:aspect-[3/2]'
-				src={note.hero.src}
-				transition:name={`note-hero-${slug}`}
+				src={post.hero.src}
+				transition:name={`post-hero-${slug}`}
 			/>
 
 			<div class='flex w-full items-center justify-center text-sm text-gray-400'>
 				{
-					note.hero.originalSrc ? (
+					post.hero.originalSrc ? (
 						<a
 							class='default-transition default-focus rounded-md px-4 py-1'
-							href={note.hero.originalSrc}
-							target='_blank'
-						>
-							{note.hero.alt}
+							href={post.hero.originalSrc}
+							target='_blank'>
+							{post.hero.alt}
 						</a>
 					) : (
-						<span class='rounded-md px-4 py-1'>{note.hero.alt}</span>
+						<span class='rounded-md px-4 py-1'>{post.hero.alt}</span>
 					)
 				}
 			</div>
@@ -95,3 +94,4 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 		</article>
 	</main>
 </Document>
+ ~/components/posts/Content

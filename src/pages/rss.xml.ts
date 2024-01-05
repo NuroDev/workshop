@@ -12,14 +12,14 @@ import type { RSSFeedItem } from '~/types/rss';
 export const prerender = true;
 
 export const GET: APIRoute = async (context) => {
-	const posts = await getCollection('notes');
+	const posts = await getCollection('posts');
 
 	return rss({
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site as URL,
 		items: posts.map((post): RSSFeedItem => {
-			const filePath = new URL(`../../../src/content/notes/${post.id}`, import.meta.url);
+			const filePath = new URL(`../../../src/content/posts/${post.id}`, import.meta.url);
 			const lastModifiedAt = new Date(
 				execSync(`git log -1 --pretty="format:%cI" "${filePath.pathname}"`).toString(),
 			);
@@ -27,7 +27,7 @@ export const GET: APIRoute = async (context) => {
 			return {
 				description: post.data.description,
 				lastBuildDate: lastModifiedAt,
-				link: `/note/${post.slug}`,
+				link: `/writing/${post.slug}`,
 				pubDate: post.data.publishedAt,
 				title: post.data.title,
 			};
