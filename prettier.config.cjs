@@ -4,7 +4,6 @@
 const config = {
 	arrowParens: 'always',
 	bracketSpacing: true,
-	jsxBracketSameLine: true,
 	overrides: [
 		{
 			files: '*.astro',
