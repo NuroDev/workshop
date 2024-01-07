@@ -5,19 +5,31 @@ import avatarSrc from '~/assets/avatar.jpg';
 ---
 
 <section class='flex flex-col gap-8' id='hero'>
-	<div class='relative h-24 w-full lg:h-32'>
-		<div
-			class='absolute h-24 w-24 rounded-full bg-gray-100 motion-safe:animate-pulse lg:h-32 lg:w-32 dark:bg-gray-800'
-		>
-		</div>
+	<div>
+		<span class='relative inline-flex'>
+			<Image
+				alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
+				class='z-10 h-24 w-24 rounded-full lg:h-32 lg:w-32'
+				height={128}
+				src={avatarSrc}
+				width={128}
+			/>
 
-		<Image
-			alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
-			class='absolute h-24 w-24 rounded-full lg:h-32 lg:w-32'
-			height={128}
-			src={avatarSrc}
-			width={128}
-		/>
+			<div
+				class='absolute h-24 w-24 rounded-full bg-gray-100 motion-safe:animate-pulse lg:h-32 lg:w-32 dark:bg-gray-800'
+			>
+			</div>
+
+			<a
+				class='default-transition default-focus absolute bottom-2 right-2 z-20 flex h-5 w-5 rounded-full ring-4 ring-white dark:ring-gray-900'
+				href='#'
+			>
+				<span
+					class='absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75'
+				></span>
+				<span class='relative inline-flex h-5 w-5 rounded-full bg-green-500'></span>
+			</a>
+		</span>
 	</div>
 
 	<div
