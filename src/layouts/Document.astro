@@ -1,6 +1,8 @@
 ---
 import { ViewTransitions } from 'astro:transitions';
 
+import Click from '~/components/Click.astro';
+
 import '~/styles/global.css';
 ---
 
@@ -11,6 +13,7 @@ import '~/styles/global.css';
 		<slot name='head' />
 	</head>
 	<body class='bg-white font-sans text-gray-800 antialiased dark:bg-gray-900 dark:text-white'>
+		<Click />
 		<slot />
 	</body>
 </html>
