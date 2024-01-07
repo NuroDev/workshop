@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'h1'> {}
+
+const { id, ...rest } = Astro.props;
+---
+
+<h1 id={id} {...rest}>
+	<a
+		class='default-transition float-left -ml-5 mt-0.5 border-none pr-2 no-underline opacity-0 hover:no-underline hover:opacity-100 focus:no-underline focus:opacity-100'
+		href={`#${id}`}>#</a
+	>
+	<slot />
+</h1>
