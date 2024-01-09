@@ -1,5 +1,8 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
+import TypographyPlugin from '@tailwindcss/typography';
+import AnimatePlugin from 'tailwindcss-animate';
+
 import type { Config } from 'tailwindcss';
 
 const defineConfig = <T extends Config>(config: T): T => config;
@@ -7,7 +10,7 @@ const defineConfig = <T extends Config>(config: T): T => config;
 export default defineConfig({
 	content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
 	darkMode: 'class',
-	plugins: [require('@tailwindcss/typography'), require('tailwindcss-animate')],
+	plugins: [TypographyPlugin, AnimatePlugin],
 	theme: {
 		extend: {
 			colors: {
