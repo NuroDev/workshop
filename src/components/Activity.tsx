@@ -1,9 +1,9 @@
 import { cn } from '~/utils/cn';
-import { DISOCRD_ACCOUNT_ID } from '~/constants';
+import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/utils/lanyard';
 
 export function Activity() {
-	const { loading, status } = useLanyard(DISOCRD_ACCOUNT_ID);
+	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID);
 
 	if (loading || !status || status.discord_status === 'offline') return null;
 

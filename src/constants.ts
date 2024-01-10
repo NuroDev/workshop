@@ -3,4 +3,4 @@
 
 export const SITE_TITLE = 'nuro';
 export const SITE_DESCRIPTION = "Hey, I'm Ben ─ an engineer";
-export const DISOCRD_ACCOUNT_ID = '84300695947218944';
+export const DISCORD_ACCOUNT_ID = '84300695947218944';
