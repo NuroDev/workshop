@@ -9,6 +9,7 @@ export function Activity() {
 
 	return (
 		<a
+			aria-label='View my current Discord Status'
 			class='default-transition default-focus absolute bottom-2 right-2 z-20 flex h-4 w-4 rounded-full ring-4 ring-white animate-in fade-in zoom-in md:h-5 md:w-5 dark:ring-gray-900'
 			href='/'
 		>
