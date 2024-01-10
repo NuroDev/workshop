@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+
+const skills = await getCollection('skills');
+
+const SCROLL_SPEED = '100s';
+---
+
+<div class='max-w-full'>
+	<div
+		class='inline-block space-x-2 whitespace-nowrap'
+		style={`animation: scroll-text ${SCROLL_SPEED} linear infinite`}
+	>
+		{
+			[
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+				...skills,
+			].map((skill) => {
+				const Component = skill.data.url ? 'a' : 'div';
+
+				return (
+					<Component
+						class='default-focus default-transition inline-flex items-center justify-center space-x-2 rounded-full border border-gray-100 px-4 py-1 text-sm font-semibold shadow-sm'
+						href={skill.data.url ? skill.data.url : undefined}
+						style={`background: ${skill.data.background}; color: ${skill.data.textColor}`}
+						target={skill.data.url ? '_blank' : undefined}
+					>
+						<img
+							alt={`${skill.data.name} logo`}
+							class='h-4 w-4'
+							src={skill.data.icon}
+						/>
+						<span>{skill.data.name}</span>
+					</Component>
+				);
+			})
+		}
+	</div>
+</div>
