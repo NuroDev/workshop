@@ -11,6 +11,15 @@ import '~/styles/global.css';
 		<slot name='head' />
 	</head>
 	<body class='bg-white font-sans text-gray-800 antialiased dark:bg-gray-900 dark:text-white'>
+		<div
+			aria-hidden={true}
+			class='absolute inset-0 grid grid-cols-4 -space-x-52 opacity-40 dark:opacity-20'
+		>
+			<div class='h-24 bg-gradient-to-br from-blue-600 to-purple-400 blur-3xl'></div>
+			<div class='h-24 bg-gradient-to-br from-cyan-400 to-sky-300 blur-3xl'></div>
+			<div class='h-24 bg-gradient-to-br from-blue-600 to-purple-400 blur-3xl'></div>
+			<div class='h-24 bg-gradient-to-br from-cyan-400 to-sky-300 blur-3xl'></div>
+		</div>
 		<script src='~/utils/sound.ts'></script>
 		<slot />
 	</body>
