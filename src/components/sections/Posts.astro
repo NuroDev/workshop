@@ -17,11 +17,7 @@ interface Props {
 const { limit, showHeader = true } = Astro.props;
 ---
 
-<section
-	class='mx-8 flex max-w-md flex-col gap-4 sm:max-w-2xl md:max-w-4xl lg:mx-auto'
-	id='posts'
-	transition:name='posts'
->
+<section class='flex flex-col gap-4' id='posts' transition:name='posts'>
 	{
 		showHeader && (
 			<div class='flex items-center justify-between selection:bg-primary-500 selection:text-white'>

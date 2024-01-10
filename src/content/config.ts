@@ -55,22 +55,8 @@ const referrals = defineCollection({
 		.strict(),
 });
 
-const skills = defineCollection({
-	type: 'data',
-	schema: z
-		.object({
-			background: z.string().startsWith('#'),
-			textColor: z.string().startsWith('#').optional().default('#fff'),
-			icon: z.string(),
-			name: z.string(),
-			url: z.string().url().optional(),
-		})
-		.strict(),
-});
-
 export const collections = {
 	events,
 	posts,
 	referrals,
-	skills,
 };
