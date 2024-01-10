@@ -13,6 +13,9 @@ export default defineConfig({
 	plugins: [TypographyPlugin, AnimatePlugin],
 	theme: {
 		extend: {
+			animation: {
+				'scroll-text': 'scroll-text 10s linear infinite',
+			},
 			colors: {
 				gray: {
 					50: '#f9fafb',
@@ -41,6 +44,12 @@ export default defineConfig({
 			},
 			fontFamily: {
 				sans: ['Inter', ...defaultTheme.fontFamily.sans],
+			},
+			keyframes: {
+				'scroll-text': {
+					'0%': { transform: 'translate3d(0, 0, 0)' },
+					'100%': { transform: 'translate3d(-50%, 0, 0)' },
+				},
 			},
 			scale: {
 				105: '1.05',
