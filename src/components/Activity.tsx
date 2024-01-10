@@ -1,0 +1,35 @@
+import { cn } from '~/utils/cn';
+import { DISOCRD_ACCOUNT_ID } from '~/constants';
+import { useLanyard } from '~/utils/lanyard';
+
+export function Activity() {
+	const { loading, status } = useLanyard(DISOCRD_ACCOUNT_ID);
+
+	if (loading || !status || status.discord_status === 'offline') return null;
+
+	return (
+		<a
+			class='default-transition default-focus absolute bottom-2 right-2 z-20 flex h-4 w-4 rounded-full ring-4 ring-white animate-in fade-in zoom-in md:h-5 md:w-5 dark:ring-gray-900'
+			href='/'
+		>
+			<span
+				class={cn(
+					'absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 motion-safe:animate-ping',
+					{
+						'bg-red-400': status.discord_status === 'dnd',
+						'bg-yellow-400': status.discord_status === 'idle',
+						'bg-green-400': status.discord_status === 'online',
+					},
+				)}
+			></span>
+
+			<span
+				class={cn('relative inline-flex h-4 w-4 rounded-full bg-green-500 md:h-5 md:w-5', {
+					'bg-red-500': status.discord_status === 'dnd',
+					'bg-yellow-500': status.discord_status === 'idle',
+					'bg-green-500': status.discord_status === 'online',
+				})}
+			></span>
+		</a>
+	);
+}

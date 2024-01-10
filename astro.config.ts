@@ -6,6 +6,7 @@ import compress from 'astro-compress';
 import global from 'astro-global';
 import JSON5 from 'json5';
 import mdx from '@astrojs/mdx';
+import preact from '@astrojs/preact';
 import RehypeAutolinkHeadings from 'rehype-autolink-headings';
 import robots from 'astro-robots-txt';
 import sitemap from '@astrojs/sitemap';
@@ -35,6 +36,7 @@ export default defineConfig({
 	integrations: [
 		global(),
 		mdx(),
+		preact(),
 		robots(),
 		sitemap(),
 		tailwind(),
