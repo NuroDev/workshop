@@ -48,12 +48,12 @@ const { limit, showHeader = true } = Astro.props;
 					href={`/writing/${post.slug}`}
 				>
 					<div class='space-y-2 selection:bg-primary-500 selection:text-white'>
-						<h3
+						<h2
 							class='text-2xl font-semibold leading-6 text-gray-900 dark:text-white'
 							transition:name={`post-title-${post.slug}`}
 						>
 							{post.data.title}
-						</h3>
+						</h2>
 
 						<time
 							datetime={post.data.publishedAt.toISOString()}
