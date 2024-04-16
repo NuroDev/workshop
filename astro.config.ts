@@ -23,14 +23,7 @@ export default defineConfig({
 		imageService: 'passthrough',
 		wasmModuleImports: true,
 	}),
-	integrations: [
-		global(),
-		mdx(),
-		preact(),
-		robots(),
-		sitemap(),
-		tailwind(),
-	],
+	integrations: [global(), mdx(), preact(), robots(), sitemap(), tailwind()],
 	markdown: {
 		shikiConfig: {
 			// These themes are forked / downloaded from the official Tokyo night theme repository
@@ -38,7 +31,9 @@ export default defineConfig({
 			//
 			// However, the themse use JSON5 / JSONC (JSON with comments) which is not supported by
 			// by the standard JSON parser. So we use JSON5 to parse the json files.
-			theme: JSON5.parse(readFileSync('./src/assets/shiki/tokyo-night-color-theme.json', 'utf-8')),
+			theme: JSON5.parse(
+				readFileSync('./src/assets/shiki/tokyo-night-color-theme.json', 'utf-8'),
+			),
 		},
 		rehypePlugins: [RehypeAutolinkHeadings],
 		syntaxHighlight: 'shiki',
