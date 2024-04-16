@@ -2,9 +2,9 @@ import { SITE_TITLE } from '~/constants';
 
 import type { CollectionEntry } from 'astro:content';
 
-type NoteOGProps = CollectionEntry<'posts'>;
+type PostOGProps = CollectionEntry<'posts'>;
 
-export const NoteOG = ({}: NoteOGProps) => (
+export const PostOG = ({}: PostOGProps) => (
 	<div tw='w-full h-full flex items-center justify-center relative px-22 bg-white'>
 		<div tw='w-[200px] h-[200px] flex rounded-3xl overflow-hidden'></div>
 

@@ -3,7 +3,7 @@ import Document from '~/layouts/Document.astro';
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 import Hero from '~/components/sections/Hero.astro';
-import Notes from '~/components/sections/Posts.astro';
+import Posts from '~/components/sections/Posts.astro';
 import Referrals from '~/components/sections/Referrals.astro';
 import { SITE_TITLE } from '~/constants';
 
@@ -15,7 +15,7 @@ export const prerender = true;
 <Document>
 	<main class='mx-8 my-24 max-w-md space-y-16 sm:max-w-2xl md:my-48 md:max-w-4xl lg:mx-auto'>
 		<Hero />
-		<Notes limit={4} />
+		<Posts limit={4} />
 		<Referrals />
 	</main>
 
