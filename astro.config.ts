@@ -23,6 +23,9 @@ export default defineConfig({
 		imageService: 'passthrough',
 		wasmModuleImports: true,
 	}),
+	experimental: {
+		contentCollectionJsonSchema: true,
+	},
 	integrations: [global(), mdx(), preact(), robots(), sitemap(), tailwind()],
 	markdown: {
 		shikiConfig: {

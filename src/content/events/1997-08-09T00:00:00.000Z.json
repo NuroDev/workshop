@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/events.schema.json",
 	"date": "1997-08-09T00:00:00.000Z",
 	"title": "Birthday!",
 	"description": "I was born the 9th of August 1997",

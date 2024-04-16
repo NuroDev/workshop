@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/events.schema.json",
 	"date": "2022-12-15T00:00:00.000Z",
 	"title": "Started @ RONIN",
 	"description": "Joined the RONIN team",

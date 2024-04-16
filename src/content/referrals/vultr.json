@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/referrals.schema.json",
 	"bonus": "Free $10 credit over 30 days",
 	"code": "7299996",
 	"color": "#007bfc",

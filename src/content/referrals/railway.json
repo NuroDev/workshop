@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/referrals.schema.json",
 	"code": "nuro",
 	"color": "#853bce",
 	"description": "Build apps. Not infrastructure.",

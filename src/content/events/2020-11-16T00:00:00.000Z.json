@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/events.schema.json",
 	"date": "2020-11-16T00:00:00.000Z",
 	"title": "Started @ Aiming.pro",
 	"description": "Joined the Aiming.pro team",

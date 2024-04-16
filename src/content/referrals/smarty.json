@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/referrals.schema.json",
 	"aliases": ["phone", "sim"],
 	"code": "X704rL",
 	"color": "#8ED6C9",
