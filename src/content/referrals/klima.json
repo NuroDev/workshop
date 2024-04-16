@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/referrals.schema.json",
 	"aliases": ["🌍", "💚", "climate", "eco"],
 	"bonus": "Help save the planet 🌍💚",
 	"code": "xtb2dx",

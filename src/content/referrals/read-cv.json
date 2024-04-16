@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/referrals.schema.json",
 	"aliases": ["cv", "resume"],
 	"code": "nuro",
 	"color": "#000000",

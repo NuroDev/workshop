@@ -1,4 +1,5 @@
 {
+	"$schema": "../../../.astro/collections/referrals.schema.json",
 	"aliases": ["bank"],
 	"code": "d8z35vy",
 	"color": "#ff4d56",
