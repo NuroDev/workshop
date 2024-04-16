@@ -19,7 +19,7 @@ export const GET: APIRoute = async (context) => {
 		description: SITE_DESCRIPTION,
 		site: context.site as URL,
 		items: posts.map((post): RSSFeedItem => {
-			const filePath = new URL(`../../../src/content/posts/${post.id}`, import.meta.url);
+			const filePath = new URL(`../../src/content/posts/${post.id}`, import.meta.url);
 			const lastModifiedAt = new Date(
 				execSync(`git log -1 --pretty="format:%cI" "${filePath.pathname}"`).toString(),
 			);
