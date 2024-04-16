@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
-import compress from 'astro-compress';
+import compress from '@playform/compress';
 import global from 'astro-global';
 import JSON5 from 'json5';
 import mdx from '@astrojs/mdx';
