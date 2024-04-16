@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { ImageResponse } from '@vercel/og';
 
-import { NoteOG } from '~/components/og/Post';
+import { PostOG } from '~/components/og/Post';
 
 import type { CollectionEntry } from 'astro:content';
 
@@ -24,7 +24,7 @@ interface Props {
 }
 
 export async function GET({ props: { post } }: Props) {
-	return new ImageResponse(NoteOG(post), {
+	return new ImageResponse(PostOG(post), {
 		height: 600,
 		width: 1200,
 	});
