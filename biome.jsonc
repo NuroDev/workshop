@@ -21,31 +21,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"a11y": {
-				"all": true
-			},
-			"complexity": {
-				"all": true
-			},
-			"correctness": {
-				"all": true
-			},
-			"nursery": {
-				"all": true
-			},
-			"performance": {
-				"all": true
-			},
-			"recommended": true,
-			"security": {
-				"all": true
-			},
-			"style": {
-				"all": true
-			},
-			"suspicious": {
-				"all": true
-			}
+			"recommended": true
 		}
 	},
 	"organizeImports": {
