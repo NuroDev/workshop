@@ -1,8 +1,8 @@
 ---
-import { ArrowRight } from 'lucide-astro';
-import { format } from 'date-fns';
-import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { format } from 'date-fns';
+import { ArrowRight } from 'lucide-astro';
 
 const posts = await getCollection('posts').then((posts) =>
 	posts

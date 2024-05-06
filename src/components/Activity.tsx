@@ -1,5 +1,5 @@
-import { cn } from '~/utils/cn';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
+import { cn } from '~/utils/cn';
 import { useLanyard } from '~/utils/lanyard';
 
 export function Activity() {
@@ -9,8 +9,7 @@ export function Activity() {
 		return (
 			<div
 				aria-label='View my current Discord Status'
-				class='absolute bottom-2 right-2 z-20 flex h-4 w-4 rounded-full ring-4 ring-white dark:ring-gray-900 md:h-5 md:w-5'
-			>
+				class='absolute bottom-2 right-2 z-20 flex h-4 w-4 rounded-full ring-4 ring-white dark:ring-gray-900 md:h-5 md:w-5'>
 				<span class='relative inline-flex h-4 w-4 rounded-full bg-gray-300 md:h-5 md:w-5' />
 			</div>
 		);
@@ -19,8 +18,7 @@ export function Activity() {
 		<a
 			aria-label='View my current Discord Status'
 			class='default-transition default-focus absolute bottom-2 right-2 z-20 flex h-4 w-4 rounded-full ring-4 ring-white dark:ring-gray-900 md:h-5 md:w-5'
-			href='/'
-		>
+			href='/'>
 			<span
 				class={cn(
 					'absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 motion-safe:animate-ping',
@@ -30,15 +28,18 @@ export function Activity() {
 						'bg-green-400': status.discord_status === 'online',
 					},
 				)}
-			></span>
+			/>
 
 			<span
-				class={cn('relative inline-flex h-4 w-4 rounded-full bg-green-500 md:h-5 md:w-5', {
-					'bg-red-500': status.discord_status === 'dnd',
-					'bg-yellow-500': status.discord_status === 'idle',
-					'bg-green-500': status.discord_status === 'online',
-				})}
-			></span>
+				class={cn(
+					'relative inline-flex h-4 w-4 rounded-full bg-green-500 md:h-5 md:w-5',
+					{
+						'bg-red-500': status.discord_status === 'dnd',
+						'bg-yellow-500': status.discord_status === 'idle',
+						'bg-green-500': status.discord_status === 'online',
+					},
+				)}
+			/>
 		</a>
 	);
 }
