@@ -16,6 +16,7 @@ export function useLanyard(userId: string) {
 	const [_websocket, setWebsocket] = useState<WebSocket>();
 	const [loading, setLoading] = useState<boolean>(true);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Biome doesn't fully understand the `useEffect` dependencies here.
 	useEffect(() => {
 		const supportsWebSocket = 'WebSocket' in window || 'MozWebSocket' in window;
 		if (!supportsWebSocket)
@@ -49,10 +50,7 @@ export function useLanyard(userId: string) {
 			});
 
 			socket.addEventListener('message', ({ data }) => {
-				const { t, d } = JSON.parse(data) as {
-					t: EventType;
-					d: LanyardData;
-				};
+				const { t, d } = JSON.parse(data) as { t: EventType; d: LanyardData };
 				if (t === 'INIT_STATE' || t === 'PRESENCE_UPDATE') {
 					setStatus(d);
 					if (loading) setLoading(false);
@@ -69,7 +67,7 @@ export function useLanyard(userId: string) {
 			socket.removeEventListener('close', connectWebsocket);
 			socket.close();
 		};
-	}, [loading, userId]);
+	}, [setStatus]);
 
 	return {
 		loading,

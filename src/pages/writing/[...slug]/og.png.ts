@@ -23,7 +23,7 @@ interface Props {
 	props: { post: CollectionEntry<'posts'> };
 }
 
-export async function GET({ props: { post } }: Props) {
+export function GET({ props: { post } }: Props) {
 	return new ImageResponse(PostOG(post), {
 		height: 600,
 		width: 1200,
