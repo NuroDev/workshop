@@ -28,5 +28,5 @@ jobs:
             - name: Install dependencies
               run: pnpm install
 
-            - name: Run `check` script
-              run: pnpm run check
+            - name: Run Biome `check`
+              run: pnpm biome check .
