@@ -43,7 +43,23 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+
+			"a11y": { "all": true },
+			"complexity": { "all": true },
+			"correctness": {
+				// "all": true
+			},
+			"nursery": {
+				"all": true,
+				"noNodejsModules": "off",
+				"noUndeclaredDependencies": "off",
+				"useSortedClasses": "warn"
+			},
+			"performance": { "all": true },
+			"security": { "all": true },
+			"style": {},
+			"suspicious": {}
 		}
 	},
 	"organizeImports": {
