@@ -7,10 +7,10 @@
 		"build": "astro check && astro build",
 		"check": "pnpm run check:astro check:biome",
 		"check:astro": "astro check",
-		"check:biome": "biome check --apply",
+		"check:biome": "biome check --apply .",
 		"dev": "astro dev",
-		"format": "biome format --write",
-		"lint": "biome lint --apply",
+		"format": "biome format --write .",
+		"lint": "biome lint --apply .",
 		"preview": "astro preview",
 		"start": "astro dev"
 	},

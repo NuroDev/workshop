@@ -1,7 +1,13 @@
 {
 	"$schema": "https://biomejs.dev/schemas/1.7.3/schema.json",
 	"files": {
-		"include": ["./**/*.{astro,ts,tsx,json,yml}"],
+		"include": [
+			"./**/*.astro",
+			"./**/*.ts",
+			"./**/*.tsx",
+			"./**/*.json",
+			".github/**/*.yml"
+		],
 		"ignore": [".astro/", "node_modules/", "dist/", "pnpm-lock.yaml"]
 	},
 	"formatter": {
