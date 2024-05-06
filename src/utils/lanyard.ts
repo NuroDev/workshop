@@ -1,6 +1,6 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from 'preact/hooks';
 
-import type { EventType, LanyardData } from "~/types/lanyard";
+import type { EventType, LanyardData } from '~/types/lanyard';
 
 /**
  * Connects to the Lanyard API & listens for updates via a websocket.
@@ -17,7 +17,7 @@ export function useLanyard(userId: string) {
 	const [loading, setLoading] = useState<boolean>(true);
 
 	useEffect(() => {
-		const supportsWebSocket = "WebSocket" in window || "MozWebSocket" in window;
+		const supportsWebSocket = 'WebSocket' in window || 'MozWebSocket' in window;
 		if (!supportsWebSocket)
 			throw new Error("Browser doesn't support WebSocket connections.");
 
@@ -27,11 +27,11 @@ export function useLanyard(userId: string) {
 		function connectWebsocket(): void {
 			if (heartbeat) clearInterval(heartbeat);
 
-			socket = new WebSocket("wss://api.lanyard.rest/socket");
+			socket = new WebSocket('wss://api.lanyard.rest/socket');
 			setWebsocket(socket);
 			setLoading(true);
 
-			socket.addEventListener("open", () => {
+			socket.addEventListener('open', () => {
 				socket.send(
 					JSON.stringify({
 						op: 2,
@@ -48,25 +48,25 @@ export function useLanyard(userId: string) {
 				}, 30_000);
 			});
 
-			socket.addEventListener("message", ({ data }) => {
+			socket.addEventListener('message', ({ data }) => {
 				const { t, d } = JSON.parse(data) as {
 					t: EventType;
 					d: LanyardData;
 				};
-				if (t === "INIT_STATE" || t === "PRESENCE_UPDATE") {
+				if (t === 'INIT_STATE' || t === 'PRESENCE_UPDATE') {
 					setStatus(d);
 					if (loading) setLoading(false);
 				}
 			});
 
-			socket.addEventListener("close", connectWebsocket);
+			socket.addEventListener('close', connectWebsocket);
 		}
 
 		connectWebsocket();
 
 		return () => {
 			clearInterval(heartbeat);
-			socket.removeEventListener("close", connectWebsocket);
+			socket.removeEventListener('close', connectWebsocket);
 			socket.close();
 		};
 	}, [loading, userId]);

@@ -1,7 +1,7 @@
-import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
-import type { ClassValue } from "clsx";
+import type { ClassValue } from 'clsx';
 
 /**
  * A function that allows the conditional classnames from 'clsx' or 'classnames' to be passed into 'tailwind-merge'.
