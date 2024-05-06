@@ -12,11 +12,26 @@
 	},
 	"formatter": {
 		"enabled": true,
+
+		"attributePosition": "multiline",
 		"indentStyle": "tab",
 		"indentWidth": 4,
+		"lineEnding": "crlf",
 		"lineWidth": 90
 	},
 	"javascript": {
+		"formatter": {
+			"enabled": true,
+
+			"arrowParentheses": "always",
+			"attributePosition": "multiline",
+			"bracketSameLine": true,
+			"bracketSpacing": true,
+			"jsxQuoteStyle": "single",
+			"quoteStyle": "single",
+			"semicolons": "always",
+			"trailingComma": "all"
+		},
 		"globals": ["Astro"]
 	},
 	"linter": {
