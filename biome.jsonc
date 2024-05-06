@@ -22,7 +22,7 @@
 		"attributePosition": "multiline",
 		"indentStyle": "tab",
 		"indentWidth": 4,
-		"lineEnding": "crlf",
+		"lineEnding": "lf",
 		"lineWidth": 90
 	},
 	"javascript": {
