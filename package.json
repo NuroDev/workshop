@@ -5,11 +5,12 @@
 	"scripts": {
 		"astro": "astro",
 		"build": "astro check && astro build",
-		"check": "astro check",
+		"check": "$npm_execpath run check:astro && $npm_execpath run check:biome",
+		"check:astro": "astro check",
+		"check:biome": "biome check --apply",
 		"dev": "astro dev",
-		"lint:apply": "biome lint --apply",
-		"lint:check": "biome check --apply",
-		"lint:format": "biome format --write",
+		"format": "biome format --write",
+		"lint": "biome lint --apply",
 		"preview": "astro preview",
 		"start": "astro dev"
 	},
