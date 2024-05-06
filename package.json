@@ -7,9 +7,10 @@
 		"build": "astro check && astro build",
 		"check": "astro check",
 		"dev": "astro dev",
-		"format": "prettier --write .",
+		"lint:apply": "biome lint --apply",
+		"lint:check": "biome check --apply",
+		"lint:format": "biome format --write",
 		"preview": "astro preview",
-		"lint": "eslint --fix 'src/**/*.{js,ts,jsx,tsx,astro}'",
 		"start": "astro dev"
 	},
 	"dependencies": {
@@ -37,16 +38,10 @@
 		"tailwindcss-animate": "^1.0.7"
 	},
 	"devDependencies": {
+		"@biomejs/biome": "^1.7.3",
 		"@total-typescript/ts-reset": "^0.5.1",
 		"@types/howler": "^2.2.11",
-		"@typescript-eslint/parser": "^6.21.0",
-		"eslint": "^8.57.0",
-		"eslint-plugin-astro": "^0.31.4",
 		"json5": "^2.2.3",
-		"prettier": "^3.2.5",
-		"prettier-config-standard": "^7.0.0",
-		"prettier-plugin-astro": "^0.12.3",
-		"prettier-plugin-tailwindcss": "^0.5.14",
 		"typescript": "^5.4.5"
 	}
 }
