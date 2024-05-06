@@ -1,7 +1,7 @@
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from "clsx";
 
 /**
  * A function that allows the conditional classnames from 'clsx' or 'classnames' to be passed into 'tailwind-merge'.
@@ -10,4 +10,4 @@ import type { ClassValue } from 'clsx';
  *
  * @see https://akhilaariyachandra.com/snippets/using-clsx-or-classnames-with-tailwind-merge
  */
-export const cn = (...args: ClassValue[]) => twMerge(clsx(args));
+export const cn = (...args: Array<ClassValue>) => twMerge(clsx(args));
