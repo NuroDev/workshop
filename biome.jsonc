@@ -8,6 +8,9 @@
 		"indentStyle": "tab",
 		"indentWidth": 4
 	},
+	"javascript": {
+		"globals": ["Astro"]
+	},
 	"linter": {
 		"enabled": true,
 		"rules": {
