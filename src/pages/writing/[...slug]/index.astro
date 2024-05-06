@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
 
-import { SITE_TITLE } from '~/constants';
-import * as components from '~/components/PostContent';
-import Document from '~/layouts/Document.astro';
 import Head from '~/components/Head.astro';
+import * as components from '~/components/PostContent';
+import { SITE_TITLE } from '~/constants';
+import Document from '~/layouts/Document.astro';
 
 import type { CollectionEntry } from 'astro:content';
 

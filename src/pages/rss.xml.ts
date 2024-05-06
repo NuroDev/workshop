@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 
-import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import rss from '@astrojs/rss';
 
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 
@@ -19,9 +19,14 @@ export const GET: APIRoute = async (context) => {
 		description: SITE_DESCRIPTION,
 		site: context.site as URL,
 		items: posts.map((post): RSSFeedItem => {
-			const filePath = new URL(`../../src/content/posts/${post.id}`, import.meta.url);
+			const filePath = new URL(
+				`../../src/content/posts/${post.id}`,
+				import.meta.url,
+			);
 			const lastModifiedAt = new Date(
-				execSync(`git log -1 --pretty="format:%cI" "${filePath.pathname}"`).toString(),
+				execSync(
+					`git log -1 --pretty="format:%cI" "${filePath.pathname}"`,
+				).toString(),
 			);
 
 			return {
