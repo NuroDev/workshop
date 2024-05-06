@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
 
 import Head from '~/components/Head.astro';
-import * as components from '~/components/PostContent';
+import { Components } from '~/components/PostContent';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 
@@ -99,7 +99,7 @@ const openGraphImageUrl = new URL(`${Astro.url.pathname}/og.png`, Astro.site);
 			<section
 				class='prose mx-auto max-w-4xl scroll-smooth dark:prose-invert prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl'
 			>
-				<Content components={components} />
+				<Content components={Components} />
 			</section>
 		</article>
 	</main>
