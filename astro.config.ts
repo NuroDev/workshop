@@ -1,26 +1,26 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync } from "node:fs";
 
-import { defineConfig } from 'astro/config';
-import cloudflare from '@astrojs/cloudflare';
-import global from 'astro-global';
-import JSON5 from 'json5';
-import mdx from '@astrojs/mdx';
-import preact from '@astrojs/preact';
-import RehypeAutolinkHeadings from 'rehype-autolink-headings';
-import robots from 'astro-robots-txt';
-import sitemap from '@astrojs/sitemap';
-import tailwind from '@astrojs/tailwind';
+import cloudflare from "@astrojs/cloudflare";
+import mdx from "@astrojs/mdx";
+import preact from "@astrojs/preact";
+import sitemap from "@astrojs/sitemap";
+import tailwind from "@astrojs/tailwind";
+import global from "astro-global";
+import robots from "astro-robots-txt";
+import { defineConfig } from "astro/config";
+import JSON5 from "json5";
+import RehypeAutolinkHeadings from "rehype-autolink-headings";
 
 export function getSite(): string {
 	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
 	if (import.meta.env.SITE) return import.meta.env.SITE;
-	return 'https://nuro.dev';
+	return "https://nuro.dev";
 }
 
 // https://astro.build/config
 export default defineConfig({
 	adapter: cloudflare({
-		imageService: 'passthrough',
+		imageService: "passthrough",
 		wasmModuleImports: true,
 	}),
 	experimental: {
@@ -35,12 +35,15 @@ export default defineConfig({
 			// However, the themse use JSON5 / JSONC (JSON with comments) which is not supported by
 			// by the standard JSON parser. So we use JSON5 to parse the json files.
 			theme: JSON5.parse(
-				readFileSync('./src/assets/shiki/tokyo-night-color-theme.json', 'utf-8'),
+				readFileSync(
+					"./src/assets/shiki/tokyo-night-color-theme.json",
+					"utf-8",
+				),
 			),
 		},
 		rehypePlugins: [RehypeAutolinkHeadings],
-		syntaxHighlight: 'shiki',
+		syntaxHighlight: "shiki",
 	},
-	output: 'server',
+	output: "server",
 	site: getSite(),
 });
