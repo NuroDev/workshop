@@ -58,8 +58,20 @@
 			},
 			"performance": { "all": true },
 			"security": { "all": true },
-			"style": {},
-			"suspicious": {}
+			"style": {
+				"all": true,
+				"noDefaultExport": "off",
+				"useBlockStatements": "off",
+				"useConsistentArrayType": {
+					"options": {
+						"syntax": "generic"
+					}
+				},
+				"useFilenamingConvention": "off",
+				"useNamingConvention": "off",
+				"useShorthandArrayType": "off"
+			},
+			"suspicious": { "all": true }
 		}
 	},
 	"organizeImports": {
