@@ -44,5 +44,10 @@
 	},
 	"organizeImports": {
 		"enabled": true
+	},
+	"vcs": {
+		"clientKind": "git",
+		"defaultBranch": "main",
+		"enabled": true
 	}
 }
