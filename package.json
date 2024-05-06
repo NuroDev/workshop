@@ -5,7 +5,9 @@
 	"scripts": {
 		"astro": "astro",
 		"build": "astro check && astro build",
-		"check": "astro check",
+		"check": "pnpm run check:astro check:biome",
+		"check:astro": "astro check",
+		"check:biome": "biome check .",
 		"dev": "astro dev",
 		"format": "biome format --write .",
 		"lint": "biome lint --apply .",
