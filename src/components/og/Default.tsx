@@ -1,6 +1,6 @@
 import { SITE_TITLE } from '~/constants';
 
-type DefaultOGProps = {};
+type DefaultOGProps = object;
 
 export const DefaultOG = (_props: DefaultOGProps) => (
 	<div tw='w-full h-full flex items-center justify-center relative px-22 bg-white'>
