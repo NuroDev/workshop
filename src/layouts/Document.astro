@@ -1,0 +1,14 @@
+---
+import { ViewTransitions } from 'astro:transitions';
+---
+
+<!doctype html>
+<html class='scroll-smooth antialiased' lang='en'>
+	<head>
+		<ViewTransitions />
+		<slot name='head' />
+	</head>
+	<body class='bg-white font-sans text-gray-800'>
+		<slot />
+	</body>
+</html>
