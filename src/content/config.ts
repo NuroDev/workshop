@@ -4,6 +4,8 @@ const events = defineCollection({
 	type: 'data',
 	schema: z
 		.object({
+			$schema: z.string().optional(),
+
 			title: z.string(),
 			description: z.string().optional(),
 			date: z.coerce.date(),
@@ -41,6 +43,8 @@ const referrals = defineCollection({
 	type: 'data',
 	schema: z
 		.object({
+			$schema: z.string().optional(),
+
 			aliases: z.array(z.string()).optional(),
 			bonus: z.string().optional(),
 			code: z.string(),
