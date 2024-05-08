@@ -3,11 +3,16 @@
 	"type": "module",
 	"version": "0.0.1",
 	"scripts": {
+		"astro": "astro",
+		"build": "astro build",
+		"check": "pnpm run check:astro check:biome",
+		"check:astro": "astro check",
+		"check:biome": "biome check .",
 		"dev": "astro dev",
-		"start": "astro dev",
-		"build": "astro check && astro build",
+		"format": "biome format --write .",
+		"lint": "biome lint --apply .",
 		"preview": "astro preview",
-		"astro": "astro"
+		"start": "astro dev"
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.6.0",
