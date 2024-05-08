@@ -1,86 +1,86 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.7.3/schema.json",
-  "files": {
-    "include": [
-      "./**/*.astro",
-      "./**/*.ts",
-      "./**/*.tsx",
-      "./**/*.json",
-      ".github/**/*.yml"
-    ],
-    "ignore": [
-      ".astro/",
-      "dist/",
-      "node_modules/",
-      "pnpm-lock.yaml",
-      "src/assets/shiki/*.json"
-    ]
-  },
-  "formatter": {
-    "enabled": true,
+	"$schema": "https://biomejs.dev/schemas/1.7.3/schema.json",
+	"files": {
+		"include": [
+			"./**/*.astro",
+			"./**/*.ts",
+			"./**/*.tsx",
+			"./**/*.json",
+			".github/**/*.yml"
+		],
+		"ignore": [
+			".astro/",
+			"dist/",
+			"node_modules/",
+			"pnpm-lock.yaml",
+			"src/assets/shiki/*.json"
+		]
+	},
+	"formatter": {
+		"enabled": true,
 
-    "attributePosition": "multiline",
-    "indentStyle": "tab",
-    "indentWidth": 4,
-    "lineEnding": "lf",
-    "lineWidth": 90
-  },
-  "javascript": {
-    "formatter": {
-      "enabled": true,
+		"attributePosition": "multiline",
+		"indentStyle": "tab",
+		"indentWidth": 4,
+		"lineEnding": "lf",
+		"lineWidth": 90
+	},
+	"javascript": {
+		"formatter": {
+			"enabled": true,
 
-      "arrowParentheses": "always",
-      "attributePosition": "multiline",
-      "bracketSameLine": true,
-      "bracketSpacing": true,
-      "jsxQuoteStyle": "single",
-      "quoteStyle": "single",
-      "semicolons": "always",
-      "trailingComma": "all"
-    },
-    "globals": ["Astro"]
-  },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": true,
+			"arrowParentheses": "always",
+			"attributePosition": "multiline",
+			"bracketSameLine": true,
+			"bracketSpacing": true,
+			"jsxQuoteStyle": "single",
+			"quoteStyle": "single",
+			"semicolons": "always",
+			"trailingComma": "all"
+		},
+		"globals": ["Astro"]
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
 
-      "a11y": { "all": true },
-      "complexity": { "all": true },
-      "correctness": {
-        // "all": true
-      },
-      "nursery": {
-        "all": true,
-        "noNodejsModules": "off",
-        "noUndeclaredDependencies": "off",
-        "useSortedClasses": "warn"
-      },
-      "performance": { "all": true },
-      "security": { "all": true },
-      "style": {
-        "all": true,
-        "noDefaultExport": "off",
-        "useBlockStatements": "off",
-        "useConsistentArrayType": {
-          "level": "warn",
-          "options": {
-            "syntax": "generic"
-          }
-        },
-        "useFilenamingConvention": "off",
-        "useNamingConvention": "off",
-        "useShorthandArrayType": "off"
-      },
-      "suspicious": { "all": true }
-    }
-  },
-  "organizeImports": {
-    "enabled": true
-  },
-  "vcs": {
-    "clientKind": "git",
-    "defaultBranch": "main",
-    "enabled": true
-  }
+			"a11y": { "all": true },
+			"complexity": { "all": true },
+			"correctness": {
+				// "all": true
+			},
+			"nursery": {
+				"all": true,
+				"noNodejsModules": "off",
+				"noUndeclaredDependencies": "off",
+				"useSortedClasses": "warn"
+			},
+			"performance": { "all": true },
+			"security": { "all": true },
+			"style": {
+				"all": true,
+				"noDefaultExport": "off",
+				"useBlockStatements": "off",
+				"useConsistentArrayType": {
+					"level": "warn",
+					"options": {
+						"syntax": "generic"
+					}
+				},
+				"useFilenamingConvention": "off",
+				"useNamingConvention": "off",
+				"useShorthandArrayType": "off"
+			},
+			"suspicious": { "all": true }
+		}
+	},
+	"organizeImports": {
+		"enabled": true
+	},
+	"vcs": {
+		"clientKind": "git",
+		"defaultBranch": "main",
+		"enabled": true
+	}
 }
