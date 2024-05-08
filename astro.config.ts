@@ -21,7 +21,6 @@ export function getSite(): string {
 export default defineConfig({
 	adapter: cloudflare({
 		imageService: 'passthrough',
-		wasmModuleImports: true,
 	}),
 	experimental: {
 		contentCollectionJsonSchema: true,
@@ -43,4 +42,9 @@ export default defineConfig({
 	},
 	output: 'server',
 	site: getSite(),
+	vite: {
+		ssr: {
+			external: ['node:async_hooks', 'node:child_process'],
+		},
+	},
 });
