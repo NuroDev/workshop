@@ -26,11 +26,11 @@ Inside of your Astro project, you'll see the following folders and files:
 │   ├── styles/
 │   ├── types/
 │   └── utils/
-├── .eslintrc.cjs
 ├── astro.config.ts
-├── prettier.config.cjs
-├── README.md
+├── biome.jsonc
 ├── package.json
+├── pnpm-lock.yaml
+├── README.md
 ├── tailwind.config.ts
 └── tsconfig.json
 ```
@@ -61,8 +61,3 @@ All commands are run from the root of the project, from a terminal:
 | `pnpm run preview`         | Preview your build locally, before deploying     |
 | `pnpm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `pnpm run astro -- --help` | Get help using the Astro CLI                     |
-
-## Credit
-
-This theme is based off of the lovely
-[Bear Blog](https://github.com/HermanMartinus/bearblog/).
