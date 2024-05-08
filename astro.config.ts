@@ -45,6 +45,8 @@ export default defineConfig({
 	site: getSite(),
 	vite: {
 		ssr: {
+			// Required for `/rss.xml` to work as we spawn a process
+			// to extract the last modified date of the post from git
 			external: ['node:async_hooks', 'node:child_process'],
 		},
 	},
