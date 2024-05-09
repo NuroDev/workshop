@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+
+import avatarSrc from '~/assets/avatar.jpg';
+---
+
+<section class='flex flex-col gap-8' id='hero'>
+	<div>
+		<span class='relative inline-flex'>
+			<Image
+				alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
+				class='z-10 h-24 w-24 rounded-full lg:h-32 lg:w-32'
+				height={128}
+				src={avatarSrc}
+				width={128}
+			/>
+
+			<div
+				class='absolute h-24 w-24 rounded-full bg-gray-100 motion-safe:animate-pulse lg:h-32 lg:w-32'
+			>
+			</div>
+		</span>
+	</div>
+
+	<div
+		class='max-w-3xl space-y-4 font-semibold not-italic leading-9 tracking-tighter selection:bg-primary-500 selection:text-white'
+	>
+		<h1 class='text-4xl text-black' transition:name='title'>
+			Hey, I'm Ben ─ an engineer
+		</h1>
+
+		<h3 class='text-3xl text-gray-300' transition:name='sub-title'>
+			Crafting unique & beautiful experiences, one line of code at a time.
+		</h3>
+	</div>
+</section>
