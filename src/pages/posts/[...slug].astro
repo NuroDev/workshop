@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import { format } from 'date-fns';
+
+import Head from '~/components/Head.astro';
+import { SITE_TITLE } from '~/constants';
+import Document from '~/layouts/Document.astro';
+
+import type { CollectionEntry } from 'astro:content';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+	const posts = await getCollection('posts');
+
+	return posts
+		.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
+		.map((props) => ({
+			params: { slug: props.slug },
+			props,
+		}));
+}
+
+type Props = CollectionEntry<'posts'>;
+
+const { render: renderPost, data: post } = Astro.props;
+const { Content, remarkPluginFrontmatter } = await renderPost();
+
+const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
+---
+
+<Head
+	title={`${post.title} ─ ${SITE_TITLE}`}
+	description={post.description}
+	publishedAt={post.publishedAt.toISOString()}
+	modifiedAt={lastModifiedAt.toISOString()}
+	type='article'
+/>
+
+<Document>	
+	<main class="flex flex-col h-full mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+		<article class="space-y-4">
+			<header>
+				<h1 class='text-5xl font-extrabold text-black'>{post.title}</h1>
+
+				<time
+					class='text-xl font-normal text-gray-400'
+					datetime={post.publishedAt.toISOString()}
+				>
+					{format(post.publishedAt, 'PPP')}
+				</time>
+			</header>
+
+			<section class="prose mx-auto max-w-4xl scroll-smooth prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl">
+				<Content />
+			</section>
+		</article>
+	</main>
+</Document>
