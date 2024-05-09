@@ -37,7 +37,8 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 							<Icon class="w-4 h-4" />
 							<p>{event.title}</p>
 						</div>
-						<time class="text-gray-400 font-light" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
+
+						<time class="text-gray-400 font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
 					</Component>
 
 					{i+1 !== events.length && <hr class="border-gray-100" />}
