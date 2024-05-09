@@ -1,3 +1,4 @@
+import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import tailwind from '@astrojs/tailwind';
 import { defineConfig } from 'astro/config';
@@ -11,6 +12,7 @@ function getSite(): string {
 
 // https://astro.build/config
 export default defineConfig({
+	adapter: cloudflare(),
 	experimental: {
 		contentCollectionJsonSchema: true,
 	},
@@ -19,5 +21,6 @@ export default defineConfig({
 		rehypePlugins: [RehypeAutolinkHeadings],
 		syntaxHighlight: 'shiki',
 	},
+	output: 'hybrid',
 	site: getSite(),
 });
