@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
 
+import avatarSrc from '~/assets/avatar.jpg';
 import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
@@ -44,20 +46,37 @@ const Icon = (await import('lucide-astro').then(
 
 <Document>	
 	<main class="flex flex-col h-full mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 space-y-8">
-		<article class="space-y-4">
-			<header class="space-y-3">
+		<article class="space-y-8">
+			<header class="space-y-8">
 				<Icon class="w-10 h-10" />
 
 				<h1 class='text-5xl font-extrabold text-black'>{post.title}</h1>
 
-				<p>
+				<div class="w-full inline-flex items-center gap-8 text-gray-500 my-8 font-medium text-2xl">
+					<div class='relative inline-flex h-12 w-12'>
+						<Image
+							alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
+							class='z-10 h-full w-full rounded-full '
+							height={256}
+							src={avatarSrc}
+							width={256}
+						/>
+			
+						<div
+							class='absolute h-full w-full rounded-full bg-gray-100 motion-safe:animate-pulse'
+						>
+						</div>
+					</div>
+					
+					<hr class="border border-gray-200 grow" />
+
 					<time
 						class='text-xl font-normal text-gray-400'
 						datetime={post.publishedAt.toISOString()}
 					>
 						{format(post.publishedAt, 'dd-MM-yyyy')}
 					</time>
-				</p>
+				</div>
 			</header>
 
 			<section class="prose mx-auto max-w-4xl scroll-smooth prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl">
