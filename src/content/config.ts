@@ -12,6 +12,21 @@ const events = defineCollection({
 		.strict(),
 });
 
+const posts = defineCollection({
+	type: 'content',
+	schema: () =>
+		z
+			.object({
+				description: z.string(),
+				draft: z.boolean().optional().default(false),
+				lastModifiedAt: z.coerce.date().optional(),
+				publishedAt: z.coerce.date(),
+				title: z.string(),
+			})
+			.strict(),
+});
+
 export const collections = {
 	events,
+	posts,
 };
