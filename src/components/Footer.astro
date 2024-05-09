@@ -1,0 +1,30 @@
+---
+import { Github, Twitter } from 'lucide-astro';
+
+const twitterFollowUrl = new URL('https://twitter.com/intent/follow');
+twitterFollowUrl.searchParams.set('original_referer', 'https://nuro.dev');
+twitterFollowUrl.searchParams.set('twgr', 'nurodev');
+twitterFollowUrl.searchParams.set('screen_name', 'nurodev');
+twitterFollowUrl.searchParams.set('twterm', 'follow');
+
+const githubUrl = new URL('https://github.com/nurodev');
+---
+
+<footer class="h-full mx-auto max-w-3xl pb-8 sm:pb-32">
+	<div class="mx-auto max-w-7xl px-6 py-12 md:flex md:items-center md:justify-between lg:px-8">
+		<div class="flex justify-center space-x-2 md:order-2">
+			<a href={twitterFollowUrl.href} class="text-gray-400 hover:text-gray-500 bg-white hover:bg-gray-50 border border-white hover:border-gray-100 rounded-md p-2 default-transition default-focus">
+				<span class="sr-only">Twitter</span>
+				<Twitter class="h-5 w-5" />
+			</a>
+			<a href={githubUrl.href} class="text-gray-400 hover:text-gray-500 bg-white hover:bg-gray-50 border border-white hover:border-gray-100 rounded-md p-2 default-transition default-focus">
+				<span class="sr-only">GitHub</span>
+				<Github class="h-5 w-5" />
+			</a>
+		</div>
+		
+		<div class="mt-8 md:order-1 md:mt-0">
+			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
+		</div>
+	</div>
+</footer>
