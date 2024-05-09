@@ -1,6 +1,6 @@
-import { defineConfig } from 'astro/config';
-
+import mdx from '@astrojs/mdx';
 import tailwind from '@astrojs/tailwind';
+import { defineConfig } from 'astro/config';
 
 function getSite(): string {
 	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
@@ -13,6 +13,6 @@ export default defineConfig({
 	experimental: {
 		contentCollectionJsonSchema: true,
 	},
-	integrations: [tailwind()],
+	integrations: [tailwind(), mdx()],
 	site: getSite(),
 });
