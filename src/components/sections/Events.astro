@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
+import type { LucideComponent } from '~/types/lucide';
 import { cn } from '~/utils/cn';
 
 const events = await getCollection('events');
@@ -10,8 +11,8 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 <section class="space-y-5" id="events">
 	<h2 class="text-xl font-semibold">Events</h2>
 
-		{sortedEvents.map(({data: event}, i) => {
 	<ul class="flex flex-col space-y-1">
+		{sortedEvents.map(async ({data: event}, i) => {
 			const hasUrl = 'url' in event;
 			const Component = hasUrl ? 'a' : 'div';
 
@@ -20,6 +21,8 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 				target: '_blank',
 				rel: 'noopener noreferrer',
 			} : {};
+
+			const Icon = await import('lucide-astro').then((res) => res[event.icon]) as LucideComponent;
 
 			return (
 				<>
@@ -30,8 +33,11 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 						)}
 						{...anchorProps}
 					>
+						<div class="text-gray-400 font-semibold flex items-center space-x-2">
+							<Icon class="w-4 h-4" />
+							<p>{event.title}</p>
+						</div>
 						<time class="text-gray-400 font-light" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
-						<p class="text-gray-400 font-semibold">{event.title}</p>
 					</Component>
 
 					{i+1 !== events.length && <hr class="border-gray-100" />}

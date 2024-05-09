@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
+import type { LucideComponent } from '~/types/lucide';
 
 const posts = await getCollection('posts');
 const sortedPosts = posts
@@ -12,15 +13,22 @@ const sortedPosts = posts
 	<h2 class="text-xl font-semibold">Writing</h2>
 
 	<ul class="flex flex-col space-y-2">
-		{sortedPosts.map(({ data: post, slug }, i) => (
-			<>
-				<a href={`/posts/${slug}`} class="hover:bg-gray-50 flex items-center space-x-4 p-2.5 rounded-md default-transition default-focus">
-					<time class="text-gray-400 font-light text-sm" transition:name={`post-published-at-${slug}`}>{format(post.publishedAt, 'dd-MM-yyyy')}</time>
-					<p class="text-gray-400 font-semibold" transition:name={`post-title-${slug}`}>{post.title}</p>
-				</a>
+		{sortedPosts.map(async ({ data: post, slug }, i) => {
+			const Icon = await import('lucide-astro').then((res) => res[post.icon]) as LucideComponent;
 
-				{i+1 !== posts.length && <hr class="border-gray-100" />}
-			</>
-		))}
+			return (
+				<>
+					<a href={`/posts/${slug}`} class="hover:bg-gray-50 border border-white hover:border-gray-100 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus">
+						<div class="text-gray-400 font-semibold flex items-center space-x-3">
+							<Icon class="w-4 h-4" />
+							<p transition:name={`post-title-${slug}`}>{post.title}</p>
+						</div>
+						<time class="text-gray-400 font-light text-sm" transition:name={`post-published-at-${slug}`}>{format(post.publishedAt, 'dd-MM-yyyy')}</time>
+					</a>
+
+					{i+1 !== posts.length && <hr class="border-gray-100" />}
+				</>
+			)
+		})}
 	</ul>
 </section>

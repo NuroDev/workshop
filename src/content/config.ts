@@ -1,4 +1,8 @@
 import { defineCollection, z } from 'astro:content';
+// biome-ignore lint/style/noNamespaceImport: This only affects SSG so this is fine to use here.
+import * as Icons from 'lucide-astro';
+
+const IconKeys = Object.keys(Icons) as [string, ...Array<string>];
 
 const events = defineCollection({
 	type: 'data',
@@ -6,6 +10,7 @@ const events = defineCollection({
 		.object({
 			$schema: z.string().optional(),
 			date: z.coerce.date(),
+			icon: z.enum(IconKeys),
 			title: z.string(),
 			url: z.string().optional(),
 		})
@@ -19,6 +24,7 @@ const posts = defineCollection({
 			.object({
 				description: z.string(),
 				draft: z.boolean().optional().default(false),
+				icon: z.enum(IconKeys).default('Newspaper'),
 				lastModifiedAt: z.coerce.date().optional(),
 				publishedAt: z.coerce.date(),
 				title: z.string(),
