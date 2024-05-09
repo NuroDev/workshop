@@ -1,0 +1,26 @@
+---
+const posts = [
+	{
+		title: 'Hello World',
+		date: '05-09-2024',
+		url: '/posts/hello-world',
+	},
+];
+---
+
+<section class="space-y-5 pt-8" id="writing">
+	<h2 class="text-xl font-semibold">Writing</h2>
+
+	<ul class="flex flex-col space-y-2">
+		{posts.map((post, i) => (
+			<>
+				<a href={post.url} class="hover:bg-gray-50 flex items-center space-x-4 p-2.5 rounded-md">
+					<time class="text-gray-400 font-light text-sm">{post.date}</time>
+					<p class="text-gray-400 font-semibold">{post.title}</p>
+				</a>
+
+				{i !== posts.length && <hr class="border-gray-100" />}
+			</>
+		))}
+	</ul>
+</section>
