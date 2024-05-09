@@ -1,0 +1,7 @@
+.default-transition {
+	@apply transition duration-300 ease-in-out;
+}
+
+.default-focus {
+	@apply focus:outline-none focus:ring focus:ring-blue-500 focus:ring-offset-2;
+}
