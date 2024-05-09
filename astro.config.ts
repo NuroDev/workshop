@@ -10,6 +10,9 @@ function getSite(): string {
 
 // https://astro.build/config
 export default defineConfig({
+	experimental: {
+		contentCollectionJsonSchema: true,
+	},
 	integrations: [tailwind()],
 	site: getSite(),
 });
