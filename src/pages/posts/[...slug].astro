@@ -7,6 +7,7 @@ import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 
 import type { CollectionEntry } from 'astro:content';
+import type { LucideComponent } from '~/types/lucide';
 
 export const prerender = true;
 
@@ -21,12 +22,16 @@ export async function getStaticPaths() {
 		}));
 }
 
-type Props = CollectionEntry<'posts'>;
+export type Props = CollectionEntry<'posts'>;
 
-const { render: renderPost, data: post } = Astro.props;
+const { render: renderPost, data: post, slug } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await renderPost();
 
 const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
+
+const Icon = (await import('lucide-astro').then(
+	(res) => res[post.icon],
+)) as LucideComponent;
 ---
 
 <Head
@@ -40,15 +45,20 @@ const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
 <Document>	
 	<main class="flex flex-col h-full mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 space-y-8">
 		<article class="space-y-4">
-			<header>
-				<h1 class='text-5xl font-extrabold text-black'>{post.title}</h1>
+			<header class="space-y-3">
+				<Icon class="w-10 h-10" transition:name={`post-icon-${slug}`} />
 
-				<time
-					class='text-xl font-normal text-gray-400'
-					datetime={post.publishedAt.toISOString()}
-				>
-					{format(post.publishedAt, 'PPP')}
-				</time>
+				<h1 class='text-5xl font-extrabold text-black' transition:name={`post-title-${slug}`}>{post.title}</h1>
+
+				<p>
+					<time
+						class='text-xl font-normal text-gray-400'
+						datetime={post.publishedAt.toISOString()}
+						transition:name={`post-published-at-${slug}`}
+					>
+						{format(post.publishedAt, 'dd-MM-yyyy')}
+					</time>
+				</p>
 			</header>
 
 			<section class="prose mx-auto max-w-4xl scroll-smooth prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl">
