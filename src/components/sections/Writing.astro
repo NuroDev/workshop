@@ -18,13 +18,13 @@ const sortedPosts = posts
 
 			return (
 				<>
-					<a href={`/posts/${slug}`} class="hover:bg-gray-50 border border-white hover:border-gray-100 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus">
+					<a href={`/posts/${slug}`} class="bg-white hover:bg-gray-50 border border-white hover:border-gray-100 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus">
 						<div class="text-gray-400 font-semibold flex items-center space-x-3">
 							<Icon class="w-4 h-4" />
-							<p transition:name={`post-title-${slug}`}>{post.title}</p>
+							<p>{post.title}</p>
 						</div>
 
-						<time class="text-gray-400 font-normal text-sm" transition:name={`post-published-at-${slug}`}>{format(post.publishedAt, 'dd-MM-yyyy')}</time>
+						<time class="text-gray-400 font-normal text-sm">{format(post.publishedAt, 'dd-MM-yyyy')}</time>
 					</a>
 
 					{i+1 !== posts.length && <hr class="border-gray-100" />}
