@@ -1,6 +1,7 @@
 {
 	"$schema": "../../../.astro/collections/events.schema.json",
 	"date": "2018-10-11T00:00:00.000Z",
+	"icon": "PocketKnife",
 	"title": "Joined @ Stink Studios",
 	"url": "https://stinkstudios.com/"
 }
