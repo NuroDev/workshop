@@ -28,17 +28,17 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 				<>
 					<Component
 						class={cn(
-							"flex items-center justify-between space-x-4 p-2 sm:p-1 rounded-md text-xs bg-white dark:bg-gray-900",
+							"flex items-center justify-between space-x-4 p-2 sm:p-1 rounded-md text-xs bg-white dark:bg-gray-900 text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200",
 							hasUrl ? "hover:bg-gray-50 dark:hover:bg-gray-800 border border-white hover:border-gray-100 dark:border-gray-800 dark:hover:border-gray-700 default-transition default-focus" : null
 						)}
 						{...anchorProps}
 					>
-						<div class="text-gray-400 font-semibold flex items-center space-x-2">
+						<div class="font-semibold flex items-center space-x-2">
 							<Icon class="w-4 h-4" />
 							<p>{event.title}</p>
 						</div>
 
-						<time class="text-gray-400 dark:text-gray-300 font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
+						<time class="font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
 					</Component>
 
 					{i+1 !== events.length && <hr class="border border-gray-100 dark:border-gray-800 rounded-full" />}
