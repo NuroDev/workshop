@@ -10,7 +10,7 @@ const sortedPosts = posts
 ---
 
 <section class="space-y-5" id="writing" transition:name='posts'>
-	<h2 class="text-xl font-semibold">Writing</h2>
+	<h2 class="text-xl font-semibold text-black dark:text-white">Writing</h2>
 
 	<ul class="flex flex-col space-y-2">
 		{sortedPosts.map(async ({ data: post, slug }, i) => {
@@ -18,16 +18,16 @@ const sortedPosts = posts
 
 			return (
 				<>
-					<a href={`/posts/${slug}`} class="bg-white hover:bg-gray-50 border border-white hover:border-gray-100 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus">
-						<div class="text-gray-400 font-semibold flex items-center space-x-3">
+					<a href={`/posts/${slug}`} class="bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800 border border-white hover:border-gray-100 dark:border-gray-800 dark:hover:border-gray-700 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus">
+						<div class="text-gray-400 dark:text-gray-300 font-semibold flex items-center space-x-3">
 							<Icon class="w-4 h-4" />
 							<p>{post.title}</p>
 						</div>
 
-						<time class="text-gray-400 font-normal text-sm">{format(post.publishedAt, 'dd-MM-yyyy')}</time>
+						<time class="text-gray-400 dark:text-gray-300 font-normal text-sm">{format(post.publishedAt, 'dd-MM-yyyy')}</time>
 					</a>
 
-					{i+1 !== posts.length && <hr class="border-gray-100" />}
+					{i+1 !== posts.length && <hr class="border border-gray-100 dark:border-gray-800 rounded-full" />}
 				</>
 			)
 		})}

@@ -9,7 +9,7 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 ---
 
 <section class="space-y-5" id="events">
-	<h2 class="text-xl font-semibold">Events</h2>
+	<h2 class="text-xl font-semibold text-black dark:text-white">Events</h2>
 
 	<ul class="flex flex-col space-y-1">
 		{sortedEvents.map(async ({data: event}, i) => {
@@ -28,8 +28,8 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 				<>
 					<Component
 						class={cn(
-							"flex items-center justify-between space-x-4 p-2 sm:p-1 rounded-md text-xs",
-							hasUrl ? "hover:bg-gray-50 border border-white hover:border-gray-100 default-transition default-focus" : null
+							"flex items-center justify-between space-x-4 p-2 sm:p-1 rounded-md text-xs bg-white dark:bg-gray-900",
+							hasUrl ? "hover:bg-gray-50 dark:hover:bg-gray-800 border border-white hover:border-gray-100 dark:border-gray-800 dark:hover:border-gray-700 default-transition default-focus" : null
 						)}
 						{...anchorProps}
 					>
@@ -38,10 +38,10 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 							<p>{event.title}</p>
 						</div>
 
-						<time class="text-gray-400 font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
+						<time class="text-gray-400 dark:text-gray-300 font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
 					</Component>
 
-					{i+1 !== events.length && <hr class="border-gray-100" />}
+					{i+1 !== events.length && <hr class="border border-gray-100 dark:border-gray-800 rounded-full" />}
 				</>
 			)
 		})}
