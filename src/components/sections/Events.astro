@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
 import type { LucideComponent } from '~/types/lucide';
-import { cn } from '~/utils/cn';
 
 const events = await getCollection('events');
 const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -11,39 +10,43 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 <section class="space-y-5" id="events">
 	<h2 class="text-xl font-semibold text-black dark:text-white">Events</h2>
 
-	<ul class="flex flex-col space-y-1">
-		{sortedEvents.map(async ({data: event}, i) => {
-			const hasUrl = 'url' in event;
-			const Component = hasUrl ? 'a' : 'div';
+	<div class="flow-root">
+		<ul role="list">
+			{sortedEvents.map(async ({ data: event }, i) => {
+				const hasUrl = 'url' in event;
+				const Component = hasUrl ? 'a' : 'div';
 
-			const anchorProps = hasUrl ? {
-				href: event.url,
-				target: '_blank',
-				rel: 'noopener noreferrer',
-			} : {};
+				const anchorProps = hasUrl ? {
+					href: event.url,
+					target: '_blank',
+					rel: 'noopener noreferrer',
+				} : {};
 
-			const Icon = await import('lucide-astro').then((res) => res[event.icon]) as LucideComponent;
+				const Icon = await import('lucide-astro').then((res) => res[event.icon]) as LucideComponent;
 
-			return (
-				<>
-					<Component
-						class={cn(
-							"flex items-center justify-between space-x-4 p-2 sm:p-1 rounded-md text-xs bg-white dark:bg-gray-900 text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200",
-							hasUrl ? "hover:bg-gray-50 dark:hover:bg-gray-800 border border-white hover:border-gray-100 dark:border-gray-800 dark:hover:border-gray-700 default-transition default-focus" : null
-						)}
-						{...anchorProps}
-					>
-						<div class="font-semibold flex items-center space-x-2">
-							<Icon class="w-4 h-4" />
-							<p>{event.title}</p>
-						</div>
+				return (
+					<li class="group relative pb-3">
+						{i+1 !== sortedEvents.length && <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 z-0" />}
+						
+						<Component
+							class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
+							{...anchorProps}
+						>
+							<div class="text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-gray-200 h-8 w-8 rounded-full flex items-center justify-center ring-2 ring-white border-2 border-gray-100 group-hover:border-gray-200 bg-white z-20 default-transition">
+								<Icon class="h-5 w-5" />
+							</div>
+							
+							<div class="text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-gray-200 flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition">
+								<p class="font-semibold text-sm">{event.title}</p>
 
-						<time class="font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
-					</Component>
-
-					{i+1 !== events.length && <hr class="border border-gray-100 dark:border-gray-800 rounded-full" />}
-				</>
-			)
-		})}
-	</ul>
+								<div class="whitespace-nowrap text-right text-sm">
+									<time class="font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
+								</div>
+							</div>
+						</Component>
+					</li>
+				)
+			})}
+		</ul>
+	</div>
 </section>
