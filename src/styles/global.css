@@ -9,7 +9,6 @@
 .astro-code {
 	@apply bg-gray-100/25 !important;
 	@apply border border-gray-100;
-	@apply shadow-sm dark:shadow-none;
 }
 
 html.dark .astro-code,
