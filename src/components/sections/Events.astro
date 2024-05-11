@@ -26,13 +26,13 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 
 				return (
 					<li class="group relative pb-3">
-						{i+1 !== sortedEvents.length && <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 z-0" />}
+						{i+1 !== sortedEvents.length && <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-800 z-0" />}
 						
 						<Component
 							class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
 							{...anchorProps}
 						>
-							<div class="text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-gray-200 h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white border-2 border-gray-100 group-hover:border-gray-200 bg-white z-20 default-transition">
+							<div class="text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-gray-200 h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-900 border-2 border-gray-100 group-hover:border-gray-200 dark:border-gray-800 dark:group-hover:border-gray-700 bg-white dark:bg-gray-900 z-20 default-transition">
 								<Icon class="h-5 w-5" />
 							</div>
 							
