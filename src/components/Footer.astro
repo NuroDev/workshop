@@ -23,8 +23,6 @@ const githubUrl = new URL('https://github.com/nurodev');
 			</a>
 		</div>
 		
-		<div class="mt-8 md:order-1 md:mt-0">
-			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
-		</div>
+		<slot />
 	</div>
 </footer>
