@@ -7,8 +7,10 @@ const events = await getCollection('events');
 const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<section class="space-y-5" id="events">
-	<h2 class="text-xl font-semibold text-black dark:text-white">Events</h2>
+<section class='rounded-xl border-2 border-gray-100 dark:border-gray-800 px-2 pb-2' id="events" transition:name='events'>
+	<p class='-translate-y-4 inline-flex transform-gpu items-center bg-white dark:bg-gray-900 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-800 font-bold text-gray-600 dark:text-white text-lg'>
+		Events
+	</p>
 
 	<div class="flow-root">
 		<ul role="list">
