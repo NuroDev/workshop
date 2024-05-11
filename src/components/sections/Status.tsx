@@ -1,3 +1,5 @@
+import { Hammer } from 'lucide-preact';
+
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/hooks/lanyard';
 
@@ -15,13 +17,15 @@ export function Status(): JSX.Element {
 			</h3>
 
 			<div class='space-y-2 text-center'>
-				<div class='space-y-1'>
+				<div class='space-y-1 py-8'>
+					<Hammer class='mx-auto' />
+
 					<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
-						Nothing...
+						Coming Soon
 					</h3>
 
 					<p class='text-gray-400 text-sm dark:text-gray-600'>
-						Sned me some recommendations
+						This section is still being worked on
 					</p>
 				</div>
 			</div>
