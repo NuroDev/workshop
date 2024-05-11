@@ -5,3 +5,9 @@
 .default-focus {
 	@apply focus:outline-none focus:ring focus:ring-blue-500 dark:focus:ring-blue-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
 }
+
+.astro-code {
+	@apply bg-gray-100/25 dark:bg-gray-900 !important;
+	@apply border border-gray-100 dark:border-gray-800;
+	@apply shadow-sm dark:shadow-none;
+}
