@@ -1,5 +1,4 @@
 import cloudflare from '@astrojs/cloudflare';
-import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
@@ -25,7 +24,7 @@ export default defineConfig({
 	experimental: {
 		contentCollectionJsonSchema: true,
 	},
-	integrations: [mdx(), preact(), robotsTxt(), sitemap(), tailwind()],
+	integrations: [preact(), robotsTxt(), sitemap(), tailwind()],
 	markdown: {
 		shikiConfig: {
 			themes: {
