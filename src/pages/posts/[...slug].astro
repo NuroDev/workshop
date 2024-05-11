@@ -18,14 +18,12 @@ export const prerender = true;
 export async function getStaticPaths() {
 	const posts = await getCollection('posts');
 
-	return (
-		posts
-			// .filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
-			.map((props) => ({
-				params: { slug: props.slug },
-				props,
-			}))
-	);
+	return posts
+		.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
+		.map((props) => ({
+			params: { slug: props.slug },
+			props,
+		}));
 }
 
 export type Props = CollectionEntry<'posts'>;
