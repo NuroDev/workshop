@@ -6,6 +6,7 @@ import Avatar from '~/components/Avatar.astro';
 import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
+import { cn } from '~/utils/cn';
 
 import type { CollectionEntry } from 'astro:content';
 import type { LucideComponent } from '~/types/lucide';
@@ -51,15 +52,15 @@ const Icon = (await import('lucide-astro').then(
 			<header class="space-y-8">
 				<Icon class="w-10 h-10" />
 
-				<h1 class='text-5xl font-extrabold text-black'>{post.title}</h1>
+				<h1 class='text-5xl font-extrabold text-black dark:text-white'>{post.title}</h1>
 
 				<div class="w-full inline-flex items-center gap-8 text-gray-500 my-8 font-medium text-2xl">
 					<Avatar className="h-12 w-12" />
 					
-					<hr class="border border-gray-100 rounded-full grow" />
+					<hr class="border-2 border-gray-100 dark:border-gray-800 rounded-full grow" />
 
 					<time
-						class='text-xl font-normal text-gray-400'
+						class='text-xl font-normal text-gray-400 dark:text-gray-300'
 						datetime={post.publishedAt.toISOString()}
 					>
 						{format(post.publishedAt, 'dd-MM-yyyy')}
@@ -67,7 +68,20 @@ const Icon = (await import('lucide-astro').then(
 				</div>
 			</header>
 
-			<section class="prose mx-auto max-w-4xl scroll-smooth prose-headings:underline prose-h1:text-xl prose-h1:font-bold prose-p:text-justify prose-a:text-blue-600 prose-img:rounded-xl">
+			<section class={cn(
+				"mx-auto max-w-4xl prose",
+				"prose-a:text-blue-500 hover:prose-a:text-blue-600 dark:prose-a:text-blue-600 dark:hover:prose-a:text-blue-500",
+				"prose-code:text-gray-600 dark:prose-code:text-gray-200",
+				"prose-h1:text-xl prose-h1:font-bold",
+				"prose-headings:text-black dark:prose-headings:text-white",
+				"prose-img:rounded-xl",
+				"prose-kbd:text-gray-600 dark:prose-kbd:text-gray-200 prose-kbd:bg-white dark:prose-kbd:bg-gray-900 prose-kbd:rounded-md prose-kbd:border prose-kbd:border-gray-200 dark:prose-kbd:border-gray-800 prose-kbd:shadow-none",
+				"prose-li:text-gray-400 dark:prose-li:text-gray-300",
+				"prose-p:text-gray-400 dark:prose-p:text-gray-500 prose-p:text-justify",
+				"prose-pre:rounded-lg",
+				"prose-strong:text-gray-800 dark:prose-strong:text-gray-100",
+				"prose-td:text-gray-600 dark:prose-td:text-gray-300",
+			)}>
 				<Content />
 			</section>
 		</article>
