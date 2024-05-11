@@ -32,7 +32,13 @@ const sortedPosts = posts
 							<p>{post.title}</p>
 						</div>
 
-						<time class="font-normal text-sm">{format(post.publishedAt, 'dd-MM-yyyy')}</time>
+						<time
+							class="font-normal text-sm"
+							datetime={post.publishedAt.toISOString()}
+							title={format(post.publishedAt, 'PPP')}
+						>
+							{format(post.publishedAt, 'dd-MM-yyyy')}
+						</time>
 					</a>
 				</li>
 			)

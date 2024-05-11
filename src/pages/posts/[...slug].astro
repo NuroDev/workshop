@@ -64,6 +64,7 @@ const Icon = (await import('lucide-astro').then(
 					<time
 						class='font-normal text-base text-gray-400 dark:text-gray-300'
 						datetime={post.publishedAt.toISOString()}
+						title={format(post.publishedAt, 'PPP')}
 					>
 						{format(post.publishedAt, 'dd-MM-yyyy')}
 					</time>
