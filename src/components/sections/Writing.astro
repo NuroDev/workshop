@@ -13,11 +13,11 @@ const sortedPosts = posts
 	<h2 class="text-xl font-semibold text-black dark:text-white">Writing</h2>
 
 	<ul class="flex flex-col space-y-2">
-		{sortedPosts.map(async ({ data: post, slug }, i) => {
+		{sortedPosts.map(async ({ data: post, slug }) => {
 			const Icon = await import('lucide-astro').then((res) => res[post.icon]) as LucideComponent;
 
 			return (
-				<>
+				<li>
 					<a href={`/posts/${slug}`} class="text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200 bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800 border border-white hover:border-gray-100 dark:border-gray-800 dark:hover:border-gray-700 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus">
 						<div class="font-semibold flex items-center space-x-3">
 							<Icon class="w-4 h-4" />
@@ -26,9 +26,7 @@ const sortedPosts = posts
 
 						<time class="font-normal text-sm">{format(post.publishedAt, 'dd-MM-yyyy')}</time>
 					</a>
-
-					{i+1 !== posts.length && <hr class="border border-gray-100 dark:border-gray-800 rounded-full" />}
-				</>
+				</li>
 			)
 		})}
 	</ul>
