@@ -8,7 +8,7 @@ import type { LucideComponent } from '~/types/lucide';
 
 const posts = await getCollection('posts');
 const sortedPosts = posts
-	// .filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
+	.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
 	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 ---
 
