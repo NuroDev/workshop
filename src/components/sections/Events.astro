@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { format } from 'date-fns';
+import TimelineItem from '~/components/Item/Timeline.astro';
+
 import type { LucideComponent } from '~/types/lucide';
-import { cn } from '~/utils/cn';
 
 const events = await getCollection('events');
 const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -15,51 +15,17 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 
 	<div class="flow-root">
 		<ul role="list">
-			{sortedEvents.map(async ({ data: event }, i) => {
-				const hasUrl = 'url' in event;
-				const Component = hasUrl ? 'a' : 'div';
-
-				const anchorProps = hasUrl ? {
-					href: event.url,
-					target: '_blank',
-					rel: 'noopener noreferrer',
-				} : {};
-
-				const Icon = await import('lucide-astro').then((res) => res[event.icon]) as LucideComponent;
+			{sortedEvents.map(async (event, index) => {
+				const Icon = await import('lucide-astro').then((res) => res[event.data.icon]) as LucideComponent;
 
 				return (
-					<li class="group relative pb-3">
-						{i+1 !== sortedEvents.length && <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-900 z-0" />}
-						
-						<Component
-							class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
-							{...anchorProps}
-						>
-							<div class={cn(
-								"text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-950 border-2 border-gray-100 dark:border-gray-900 bg-white dark:bg-gray-950 z-20 default-transition",
-								{ 'group-hover:border-gray-200 dark:group-hover:border-gray-800': hasUrl }
-							)}>
-								<Icon class="h-4 w-4" />
-							</div>
-							
-							<div class={cn(
-								"text-gray-400 dark:text-gray-300 flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition",
-								{ 'group-hover:text-gray-500 dark:group-hover:text-white': hasUrl }
-							)}>
-								<p class="font-semibold text-sm">{event.title}</p>
-
-								<div class="whitespace-nowrap text-right text-sm">
-									<time
-										class="font-normal"
-										datetime={event.date.toISOString()}
-										title={format(event.date, 'PPP')}
-									>
-										{format(event.date, 'dd-MM-yyyy')}
-									</time>
-								</div>
-							</div>
-						</Component>
-					</li>
+					<TimelineItem
+						connector={index+1 !== sortedEvents.length}
+						href={event.data.url}
+						icon={Icon}
+						title={event.data.title}
+						timestamp={event.data.date}
+					/>
 				)
 			})}
 		</ul>

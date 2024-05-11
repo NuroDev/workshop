@@ -1,0 +1,40 @@
+---
+import { format } from 'date-fns';
+
+import { cn } from '~/utils/cn';
+
+import type { LucideComponent } from '~/types/lucide';
+
+export interface Props {
+	href: string | undefined;
+	icon: LucideComponent;
+	index: number;
+	timestamp: Date;
+	title: string;
+}
+
+const { icon: Icon, href, index, timestamp, title } = Astro.props;
+
+const hasUrl = !!href;
+const Component = hasUrl ? 'a' : 'div';
+---
+
+<li>
+	<Component href={href} class={cn(
+		"text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus",
+		{ 'mt-2': index + 1 !== 0 }
+	)}>
+		<div class="font-semibold flex items-center space-x-3">
+			<Icon class="w-4 h-4" />
+			<p>{title}</p>
+		</div>
+
+		<time
+			class="font-normal text-sm"
+			datetime={timestamp.toISOString()}
+			title={format(timestamp, 'PPP')}
+		>
+			{format(timestamp, 'dd-MM-yyyy')}
+		</time>
+	</Component>
+</li>

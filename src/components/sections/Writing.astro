@@ -1,8 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import { format } from 'date-fns';
 
-import { cn } from '~/utils/cn';
+import ListItem from '~/components/Item/List.astro';
 
 import type { LucideComponent } from '~/types/lucide';
 
@@ -17,33 +16,23 @@ const sortedPosts = posts
 		Writing
 	</h3>
 
-	<ul class="flex flex-col space-y-2 dark:space-y-0 divide-y-2 divide-gray-100 dark:divide-y-0 -mt-3">
-		{sortedPosts.map(async ({ data: post, slug }, i) => {
-			const Icon = await import('lucide-astro').then((res) => res[post.icon]) as LucideComponent;
-
+	<ul
+		class="flex flex-col space-y-2 dark:space-y-0 divide-y-2 divide-gray-100 dark:divide-y-0 -mt-3"
+		role="list"
+	>
+		{sortedPosts.map(async (post, index) => {
+			const Icon = await import('lucide-astro').then((res) => res[post.data.icon]) as LucideComponent;
+			
 			return (
-				<li>
-					<a href={`/posts/${slug}`} class={cn(
-						"text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 flex items-center justify-between space-x-4 p-2.5 rounded-md default-transition default-focus",
-						{
-							'mt-2': i + 1 !== 0
-						}
-					)}>
-						<div class="font-semibold flex items-center space-x-3">
-							<Icon class="w-4 h-4" />
-							<p>{post.title}</p>
-						</div>
-
-						<time
-							class="font-normal text-sm"
-							datetime={post.publishedAt.toISOString()}
-							title={format(post.publishedAt, 'PPP')}
-						>
-							{format(post.publishedAt, 'dd-MM-yyyy')}
-						</time>
-					</a>
-				</li>
+				<ListItem
+					href={`/posts/${post.slug}`}
+					icon={Icon}
+					index={index}
+					title={post.data.title}
+					timestamp={post.data.publishedAt}
+				/>
 			)
 		})}
 	</ul>
+
 </section>
