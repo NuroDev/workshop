@@ -9,3 +9,47 @@ lastModifiedAt: 2024-01-03
 # Hello World
 
 Foo bar
+
+## Code
+
+```ts
+import { Hono } from 'hono';
+
+const app = new Hono();
+
+app.get('/', (c) => {
+	return c.json({
+		ok: true
+	})
+});
+
+export default {
+	fetch: app.fetch,
+	port: 3000,
+}
+```
+
+
+```ts
+import { batch, create } from 'ronin';
+
+const [account, session] = await batch(() => [
+  set.account({
+    with: { id: '1234' },
+    to: { emailVerified: true }
+  }),
+  create.session.with({
+    account: { id: '1234' }
+  })
+]);
+```
+
+```tsx
+export function App () {
+	return (
+		<div>
+			<h1>Hello World</h1>
+		</div>
+	)
+}
+```
