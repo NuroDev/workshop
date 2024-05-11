@@ -2,15 +2,16 @@
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
 import type { LucideComponent } from '~/types/lucide';
+import { cn } from '~/utils/cn';
 
 const events = await getCollection('events');
 const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<section class='rounded-xl border-2 border-gray-100 dark:border-gray-800 px-2 pb-2' id="events" transition:name='events'>
-	<p class='-translate-y-4 inline-flex transform-gpu items-center bg-white dark:bg-gray-900 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-800 font-bold text-gray-600 dark:text-white text-lg'>
+<section class='bg-white dark:bg-gray-900 rounded-xl border-2 border-gray-100 dark:border-gray-800 px-2 pb-2' id="events" transition:name='events'>
+	<h3 class='-translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-900 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-800 font-bold text-gray-600 dark:text-white text-sm'>
 		Events
-	</p>
+	</h3>
 
 	<div class="flow-root">
 		<ul role="list">
@@ -34,11 +35,17 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 							class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
 							{...anchorProps}
 						>
-							<div class="text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-900 border-2 border-gray-100 group-hover:border-gray-200 dark:border-gray-800 dark:group-hover:border-gray-700 bg-white dark:bg-gray-900 z-20 default-transition">
+							<div class={cn(
+								"text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-900 border-2 border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 z-20 default-transition",
+								{ 'group-hover:border-gray-200 dark:group-hover:border-gray-700': hasUrl }
+							)}>
 								<Icon class="h-4 w-4" />
 							</div>
 							
-							<div class="text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition">
+							<div class={cn(
+								"text-gray-400 dark:text-gray-300 flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition",
+								{ 'group-hover:text-gray-500 dark:group-hover:text-white': hasUrl }
+							)}>
 								<p class="font-semibold text-sm">{event.title}</p>
 
 								<div class="whitespace-nowrap text-right text-sm">
