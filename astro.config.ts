@@ -1,6 +1,7 @@
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
+import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 import robotsTxt from 'astro-robots-txt';
 import { defineConfig } from 'astro/config';
@@ -24,7 +25,7 @@ export default defineConfig({
 	experimental: {
 		contentCollectionJsonSchema: true,
 	},
-	integrations: [mdx(), preact(), robotsTxt(), tailwind()],
+	integrations: [mdx(), preact(), robotsTxt(), sitemap(), tailwind()],
 	markdown: {
 		shikiConfig: {
 			themes: {
