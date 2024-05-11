@@ -44,6 +44,9 @@ dependencies:
   lucide-astro:
     specifier: ^0.378.0
     version: 0.378.0(astro@4.8.2)
+  lucide-preact:
+    specifier: ^0.378.0
+    version: 0.378.0(preact@10.21.0)
   preact:
     specifier: ^10.21.0
     version: 10.21.0
@@ -3805,6 +3808,14 @@ packages:
       astro: '>=2.7.1'
     dependencies:
       astro: 4.8.2(typescript@5.4.5)
+    dev: false
+
+  /lucide-preact@0.378.0(preact@10.21.0):
+    resolution: {integrity: sha512-/xVKlTfbAnSeDB+xJRAhO0gKVrV81XcrOcL/JRYMXy3krdWltxoYbNvAKKBBfuaH/dsOPDlIF4CHnpdUjHEFgw==}
+    peerDependencies:
+      preact: ^10.5.13
+    dependencies:
+      preact: 10.21.0
     dev: false
 
   /magic-string@0.25.9:
