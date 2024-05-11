@@ -8,8 +8,8 @@ const events = await getCollection('events');
 const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<section class='bg-white dark:bg-gray-900 rounded-xl border-2 border-gray-100 dark:border-gray-800 px-2 pb-2' id="events" transition:name='events'>
-	<h3 class='-translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-900 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-800 font-bold text-gray-600 dark:text-white text-sm'>
+<section class='bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-800 px-2 pb-2' id="events" transition:name='events'>
+	<h3 class='-translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-800 font-bold text-gray-600 dark:text-white text-sm'>
 		Events
 	</h3>
 
@@ -29,15 +29,15 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 
 				return (
 					<li class="group relative pb-3">
-						{i+1 !== sortedEvents.length && <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-800 z-0" />}
+						{i+1 !== sortedEvents.length && <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-900 z-0" />}
 						
 						<Component
 							class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
 							{...anchorProps}
 						>
 							<div class={cn(
-								"text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-900 border-2 border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 z-20 default-transition",
-								{ 'group-hover:border-gray-200 dark:group-hover:border-gray-700': hasUrl }
+								"text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-950 border-2 border-gray-100 dark:border-gray-900 bg-white dark:bg-gray-950 z-20 default-transition",
+								{ 'group-hover:border-gray-200 dark:group-hover:border-gray-800': hasUrl }
 							)}>
 								<Icon class="h-4 w-4" />
 							</div>
