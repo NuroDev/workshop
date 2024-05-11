@@ -4,7 +4,10 @@ import preact from '@astrojs/preact';
 import tailwind from '@astrojs/tailwind';
 import robotsTxt from 'astro-robots-txt';
 import { defineConfig } from 'astro/config';
-import RehypeAutolinkHeadings from 'rehype-autolink-headings';
+import rehypeAutolinkHeadings, {
+	type Options as RehypeAutolinkHeadingsOptions,
+} from 'rehype-autolink-headings';
+import rehypeSlug from 'rehype-slug';
 
 function getSite(): string {
 	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
@@ -29,7 +32,15 @@ export default defineConfig({
 				light: 'github-light',
 			},
 		},
-		rehypePlugins: [RehypeAutolinkHeadings],
+		rehypePlugins: [
+			rehypeSlug,
+			[
+				rehypeAutolinkHeadings,
+				{
+					behavior: 'prepend',
+				} satisfies RehypeAutolinkHeadingsOptions,
+			],
+		],
 		syntaxHighlight: 'shiki',
 	},
 	output: 'hybrid',
