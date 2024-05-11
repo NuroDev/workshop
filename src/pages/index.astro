@@ -16,5 +16,9 @@ import Document from '~/layouts/Document.astro';
 		<Events />
 	</main>
 
-	<Footer />
+	<Footer>
+		<div class="mt-8 md:order-1 md:mt-0">
+			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
+		</div>
+	</Footer>
 </Document>

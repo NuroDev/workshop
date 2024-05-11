@@ -1,8 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
+import { ArrowLeft } from 'lucide-astro';
 
 import Avatar from '~/components/Avatar.astro';
+import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
@@ -86,4 +88,17 @@ const Icon = (await import('lucide-astro').then(
 			</section>
 		</article>
 	</main>
+
+	<Footer>
+		<a
+			class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md px-3 py-1 text-sm font-semibold text-gray-400 bg-white hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800 border border-white hover:border-gray-100 dark:border-gray-800 dark:hover:border-gray-700 hover:text-gray-500 dark:hover:text-gray-400'
+			href='/'
+			data-astro-reload
+		>
+			<ArrowLeft
+				class='w-4 h-4 default-transition transform group-hover:-translate-x-1 group-hover:text-gray-500 dark:group-hover:text-gray-400'
+			/>
+			<span>Go back</span>
+		</a>
+	</Footer>
 </Document>
