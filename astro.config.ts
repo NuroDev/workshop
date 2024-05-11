@@ -44,6 +44,6 @@ export default defineConfig({
 		],
 		syntaxHighlight: 'shiki',
 	},
-	output: 'hybrid',
+	output: 'server',
 	site: getSite(),
 });
