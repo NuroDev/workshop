@@ -15,7 +15,7 @@ const sortedPosts = posts
 <section class="space-y-5" id="writing" transition:name='posts'>
 	<h2 class="text-xl font-semibold text-black dark:text-white">Writing</h2>
 
-	<ul class="flex flex-col space-y-2 divide-y-2 divide-gray-100">
+	<ul class="flex flex-col space-y-2 divide-y-2 divide-gray-100 dark:divide-gray-800">
 		{sortedPosts.map(async ({ data: post, slug }, i) => {
 			const Icon = await import('lucide-astro').then((res) => res[post.icon]) as LucideComponent;
 
