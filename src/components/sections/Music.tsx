@@ -1,4 +1,4 @@
-import { Hammer, LoaderCircle } from 'lucide-preact';
+import { Music as MusicIcon } from 'lucide-preact';
 
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/hooks/lanyard';
@@ -23,36 +23,18 @@ function Card({ children }: CardProps) {
 	);
 }
 
-function Loading() {
-	return (
-		<div class='space-y-2 text-center'>
-			<div class='space-y-1 py-8'>
-				<LoaderCircle class='mx-auto motion-safe:animate-spin' />
-
-				<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
-					Waiting for Spotify
-				</h3>
-
-				<p class='text-gray-400 text-sm dark:text-gray-600'>
-					Fetching my current music status
-				</p>
-			</div>
-		</div>
-	);
-}
-
 function Inactive() {
 	return (
 		<div class='space-y-2 text-center'>
 			<div class='space-y-1 py-8'>
-				<Hammer class='mx-auto' />
+				<MusicIcon class='mx-auto' />
 
 				<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
-					Coming Soon
+					Nothing right now
 				</h3>
 
 				<p class='text-gray-400 text-sm dark:text-gray-600'>
-					This section is still being worked on
+					I'm not listening to anything right now
 				</p>
 			</div>
 		</div>
@@ -62,14 +44,7 @@ function Inactive() {
 export function Music(): JSX.Element {
 	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID);
 
-	if (loading)
-		return (
-			<Card>
-				<Loading />
-			</Card>
-		);
-
-	if (status?.discord_status === 'offline' || !status?.spotify)
+	if (loading || status?.discord_status === 'offline' || !status?.spotify)
 		return (
 			<Card>
 				<Inactive />
