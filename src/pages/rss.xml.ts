@@ -6,6 +6,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 import type { RSSFeedItem } from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 
+export const prerender = true;
+
 export const GET: APIRoute = async (context) => {
 	const posts = await getCollection('posts');
 
