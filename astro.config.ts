@@ -21,6 +21,12 @@ export default defineConfig({
 	},
 	integrations: [mdx(), robotsTxt(), tailwind()],
 	markdown: {
+		shikiConfig: {
+			themes: {
+				dark: 'github-dark',
+				light: 'github-light',
+			},
+		},
 		rehypePlugins: [RehypeAutolinkHeadings],
 		syntaxHighlight: 'shiki',
 	},
