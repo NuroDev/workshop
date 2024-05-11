@@ -40,7 +40,13 @@ const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.v
 								<p class="font-semibold text-sm">{event.title}</p>
 
 								<div class="whitespace-nowrap text-right text-sm">
-									<time class="font-normal" datetime={event.date.toISOString()}>{format(event.date, 'dd-MM-yyyy')}</time>
+									<time
+										class="font-normal"
+										datetime={event.date.toISOString()}
+										title={format(event.date, 'PPP')}
+									>
+										{format(event.date, 'dd-MM-yyyy')}
+									</time>
 								</div>
 							</div>
 						</Component>
