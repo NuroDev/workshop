@@ -1,0 +1,7 @@
+{
+	"$schema": "../../../.astro/collections/events.schema.json",
+	"date": "2024-05-11T00:00:00.000Z",
+	"icon": "Rocket",
+	"title": "Re-launched nuro.dev",
+	"url": "https://nuro.dev/"
+}
