@@ -1,4 +1,7 @@
+import { useStore } from '@nanostores/preact';
 import { useEffect, useState } from 'preact/hooks';
+
+import { status } from '~/utils/nanostores';
 
 import type { EventType, LanyardData } from '~/types/lanyard';
 
@@ -16,7 +19,8 @@ interface UseLanyardOptions {
  * @returns - The Lanyard API status, websocket connection, and loading state.
  */
 export function useLanyard(userId: string, options?: UseLanyardOptions) {
-	const [status, setStatus] = useState<LanyardData | null>(options?.initial ?? null);
+	const $status = useStore(status);
+
 	const [_websocket, setWebsocket] = useState<WebSocket>();
 	const [loading, setLoading] = useState<boolean>(true);
 
@@ -56,7 +60,7 @@ export function useLanyard(userId: string, options?: UseLanyardOptions) {
 			socket.addEventListener('message', ({ data }) => {
 				const { t, d } = JSON.parse(data) as { t: EventType; d: LanyardData };
 				if (t === 'INIT_STATE' || t === 'PRESENCE_UPDATE') {
-					setStatus(d);
+					status.set(d);
 					if (loading) setLoading(false);
 				}
 			});
@@ -71,10 +75,10 @@ export function useLanyard(userId: string, options?: UseLanyardOptions) {
 			socket.removeEventListener('close', connectWebsocket);
 			socket.close();
 		};
-	}, [setStatus]);
+	}, []);
 
 	return {
 		loading,
-		status,
+		status: $status,
 	};
 }
