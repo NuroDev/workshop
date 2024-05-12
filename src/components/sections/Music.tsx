@@ -5,6 +5,8 @@ import { useLanyard } from '~/hooks/lanyard';
 
 import type { JSX } from 'astro/jsx-runtime';
 
+import type { LanyardData } from '~/types/lanyard';
+
 interface CardProps {
 	children: JSX.Element;
 }
@@ -41,8 +43,14 @@ function Inactive() {
 	);
 }
 
-export function Music(): JSX.Element {
-	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID);
+interface MusicProps {
+	initialStatus: LanyardData | null;
+}
+
+export function Music({ initialStatus }: MusicProps): JSX.Element {
+	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, {
+		initial: initialStatus,
+	});
 
 	if (loading || status?.discord_status === 'offline' || !status?.spotify)
 		return (
