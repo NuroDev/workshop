@@ -36,7 +36,7 @@ function Inactive() {
 				</h3>
 
 				<p class='text-gray-400 text-sm dark:text-gray-600'>
-					I'm not listening to anything right now
+					I'm not currently listening to any music
 				</p>
 			</div>
 		</div>
