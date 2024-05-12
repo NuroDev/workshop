@@ -61,7 +61,32 @@ export function Music({ initialStatus }: MusicProps): JSX.Element {
 
 	return (
 		<Card>
-			<Inactive />
+			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
+				<a
+					class='default-transition default-focus flex w-full items-center justify-between space-x-3 rounded-md'
+					href={`https://open.spotify.com/track/${status.spotify.track_id}`}
+					rel='noreferrer'
+					target='_blank'>
+					<img
+						alt={`${status.spotify.album} album artwork`}
+						class='h-16 w-16 rounded-md'
+						src={status.spotify.album_art_url}
+					/>
+
+					<div class='flex flex-grow flex-col'>
+						<h1
+							class='line-clamp-1 font-bold text-black text-lg dark:text-white'
+							title={status.spotify.song}>
+							{status.spotify.song}
+						</h1>
+						<h2
+							class='line-clamp-1 font-medium text-sm dark:text-gray-600 text-gray-400'
+							title={status.spotify.artist}>
+							{status.spotify.artist}
+						</h2>
+					</div>
+				</a>
+			</div>
 		</Card>
 	);
 }
