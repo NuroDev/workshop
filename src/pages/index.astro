@@ -5,7 +5,7 @@ import Building from '~/components/sections/Building.astro';
 import Events from '~/components/sections/Events.astro';
 import Hero from '~/components/sections/Hero.astro';
 import { Music } from '~/components/sections/Music';
-import Writing from '~/components/sections/Writing.astro';
+import Posts from '~/components/sections/Posts.astro';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { getLanyardUser } from '~/utils/lanyard';
@@ -22,7 +22,7 @@ export const prerender = false;
 		<Hero />
 
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
-			<Writing />
+			<Posts />
 			<Events />
 		</div>
 
