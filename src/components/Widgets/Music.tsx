@@ -28,8 +28,8 @@ function Card({ children }: CardProps) {
 function Inactive() {
 	return (
 		<div class='space-y-2 text-center'>
-			<div class='space-y-1 py-8'>
-				<MusicIcon class='mx-auto' />
+			<div class='space-y-1 pt-4 pb-2'>
+				<MusicIcon class='mx-auto h-4 w-4' />
 
 				<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
 					Nothing right now
