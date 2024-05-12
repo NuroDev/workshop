@@ -80,7 +80,7 @@ export function Music({ initialStatus }: MusicProps): JSX.Element {
 							{status.spotify.song}
 						</h1>
 						<h2
-							class='line-clamp-1 font-medium text-sm dark:text-gray-600 text-gray-400'
+							class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'
 							title={status.spotify.artist}>
 							{status.spotify.artist}
 						</h2>
