@@ -12,7 +12,7 @@ interface CardProps {
 function Card({ children }: CardProps) {
 	return (
 		<section
-			class='mt-10 rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 dark:border-gray-900 dark:bg-gray-950'
+			class='rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 dark:border-gray-900 dark:bg-gray-950'
 			id='status'>
 			<h3 class='-translate-y-3 mx-4 inline-flex transform-gpu items-center rounded-full border-2 border-gray-100 bg-white px-4 font-bold text-gray-600 text-sm dark:border-gray-900 dark:bg-gray-950 dark:text-white'>
 				Music
