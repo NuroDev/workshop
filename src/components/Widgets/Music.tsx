@@ -25,28 +25,6 @@ function Card({ children }: CardProps) {
 	);
 }
 
-function Inactive() {
-	return (
-		<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
-			<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
-				<div class='flex h-16 w-16 items-center justify-center'>
-					<MusicIcon class='mx-auto h-6 w-6' />
-				</div>
-
-				<div class='flex flex-grow flex-col'>
-					<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
-						Nothing right now
-					</h3>
-
-					<p class='text-gray-400 text-sm dark:text-gray-600'>
-						I'm not currently listening to any music
-					</p>
-				</div>
-			</div>
-		</div>
-	);
-}
-
 interface MusicProps {
 	initialStatus: LanyardData | null;
 }
@@ -59,7 +37,23 @@ export function Music({ initialStatus }: MusicProps): JSX.Element {
 	if (loading || status?.discord_status === 'offline' || !status?.spotify)
 		return (
 			<Card>
-				<Inactive />
+				<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
+					<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
+						<div class='flex h-16 w-16 items-center justify-center'>
+							<MusicIcon class='mx-auto h-6 w-6' />
+						</div>
+
+						<div class='flex flex-grow flex-col'>
+							<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
+								Nothing right now
+							</h3>
+
+							<p class='text-gray-400 text-sm dark:text-gray-600'>
+								I'm not currently listening to any music
+							</p>
+						</div>
+					</div>
+				</div>
 			</Card>
 		);
 
