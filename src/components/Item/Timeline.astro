@@ -45,7 +45,9 @@ const anchorProps = hasUrl
 			"text-gray-400 dark:text-gray-300 flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition",
 			{ 'group-hover:text-gray-500 dark:group-hover:text-white': hasUrl }
 		)}>
-			<p class="font-semibold text-xs">{title}</p>
+			<div>
+				<p class="font-semibold text-xs line-clamp-1" title={title}>{title}</p>
+			</div>
 
 			<div class="whitespace-nowrap text-right text-sm">
 				<time
