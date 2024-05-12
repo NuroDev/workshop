@@ -6,13 +6,13 @@ import Events from '~/components/sections/Events.astro';
 import Hero from '~/components/sections/Hero.astro';
 import { Music } from '~/components/sections/Music';
 import Posts from '~/components/sections/Posts.astro';
-import { DISCORD_ACCOUNT_ID } from '~/constants';
+// import { DISCORD_ACCOUNT_ID } from '~/constants';
 import Document from '~/layouts/Document.astro';
-import { getLanyardUser } from '~/utils/lanyard';
+// import { getLanyardUser } from '~/utils/lanyard';
 
-const initialStatus = await getLanyardUser(DISCORD_ACCOUNT_ID);
+// const initialStatus = await getLanyardUser(DISCORD_ACCOUNT_ID);
 
-export const prerender = false;
+// export const prerender = false;
 ---
 
 <Head />
@@ -28,7 +28,7 @@ export const prerender = false;
 
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 			<Building />
-			<Music client:load initialStatus={initialStatus} />
+			<Music client:load initialStatus={null} />
 		</div>
 	</main>
 
