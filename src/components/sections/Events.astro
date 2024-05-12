@@ -8,26 +8,24 @@ const events = await getCollection('events');
 const sortedEvents = events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<section class='bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-900 px-2 pb-2 md:col-span-4' id="events" transition:name='events'>
-	<h3 class='-translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm'>
+<section class='bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-900 px-2 pb-2 md:col-span-4 max-h-80 min-h-80 overflow-auto' id="events" transition:name='events'>
+	<h3 class='absolute -translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm z-30'>
 		Events
 	</h3>
 
-	<div class="flow-root">
-		<ul role="list">
-			{sortedEvents.map(async (event, index) => {
-				const Icon = await import('lucide-astro').then((res) => res[event.data.icon]) as LucideComponent;
+	<ul class="flow-root mt-6" role="list">
+		{sortedEvents.map(async (event, index) => {
+			const Icon = await import('lucide-astro').then((res) => res[event.data.icon]) as LucideComponent;
 
-				return (
-					<TimelineItem
-						connector={index+1 !== sortedEvents.length}
-						href={event.data.url}
-						icon={Icon}
-						title={event.data.title}
-						timestamp={event.data.date}
-					/>
-				)
-			})}
-		</ul>
-	</div>
+			return (
+				<TimelineItem
+					connector={index+1 !== sortedEvents.length}
+					href={event.data.url}
+					icon={Icon}
+					title={event.data.title}
+					timestamp={event.data.date}
+				/>
+			)
+		})}
+	</ul>
 </section>
