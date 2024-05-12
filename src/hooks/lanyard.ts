@@ -2,6 +2,10 @@ import { useEffect, useState } from 'preact/hooks';
 
 import type { EventType, LanyardData } from '~/types/lanyard';
 
+interface UseLanyardOptions {
+	initial?: LanyardData | null;
+}
+
 /**
  * Connects to the Lanyard API & listens for updates via a websocket.
  *
@@ -11,8 +15,8 @@ import type { EventType, LanyardData } from '~/types/lanyard';
  *
  * @returns - The Lanyard API status, websocket connection, and loading state.
  */
-export function useLanyard(userId: string) {
-	const [status, setStatus] = useState<LanyardData | null>(null);
+export function useLanyard(userId: string, options?: UseLanyardOptions) {
+	const [status, setStatus] = useState<LanyardData | null>(options?.initial ?? null);
 	const [_websocket, setWebsocket] = useState<WebSocket>();
 	const [loading, setLoading] = useState<boolean>(true);
 

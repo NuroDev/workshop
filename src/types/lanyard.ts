@@ -1,3 +1,17 @@
+export type LanyardResponse =
+	| {
+			data: LanyardData;
+			success: true;
+	  }
+	| {
+			data: null;
+			success: false;
+			error: {
+				code: number;
+				message: string;
+			};
+	  };
+
 export type EventType = 'INIT_STATE' | 'PRESENCE_UPDATE';
 
 export type DiscordStatus = 'online' | 'idle' | 'dnd' | 'offline';
