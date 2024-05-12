@@ -27,17 +27,21 @@ function Card({ children }: CardProps) {
 
 function Inactive() {
 	return (
-		<div class='space-y-2 text-center'>
-			<div class='space-y-1 pt-4 pb-2'>
-				<MusicIcon class='mx-auto h-4 w-4' />
+		<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
+			<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
+				<div class='flex h-16 w-16 items-center justify-center'>
+					<MusicIcon class='mx-auto h-6 w-6' />
+				</div>
 
-				<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
-					Nothing right now
-				</h3>
+				<div class='flex flex-grow flex-col'>
+					<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
+						Nothing right now
+					</h3>
 
-				<p class='text-gray-400 text-sm dark:text-gray-600'>
-					I'm not currently listening to any music
-				</p>
+					<p class='text-gray-400 text-sm dark:text-gray-600'>
+						I'm not currently listening to any music
+					</p>
+				</div>
 			</div>
 		</div>
 	);
