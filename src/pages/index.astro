@@ -1,7 +1,7 @@
 ---
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
-import Building from '~/components/Widgets/Building.astro';
+import { Building } from '~/components/Widgets/Building';
 import Events from '~/components/Widgets/Events.astro';
 import Hero from '~/components/Widgets/Hero.astro';
 import { Music } from '~/components/Widgets/Music';
@@ -24,7 +24,7 @@ import Document from '~/layouts/Document.astro';
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
 			<Posts />
 			<Events />
-			<Building />
+			<Building client:load initialStatus={null} />
 			<Music client:load initialStatus={null} />
 		</div>
 	</main>
