@@ -1,4 +1,4 @@
-import { Music as MusicIcon } from 'lucide-preact';
+import { Hammer } from 'lucide-preact';
 
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/hooks/lanyard';
@@ -17,7 +17,7 @@ function Card({ children }: CardProps) {
 			class='max-h-24 min-h-24 overflow-hidden rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 md:col-span-5 dark:border-gray-900 dark:bg-gray-950'
 			id='status'>
 			<h3 class='-translate-y-3 absolute mx-4 inline-flex transform-gpu items-center rounded-full border-2 border-gray-100 bg-white px-4 font-bold text-gray-600 text-sm dark:border-gray-900 dark:bg-gray-950 dark:text-white'>
-				Music
+				Building
 			</h3>
 
 			{children}
@@ -51,7 +51,7 @@ export function Building({ initialStatus }: BuildingProps): JSX.Element {
 				<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 					<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
 						<div class='flex h-16 w-16 items-center justify-center'>
-							<MusicIcon class='mx-auto h-6 w-6' />
+							<Hammer class='mx-auto h-6 w-6' />
 						</div>
 
 						<div class='flex flex-grow flex-col'>
