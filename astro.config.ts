@@ -19,7 +19,7 @@ function getSite(): string {
 // https://astro.build/config
 export default defineConfig({
 	adapter: cloudflare({
-		imageService: 'compile',
+		imageService: 'cloudflare',
 	}),
 	experimental: {
 		contentCollectionJsonSchema: true,
