@@ -1,13 +1,23 @@
 ---
+import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
+import Hero from '~/components/Widgets/Hero.astro';
 import Posts from '~/components/Widgets/Posts.astro';
+import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 ---
 
-<Head />
+<Head title={`${SITE_TITLE} ─ posts`} />
 
 <Document>
-	<main class="flex flex-col h-full mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
+		<Hero />
 		<Posts />
 	</main>
+
+	<Footer>
+		<div class="mt-8 md:order-1 md:mt-0">
+			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
+		</div>
+	</Footer>
 </Document>
