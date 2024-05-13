@@ -26,13 +26,11 @@ function Card({ children }: CardProps) {
 }
 
 interface BuildingProps {
-	initialStatus: LanyardData | null;
+	initial: LanyardData | null;
 }
 
-export function Building({ initialStatus }: BuildingProps): JSX.Element {
-	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, {
-		initial: initialStatus,
-	});
+export function Building({ initial }: BuildingProps): JSX.Element {
+	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
 
 	const activity = status?.activities.find(
 		(activity) =>
