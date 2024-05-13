@@ -24,8 +24,8 @@ import Document from '~/layouts/Document.astro';
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
 			<Posts />
 			<Events />
-			<Building client:load initialStatus={null} />
-			<Music client:load initialStatus={null} />
+			<Building client:load initial={null} />
+			<Music client:load initial={null} />
 		</div>
 	</main>
 

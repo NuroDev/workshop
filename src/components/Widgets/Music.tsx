@@ -26,13 +26,11 @@ function Card({ children }: CardProps) {
 }
 
 interface MusicProps {
-	initialStatus: LanyardData | null;
+	initial: LanyardData | null;
 }
 
-export function Music({ initialStatus }: MusicProps): JSX.Element {
-	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, {
-		initial: initialStatus,
-	});
+export function Music({ initial }: MusicProps): JSX.Element {
+	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
 
 	if (loading || status?.discord_status === 'offline' || !status?.spotify)
 		return (
