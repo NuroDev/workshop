@@ -19,7 +19,13 @@ interface UseLanyardOptions {
  *
  * @returns - The Lanyard API status, websocket connection, and loading state.
  */
-export function useLanyard(userId: string, _options?: UseLanyardOptions) {
+export function useLanyard(
+	userId: string,
+	options?: UseLanyardOptions,
+): {
+	loading: boolean;
+	status: LanyardData | null;
+} {
 	const $status = useStore(status);
 
 	const [_websocket, setWebsocket] = useState<WebSocket>();
@@ -77,6 +83,12 @@ export function useLanyard(userId: string, _options?: UseLanyardOptions) {
 			socket.close();
 		};
 	}, []);
+
+	if (loading && options?.initial)
+		return {
+			loading,
+			status: options.initial,
+		};
 
 	return {
 		loading,

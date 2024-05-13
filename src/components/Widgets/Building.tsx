@@ -30,7 +30,7 @@ interface BuildingProps {
 }
 
 export function Building({ initial }: BuildingProps): JSX.Element {
-	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
+	const { status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
 
 	const activity = status?.activities.find(
 		(activity) =>
@@ -39,7 +39,6 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 	);
 
 	if (
-		loading ||
 		status?.discord_status === 'offline' ||
 		!activity ||
 		!activity.assets?.large_image
