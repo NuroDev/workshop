@@ -60,7 +60,7 @@ export function Building({ initialStatus }: BuildingProps): JSX.Element {
 							</h3>
 
 							<p class='text-gray-400 text-sm dark:text-gray-600'>
-								I'm not currently listening to any music
+								I'm not working on anything right now
 							</p>
 						</div>
 					</div>
