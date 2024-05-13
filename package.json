@@ -11,7 +11,7 @@
 		"dev": "astro dev",
 		"format": "biome format --write .",
 		"lint": "biome lint --apply .",
-		"preview": "astro preview",
+		"preview": "wrangler pages dev ./dist",
 		"start": "astro dev"
 	},
 	"dependencies": {
