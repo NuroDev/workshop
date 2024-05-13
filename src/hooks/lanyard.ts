@@ -1,6 +1,8 @@
 import { useStore } from '@nanostores/preact';
 import { atom } from 'nanostores';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
+
+import { onMount } from '~/hooks/onMount';
 
 import type { EventType, LanyardData } from '~/types/lanyard';
 
@@ -17,7 +19,7 @@ interface UseLanyardOptions {
  *
  * @param userId - The Discord user ID.
  *
- * @returns - The Lanyard API status, websocket connection, and loading state.
+ * @returns - The Lanyard API status & loading state.
  */
 export function useLanyard(
 	userId: string,
@@ -31,8 +33,7 @@ export function useLanyard(
 	const [_websocket, setWebsocket] = useState<WebSocket>();
 	const [loading, setLoading] = useState<boolean>(true);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Biome doesn't fully understand the `useEffect` dependencies here.
-	useEffect(() => {
+	onMount(() => {
 		const supportsWebSocket = 'WebSocket' in window || 'MozWebSocket' in window;
 		if (!supportsWebSocket)
 			throw new Error("Browser doesn't support WebSocket connections.");
@@ -82,7 +83,7 @@ export function useLanyard(
 			socket.removeEventListener('close', connectWebsocket);
 			socket.close();
 		};
-	}, []);
+	});
 
 	if (loading && options?.initial)
 		return {
