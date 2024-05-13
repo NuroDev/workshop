@@ -30,9 +30,9 @@ interface MusicProps {
 }
 
 export function Music({ initial }: MusicProps): JSX.Element {
-	const { loading, status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
+	const { status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
 
-	if (loading || status?.discord_status === 'offline' || !status?.spotify)
+	if (!status || status?.discord_status === 'offline' || !status?.spotify)
 		return (
 			<Card>
 				<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
