@@ -1,9 +1,10 @@
 import { useStore } from '@nanostores/preact';
+import { atom } from 'nanostores';
 import { useEffect, useState } from 'preact/hooks';
 
-import { status } from '~/utils/nanostores';
-
 import type { EventType, LanyardData } from '~/types/lanyard';
+
+const status = atom<LanyardData | null>(null);
 
 interface UseLanyardOptions {
 	initial?: LanyardData | null;
@@ -18,7 +19,7 @@ interface UseLanyardOptions {
  *
  * @returns - The Lanyard API status, websocket connection, and loading state.
  */
-export function useLanyard(userId: string, options?: UseLanyardOptions) {
+export function useLanyard(userId: string, _options?: UseLanyardOptions) {
 	const $status = useStore(status);
 
 	const [_websocket, setWebsocket] = useState<WebSocket>();
