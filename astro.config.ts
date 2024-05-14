@@ -4,6 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 import robotsTxt from 'astro-robots-txt';
 import { defineConfig } from 'astro/config';
+
+import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
@@ -45,6 +47,8 @@ export default defineConfig({
 					},
 				} satisfies RehypePrettyCodeOptions,
 			],
+			// @ts-expect-error The types for this plugin are old & out of date
+			rehypeAccessibleEmojis,
 		],
 		// Note: We disable syntax highlighting here because we're using `rehype-pretty-code` instead
 		syntaxHighlight: false,
