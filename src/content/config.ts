@@ -22,6 +22,7 @@ const posts = defineCollection({
 	schema: () =>
 		z
 			.object({
+				archived: z.boolean().optional().default(false),
 				description: z.string(),
 				draft: z.boolean().optional().default(false),
 				icon: z.enum(IconKeys).default('Newspaper'),
