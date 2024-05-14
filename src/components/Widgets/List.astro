@@ -1,36 +1,40 @@
 ---
-import { getCollection } from 'astro:content';
-
+import type { CollectionEntry } from 'astro:content';
 import ListItem from '~/components/Item/List.astro';
-import { filterPost } from '~/utils/content';
 
 import type { LucideComponent } from '~/types/lucide';
 
-const posts = await getCollection('posts', filterPost);
-const sortedPosts = posts.sort(
-	(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-);
+type Item = CollectionEntry<'posts'>['data'] & {
+	href: string;
+};
+
+export interface Props {
+	items: Array<Item>;
+	title: string;
+}
+
+const { items, title } = Astro.props as Props;
 ---
 
 <section class='bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-900 px-2 pb-2 md:col-span-6 max-h-80 md:min-h-80 overflow-auto' id="posts">
 	<h3 class='absolute -translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm'>
-		Writing
+		{title}
 	</h3>
 
 	<ul
 		class="flex flex-col space-y-2 dark:space-y-0 divide-y-2 divide-gray-100 dark:divide-y-0 mt-3"
 		role="list"
 	>
-		{sortedPosts.map(async (post, index) => {
-			const Icon = await import('lucide-astro').then((res) => res[post.data.icon]) as LucideComponent;
+		{items.map(async (item, index) => {
+			const Icon = await import('lucide-astro').then((res) => res[item.icon]) as LucideComponent;
 			
 			return (
 				<ListItem
-					href={`/posts/${post.slug}`}
+					href={item.href}
 					icon={Icon}
 					index={index}
-					title={post.data.title}
-					timestamp={post.data.publishedAt}
+					title={item.title}
+					timestamp={item.publishedAt}
 				/>
 			)
 		})}
