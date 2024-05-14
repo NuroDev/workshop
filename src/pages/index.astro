@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 
-import Avatar from '~/components/Avatar.astro';
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
+import Hero from '~/components/Hero.astro';
 import { Building } from '~/components/Widgets/Building';
 import List from '~/components/Widgets/List.astro';
 import { Music } from '~/components/Widgets/Music';
@@ -36,23 +36,7 @@ const [status, events, posts] = await Promise.all([
 
 <Document>
 	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
-		<section class='sm:flex gap-8 space-y-4 sm:space-y-0' id='hero'>
-			<div
-				class='max-w-3xl space-y-4 font-semibold not-italic leading-9 tracking-tighter flex-grow'
-			>
-				<h1 class='text-4xl text-black dark:text-white'>
-					Hey, I'm Ben ─ an engineer
-				</h1>
-		
-				<h2 class='text-2xl text-gray-400 dark:text-gray-600'>
-					Crafting unique & beautiful experiences,<br class="hidden md:block" /> one line of code at a time.
-				</h2>
-			</div>
-		
-			<div class="hidden sm:block">
-				<Avatar className="h-24 w-24 lg:h-32 lg:w-32" />
-			</div>
-		</section>
+		<Hero />
 
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
 			<List items={posts} title="Posts" />
