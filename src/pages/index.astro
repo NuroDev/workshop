@@ -39,8 +39,8 @@ const [status, events, posts] = await Promise.all([
 		<Hero />
 
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
-			<List items={posts} title="Posts" />
-			<Timeline events={events} title="Events" />
+			<List id="posts" items={posts} title="Posts" />
+			<Timeline id="events" events={events} title="Events" />
 			<Building client:load initial={status} />
 			<Music client:load initial={status} />
 		</div>
