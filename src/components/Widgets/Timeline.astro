@@ -1,6 +1,9 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { FlagTriangleRight } from 'lucide-astro';
+
 import TimelineItem from '~/components/Item/Timeline.astro';
+
+import type { CollectionEntry } from 'astro:content';
 
 import type { LucideComponent } from '~/types/lucide';
 
@@ -20,19 +23,35 @@ const { events, id, title } = Astro.props;
 		{title}
 	</h3>
 
-	<ul class="flow-root mt-6" role="list">
-		{events.map(async (event, index) => {
-			const Icon = await import('lucide-astro').then((res) => res[event.icon]) as LucideComponent;
+	{events.length > 0 ? (
+		<ul class="flow-root mt-6" role="list">
+			{events.map(async (event, index) => {
+				const Icon = await import('lucide-astro').then((res) => res[event.icon]) as LucideComponent;
 
-			return (
-				<TimelineItem
-					connector={index+1 !== events.length}
-					href={event.url}
-					icon={Icon}
-					timestamp={event.date}
-					title={event.title}
-				/>
-			)
-		})}
-	</ul>
+				return (
+					<TimelineItem
+						connector={index+1 !== events.length}
+						href={event.url}
+						icon={Icon}
+						timestamp={event.date}
+						title={event.title}
+					/>
+				)
+			})}
+		</ul>
+	) : (
+		<div class="h-full flex items-center justify-center">
+			<div class="space-y-2 text-center">
+				<FlagTriangleRight class='mx-auto' />
+
+				<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
+					No events here yet
+				</h3>
+
+				<p class='text-gray-400 text-sm dark:text-gray-600'>
+					More events coming soon
+				</p>
+			</div>
+		</div>
+	)}
 </section>
