@@ -1,6 +1,6 @@
 import type { JSX } from 'astro/jsx-runtime';
 
-interface CardProps {
+export interface CardProps {
 	children: JSX.Element;
 	title: string;
 	id: string;
