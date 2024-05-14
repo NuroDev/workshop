@@ -1,5 +1,5 @@
 import TypographyPlugin from '@tailwindcss/typography';
-import { zinc } from 'tailwindcss/colors';
+import { blue, zinc } from 'tailwindcss/colors';
 import defaultTheme from 'tailwindcss/defaultTheme';
 
 import type { Config } from 'tailwindcss';
@@ -14,6 +14,7 @@ export default defineConfig({
 		extend: {
 			colors: {
 				gray: zinc,
+				primary: blue,
 			},
 			fontFamily: {
 				sans: ['Inter', ...defaultTheme.fontFamily.sans],
