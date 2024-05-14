@@ -8,6 +8,9 @@ import type { CollectionEntry } from 'astro:content';
  * @returns A function that returns true if the post should be included
  */
 export function filterPost(post: CollectionEntry<'posts'>): boolean {
+	// In development, show everything
+	if (import.meta.env.DEV) return true;
+
 	// Hide any drafts in production
 	if (import.meta.env.PROD && post.data.draft) return false;
 
