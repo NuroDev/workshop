@@ -9,6 +9,7 @@ import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { cn } from '~/utils/cn';
+import { filterPost } from '~/utils/content';
 
 import '~/styles/markdown.css';
 
@@ -18,14 +19,10 @@ import type { LucideComponent } from '~/types/lucide';
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const posts = await getCollection('posts');
+	const posts = await getCollection('posts', filterPost);
 
 	return (
 		posts
-			// Hide any drafts in production
-			.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
-			// Hide any archived posts
-			.filter((post) => !post.data.archived)
 			// Sort by date
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			// Map to paths
