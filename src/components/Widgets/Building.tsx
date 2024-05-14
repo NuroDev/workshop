@@ -46,7 +46,9 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 					<img
 						alt={`${activity.name} icon`}
 						class='h-16 w-16 rounded-md border-2 border-gray-100 dark:border-gray-900'
+						crossorigin='anonymous'
 						src={`https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets.large_image}.webp`}
+						referrerpolicy='no-referrer'
 					/>
 
 					<div class='flex flex-grow flex-col'>
