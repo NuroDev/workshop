@@ -12,7 +12,7 @@ Foo bar
 
 ## Code
 
-```ts
+```ts title="src/index.ts"
 import { Hono } from 'hono';
 
 const app = new Hono();
@@ -30,7 +30,7 @@ export default {
 ```
 
 
-```ts
+```ts title="ronin.ts"
 import { batch, create } from 'ronin';
 
 const [account, session] = await batch(() => [
