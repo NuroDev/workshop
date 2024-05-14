@@ -20,12 +20,20 @@ export const prerender = true;
 export async function getStaticPaths() {
 	const posts = await getCollection('posts');
 
-	return posts
-		.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
-		.map((props) => ({
-			params: { slug: props.slug },
-			props,
-		}));
+	return (
+		posts
+			// Hide any drafts in production
+			.filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
+			// Hide any archived posts
+			.filter((post) => !post.data.archived)
+			// Sort by date
+			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			// Map to paths
+			.map((props) => ({
+				params: { slug: props.slug },
+				props,
+			}))
+	);
 }
 
 export type Props = CollectionEntry<'posts'>;
