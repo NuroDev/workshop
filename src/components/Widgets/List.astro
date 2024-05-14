@@ -1,6 +1,9 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { Sparkles } from 'lucide-astro';
+
 import ListItem from '~/components/Item/List.astro';
+
+import type { CollectionEntry } from 'astro:content';
 
 import type { LucideComponent } from '~/types/lucide';
 
@@ -22,22 +25,38 @@ const { id, items, title } = Astro.props as Props;
 		{title}
 	</h3>
 
-	<ul
-		class="flex flex-col space-y-2 dark:space-y-0 divide-y-2 divide-gray-100 dark:divide-y-0 mt-3"
-		role="list"
-	>
-		{items.map(async (item, index) => {
-			const Icon = await import('lucide-astro').then((res) => res[item.icon]) as LucideComponent;
-			
-			return (
-				<ListItem
-					href={item.href}
-					icon={Icon}
-					index={index}
-					title={item.title}
-					timestamp={item.publishedAt}
-				/>
-			)
-		})}
-	</ul>
+	{items.length > 0 ? (
+		<ul
+			class="flex flex-col space-y-2 dark:space-y-0 divide-y-2 divide-gray-100 dark:divide-y-0 mt-3"
+			role="list"
+		>
+			{items.map(async (item, index) => {
+				const Icon = await import('lucide-astro').then((res) => res[item.icon]) as LucideComponent;
+				
+				return (
+					<ListItem
+						href={item.href}
+						icon={Icon}
+						index={index}
+						title={item.title}
+						timestamp={item.publishedAt}
+					/>
+				)
+			})}
+		</ul>
+	) : (
+		<div class="h-full flex items-center justify-center">
+			<div class="space-y-2 text-center">
+				<Sparkles class='mx-auto' />
+
+				<h3 class='font-semibold text-gray-900 text-md dark:text-gray-200'>
+					No posts here yet
+				</h3>
+
+				<p class='text-gray-400 text-sm dark:text-gray-600'>
+					Stay tuned for more content soon
+				</p>
+			</div>
+		</div>
+	)}
 </section>
