@@ -4,10 +4,12 @@ import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 import robotsTxt from 'astro-robots-txt';
 import { defineConfig } from 'astro/config';
-import rehypeAutolinkHeadings, {
-	type Options as RehypeAutolinkHeadingsOptions,
-} from 'rehype-autolink-headings';
+import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
+
+import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';
+import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 
 function getSite(): string {
 	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
@@ -26,12 +28,6 @@ export default defineConfig({
 	},
 	integrations: [preact(), robotsTxt(), sitemap(), tailwind()],
 	markdown: {
-		shikiConfig: {
-			themes: {
-				dark: 'github-dark',
-				light: 'github-light',
-			},
-		},
 		rehypePlugins: [
 			rehypeSlug,
 			[
@@ -40,8 +36,18 @@ export default defineConfig({
 					behavior: 'prepend',
 				} satisfies RehypeAutolinkHeadingsOptions,
 			],
+			[
+				rehypePrettyCode,
+				{
+					theme: {
+						dark: 'github-dark',
+						light: 'github-light',
+					},
+				} satisfies RehypePrettyCodeOptions,
+			],
 		],
-		syntaxHighlight: 'shiki',
+		// Note: We disable syntax highlighting here because we're using `rehype-pretty-code` instead
+		syntaxHighlight: false,
 	},
 	output: 'hybrid',
 	site: getSite(),
