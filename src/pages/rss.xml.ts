@@ -19,7 +19,7 @@ export const GET: APIRoute = async (context) => {
 		items: posts.map(
 			({ data: post, slug }): RSSFeedItem => ({
 				description: post.description,
-				link: new URL(`/writing/${slug}`, context.site).href,
+				link: new URL(`/posts/${slug}`, context.site).href,
 				pubDate: post.publishedAt,
 				title: post.title,
 			}),
