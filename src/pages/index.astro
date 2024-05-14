@@ -5,22 +5,29 @@ import Avatar from '~/components/Avatar.astro';
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 import { Building } from '~/components/Widgets/Building';
+import List from '~/components/Widgets/List.astro';
 import { Music } from '~/components/Widgets/Music';
-import Posts from '~/components/Widgets/Posts.astro';
 import Timeline from '~/components/Widgets/Timeline.astro';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import Document from '~/layouts/Document.astro';
+import { filterPost } from '~/utils/content';
 import { getLanyardUser } from '~/utils/lanyard';
 
 export const prerender = false;
 
-const [status, events] = await Promise.all([
+const [status, events, posts] = await Promise.all([
 	getLanyardUser(DISCORD_ACCOUNT_ID),
 
 	getCollection('events').then((events) =>
 		events
 			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 			.map(({ data }) => data),
+	),
+
+	getCollection('posts', filterPost).then((posts) =>
+		posts
+			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
 	),
 ]);
 ---
@@ -48,7 +55,7 @@ const [status, events] = await Promise.all([
 		</section>
 
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
-			<Posts />
+			<List items={posts} title="Posts" />
 			<Timeline events={events} title="Events" />
 			<Building client:load initial={status} />
 			<Music client:load initial={status} />
