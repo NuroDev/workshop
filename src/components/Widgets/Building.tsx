@@ -1,29 +1,12 @@
 import { Hammer } from 'lucide-preact';
 
+import { Card } from '~/components/Card';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/hooks/lanyard';
 
 import type { JSX } from 'astro/jsx-runtime';
 
 import type { LanyardData } from '~/types/lanyard';
-
-interface CardProps {
-	children: JSX.Element;
-}
-
-function Card({ children }: CardProps) {
-	return (
-		<section
-			class='max-h-24 min-h-24 overflow-hidden rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 md:col-span-5 dark:border-gray-900 dark:bg-gray-950'
-			id='status'>
-			<h3 class='-translate-y-3 absolute mx-4 inline-flex transform-gpu items-center rounded-full border-2 border-gray-100 bg-white px-4 font-bold text-gray-600 text-sm dark:border-gray-900 dark:bg-gray-950 dark:text-white'>
-				Building
-			</h3>
-
-			{children}
-		</section>
-	);
-}
 
 interface BuildingProps {
 	initial: LanyardData | null;
@@ -44,7 +27,9 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 		!activity.assets?.large_image
 	)
 		return (
-			<Card>
+			<Card
+				title='Building'
+				id='building'>
 				<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 					<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
 						<div class='flex h-16 w-16 items-center justify-center'>
@@ -66,7 +51,9 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 		);
 
 	return (
-		<Card>
+		<Card
+			title='Building'
+			id='building'>
 			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 				<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
 					<img
