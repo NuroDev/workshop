@@ -1,10 +1,19 @@
 ---
+import { getCollection } from 'astro:content';
+
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
-import Hero from '~/components/Widgets/Hero.astro';
-import Posts from '~/components/Widgets/Posts.astro';
+import Hero from '~/components/Hero.astro';
+import List from '~/components/Widgets/List.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
+import { filterPost } from '~/utils/content';
+
+const posts = await getCollection('posts', filterPost).then((posts) =>
+	posts
+		.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+		.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+);
 ---
 
 <Head title={`${SITE_TITLE} ─ posts`} />
@@ -12,7 +21,7 @@ import Document from '~/layouts/Document.astro';
 <Document>
 	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
 		<Hero />
-		<Posts />
+		<List items={posts} title="Posts" />
 	</main>
 
 	<Footer>
