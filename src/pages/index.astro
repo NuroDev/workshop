@@ -1,17 +1,28 @@
 ---
+import { getCollection } from 'astro:content';
+
+import Avatar from '~/components/Avatar.astro';
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 import { Building } from '~/components/Widgets/Building';
-import Events from '~/components/Widgets/Events.astro';
 import { Music } from '~/components/Widgets/Music';
 import Posts from '~/components/Widgets/Posts.astro';
+import Timeline from '~/components/Widgets/Timeline.astro';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { getLanyardUser } from '~/utils/lanyard';
 
-const status = await getLanyardUser(DISCORD_ACCOUNT_ID);
-
 export const prerender = false;
+
+const [status, events] = await Promise.all([
+	getLanyardUser(DISCORD_ACCOUNT_ID),
+
+	getCollection('events').then((events) =>
+		events
+			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+			.map(({ data }) => data),
+	),
+]);
 ---
 
 <Head />
@@ -38,7 +49,7 @@ export const prerender = false;
 
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6">
 			<Posts />
-			<Events />
+			<Timeline events={events} title="Events" />
 			<Building client:load initial={status} />
 			<Music client:load initial={status} />
 		</div>
