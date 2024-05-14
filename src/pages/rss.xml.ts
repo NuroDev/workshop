@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
+import { filterPost } from '~/utils/content';
 
 import type { RSSFeedItem } from '@astrojs/rss';
 import type { APIRoute } from 'astro';
@@ -9,7 +10,7 @@ import type { APIRoute } from 'astro';
 export const prerender = true;
 
 export const GET: APIRoute = async (context) => {
-	const posts = await getCollection('posts');
+	const posts = await getCollection('posts', filterPost);
 
 	return rss({
 		title: SITE_TITLE,
