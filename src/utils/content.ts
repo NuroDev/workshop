@@ -1,5 +1,19 @@
 import type { CollectionEntry } from 'astro:content';
 
+interface FilterPostOptions {
+	/**
+	 * Whether to include archived posts
+	 */
+	archived: boolean;
+
+	/**
+	 * Whether to include draft posts
+	 *
+	 * @default import.meta.env.DEV
+	 */
+	draft?: boolean;
+}
+
 /**
  * Filter out any posts that are drafts or archived
  *
@@ -7,15 +21,16 @@ import type { CollectionEntry } from 'astro:content';
  *
  * @returns A function that returns true if the post should be included
  */
-export function filterPost(post: CollectionEntry<'posts'>): boolean {
-	// In development, show everything
-	if (import.meta.env.DEV) return true;
+export function filterPosts(options: FilterPostOptions) {
+	const { archived, draft = import.meta.env.DEV } = options;
 
-	// Hide any drafts in production
-	if (import.meta.env.PROD && post.data.draft) return false;
+	return (post: CollectionEntry<'posts'>): boolean => {
+		// Hide any drafts in production
+		if (!draft && post.data.draft) return false;
 
-	// Hide any archived posts
-	if (post.data.archived) return false;
+		// Hide any archived posts
+		if (!archived && post.data.archived) return false;
 
-	return true;
+		return true;
+	};
 }
