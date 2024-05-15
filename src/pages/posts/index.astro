@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { ArrowLeft } from 'lucide-astro';
 
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
@@ -9,11 +10,19 @@ import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { filterPost } from '~/utils/content';
 
-const posts = await getCollection('posts', filterPost).then((posts) =>
-	posts
-		.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-		.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
-);
+const [posts, archivedPosts] = await Promise.all([
+	getCollection('posts', filterPost).then((posts) =>
+		posts
+			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+	),
+
+	getCollection('posts', ({ data }) => data.archived).then((posts) =>
+		posts
+			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+	),
+]);
 ---
 
 <Head title={`${SITE_TITLE} ─ posts`} />
@@ -22,11 +31,20 @@ const posts = await getCollection('posts', filterPost).then((posts) =>
 	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
 		<Hero />
 		<List class="md:col-span-6 max-h-80 md:min-h-80" id="posts" items={posts} title="Posts" />
+		<List class="md:col-span-6 max-h-80 md:min-h-80" id="archived" items={archivedPosts} title="Archived" />
 	</main>
 
 	<Footer class="max-w-4xl">
-		<div class="mt-8 md:order-1 md:mt-0">
-			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
+		<div class="flex items-center justify-center mt-4 md:block md:order-1 md:mt-0">
+			<a
+				class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md px-3 py-1 text-sm font-semibold text-gray-400 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 hover:text-gray-500 dark:hover:text-gray-400'
+				href='/'
+			>
+				<ArrowLeft
+					class='w-4 h-4 default-transition transform group-hover:-translate-x-1 group-hover:text-gray-500 dark:group-hover:text-gray-400'
+				/>
+				<span>Go back</span>
+			</a>
 		</div>
 	</Footer>
 </Document>
