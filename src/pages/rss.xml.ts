@@ -21,13 +21,15 @@ export const GET: APIRoute = async (context) => {
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site as URL,
-		items: posts.map(
-			({ data: post, slug }): RSSFeedItem => ({
-				description: post.description,
-				link: new URL(`/posts/${slug}`, context.site).href,
-				pubDate: post.publishedAt,
-				title: post.title,
-			}),
-		),
+		items: posts
+			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.map(
+				({ data: post, slug }): RSSFeedItem => ({
+					description: post.description,
+					link: new URL(`/posts/${slug}`, context.site).href,
+					pubDate: post.publishedAt,
+					title: post.title,
+				}),
+			),
 	});
 };
