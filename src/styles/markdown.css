@@ -11,6 +11,7 @@ figcaption + pre {
   @apply !rounded-t-none border border-gray-100/25;
 }
 
+.prose pre,
 [data-rehype-pretty-code-figure] pre {
   @apply !bg-gray-100/25;
   @apply border border-gray-100;
@@ -45,6 +46,7 @@ figcaption + pre {
 	/* background-color: var(--shiki-dark-bg); */
   }
 
+  .prose pre,
   [data-rehype-pretty-code-figure] pre {
     @apply !bg-gray-900 border-gray-800;
   }
