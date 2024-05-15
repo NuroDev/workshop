@@ -22,11 +22,11 @@ const githubUrl = new URL(`/${GITHUB_HANDLE}`, 'https://github.com');
 <footer class={cn("h-full mx-auto", className)}>
 	<div class="mx-auto max-w-7xl px-6 pb-16 md:flex md:items-center md:justify-between lg:px-8">
 		<div class="flex justify-center space-x-2 md:order-2">
-			<a href={twitterFollowUrl.href} class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-100 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 rounded-md p-2 default-transition default-focus">
+			<a class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-100 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 rounded-md p-2 default-transition default-focus" href={twitterFollowUrl.href} rel="noreferrer" target="_blank">
 				<span class="sr-only">Twitter</span>
 				<Twitter class="h-5 w-5" />
 			</a>
-			<a href={githubUrl.href} class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-100 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 rounded-md p-2 default-transition default-focus">
+			<a class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-100 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 rounded-md p-2 default-transition default-focus" href={githubUrl.href} rel="noreferrer" target="_blank">
 				<span class="sr-only">GitHub</span>
 				<Github class="h-5 w-5" />
 			</a>
