@@ -30,8 +30,8 @@ const [posts, archivedPosts] = await Promise.all([
 <Document>
 	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
 		<Hero />
-		<List class="md:col-span-6 max-h-80 md:min-h-80" id="posts" items={posts} title="Posts" />
-		<List class="md:col-span-6 max-h-80 md:min-h-80" id="archived" items={archivedPosts} title="Archived" />
+		<List class="md:col-span-6 max-h-80 min-h-48 md:min-h-80" id="posts" items={posts} title="Posts" />
+		<List class="md:col-span-6 max-h-80 min-h-48 md:min-h-80" id="archived" items={archivedPosts} title="Archived" />
 	</main>
 
 	<Footer class="max-w-4xl">
