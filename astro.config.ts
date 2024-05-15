@@ -11,6 +11,9 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 
+// biome-ignore lint/nursery/useImportRestrictions: <explanation>
+import { SITE_URL } from './src/constants';
+
 import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';
 import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 
@@ -18,7 +21,7 @@ function getSite(): string {
 	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
 	if (import.meta.env.SITE) return import.meta.env.SITE;
 	if (import.meta.env.DEV) return 'http://localhost:4321';
-	return 'https://nuro.dev';
+	return SITE_URL;
 }
 
 // https://astro.build/config

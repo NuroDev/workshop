@@ -3,6 +3,9 @@
 
 export const SITE_TITLE = 'nuro';
 export const SITE_DESCRIPTION = "Hey, I'm Ben ─ an engineer";
+export const SITE_URL = 'https://nuro.dev';
+
 export const DISCORD_ACCOUNT_ID = '84300695947218944';
+
 export const TWITTER_HANDLE = 'nurodev';
 export const GITHUB_HANDLE = 'nurodev';
