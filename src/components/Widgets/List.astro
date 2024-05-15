@@ -14,18 +14,29 @@ type Item = CollectionEntry<'posts'>['data'] & {
 
 export interface Props {
 	class?: string;
+	href?: string;
 	id: string;
 	items: Array<Item>;
 	title: string;
 }
 
-const { class: className, id, items, title } = Astro.props as Props;
+const { class: className, href, id, items, title } = Astro.props as Props;
+
+const hasUrl = !!href;
+const TitleComponent = hasUrl ? 'a' : 'h3';
+const anchorProps = hasUrl ? { href } : {};
 ---
 
 <section class={cn('bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-900 px-2 pb-2 overflow-auto', className)} id={id}>
-	<h3 class='absolute -translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm'>
+	<TitleComponent
+		class={cn(
+			'absolute -translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm',
+			hasUrl ? 'default-transition default-focus' : ''
+		)}
+		{...anchorProps}
+	>
 		{title}
-	</h3>
+	</TitleComponent>
 
 	{items.length > 0 ? (
 		<ul
