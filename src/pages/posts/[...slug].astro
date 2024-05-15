@@ -9,7 +9,7 @@ import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { cn } from '~/utils/cn';
-import { filterPost } from '~/utils/content';
+import { filterPosts } from '~/utils/content';
 
 import '~/styles/markdown.css';
 
@@ -19,7 +19,12 @@ import type { LucideComponent } from '~/types/lucide';
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const posts = await getCollection('posts', filterPost);
+	const posts = await getCollection(
+		'posts',
+		filterPosts({
+			archived: true,
+		}),
+	);
 
 	return (
 		posts

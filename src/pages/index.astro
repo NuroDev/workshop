@@ -10,7 +10,7 @@ import { Music } from '~/components/Widgets/Music';
 import Timeline from '~/components/Widgets/Timeline.astro';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import Document from '~/layouts/Document.astro';
-import { filterPost } from '~/utils/content';
+import { filterPosts } from '~/utils/content';
 import { getLanyardUser } from '~/utils/lanyard';
 
 export const prerender = false;
@@ -24,7 +24,7 @@ const [status, events, posts] = await Promise.all([
 			.map(({ data }) => data),
 	),
 
-	getCollection('posts', filterPost).then((posts) =>
+	getCollection('posts', filterPosts({ archived: false })).then((posts) =>
 		posts
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
