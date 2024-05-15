@@ -28,7 +28,14 @@ export default defineConfig({
 	experimental: {
 		contentCollectionJsonSchema: true,
 	},
-	integrations: [preact(), robotsTxt(), sitemap(), tailwind()],
+	integrations: [
+		preact(),
+		robotsTxt(),
+		sitemap(),
+		tailwind({
+			applyBaseStyles: false,
+		}),
+	],
 	markdown: {
 		rehypePlugins: [
 			rehypeSlug,
