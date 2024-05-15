@@ -11,7 +11,7 @@ export interface Props {
 const { class: className } = Astro.props;
 
 const twitterFollowUrl = new URL('https://twitter.com/intent/follow');
-twitterFollowUrl.searchParams.set('original_referer', 'https://nuro.dev');
+twitterFollowUrl.searchParams.set('original_referer', import.meta.env.SITE);
 twitterFollowUrl.searchParams.set('twgr', TWITTER_HANDLE);
 twitterFollowUrl.searchParams.set('screen_name', TWITTER_HANDLE);
 twitterFollowUrl.searchParams.set('twterm', 'follow');
