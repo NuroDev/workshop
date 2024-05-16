@@ -67,6 +67,14 @@ figcaption + pre {
 
 /** ------------------------------------------------------------------------------ */
 
+figcaption[data-language="js"],
+figcaption[data-language="javascript"] {
+  &::before {
+    @apply mr-2 w-4 h-4;
+    content: url("/logos/javascript.svg");
+  }
+}
+
 figcaption[data-language="ts"],
 figcaption[data-language="typescript"] {
   &::before {
