@@ -118,3 +118,10 @@ figcaption[data-language="astro"] {
     content: url("/logos/astro-light.svg");
   }
 }
+
+figcaption[data-language="go"] {
+  &::before {
+    @apply mr-2 w-4 h-4;
+    content: url("/logos/go.svg");
+  }
+}
