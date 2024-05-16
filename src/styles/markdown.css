@@ -64,6 +64,12 @@ figcaption + pre {
     @apply !text-white;
   }
 
+  figcaption[data-language="astro"] {
+    &::before {
+      content: url("/logos/astro-dark.svg") !important;
+    }
+  }
+
   figcaption[data-language="rs"],
   figcaption[data-language="rust"] {
     &::before {
@@ -103,5 +109,12 @@ figcaption[data-language="rust"] {
   &::before {
     @apply mr-2 w-4 h-4;
     content: url("/logos/rust.svg");
+  }
+}
+
+figcaption[data-language="astro"] {
+  &::before {
+    @apply mr-2 w-4 h-4;
+    content: url("/logos/astro-light.svg");
   }
 }
