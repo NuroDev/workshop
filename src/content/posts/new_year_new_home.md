@@ -12,6 +12,24 @@ Foo bar
 
 ## Code
 
+```astro title="Name.astro"
+---
+export interface Props {
+	name?: string;
+}
+
+const { name = "world" } = Astro.props;
+---
+
+<h1>Hello {name}</h1>
+```
+
+```rs title="src/main.rs"
+fn main() {
+	println!("Hello, world!");
+}
+```
+
 ```ts title="src/index.ts"
 import { Hono } from 'hono';
 
