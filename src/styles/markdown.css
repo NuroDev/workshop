@@ -63,6 +63,13 @@ figcaption + pre {
   .prose h6 > a {
     @apply !text-white;
   }
+
+  figcaption[data-language="rs"],
+  figcaption[data-language="rust"] {
+    &::before {
+      @apply invert;
+    }
+  }
 }
 
 /** ------------------------------------------------------------------------------ */
@@ -88,5 +95,13 @@ figcaption[data-language="tsx"] {
   &::before {
     @apply mr-2 w-4 h-4;
     content: url("/logos/react.svg");
+  }
+}
+
+figcaption[data-language="rs"],
+figcaption[data-language="rust"] {
+  &::before {
+    @apply mr-2 w-4 h-4;
+    content: url("/logos/rust.svg");
   }
 }
