@@ -44,7 +44,7 @@ const [account, session] = await batch(() => [
 ]);
 ```
 
-```tsx
+```tsx title="app.tsx"
 export function App () {
 	return (
 		<div>
