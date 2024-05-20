@@ -8,6 +8,7 @@ import { defineConfig } from 'astro/config';
 
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import rehypeExternalLinks from 'rehype-external-links';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 
@@ -15,6 +16,7 @@ import rehypeSlug from 'rehype-slug';
 import { SITE_URL } from './src/constants';
 
 import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';
+import type { Options as RehypeExternalLinksOptions } from 'rehype-external-links';
 import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 
 function getSite(): string {
@@ -61,6 +63,13 @@ export default defineConfig({
 			],
 			// @ts-expect-error The types for this plugin are old & out of date
 			rehypeAccessibleEmojis,
+			[
+				rehypeExternalLinks,
+				{
+					target: '_blank',
+					rel: ['noopener', 'noreferrer'],
+				} satisfies RehypeExternalLinksOptions,
+			],
 		],
 		// Note: We disable syntax highlighting here because we're using `rehype-pretty-code` instead
 		syntaxHighlight: false,
