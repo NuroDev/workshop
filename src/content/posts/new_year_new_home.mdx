@@ -69,3 +69,34 @@ Astro offers a number of templates out the box but I chose to start with a blank
  - [**👨‍🎨 Tailwind CSS:**](https://tailwindcss.com/) A utility-first CSS framework for rapidly building custom designs.
 
 With all those installed, all of which were literally a case of running `pnpm astro add -y [integration_name]` & you're done. The only exceptions being Biome requiring a bit more configuration, namely adding a `biome.jsonc` file, & some extra configuration tweaking for the Cloudflare adapter & Tailwind CSS integration to disable base styles.
+
+## Everything's a document
+
+As standard Astro gives you a "base layout" that provides the basic HTML document structure. It's fine, however I like to make some tweaks to it.
+
+```astro title="src/layouts/Document.astro"
+---
+import { ViewTransitions } from 'astro:transitions';
+
+import '~/styles/global.css';
+---
+
+<!doctype html>
+<html class='scroll-smooth antialiased selection:bg-primary-500 selection:text-white' lang='en'>
+	<head>
+		<ViewTransitions />
+		<slot name='head' />
+	</head>
+	<body class='bg-white font-sans text-gray-800 dark:bg-gray-950 dark:text-gray-100'>
+		<slot />
+	</body>
+</html>
+```
+
+A number of the changes here very small & just personal preference. `lang='en'` is added to the `<html>` tag, importing global CSS styles, the Tailwind CSS classes for my design, renaming the file to `Document.astro`, etc.
+
+However there a few key changes here that are fairly substantial & worth diving more into:
+
+ - **`<ViewTransitions />`** As mentioned earlier, Astro supports the new [View Transitions API](https://developer.chrome.com/docs/web-platform/view-transitions/). This component enables that functionality site-wide & by default will fade in & out the content on page changes. It's a nice touch that makes page transitions feel smoother.
+
+ - **`<slot name='head' />`** For those unaware, Astro uses [slots](https://docs.astro.build/en/basics/astro-components/#slots) to allow you to pass content from one component to another. Kind of like in Vue.js or `children` in React. However, they also include a handy feature that allows you to name slots. In this case I've named the slot `head` so I can add a custom `<Head />` component to each page. We'll touch back on this later.
