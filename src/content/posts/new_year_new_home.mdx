@@ -8,13 +8,11 @@ lastModifiedAt: 2024-05-20
 
 So, it's been a while huh?
 
-After [just over a year](https://github.com/nurodev/nuro.dev/commits/main) since I last actually touched anything to do with this site, and after finally getting some time free, I've spent the time to re-build this site from the ground up.
+It's been [just over a year](https://github.com/nurodev/nuro.dev/commits/main) since I last actually touched anything to do with this site and as of late I have felt that it's been long overdue needing an update & a fresh coat of paint.
 
-With this overhaul I thought I would celebrate the launch by creating a post about it. What I wanted to keep, the new design, the tech behind it and all.
+A few days of work & tinkering later I think I've finally finished building something I'm happy with & I thought I would celebrate the launch by creating a post about it. What I wanted to keep, the new design & some the tech behind it and all.
 
 ## A framework for the future
-
-Before building a new home you need a solid foundation to build on. In this case, picking the right framework to help get the job done easier.
 
 In the past I've used [Next.js](https://nextjs.org/) for almost all projects because it's a true kitchen-sink framework that does "literally everything". However, since the release of version 13 with the switch to more "server-first" design & the introduction of RSC, I have found it that much more of a pain to use thanks to so many changes that feel like I am having to fight the tool I am using that it doesn't feel right to use it anymore.
 
@@ -22,7 +20,7 @@ Now as far as I know, I am not alone in this. Check Twitter / X or Reddit & you 
 
 So, what's the alternative? Enter [**Astro**](https://astro.build/)
 
-Astro is, in my opinion, the perfect all round framework for almost any scenario you may need, and here is why:
+In my opinion Astro is currently the perfect all round framework for almost any scenario you may need, and here is why:
 
  - **⚡ Powered by Vite:** Under the hood Astro uses [Vite](https://vitejs.dev/), which is a super fast build tool that is perfect for building modern web applications.
 
@@ -49,54 +47,21 @@ Astro is, in my opinion, the perfect all round framework for almost any scenario
  - **🧑‍💻 Community:** There is already a [massive & helpful of community](https://astro.build/chat) of people already using Astro.
 
 There is so much to Astro & what it can do. Everything from a static blog, to a full SSR MPA, or even [an embedded SPA](https://logsnag.com/blog/react-spa-with-astro). It's a framework that is perfect for almost any scenario you may need. Exactly what I need for this site.
- 
-## Start with the basics
 
-One quick command to create a new project later and the basics are project structure is taken care of, sort of:
+## Linting with ~~Rome~~ Biome
 
-```zsh
-pnpm create astro@latest
-```
+For the longest time the go-to for formatting a codebase has been [Prettier](https://prettier.io/) & similarly for linting it has been [ESLint](https://eslint.org/). However, with time they've shown their age & are now days fairly slow compared to other modern tools like ESBuild, Bun, etc.
 
-Astro offers a number of templates out the box but I chose to start with a blank / empty project so I can customize everything exactly how I want it. In this case, tweak a few file locations, names, etc, and add some integrations that I think are needed. These include:
+Now, a while back there was a project named [Rome](https://github.com/rome/tools) that wanted to fix this issue, among many others, by building the same or similar functionality of Prettier & ESLint all into one. Kind of like how Deno & Rust have their own built in formatting & linting tools. However development of Rome seems to have been cancelled, the website taken down & all repositories archived.
 
- - [**🌲 Biome:**](https://biomejs.dev/) An all-in-one tool for formatting & linting your code.
- - [**☁️ Cloudflare adapter:**](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) A drop-in adapter to deploy an Astro site to [Cloudflare Pages](https://pages.cloudflare.com/).
- - [**✍️ MDX:**](https://docs.astro.build/en/guides/integrations-guide/mdx/) Render MDX files in Astro.
- - [**🗺️ Sitemap:**](https://docs.astro.build/en/guides/integrations-guide/sitemap/): Generate a sitemap.xml file for your Astro site at build time.
- - [**🔍 robots.txt:**](https://github.com/alextim/astro-lib/tree/main/packages/astro-robots-txt): Generate a robots.txt file for your Astro site at build time.
- - [**📕 RSS:**](https://docs.astro.build/en/guides/rss/) Generate an RSS feed for your Astro site at build time.
- - [**👨‍🎨 Tailwind CSS:**](https://tailwindcss.com/) A utility-first CSS framework for rapidly building custom designs.
+With this a new community fork of the Rome project emerged named [Biome](https://biomejs.dev/). Biome is mean't to be what Rome was always mean't to be. A modern & fast all-in-one tool for formatting & linting your codebase. So far it seems to be living up to its name as I used it for this project & it's been a breeze to use.
 
-With all those installed, all of which were literally a case of running `pnpm astro add -y [integration_name]` & you're done. The only exceptions being Biome requiring a bit more configuration, namely adding a `biome.jsonc` file, & some extra configuration tweaking for the Cloudflare adapter & Tailwind CSS integration to disable base styles.
+## Build your own
 
-## Everything's a document
+Now, for all of my previous personal websites that I have built, I have always open sourced the code base for others to view, study & learn from.
 
-As standard Astro gives you a "base layout" that provides the basic HTML document structure. It's fine, however I like to make some tweaks to it.
+However, this project is different & feels like enough of a refined product that I, for now anyway, won't be open sourcing the code base & instead be forking it into a Astro theme to list & sell on the [Astro theme store](https://astro.build/themes/).
 
-```astro title="src/layouts/Document.astro"
----
-import { ViewTransitions } from 'astro:transitions';
+I may change my mind about this at a later date & open source it anyway, but for now I think I will keep it closed source & see how it goes.
 
-import '~/styles/global.css';
----
-
-<!doctype html>
-<html class='scroll-smooth antialiased selection:bg-primary-500 selection:text-white' lang='en'>
-	<head>
-		<ViewTransitions />
-		<slot name='head' />
-	</head>
-	<body class='bg-white font-sans text-gray-800 dark:bg-gray-950 dark:text-gray-100'>
-		<slot />
-	</body>
-</html>
-```
-
-A number of the changes here very small & just personal preference. `lang='en'` is added to the `<html>` tag, importing global CSS styles, the Tailwind CSS classes for my design, renaming the file to `Document.astro`, etc.
-
-However there a few key changes here that are fairly substantial & worth diving more into:
-
- - **`<ViewTransitions />`** As mentioned earlier, Astro supports the new [View Transitions API](https://developer.chrome.com/docs/web-platform/view-transitions/). This component enables that functionality site-wide & by default will fade in & out the content on page changes. It's a nice touch that makes page transitions feel smoother.
-
- - **`<slot name='head' />`** For those unaware, Astro uses [slots](https://docs.astro.build/en/basics/astro-components/#slots) to allow you to pass content from one component to another. Kind of like in Vue.js or `children` in React. However, they also include a handy feature that allows you to name slots. In this case I've named the slot `head` so I can add a custom `<Head />` component to each page. We'll touch back on this later.
+{/* TODO: Add LemonSqueezy store listing OG card */}
