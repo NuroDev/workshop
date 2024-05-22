@@ -24,6 +24,7 @@
 		"@astrojs/tailwind": "^5.1.0",
 		"@nanostores/preact": "^0.5.1",
 		"@tailwindcss/typography": "^0.5.13",
+		"@vercel/og": "^0.6.2",
 		"astro": "^4.8.6",
 		"astro-robots-txt": "^1.0.0",
 		"clsx": "^2.1.1",
