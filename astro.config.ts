@@ -30,6 +30,7 @@ function getSite(): string {
 export default defineConfig({
 	adapter: cloudflare({
 		imageService: 'passthrough',
+		wasmModuleImports: true,
 	}),
 	experimental: {
 		contentCollectionJsonSchema: true,
