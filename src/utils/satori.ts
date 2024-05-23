@@ -65,7 +65,10 @@ interface ImageResponseOptions {
  *
  * @returns A `Response` containing the rendered image.
  */
-export async function ImageResponse(element: JSX.Element, options: ImageResponseOptions) {
+export async function ImageResponse(
+	element: JSX.Element,
+	options: ImageResponseOptions = {},
+) {
 	const {
 		fonts = [
 			{
