@@ -77,4 +77,12 @@ export default defineConfig({
 	},
 	output: 'hybrid',
 	site: getSite(),
+	vite: {
+		ssr: {
+			external: ['@resvg/resvg-js'],
+		},
+		optimizeDeps: {
+			exclude: ['@resvg/resvg-js'],
+		},
+	},
 });
