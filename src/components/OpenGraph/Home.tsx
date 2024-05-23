@@ -1,10 +1,10 @@
 import type { APIContext } from 'astro';
 
-interface HomepageProps {
+interface OGHomeProps {
 	context: APIContext;
 }
 
-export function Homepage(_props: HomepageProps) {
+export function OGHome(_props: OGHomeProps) {
 	return (
 		<div tw='h-full w-full flex flex-col items-center justify-center bg-white'>
 			<div tw='bg-gray-50 flex'>
