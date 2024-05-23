@@ -45,7 +45,7 @@ export function Music({ initial }: MusicProps): JSX.Element {
 
 					<div class='flex flex-grow flex-col'>
 						<h1
-							class='line-clamp-1 font-bold text-black text-lg dark:text-white'
+							class='line-clamp-1 font-bold text-gray-600 text-lg dark:text-white'
 							title={status.spotify.song}>
 							{status.spotify.song}
 						</h1>
