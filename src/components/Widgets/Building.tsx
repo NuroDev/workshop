@@ -53,7 +53,7 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 
 					<div class='flex flex-grow flex-col'>
 						<h1
-							class='line-clamp-1 font-bold text-black text-md dark:text-white'
+							class='line-clamp-1 font-bold text-gray-600 text-md dark:text-white'
 							title={activity.details}>
 							{activity.details}
 						</h1>
