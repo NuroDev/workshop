@@ -41,9 +41,7 @@ export async function getStaticPaths() {
 export type Props = CollectionEntry<'posts'>;
 
 const { render: renderPost, data: post } = Astro.props;
-const { Content, remarkPluginFrontmatter } = await renderPost();
-
-const lastModifiedAt = new Date(remarkPluginFrontmatter.lastModifiedAt);
+const { Content } = await renderPost();
 
 const Icon = (await import('lucide-astro').then(
 	(res) => res[post.icon],
@@ -54,7 +52,6 @@ const Icon = (await import('lucide-astro').then(
 	title={`${post.title} ─ ${SITE_TITLE}`}
 	description={post.description}
 	publishedAt={post.publishedAt.toISOString()}
-	modifiedAt={lastModifiedAt.toISOString()}
 	type='article'
 />
 
