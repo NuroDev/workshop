@@ -5,7 +5,6 @@ title: Hello World
 description: This site has been long overdue a re-design & fresh lick of paint, so here's how I did it.
 icon: 'Sparkles'
 publishedAt: 2021-10-22
-lastModifiedAt: 2021-10-22
 ---
 
 ## 🤨 What is this?
