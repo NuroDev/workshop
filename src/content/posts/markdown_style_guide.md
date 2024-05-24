@@ -3,7 +3,6 @@ title: Markdown Style Guide
 description: A basic breakdown demonstrating how to use Markdown in Astro.
 icon: 'Heading1'
 publishedAt: 2024-01-01
-lastModifiedAt: 2024-01-01
 draft: true
 ---
 

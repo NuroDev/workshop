@@ -5,7 +5,6 @@ title: Using GitHub as a CMS
 description: Learn how to use GitHub as a CMS using server-side rendering from Next.js
 icon: 'Router'
 publishedAt: 2022-01-19
-lastModifiedAt: 2022-01-19
 ---
 
 Since re-launching my website with an all new redesign I added a number of cool features. One such feature I thought worth sharing about was my [projects page](/portfolio) as it actually uses [GitHub](https://github.com) as a CMS (Content Management System).

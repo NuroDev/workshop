@@ -5,7 +5,6 @@ title: Improving the Next.js config
 description: The Next.js config file feels underutilized. Here's how it could be better
 icon: 'Wrench'
 publishedAt: 2021-12-03
-lastModifiedAt: 2021-12-03
 ---
 
 For the past few years I have been an avid lover of [Vue.js](https://vuejs.org/) and in the past year or so been using it in combination with [Vite](https://vitejs.dev/), an all new build tool that is just out of this world fast :zap:.
