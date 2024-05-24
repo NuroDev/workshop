@@ -12,24 +12,15 @@ import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-h
 import type { Options as RehypeExternalLinksOptions } from 'rehype-external-links';
 import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 
+// Note: Ordering of plugins DOES matter
 export const rehypePlugins: RehypePlugins = [
-	// Add aria labels to emojis
-	// @ts-expect-error The types for this plugin are old & out of date
-	rehypeAccessibleEmojis,
+	// Add slug to headings
+	rehypeSlugPlugin,
 
 	// Add anchor links to headings
 	[
 		rehypeAutolinkHeadingsPlugin,
 		{ behavior: 'prepend' } satisfies RehypeAutolinkHeadingsOptions,
-	],
-
-	// Open external links in new tab
-	[
-		rehypeExternalLinksPlugin,
-		{
-			target: '_blank',
-			rel: ['noopener', 'noreferrer'],
-		} satisfies RehypeExternalLinksOptions,
 	],
 
 	// Add syntax highlighting to code blocks
@@ -43,8 +34,18 @@ export const rehypePlugins: RehypePlugins = [
 		} satisfies RehypePrettyCodeOptions,
 	],
 
-	// Add slug to headings
-	rehypeSlugPlugin,
+	// Add aria labels to emojis
+	// @ts-expect-error The types for this plugin are old & out of date
+	rehypeAccessibleEmojis,
+
+	// Open external links in new tab
+	[
+		rehypeExternalLinksPlugin,
+		{
+			target: '_blank',
+			rel: ['noopener', 'noreferrer'],
+		} satisfies RehypeExternalLinksOptions,
+	],
 ];
 
 export const remarkPlugins: RemarkPlugins = [
