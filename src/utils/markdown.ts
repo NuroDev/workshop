@@ -1,3 +1,5 @@
+import { statSync } from 'node:fs';
+
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 import rehypeAutolinkHeadingsPlugin from 'rehype-autolink-headings';
 import rehypeExternalLinksPlugin from 'rehype-external-links';
@@ -46,6 +48,18 @@ export const rehypePlugins: RehypePlugins = [
 ];
 
 export const remarkPlugins: RemarkPlugins = [
-	// TODO(@nurodev): Add "last modified at" to posts
+	// Get the last modified time of a file
 	// https://docs.astro.build/en/recipes/modified-time/
+	() => (_tree, file) => {
+		const filePath = file.history[0];
+		if (!filePath) return;
+
+		const fileStat = statSync(filePath);
+
+		Object.assign(file.data.astro as object, {
+			frontmatter: {
+				lastModified: fileStat.mtime.toISOString(),
+			},
+		});
+	},
 ];
