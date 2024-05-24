@@ -6,18 +6,11 @@ import tailwind from '@astrojs/tailwind';
 import robotsTxt from 'astro-robots-txt';
 import { defineConfig } from 'astro/config';
 
-import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
-import rehypeAutolinkHeadings from 'rehype-autolink-headings';
-import rehypeExternalLinks from 'rehype-external-links';
-import rehypePrettyCode from 'rehype-pretty-code';
-import rehypeSlug from 'rehype-slug';
+// biome-ignore lint/nursery/useImportRestrictions: <explanation>
+import { rehypePlugins, remarkPlugins } from './src/utils/markdown';
 
 // biome-ignore lint/nursery/useImportRestrictions: <explanation>
 import { SITE_URL } from './src/constants';
-
-import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';
-import type { Options as RehypeExternalLinksOptions } from 'rehype-external-links';
-import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 
 function getSite(): string {
 	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
@@ -45,33 +38,8 @@ export default defineConfig({
 		}),
 	],
 	markdown: {
-		rehypePlugins: [
-			rehypeSlug,
-			[
-				rehypeAutolinkHeadings,
-				{
-					behavior: 'prepend',
-				} satisfies RehypeAutolinkHeadingsOptions,
-			],
-			[
-				rehypePrettyCode,
-				{
-					theme: {
-						dark: 'github-dark',
-						light: 'github-light',
-					},
-				} satisfies RehypePrettyCodeOptions,
-			],
-			// @ts-expect-error The types for this plugin are old & out of date
-			rehypeAccessibleEmojis,
-			[
-				rehypeExternalLinks,
-				{
-					target: '_blank',
-					rel: ['noopener', 'noreferrer'],
-				} satisfies RehypeExternalLinksOptions,
-			],
-		],
+		rehypePlugins,
+		remarkPlugins,
 		// Note: We disable syntax highlighting here because we're using `rehype-pretty-code` instead
 		syntaxHighlight: false,
 	},
