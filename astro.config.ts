@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 import robotsTxt from 'astro-robots-txt';
 import { defineConfig } from 'astro/config';
+import { base64 } from 'vite-plugin-base64';
 
 // biome-ignore lint/nursery/useImportRestrictions: <explanation>
 import { rehypePlugins, remarkPlugins } from './src/utils/markdown';
@@ -46,6 +47,7 @@ export default defineConfig({
 	output: 'hybrid',
 	site: getSite(),
 	vite: {
+		plugins: [base64()],
 		ssr: {
 			external: ['@resvg/resvg-js'],
 		},
