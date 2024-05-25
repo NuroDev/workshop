@@ -5,6 +5,7 @@ import type { ResvgRenderOptions } from '@resvg/resvg-js';
 import type { JSX } from 'preact/jsx-runtime';
 import type { SatoriOptions } from 'satori';
 
+// TODO(@nurodev): Replace with local Inter font url
 const DEFAULT_FONT_DOWNLOAD_URL =
 	'https://og-playground.vercel.app/inter-latin-ext-700-normal.woff';
 
