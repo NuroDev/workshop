@@ -52,7 +52,7 @@ const Icon = (await import('lucide-astro').then(
 	title={`${post.title} ─ ${SITE_TITLE}`}
 	description={post.description}
 	publishedAt={post.publishedAt.toISOString()}
-	image={`/${slug}/og.png`}
+	image={new URL(`/${slug}/og.png`, Astro.site).href}
 	type='article'
 />
 
