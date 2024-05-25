@@ -11,7 +11,7 @@ export const prerender = true;
 export const GET: APIRoute = () => {
 	return Response.json({
 		// TODO(@nurodev): Load dynamically from Tailwind CSS config
-		background_color: '#09090b',
+		background_color: '#ffffff',
 		description: SITE_DESCRIPTION,
 		display: 'standalone',
 		lang: 'en',
@@ -19,6 +19,6 @@ export const GET: APIRoute = () => {
 		short_name: SITE_TITLE,
 		start_url: '/',
 		// TODO(@nurodev): Load dynamically from Tailwind CSS config
-		theme_color: '#3b82f6',
+		theme_color: '#ffffff',
 	} satisfies Webmanifest);
 };
