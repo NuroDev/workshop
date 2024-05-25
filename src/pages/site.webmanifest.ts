@@ -1,5 +1,3 @@
-import loadTailwindConfig from 'tailwindcss/loadConfig';
-
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 
 import type { APIRoute } from 'astro';
@@ -7,21 +5,20 @@ import type { Webmanifest } from 'astro-webmanifest';
 
 export const prerender = true;
 
-const tailwindConfig = loadTailwindConfig(
-	new URL('../../tailwind.config.ts', import.meta.url).pathname,
-);
-
+// Note: We cannot currently load the colors from the Tailwind CSS config
+// because it the `tailwindcss/loadConfig` relies entirely on Node.js which
+// is not compatible with the Cloudflare environment.
 export const GET: APIRoute = () => {
 	return Response.json({
-		// @ts-expect-error The loaded Tailwind CSS config does not infer types
-		background_color: tailwindConfig.theme?.extend?.colors.gray[950],
+		// TODO(@nurodev): Load dynamically from Tailwind CSS config
+		background_color: '#09090b',
 		description: SITE_DESCRIPTION,
 		display: 'standalone',
 		lang: 'en',
 		name: `${SITE_TITLE} ─ engineer`,
 		short_name: SITE_TITLE,
 		start_url: '/',
-		// @ts-expect-error The loaded Tailwind CSS config does not infer types
-		theme_color: tailwindConfig.theme?.extend?.colors.primary[500],
+		// TODO(@nurodev): Load dynamically from Tailwind CSS config
+		theme_color: '#3b82f6',
 	} satisfies Webmanifest);
 };
