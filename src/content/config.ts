@@ -33,7 +33,20 @@ const posts = defineCollection({
 			.strict(),
 });
 
+const socialLinks = defineCollection({
+	type: 'data',
+	schema: z
+		.object({
+			$schema: z.string().optional(),
+			icon: z.enum(IconKeys),
+			name: z.string(),
+			url: z.string().url(),
+		})
+		.strict(),
+});
+
 export const collections = {
 	events,
 	posts,
+	socialLinks,
 };
