@@ -23,8 +23,8 @@ export function Meteors({ number }: MeteorsProps) {
 			// Note: Because of the angle of the meteors, we need to offset the min / max
 			// start positions to be off-screen.
 			setOffset({
-				min: 0 - window.innerWidth / 4,
-				max: window.innerWidth + window.innerWidth / 4,
+				min: -(window.innerWidth / 8),
+				max: window.innerWidth - window.innerWidth / 8,
 			});
 		}
 
