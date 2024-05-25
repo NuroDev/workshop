@@ -41,6 +41,7 @@ export function Meteors({ number }: MeteorsProps) {
 		<div class='absolute inset-0 h-64 w-full overflow-hidden'>
 			{meteors.map((_el, idx) => (
 				<span
+					aria-hidden={true}
 					key={idx}
 					class={cn(
 						'absolute hidden h-0.5 w-0.5 rotate-[215deg] animate-meteor-effect rounded-full bg-gray-100 shadow-[0_0_0_1px_#ffffff10] motion-safe:block dark:bg-gray-600',
