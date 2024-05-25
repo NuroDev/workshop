@@ -9,25 +9,25 @@ So, it's been a while huh?
 
 It's been [just over a year](https://github.com/nurodev/nuro.dev/commits/main) since I last actually touched anything to do with this site and as of late I have felt that it's been long overdue needing an update & a fresh coat of paint.
 
-I finally found a weekend or 2 free to build something new from scratch taht I'm happy with & I thought I would celebrate the launch by creating a post about it to dive a bit more into what I wanted to keep, the new design & some the tech behind it and all.
+I finally found a weekend or 2 free to build something new from scratch that I am happy with. With this I thought it would be a good opportunity to break down some of the key details about the re-design for things such as content I wanted to keep, the tech stack, the design & more.
 
 ## You're coming with me
 
-There wasn't a huge amount to [my old site design](https://github.com/nurodev/nuro.dev), which I have now archived, but there were a few key items / data I wanted to port to this new site & maintain backwards compatibility as much as possible.
+There wasn't a huge amount to [my old site design](https://github.com/nurodev/nuro.dev), which I have now archived, but there were a few key items that I wanted to port to this new site & maintain backwards compatibility as much as possible.
 
 The main items being:
 
  - **📕 Posts:** All of my previous posts have been ported over to this new site. The originals will always be available in the old archived repository but I wanted to bring them over to this new site to keep the content alive, even if some of the old functionality is missing or broken.
 
- - **🔌 Lanyard:** I adore [Lanyard](https://github.com/phineas/lanyard) & used it to build the `/status` page on my old site. I wanted to keep this cool functionality for this new site & so I ported it over in a new form as both a "Building" & "Listening" widgets so others can see both what I am listening to & working on at the same time.
+ - **🔌 Lanyard:** I adore [Lanyard](https://github.com/phineas/lanyard) & used it to build the `/status` page on my old site. I wanted to keep this cool functionality for this new site & so I ported it over in a new form factor as 2 widgets. A "Building" widget to show what I am working on in Visual Studio Code at that given moment, as well as a "Listening" widget to show what songs I am currently listening to on Spotify.
 
- - **📆 Events:** There's a lot that happens in life & I previously had a `/timeline` page that showed a number of key events in my life. Everything from starting & finishing university, my first jobm etc. I loved this "Life overview" design & so I brought it over in a new "Events" widget.
+ - **📆 Events:** There's a lot that happens in life & I previously had a `/timeline` page that showed a number of key events in my life. Everything from starting & finishing university, my first job, etc. I loved this "Life overview" design & so I brought it over in a new "Events" widget that keeps the vertical timeline approach.
 
 ## A framework for the future
 
-In the past I've used [Next.js](https://nextjs.org/) for almost all projects because it's a true kitchen-sink framework that does "literally everything". However, since the release of version 13 with the switch to more "server-first" design & the introduction of RSC, I have found it that much more of a pain to use thanks to so many changes that feel like I am having to fight the tool I am using that it doesn't feel right to use it anymore.
+In the past I've used [Next.js](https://nextjs.org/) for almost all projects because it's a true kitchen-sink framework that does "literally everything". However, since the release of version 13 with the switch to a more "server-first" design & the introduction of the app directory, I have found it that much more of a pain to use thanks to so many changes that feel like I am having to fight the tool I am using that it doesn't feel right to use it anymore.
 
-Now as far as I know, I am not alone in this. Check Twitter / X or Reddit & you will post after post of people mad at Next.js not working the way they expected. Credit where it is due to Vercel they are of course working to change this & make this better where they can but for now it's just not worth the headache.
+Now as far as I know, I am not alone in this. Check Twitter / X or Reddit & you will find post after post of people mad at Next.js not working the way they expected. Credit where it is due to Vercel they are of course working to change this & make this better where they can but for now it's just not worth the headache.
 
 So, what's the alternative? Enter [**Astro**](https://astro.build/)
 
@@ -35,13 +35,13 @@ In my opinion Astro is currently the perfect all round framework for almost any 
 
  - **⚡ Powered by Vite:** Under the hood Astro uses [Vite](https://vitejs.dev/), which is a super fast build tool that is perfect for building modern web applications.
 
- - **💙 TypeScript-first:** Everything about Astro has been built to be TypeScript-first oriented, rather than feeling like a tack-on.
+ - **💙 TypeScript-first:** Everything about Astro has been built to be TypeScript-first oriented, rather than feeling like an afterthought.
 
- - **🔌 Integrations:** Astro has a [plugin / integration system](https://docs.astro.build/en/guides/integrations-guide/) that allows you to extend the functionality of Astro with ease.
+ - **🔌 Integrations:** Astro has a native [plugin / integration system](https://docs.astro.build/en/guides/integrations-guide/) that allows you to extend the functionality of Astro with ease.
 
  - **🔨 SSR & SSG:** Out of the box Astro supports not just [server-side rendering](https://docs.astro.build/en/guides/routing/#server-ssr-mode) & [static-site generation](https://docs.astro.build/en/guides/routing/#static-ssg-mode), but it also offers a `hybrid` mode where you can mix & match the two.
 
- - **🏃‍♂️ Adapters:** No matter where you're deploying. Static, Node.js, Bun, Deno, Cloudflare, etc. There is [probably an adapter](https://docs.astro.build/en/guides/server-side-rendering/#_top) to run your server with.
+ - **🏃‍♂️ Adapters:** No matter where you're deploying. Static, Node.js, Bun, Deno, Cloudflare, etc. There is [probably an adapter](https://docs.astro.build/en/guides/server-side-rendering/#_top) to run Astro in whatever environment you need.
 
  - **☁️ Astro Syntax:** Astro has [its own server syntax](https://docs.astro.build/en/basics/astro-syntax/) that is super easy to use & [many would say looks like PHP](https://x.com/FredKSchott/status/1557804791807352832).
 
@@ -51,7 +51,7 @@ In my opinion Astro is currently the perfect all round framework for almost any 
 
  - **✍️ Markdown:** Astro has [built-in support](https://docs.astro.build/en/guides/markdown-content/) for Markdown files, which makes it easy to write content in a familiar format.
 
- - **💨 View Transitions:** Astro is one of the few frameworks right now that supports the new [View Transitions API](https://developer.chrome.com/docs/web-platform/view-transitions/) to make page transitions seemless.
+ - **💨 View Transitions:** Astro is one of the few frameworks right now that supports the new [View Transitions API](https://developer.chrome.com/docs/web-platform/view-transitions/) to make page transitions look seemless.
 
  - **📕 Documentation:** If you've not already read any of the links above, I recommend just reading through [their documentation](https://docs.astro.build/) to see how nicely everything is explained.
 
@@ -61,11 +61,11 @@ There is so much to Astro & what it can do. Everything from a static blog, to a 
 
 ## Linting with ~~Rome~~ Biome
 
-For the longest time the go-to for formatting a codebase has been [Prettier](https://prettier.io/) & similarly for linting it has been [ESLint](https://eslint.org/). However, with time they've shown their age & are now days fairly slow compared to other modern tools like ESBuild, Bun, etc.
+For the longest time the go-to for formatting a codebase has been [Prettier](https://prettier.io/) & similarly for linting it has been [ESLint](https://eslint.org/). However, with time they've shown their age in terms of performance & are now days fairly slow compared to other modern tools like ESBuild, Bun, etc.
 
-Now, a while back there was a project named [Rome](https://github.com/rome/tools) that wanted to fix this issue, among many others, by building the same or similar functionality of Prettier & ESLint all into one. Kind of like how Deno & Rust have their own built in formatting & linting tools. However development of Rome seems to have been cancelled, the website taken down & all repositories archived.
+Now, a while back there was a project named [Rome](https://github.com/rome/tools) that wanted to fix this issue, among many others, by building the same or similar functionality of Prettier & ESLint all into one tool. Kind of like how Deno & Rust have their own built in formatting & linting tools. However development of Rome seems to have been cancelled, the website taken down & all repositories archived.
 
-With this a new community fork of the Rome project emerged named [Biome](https://biomejs.dev/). Biome is mean't to be what Rome was always mean't to be. A modern & fast all-in-one tool for formatting & linting your codebase. So far it seems to be living up to its name as I used it for this project & it's been a breeze to use.
+With this a new community fork of the Rome project emerged named [Biome](https://biomejs.dev/). Biome is mean't to be what Rome was always mean't to be. A modern & fast all-in-one tool for formatting & linting your codebase. So far it seems to be living up to its name as I used it for this project & it's been a breeze to use both in terms of ease of set up & performance.
 
 ## Build your own
 
