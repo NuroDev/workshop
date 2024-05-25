@@ -38,7 +38,7 @@ export function Meteors({ number }: MeteorsProps) {
 	});
 
 	return (
-		<div class='fixed inset-0 h-64 w-full overflow-hidden'>
+		<div class='absolute inset-0 h-64 w-full overflow-hidden'>
 			{meteors.map((_el, idx) => (
 				<span
 					key={idx}
