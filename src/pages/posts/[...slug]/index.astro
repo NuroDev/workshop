@@ -40,7 +40,7 @@ export async function getStaticPaths() {
 
 export type Props = CollectionEntry<'posts'>;
 
-const { render: renderPost, data: post } = Astro.props;
+const { render: renderPost, data: post, slug } = Astro.props;
 const { Content } = await renderPost();
 
 const Icon = (await import('lucide-astro').then(
@@ -52,6 +52,7 @@ const Icon = (await import('lucide-astro').then(
 	title={`${post.title} ─ ${SITE_TITLE}`}
 	description={post.description}
 	publishedAt={post.publishedAt.toISOString()}
+	image={`/${slug}/og.png`}
 	type='article'
 />
 
