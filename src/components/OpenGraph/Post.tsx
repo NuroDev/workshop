@@ -1,37 +1,32 @@
+import { SITE_TITLE } from '~/constants';
+
 import type { CollectionEntry } from 'astro:content';
 import type { APIContext } from 'astro';
 
 interface OGPostProps {
-	post: CollectionEntry<'posts'>;
+	avatarSrc: string;
 	context: APIContext;
+	post: CollectionEntry<'posts'>;
 }
 
-export function OGPost(_props: OGPostProps) {
+export function OGPost({ avatarSrc, post }: OGPostProps) {
 	return (
-		<div tw='h-full w-full flex flex-col items-center justify-center bg-white'>
-			<div tw='bg-gray-50 flex'>
-				<div tw='flex flex-col md:flex-row w-full py-12 px-4 md:items-center justify-between p-8'>
-					<h2 tw='flex flex-col text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 text-left'>
-						<span>Ready to dive in?</span>
-						<span tw='text-indigo-600'>Start your free trial today.</span>
-					</h2>
-					<div tw='mt-8 flex md:mt-0'>
-						<div tw='flex rounded-md shadow'>
-							<a
-								href='/'
-								tw='flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-5 py-3 text-base font-medium text-white'>
-								Get started
-							</a>
-						</div>
-						<div tw='ml-3 flex rounded-md shadow'>
-							<a
-								href='/'
-								tw='flex items-center justify-center rounded-md border border-transparent bg-white px-5 py-3 text-base font-medium text-indigo-600'>
-								Learn more
-							</a>
-						</div>
-					</div>
-				</div>
+		<div tw='w-full h-full flex flex-col justify-between bg-white p-4 border-l-[2rem] border-blue-600'>
+			<div tw='w-full flex flex-col justify-end rounded-xl p-4 pr-8 grow'>
+				<h1 tw='text-8xl font-bold text-gray-900'>{post.data.title}</h1>
+				<p tw='text-3xl text-gray-400 line-clamp-1'>{post.data.description}</p>
+			</div>
+
+			<hr tw='border-2 border-gray-200 mx-2' />
+
+			<div tw='w-full flex items-center justify-start rounded-xl p-4'>
+				<img
+					alt='Avatar of the author of the post'
+					src={avatarSrc}
+					tw='w-16 h-16 rounded-full mr-6'
+				/>
+
+				<h1 tw='text-5xl font-bold text-gray-900'>{SITE_TITLE}</h1>
 			</div>
 		</div>
 	);
