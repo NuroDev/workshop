@@ -8,7 +8,7 @@ interface OGHomeProps {
 
 export function OGHome(_props: OGHomeProps) {
 	return (
-		<div tw='w-full h-full flex flex-col justify-between bg-white p-8 border-l-[2rem] border-blue-600'>
+		<div tw='w-full h-full flex flex-col justify-between bg-white p-8 border-r-[3rem] border-blue-600'>
 			<div tw='flex flex-col h-full rounded-xl'>
 				<div tw='w-full flex flex-col justify-end rounded-xl p-4 pr-8 grow m-8'>
 					<img
