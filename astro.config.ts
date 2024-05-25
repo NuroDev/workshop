@@ -14,8 +14,7 @@ import { rehypePlugins, remarkPlugins } from './src/utils/markdown';
 import { SITE_URL } from './src/constants';
 
 function getSite(): string {
-	console.log('process.env', process.env);
-	if (import.meta.env.CF_PAGES_URL) return import.meta.env.CF_PAGES_URL;
+	if (process.env.CF_PAGES_URL) return process.env.CF_PAGES_URL;
 	if (import.meta.env.SITE) return import.meta.env.SITE;
 	if (import.meta.env.DEV) return 'http://localhost:4321';
 	return SITE_URL;
