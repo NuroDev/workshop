@@ -32,7 +32,9 @@ export default defineConfig({
 	integrations: [
 		mdx(),
 		preact(),
-		robotsTxt(),
+		robotsTxt({
+			sitemap: new URL('/sitemap-index.xml', getSite()).href,
+		}),
 		sitemap(),
 		tailwind({
 			applyBaseStyles: false,
