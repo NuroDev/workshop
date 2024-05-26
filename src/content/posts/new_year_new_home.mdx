@@ -91,6 +91,8 @@ The key changes I made from the original post are:
 
  - **⬅️ Meteor offset:** By default the meteors all originate in the top left corner with a slight offset to the right. However I wanted these to cover the entire top portion of the page so I tweaked it to use the full width of the page but also include an offset to the left since the meteors are moving to the bottom right of the page & so it looks more natural to fade in from off-screen.
 
+ - **♿ Accessibility:** While they may look pretty, some users do not / cannot handle excessive animations on a page. So I added an `aria-hidden` attribute & added the `motion-reduce:hidden` Tailwind CSS classes to make it hide the meteors when the user has enabled the "Reduce motion" setting in their operating system.
+
 ## Build your own
 
 Now, for all of my previous personal websites that I have built, I have always open sourced the code base for others to view, study & learn from.
