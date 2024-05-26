@@ -11,7 +11,7 @@ interface OGPostProps {
 
 export function OGPost({ post }: OGPostProps) {
 	return (
-		<div tw='w-full h-full flex flex-col justify-between bg-white p-8 border-r-[3rem] border-blue-600'>
+		<div tw='w-full h-full flex flex-col justify-between bg-white p-8 border-b-[3rem] border-blue-600'>
 			<div tw='w-full flex flex-col justify-end rounded-xl p-4 pr-8 grow'>
 				<h1 tw='text-8xl font-bold text-gray-900'>{post.data.title}</h1>
 				<p tw='text-3xl text-gray-400'>{post.data.description}</p>

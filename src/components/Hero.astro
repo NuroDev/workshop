@@ -1,5 +1,6 @@
 ---
 import Avatar from '~/components/Avatar.astro';
+import { SLOGAN } from '~/constants';
 ---
 
 <section class='sm:flex gap-8 space-y-4 sm:space-y-0 z-10' id='hero'>
@@ -11,7 +12,12 @@ import Avatar from '~/components/Avatar.astro';
 		</h1>
 
 		<h2 class='text-2xl text-gray-400 dark:text-gray-600'>
-			Crafting unique & beautiful experiences,<br class="hidden md:block" /> one line of code at a time.
+			{Array.isArray(SLOGAN) ? SLOGAN.map((str, i) => (
+				<>
+					{str}
+					{i+1 !== SLOGAN.length ? <br class="hidden md:block" /> : null}
+				</>
+			)) : SLOGAN}
 		</h2>
 	</div>
 
