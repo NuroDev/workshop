@@ -36,7 +36,8 @@ export function Music({ initial }: MusicProps): JSX.Element {
 					class='default-transition default-focus flex w-full items-center justify-between space-x-3 rounded-md'
 					href={`https://open.spotify.com/track/${status.spotify.track_id}`}
 					rel='noreferrer'
-					target='_blank'>
+					target='_blank'
+					title={`${status.spotify.song} - ${status.spotify.artist}`}>
 					<img
 						alt={`${status.spotify.album} album artwork`}
 						class='h-16 w-16 rounded-md'
@@ -44,14 +45,10 @@ export function Music({ initial }: MusicProps): JSX.Element {
 					/>
 
 					<div class='flex flex-grow flex-col'>
-						<h1
-							class='line-clamp-1 font-bold text-gray-600 text-lg dark:text-white'
-							title={status.spotify.song}>
+						<h1 class='line-clamp-1 font-bold text-gray-600 text-lg dark:text-white'>
 							{status.spotify.song}
 						</h1>
-						<h2
-							class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'
-							title={status.spotify.artist}>
+						<h2 class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'>
 							{status.spotify.artist}
 						</h2>
 					</div>
