@@ -24,7 +24,7 @@ const socialLinks = await getCollection('socialLinks').then((arr) =>
 				const Icon = await import('lucide-astro').then((mod) => mod[socialLink.icon]) as LucideComponent;
 
 				return (
-					<a class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-100 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 rounded-md p-2 default-transition default-focus" href={socialLink.url} rel="noreferrer" target="_blank">
+					<a aria-label={socialLink.name} class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-100 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border-2 border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 rounded-md p-2 default-transition default-focus" href={socialLink.url} rel="noreferrer" target="_blank" title={socialLink.name}>
 						<span class="sr-only">{socialLink.name}</span>
 						<Icon class="h-5 w-5" />
 					</a>
