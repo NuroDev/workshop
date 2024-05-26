@@ -57,6 +57,16 @@ In my opinion Astro is currently the perfect all round framework for almost any 
 
 There is so much to Astro & what it can do. Everything from a static blog, to a full SSR MPA, or even [an embedded SPA](https://logsnag.com/blog/react-spa-with-astro). It's a framework that is perfect for almost any scenario you may need. Exactly what I need for this site.
 
+## To the cloud(flare)
+
+Along with the switch from Next.js to Astro, I also took this as an opportunity to look into trying something other than [Vercel](https://vercel.com/) for hosting my site.
+
+Now, Vercel has been fine for the most part. I use their free tier for my personal site which has been fairly generous in the past but there were a few caveats that made me want to try something new.
+
+After a bit of research I ended up switching to [Cloudflare Pages](https://pages.cloudflare.com/) because it offers a similar DX (Excluding a few quirks compared to Vercel) but the value for the price is 100x better. Namely that with Cloudflare you get unlimited web analytics, no bandwidth limits & Cloudflare's amazing global CDN & edge network.
+
+So far the experience has been great! The build times are pretty fast, around 1 minute per build, and the deployment process is easy. I'm happy with the switch & as long as nothing glaring crops up in the future I'll likely be switching to Cloudflare for all future projects.
+
 ## Linting with ~~Rome~~ Biome
 
 For the longest time the go-to for formatting a codebase has been [Prettier](https://prettier.io/) & similarly for linting it has been [ESLint](https://eslint.org/). However, with time they've shown their age in terms of performance & are now days fairly slow compared to other modern tools like ESBuild, Bun, etc.
