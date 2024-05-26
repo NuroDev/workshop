@@ -9,16 +9,16 @@ interface OGHomeProps {
 
 export function OGHome(_props: OGHomeProps) {
 	return (
-		<div tw='w-full h-full flex flex-col justify-between bg-white p-8 border-b-[3rem] border-blue-600'>
-			<div tw='flex flex-col h-full rounded-xl'>
-				<div tw='w-full flex flex-col justify-end rounded-xl p-4 pr-8 grow m-8'>
+		<div tw='flex h-full w-full flex-col justify-between border-blue-600 border-b-[3rem] bg-white p-8'>
+			<div tw='flex h-full flex-col rounded-xl'>
+				<div tw='m-8 flex w-full grow flex-col justify-end rounded-xl p-4 pr-8'>
 					<img
 						alt='Avatar of the author of the post'
 						src={avatarBase64}
-						tw='w-48 h-48 rounded-full mb-8'
+						tw='mb-8 h-48 w-48 rounded-full'
 					/>
 
-					<h1 tw='font-bold text-7xl text-black mb-0'>
+					<h1 tw='mb-0 font-bold text-7xl text-black'>
 						{SITE_DESCRIPTION.replaceAll('─', '-')}
 					</h1>
 

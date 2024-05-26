@@ -10,19 +10,19 @@ interface OGPostProps {
 
 export function OGPost({ post }: OGPostProps) {
 	return (
-		<div tw='w-full h-full flex flex-col justify-between bg-white p-8 border-b-[3rem] border-blue-600'>
-			<div tw='w-full flex flex-col justify-end rounded-xl p-4 pr-8 grow'>
-				<h1 tw='text-8xl font-bold text-gray-900'>{post.data.title}</h1>
+		<div tw='flex h-full w-full flex-col justify-between border-blue-600 border-b-[3rem] bg-white p-8'>
+			<div tw='flex w-full grow flex-col justify-end rounded-xl p-4 pr-8'>
+				<h1 tw='font-bold text-8xl text-gray-900'>{post.data.title}</h1>
 
 				<div tw='flex items-center'>
-					<p tw='text-4xl text-gray-400 grow'>{post.data.description}</p>
+					<p tw='grow text-4xl text-gray-400'>{post.data.description}</p>
 
-					<span tw='w-1 h-full border-2 border-zinc-200 mx-8' />
+					<span tw='mx-8 h-full w-1 border-2 border-zinc-200' />
 
 					<img
 						alt='Avatar of the author of the post'
 						src={avatarBase64}
-						tw='w-24 h-24 rounded-full'
+						tw='h-24 w-24 rounded-full'
 					/>
 				</div>
 			</div>
