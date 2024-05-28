@@ -45,7 +45,7 @@ export function Meteors({ number }: MeteorsProps) {
 					key={idx}
 					class={cn(
 						'absolute h-0.5 w-0.5 rotate-[215deg] animate-meteor-effect rounded-full bg-gray-100 shadow-[0_0_0_1px_#ffffff10] motion-reduce:hidden dark:bg-gray-600',
-						'before:-translate-y-[50%] before:absolute before:top-1/2 before:h-[1px] before:w-14 before:transform before:bg-gradient-to-r before:from-gray-300 dark:before:from-gray-600 before:to-transparent before:content-[""]',
+						'before:-translate-y-[50%] before:absolute before:top-1/2 before:h-0.5 before:w-14 before:transform before:rounded-full before:bg-gradient-to-r before:from-gray-300 dark:before:from-gray-600 before:to-transparent before:content-[""]',
 					)}
 					style={{
 						top: `${Math.floor(Math.random() * (0 - -400) + -400)}px`,
