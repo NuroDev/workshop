@@ -49,6 +49,6 @@
 	"devDependencies": {
 		"@biomejs/biome": "1.7.3",
 		"@total-typescript/ts-reset": "^0.5.1",
-		"wrangler": "^3.57.1"
+		"wrangler": "^3.58.0"
 	}
 }
