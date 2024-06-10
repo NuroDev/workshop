@@ -17,11 +17,8 @@ updates:
       labels:
           - 'dependencies'
 
-      # Create one PR for all production dependencies, and one for all
-      # development dependencies. The latter is easier/faster to merge because it
-      # usually only affects local development.
+      # Create one pull request for all dependencies.
       groups:
-          production:
-              dependency-type: 'production'
-          development:
-              dependency-type: 'development'
+        all:
+          patterns:
+            - '*'
