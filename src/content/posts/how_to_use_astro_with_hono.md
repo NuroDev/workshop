@@ -89,7 +89,7 @@ import type { APIRoute } from 'astro';
 export const ALL: APIRoute = () => new Response('Hello World');
 ```
 
-Next up we can then access the `context` function parameter exposes to access the incoming request & pass it to Hono's `fetch` method.
+Next up we can then access the `context` function parameter to access the incoming request & pass it to Hono's `fetch` method.
 
 ```typescript title="src/pages/api/[...path].ts"
 import { Hono } from 'hono';
@@ -105,11 +105,13 @@ And just like that you can now visit `http://localhost:4321/api/posts` to see yo
 
 ## Add a typed RPC client
 
-Now, for the final part of getting this whole thing working seemlessly, we can make it so when we want to make requests to this API you get typed request options like query parameters, headers etc, along with a fully typed response.
+Now, for the final part of getting this whole thing working seemlessly. We can make it so when we want to make requests to this API you get typed request options like query parameters, headers etc, along with a fully typed response.
 
 You can read more about how this all works [in the Hono documentation](https://hono.dev/guides/rpc).
 
-To set this up is faily easy as all you will need to do export the type of your Hono instance & pass it to the special JavaScript client that Hono offers.
+To set this up is faily easy as all you will need to do export the type of your Hono instance & pass it to the special `fetch` client that Hono offers called `hc`.
+
+First up, export the type of your Hono instance:
 
 ```typescript title="src/pages/api/[...path].ts"
 import { Hono } from 'hono';
