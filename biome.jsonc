@@ -29,8 +29,7 @@
 			"bracketSpacing": true,
 			"jsxQuoteStyle": "single",
 			"quoteStyle": "single",
-			"semicolons": "always",
-			"trailingComma": "all"
+			"semicolons": "always"
 		},
 		"globals": ["Astro"]
 	},
@@ -46,7 +45,6 @@
 			},
 			"nursery": {
 				"all": true,
-				"noNodejsModules": "off",
 				"noUndeclaredDependencies": "off",
 				"useSortedClasses": "warn"
 			},

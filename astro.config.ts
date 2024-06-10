@@ -8,10 +8,10 @@ import { defineConfig } from 'astro/config';
 import { base64 } from 'vite-plugin-base64';
 
 // biome-ignore lint/nursery/useImportRestrictions: <explanation>
-import { rehypePlugins, remarkPlugins } from './src/utils/markdown';
+import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
 
 // biome-ignore lint/nursery/useImportRestrictions: <explanation>
-import { SITE_URL } from './src/constants';
+import { SITE_URL } from './src/constants.ts';
 
 function getSite(): string {
 	if (process.env.CF_PAGES_URL && process.env.CF_PAGES_BRANCH !== 'main')
