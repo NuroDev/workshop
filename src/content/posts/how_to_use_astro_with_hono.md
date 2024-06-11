@@ -8,7 +8,7 @@ draft: false
 
 Astro is the future of web frameworks. At least for me it is. It's been so nice to use & feels like the do it all framework to the point I want to use it for everything and anything.
 
-However, that being said, for building API's I am yet to find something as nice to use as [Hono](https://hono.dev/). It's simple, runs anywhere & has a very basic but usable RPC system similar to [tRPC](https://trpc.io/), but with less slow types.
+However, that being said, for building APIs I am yet to find something as nice to use as [Hono](https://hono.dev/). It's simple, runs anywhere & has a very basic but usable RPC system similar to [tRPC](https://trpc.io/), but with less slow types.
 
 So, with that, why not learn how to combine the 2 so you can have the best of both worlds?
 
