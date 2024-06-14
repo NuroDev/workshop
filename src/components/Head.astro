@@ -12,7 +12,7 @@ interface Props {
 
 const {
 	description = SITE_DESCRIPTION,
-	image = '/og.png', // TODO: Add default opengraph image to `public/`
+	image = new URL('/og.png', Astro.site).href,
 	publishedAt,
 	title = `${SITE_TITLE} ─ engineer`,
 	type = 'website',
