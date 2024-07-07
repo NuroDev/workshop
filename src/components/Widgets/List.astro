@@ -1,12 +1,12 @@
 ---
-import { Newspaper } from 'lucide-astro';
+import { Newspaper } from 'lucide-preact';
 
 import ListItem from '~/components/Item/List.astro';
 import { cn } from '~/utils/cn';
 
 import type { CollectionEntry } from 'astro:content';
 
-import type { LucideComponent } from '~/types/lucide';
+import type { LucideIcon } from 'lucide-preact';
 
 type Item = CollectionEntry<'posts'>['data'] & {
 	href: string;
@@ -44,7 +44,7 @@ const anchorProps = hasUrl ? { href } : {};
 			role="list"
 		>
 			{items.map(async (item, index) => {
-				const Icon = await import('lucide-astro').then((res) => res[item.icon]) as LucideComponent;
+				const Icon = await import('lucide-preact').then((res) => res[item.icon]) as LucideIcon;
 				
 				return (
 					<ListItem

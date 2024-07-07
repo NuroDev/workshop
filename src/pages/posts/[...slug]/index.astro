@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
-import { ArrowLeft } from 'lucide-astro';
+import { ArrowLeft } from 'lucide-preact';
 
 import Avatar from '~/components/Avatar.astro';
 import Footer from '~/components/Footer.astro';
@@ -14,7 +14,7 @@ import { filterPosts } from '~/utils/content';
 import '~/styles/markdown.css';
 
 import type { CollectionEntry } from 'astro:content';
-import type { LucideComponent } from '~/types/lucide';
+import type { LucideIcon } from 'lucide-preact';
 
 export const prerender = true;
 
@@ -43,9 +43,7 @@ export type Props = CollectionEntry<'posts'>;
 const { render: renderPost, data: post, slug } = Astro.props;
 const { Content } = await renderPost();
 
-const Icon = (await import('lucide-astro').then(
-	(res) => res[post.icon],
-)) as LucideComponent;
+const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as LucideIcon;
 ---
 
 <Head

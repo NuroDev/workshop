@@ -31,7 +31,6 @@
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^3.6.0",
-		"lucide-astro": "^0.396.0",
 		"lucide-preact": "^0.396.0",
 		"nanostores": "^0.10.3",
 		"preact": "^10.22.0",

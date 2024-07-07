@@ -3,11 +3,11 @@ import { format } from 'date-fns';
 
 import { cn } from '~/utils/cn';
 
-import type { LucideComponent } from '~/types/lucide';
+import type { LucideIcon } from 'lucide-preact';
 
 export interface Props {
 	href: string | undefined;
-	icon: LucideComponent;
+	icon: LucideIcon;
 	index: number;
 	timestamp: Date;
 	title: string;
