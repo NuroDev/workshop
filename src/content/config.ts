@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 // biome-ignore lint/style/noNamespaceImport: This only affects SSG so this is fine to use here.
-import * as Icons from 'lucide-astro';
+import * as Icons from 'lucide-preact';
 
 const IconKeys = Object.keys(Icons) as [string, ...Array<string>];
 
