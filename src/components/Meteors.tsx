@@ -1,6 +1,5 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 
-import { onMount } from '~/hooks/onMount';
 import { cn } from '~/utils/cn';
 
 interface MeteorsProps {
@@ -18,7 +17,7 @@ export function Meteors({ number }: MeteorsProps) {
 		max: 0,
 	});
 
-	onMount(() => {
+	useEffect(() => {
 		function handler() {
 			// Note: Because of the angle of the meteors, we need to offset the min / max
 			// start positions to be off-screen.
@@ -35,7 +34,7 @@ export function Meteors({ number }: MeteorsProps) {
 		return () => {
 			window.removeEventListener('resize', handler);
 		};
-	});
+	}, []);
 
 	return (
 		<div class='absolute inset-0 h-64 w-full overflow-hidden'>

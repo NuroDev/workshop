@@ -1,8 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { atom } from 'nanostores';
-import { useState } from 'preact/hooks';
-
-import { onMount } from '~/hooks/onMount';
+import { useEffect, useState } from 'preact/hooks';
 
 import type { EventType, LanyardData } from '~/types/lanyard';
 
@@ -33,7 +31,8 @@ export function useLanyard(
 	const [_websocket, setWebsocket] = useState<WebSocket>();
 	const [loading, setLoading] = useState<boolean>(true);
 
-	onMount(() => {
+	// biome-ignore lint/correctness/useExhaustiveDependencies: This effect should only ever run once on mount.
+	useEffect(() => {
 		const supportsWebSocket = 'WebSocket' in window || 'MozWebSocket' in window;
 		if (!supportsWebSocket)
 			throw new Error("Browser doesn't support WebSocket connections.");
@@ -83,7 +82,7 @@ export function useLanyard(
 			socket.removeEventListener('close', connectWebsocket);
 			socket.close();
 		};
-	});
+	}, []);
 
 	if (loading && options?.initial)
 		return {
