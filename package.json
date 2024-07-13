@@ -13,7 +13,8 @@
 		"format": "biome format --write .",
 		"lint": "biome lint --write .",
 		"preview": "wrangler pages dev ./dist",
-		"start": "astro dev"
+		"start": "astro dev",
+		"purge-satori": "rm $(find ./dist/_worker.js/chunks/* -type f -name 'satori_*')"
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.7.0",
