@@ -26,6 +26,9 @@ export default defineConfig({
 	adapter: cloudflare({
 		imageService: 'passthrough',
 	}),
+	experimental: {
+		contentLayer: true,
+	},
 	integrations: [
 		mdx(),
 		preact(),
