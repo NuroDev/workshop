@@ -19,19 +19,19 @@
 		"@astrojs/check": "^0.9.3",
 		"@astrojs/cloudflare": "^11.0.4",
 		"@astrojs/mdx": "^3.1.5",
-		"@astrojs/preact": "^3.5.2",
+		"@astrojs/preact": "^3.5.3",
 		"@astrojs/rss": "^4.0.7",
 		"@astrojs/sitemap": "^3.1.6",
 		"@astrojs/tailwind": "^5.1.0",
 		"@nanostores/preact": "^0.5.2",
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.15",
-		"astro": "^4.15.1",
+		"astro": "^4.15.4",
 		"astro-robots-txt": "^1.0.0",
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^3.6.0",
-		"lucide-preact": "^0.438.0",
+		"lucide-preact": "^0.439.0",
 		"nanostores": "^0.11.3",
 		"preact": "^10.23.2",
 		"rehype-accessible-emojis": "^0.3.2",
@@ -48,7 +48,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "1.8.3",
-		"@total-typescript/ts-reset": "^0.6.0",
-		"wrangler": "^3.73.0"
+		"@total-typescript/ts-reset": "^0.6.1",
+		"wrangler": "^3.75.0"
 	}
 }
