@@ -25,7 +25,7 @@ export async function getLanyardUser(userId: string): Promise<LanyardData | null
 
 		return json.data;
 	} catch (error) {
-		// biome-ignore lint/nursery/noConsole: <explanation>
+		// biome-ignore lint/suspicious/noConsole: Logging is okay / required here
 		console.error(error);
 		return null;
 	}
