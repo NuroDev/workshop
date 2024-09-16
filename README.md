@@ -1,4 +1,4 @@
-<img width="1276" alt="Screenshot 2024-05-26 at 12 17 43 PM" src="https://github.com/NuroDev/site/assets/4991309/a19fe990-ece8-49ad-99c7-ad0846a40a6d">
+<img width="1276" alt="Screenshot" src="https://github.com/user-attachments/assets/e12d9be7-36f3-4cc3-85e5-73910bc5449e">
 
 ## 🚀 Project Structure
 
