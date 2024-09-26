@@ -1,0 +1,9 @@
+name = "site"
+compatibility_date = "2024-09-02"
+compatibility_flags = ["nodejs_compat"]
+
+[placement]
+mode = "smart"
+
+[observability]
+enabled = true
