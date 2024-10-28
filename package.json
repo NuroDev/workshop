@@ -17,7 +17,7 @@
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.9.4",
-		"@astrojs/cloudflare": "^11.1.0",
+		"@astrojs/cloudflare": "^11.2.0",
 		"@astrojs/mdx": "^3.1.8",
 		"@astrojs/preact": "^3.5.3",
 		"@astrojs/rss": "^4.0.9",
@@ -26,7 +26,7 @@
 		"@nanostores/preact": "^0.5.2",
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.15",
-		"astro": "^4.16.6",
+		"astro": "^4.16.7",
 		"astro-robots-txt": "^1.0.0",
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
@@ -49,6 +49,6 @@
 	"devDependencies": {
 		"@biomejs/biome": "1.9.4",
 		"@total-typescript/ts-reset": "^0.6.1",
-		"wrangler": "^3.81.0"
+		"wrangler": "^3.83.0"
 	}
 }
