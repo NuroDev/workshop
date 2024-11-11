@@ -26,12 +26,12 @@
 		"@nanostores/preact": "^0.5.2",
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.15",
-		"astro": "^4.16.8",
+		"astro": "^4.16.10",
 		"astro-robots-txt": "^1.0.0",
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
-		"lucide-preact": "^0.454.0",
+		"lucide-preact": "^0.456.0",
 		"nanostores": "^0.11.3",
 		"preact": "^10.24.3",
 		"rehype-accessible-emojis": "^0.3.2",
@@ -49,6 +49,6 @@
 	"devDependencies": {
 		"@biomejs/biome": "1.9.4",
 		"@total-typescript/ts-reset": "^0.6.1",
-		"wrangler": "^3.84.1"
+		"wrangler": "^3.86.0"
 	}
 }
