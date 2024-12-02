@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 		'posts',
 		filterPosts({
 			archived: true,
+			draft: true,
 		}),
 	);
 
