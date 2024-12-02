@@ -3,7 +3,7 @@ title: Cloudflare is almost perfect
 description: There is only a handful of things missing from Cloudflare to make it a perfect platform for developers.
 icon: 'Container'
 publishedAt: 2024-12-02
-draft: false
+draft: true
 ---
 
 If you're building a platform or product now days, as a developer in some way or another Cloudflare may fit into your stack. Whether that be from just using their network for DDoS protection, using R2 for cheaper object storage, or even going all in on using their Workers product for serverless compute.
