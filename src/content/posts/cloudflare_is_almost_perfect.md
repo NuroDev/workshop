@@ -71,9 +71,9 @@ It's slow, confusing UX where products are placed sparatically, fast page loads 
 
 This isn't as much of an issue if you're using any kind of infrastructure-as-a-code system, but even then you would still need to use the dashboard to view analytics, billing, etc, and on that scenario it would be helpful if the dashboard was a bit more user friendly.
 
-## More TLD's
+## Support more TLD's
 
-Over the past few years I have slowly been migrating all my domains to Cloudflare but a lot of which I have had to wait for a little bit for some missing top-level domains to be added to Cloudflare's registrar.
+Over the past year or so I have slowly been migrating all my domains to Cloudflare but a lot of which I have had to wait for a little bit for some missing top-level domains to be added to Cloudflare's registrar.
 
 Pretty much all of the essential TLD's have been added now, but I do hope Cloudflare continues to add more, like `.rs` for Rust projects`, so that in future I don't even need to consider NameCheap or some other 3rd party TLD provider and instead I can just buy and consolidate everything in one place. Not exactly a sore spot but a nice-to-have.
 
