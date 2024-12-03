@@ -26,9 +26,6 @@ export default defineConfig({
 	adapter: cloudflare({
 		imageService: 'passthrough',
 	}),
-	experimental: {
-		contentLayer: true,
-	},
 	integrations: [
 		mdx(),
 		preact(),
@@ -46,7 +43,7 @@ export default defineConfig({
 		// Note: We disable syntax highlighting here because we're using `rehype-pretty-code` instead
 		syntaxHighlight: false,
 	},
-	output: 'hybrid',
+	output: 'static',
 	site: getSite(),
 	vite: {
 		plugins: [base64()],
