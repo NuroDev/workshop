@@ -63,6 +63,12 @@ But that being said, there is a few small missing features that I really hope ge
  - **Revision history**: Being able to see the history of a file and restore it to a previous version. This would be super helpful for infrastructure as code files like Terraform state files.
  - **S3 client**: `@aws-sdk/client-s3` sucks, both in terms of DX & package size. I wish Cloudflare would make [their R2 worker API](https://developers.cloudflare.com/r2/examples/demo-worker/) a general purpose package for anyone to use. The closest I have found that is good in the meantime is [`@bradenmacdonald/s3-lite-client`](https://github.com/bradenmacdonald/s3-lite-client).
 
+## More TLD's
+
+Over the past few years I have slowly been migrating all my domains to Cloudflare but a lot of which I have had to wait for a little bit for some missing top-level domains to be added to Cloudflare's registrar.
+
+Pretty much all of the essential TLD's have been added now, but I do hope Cloudflare continues to add more, like `.rs` for Rust projects`, so that in future I don't even need to consider NameCheap or some other 3rd party TLD provider and instead I can just buy and consolidate everything in one place. Not exactly a sore spot but a nice-to-have.
+
 ## Sharable API key permissions
 
 This is a small one, but I think it would be really helpful for a niche number of developers and blog writers.
