@@ -63,6 +63,14 @@ But that being said, there is a few small missing features that I really hope ge
  - **Revision history**: Being able to see the history of a file and restore it to a previous version. This would be super helpful for infrastructure as code files like Terraform state files.
  - **S3 client**: `@aws-sdk/client-s3` sucks, both in terms of DX & package size. I wish Cloudflare would make [their R2 worker API](https://developers.cloudflare.com/r2/examples/demo-worker/) a general purpose package for anyone to use. The closest I have found that is good in the meantime is [`@bradenmacdonald/s3-lite-client`](https://github.com/bradenmacdonald/s3-lite-client).
 
+## The dashboard sucks
+
+I'm sorry but I will put it blunt, ***it does suck.***
+
+It's slow, confusing UX where products are placed sparatically, fast page loads but data loads in slowly filling the page with loading spinners & often giant red banners at the bottom telling me about some internal error when trying to load the page.
+
+This isn't as much of an issue if you're using any kind of infrastructure-as-a-code system, but even then you would still need to use the dashboard to view analytics, billing, etc, and on that scenario it would be helpful if the dashboard was a bit more user friendly.
+
 ## More TLD's
 
 Over the past few years I have slowly been migrating all my domains to Cloudflare but a lot of which I have had to wait for a little bit for some missing top-level domains to be added to Cloudflare's registrar.
