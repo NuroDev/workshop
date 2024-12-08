@@ -1,11 +1,13 @@
+import { defineConfig } from 'astro/config';
+import { base64 } from 'vite-plugin-base64';
+
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
+import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
-import { defineConfig } from 'astro/config';
-import { base64 } from 'vite-plugin-base64';
 
 // biome-ignore lint/nursery/useImportRestrictions: <explanation>
 import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
@@ -27,6 +29,7 @@ export default defineConfig({
 		imageService: 'passthrough',
 	}),
 	integrations: [
+		icon(),
 		mdx(),
 		preact(),
 		robotsTxt({
