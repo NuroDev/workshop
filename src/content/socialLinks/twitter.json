@@ -1,6 +1,0 @@
-{
-	"$schema": "../../../.astro/collections/socialLinks.schema.json",
-	"icon": "simple-icons:twitter",
-	"name": "Twitter",
-	"url": "https://twitter.com/intent/follow?screen_name=nurodev&twgr=nurodev&twterm=follow"
-}
