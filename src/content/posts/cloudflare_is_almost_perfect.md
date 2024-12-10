@@ -6,7 +6,7 @@ publishedAt: 2024-12-02
 draft: false
 ---
 
-If you're building a platform or product now days, as a developer in some way or another Cloudflare may fit into your stack. Whether that be from just using their network for DDoS protection, using R2 for cheaper object storage, or even going all in on using their Workers product for serverless compute.
+If you're building a platform or product nowadays, as a developer in some way or another Cloudflare may fit into your stack. Whether that be from just using their network for DDoS protection, using R2 for cheaper object storage, or even going all in on using their Workers product for serverless compute.
 
 However, having poked around with Cloudflare for a while now, there are a few things that I think are missing from their platform that would make it a perfect platform for developers.
 
@@ -28,7 +28,7 @@ But with that said, I want to emphasize a few key features I really hope Cloudfl
 
  - **Global deployments**: Workers are already deployed globally to multiple regions, let containers do the same. Let me just check a box to add a region & leave Cloudflare to handle the networking and geo-routing.
  - **Minimum scale count**: 🖕 cold starts. Let me just set a minimum container / pod count so I can have at least 1 container always running.
- - **Sidecar containers**: Google Cloud Run has a cool feature where [you can run multiple containers next to eachother](https://cloud.google.com/blog/products/serverless/cloud-run-now-supports-multi-container-deployments). So for example, if you want to run [Caddy](https://caddyserver.com/) or [Traefik](https://traefik.io/) as a reverse proxy for your ingress container and then have both your web frontend container & backend api container co-located in the same service, you can do that & have everything be super low latency.
+ - **Sidecar containers**: Google Cloud Run has a cool feature where [you can run multiple containers next to each other](https://cloud.google.com/blog/products/serverless/cloud-run-now-supports-multi-container-deployments). So for example, if you want to run [Caddy](https://caddyserver.com/) or [Traefik](https://traefik.io/) as a reverse proxy for your ingress container and then have both your web frontend container & backend api container co-located in the same service, you can do that & have everything be super low latency.
  - **Image registry**: Offer a 1st party image registry & make it easy to use. If not, make supporting the GitHub Container Registry the go-to. For me I don't want to bother with Docker Hub when GitHub Container Registry does everything I need.
  - **S3 volume mounts**: Another cool feature Google Cloud Run offers is you can access a Google Cloud Storage (S3) bucket via file-system rather than over the network.
 
