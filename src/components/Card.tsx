@@ -6,7 +6,7 @@ export interface CardProps {
 	id: string;
 }
 
-export function Card({ children, id, title }: CardProps) {
+export function Card({ children, id, title }: CardProps): JSX.Element {
 	return (
 		<section
 			class='max-h-24 min-h-24 overflow-hidden rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 md:col-span-5 dark:border-gray-900 dark:bg-gray-950'

@@ -51,16 +51,17 @@ export const rehypePlugins: RehypePlugins = [
 export const remarkPlugins: RemarkPlugins = [
 	// Get the last modified time of a file
 	// https://docs.astro.build/en/recipes/modified-time/
-	() => (_tree, file) => {
-		const filePath = file.history[0];
-		if (!filePath) return;
+	() =>
+		(_tree, file): void => {
+			const filePath = file.history[0];
+			if (!filePath) return;
 
-		const fileStat = statSync(filePath);
+			const fileStat = statSync(filePath);
 
-		Object.assign(file.data.astro as object, {
-			frontmatter: {
-				lastModified: fileStat.mtime.toISOString(),
-			},
-		});
-	},
+			Object.assign(file.data.astro as object, {
+				frontmatter: {
+					lastModified: fileStat.mtime.toISOString(),
+				},
+			});
+		},
 ];

@@ -2,13 +2,14 @@ import avatarBase64 from '~/assets/avatar.jpg?base64';
 
 import type { CollectionEntry } from 'astro:content';
 import type { APIContext } from 'astro';
+import type { JSX } from 'astro/jsx-runtime';
 
 interface OGPostProps {
 	context: APIContext;
 	post: CollectionEntry<'posts'>;
 }
 
-export function OGPost({ post }: OGPostProps) {
+export function OGPost({ post }: OGPostProps): JSX.Element {
 	return (
 		<div tw='flex h-full w-full flex-col justify-between border-blue-600 border-b-[3rem] bg-white p-8'>
 			<div tw='flex w-full grow flex-col justify-end rounded-xl p-4 pr-8'>

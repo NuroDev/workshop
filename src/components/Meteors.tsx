@@ -2,11 +2,13 @@ import { useEffect, useState } from 'preact/hooks';
 
 import { cn } from '~/utils/cn';
 
+import type { JSX } from 'astro/jsx-runtime';
+
 interface MeteorsProps {
 	number: number;
 }
 
-export function Meteors({ number }: MeteorsProps) {
+export function Meteors({ number }: MeteorsProps): JSX.Element {
 	const meteors = new Array(number).fill(null);
 
 	const [offset, setOffset] = useState<{
@@ -18,7 +20,7 @@ export function Meteors({ number }: MeteorsProps) {
 	});
 
 	useEffect(() => {
-		function handler() {
+		function handler(): void {
 			// Note: Because of the angle of the meteors, we need to offset the min / max
 			// start positions to be off-screen.
 			setOffset({
@@ -31,7 +33,7 @@ export function Meteors({ number }: MeteorsProps) {
 
 		window.addEventListener('resize', handler);
 
-		return () => {
+		return (): void => {
 			window.removeEventListener('resize', handler);
 		};
 	}, []);
@@ -43,9 +45,7 @@ export function Meteors({ number }: MeteorsProps) {
 					aria-hidden={true}
 					key={idx}
 					class={cn(
-						// biome-ignore lint/nursery/noSecrets: Biome thinks Tailwind CSS classes are secrets
 						'absolute h-0.5 w-0.5 rotate-[215deg] animate-meteor-effect rounded-full bg-gray-100 shadow-[0_0_0_1px_#ffffff10] motion-reduce:hidden dark:bg-gray-600',
-						// biome-ignore lint/nursery/noSecrets: Biome thinks Tailwind CSS classes are secrets
 						'before:-translate-y-[50%] before:absolute before:top-1/2 before:h-0.5 before:w-14 before:transform before:rounded-full before:bg-linear-to-r before:from-gray-300 before:to-transparent before:content-[""] dark:before:from-gray-600',
 					)}
 					style={{

@@ -19,18 +19,17 @@ const events = defineCollection({
 
 const posts = defineCollection({
 	type: 'content',
-	schema: () =>
-		z
-			.object({
-				archived: z.boolean().optional().default(false),
-				description: z.string(),
-				draft: z.boolean().optional().default(false),
-				icon: z.enum(IconKeys).default('Newspaper'),
-				lastModifiedAt: z.coerce.date().optional(),
-				publishedAt: z.coerce.date(),
-				title: z.string(),
-			})
-			.strict(),
+	schema: z
+		.object({
+			archived: z.boolean().optional().default(false),
+			description: z.string(),
+			draft: z.boolean().optional().default(false),
+			icon: z.enum(IconKeys).default('Newspaper'),
+			lastModifiedAt: z.coerce.date().optional(),
+			publishedAt: z.coerce.date(),
+			title: z.string(),
+		})
+		.strict(),
 });
 
 const socialLinks = defineCollection({
