@@ -51,7 +51,7 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 						referrerpolicy='no-referrer'
 					/>
 
-					<div class='flex flex-grow flex-col truncate'>
+					<div class='flex grow flex-col truncate'>
 						<h1
 							class='line-clamp-1 font-bold text-gray-600 text-md dark:text-white'
 							title={activity.details}>

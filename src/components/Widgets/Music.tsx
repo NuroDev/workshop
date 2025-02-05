@@ -44,7 +44,7 @@ export function Music({ initial }: MusicProps): JSX.Element {
 						src={status.spotify.album_art_url}
 					/>
 
-					<div class='flex flex-grow flex-col truncate'>
+					<div class='flex grow flex-col truncate'>
 						<h1 class='line-clamp-1 font-bold text-gray-600 text-lg dark:text-white'>
 							{status.spotify.song}
 						</h1>
