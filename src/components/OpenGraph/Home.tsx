@@ -1,13 +1,15 @@
 import avatarBase64 from '~/assets/avatar.jpg?base64';
 
-import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SLOGAN } from '~/constants';
+
+import type { APIContext } from 'astro';
+import type { JSX } from 'astro/jsx-runtime';
 
 interface OGHomeProps {
 	context: APIContext;
 }
 
-export function OGHome(_props: OGHomeProps) {
+export function OGHome(_props: OGHomeProps): JSX.Element {
 	return (
 		<div tw='flex h-full w-full flex-col justify-between border-blue-600 border-b-[3rem] bg-white p-8'>
 			<div tw='flex h-full flex-col rounded-xl'>

@@ -21,7 +21,9 @@ interface FilterPostOptions {
  *
  * @returns A function that returns true if the post should be included
  */
-export function filterPosts(options: FilterPostOptions) {
+export function filterPosts(
+	options: FilterPostOptions,
+): (post: CollectionEntry<'posts'>) => boolean {
 	const { archived, draft = import.meta.env.DEV } = options;
 
 	return (post: CollectionEntry<'posts'>): boolean => {

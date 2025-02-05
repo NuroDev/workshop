@@ -9,6 +9,7 @@ import type { APIRoute } from 'astro';
 
 export const prerender = true;
 
+// biome-ignore lint/nursery/useExplicitType: Inferred return type
 export async function getStaticPaths() {
 	const posts = await getCollection(
 		'posts',

@@ -77,7 +77,7 @@ export function useLanyard(
 
 		connectWebsocket();
 
-		return () => {
+		return (): void => {
 			clearInterval(heartbeat);
 			socket.removeEventListener('close', connectWebsocket);
 			socket.close();

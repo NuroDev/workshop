@@ -1,5 +1,6 @@
 import { Card } from '~/components/Card';
 
+import type { JSX } from 'astro/jsx-runtime';
 import type { LucideIcon } from 'lucide-preact';
 
 import type { CardProps } from '~/components/Card';
@@ -10,7 +11,13 @@ interface InactiveProps extends Omit<CardProps, 'children'> {
 	icon: LucideIcon;
 }
 
-export function Inactive({ heading, icon: Icon, id, subHeading, title }: InactiveProps) {
+export function Inactive({
+	heading,
+	icon: Icon,
+	id,
+	subHeading,
+	title,
+}: InactiveProps): JSX.Element {
 	return (
 		<Card
 			title={title}

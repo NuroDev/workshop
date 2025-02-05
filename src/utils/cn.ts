@@ -10,4 +10,4 @@ import type { ClassValue } from 'clsx';
  *
  * @see https://akhilaariyachandra.com/snippets/using-clsx-or-classnames-with-tailwind-merge
  */
-export const cn = (...args: Array<ClassValue>) => twMerge(clsx(args));
+export const cn = (...args: Array<ClassValue>): string => twMerge(clsx(args));

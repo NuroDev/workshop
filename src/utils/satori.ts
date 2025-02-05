@@ -7,7 +7,6 @@ import type { SatoriOptions } from 'satori';
 
 // TODO(@nurodev): Replace with local Inter font url
 const DEFAULT_FONT_DOWNLOAD_URL =
-	// biome-ignore lint/nursery/noSecrets: Biome thinks an external font is a secret
 	'https://og-playground.vercel.app/inter-latin-ext-700-normal.woff';
 
 interface ImageResponseOptions {
@@ -70,7 +69,7 @@ interface ImageResponseOptions {
 export async function ImageResponse(
 	element: JSX.Element,
 	options: ImageResponseOptions = {},
-) {
+): Promise<Response> {
 	const {
 		fonts = [
 			{
