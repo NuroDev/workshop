@@ -5,7 +5,7 @@ import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
-import tailwind from '@astrojs/tailwind';
+import tailwind from '@tailwindcss/vite';
 import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
 
@@ -36,9 +36,6 @@ export default defineConfig({
 			sitemap: new URL('/sitemap-index.xml', getSite()).href,
 		}),
 		sitemap(),
-		tailwind({
-			applyBaseStyles: false,
-		}),
 	],
 	markdown: {
 		rehypePlugins,
@@ -49,7 +46,7 @@ export default defineConfig({
 	output: 'static',
 	site: getSite(),
 	vite: {
-		plugins: [base64()],
+		plugins: [base64(), tailwind()],
 		ssr: {
 			external: ['@resvg/resvg-js'],
 		},

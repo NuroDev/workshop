@@ -21,7 +21,7 @@ export function Inactive({ heading, icon: Icon, id, subHeading, title }: Inactiv
 						<Icon class='mx-auto h-6 w-6 text-gray-400 dark:text-gray-200' />
 					</div>
 
-					<div class='flex flex-grow flex-col'>
+					<div class='flex grow flex-col'>
 						<h3 class='font-semibold text-gray-400 text-md dark:text-gray-200'>
 							{heading}
 						</h3>

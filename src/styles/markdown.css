@@ -1,3 +1,5 @@
+@reference "./global.css";
+
 code[data-theme*=" "],
 code[data-theme*=" "] span {
   /* Note: We don't apply the background color CSS var here as we are using our own custom color palette */
