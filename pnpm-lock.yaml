@@ -4621,7 +4621,7 @@ snapshots:
 
   '@types/sax@1.2.7':
     dependencies:
-      '@types/node': 22.13.1
+      '@types/node': 22.12.0
 
   '@types/tar@6.1.13':
     dependencies:
