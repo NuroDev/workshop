@@ -26,7 +26,7 @@
 		"@nanostores/preact": "^0.5.2",
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.16",
-		"@tailwindcss/vite": "^4.0.3",
+		"@tailwindcss/vite": "^4.0.5",
 		"astro": "^5.2.5",
 		"astro-icon": "^1.1.5",
 		"astro-robots-txt": "^1.0.0",
@@ -44,7 +44,7 @@
 		"satori": "^0.12.1",
 		"sharp": "^0.33.5",
 		"tailwind-merge": "^3.0.1",
-		"tailwindcss": "^4.0.3",
+		"tailwindcss": "^4.0.5",
 		"typescript": "^5.7.3",
 		"vite-plugin-base64": "^0.1.3"
 	},
