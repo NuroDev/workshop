@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* @see https://github.com/tailwindlabs/tailwindcss/issues/15794 */
+@source "../components/" ;
+
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (@media (prefers-color-scheme: dark));
