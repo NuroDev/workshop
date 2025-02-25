@@ -1,7 +1,7 @@
 ---
 title: Cloudflare is almost perfect
 description: There is only a handful of things missing from Cloudflare to make it a perfect platform for developers.
-icon: 'Container'
+icon: 'Cloud'
 publishedAt: 2024-12-02
 draft: false
 ---
