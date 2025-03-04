@@ -2,7 +2,7 @@
 title: Deploy a container to a server
 description: Learn how to deploy a container to a remote server with 0 downtime when making changes.
 icon: 'Rocket'
-publishedAt: 2025-03-03
+publishedAt: 2025-03-07
 draft: true
 ---
 
