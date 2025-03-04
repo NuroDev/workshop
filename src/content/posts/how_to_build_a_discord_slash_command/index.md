@@ -3,7 +3,7 @@ title: How to build a Discord slash command
 description: A quick guide on how to build a basic Discord bot with slash commands using Discord.js
 icon: 'Bot'
 publishedAt: 2025-03-04
-draft: true
+draft: false
 ---
 
 With Discord becoming an ever larger platform for a variety of communities, there is a constant need to add integrations to such communities. Many of such can already be handled by some off-the-shelf bots, but sometimes you need something more custom. This is where building your own Discord integration comes in.
