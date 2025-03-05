@@ -196,3 +196,9 @@ docker service update --force my_stack_web
 ## Conclusion
 
 Docker Compose is great for deploy a basic stack of services or applications. But if you want to step it up a notch and deploy changes with zero downtime & remotely without needing to log in to a server, then Docker Context & Docker Stack are *the* way to go!
+
+Oh, and don't forget to switch your context back to your local Docker daemon when you're done 😉.
+
+```bash
+docker context use default
+```
