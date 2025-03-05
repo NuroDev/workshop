@@ -2,8 +2,8 @@
 title: Deploy a container to a server
 description: Learn how to deploy a container to a remote server with 0 downtime when making changes.
 icon: 'Rocket'
-publishedAt: 2025-03-07
-draft: true
+publishedAt: 2025-03-05
+draft: false
 ---
 
 If you're deploying a containerized application now days there is a chance you're using Docker Compose.
