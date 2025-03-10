@@ -39,7 +39,7 @@ const [status, events, posts] = await Promise.all([
 		<Hero />
 
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6 z-10">
-			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80" id="posts" items={posts} title="Posts" href="/posts" />
+			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" href="/posts" />
 			<Timeline class="md:col-span-4 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="events" events={events} title="Events" />
 			<Building client:load initial={status} />
 			<Music client:load initial={status} />
