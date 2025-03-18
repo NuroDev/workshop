@@ -32,8 +32,8 @@ const [posts, archivedPosts] = await Promise.all([
 		<Hero />
 
 		<div class="grid grid-cols-1 gap-6 z-10">
-			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80" id="posts" items={posts} title="Posts" />
-			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80" id="archived" items={archivedPosts} title="Archived" />
+			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" />
+			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80 scrollbar-hidden" id="archived" items={archivedPosts} title="Archived" />
 		</div>
 	</main>
 
