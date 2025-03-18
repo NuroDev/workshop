@@ -3,7 +3,7 @@ title: Embed a Vite SPA in a binary with Deno
 description: Learn how to compile a single executable binary with a Vite SPA embedded in it using Deno.
 icon: 'Package'
 publishedAt: 2025-03-18
-draft: true
+draft: false
 ---
 
 I have always kept a close eye on Deno as they really seem to be going for the "Let's redo Node.js & fix all of its shit" mentality and I love it.
