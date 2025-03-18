@@ -14,17 +14,19 @@ But in keeping an eye on the progress of the project, one key feature stood out 
 
 In short, it allows you to take any JavaScript or TypeScript you have written & create a single executable binary that you can run anywhere to run your code.
 
+It does this by embedding a slimmed down version of the Deno runtime along with your JavaScript or TypeScript code.
+
 This is perfect for scenarios where you want to ship code to the end user but don't want to have to ask them to install Deno, etc. It's one executable binary that does everything.
 
 If you want a more in depth look into what `deno compile` is or how it works, I highly recommend reading either [the documentation](https://docs.deno.com/runtime/reference/cli/compile) on it, or [this blog post](https://deno.com/blog/deno-compile-executable-programs) breaking down a full example of how to use it.
+
+But for now, let's get to actually building something with it.
 
 ## Installing Deno
 
 If you haven't already you'll need to go ahead and install Deno verison 2.1 or newer.
 
-To do this I would recommend following the official ["Getting Started" documentation](https://docs.deno.com/runtime/) for the most up to date information.
-
-However at the time of writing, the following commands should work for you:
+To do this I would recommend following the official ["Getting Started" documentation](https://docs.deno.com/runtime/) for the most up to date information. Or if you're too lazy, here is the short version:
 
 ```bash
 # Windows
@@ -45,6 +47,8 @@ And to check it's all working and installed, run the following to get the versio
 deno --version
 ```
 
+Great, now let's set up the project to house all of our code.
+
 ## Setting up the project
 
 To get started, let's create a new Vite app with Deno support.
@@ -63,11 +67,11 @@ To test it all works run the following command to start the local development se
 deno task dev
 ```
 
-With that running you should be able to visit `http://localhost:5173/` to see the following:
+Once the server is running you should be able to visit `http://localhost:5173/` to see the following:
 
 ![A of a browser showing the Vite + React + TS page](hello_world.png)
 
-With that done, we can start building our application to run this SPA.
+With that done, we can make a few tweaks to our TypeScript setup & then get on with building our application to run this SPA.
 
 ## Configure TypeScript
 
@@ -86,9 +90,9 @@ To fix this we will need to add `"deno.ns"` to the `compilerOptions.lib` array i
 
 ## Create a static file server
 
-Now that we have a basic SPA set up and running, we need to create a basic static file server to serve the files to the user.
+Next up, we need to create a basic static file server to serve the files to the user.
 
-For this example I'll be using [Hono](https://hono.dev/) as it's very simple to use but also very scalable.
+For this example I'll be using [Hono](https://hono.dev/) as it's both easy to use and works well with most runtimes, including Deno.
 
 To install Hono, run the following command:
 
@@ -96,14 +100,13 @@ To install Hono, run the following command:
 deno add jsr:@hono/hono
 ```
 
-This will add the JSR `@hono/hono` package to your `deno.json` file as an import.
+This will add the JSR `@hono/hono` package to your import map inside `deno.json`.
 
-Next up, let's create a `main.ts` file in the root of the project with a basic Hono application.
+From there let's create a `main.ts` file in the root of the project with a basic Hono application.
 
 ```typescript title="main.ts"
 import { Hono } from '@hono/hono';
 import { serveStatic } from '@hono/hono/deno';
-import { showRoutes } from '@hono/hono/dev';
 
 const app = new Hono();
 ```
@@ -136,7 +139,7 @@ deno task build
 
 This will output the static files into the `dist` directory.
 
-Next up, we can then start the server by running the following command:
+Then we can then finally start the server by running the following command:
 
 ```bash
 deno run -A main.ts
@@ -158,13 +161,13 @@ Let's break this down a bit:
 
  - `--allow-net` - This flag allows the binary to make network requests.
  - `--allow-read` - This flag allows the binary to read files from the filesystem.
- - `--include index.html` - This flag tells Deno to include the `index.html` file in the binary.
- - `--include dist/` - This flag tells Deno to include the `dist` directory in the binary.
+ - `--include index.html` - This flag tells Deno to embed the `index.html` file in the binary.
+ - `--include dist/` - This flag tells Deno to embed the `dist` directory in the binary.
  - `--output main` - This flag tells Deno to name the output binary `main`.
 
 Now that you know a bit more of what is being run, let's run it!
 
-Once done, Deno will show you a file tree breaking down all of the files that have been embedded inside the binary. Which in this case will be a lot as we're including everything in the `dist` directory.
+Once finished, Deno will show you a file tree breaking down all of the files that have been embedded inside the binary. Which in this case will be a lot as we're including everything in the `dist` directory.
 
 To start the server, you can run the following command:
 
@@ -172,7 +175,7 @@ To start the server, you can run the following command:
 ./main
 ```
 
-With the serve running you should be able to visit `http://0.0.0.0:8000/` & see the same page as we did when running the development server.
+With the server running you should be able to visit `http://0.0.0.0:8000/` & see the same page as we did when running the development server.
 
 ## Conclusion
 
