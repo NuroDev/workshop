@@ -154,7 +154,12 @@ Now we get to the fun part of embedding all of this inside a single executable b
 To do this we can use the `deno compile` command with a few extra flags.
 
 ```bash
-deno compile --allow-net --allow-read --include index.html --include dist/ --output main main.ts
+deno compile \
+	--allow-net \
+	--allow-read \
+	--include index.html \
+	--include dist/ \
+	--output main main.ts
 ```
 
 Let's break this down a bit:
