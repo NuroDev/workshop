@@ -159,7 +159,8 @@ deno compile \
 	--allow-read \
 	--include index.html \
 	--include dist/ \
-	--output main main.ts
+	--output main \
+	main.ts
 ```
 
 Let's break this down a bit:
