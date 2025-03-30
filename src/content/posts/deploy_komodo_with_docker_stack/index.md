@@ -104,7 +104,7 @@ services:
 	# ...
 ```
 
-I will open a GitHub issue about this bug, and potentially even create pull request to fix it. Though I'll need to remind myself how to use Rust since it's been a while.
+I have gone ahead and opened [an issue](https://github.com/moghtech/komodo/issues/390) with Komodo for this, though if I get time I may look into making a pull request myself to fix it. Though I'll need to remind myself how to use Rust since it's been a while.
 
 ## Periphery passkey
 
