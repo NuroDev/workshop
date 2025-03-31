@@ -40,20 +40,27 @@ const anchorProps = hasUrl ? { href } : {};
 
 	{items.length > 0 ? (
 		<ul
-			class="flex flex-col space-y-2 dark:space-y-0 divide-y-2 divide-gray-100 dark:divide-y-0 mt-3"
+			class="flex flex-col space-y-2 dark:space-y-0 mt-3"
 			role="list"
 		>
 			{items.map(async (item, index) => {
 				const Icon = await import('lucide-preact').then((res) => res[item.icon]) as LucideIcon;
 				
 				return (
-					<ListItem
-						href={item.href}
-						icon={Icon}
-						index={index}
-						title={item.title}
-						timestamp={item.publishedAt}
-					/>
+					<>
+						<ListItem
+							href={item.href}
+							icon={Icon}
+							index={index}
+							title={item.title}
+							timestamp={item.publishedAt}
+						/>
+						{
+							index !== items.length - 1 && (
+								<hr class="border border-gray-100 dark:border-gray-900 mb-0" />
+							)
+						}
+					</>
 				)
 			})}
 		</ul>
