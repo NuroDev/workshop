@@ -63,7 +63,7 @@ const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as Lu
 
 				<h1 class='text-5xl font-extrabold text-black dark:text-white'>{post.title}</h1>
 
-				<div class="w-full inline-flex items-center gap-8 text-gray-500 my-8 font-medium text-2xl">
+				<div class="w-full inline-flex items-center gap-8 text-gray-500 font-medium text-2xl">
 					<time
 						class='font-normal text-base text-gray-400 dark:text-gray-300'
 						datetime={post.publishedAt.toISOString()}
