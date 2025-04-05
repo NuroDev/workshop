@@ -6,7 +6,7 @@ publishedAt: 2025-03-30
 draft: false
 ---
 
-The other day I came across an open source project called [Komodo](https://komo.do/). After looking into a bit more it seems to be an all-in-one platform to build, deploy & manage containerised applications or stacks to any of your servers. Sort of in a similar capacity to [Coolify](https://coolify.io/) but seems a bit more simplified to deploy yourself.
+The other day I came across an open source project called [Komodo](https://komo.do/). After looking into a bit more it seems to be an all-in-one platform to build, deploy & manage containerized applications or stacks to any of your servers. Sort of in a similar capacity to [Coolify](https://coolify.io/) but seems a bit more simplified to deploy yourself.
 
 I am constantly on the lookout for new self-hosted PaaS projects like these I wanted to give it a try & for the most part it was pretty easy. However, I have been using Docker Stack to in place of Docker Compose more lately as I have found it better not just for scalability, but also for rolling updates, failure recovery, etc. So I wanted to see if I could get Komodo working with Docker Stack instead of Docker Compose.
 
@@ -108,7 +108,7 @@ I have gone ahead and opened [an issue](https://github.com/moghtech/komodo/issue
 
 ## Periphery passkey
 
-Next up, if you deploy the stack with thise interval strings fixed the Komodo core server should start and work now. Great!
+Next up, if you deploy the stack with those interval strings fixed the Komodo core server should start and work now. Great!
 
 However, if you navigate to `http://YOUR_IP_ADDRESS:9120` in your browser & log in to the dashboard, you will see that the server is "not ok".
 
