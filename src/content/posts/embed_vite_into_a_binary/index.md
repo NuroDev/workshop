@@ -111,7 +111,7 @@ import { serveStatic } from '@hono/hono/deno';
 const app = new Hono();
 ```
 
-With a Hono app created, as can add the routes to it needed in order to serve the static files.
+With a Hono app created, we can add the routes to it needed in order to serve the static files.
 
 ```typescript title="main.ts"
 // Serve static files from the Vite build directory
