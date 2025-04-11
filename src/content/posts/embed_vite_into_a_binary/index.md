@@ -28,16 +28,13 @@ If you haven't already you'll need to go ahead and install Deno verison 2.1 or n
 
 To do this I would recommend following the official ["Getting Started" documentation](https://docs.deno.com/runtime/) for the most up to date information. Or if you're too lazy, here is the short version:
 
-```bash
-# Windows
+```bash title="Windows PowerShell"
 irm https://deno.land/install.ps1 | iex
 ```
-```bash
-# macOS
+```bash title="macOS"
 brew install deno
 ```
-```bash
-# Linux
+```bash title="Linux"
 curl -fsSL https://deno.land/install.sh | sh
 ```
 
