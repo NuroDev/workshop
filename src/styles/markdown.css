@@ -85,6 +85,14 @@ figcaption + pre {
       @apply invert;
     }
   }
+
+  figure pre[data-language="sh"],
+  figure pre[data-language="bash"],
+  figure pre[data-language="zsh"] {
+    &::before {
+      @apply text-white;
+    }
+  }
 }
 
 /** ------------------------------------------------------------------------------ */
@@ -132,5 +140,18 @@ figcaption[data-language="go"] {
   &::before {
     @apply mr-2 w-4 h-4;
     content: url("/logos/go.svg");
+  }
+}
+
+figure pre[data-language="sh"],
+figure pre[data-language="bash"],
+figure pre[data-language="zsh"] {
+  & {
+    @apply flex;
+  }
+
+  &::before {
+    @apply inline-flex items-center justify-center mr-2 font-bold text-gray-300;
+    content: "$";
   }
 }
