@@ -3,7 +3,7 @@ title: Do better Deno
 description: Let's discuss the current state & future of Deno & how I think they can improve.
 icon: 'CircleFadingArrowUp'
 publishedAt: 2025-05-02
-draft: false
+draft: true
 ---
 
 I recently came across [this article](https://dbushell.com/2025/04/28/denos-decline/) from David Bushell on his experience using Deno & why he thinks "Deno is done".
