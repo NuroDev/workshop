@@ -3,7 +3,7 @@ title: Do better Deno
 description: Let's discuss the current state & future of Deno & how I think they can improve.
 icon: 'CircleFadingArrowUp'
 publishedAt: 2025-05-02
-draft: true
+draft: false
 ---
 
 I recently came across [this article](https://dbushell.com/2025/04/28/denos-decline/) from David Bushell on his experience using Deno & why he thinks "Deno is done".
@@ -14,7 +14,7 @@ Reading through it, I found myself agreeing with a number of the points he made.
 
 Currently I only really use Deno Deploy for basic scripts or mini-sites I want to host so I am by no means currently using it in a major capacity & so I never really noticed these issues until I read through his post.
 
-But looking at their documentation, yes. It seems like it is true that Deno Deploy has had a **major** scaling back of their global reach when it comes to their deployment network. Going from 35 regions down to just 6 seems dismally small. Compared to other legitimate providers offering anywhere from 50-100+ locations globally.
+After reading through David's post & looking through Deno's documentation, yes. It seems like it is true that Deno Deploy has had a **major** scaling back of their global reach when it comes to their deployment network. Going from 35 regions down to just 6 seems dismally small. Compared to other legitimate providers offering anywhere from 50-100+ locations globally.
 
 Which is even more disappointing when you realize, according to this modal inside the dashboard, subscribing to their paid tier doesn't even increase this available location count. If I am paying you money for a "global" platform, the least you can do is actually offer me global coverage. Or at minimum, a few more regions than the default six.
 
@@ -66,7 +66,7 @@ And as a cherry on top, `yarn` & `pnpm` just added support for installing packag
 
 Also, fuck npm. 5 years since being acquired by GitHub and they have done little to no work on the platform. A TypeScript badge? A new "Code" tab that has been in "Beta" for what feels like forever? You still cannot create organization level access tokens! At this point just double publish to GitHub's own package registry and slowly deprecate npm.
 
-I am genuinely bullish on JSR. Is it perfect? No. But do I think it will slowly eat away at npm's market share over the next few years, as long as Deno keeps working on it & adding new features? **Absolutely!**
+I am genuinely bullish on JSR. Is it perfect? No. But do I think it will slowly eat away at npm's market share? **Absolutely!** Just as long as Deno makes sure to keep maintaining it and adding features to do the same and better than npm.
 
 My one note for the Deno team here: Don't you ever **EVER** remove the old HTTP ESM import system. For a variety of reasons it's still insanely handy to be able to just give users a link to some raw code to import & use, Go style.
 
