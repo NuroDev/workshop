@@ -1,0 +1,9 @@
+---
+import { Building as Widget } from '~/components/Widgets/Building';
+import { DISCORD_ACCOUNT_ID } from '~/constants';
+import { getLanyardUser } from '~/utils/lanyard';
+
+const status = await getLanyardUser(DISCORD_ACCOUNT_ID);
+---
+
+<Widget client:load initial={status} />
