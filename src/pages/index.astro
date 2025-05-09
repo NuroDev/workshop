@@ -1,17 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
-import { Hammer, MusicIcon } from 'lucide-preact';
 
+import { Building } from '~/components/Widgets/Building';
 import { filterPosts } from '~/utils/content';
-import Building from '~/islands/Building.astro';
+import { Music } from '~/components/Widgets/Music';
+import DeferredBuilding from '~/islands/Building.astro';
+import DeferredMusic from '~/islands/Music.astro';
 import Document from '~/layouts/Document.astro';
 import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 import Hero from '~/components/Hero.astro';
 import List from '~/components/Widgets/List.astro';
-import Music from '~/islands/Music.astro';
 import Timeline from '~/components/Widgets/Timeline.astro';
-import { Inactive } from '~/components/Inactive';
 
 const [events, posts] = await Promise.all([
 	getCollection('events').then((events) =>
@@ -36,26 +36,12 @@ const [events, posts] = await Promise.all([
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6 z-10">
 			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" href="/posts" />
 			<Timeline class="md:col-span-4 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="events" events={events} title="Events" />
-			<Building server:defer>
-				<Inactive
-					slot="fallback"
-					heading='Nothing right now'
-					icon={Hammer}
-					id='building'
-					subHeading="I'm not working on anything right now"
-					title='Building'
-				/>
-			</Building>
-			<Music server:defer>
-				<Inactive
-					slot="fallback"
-					title='Music'
-					id='music'
-					icon={MusicIcon}
-					heading='Nothing right now'
-					subHeading="I'm not currently listening to any music"
-				/>
-			</Music>
+			<DeferredBuilding server:defer>
+				<Building client:load initial={null} slot="fallback" />
+			</DeferredBuilding>
+			<DeferredMusic server:defer>
+				<Music client:load initial={null} slot="fallback" />
+			</DeferredMusic>
 		</div>
 	</main>
 
