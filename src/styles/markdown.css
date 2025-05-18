@@ -151,7 +151,7 @@ figure pre[data-language="zsh"] {
   }
 
   &::before {
-    @apply inline-flex items-center justify-center mr-2 font-bold text-gray-300;
+    @apply inline-flex items-start justify-center mr-2 font-bold text-gray-300;
     content: "$";
   }
 }
