@@ -4,15 +4,18 @@
 	"main": "./dist/_worker.js/index.js",
 	"compatibility_date": "2025-05-24",
 	"compatibility_flags": [
+		"global_fetch_strictly_public",
 		"nodejs_compat",
-		"global_fetch_strictly_public"
 	],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./dist"
 	},
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		}
 	},
 	"placement": {
 		"mode": "smart"
