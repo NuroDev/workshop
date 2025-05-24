@@ -10,6 +10,7 @@
 		"check:astro": "astro check",
 		"check:biome": "biome check .",
 		"dev": "astro dev",
+		"deploy": "wrangler deploy",
 		"format": "biome format --write .",
 		"lint": "biome lint --write .",
 		"preview": "wrangler pages dev ./dist",
