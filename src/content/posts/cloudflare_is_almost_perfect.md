@@ -47,7 +47,7 @@ const app = new Hono();
 app.get('/', (c) => c.text('Hello World!'));
 
 export default {
-	fetch: (request, env, ctx) => app.fetch(request, env, ctx),
+	fetch: app.fetch,
 };
 ```
 
