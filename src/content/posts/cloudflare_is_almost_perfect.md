@@ -46,9 +46,7 @@ import { Hono } from 'https://esm.sh/hono@4.6.11';
 const app = new Hono();
 app.get('/', (c) => c.text('Hello World!'));
 
-export default {
-	fetch: app.fetch,
-};
+export default app;
 ```
 
 No more need to set up a new Node.js project, repository to store it all, connect the repo to a CI/CD pipeline, etc. Just write the code and deploy it using your favourite packages via HTTP imports.
