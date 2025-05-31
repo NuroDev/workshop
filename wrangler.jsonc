@@ -3,10 +3,7 @@
 	"name": "site",
 	"main": "./dist/_worker.js/index.js",
 	"compatibility_date": "2025-05-24",
-	"compatibility_flags": [
-		"global_fetch_strictly_public",
-		"nodejs_compat",
-	],
+	"compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./dist"
@@ -14,7 +11,7 @@
 	"observability": {
 		"enabled": true,
 		"logs": {
-			"enabled": true,
+			"enabled": true
 		}
 	},
 	"placement": {
