@@ -18,7 +18,7 @@
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.9.4",
-		"@astrojs/cloudflare": "^12.5.3",
+		"@astrojs/cloudflare": "^12.5.4",
 		"@astrojs/mdx": "^4.3.0",
 		"@astrojs/preact": "^4.1.0",
 		"@astrojs/rss": "^4.0.11",
@@ -34,7 +34,7 @@
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
-		"lucide-preact": "^0.511.0",
+		"lucide-preact": "^0.513.0",
 		"nanostores": "^1.0.1",
 		"preact": "^10.26.7",
 		"rehype-accessible-emojis": "^0.3.2",
