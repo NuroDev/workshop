@@ -63,14 +63,15 @@ This will set your "current selected context" to the one you just created.
 
 And now to test it, you can run a couple of basic commands to see if it's working.
 
-```bash
-# Get the information about the Docker daemon running on your server
+```bash title="Get the information about the Docker daemon running on your server"
 docker info
+```
 
-# List all containers running on your server
+```bash title="List all containers running on your server"
 docker ps
+```
 
-# List all images on your server
+```bash title="List all images on your server"
 docker images
 ```
 
@@ -176,20 +177,23 @@ This will roll back a specified service to its previous version from the swarm.
 
 Now that it's all up and running, here is a few handy commands you'll likely want to manage your stack:
 
-```bash
-# List all stacks
+```bash title="List all stacks"
 docker stack ls
+```
 
-# List all services in a stack
+```bash title="List all services in a stack"
 docker stack services my_stack
+```
 
-# List all services globally
+```bash title="List all services globally"
 docker service ls
+```
 
-# View the logs of a service
+```bash title="View the logs of a service"
 docker service logs my_stack_web
+```
 
-# Restart a service
+```bash title="Restart a service"
 docker service update --force my_stack_web
 ```
 
