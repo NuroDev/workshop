@@ -65,8 +65,7 @@ For this project we're going to be using [Bun](https://bun.sh/), but only becaus
 To get started lets make a new project directory:
 
 ```bash
-mkdir ping-pong
-cd ping-pong
+mkdir ping-pong && cd ping-pong
 ```
 
 Once inside of that directory, we can run the following command to generate all the files we need to get started:
@@ -120,13 +119,22 @@ Open the `index.ts` file in any editor of your choice. For me I will be using Vi
 Let's start by importing the necessary modules:
 
 ```typescript title="index.ts"
-import { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder } from 'discord.js';
+import {
+	Client,
+	GatewayIntentBits,
+	REST,
+	Routes,
+	SlashCommandBuilder
+} from 'discord.js';
 ```
 
 And then to follow up let's get the client ID & token from the environment variables:
 
 ```typescript title="index.ts"
-const { DISCORD_CLIENT_ID, DISCORD_TOKEN } = process.env as Record<string, string>;
+const {
+	DISCORD_CLIENT_ID,
+	DISCORD_TOKEN,
+} = process.env as Record<string, string>;
 ```
 
 Note the `as Record<string, string>`. This is just to tell TypeScript that we know that whatever we get out of this object we know exists and is a string.
@@ -136,7 +144,9 @@ Note the `as Record<string, string>`. This is just to tell TypeScript that we kn
 Next up we will create a new slash command with the name `ping` & description `Ping pong!`:
 
 ```typescript title="index.ts"
-const command = new SlashCommandBuilder().setName('ping').setDescription('Ping pong!');
+const command = new SlashCommandBuilder()
+	.setName('ping')
+	.setDescription('Ping pong!');
 ```
 
 If you wanted you could of course change this from `ping` or `Ping pong!` to whatever you want. Go nuts!
