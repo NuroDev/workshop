@@ -1,7 +1,6 @@
-import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
-
 import type { APIRoute } from 'astro';
 import type { Webmanifest } from 'astro-webmanifest';
+import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 
 export const prerender = true;
 

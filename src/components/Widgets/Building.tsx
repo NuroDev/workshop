@@ -1,11 +1,9 @@
+import type { JSX } from 'astro/jsx-runtime';
 import { Hammer } from 'lucide-preact';
-
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/hooks/lanyard';
-
-import type { JSX } from 'astro/jsx-runtime';
 
 import type { LanyardData } from '~/types/lanyard';
 
@@ -39,16 +37,16 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 
 	return (
 		<Card
-			title='Building'
-			id='building'>
+			id='building'
+			title='Building'>
 			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 				<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
 					<img
 						alt={`${activity.name} icon`}
 						class='h-16 w-16 rounded-md border-2 border-gray-100 dark:border-gray-900'
 						crossorigin='anonymous'
-						src={`https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets.large_image}.webp`}
 						referrerpolicy='no-referrer'
+						src={`https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets.large_image}.webp`}
 					/>
 
 					<div class='flex grow flex-col truncate'>

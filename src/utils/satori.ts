@@ -1,9 +1,8 @@
-import { Resvg } from '@resvg/resvg-js';
-import satori from 'satori';
-
 import type { ResvgRenderOptions } from '@resvg/resvg-js';
+import { Resvg } from '@resvg/resvg-js';
 import type { JSX } from 'preact/jsx-runtime';
 import type { SatoriOptions } from 'satori';
+import satori from 'satori';
 
 // TODO(@nurodev): Replace with local Inter font url
 const DEFAULT_FONT_DOWNLOAD_URL =
@@ -73,10 +72,10 @@ export async function ImageResponse(
 	const {
 		fonts = [
 			{
-				name: 'Inter',
 				data: await fetch(DEFAULT_FONT_DOWNLOAD_URL).then((res) =>
 					res.arrayBuffer(),
 				),
+				name: 'Inter',
 				style: 'normal',
 			},
 		],
@@ -102,10 +101,10 @@ export async function ImageResponse(
 
 	return new Response(image, {
 		headers: {
-			'Content-Type': 'image/png',
 			'Cache-Control': import.meta.env.DEV
 				? 'no-cache, no-store'
 				: ['public', 'immutable', 'no-transform', 'max-age=31536000'].join(', '),
+			'Content-Type': 'image/png',
 		},
 	});
 }

@@ -1,5 +1,4 @@
 {
-	"extends": "astro/tsconfigs/strictest",
 	"compilerOptions": {
 		"baseUrl": ".",
 		"jsx": "react-jsx",
@@ -8,5 +7,6 @@
 			"~/*": ["./src/*"]
 		},
 		"types": ["@total-typescript/ts-reset"]
-	}
+	},
+	"extends": "astro/tsconfigs/strictest"
 }

@@ -31,7 +31,6 @@ export function useLanyard(
 	const [_websocket, setWebsocket] = useState<WebSocket>();
 	const [loading, setLoading] = useState<boolean>(true);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: This effect should only ever run once on mount.
 	useEffect(() => {
 		const supportsWebSocket = 'WebSocket' in window || 'MozWebSocket' in window;
 		if (!supportsWebSocket)
@@ -50,8 +49,8 @@ export function useLanyard(
 			socket.addEventListener('open', () => {
 				socket.send(
 					JSON.stringify({
-						op: 2,
 						d: { subscribe_to_id: userId },
+						op: 2,
 					}),
 				);
 

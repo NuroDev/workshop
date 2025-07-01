@@ -1,11 +1,9 @@
 import { getCollection } from 'astro:content';
+import type { RSSFeedItem } from '@astrojs/rss';
 import rss from '@astrojs/rss';
-
+import type { APIRoute } from 'astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 import { filterPosts } from '~/utils/content';
-
-import type { RSSFeedItem } from '@astrojs/rss';
-import type { APIRoute } from 'astro';
 
 export const prerender = true;
 
@@ -29,9 +27,7 @@ export const GET: APIRoute = async (context) => {
 	);
 
 	return rss({
-		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
-		site: context.site as URL,
 		items: posts
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map((post): RSSFeedItem => {
@@ -48,5 +44,7 @@ export const GET: APIRoute = async (context) => {
 					title: post.data.title,
 				};
 			}),
+		site: context.site as URL,
+		title: SITE_TITLE,
 	});
 };

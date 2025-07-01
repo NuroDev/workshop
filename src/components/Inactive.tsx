@@ -1,9 +1,7 @@
-import { Card } from '~/components/Card';
-
 import type { JSX } from 'astro/jsx-runtime';
 import type { LucideIcon } from 'lucide-preact';
-
 import type { CardProps } from '~/components/Card';
+import { Card } from '~/components/Card';
 
 interface InactiveProps extends Omit<CardProps, 'children'> {
 	heading: string;
@@ -20,8 +18,8 @@ export function Inactive({
 }: InactiveProps): JSX.Element {
 	return (
 		<Card
-			title={title}
-			id={id}>
+			id={id}
+			title={title}>
 			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 				<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
 					<div class='flex h-16 w-16 items-center justify-center'>

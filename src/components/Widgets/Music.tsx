@@ -1,11 +1,9 @@
+import type { JSX } from 'astro/jsx-runtime';
 import { Music as MusicIcon } from 'lucide-preact';
-
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useLanyard } from '~/hooks/lanyard';
-
-import type { JSX } from 'astro/jsx-runtime';
 
 import type { LanyardData } from '~/types/lanyard';
 
@@ -19,18 +17,18 @@ export function Music({ initial }: MusicProps): JSX.Element {
 	if (!status || status?.discord_status === 'offline' || !status?.spotify)
 		return (
 			<Inactive
-				title='Music'
-				id='music'
-				icon={MusicIcon}
 				heading='Nothing right now'
+				icon={MusicIcon}
+				id='music'
 				subHeading="I'm not currently listening to any music"
+				title='Music'
 			/>
 		);
 
 	return (
 		<Card
-			title='Music'
-			id='music'>
+			id='music'
+			title='Music'>
 			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 				<a
 					class='default-transition default-focus flex w-full items-center justify-between space-x-3 rounded-md'

@@ -1,19 +1,31 @@
 {
-	"$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.0.5/schema.json",
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on",
+				"recommended": true,
+				"useSortedAttributes": "on",
+				"useSortedKeys": "on",
+				"useSortedProperties": "on"
+			}
+		}
+	},
 	"files": {
-		"include": ["./**/*.ts", "./**/*.tsx", "./**/*.json", "./**/*.jsonc"],
-		"ignore": [
-			".astro/",
-			"dist/",
-			"node_modules/",
-			"pnpm-lock.yaml",
-			"src/assets/shiki/*.json"
+		"includes": [
+			"!**/.astro/",
+			"!**/dist/",
+			"!**/node_modules/",
+			"!**/pnpm-lock.yaml",
+			"**/*.json",
+			"**/*.jsonc",
+			"**/*.ts",
+			"**/*.tsx"
 		]
 	},
 	"formatter": {
-		"enabled": true,
-
 		"attributePosition": "multiline",
+		"enabled": true,
 		"indentStyle": "tab",
 		"indentWidth": 4,
 		"lineEnding": "lf",
@@ -21,12 +33,11 @@
 	},
 	"javascript": {
 		"formatter": {
-			"enabled": true,
-
 			"arrowParentheses": "always",
 			"attributePosition": "multiline",
 			"bracketSameLine": true,
 			"bracketSpacing": true,
+			"enabled": true,
 			"jsxQuoteStyle": "single",
 			"quoteStyle": "single",
 			"semicolons": "always"
@@ -36,23 +47,24 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
-
-			"a11y": { "all": true },
-			"complexity": { "all": true },
+			"a11y": {},
+			"complexity": {},
 			"correctness": {
 				// "all": true
 			},
 			"nursery": {
-				"all": true,
-				"noProcessEnv": "off",
 				"useSortedClasses": "warn"
 			},
-			"performance": { "all": true },
-			"security": { "all": true },
+			"performance": {},
+			"recommended": true,
+			"security": {},
 			"style": {
-				"all": true,
 				"noDefaultExport": "off",
+				"noInferrableTypes": "error",
+				"noParameterAssign": "error",
+				"noUnusedTemplateLiteral": "error",
+				"noUselessElse": "error",
+				"useAsConstAssertion": "error",
 				"useBlockStatements": "off",
 				"useConsistentArrayType": {
 					"level": "warn",
@@ -60,18 +72,18 @@
 						"syntax": "generic"
 					}
 				},
+				"useDefaultParameterLast": "error",
+				"useEnumInitializers": "error",
 				"useFilenamingConvention": "off",
 				"useNamingConvention": "off",
-				"useShorthandArrayType": "off"
+				"useNumberNamespace": "error",
+				"useSelfClosingElements": "error",
+				"useSingleVarDeclarator": "error"
 			},
 			"suspicious": {
-				"all": true,
 				"noArrayIndexKey": "off"
 			}
 		}
-	},
-	"organizeImports": {
-		"enabled": true
 	},
 	"vcs": {
 		"clientKind": "git",
