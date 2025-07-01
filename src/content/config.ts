@@ -1,11 +1,9 @@
 import { defineCollection, z } from 'astro:content';
-// biome-ignore lint/style/noNamespaceImport: This only affects SSG so this is fine to use here.
 import * as Icons from 'lucide-preact';
 
 const IconKeys = Object.keys(Icons) as [string, ...Array<string>];
 
 const events = defineCollection({
-	type: 'data',
 	schema: z
 		.object({
 			$schema: z.string().optional(),
@@ -15,10 +13,10 @@ const events = defineCollection({
 			url: z.string().optional(),
 		})
 		.strict(),
+	type: 'data',
 });
 
 const posts = defineCollection({
-	type: 'content',
 	schema: z
 		.object({
 			archived: z.boolean().optional().default(false),
@@ -30,10 +28,10 @@ const posts = defineCollection({
 			title: z.string(),
 		})
 		.strict(),
+	type: 'content',
 });
 
 const socialLinks = defineCollection({
-	type: 'data',
 	schema: z
 		.object({
 			$schema: z.string().optional(),
@@ -42,6 +40,7 @@ const socialLinks = defineCollection({
 			url: z.string().url(),
 		})
 		.strict(),
+	type: 'data',
 });
 
 export const collections = {

@@ -1,9 +1,7 @@
-import avatarBase64 from '~/assets/avatar.jpg?base64';
-
-import { SITE_DESCRIPTION, SLOGAN } from '~/constants';
-
 import type { APIContext } from 'astro';
 import type { JSX } from 'astro/jsx-runtime';
+import avatarBase64 from '~/assets/avatar.jpg?base64';
+import { SITE_DESCRIPTION, SLOGAN } from '~/constants';
 
 interface OGHomeProps {
 	context: APIContext;

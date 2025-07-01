@@ -1,15 +1,12 @@
+import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry } from 'astro:content';
-
+import type { APIRoute } from 'astro';
 import { OGPost } from '~/components/OpenGraph/Post';
 import { filterPosts } from '~/utils/content';
 import { ImageResponse } from '~/utils/satori';
 
-import type { CollectionEntry } from 'astro:content';
-import type { APIRoute } from 'astro';
-
 export const prerender = true;
 
-// biome-ignore lint/nursery/useExplicitType: Inferred return type
 export async function getStaticPaths() {
 	const posts = await getCollection(
 		'posts',
@@ -35,6 +32,7 @@ type Post = CollectionEntry<'posts'>;
 
 export const GET: APIRoute<Post, Pick<Post, 'slug'>> = async (context) => {
 	const post = await getEntry('posts', context.params.slug);
+	if (!post) return new Response('Post not found', { status: 404 });
 
 	return await ImageResponse(
 		OGPost({

@@ -1,19 +1,14 @@
-import { defineConfig } from 'astro/config';
-import { base64 } from 'vite-plugin-base64';
-
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
 import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
-
-// biome-ignore lint/nursery/useImportRestrictions: <explanation>
-import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
-
-// biome-ignore lint/nursery/useImportRestrictions: <explanation>
+import { base64 } from 'vite-plugin-base64';
 import { SITE_URL } from './src/constants.ts';
+import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
 
 function getSite(): string {
 	if (process.env.CF_PAGES_URL && process.env.CF_PAGES_BRANCH !== 'main')
@@ -46,12 +41,12 @@ export default defineConfig({
 	output: 'static',
 	site: getSite(),
 	vite: {
+		optimizeDeps: {
+			exclude: ['@resvg/resvg-js'],
+		},
 		plugins: [base64(), tailwind()],
 		ssr: {
 			external: ['@resvg/resvg-js'],
-		},
-		optimizeDeps: {
-			exclude: ['@resvg/resvg-js'],
 		},
 	},
 });

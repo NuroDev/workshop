@@ -1,7 +1,6 @@
+import type { APIRoute } from 'astro';
 import { OGHome } from '~/components/OpenGraph/Home';
 import { ImageResponse } from '~/utils/satori';
-
-import type { APIRoute } from 'astro';
 
 export const prerender = true;
 

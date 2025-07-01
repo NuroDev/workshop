@@ -3,7 +3,6 @@
 
 type Runtime = import('@astrojs/cloudflare').Runtime<Env>;
 
-// biome-ignore lint/style/noNamespace: <explanation>
 declare namespace App {
 	interface Locals extends Runtime {}
 }

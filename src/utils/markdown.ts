@@ -1,16 +1,13 @@
 import { statSync } from 'node:fs';
-
+import type { RehypePlugins, RemarkPlugins } from 'astro';
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
+import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';
 import rehypeAutolinkHeadingsPlugin from 'rehype-autolink-headings';
+import type { Options as RehypeExternalLinksOptions } from 'rehype-external-links';
 import rehypeExternalLinksPlugin from 'rehype-external-links';
+import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 import rehypePrettyCodePlugin from 'rehype-pretty-code';
 import rehypeSlugPlugin from 'rehype-slug';
-
-import type { RehypePlugins, RemarkPlugins } from 'astro';
-
-import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';
-import type { Options as RehypeExternalLinksOptions } from 'rehype-external-links';
-import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 
 // Note: Ordering of plugins DOES matter
 export const rehypePlugins: RehypePlugins = [
@@ -42,8 +39,8 @@ export const rehypePlugins: RehypePlugins = [
 	[
 		rehypeExternalLinksPlugin,
 		{
-			target: '_blank',
 			rel: ['noopener', 'noreferrer'],
+			target: '_blank',
 		} satisfies RehypeExternalLinksOptions,
 	],
 ];
