@@ -1,14 +1,11 @@
 import { defineCollection, z } from 'astro:content';
-import * as Icons from 'lucide-preact';
-
-const IconKeys = Object.keys(Icons) as [string, ...Array<string>];
 
 const events = defineCollection({
 	schema: z
 		.object({
 			$schema: z.string().optional(),
 			date: z.coerce.date(),
-			icon: z.enum(IconKeys),
+			icon: z.string(),
 			title: z.string(),
 			url: z.string().optional(),
 		})
@@ -22,7 +19,7 @@ const posts = defineCollection({
 			archived: z.boolean().optional().default(false),
 			description: z.string(),
 			draft: z.boolean().optional().default(false),
-			icon: z.enum(IconKeys).default('Newspaper'),
+			icon: z.string().default('Newspaper'),
 			lastModifiedAt: z.coerce.date().optional(),
 			publishedAt: z.coerce.date(),
 			title: z.string(),
