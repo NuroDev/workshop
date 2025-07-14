@@ -6,6 +6,7 @@
 	"scripts": {
 		"astro": "astro",
 		"build": "astro build",
+		"cf-typegen": "wrangler types",
 		"check": "pnpm run check:astro check:biome",
 		"check:astro": "astro check",
 		"check:biome": "biome check .",
