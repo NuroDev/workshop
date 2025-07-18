@@ -62,12 +62,12 @@ import { Hono } from 'hono';
 const app = new Hono()
 	.basePath('/api/')
 	.get('/posts', async (c) => {
-		return {
+		return c.json({
 			posts: [
 				{ id: 1, title: 'Hello World' },
 				{ id: 2, title: 'Goodbye World' },
 			],
-		};
+		});
 	});
 ```
 
