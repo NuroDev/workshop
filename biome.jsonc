@@ -10,14 +10,14 @@
 	},
 	"files": {
 		"includes": [
-			"!**/.astro/",
-			"!**/dist/",
-			"!**/node_modules/",
-			"!**/pnpm-lock.yaml",
 			"**/*.json",
 			"**/*.jsonc",
 			"**/*.ts",
-			"**/*.tsx"
+			"**/*.tsx",
+			"!**/.astro/",
+			"!**/dist/",
+			"!**/node_modules/",
+			"!**/pnpm-lock.yaml"
 		]
 	},
 	"formatter": {
