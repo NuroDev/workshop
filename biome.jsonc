@@ -14,10 +14,11 @@
 			"**/*.jsonc",
 			"**/*.ts",
 			"**/*.tsx",
-			"!**/.astro/",
-			"!**/dist/",
-			"!**/node_modules/",
-			"!**/pnpm-lock.yaml"
+			"!.astro/**/*",
+			"!dist/**/*",
+			"!node_modules/**/*",
+			"!pnpm-lock.yaml",
+			"!worker-configuration.d.ts"
 		]
 	},
 	"formatter": {
