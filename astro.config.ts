@@ -39,6 +39,9 @@ export default defineConfig({
 		syntaxHighlight: false,
 	},
 	output: 'static',
+	server: {
+		allowedHosts: ['astro.dev.local'],
+	},
 	site: getSite(),
 	vite: {
 		optimizeDeps: {
