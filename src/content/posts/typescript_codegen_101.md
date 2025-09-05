@@ -345,6 +345,22 @@ ts.factory.createUnionTypeNode([
 "foo" | "bar"
 ```
 
+## Indexed access types
+
+Indexed access types allow you to create types that represent the type of a specific property of another type. You can create an indexed access type like so:
+
+If you need to access a property of a type `T`, you can use the following pattern:
+
+```ts
+ts.factory.createIndexedAccessTypeNode(
+  ts.factory.createTypeReferenceNode('T'),
+  ts.factory.createLiteralTypeNode(ts.factory.createStringLiteral('foo'))
+);
+```
+```ts
+T['foo']
+```
+
 ## Expressions
 
 Expressions are an advanced pattern that, in my usage, are most often used for things like acessing types from within a namespace. To create an expression, you can use the following pattern:
