@@ -8,13 +8,13 @@ draft: true
 
 If you're like me and want to write code that is actually safe & reliable, then you will love this post as it dives deep into a not very well documented or known about tool amongst the web development space.
 
-Currently most projects will often use inferred TypeScript types to provide users a full strictly typed experience. However, at times this can become limiting or in other use cases it does just make more sense to use some form of code generation to pragmatically generate TypeScript types based on some kind of provided input data, like a database schema for example.
+Currently most projects will often use inferred TypeScript types to provide users a fully typed experience. However, at times this can become limiting or in other use cases it does just make more sense to use some form of code generation to pragmatically generate TypeScript types based on some kind of provided input data, like a database schema for example.
 
 Now, for super super basic implementations a basic template string will probably be fine. But if you want to write more complex code, or if you know the code being generated is slightly more verbose and complex and you want to ensure everything is still type-safe and valid, then you may want to use a tool better designed for the job.
 
-Enter the **TypeScript Compiler API**. This magical, painful, undocumented and often frustrating tool allows you to programmatically create and manipulate TypeScript code in a fully type-safe manner.
+Enter the **TypeScript Compiler API**. This magical and undocumented tool allows you to programmatically create and manipulate TypeScript code in a fully type-safe manner.
 
-While this beast is insanely powerful, to the point it is what is used under hood to power the `tsc` CLI, it is also both very daunting and complex to work with directly. As such, having used it myself when building [RONIN](https://ronin.co/) for the past few years, thought it would be helpful for others wanting or needing to use it to have some kind of helpful tips, trips and examples of how to use it, since there is little to no documentation on how to use the API other than [this GitHub wiki](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API/d4ac6574d923ef410378fd65c4d391dc3b4410b1) and a few other blog posts out there.
+While this beast is insanely powerful, it is also both very daunting and complex to work with directly. As such, having used it myself when building [RONIN](https://ronin.co/) for the past few years, thought it would be helpful for others wanting or needing to use it to have some kind of helpful tips, tricks and examples of how to use it, since there is little to no documentation on how to use the API other than [this GitHub wiki](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API/d4ac6574d923ef410378fd65c4d391dc3b4410b1) and a few other blog posts out there.
 
 ## Getting Started
 
