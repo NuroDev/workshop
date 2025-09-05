@@ -28,7 +28,7 @@ const nodesArray = ts.factory.createNodeArray([
 ]);
 
 const sourceFile = ts.createSourceFile(
-  'index.d.ts',           // File name
+  '',                     // File name
   '',                     // Source text
   ts.ScriptTarget.Latest  // Language version
 );
@@ -130,9 +130,13 @@ But if you want to add some extra complexity to it you can both add an export mo
 
 ```ts
 ts.factory.createTypeAliasDeclaration(
-  [ts.factory.createModifier(ts.SyntaxKind.ExportKeyword)],
+  [
+    ts.factory.createModifier(ts.SyntaxKind.ExportKeyword)
+  ],
   'Foo',
-  [ts.factory.createTypeParameterDeclaration(undefined, 'T')],
+  [
+    ts.factory.createTypeParameterDeclaration(undefined, 'T')
+  ],
   ts.factory.createKeywordTypeNode(ts.SyntaxKind.StringKeyword)
 );
 ```
@@ -236,13 +240,13 @@ Modules are a key part of code generation as they are commonly used for either o
 
 ```ts
 ts.factory.createModuleDeclaration(
-	[
+  [
     ts.factory.createModifier(ts.SyntaxKind.DeclareKeyword)
   ],
-	ts.factory.createIdentifier('my-module-name'),
-	ts.factory.createModuleBlock([
-		// Any nodes you want to add to the module block
-	]),
+  ts.factory.createIdentifier('my-module-name'),
+  ts.factory.createModuleBlock([
+    // Any nodes you want to add to the module block
+  ]),
 );
 ```
 ```ts
@@ -348,8 +352,8 @@ Expressions are an advanced pattern that, in my usage, are most often used for t
 ```ts
 ts.factory.createExpressionWithTypeArguments(
   ts.factory.createPropertyAccessExpression(
-  ts.factory.createIdentifier('MyNamespaceName'),
-  'Foo'
+    ts.factory.createIdentifier('MyNamespaceName'),
+    'Foo'
   ),
   [
     ts.factory.createKeywordTypeNode(ts.SyntaxKind.AnyKeyword)
