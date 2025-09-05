@@ -3,7 +3,7 @@ title: TypeScript codegen 101
 description: Learn the basics of how to use the TypeScript Compiler API to generate TypeScript code.
 icon: 'Factory'
 publishedAt: 2025-09-05
-draft: true
+draft: false
 ---
 
 If you're like me and want to write code that is actually safe & reliable, then you will love this post as it dives deep into a not very well documented or known about tool amongst the web development space.
