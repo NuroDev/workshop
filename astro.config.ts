@@ -23,6 +23,9 @@ export default defineConfig({
 	adapter: cloudflare({
 		imageService: 'passthrough',
 	}),
+	build: {
+		concurrency: 4,
+	},
 	integrations: [
 		icon(),
 		mdx(),
