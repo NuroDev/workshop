@@ -24,20 +24,20 @@
 		"@astrojs/preact": "^4.1.1",
 		"@astrojs/rss": "^4.0.12",
 		"@astrojs/sitemap": "^3.5.1",
-		"@iconify-json/simple-icons": "^1.2.50",
+		"@iconify-json/simple-icons": "^1.2.52",
 		"@nanostores/preact": "^1.0.0",
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.16",
 		"@tailwindcss/vite": "^4.1.13",
-		"astro": "^5.13.6",
+		"astro": "^5.13.7",
 		"astro-icon": "^1.1.5",
 		"astro-robots-txt": "^1.0.0",
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
-		"lucide-preact": "^0.542.0",
+		"lucide-preact": "^0.544.0",
 		"nanostores": "^1.0.1",
-		"preact": "^10.27.1",
+		"preact": "^10.27.2",
 		"rehype-accessible-emojis": "^0.3.2",
 		"rehype-autolink-headings": "^7.1.0",
 		"rehype-external-links": "^3.0.0",
@@ -51,8 +51,8 @@
 		"vite-plugin-base64": "^0.2.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.2.3",
+		"@biomejs/biome": "^2.2.4",
 		"@total-typescript/ts-reset": "^0.6.1",
-		"wrangler": "^4.34.0"
+		"wrangler": "^4.37.0"
 	}
 }
