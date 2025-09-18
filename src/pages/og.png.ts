@@ -7,8 +7,8 @@ export const prerender = true;
 export const GET: APIRoute = async (context) => {
 	const { params } = context;
 
-	const width = params.width ? Number.parseInt(params.width) : 1200;
-	const height = params.height ? Number.parseInt(params.height) : 630;
+	const width = params.width ? Number.parseInt(params.width, 10) : 1200;
+	const height = params.height ? Number.parseInt(params.height, 10) : 630;
 
 	return await ImageResponse(OGHome({ context }), {
 		height,
