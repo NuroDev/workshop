@@ -97,13 +97,15 @@ export async function ImageResponse(
 			value: width,
 		},
 	} satisfies ResvgRenderOptions;
-	const image = new Resvg(svg, resvgOptions).render().asPng();
+	const image = new Resvg(svg, resvgOptions).render().asPng() as unknown as ArrayBuffer;
+
+	const cacheControl = import.meta.env.DEV
+		? 'no-cache, no-store'
+		: ['public', 'immutable', 'no-transform', 'max-age=31536000'].join(', ');
 
 	return new Response(image, {
 		headers: {
-			'Cache-Control': import.meta.env.DEV
-				? 'no-cache, no-store'
-				: ['public', 'immutable', 'no-transform', 'max-age=31536000'].join(', '),
+			'Cache-Control': cacheControl,
 			'Content-Type': 'image/png',
 		},
 	});
