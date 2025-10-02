@@ -10,8 +10,7 @@ import {
 	StatsTimespanSchema,
 } from './schemas';
 
-const app = new OpenAPIHono()
-	// GET /events
+const v1 = new OpenAPIHono()
 	.openapi(
 		createRoute({
 			method: 'get',
@@ -37,27 +36,6 @@ const app = new OpenAPIHono()
 		}),
 		(c) => c.json({}),
 	)
-
-	// GET /health
-	.openapi(
-		createRoute({
-			method: 'get',
-			path: '/health',
-			responses: {
-				200: {
-					content: {
-						'application/json': {
-							schema: z.object({}),
-						},
-					},
-					description: 'Get the health status',
-				},
-			},
-		}),
-		(c) => c.json({}),
-	)
-
-	// GET /match
 	.openapi(
 		createRoute({
 			method: 'get',
@@ -83,8 +61,6 @@ const app = new OpenAPIHono()
 		}),
 		(c) => c.json({}),
 	)
-
-	// GET /news
 	.openapi(
 		createRoute({
 			method: 'get',
@@ -102,8 +78,6 @@ const app = new OpenAPIHono()
 		}),
 		(c) => c.json({}),
 	)
-
-	// GET /rankings
 	.openapi(
 		createRoute({
 			method: 'get',
@@ -128,8 +102,6 @@ const app = new OpenAPIHono()
 		}),
 		(c) => c.json({}),
 	)
-
-	// GET /stats
 	.openapi(
 		createRoute({
 			method: 'get',
@@ -156,7 +128,28 @@ const app = new OpenAPIHono()
 			},
 		}),
 		(c) => c.json({}),
+	);
+
+const app = new OpenAPIHono()
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/health',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({}),
+						},
+					},
+					description: 'Get the health status',
+				},
+			},
+		}),
+		(c) => c.json({}),
 	)
+
+	.route('/v1', v1)
 
 	.doc('/spec', {
 		// TODO(@nurodev): Add documentation info / servers
