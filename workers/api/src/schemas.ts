@@ -12,3 +12,5 @@ export const EventsPageSchema = z
 	});
 
 export const EventsStatusEnum = z.enum(['upcoming', 'completed']);
+
+export const MatchTypeEnum = z.enum(['live_score', 'results', 'upcoming']);
