@@ -3,6 +3,19 @@
 	"name": "valor-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2025-10-01",
+
+	"env": {
+		"development": {
+			"vars": {
+				"ENVIRONMENT": "development"
+			}
+		},
+		"production": {
+			"vars": {
+				"ENVIRONMENT": "production"
+			}
+		}
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {

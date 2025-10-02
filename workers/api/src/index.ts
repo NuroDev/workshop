@@ -4,10 +4,11 @@ import { openAPIRouteHandler } from 'hono-openapi';
 
 const app = new Hono().get(
 	'/',
-	Scalar({
-		theme: 'deepSpace',
+	Scalar<{ Bindings: Env }>((c) => ({
+		showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
+		theme: 'saturn',
 		url: '/spec',
-	}),
+	})),
 );
 
 app.get(
