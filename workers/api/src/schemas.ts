@@ -6,10 +6,7 @@ export const EventsPageSchema = z
 	.positive()
 	.max(100)
 	.default(1)
-	.optional()
-	.openapi('', {
-		description: 'Page number for pagination (only applies to completed events)',
-	});
+	.optional();
 
 export const EventsStatusEnum = z.enum(['upcoming', 'completed']);
 
