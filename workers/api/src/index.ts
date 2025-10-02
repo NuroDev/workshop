@@ -19,7 +19,9 @@ const app = new OpenAPIHono()
 			request: {
 				query: z.object({
 					page: EventsPageSchema,
-					status: EventsStatusEnum,
+					status: EventsStatusEnum.openapi('', {
+						description: 'Filter events by their status',
+					}),
 				}),
 			},
 			responses: {
@@ -59,11 +61,13 @@ const app = new OpenAPIHono()
 	.openapi(
 		createRoute({
 			method: 'get',
-			path: '/match',
+			path: '/match/:type',
 			request: {
 				// TODO(@nurodev): Add query params for `limit`, `from`, `to`, `timeout`, etc.
-				query: z.object({
-					type: MatchTypeEnum,
+				params: z.object({
+					type: MatchTypeEnum.openapi('', {
+						description: 'Type of match to retrieve',
+					}),
 				}),
 			},
 			responses: {
@@ -103,7 +107,7 @@ const app = new OpenAPIHono()
 	.openapi(
 		createRoute({
 			method: 'get',
-			path: '/rankings',
+			path: '/rankings/:region',
 			request: {
 				params: z.object({
 					region: RankingsRegionEnum.openapi('Region', {
