@@ -1,5 +1,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
+import { load as parseHtml } from 'cheerio';
+
 import { BASE_VLR_URL } from './constants';
 import {
 	EventsPageSchema,
@@ -32,14 +34,27 @@ const v1 = new OpenAPIHono()
 				200: {
 					content: {
 						'application/json': {
-							schema: z.object({}),
+							schema: z.object({
+								data: z.array(z.object({})),
+								error: z.null(),
+							}),
 						},
 					},
 					description: 'List events',
 				},
 			},
 		}),
-		(c) => c.json({}),
+		async (c) => {
+			const eventsUrl = new URL('/events', BASE_VLR_URL);
+			const response = await fetch(eventsUrl);
+			const html = await response.text();
+			const _$ = parseHtml(html);
+
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
 	)
 	.openapi(
 		createRoute({
@@ -58,14 +73,27 @@ const v1 = new OpenAPIHono()
 				200: {
 					content: {
 						'application/json': {
-							schema: z.object({}),
+							schema: z.object({
+								data: z.array(z.object({})),
+								error: z.null(),
+							}),
 						},
 					},
 					description: 'Get match details',
 				},
 			},
 		}),
-		(c) => c.json({}),
+		async (c) => {
+			const matchesUrl = new URL('/matches', BASE_VLR_URL);
+			const response = await fetch(matchesUrl);
+			const html = await response.text();
+			const _$ = parseHtml(html);
+
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
 	)
 	.openapi(
 		createRoute({
@@ -75,14 +103,27 @@ const v1 = new OpenAPIHono()
 				200: {
 					content: {
 						'application/json': {
-							schema: z.object({}),
+							schema: z.object({
+								data: z.array(z.object({})),
+								error: z.null(),
+							}),
 						},
 					},
 					description: 'List news articles',
 				},
 			},
 		}),
-		(c) => c.json({}),
+		async (c) => {
+			const newsUrl = new URL('/news', BASE_VLR_URL);
+			const response = await fetch(newsUrl);
+			const html = await response.text();
+			const _$ = parseHtml(html);
+
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
 	)
 	.openapi(
 		createRoute({
@@ -100,14 +141,28 @@ const v1 = new OpenAPIHono()
 				200: {
 					content: {
 						'application/json': {
-							schema: z.object({}),
+							schema: z.object({
+								data: z.array(z.object({})),
+								error: z.null(),
+							}),
 						},
 					},
 					description: 'Get player rankings',
 				},
 			},
 		}),
-		(c) => c.json({}),
+		async (c) => {
+			const { region } = c.req.valid('param');
+			const rankingsUrl = new URL(`/rankings/${region}`, BASE_VLR_URL);
+			const response = await fetch(rankingsUrl);
+			const html = await response.text();
+			const _$ = parseHtml(html);
+
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
 	)
 	.openapi(
 		createRoute({
@@ -132,14 +187,37 @@ const v1 = new OpenAPIHono()
 				200: {
 					content: {
 						'application/json': {
-							schema: z.object({}),
+							schema: z.object({
+								data: z.array(z.object({})),
+								error: z.null(),
+							}),
 						},
 					},
 					description: 'Get player statistics',
 				},
 			},
 		}),
-		(c) => c.json({}),
+		async (c) => {
+			const { region } = c.req.valid('param');
+			const rankingsUrl = new URL('/stats', BASE_VLR_URL);
+			rankingsUrl.searchParams.set('event_group_id', 'all');
+			rankingsUrl.searchParams.set('event_id', 'all');
+			rankingsUrl.searchParams.set('region', region);
+			rankingsUrl.searchParams.set('country', 'all');
+			rankingsUrl.searchParams.set('min_rounds', '200');
+			rankingsUrl.searchParams.set('min_rating', '1550');
+			rankingsUrl.searchParams.set('agent', 'all');
+			rankingsUrl.searchParams.set('map_id', 'all');
+
+			const response = await fetch(rankingsUrl);
+			const html = await response.text();
+			const _$ = parseHtml(html);
+
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
 	);
 
 const app = new OpenAPIHono()
@@ -150,16 +228,24 @@ const app = new OpenAPIHono()
 			responses: {
 				200: {
 					content: {
-						'text/plain': {
-							schema: z.literal('OK'),
+						'application/json': {
+							schema: z.object({
+								data: z.null(),
+								error: z.null(),
+							}),
 						},
 					},
 					description: 'Successful Response',
 				},
 				503: {
 					content: {
-						'text/plain': {
-							schema: z.string(),
+						'application/json': {
+							schema: z.object({
+								data: z.null(),
+								error: z.object({
+									message: z.string(),
+								}),
+							}),
 						},
 					},
 					description: 'Service Unavailable',
@@ -167,9 +253,26 @@ const app = new OpenAPIHono()
 			},
 		}),
 		async (c) => {
-			const response = await fetch(BASE_VLR_URL);
-			if (!response.ok) return c.text('VLR.gg is unreachable', 503);
-			return c.text('OK');
+			const healthUrl = new URL('/', BASE_VLR_URL);
+			const response = await fetch(healthUrl);
+			if (!response.ok)
+				return c.json(
+					{
+						data: null,
+						error: {
+							message: 'VLR.gg is unreachable',
+						},
+					},
+					503,
+				);
+
+			return c.json(
+				{
+					data: null,
+					error: null,
+				},
+				200,
+			);
 		},
 	)
 
