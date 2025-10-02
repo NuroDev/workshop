@@ -11,6 +11,7 @@ import {
 } from './schemas';
 
 const app = new OpenAPIHono()
+
 	// GET /events/:status
 	.openapi(
 		createRoute({
