@@ -14,3 +14,20 @@ export const EventsPageSchema = z
 export const EventsStatusEnum = z.enum(['upcoming', 'completed']);
 
 export const MatchTypeEnum = z.enum(['live_score', 'results', 'upcoming']);
+
+export const RankingsRegionEnum = z.enum([
+	'ap', // asia-pacific
+	'br', // Brazil
+	'cn', // china
+	'col', // collegiate
+	'eu', // europe
+	'gc', // game-changers
+	'jp', // japan
+	'kr', // korea
+	'la-n', // la-n
+	'la-s', // la-s
+	'la', // latin-america
+	'mn', // mena
+	'na', // north-america
+	'oce', // oceania
+]);
