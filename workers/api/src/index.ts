@@ -17,7 +17,10 @@ const v1 = new OpenAPIHono()
 			path: '/events',
 			request: {
 				query: z.object({
-					page: EventsPageSchema,
+					page: EventsPageSchema.openapi('', {
+						description:
+							'Page number for pagination (only applies to completed events)',
+					}),
 					status: EventsStatusEnum.openapi('', {
 						description: 'Filter events by their status',
 					}),
