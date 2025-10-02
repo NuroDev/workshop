@@ -154,16 +154,20 @@ const app = new OpenAPIHono()
 
 	.route('/v1', v1)
 
-	.doc('/spec', {
+	.doc('/spec', (c) => ({
 		// TODO(@nurodev): Add documentation info / servers
 		info: {
 			version: '1.0.0',
 			title: 'My API',
 		},
 		openapi: '3.0.0',
-		servers: [],
+		servers: [
+			{
+				url: new URL(c.req.url).origin,
+			},
+		],
 		security: [],
-	})
+	}))
 
 	.get(
 		'/',
