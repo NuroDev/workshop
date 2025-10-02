@@ -29,6 +29,25 @@ const app = new OpenAPIHono()
 		(c) => c.json({}),
 	)
 
+	// GET /health
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/health',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({}),
+						},
+					},
+					description: 'Get the health status',
+				},
+			},
+		}),
+		(c) => c.json({}),
+	)
+
 	.doc('/spec', {
 		// TODO(@nurodev): Add documentation info / servers
 		info: {
