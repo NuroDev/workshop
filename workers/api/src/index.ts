@@ -1,6 +1,6 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-
+import { BASE_VLR_URL } from './constants';
 import {
 	EventsPageSchema,
 	EventsStatusEnum,
@@ -150,15 +150,27 @@ const app = new OpenAPIHono()
 			responses: {
 				200: {
 					content: {
-						'application/json': {
-							schema: z.object({}),
+						'text/plain': {
+							schema: z.literal('OK'),
 						},
 					},
-					description: 'Get the health status',
+					description: 'Successful Response',
+				},
+				503: {
+					content: {
+						'text/plain': {
+							schema: z.string(),
+						},
+					},
+					description: 'Service Unavailable',
 				},
 			},
 		}),
-		(c) => c.json({}),
+		async (c) => {
+			const response = await fetch(BASE_VLR_URL);
+			if (!response.ok) return c.text('VLR.gg is unreachable', 503);
+			return c.text('OK');
+		},
 	)
 
 	.route('/v1', v1)
