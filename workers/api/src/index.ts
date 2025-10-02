@@ -689,7 +689,7 @@ const app = new OpenAPIHono({
 			const $ = parseHtml(html);
 
 			// TODO(@nurodev): Move to `@valor/parser` package
-			const news: Array<z.infer<typeof NewsSchema>> = [];
+			const articles: Array<z.infer<typeof NewsSchema>> = [];
 			const elements = $('a.wf-module-item').toArray();
 
 			for (const element of elements) {
@@ -710,7 +710,7 @@ const app = new OpenAPIHono({
 
 				const url = new URL($el.attr('href') || '', BASE_VLR_URL).href;
 
-				news.push({
+				articles.push({
 					author,
 					date,
 					description,
@@ -720,7 +720,7 @@ const app = new OpenAPIHono({
 			}
 
 			return c.json({
-				data: news,
+				data: articles,
 				error: null,
 			});
 		},
