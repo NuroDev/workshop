@@ -8,10 +8,6 @@ export const EventsPageSchema = z
 	.default(1)
 	.optional();
 
-export const EventsStatusEnum = z.enum(['upcoming', 'completed']);
-
-export const MatchTypeEnum = z.enum(['live_score', 'results', 'upcoming']);
-
 export const RankingsRegionEnum = z.enum([
 	'ap', // asia-pacific
 	'br', // Brazil
