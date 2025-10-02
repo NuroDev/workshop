@@ -16,17 +16,19 @@ const v1 = new OpenAPIHono()
 	.openapi(
 		createRoute({
 			method: 'get',
-			path: '/events',
+			path: '/events/:status',
 			request: {
+				params: z.object({
+					status: EventsStatusEnum.openapi('', {
+						title: 'Event Status',
+						description: 'Filter events by their status',
+					}),
+				}),
 				query: z.object({
 					page: EventsPageSchema.openapi('', {
 						title: 'Page',
 						description:
 							'Page number for pagination (only applies to completed events)',
-					}),
-					status: EventsStatusEnum.openapi('', {
-						title: 'Event Status',
-						description: 'Filter events by their status',
 					}),
 				}),
 			},
