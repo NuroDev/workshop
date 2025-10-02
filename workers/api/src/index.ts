@@ -10,7 +10,23 @@ import {
 	StatsTimespanSchema,
 } from './schemas';
 
-const app = new OpenAPIHono()
+const app = new OpenAPIHono({
+	defaultHook: (result, c) => {
+		if (!result.success) {
+			const isInvalidRegionParam = result.error.issues.some(({ path }) =>
+				path.includes('region'),
+			);
+			if (isInvalidRegionParam) return c.notFound();
+
+			return c.json({
+				data: null,
+				error: {
+					message: z.prettifyError(result.error),
+				},
+			});
+		}
+	},
+})
 
 	// GET /events/:status
 	.openapi(
