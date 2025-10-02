@@ -46,7 +46,7 @@ export const NewsSchema = z.object({
 
 export const RankingSchema = z.object({
 	country: z.string(),
-	logoUrl: z.string().optional(),
+	logoUrl: z.url().optional(),
 	rank: z.number(),
 	rating: z.number(),
 	team: z.string(),
@@ -104,4 +104,4 @@ export const StatsRegionEnum = z.enum([
 	RankingsRegionEnum.enum.la,
 ]);
 
-export const StatsTimespanSchema = z.enum(['30', '60', '90', 'all']).default('30');
+export const StatsTimespanSchema = z.enum(['30d', '60d', '90d', 'all']).default('30d');
