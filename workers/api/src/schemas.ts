@@ -19,6 +19,40 @@ export const EventSchema = z.object({
 	url: z.url(),
 });
 
+export const MatchTeamSchema = z.object({
+	flag: z.string(),
+	name: z.string(),
+	score: z.string().optional(),
+});
+
+export const MatchSchema = z.object({
+	eta: z.string().optional(),
+	event: z.string(),
+	series: z.string().optional(),
+	status: z.string(),
+	teams: z.tuple([MatchTeamSchema, MatchTeamSchema]),
+	thumbnailUrl: z.string().optional(),
+	time: z.string(),
+	url: z.url(),
+});
+
+export const NewsSchema = z.object({
+	author: z.string(),
+	date: z.string(),
+	description: z.string(),
+	title: z.string(),
+	url: z.url(),
+});
+
+export const RankingSchema = z.object({
+	country: z.string(),
+	logoUrl: z.string().optional(),
+	rank: z.number(),
+	rating: z.number(),
+	team: z.string(),
+	url: z.url(),
+});
+
 export const RankingsRegionEnum = z.enum([
 	'ap', // asia-pacific
 	'br', // Brazil
@@ -35,6 +69,30 @@ export const RankingsRegionEnum = z.enum([
 	'na', // north-america
 	'oce', // oceania
 ]);
+
+export const StatSchema = z.object({
+	acs: z.number(),
+	adr: z.number(),
+	agents: z.array(z.string()),
+	apr: z.number(),
+	assists: z.number(),
+	cl: z.number(),
+	deaths: z.number(),
+	fd: z.number(),
+	fdpr: z.number(),
+	fk: z.number(),
+	fkpr: z.number(),
+	hs: z.number(),
+	kd: z.number(),
+	kills: z.number(),
+	kmax: z.number(),
+	kpr: z.number(),
+	org: z.string(),
+	player: z.string(),
+	rating: z.number(),
+	rounds: z.number(),
+	url: z.url(),
+});
 
 export const StatsRegionEnum = z.enum([
 	RankingsRegionEnum.enum.ap,
