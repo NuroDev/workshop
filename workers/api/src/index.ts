@@ -18,10 +18,12 @@ const v1 = new OpenAPIHono()
 			request: {
 				query: z.object({
 					page: EventsPageSchema.openapi('', {
+						title: 'Page',
 						description:
 							'Page number for pagination (only applies to completed events)',
 					}),
 					status: EventsStatusEnum.openapi('', {
+						title: 'Event Status',
 						description: 'Filter events by their status',
 					}),
 				}),
@@ -47,6 +49,7 @@ const v1 = new OpenAPIHono()
 				// TODO(@nurodev): Add query params for `limit`, `from`, `to`, `timeout`, etc.
 				params: z.object({
 					type: MatchTypeEnum.openapi('', {
+						title: 'Match Type',
 						description: 'Type of match to retrieve',
 					}),
 				}),
@@ -88,6 +91,7 @@ const v1 = new OpenAPIHono()
 			request: {
 				params: z.object({
 					region: RankingsRegionEnum.openapi('Region', {
+						title: 'Region',
 						description: 'The shortname of the region to get rankings for',
 					}),
 				}),
@@ -112,11 +116,16 @@ const v1 = new OpenAPIHono()
 			request: {
 				params: z.object({
 					region: StatsRegionEnum.openapi('Region', {
+						title: 'Region',
 						description: 'The shortname of the region to get statistics for',
 					}),
 				}),
 				query: z.object({
-					timespan: StatsTimespanSchema,
+					timespan: StatsTimespanSchema.openapi('', {
+						title: 'Timespan',
+						description:
+							'The timespan to retrieve statistics for (in days, or "all" for all time)',
+					}),
 				}),
 			},
 			responses: {
@@ -154,7 +163,7 @@ const app = new OpenAPIHono()
 
 	.route('/v1', v1)
 
-	.doc('/spec', (c) => ({
+	.doc('/spec.json', (c) => ({
 		// TODO(@nurodev): Add documentation info / servers
 		info: {
 			version: '1.0.0',
@@ -174,7 +183,7 @@ const app = new OpenAPIHono()
 		Scalar<{ Bindings: Env }>((c) => ({
 			showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
 			theme: 'saturn',
-			url: '/spec',
+			url: '/spec.json',
 		})),
 	);
 
