@@ -6,6 +6,8 @@ import {
 	EventsStatusEnum,
 	MatchTypeEnum,
 	RankingsRegionEnum,
+	StatsRegionEnum,
+	StatsTimespanSchema,
 } from './schemas';
 
 const app = new OpenAPIHono()
@@ -117,6 +119,35 @@ const app = new OpenAPIHono()
 						},
 					},
 					description: 'Get player rankings',
+				},
+			},
+		}),
+		(c) => c.json({}),
+	)
+
+	// GET /stats
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/stats/:region',
+			request: {
+				params: z.object({
+					region: StatsRegionEnum.openapi('Region', {
+						description: 'The shortname of the region to get statistics for',
+					}),
+				}),
+				query: z.object({
+					timespan: StatsTimespanSchema,
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({}),
+						},
+					},
+					description: 'Get player statistics',
 				},
 			},
 		}),

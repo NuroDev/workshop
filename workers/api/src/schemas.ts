@@ -31,3 +31,17 @@ export const RankingsRegionEnum = z.enum([
 	'na', // north-america
 	'oce', // oceania
 ]);
+
+export const StatsRegionEnum = z.enum([
+	RankingsRegionEnum.enum.ap,
+	RankingsRegionEnum.enum.eu,
+	RankingsRegionEnum.enum.jp,
+	RankingsRegionEnum.enum.mn,
+	RankingsRegionEnum.enum.na,
+	RankingsRegionEnum.enum.oce,
+	RankingsRegionEnum.enum.la,
+]);
+
+export const StatsTimespanSchema = z
+	.union([z.literal(30), z.literal(60), z.literal(90), z.literal('all')])
+	.default(30);
