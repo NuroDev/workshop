@@ -1,0 +1,21 @@
+{
+	"private": true,
+	"name": "@worker/api",
+	"version": "0.0.0",
+	"scripts": {
+		"cf-typegen": "wrangler types",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev"
+	},
+	"dependencies": {
+		"@hono/standard-validator": "^0.1.5",
+		"@scalar/hono-api-reference": "^0.9.19",
+		"hono": "^4.9.9",
+		"hono-openapi": "^1.1.0"
+	},
+	"devDependencies": {
+		"typescript": "catalog:",
+		"wrangler": "catalog:"
+	}
+}
