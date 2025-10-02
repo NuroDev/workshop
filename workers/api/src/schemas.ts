@@ -8,6 +8,17 @@ export const EventsPageSchema = z
 	.default(1)
 	.optional();
 
+export const EventSchema = z.object({
+	dates: z.string(),
+	prize: z.string(),
+	// TODO(@nurodev): Add enum for region
+	region: z.string(),
+	status: z.string(),
+	thumbnailUrl: z.url(),
+	title: z.string(),
+	url: z.url(),
+});
+
 export const RankingsRegionEnum = z.enum([
 	'ap', // asia-pacific
 	'br', // Brazil
