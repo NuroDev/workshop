@@ -1,24 +1,53 @@
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-import { Hono } from 'hono';
-import { openAPIRouteHandler } from 'hono-openapi';
 
-const app = new Hono().get(
-	'/',
-	Scalar<{ Bindings: Env }>((c) => ({
-		showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
-		theme: 'saturn',
-		url: '/spec',
-	})),
-);
+import { EventsPageSchema, EventsStatusEnum } from './schemas';
 
-app.get(
-	'/spec',
-	openAPIRouteHandler(app, {
+const app = new OpenAPIHono()
+	// GET /events
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/events',
+			request: {
+				query: z.object({
+					page: EventsPageSchema,
+					status: EventsStatusEnum,
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({}),
+						},
+					},
+					description: 'List events',
+				},
+			},
+		}),
+		(c) => c.json({}),
+	)
+
+	.doc('/spec', {
 		// TODO(@nurodev): Add documentation info / servers
-		defaultOptions: {},
-		documentation: {},
-	}),
-);
+		info: {
+			version: '1.0.0',
+			title: 'My API',
+		},
+		openapi: '3.0.0',
+		servers: [],
+		security: [],
+	})
+
+	.get(
+		'/',
+		Scalar<{ Bindings: Env }>((c) => ({
+			showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
+			theme: 'saturn',
+			url: '/spec',
+		})),
+	);
 
 export default {
 	fetch: app.fetch,
