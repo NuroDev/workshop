@@ -80,6 +80,25 @@ const app = new OpenAPIHono()
 		(c) => c.json({}),
 	)
 
+	// GET /news
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/news',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({}),
+						},
+					},
+					description: 'List news articles',
+				},
+			},
+		}),
+		(c) => c.json({}),
+	)
+
 	.doc('/spec', {
 		// TODO(@nurodev): Add documentation info / servers
 		info: {
