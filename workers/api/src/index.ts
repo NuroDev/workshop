@@ -9,6 +9,7 @@ import {
 	MatchSchema,
 	type MatchTeamSchema,
 	NewsSchema,
+	RankingSchema,
 	RankingsRegionEnum,
 	StatsRegionEnum,
 	StatsTimespanSchema,
@@ -744,12 +745,12 @@ const app = new OpenAPIHono({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: z.array(z.object({})),
+								data: z.array(RankingSchema),
 								error: z.null(),
 							}),
 						},
 					},
-					description: 'Get player rankings',
+					description: 'Get team rankings',
 				},
 			},
 		}),
@@ -758,10 +759,58 @@ const app = new OpenAPIHono({
 			const rankingsUrl = new URL(`/rankings/${region}`, BASE_VLR_URL);
 			const response = await fetch(rankingsUrl);
 			const html = await response.text();
-			const _$ = parseHtml(html);
+			const $ = parseHtml(html);
+
+			// TODO(@nurodev): Move to `@valor/parser` package
+			const rankings: Array<z.infer<typeof RankingSchema>> = [];
+			const elements = $('tr.wf-card').toArray();
+
+			for (const element of elements) {
+				const $el = $(element);
+
+				const country = $el.find('.rank-item-team-country').text().trim();
+
+				const logoSrc = $el.find('.rank-item-team img').attr('src') || '';
+				const logoUrl = logoSrc.startsWith('//') ? `https:${logoSrc}` : logoSrc;
+
+				const rank = Number.parseInt(
+					$el.find('.rank-item-rank a').text().trim(),
+					10,
+				);
+
+				const rating = Number.parseInt(
+					$el.find('.rank-item-rating a').text().trim(),
+					10,
+				);
+
+				const team = $el
+					.find('.rank-item-team div')
+					.first()
+					.clone()
+					.children()
+					.remove()
+					.end()
+					.text()
+					.trim()
+					.replace(/\s+/g, ' ');
+
+				const url = new URL(
+					$el.find('.rank-item-team a').attr('href') || '',
+					BASE_VLR_URL,
+				).href;
+
+				rankings.push({
+					country,
+					logoUrl,
+					rank,
+					rating,
+					team,
+					url,
+				});
+			}
 
 			return c.json({
-				data: [],
+				data: rankings,
 				error: null,
 			});
 		},
