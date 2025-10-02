@@ -1,7 +1,14 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
-import { EventsPageSchema, EventsStatusEnum } from './schemas';
+import {
+	EventsPageSchema,
+	EventsStatusEnum,
+	MatchTypeEnum,
+	RankingsRegionEnum,
+	StatsRegionEnum,
+	StatsTimespanSchema,
+} from './schemas';
 
 const app = new OpenAPIHono()
 	// GET /events
@@ -42,6 +49,31 @@ const app = new OpenAPIHono()
 						},
 					},
 					description: 'Get the health status',
+				},
+			},
+		}),
+		(c) => c.json({}),
+	)
+
+	// GET /match
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/match',
+			request: {
+				// TODO(@nurodev): Add query params for `limit`, `from`, `to`, `timeout`, etc.
+				query: z.object({
+					type: MatchTypeEnum,
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({}),
+						},
+					},
+					description: 'Get match details',
 				},
 			},
 		}),
