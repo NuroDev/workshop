@@ -133,7 +133,7 @@ const app = new OpenAPIHono({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: z.array(z.object({})),
+								data: z.array(EventSchema),
 								error: z.null(),
 							}),
 						},
@@ -146,10 +146,66 @@ const app = new OpenAPIHono({
 			const eventsUrl = new URL('/events', BASE_VLR_URL);
 			const response = await fetch(eventsUrl);
 			const html = await response.text();
-			const _$ = parseHtml(html);
+			const $ = parseHtml(html);
+
+			// TODO(@nurodev): Move to `@valor/parser` package
+			const events: Array<z.infer<typeof EventSchema>> = [];
+			const elements = $('div.wf-label.mod-large.mod-upcoming')
+				.parent()
+				.find('a.wf-card.event-item')
+				.toArray();
+			for (const element of elements) {
+				const $el = $(element);
+
+				const dates = $el
+					.find('.event-item-desc-item.mod-dates')
+					.clone()
+					.children()
+					.remove()
+					.end()
+					.text()
+					.trim();
+
+				const prize = $el
+					.find('.event-item-desc-item.mod-prize')
+					.clone()
+					.children()
+					.remove()
+					.end()
+					.text()
+					.trim();
+
+				const region =
+					$el
+						.find('.event-item-desc-item.mod-location i.flag')
+						.attr('class')
+						?.split(' ')[1]
+						?.replace('mod-', '') || '';
+
+				const status = $el.find('.event-item-desc-item-status').text().trim();
+
+				const thumbSrc = $el.find('.event-item-thumb img').attr('src') || '';
+				const thumbnailUrl = thumbSrc.startsWith('//')
+					? `https:${thumbSrc}`
+					: thumbSrc;
+
+				const title = $el.find('.event-item-title').text().trim();
+
+				const url = new URL($el.attr('href') || '', BASE_VLR_URL).href;
+
+				events.push({
+					dates,
+					prize,
+					region,
+					status,
+					thumbnailUrl,
+					title,
+					url,
+				});
+			}
 
 			return c.json({
-				data: [],
+				data: events,
 				error: null,
 			});
 		},
