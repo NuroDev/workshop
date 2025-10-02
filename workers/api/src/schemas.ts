@@ -39,6 +39,4 @@ export const StatsRegionEnum = z.enum([
 	RankingsRegionEnum.enum.la,
 ]);
 
-export const StatsTimespanSchema = z
-	.union([z.literal(30), z.literal(60), z.literal(90), z.literal('all')])
-	.default(30);
+export const StatsTimespanSchema = z.enum(['30', '60', '90', 'all']).default('30');
