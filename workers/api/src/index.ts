@@ -11,6 +11,7 @@ import {
 	NewsSchema,
 	RankingSchema,
 	RankingsRegionEnum,
+	StatSchema,
 	StatsRegionEnum,
 	StatsTimespanSchema,
 } from './schemas';
@@ -841,7 +842,7 @@ const app = new OpenAPIHono({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: z.array(z.object({})),
+								data: z.array(StatSchema),
 								error: z.null(),
 							}),
 						},
@@ -852,22 +853,114 @@ const app = new OpenAPIHono({
 		}),
 		async (c) => {
 			const { region } = c.req.valid('param');
-			const rankingsUrl = new URL('/stats', BASE_VLR_URL);
-			rankingsUrl.searchParams.set('event_group_id', 'all');
-			rankingsUrl.searchParams.set('event_id', 'all');
-			rankingsUrl.searchParams.set('region', region);
-			rankingsUrl.searchParams.set('country', 'all');
-			rankingsUrl.searchParams.set('min_rounds', '200');
-			rankingsUrl.searchParams.set('min_rating', '1550');
-			rankingsUrl.searchParams.set('agent', 'all');
-			rankingsUrl.searchParams.set('map_id', 'all');
+			const { timespan } = c.req.valid('query');
+			const statsUrl = new URL('/stats', BASE_VLR_URL);
+			statsUrl.searchParams.set('agent', 'all');
+			statsUrl.searchParams.set('country', 'all');
+			statsUrl.searchParams.set('event_group_id', 'all');
+			statsUrl.searchParams.set('event_id', 'all');
+			statsUrl.searchParams.set('map_id', 'all');
+			statsUrl.searchParams.set('min_rating', '1550');
+			statsUrl.searchParams.set('min_rounds', '200');
+			statsUrl.searchParams.set('region', region);
+			statsUrl.searchParams.set('timespan', timespan);
 
-			const response = await fetch(rankingsUrl);
+			const response = await fetch(statsUrl);
 			const html = await response.text();
-			const _$ = parseHtml(html);
+			const $ = parseHtml(html);
+
+			// TODO(@nurodev): Move to `@valor/parser` package
+			const stats: Array<z.infer<typeof StatSchema>> = [];
+			const elements = $('table.wf-table tbody tr').toArray();
+
+			for (const element of elements) {
+				const $el = $(element);
+
+				const acs = Number.parseFloat($el.find('td').eq(4).text().trim());
+
+				const adr = Number.parseFloat($el.find('td').eq(7).text().trim());
+
+				const agents = $el
+					.find('.mod-agents img')
+					.map((_, img) => {
+						const src = $(img).attr('src') || '';
+						return src.split('/').pop()?.replace('.png', '') || '';
+					})
+					.get();
+
+				const apr = Number.parseFloat($el.find('td').eq(9).text().trim());
+
+				const assists = Number.parseInt($el.find('td').eq(18).text().trim(), 10);
+
+				const cl = Number.parseFloat(
+					$el.find('td').eq(13).text().trim().replace('%', ''),
+				);
+
+				const deaths = Number.parseInt($el.find('td').eq(17).text().trim(), 10);
+
+				const fd = Number.parseInt($el.find('td').eq(20).text().trim(), 10);
+
+				const fdpr = Number.parseFloat($el.find('td').eq(11).text().trim());
+
+				const fk = Number.parseInt($el.find('td').eq(19).text().trim(), 10);
+
+				const fkpr = Number.parseFloat($el.find('td').eq(10).text().trim());
+
+				const hs = Number.parseFloat(
+					$el.find('td').eq(12).text().trim().replace('%', ''),
+				);
+
+				const kd = Number.parseFloat($el.find('td').eq(5).text().trim());
+
+				const kills = Number.parseInt($el.find('td').eq(16).text().trim(), 10);
+
+				const kmax = Number.parseInt($el.find('td').eq(15).text().trim(), 10);
+
+				const kpr = Number.parseFloat($el.find('td').eq(8).text().trim());
+
+				const org = $el.find('.stats-player-country').text().trim();
+
+				const player = $el
+					.find('.mod-player div[style*="font-weight: 700"]')
+					.text()
+					.trim();
+
+				const rating = Number.parseFloat($el.find('td').eq(3).text().trim());
+
+				const rounds = Number.parseInt($el.find('td').eq(2).text().trim(), 10);
+
+				const url = new URL(
+					$el.find('.mod-player a').attr('href') || '',
+					BASE_VLR_URL,
+				).href;
+
+				stats.push({
+					acs,
+					adr,
+					agents,
+					apr,
+					assists,
+					cl,
+					deaths,
+					fd,
+					fdpr,
+					fk,
+					fkpr,
+					hs,
+					kd,
+					kills,
+					kmax,
+					kpr,
+					org,
+					player,
+					rating,
+					rounds,
+					url,
+				});
+			}
 
 			return c.json({
-				data: [],
+				data: stats,
 				error: null,
 			});
 		},
