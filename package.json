@@ -9,7 +9,8 @@
 	},
 	"workspaces": {
 		"catalog": {
-			"typescript": "^5.9.3"
+			"typescript": "^5.9.3",
+			"wrangler": "^4.41.0"
 		},
 		"packages": [
 			"workers/*"
