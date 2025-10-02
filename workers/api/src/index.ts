@@ -8,6 +8,7 @@ import {
 	EventsPageSchema,
 	MatchSchema,
 	type MatchTeamSchema,
+	NewsSchema,
 	RankingsRegionEnum,
 	StatsRegionEnum,
 	StatsTimespanSchema,
@@ -672,7 +673,7 @@ const app = new OpenAPIHono({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: z.array(z.object({})),
+								data: z.array(NewsSchema),
 								error: z.null(),
 							}),
 						},
@@ -685,10 +686,41 @@ const app = new OpenAPIHono({
 			const newsUrl = new URL('/news', BASE_VLR_URL);
 			const response = await fetch(newsUrl);
 			const html = await response.text();
-			const _$ = parseHtml(html);
+			const $ = parseHtml(html);
+
+			// TODO(@nurodev): Move to `@valor/parser` package
+			const news: Array<z.infer<typeof NewsSchema>> = [];
+			const elements = $('a.wf-module-item').toArray();
+
+			for (const element of elements) {
+				const $el = $(element);
+
+				const contentDiv = $el.find('div[style*="flex: 1"]');
+				const metaText = contentDiv.find('.ge-text-light').text().trim();
+				const metaParts = metaText.split('•').map((s) => s.trim());
+
+				const author =
+					metaParts.length > 2 ? metaParts[2].replace('by ', '').trim() : '';
+
+				const date = metaParts.length > 1 ? metaParts[1].trim() : '';
+
+				const description = contentDiv.find('div').eq(1).text().trim();
+
+				const title = contentDiv.find('div').eq(0).text().trim();
+
+				const url = new URL($el.attr('href') || '', BASE_VLR_URL).href;
+
+				news.push({
+					author,
+					date,
+					description,
+					title,
+					url,
+				});
+			}
 
 			return c.json({
-				data: [],
+				data: news,
 				error: null,
 			});
 		},
