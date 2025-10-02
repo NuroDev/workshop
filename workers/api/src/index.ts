@@ -876,10 +876,6 @@ const app = new OpenAPIHono({
 			for (const element of elements) {
 				const $el = $(element);
 
-				const acs = Number.parseFloat($el.find('td').eq(4).text().trim());
-
-				const adr = Number.parseFloat($el.find('td').eq(7).text().trim());
-
 				const agents = $el
 					.find('.mod-agents img')
 					.map((_, img) => {
@@ -888,37 +884,61 @@ const app = new OpenAPIHono({
 					})
 					.get();
 
-				const apr = Number.parseFloat($el.find('td').eq(9).text().trim());
-
 				const assists = Number.parseInt($el.find('td').eq(18).text().trim(), 10);
 
-				const cl = Number.parseFloat(
+				const assistsPerRound = Number.parseFloat(
+					$el.find('td').eq(9).text().trim(),
+				);
+
+				const averageCombatScore = Number.parseFloat(
+					$el.find('td').eq(4).text().trim(),
+				);
+
+				const averageDamagePerRound = Number.parseFloat(
+					$el.find('td').eq(7).text().trim(),
+				);
+
+				const clutchSuccessPercentage = Number.parseFloat(
 					$el.find('td').eq(13).text().trim().replace('%', ''),
 				);
 
 				const deaths = Number.parseInt($el.find('td').eq(17).text().trim(), 10);
 
-				const fd = Number.parseInt($el.find('td').eq(20).text().trim(), 10);
+				const firstDeaths = Number.parseInt(
+					$el.find('td').eq(20).text().trim(),
+					10,
+				);
 
-				const fdpr = Number.parseFloat($el.find('td').eq(11).text().trim());
+				const firstDeathsPerRound = Number.parseFloat(
+					$el.find('td').eq(11).text().trim(),
+				);
 
-				const fk = Number.parseInt($el.find('td').eq(19).text().trim(), 10);
+				const firstKills = Number.parseInt(
+					$el.find('td').eq(19).text().trim(),
+					10,
+				);
 
-				const fkpr = Number.parseFloat($el.find('td').eq(10).text().trim());
+				const firstKillsPerRound = Number.parseFloat(
+					$el.find('td').eq(10).text().trim(),
+				);
 
-				const hs = Number.parseFloat(
+				const headshotPercentage = Number.parseFloat(
 					$el.find('td').eq(12).text().trim().replace('%', ''),
 				);
 
-				const kd = Number.parseFloat($el.find('td').eq(5).text().trim());
+				const killDeathRatio = Number.parseFloat(
+					$el.find('td').eq(5).text().trim(),
+				);
 
 				const kills = Number.parseInt($el.find('td').eq(16).text().trim(), 10);
 
-				const kmax = Number.parseInt($el.find('td').eq(15).text().trim(), 10);
+				const killsPerRound = Number.parseFloat(
+					$el.find('td').eq(8).text().trim(),
+				);
 
-				const kpr = Number.parseFloat($el.find('td').eq(8).text().trim());
+				const maxKills = Number.parseInt($el.find('td').eq(15).text().trim(), 10);
 
-				const org = $el.find('.stats-player-country').text().trim();
+				const org = $el.find('.stats-player-country').text().trim() || null;
 
 				const player = $el
 					.find('.mod-player div[style*="font-weight: 700"]')
@@ -935,22 +955,22 @@ const app = new OpenAPIHono({
 				).href;
 
 				stats.push({
-					acs,
-					adr,
 					agents,
-					apr,
 					assists,
-					cl,
+					assistsPerRound,
+					averageCombatScore,
+					averageDamagePerRound,
+					clutchSuccessPercentage,
 					deaths,
-					fd,
-					fdpr,
-					fk,
-					fkpr,
-					hs,
-					kd,
+					firstDeaths,
+					firstDeathsPerRound,
+					firstKills,
+					firstKillsPerRound,
+					headshotPercentage,
+					killDeathRatio,
 					kills,
-					kmax,
-					kpr,
+					killsPerRound,
+					maxKills,
 					org,
 					player,
 					rating,
