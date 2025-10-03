@@ -2,6 +2,19 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { BASE_VLR_URL } from '~/constants';
+import {} from '~/parser';
+import {
+	EventSchema,
+	EventsPageSchema,
+	LiveMatchSchema,
+	MatchSchema,
+	NewsSchema,
+	RankingSchema,
+	RankingsRegionEnum,
+	StatSchema,
+	StatsRegionEnum,
+	StatsTimespanSchema,
+} from '~/schemas';
 
 export const app = new OpenAPIHono({
 	defaultHook: (result, c) => {
@@ -20,6 +33,63 @@ export const app = new OpenAPIHono({
 		}
 	},
 })
+	// GET /events/:status
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/events/completed',
+			request: {
+				query: z.object({
+					page: EventsPageSchema,
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(EventSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'List completed events',
+				},
+			},
+		}),
+		async (c) => {
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/events/upcoming',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(EventSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'List upcoming events',
+				},
+			},
+		}),
+		async (c) => {
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+
 	// GET /health
 	.openapi(
 		createRoute({
@@ -73,6 +143,181 @@ export const app = new OpenAPIHono({
 				},
 				200,
 			);
+		},
+	)
+
+	// GET /matches/:type
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/matches/live_score',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(LiveMatchSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'List live match scores',
+				},
+			},
+		}),
+		async (c) => {
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/matches/results',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(MatchSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'List match results',
+				},
+			},
+		}),
+		async (c) => {
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/matches/upcoming',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(MatchSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'List upcoming matches',
+				},
+			},
+		}),
+		async (c) => {
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+
+	// GET /news
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/news',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(NewsSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'List news articles',
+				},
+			},
+		}),
+		async (c) => {
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+
+	// GET /rankings/:region
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/rankings/:region',
+			request: {
+				params: z.object({
+					region: RankingsRegionEnum,
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(RankingSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'Get team rankings',
+				},
+			},
+		}),
+		async (c) => {
+			const { region } = c.req.valid('param');
+			return c.json({
+				data: [],
+				error: null,
+			});
+		},
+	)
+
+	// GET /stats/:region?timespan=30
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/stats/:region',
+			request: {
+				params: z.object({
+					region: StatsRegionEnum,
+				}),
+				query: z.object({
+					timespan: StatsTimespanSchema,
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(StatSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'Get player statistics',
+				},
+			},
+		}),
+		async (c) => {
+			const { region } = c.req.valid('param');
+			const { timespan } = c.req.valid('query');
+
+			return c.json({
+				data: [],
+				error: null,
+			});
 		},
 	)
 
