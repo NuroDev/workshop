@@ -24,48 +24,52 @@ export function querySelectorAll(
 
 	for (const n of nodes) {
 		// Handle simple selectors (classes, tags, combinations)
+		// For space-separated selectors, we need descendant matching
 		const parts = selector.split(' ').filter(Boolean);
-		let current: Array<Element> = [n as Element];
 
-		for (const part of parts) {
-			const next: Array<Element> = [];
+		if (parts.length === 1) {
+			// Single selector - search within this node
+			const part = parts[0];
+			const children = n.type === 'tag' ? n.children || [] : [n];
 
-			for (const el of current) {
-				if (part.startsWith('.')) {
-					// Class selector
-					const className = part.slice(1);
-					next.push(
-						...findAll(
-							(elem) =>
-								elem.type === 'tag' &&
-								elem.attribs.class?.split(' ').includes(className),
-							el.children || [],
-						),
-					);
-				} else if (part.includes('.')) {
-					// Tag with class (e.g., "div.foo")
-					const [tag, ...classes] = part.split('.');
-					next.push(
-						...findAll(
-							(elem) =>
-								elem.type === 'tag' &&
-								elem.name === tag &&
-								classes.every((cls) =>
-									elem.attribs.class?.split(' ').includes(cls),
-								),
-							el.children || [],
-						),
-					);
-				} else {
-					// Tag selector
-					next.push(...getElementsByTagName(part, el.children || [], true));
+			if (part.includes('.')) {
+				// Class selector or tag with class (e.g., ".foo", ".foo.bar", "div.foo")
+				const classParts = part.split('.').filter(Boolean);
+				const tag = part.startsWith('.') ? null : classParts.shift();
+				const classes = classParts;
+
+				results.push(
+					...findAll(
+						(elem) => {
+							if (elem.type !== 'tag') return false;
+							if (tag && elem.name !== tag) return false;
+							const elemClasses = elem.attribs.class?.split(' ') || [];
+							return classes.every((cls) => elemClasses.includes(cls));
+						},
+						children,
+						true,
+					),
+				);
+			} else {
+				// Tag selector
+				results.push(...getElementsByTagName(part, children, true));
+			}
+		} else {
+			// Multiple parts - descendant selectors
+			// Start with elements matching first part
+			let current = querySelectorAll(n, parts[0]);
+
+			// For each subsequent part, find descendants
+			for (let i = 1; i < parts.length; i++) {
+				const next: Array<Element> = [];
+				for (const el of current) {
+					next.push(...querySelectorAll(el, parts[i]));
 				}
+				current = next;
 			}
 
-			current = next;
+			results.push(...current);
 		}
-
-		results.push(...current);
 	}
 
 	return results;
@@ -113,12 +117,16 @@ export function getChildren(element: AnyNode): Array<Element> {
 	);
 }
 
-export function clone(element: AnyNode): AnyNode {
-	return JSON.parse(JSON.stringify(element));
-}
-
 export function removeChildren(element: Element): Element {
-	const cloned = clone(element) as Element;
-	cloned.children = [];
-	return cloned;
+	// Create a shallow copy without children to get only direct text content
+	const copy: Element = {
+		type: 'tag',
+		name: element.name,
+		attribs: { ...element.attribs },
+		children: (element.children || []).filter((child) => child.type === 'text'),
+		parent: null,
+		prev: null,
+		next: null,
+	};
+	return copy;
 }
