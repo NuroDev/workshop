@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { parseLiveMatches, parseMatchResults, parseUpcomingMatches } from '../src/index';
+import { parser } from '../src/index';
 
-describe('matches', () => {
-	test('should parse live matches from valid HTML', () => {
-		const html = `
+describe('parser', () => {
+	describe('matches', () => {
+		test('should parse live matches from valid HTML', () => {
+			const html = `
 			<a class="wf-module-item match-item" href="/match/123">
 				<div class="ml-eta">in 2h</div>
 				<div class="match-item-event">VCT Masters<span>extra</span></div>
@@ -33,34 +34,34 @@ describe('matches', () => {
 			</a>
 		`;
 
-		const matches = parseLiveMatches(html);
+			const matches = parser.matches.live(html);
 
-		expect(matches).toHaveLength(1);
-		expect(matches[0]).toMatchObject({
-			eta: 'in 2h',
-			event: 'VCT Masters',
-			series: 'Grand Final',
-			status: 'Live',
-			teams: [
-				{ flag: 'us', name: 'Team A', score: '13' },
-				{ flag: 'kr', name: 'Team B', score: '11' },
-			],
-			thumbnailUrl: 'https://example.com/icon.png',
-			time: '12:00 PM',
-			url: 'https://www.vlr.gg/match/123',
+			expect(matches).toHaveLength(1);
+			expect(matches[0]).toMatchObject({
+				eta: 'in 2h',
+				event: 'VCT Masters',
+				series: 'Grand Final',
+				status: 'Live',
+				teams: [
+					{ flag: 'us', name: 'Team A', score: '13' },
+					{ flag: 'kr', name: 'Team B', score: '11' },
+				],
+				thumbnailUrl: 'https://example.com/icon.png',
+				time: '12:00 PM',
+				url: 'https://www.vlr.gg/match/123',
+			});
 		});
-	});
 
-	test('should return empty array when no live matches found', () => {
-		const html = '<div></div>';
+		test('should return empty array when no live matches found', () => {
+			const html = '<div></div>';
 
-		const matches = parseLiveMatches(html);
+			const matches = parser.matches.live(html);
 
-		expect(matches).toHaveLength(0);
-	});
+			expect(matches).toHaveLength(0);
+		});
 
-	test('should filter out non-live matches', () => {
-		const html = `
+		test('should filter out non-live matches', () => {
+			const html = `
 			<a class="wf-module-item match-item" href="/match/1">
 				<div class="ml-status">Upcoming</div>
 				<div class="match-item-vs">
@@ -99,17 +100,17 @@ describe('matches', () => {
 			</a>
 		`;
 
-		const matches = parseLiveMatches(html);
+			const matches = parser.matches.live(html);
 
-		expect(matches).toHaveLength(1);
-		expect(matches[0].status).toBe('Live');
-		expect(matches[0].teams[0].name).toBe('Team C');
+			expect(matches).toHaveLength(1);
+			expect(matches[0].status).toBe('Live');
+			expect(matches[0].teams[0].name).toBe('Team C');
+		});
 	});
-});
 
-describe('match results', () => {
-	test('should parse match results from valid HTML', () => {
-		const html = `
+	describe('match results', () => {
+		test('should parse match results from valid HTML', () => {
+			const html = `
 			<a class="wf-module-item match-item" href="/result/456">
 				<div class="ml-eta">1d ago</div>
 				<div class="match-item-event">Champions<span>extra</span></div>
@@ -138,26 +139,26 @@ describe('match results', () => {
 			</a>
 		`;
 
-		const matches = parseMatchResults(html);
+			const matches = parser.matches.results(html);
 
-		expect(matches).toHaveLength(1);
-		expect(matches[0]).toMatchObject({
-			eta: '1d ago',
-			event: 'Champions',
-			series: 'Final',
-			status: 'Completed',
-			teams: [
-				{ flag: 'na', name: 'Winner', score: '3' },
-				{ flag: 'apac', name: 'Runner Up', score: '1' },
-			],
-			thumbnailUrl: 'https://example.com/trophy.png',
-			time: 'Yesterday',
-			url: 'https://www.vlr.gg/result/456',
+			expect(matches).toHaveLength(1);
+			expect(matches[0]).toMatchObject({
+				eta: '1d ago',
+				event: 'Champions',
+				series: 'Final',
+				status: 'Completed',
+				teams: [
+					{ flag: 'na', name: 'Winner', score: '3' },
+					{ flag: 'apac', name: 'Runner Up', score: '1' },
+				],
+				thumbnailUrl: 'https://example.com/trophy.png',
+				time: 'Yesterday',
+				url: 'https://www.vlr.gg/result/456',
+			});
 		});
-	});
 
-	test('should parse multiple match results', () => {
-		const html = `
+		test('should parse multiple match results', () => {
+			const html = `
 			<a class="wf-module-item match-item" href="/result/1">
 				<div class="ml-status">Done</div>
 				<div class="match-item-event">Event 1</div>
@@ -194,17 +195,17 @@ describe('match results', () => {
 			</a>
 		`;
 
-		const matches = parseMatchResults(html);
+			const matches = parser.matches.results(html);
 
-		expect(matches).toHaveLength(2);
-		expect(matches[0].teams[0].name).toBe('Team 1');
-		expect(matches[1].teams[0].name).toBe('Team 3');
+			expect(matches).toHaveLength(2);
+			expect(matches[0].teams[0].name).toBe('Team 1');
+			expect(matches[1].teams[0].name).toBe('Team 3');
+		});
 	});
-});
 
-describe('upcoming matches', () => {
-	test('should parse upcoming matches from valid HTML', () => {
-		const html = `
+	describe('upcoming matches', () => {
+		test('should parse upcoming matches from valid HTML', () => {
+			const html = `
 			<a class="wf-module-item match-item" href="/match/789">
 				<div class="ml-eta">in 5h</div>
 				<div class="match-item-event">VCT Playoffs<span>extra</span></div>
@@ -233,26 +234,26 @@ describe('upcoming matches', () => {
 			</a>
 		`;
 
-		const matches = parseUpcomingMatches(html);
+			const matches = parser.matches.upcoming(html);
 
-		expect(matches).toHaveLength(1);
-		expect(matches[0]).toMatchObject({
-			eta: 'in 5h',
-			event: 'VCT Playoffs',
-			series: 'Quarter Final',
-			status: 'Upcoming',
-			teams: [
-				{ flag: 'emea', name: 'Team X', score: '' },
-				{ flag: 'cn', name: 'Team Y', score: '' },
-			],
-			thumbnailUrl: 'https://example.com/upcoming.png',
-			time: '5:00 PM',
-			url: 'https://www.vlr.gg/match/789',
+			expect(matches).toHaveLength(1);
+			expect(matches[0]).toMatchObject({
+				eta: 'in 5h',
+				event: 'VCT Playoffs',
+				series: 'Quarter Final',
+				status: 'Upcoming',
+				teams: [
+					{ flag: 'emea', name: 'Team X', score: '' },
+					{ flag: 'cn', name: 'Team Y', score: '' },
+				],
+				thumbnailUrl: 'https://example.com/upcoming.png',
+				time: '5:00 PM',
+				url: 'https://www.vlr.gg/match/789',
+			});
 		});
-	});
 
-	test('should filter out non-upcoming matches', () => {
-		const html = `
+		test('should filter out non-upcoming matches', () => {
+			const html = `
 			<a class="wf-module-item match-item" href="/match/1">
 				<div class="ml-status">Live</div>
 				<div class="match-item-vs">
@@ -287,10 +288,11 @@ describe('upcoming matches', () => {
 			</a>
 		`;
 
-		const matches = parseUpcomingMatches(html);
+			const matches = parser.matches.upcoming(html);
 
-		expect(matches).toHaveLength(1);
-		expect(matches[0].status).toBe('Upcoming');
-		expect(matches[0].teams[0].name).toBe('Team C');
+			expect(matches).toHaveLength(1);
+			expect(matches[0].status).toBe('Upcoming');
+			expect(matches[0].teams[0].name).toBe('Team C');
+		});
 	});
 });

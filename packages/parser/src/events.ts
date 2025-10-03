@@ -1,54 +1,54 @@
 import type { EventSchema } from '@valor/schema';
-import { load as parseHtml } from 'cheerio';
 import type { z } from 'zod';
 
 import { BASE_VLR_URL } from './constants';
+import {
+	getAttribute,
+	getText,
+	parseHtml,
+	querySelector,
+	querySelectorAll,
+	removeChildren,
+} from './utils/dom';
 
 export function parseCompletedEvents(html: string): Array<z.infer<typeof EventSchema>> {
-	const $ = parseHtml(html);
+	const doc = parseHtml(html);
 
 	const events: Array<z.infer<typeof EventSchema>> = [];
-	const elements = $('div.wf-label.mod-large.mod-completed')
-		.parent()
-		.find('a.wf-card.event-item')
-		.toArray();
+
+	// Find parent of the completed label, then find all event items
+	const completedLabel = querySelector(doc, 'div.wf-label.mod-large.mod-completed');
+	if (!completedLabel || !completedLabel.parent) return events;
+
+	const elements = querySelectorAll([completedLabel.parent], 'a.wf-card.event-item');
 
 	for (const element of elements) {
-		const $el = $(element);
+		const datesEl = querySelector(element, '.event-item-desc-item.mod-dates');
+		const dates = datesEl ? getText(removeChildren(datesEl)) : '';
 
-		const dates = $el
-			.find('.event-item-desc-item.mod-dates')
-			.clone()
-			.children()
-			.remove()
-			.end()
-			.text()
-			.trim();
+		const prizeEl = querySelector(element, '.event-item-desc-item.mod-prize');
+		const prize = prizeEl ? getText(removeChildren(prizeEl)) : '';
 
-		const prize = $el
-			.find('.event-item-desc-item.mod-prize')
-			.clone()
-			.children()
-			.remove()
-			.end()
-			.text()
-			.trim();
+		const flagEl = querySelector(
+			element,
+			'.event-item-desc-item.mod-location i.flag',
+		);
+		const region = flagEl
+			? getAttribute(flagEl, 'class')?.split(' ')[1]?.replace('mod-', '') || ''
+			: '';
 
-		const region =
-			$el
-				.find('.event-item-desc-item.mod-location i.flag')
-				.attr('class')
-				?.split(' ')[1]
-				?.replace('mod-', '') || '';
+		const statusEl = querySelector(element, '.event-item-desc-item-status');
+		const status = statusEl ? getText(statusEl) : '';
 
-		const status = $el.find('.event-item-desc-item-status').text().trim();
-
-		const thumbSrc = $el.find('.event-item-thumb img').attr('src') || '';
+		const imgEl = querySelector(element, '.event-item-thumb img');
+		const thumbSrc = imgEl ? getAttribute(imgEl, 'src') || '' : '';
 		const thumbnailUrl = thumbSrc.startsWith('//') ? `https:${thumbSrc}` : thumbSrc;
 
-		const title = $el.find('.event-item-title').text().trim();
+		const titleEl = querySelector(element, '.event-item-title');
+		const title = titleEl ? getText(titleEl) : '';
 
-		const url = new URL($el.attr('href') || '', BASE_VLR_URL).href;
+		const href = getAttribute(element, 'href') || '';
+		const url = new URL(href, BASE_VLR_URL).href;
 
 		events.push({
 			dates,
@@ -78,50 +78,43 @@ export function parseCompletedEvents(html: string): Array<z.infer<typeof EventSc
  * ```
  */
 export function parseUpcomingEvents(html: string): Array<z.infer<typeof EventSchema>> {
-	const $ = parseHtml(html);
+	const doc = parseHtml(html);
 
 	const events: Array<z.infer<typeof EventSchema>> = [];
-	const elements = $('div.wf-label.mod-large.mod-upcoming')
-		.parent()
-		.find('a.wf-card.event-item')
-		.toArray();
+
+	// Find parent of the upcoming label, then find all event items
+	const upcomingLabel = querySelector(doc, 'div.wf-label.mod-large.mod-upcoming');
+	if (!upcomingLabel || !upcomingLabel.parent) return events;
+
+	const elements = querySelectorAll([upcomingLabel.parent], 'a.wf-card.event-item');
 
 	for (const element of elements) {
-		const $el = $(element);
+		const datesEl = querySelector(element, '.event-item-desc-item.mod-dates');
+		const dates = datesEl ? getText(removeChildren(datesEl)) : '';
 
-		const dates = $el
-			.find('.event-item-desc-item.mod-dates')
-			.clone()
-			.children()
-			.remove()
-			.end()
-			.text()
-			.trim();
+		const prizeEl = querySelector(element, '.event-item-desc-item.mod-prize');
+		const prize = prizeEl ? getText(removeChildren(prizeEl)) : '';
 
-		const prize = $el
-			.find('.event-item-desc-item.mod-prize')
-			.clone()
-			.children()
-			.remove()
-			.end()
-			.text()
-			.trim();
+		const flagEl = querySelector(
+			element,
+			'.event-item-desc-item.mod-location i.flag',
+		);
+		const region = flagEl
+			? getAttribute(flagEl, 'class')?.split(' ')[1]?.replace('mod-', '') || ''
+			: '';
 
-		const region =
-			$el
-				.find('.event-item-desc-item.mod-location i.flag')
-				.attr('class')
-				?.split(' ')[1]
-				?.replace('mod-', '') || '';
+		const statusEl = querySelector(element, '.event-item-desc-item-status');
+		const status = statusEl ? getText(statusEl) : '';
 
-		const status = $el.find('.event-item-desc-item-status').text().trim();
-
-		const thumbSrc = $el.find('.event-item-thumb img').attr('src') || '';
+		const imgEl = querySelector(element, '.event-item-thumb img');
+		const thumbSrc = imgEl ? getAttribute(imgEl, 'src') || '' : '';
 		const thumbnailUrl = thumbSrc.startsWith('//') ? `https:${thumbSrc}` : thumbSrc;
 
-		const title = $el.find('.event-item-title').text().trim();
+		const titleEl = querySelector(element, '.event-item-title');
+		const title = titleEl ? getText(titleEl) : '';
 
-		const url = new URL($el.attr('href') || '', BASE_VLR_URL).href;
+		const href = getAttribute(element, 'href') || '';
+		const url = new URL(href, BASE_VLR_URL).href;
 
 		events.push({
 			dates,

@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { parseStats } from '../src/index';
+import { parser } from '../src/index';
 
-describe('stats', () => {
-	test('should parse player stats from valid HTML', () => {
-		const html = `
+describe('parser', () => {
+	describe('stats', () => {
+		test('should parse player stats from valid HTML', () => {
+			const html = `
 			<table class="wf-table">
 				<tbody>
 					<tr>
@@ -43,43 +44,43 @@ describe('stats', () => {
 			</table>
 		`;
 
-		const stats = parseStats(html);
+			const stats = parser.stats(html);
 
-		expect(stats).toHaveLength(1);
-		expect(stats[0]).toMatchObject({
-			player: 'TenZ',
-			rating: 1.5,
-			rounds: 100,
-			averageCombatScore: 250,
-			killDeathRatio: 1.2,
-			averageDamagePerRound: 150,
-			killsPerRound: 0.85,
-			assistsPerRound: 0.15,
-			firstKillsPerRound: 0.25,
-			firstDeathsPerRound: 0.1,
-			headshotPercentage: 25,
-			clutchSuccessPercentage: 15,
-			maxKills: 30,
-			kills: 85,
-			deaths: 70,
-			assists: 15,
-			firstKills: 25,
-			firstDeaths: 10,
-			agents: ['jett', 'reyna'],
-			url: 'https://www.vlr.gg/player/123',
+			expect(stats).toHaveLength(1);
+			expect(stats[0]).toMatchObject({
+				player: 'TenZ',
+				rating: 1.5,
+				rounds: 100,
+				averageCombatScore: 250,
+				killDeathRatio: 1.2,
+				averageDamagePerRound: 150,
+				killsPerRound: 0.85,
+				assistsPerRound: 0.15,
+				firstKillsPerRound: 0.25,
+				firstDeathsPerRound: 0.1,
+				headshotPercentage: 25,
+				clutchSuccessPercentage: 15,
+				maxKills: 30,
+				kills: 85,
+				deaths: 70,
+				assists: 15,
+				firstKills: 25,
+				firstDeaths: 10,
+				agents: ['jett', 'reyna'],
+				url: 'https://www.vlr.gg/player/123',
+			});
 		});
-	});
 
-	test('should return empty array when no stats found', () => {
-		const html = '<table class="wf-table"><tbody></tbody></table>';
+		test('should return empty array when no stats found', () => {
+			const html = '<table class="wf-table"><tbody></tbody></table>';
 
-		const stats = parseStats(html);
+			const stats = parser.stats(html);
 
-		expect(stats).toHaveLength(0);
-	});
+			expect(stats).toHaveLength(0);
+		});
 
-	test('should parse multiple player stats', () => {
-		const html = `
+		test('should parse multiple player stats', () => {
+			const html = `
 			<table class="wf-table">
 				<tbody>
 					<tr>
@@ -149,17 +150,17 @@ describe('stats', () => {
 			</table>
 		`;
 
-		const stats = parseStats(html);
+			const stats = parser.stats(html);
 
-		expect(stats).toHaveLength(2);
-		expect(stats[0].player).toBe('Player 1');
-		expect(stats[0].agents).toEqual(['sage']);
-		expect(stats[1].player).toBe('Player 2');
-		expect(stats[1].agents).toEqual(['omen', 'brimstone']);
-	});
+			expect(stats).toHaveLength(2);
+			expect(stats[0].player).toBe('Player 1');
+			expect(stats[0].agents).toEqual(['sage']);
+			expect(stats[1].player).toBe('Player 2');
+			expect(stats[1].agents).toEqual(['omen', 'brimstone']);
+		});
 
-	test('should handle org field correctly', () => {
-		const html = `
+		test('should handle org field correctly', () => {
+			const html = `
 			<table class="wf-table">
 				<tbody>
 					<tr>
@@ -196,14 +197,14 @@ describe('stats', () => {
 			</table>
 		`;
 
-		const stats = parseStats(html);
+			const stats = parser.stats(html);
 
-		expect(stats).toHaveLength(1);
-		expect(stats[0].org).toBe('Sentinels');
-	});
+			expect(stats).toHaveLength(1);
+			expect(stats[0].org).toBe('Sentinels');
+		});
 
-	test('should handle missing org field as null', () => {
-		const html = `
+		test('should handle missing org field as null', () => {
+			const html = `
 			<table class="wf-table">
 				<tbody>
 					<tr>
@@ -240,9 +241,10 @@ describe('stats', () => {
 			</table>
 		`;
 
-		const stats = parseStats(html);
+			const stats = parser.stats(html);
 
-		expect(stats).toHaveLength(1);
-		expect(stats[0].org).toBeNull();
+			expect(stats).toHaveLength(1);
+			expect(stats[0].org).toBeNull();
+		});
 	});
 });
