@@ -4,19 +4,6 @@ import type { z } from 'zod';
 
 import { BASE_VLR_URL } from './constants';
 
-/**
- * Parses completed events from VLR.gg HTML content.
- *
- * @param html - The HTML string containing the events page content
- * @returns An array of validated event objects matching the EventSchema
- *
- * @example
- * ```ts
- * const response = await fetch('https://www.vlr.gg/events');
- * const html = await response.text();
- * const events = parseCompletedEvents(html);
- * ```
- */
 export function parseCompletedEvents(html: string): Array<z.infer<typeof EventSchema>> {
 	const $ = parseHtml(html);
 
