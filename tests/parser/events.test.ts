@@ -58,12 +58,15 @@ describe('parser', () => {
 					prize: expect.any(String),
 					region: expect.any(String),
 					status: expect.any(String),
-					thumbnailUrl: expect.any(String),
-					title: expect.any(String),
-					url: expect.any(String),
 				});
+
+				expect(event.thumbnailUrl).toBeTypeOf('string');
 				expect(event.thumbnailUrl).toMatch(/^https?:\/\//);
+
+				expect(event.title).toBeTypeOf('string');
 				expect(event.title.length).toBeGreaterThan(0);
+
+				expect(event.url).toBeTypeOf('string');
 				expect(event.url).toMatch(/^https?:\/\//);
 			}
 		});
