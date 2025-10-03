@@ -41,10 +41,7 @@ const app = new OpenAPIHono({
 			path: '/events/completed',
 			request: {
 				query: z.object({
-					page: EventsPageSchema.openapi('', {
-						title: 'Page',
-						description: 'Page number for pagination',
-					}),
+					page: EventsPageSchema,
 				}),
 			},
 			responses: {
@@ -735,10 +732,7 @@ const app = new OpenAPIHono({
 			path: '/rankings/:region',
 			request: {
 				params: z.object({
-					region: RankingsRegionEnum.openapi('Region', {
-						title: 'Region',
-						description: 'The shortname of the region to get rankings for',
-					}),
+					region: RankingsRegionEnum,
 				}),
 			},
 			responses: {
@@ -824,17 +818,10 @@ const app = new OpenAPIHono({
 			path: '/stats/:region',
 			request: {
 				params: z.object({
-					region: StatsRegionEnum.openapi('Region', {
-						title: 'Region',
-						description: 'The shortname of the region to get statistics for',
-					}),
+					region: StatsRegionEnum,
 				}),
 				query: z.object({
-					timespan: StatsTimespanSchema.openapi('', {
-						title: 'Timespan',
-						description:
-							'The timespan to retrieve statistics for (in days, or "all" for all time)',
-					}),
+					timespan: StatsTimespanSchema,
 				}),
 			},
 			responses: {
