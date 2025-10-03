@@ -10,12 +10,10 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "catalog:",
-		"@scalar/hono-api-reference": "^0.9.19",
+		
 		"@valor/parser": "workspace:*",
 		"@valor/schema": "workspace:*",
-		"hono": "^4.9.9",
-		"zod": "catalog:"
+		
 	},
 	"devDependencies": {
 		"@types/bun": "catalog:",

@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "valor",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-10-03",
+	"env": {
+		"development": {
+			"vars": {
+				"ENVIRONMENT": "development"
+			}
+		},
+		"production": {
+			"vars": {
+				"ENVIRONMENT": "production"
+			}
+		}
+	},
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true
+		}
+	}
+}
