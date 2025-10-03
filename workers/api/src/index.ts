@@ -976,8 +976,9 @@ const app = new OpenAPIHono({
 	.doc('/spec.json', (c) => ({
 		// TODO(@nurodev): Add documentation info / servers
 		info: {
+			description: 'Unofficial VLR.gg API',
+			title: 'VLR.gg API',
 			version: '1.0.0',
-			title: 'My API',
 		},
 		openapi: '3.0.0',
 		servers: [
@@ -991,8 +992,10 @@ const app = new OpenAPIHono({
 	.get(
 		'/',
 		Scalar<{ Bindings: Env }>((c) => ({
+			pageTitle: 'VLR.gg API',
 			showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
 			theme: 'saturn',
+			title: 'VLR.gg API',
 			url: '/spec.json',
 		})),
 	);
