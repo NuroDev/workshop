@@ -36,7 +36,7 @@
 
 		/* Skip type checking all .d.ts files. */
 		"skipLibCheck": true,
-		"types": ["./worker-configuration.d.ts"],
+		"types": ["@types/bun", "./worker-configuration.d.ts"],
 
 		/* Add custom import path aliases */
 		"baseUrl": ".",
@@ -45,5 +45,5 @@
 		}
 	},
 	"exclude": ["test"],
-	"include": ["worker-configuration.d.ts", "src/**/*.ts"]
+	"include": ["worker-configuration.d.ts", "src/**/*.ts", "tests/**/*.ts"]
 }
