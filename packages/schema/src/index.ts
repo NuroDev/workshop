@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-export const EventsPageSchema = z
+export const EventsPageSchema = z.coerce
 	.number()
 	.int()
 	.positive()
