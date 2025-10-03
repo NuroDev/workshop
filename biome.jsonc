@@ -7,7 +7,8 @@
 			"**/*.json",
 			"!**/dist/",
 			"!**/node_modules/",
-			"!**/bun.lock"
+			"!**/bun.lock",
+			"!**/worker-configuration.d.ts"
 		]
 	},
 	"formatter": {
