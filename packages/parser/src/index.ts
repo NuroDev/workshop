@@ -1,1 +1,1 @@
-export {};
+export { parseCompletedEvents } from './events';

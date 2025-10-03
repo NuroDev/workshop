@@ -14,7 +14,7 @@
 		"@valor/parser": "workspace:*",
 		"@valor/schema": "workspace:*",
 		"hono": "^4.9.9",
-		"zod": "^4.1.11"
+		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"typescript": "catalog:",
