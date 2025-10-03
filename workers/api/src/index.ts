@@ -14,7 +14,7 @@ import {
 } from '@valor/schema';
 import { load as parseHtml } from 'cheerio';
 
-import { BASE_VLR_URL } from './constants';
+const BASE_VLR_URL = 'https://www.vlr.gg';
 
 const app = new OpenAPIHono({
 	defaultHook: (result, c) => {
