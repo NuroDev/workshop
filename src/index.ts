@@ -2,7 +2,16 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { BASE_VLR_URL } from '~/constants';
-import {} from '~/parser';
+import {
+	getCompletedEvents,
+	getLiveScores,
+	getMatchResults,
+	getNewsArticles,
+	getRankings,
+	getStats,
+	getUpcomingEvents,
+	getUpcomingMatches,
+} from '~/parser';
 import {
 	EventSchema,
 	EventsPageSchema,
@@ -58,8 +67,9 @@ export const app = new OpenAPIHono({
 			},
 		}),
 		async (c) => {
+			const events = await getCompletedEvents();
 			return c.json({
-				data: [],
+				data: events,
 				error: null,
 			});
 		},
@@ -83,8 +93,9 @@ export const app = new OpenAPIHono({
 			},
 		}),
 		async (c) => {
+			const events = await getUpcomingEvents();
 			return c.json({
-				data: [],
+				data: events,
 				error: null,
 			});
 		},
@@ -166,8 +177,9 @@ export const app = new OpenAPIHono({
 			},
 		}),
 		async (c) => {
+			const matches = await getLiveScores();
 			return c.json({
-				data: [],
+				data: matches,
 				error: null,
 			});
 		},
@@ -191,8 +203,9 @@ export const app = new OpenAPIHono({
 			},
 		}),
 		async (c) => {
+			const matches = await getMatchResults();
 			return c.json({
-				data: [],
+				data: matches,
 				error: null,
 			});
 		},
@@ -216,8 +229,9 @@ export const app = new OpenAPIHono({
 			},
 		}),
 		async (c) => {
+			const matches = await getUpcomingMatches();
 			return c.json({
-				data: [],
+				data: matches,
 				error: null,
 			});
 		},
@@ -243,8 +257,9 @@ export const app = new OpenAPIHono({
 			},
 		}),
 		async (c) => {
+			const articles = await getNewsArticles();
 			return c.json({
-				data: [],
+				data: articles,
 				error: null,
 			});
 		},
@@ -276,8 +291,11 @@ export const app = new OpenAPIHono({
 		}),
 		async (c) => {
 			const { region } = c.req.valid('param');
+
+			const rankings = await getRankings(region);
+
 			return c.json({
-				data: [],
+				data: rankings,
 				error: null,
 			});
 		},
@@ -314,8 +332,10 @@ export const app = new OpenAPIHono({
 			const { region } = c.req.valid('param');
 			const { timespan } = c.req.valid('query');
 
+			const stats = await getStats(region, timespan);
+
 			return c.json({
-				data: [],
+				data: stats,
 				error: null,
 			});
 		},

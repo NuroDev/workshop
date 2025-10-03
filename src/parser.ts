@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { BASE_VLR_URL } from '~/constants';
 import type {
 	EventSchema,
+	LiveMatchSchema,
 	MatchSchema,
 	MatchTeamSchema,
 	NewsSchema,
@@ -148,7 +149,7 @@ export async function getUpcomingEvents(): Promise<Array<z.infer<typeof EventSch
 }
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
-export async function getLiveMatches(): Promise<Array<z.infer<typeof MatchSchema>>> {
+export async function getLiveScores(): Promise<Array<z.infer<typeof LiveMatchSchema>>> {
 	const matchesUrl = new URL('/matches', BASE_VLR_URL);
 	const response = await fetch(matchesUrl);
 
@@ -158,7 +159,7 @@ export async function getLiveMatches(): Promise<Array<z.infer<typeof MatchSchema
 	const html = await response.text();
 	const doc = parseHtml(html);
 
-	const matches: Array<z.infer<typeof MatchSchema>> = [];
+	const matches: Array<z.infer<typeof LiveMatchSchema>> = [];
 	const allElements = querySelectorAll(doc, 'a.wf-module-item.match-item');
 	const elements = filter(allElements, (el) => {
 		const statusEl = querySelector(el, '.ml-status');
@@ -435,7 +436,7 @@ export async function getUpcomingMatches(): Promise<Array<z.infer<typeof MatchSc
 }
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
-export async function getNews(): Promise<Array<z.infer<typeof NewsSchema>>> {
+export async function getNewsArticles(): Promise<Array<z.infer<typeof NewsSchema>>> {
 	const newsUrl = new URL('/news', BASE_VLR_URL);
 	const response = await fetch(newsUrl);
 
