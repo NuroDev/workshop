@@ -55,6 +55,24 @@ export const MatchSchema = z
 		description: 'An esports match',
 	});
 
+export const LiveMatchSchema = z
+	.object({
+		team1: z.string(),
+		team2: z.string(),
+		flag1: z.string(),
+		flag2: z.string(),
+		score1: z.string(),
+		score2: z.string(),
+		time_until_match: z.string(),
+		match_event: z.string(),
+		match_series: z.string(),
+		match_page: z.url(),
+	})
+	.openapi('LiveMatch', {
+		title: 'Live Match',
+		description: 'A live match with current scores',
+	});
+
 export const NewsSchema = z
 	.object({
 		author: z.string(),
