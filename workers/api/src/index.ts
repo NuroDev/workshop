@@ -1,15 +1,6 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-import {
-	parseCompletedEvents,
-	parseLiveMatches,
-	parseMatchResults,
-	parseNews,
-	parseRankings,
-	parseStats,
-	parseUpcomingEvents,
-	parseUpcomingMatches,
-} from '@valor/parser';
+import { parser } from '@valor/parser';
 import {
 	EventSchema,
 	EventsPageSchema,
@@ -70,7 +61,7 @@ export const app = new OpenAPIHono({
 			const eventsUrl = new URL('/events', BASE_VLR_URL);
 			const response = await fetch(eventsUrl);
 			const html = await response.text();
-			const events = parseCompletedEvents(html);
+			const events = parser.events.completed(html);
 
 			return c.json({
 				data: events,
@@ -100,7 +91,7 @@ export const app = new OpenAPIHono({
 			const eventsUrl = new URL('/events', BASE_VLR_URL);
 			const response = await fetch(eventsUrl);
 			const html = await response.text();
-			const events = parseUpcomingEvents(html);
+			const events = parser.events.upcoming(html);
 
 			return c.json({
 				data: events,
@@ -188,7 +179,7 @@ export const app = new OpenAPIHono({
 			const matchesUrl = new URL('/matches', BASE_VLR_URL);
 			const response = await fetch(matchesUrl);
 			const html = await response.text();
-			const matches = parseLiveMatches(html);
+			const matches = parser.matches.live(html);
 
 			return c.json({
 				data: matches,
@@ -218,7 +209,7 @@ export const app = new OpenAPIHono({
 			const matchesUrl = new URL('/matches/results', BASE_VLR_URL);
 			const response = await fetch(matchesUrl);
 			const html = await response.text();
-			const matches = parseMatchResults(html);
+			const matches = parser.matches.results(html);
 
 			return c.json({
 				data: matches,
@@ -248,7 +239,7 @@ export const app = new OpenAPIHono({
 			const matchesUrl = new URL('/matches', BASE_VLR_URL);
 			const response = await fetch(matchesUrl);
 			const html = await response.text();
-			const matches = parseUpcomingMatches(html);
+			const matches = parser.matches.upcoming(html);
 
 			return c.json({
 				data: matches,
@@ -280,7 +271,7 @@ export const app = new OpenAPIHono({
 			const newsUrl = new URL('/news', BASE_VLR_URL);
 			const response = await fetch(newsUrl);
 			const html = await response.text();
-			const articles = parseNews(html);
+			const articles = parser.news(html);
 
 			return c.json({
 				data: articles,
@@ -318,7 +309,7 @@ export const app = new OpenAPIHono({
 			const rankingsUrl = new URL(`/rankings/${region}`, BASE_VLR_URL);
 			const response = await fetch(rankingsUrl);
 			const html = await response.text();
-			const rankings = parseRankings(html);
+			const rankings = parser.rankings(html);
 
 			return c.json({
 				data: rankings,
@@ -370,7 +361,7 @@ export const app = new OpenAPIHono({
 
 			const response = await fetch(statsUrl);
 			const html = await response.text();
-			const stats = parseStats(html);
+			const stats = parser.stats(html);
 
 			return c.json({
 				data: stats,
