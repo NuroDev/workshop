@@ -44,8 +44,8 @@ export async function getCompletedEvents(): Promise<Array<z.infer<typeof EventSc
 	if (!completedLabel || !completedLabel.parent) return events;
 
 	const elements = querySelectorAll([completedLabel.parent], 'a.wf-card.event-item');
-
 	for (const element of elements) {
+		// TODO(@nurodev): Add date parsing
 		const datesEl = querySelector(element, '.event-item-desc-item.mod-dates');
 		const dates = datesEl ? getText(removeChildren(datesEl)) : '';
 
