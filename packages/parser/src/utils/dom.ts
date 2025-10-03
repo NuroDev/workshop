@@ -1,6 +1,6 @@
 import type { AnyNode, Element } from 'domhandler';
 import { findAll, getElementsByTagName, textContent } from 'domutils';
-import { parseDocument } from 'htmlparser2';
+import { ElementType, parseDocument } from 'htmlparser2';
 
 export function parseHtml(html: string) {
 	return parseDocument(html);
@@ -22,7 +22,7 @@ export function querySelectorAll(
 	const nodes = Array.isArray(node) ? node : [node];
 	const results: Array<Element> = [];
 
-	for (const n of nodes) {
+	for (const node of nodes) {
 		// Handle simple selectors (classes, tags, combinations)
 		// For space-separated selectors, we need descendant matching
 		const parts = selector.split(' ').filter(Boolean);
@@ -30,7 +30,7 @@ export function querySelectorAll(
 		if (parts.length === 1) {
 			// Single selector - search within this node
 			const part = parts[0];
-			const children = n.type === 'tag' ? n.children || [] : [n];
+			const children = node.type === 'tag' ? node.children || [] : [node];
 
 			if (part.includes('.')) {
 				// Class selector or tag with class (e.g., ".foo", ".foo.bar", "div.foo")
@@ -39,16 +39,12 @@ export function querySelectorAll(
 				const classes = classParts;
 
 				results.push(
-					...findAll(
-						(elem) => {
-							if (elem.type !== 'tag') return false;
-							if (tag && elem.name !== tag) return false;
-							const elemClasses = elem.attribs.class?.split(' ') || [];
-							return classes.every((cls) => elemClasses.includes(cls));
-						},
-						children,
-						true,
-					),
+					...findAll((elem) => {
+						if (elem.type !== 'tag') return false;
+						if (tag && elem.name !== tag) return false;
+						const elemClasses = elem.attribs.class?.split(' ') || [];
+						return classes.every((cls) => elemClasses.includes(cls));
+					}, children),
 				);
 			} else {
 				// Tag selector
@@ -57,7 +53,7 @@ export function querySelectorAll(
 		} else {
 			// Multiple parts - descendant selectors
 			// Start with elements matching first part
-			let current = querySelectorAll(n, parts[0]);
+			let current = querySelectorAll(node, parts[0]);
 
 			// For each subsequent part, find descendants
 			for (let i = 1; i < parts.length; i++) {
@@ -119,14 +115,13 @@ export function getChildren(element: AnyNode): Array<Element> {
 
 export function removeChildren(element: Element): Element {
 	// Create a shallow copy without children to get only direct text content
-	const copy: Element = {
-		type: 'tag',
-		name: element.name,
+	return {
 		attribs: { ...element.attribs },
 		children: (element.children || []).filter((child) => child.type === 'text'),
+		name: element.name,
+		next: null,
 		parent: null,
 		prev: null,
-		next: null,
-	};
-	return copy;
+		type: ElementType.Tag,
+	} as Element;
 }
