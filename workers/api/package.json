@@ -9,9 +9,10 @@
 		"start": "wrangler dev"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "^1.1.3",
+		"@hono/zod-openapi": "catalog:",
 		"@scalar/hono-api-reference": "^0.9.19",
 		"@valor/parser": "workspace:*",
+		"@valor/schema": "workspace:*",
 		"hono": "^4.9.9",
 		"zod": "^4.1.11"
 	},
