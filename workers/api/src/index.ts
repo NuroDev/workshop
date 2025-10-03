@@ -17,7 +17,7 @@ import { load as parseHtml } from 'cheerio';
 
 const BASE_VLR_URL = 'https://www.vlr.gg';
 
-const app = new OpenAPIHono({
+export const app = new OpenAPIHono({
 	defaultHook: (result, c) => {
 		if (!result.success) {
 			const isInvalidRegionParam = result.error.issues.some(({ path }) =>

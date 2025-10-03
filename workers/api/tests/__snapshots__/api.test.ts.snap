@@ -1,0 +1,8 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`API Worker GET /health should return 200 when VLR.gg is reachable 1`] = `
+{
+  "data": null,
+  "error": null,
+}
+`;
