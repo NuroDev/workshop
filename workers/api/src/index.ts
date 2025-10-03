@@ -4,6 +4,7 @@ import { parser } from '@valor/parser';
 import {
 	EventSchema,
 	EventsPageSchema,
+	LiveMatchSchema,
 	MatchSchema,
 	NewsSchema,
 	RankingSchema,
@@ -166,7 +167,7 @@ export const app = new OpenAPIHono({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: z.array(MatchSchema),
+								data: z.array(LiveMatchSchema),
 								error: z.null(),
 							}),
 						},

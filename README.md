@@ -13,6 +13,9 @@ An unofficial REST API for [VLR.gg](https://www.vlr.gg) - providing structured a
 - ⚡ Built on Cloudflare Workers for global edge performance
 - 🔒 Type-safe with Zod schema validation
 
+> [!WARNING]
+> This API relies on web scraping VLR.gg HTML and is prone to breaking when the website's structure changes. Use at your own risk in production environments.
+
 ## API Endpoints
 
 ### Health
