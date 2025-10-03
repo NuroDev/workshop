@@ -1,8 +1,15 @@
 import type { NewsSchema } from '@valor/schema';
-import { load as parseHtml } from 'cheerio';
 import type { z } from 'zod';
 
 import { BASE_VLR_URL } from './constants';
+import {
+	eq,
+	getAttribute,
+	getText,
+	parseHtml,
+	querySelector,
+	querySelectorAll,
+} from './utils/dom';
 
 /**
  * Parses news articles from VLR.gg HTML content.
@@ -18,27 +25,36 @@ import { BASE_VLR_URL } from './constants';
  * ```
  */
 export function parseNews(html: string): Array<z.infer<typeof NewsSchema>> {
-	const $ = parseHtml(html);
+	const doc = parseHtml(html);
 
 	const articles: Array<z.infer<typeof NewsSchema>> = [];
-	const elements = $('a.wf-module-item').toArray();
+	const elements = querySelectorAll(doc, 'a.wf-module-item');
 
 	for (const element of elements) {
-		const $el = $(element);
+		// Find the content div with flex: 1 style
+		const allDivs = querySelectorAll(element, 'div');
+		const contentDiv = allDivs.find((div) =>
+			getAttribute(div, 'style')?.includes('flex: 1'),
+		);
 
-		const contentDiv = $el.find('div[style*="flex: 1"]');
-		const metaText = contentDiv.find('.ge-text-light').text().trim();
+		if (!contentDiv) continue;
+
+		const metaEl = querySelector(contentDiv, '.ge-text-light');
+		const metaText = metaEl ? getText(metaEl) : '';
 		const metaParts = metaText.split('•').map((s) => s.trim());
 
 		const author = metaParts.length > 2 ? metaParts[2].replace('by ', '').trim() : '';
-
 		const date = metaParts.length > 1 ? metaParts[1].trim() : '';
 
-		const description = contentDiv.find('div').eq(1).text().trim();
+		const contentDivs = querySelectorAll(contentDiv, 'div');
+		const titleDiv = eq(contentDivs, 0);
+		const title = titleDiv ? getText(titleDiv) : '';
 
-		const title = contentDiv.find('div').eq(0).text().trim();
+		const descDiv = eq(contentDivs, 1);
+		const description = descDiv ? getText(descDiv) : '';
 
-		const url = new URL($el.attr('href') || '', BASE_VLR_URL).href;
+		const href = getAttribute(element, 'href') || '';
+		const url = new URL(href, BASE_VLR_URL).href;
 
 		articles.push({
 			author,

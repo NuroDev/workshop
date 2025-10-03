@@ -1,8 +1,16 @@
 import type { StatSchema } from '@valor/schema';
-import { load as parseHtml } from 'cheerio';
 import type { z } from 'zod';
 
 import { BASE_VLR_URL } from './constants';
+import {
+	eq,
+	getAttribute,
+	getText,
+	map,
+	parseHtml,
+	querySelector,
+	querySelectorAll,
+} from './utils/dom';
 
 /**
  * Parses player statistics from VLR.gg HTML content.
@@ -18,73 +26,55 @@ import { BASE_VLR_URL } from './constants';
  * ```
  */
 export function parseStats(html: string): Array<z.infer<typeof StatSchema>> {
-	const $ = parseHtml(html);
+	const doc = parseHtml(html);
 
 	const stats: Array<z.infer<typeof StatSchema>> = [];
-	const elements = $('table.wf-table tbody tr').toArray();
+	const elements = querySelectorAll(doc, 'table.wf-table tbody tr');
 
 	for (const element of elements) {
-		const $el = $(element);
+		const agentImgs = querySelectorAll(element, '.mod-agents img');
+		const agents = map(agentImgs, (img) => {
+			const src = getAttribute(img, 'src') || '';
+			return src.split('/').pop()?.replace('.png', '') || '';
+		});
 
-		const agents = $el
-			.find('.mod-agents img')
-			.map((_, img) => {
-				const src = $(img).attr('src') || '';
-				return src.split('/').pop()?.replace('.png', '') || '';
-			})
-			.get();
+		const tds = querySelectorAll(element, 'td');
 
-		const assists = Number.parseInt($el.find('td').eq(18).text().trim(), 10);
-
-		const assistsPerRound = Number.parseFloat($el.find('td').eq(9).text().trim());
-
-		const averageCombatScore = Number.parseFloat($el.find('td').eq(4).text().trim());
-
-		const averageDamagePerRound = Number.parseFloat(
-			$el.find('td').eq(7).text().trim(),
-		);
-
+		const assists = Number.parseInt(getText(eq(tds, 18) || tds[0]), 10);
+		const assistsPerRound = Number.parseFloat(getText(eq(tds, 9) || tds[0]));
+		const averageCombatScore = Number.parseFloat(getText(eq(tds, 4) || tds[0]));
+		const averageDamagePerRound = Number.parseFloat(getText(eq(tds, 7) || tds[0]));
 		const clutchSuccessPercentage = Number.parseFloat(
-			$el.find('td').eq(13).text().trim().replace('%', ''),
+			getText(eq(tds, 13) || tds[0]).replace('%', ''),
 		);
-
-		const deaths = Number.parseInt($el.find('td').eq(17).text().trim(), 10);
-
-		const firstDeaths = Number.parseInt($el.find('td').eq(20).text().trim(), 10);
-
-		const firstDeathsPerRound = Number.parseFloat(
-			$el.find('td').eq(11).text().trim(),
-		);
-
-		const firstKills = Number.parseInt($el.find('td').eq(19).text().trim(), 10);
-
-		const firstKillsPerRound = Number.parseFloat($el.find('td').eq(10).text().trim());
-
+		const deaths = Number.parseInt(getText(eq(tds, 17) || tds[0]), 10);
+		const firstDeaths = Number.parseInt(getText(eq(tds, 20) || tds[0]), 10);
+		const firstDeathsPerRound = Number.parseFloat(getText(eq(tds, 11) || tds[0]));
+		const firstKills = Number.parseInt(getText(eq(tds, 19) || tds[0]), 10);
+		const firstKillsPerRound = Number.parseFloat(getText(eq(tds, 10) || tds[0]));
 		const headshotPercentage = Number.parseFloat(
-			$el.find('td').eq(12).text().trim().replace('%', ''),
+			getText(eq(tds, 12) || tds[0]).replace('%', ''),
 		);
+		const killDeathRatio = Number.parseFloat(getText(eq(tds, 5) || tds[0]));
+		const kills = Number.parseInt(getText(eq(tds, 16) || tds[0]), 10);
+		const killsPerRound = Number.parseFloat(getText(eq(tds, 8) || tds[0]));
+		const maxKills = Number.parseInt(getText(eq(tds, 15) || tds[0]), 10);
 
-		const killDeathRatio = Number.parseFloat($el.find('td').eq(5).text().trim());
+		const orgEl = querySelector(element, '.stats-player-country');
+		const org = orgEl ? getText(orgEl) || null : null;
 
-		const kills = Number.parseInt($el.find('td').eq(16).text().trim(), 10);
+		const playerDivs = querySelectorAll(element, '.mod-player div');
+		const playerDiv = playerDivs.find((div) =>
+			getAttribute(div, 'style')?.includes('font-weight: 700'),
+		);
+		const player = playerDiv ? getText(playerDiv) : '';
 
-		const killsPerRound = Number.parseFloat($el.find('td').eq(8).text().trim());
+		const rating = Number.parseFloat(getText(eq(tds, 3) || tds[0]));
+		const rounds = Number.parseInt(getText(eq(tds, 2) || tds[0]), 10);
 
-		const maxKills = Number.parseInt($el.find('td').eq(15).text().trim(), 10);
-
-		const org = $el.find('.stats-player-country').text().trim() || null;
-
-		const player = $el
-			.find('.mod-player div[style*="font-weight: 700"]')
-			.text()
-			.trim();
-
-		const rating = Number.parseFloat($el.find('td').eq(3).text().trim());
-
-		const rounds = Number.parseInt($el.find('td').eq(2).text().trim(), 10);
-
-		const url = new URL($el.find('.mod-player a').attr('href') || '', BASE_VLR_URL)
-			.href;
+		const playerLinkEl = querySelector(element, '.mod-player a');
+		const href = playerLinkEl ? getAttribute(playerLinkEl, 'href') || '' : '';
+		const url = new URL(href, BASE_VLR_URL).href;
 
 		stats.push({
 			agents,

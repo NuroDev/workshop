@@ -1,8 +1,16 @@
 import type { RankingSchema } from '@valor/schema';
-import { load as parseHtml } from 'cheerio';
 import type { z } from 'zod';
 
 import { BASE_VLR_URL } from './constants';
+import {
+	first,
+	getAttribute,
+	getText,
+	parseHtml,
+	querySelector,
+	querySelectorAll,
+	removeChildren,
+} from './utils/dom';
 
 /**
  * Parses team rankings from VLR.gg HTML content.
@@ -18,38 +26,32 @@ import { BASE_VLR_URL } from './constants';
  * ```
  */
 export function parseRankings(html: string): Array<z.infer<typeof RankingSchema>> {
-	const $ = parseHtml(html);
+	const doc = parseHtml(html);
 
 	const rankings: Array<z.infer<typeof RankingSchema>> = [];
-	const elements = $('tr.wf-card').toArray();
+	const elements = querySelectorAll(doc, 'tr.wf-card');
 
 	for (const element of elements) {
-		const $el = $(element);
+		const countryEl = querySelector(element, '.rank-item-team-country');
+		const country = countryEl ? getText(countryEl) : '';
 
-		const country = $el.find('.rank-item-team-country').text().trim();
-
-		const logoSrc = $el.find('.rank-item-team img').attr('src') || '';
+		const logoEl = querySelector(element, '.rank-item-team img');
+		const logoSrc = logoEl ? getAttribute(logoEl, 'src') || '' : '';
 		const logoUrl = logoSrc.startsWith('//') ? `https:${logoSrc}` : logoSrc;
 
-		const rank = Number.parseInt($el.find('.rank-item-rank a').text().trim(), 10);
+		const rankEl = querySelector(element, '.rank-item-rank a');
+		const rank = rankEl ? Number.parseInt(getText(rankEl), 10) : 0;
 
-		const rating = Number.parseInt($el.find('.rank-item-rating a').text().trim(), 10);
+		const ratingEl = querySelector(element, '.rank-item-rating a');
+		const rating = ratingEl ? Number.parseInt(getText(ratingEl), 10) : 0;
 
-		const team = $el
-			.find('.rank-item-team div')
-			.first()
-			.clone()
-			.children()
-			.remove()
-			.end()
-			.text()
-			.trim()
-			.replace(/\s+/g, ' ');
+		const teamDivs = querySelectorAll(element, '.rank-item-team div');
+		const teamDiv = first(teamDivs);
+		const team = teamDiv ? getText(removeChildren(teamDiv)).replace(/\s+/g, ' ') : '';
 
-		const url = new URL(
-			$el.find('.rank-item-team a').attr('href') || '',
-			BASE_VLR_URL,
-		).href;
+		const teamLinkEl = querySelector(element, '.rank-item-team a');
+		const href = teamLinkEl ? getAttribute(teamLinkEl, 'href') || '' : '';
+		const url = new URL(href, BASE_VLR_URL).href;
 
 		rankings.push({
 			country,

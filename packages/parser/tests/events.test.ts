@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { parseCompletedEvents, parseUpcomingEvents } from '../src/index';
+import { parser } from '../src/index';
 
-describe('events', () => {
-	test('should parse completed events from valid HTML', () => {
-		const html = `
+describe('parser', () => {
+	describe('completed events', () => {
+		test('should parse completed events from valid HTML', () => {
+			const html = `
 			<div class="wf-label mod-large mod-completed">Completed</div>
 			<div>
 				<a class="wf-card event-item" href="/event/123">
@@ -22,30 +23,30 @@ describe('events', () => {
 			</div>
 		`;
 
-		const events = parseCompletedEvents(html);
+			const events = parser.events.completed(html);
 
-		expect(events).toHaveLength(1);
-		expect(events[0]).toMatchObject({
-			title: 'Test Event',
-			dates: 'Jan 1 - Jan 5',
-			prize: '$100,000',
-			region: 'us',
-			status: 'Completed',
-			thumbnailUrl: 'https://example.com/thumb.png',
-			url: 'https://www.vlr.gg/event/123',
+			expect(events).toHaveLength(1);
+			expect(events[0]).toMatchObject({
+				title: 'Test Event',
+				dates: 'Jan 1 - Jan 5',
+				prize: '$100,000',
+				region: 'us',
+				status: 'Completed',
+				thumbnailUrl: 'https://example.com/thumb.png',
+				url: 'https://www.vlr.gg/event/123',
+			});
 		});
-	});
 
-	test('should return empty array when no completed events found', () => {
-		const html = '<div></div>';
+		test('should return empty array when no completed events found', () => {
+			const html = '<div></div>';
 
-		const events = parseCompletedEvents(html);
+			const events = parser.events.completed(html);
 
-		expect(events).toHaveLength(0);
-	});
+			expect(events).toHaveLength(0);
+		});
 
-	test('should handle missing optional fields gracefully', () => {
-		const html = `
+		test('should handle missing optional fields gracefully', () => {
+			const html = `
 			<div class="wf-label mod-large mod-completed">Completed</div>
 			<div>
 				<a class="wf-card event-item" href="/event/456">
@@ -58,22 +59,22 @@ describe('events', () => {
 			</div>
 		`;
 
-		const events = parseCompletedEvents(html);
+			const events = parser.events.completed(html);
 
-		expect(events).toHaveLength(1);
-		expect(events[0]).toMatchObject({
-			title: 'Minimal Event',
-			dates: '',
-			prize: '',
-			region: '',
-			status: '',
-			thumbnailUrl: '',
-			url: 'https://www.vlr.gg/event/456',
+			expect(events).toHaveLength(1);
+			expect(events[0]).toMatchObject({
+				title: 'Minimal Event',
+				dates: '',
+				prize: '',
+				region: '',
+				status: '',
+				thumbnailUrl: '',
+				url: 'https://www.vlr.gg/event/456',
+			});
 		});
-	});
 
-	test('should parse multiple completed events', () => {
-		const html = `
+		test('should parse multiple completed events', () => {
+			const html = `
 			<div class="wf-label mod-large mod-completed">Completed</div>
 			<div>
 				<a class="wf-card event-item" href="/event/1">
@@ -97,17 +98,17 @@ describe('events', () => {
 			</div>
 		`;
 
-		const events = parseCompletedEvents(html);
+			const events = parser.events.completed(html);
 
-		expect(events).toHaveLength(2);
-		expect(events[0].title).toBe('Event 1');
-		expect(events[0].region).toBe('eu');
-		expect(events[1].title).toBe('Event 2');
-		expect(events[1].region).toBe('kr');
-	});
+			expect(events).toHaveLength(2);
+			expect(events[0].title).toBe('Event 1');
+			expect(events[0].region).toBe('eu');
+			expect(events[1].title).toBe('Event 2');
+			expect(events[1].region).toBe('kr');
+		});
 
-	test('should handle thumbnail URLs with https protocol', () => {
-		const html = `
+		test('should handle thumbnail URLs with https protocol', () => {
+			const html = `
 			<div class="wf-label mod-large mod-completed">Completed</div>
 			<div>
 				<a class="wf-card event-item" href="/event/789">
@@ -123,16 +124,16 @@ describe('events', () => {
 			</div>
 		`;
 
-		const events = parseCompletedEvents(html);
+			const events = parser.events.completed(html);
 
-		expect(events).toHaveLength(1);
-		expect(events[0].thumbnailUrl).toBe('https://example.com/full-url.png');
+			expect(events).toHaveLength(1);
+			expect(events[0].thumbnailUrl).toBe('https://example.com/full-url.png');
+		});
 	});
-});
 
-describe('parseUpcomingEvents', () => {
-	test('should parse upcoming events from valid HTML', () => {
-		const html = `
+	describe('upcoming events', () => {
+		test('should parse upcoming events from valid HTML', () => {
+			const html = `
 			<div class="wf-label mod-large mod-upcoming">Upcoming</div>
 			<div>
 				<a class="wf-card event-item" href="/event/456">
@@ -150,30 +151,30 @@ describe('parseUpcomingEvents', () => {
 			</div>
 		`;
 
-		const events = parseUpcomingEvents(html);
+			const events = parser.events.upcoming(html);
 
-		expect(events).toHaveLength(1);
-		expect(events[0]).toMatchObject({
-			title: 'Upcoming Event',
-			dates: 'Feb 10 - Feb 15',
-			prize: '$250,000',
-			region: 'eu',
-			status: 'Upcoming',
-			thumbnailUrl: 'https://example.com/upcoming.png',
-			url: 'https://www.vlr.gg/event/456',
+			expect(events).toHaveLength(1);
+			expect(events[0]).toMatchObject({
+				title: 'Upcoming Event',
+				dates: 'Feb 10 - Feb 15',
+				prize: '$250,000',
+				region: 'eu',
+				status: 'Upcoming',
+				thumbnailUrl: 'https://example.com/upcoming.png',
+				url: 'https://www.vlr.gg/event/456',
+			});
 		});
-	});
 
-	test('should return empty array when no upcoming events found', () => {
-		const html = '<div></div>';
+		test('should return empty array when no upcoming events found', () => {
+			const html = '<div></div>';
 
-		const events = parseUpcomingEvents(html);
+			const events = parser.events.upcoming(html);
 
-		expect(events).toHaveLength(0);
-	});
+			expect(events).toHaveLength(0);
+		});
 
-	test('should parse multiple upcoming events', () => {
-		const html = `
+		test('should parse multiple upcoming events', () => {
+			const html = `
 			<div class="wf-label mod-large mod-upcoming">Upcoming</div>
 			<div>
 				<a class="wf-card event-item" href="/event/1">
@@ -197,12 +198,13 @@ describe('parseUpcomingEvents', () => {
 			</div>
 		`;
 
-		const events = parseUpcomingEvents(html);
+			const events = parser.events.upcoming(html);
 
-		expect(events).toHaveLength(2);
-		expect(events[0].title).toBe('Event 1');
-		expect(events[0].region).toBe('na');
-		expect(events[1].title).toBe('Event 2');
-		expect(events[1].region).toBe('apac');
+			expect(events).toHaveLength(2);
+			expect(events[0].title).toBe('Event 1');
+			expect(events[0].region).toBe('na');
+			expect(events[1].title).toBe('Event 2');
+			expect(events[1].region).toBe('apac');
+		});
 	});
 });

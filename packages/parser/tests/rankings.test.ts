@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { parseRankings } from '../src/index';
+import { parser } from '../src/index';
 
-describe('rankings', () => {
-	test('should parse rankings from valid HTML', () => {
-		const html = `
+describe('parser', () => {
+	describe('rankings', () => {
+		test('should parse rankings from valid HTML', () => {
+			const html = `
 			<table>
 				<tbody>
 					<tr class="wf-card">
@@ -22,29 +23,29 @@ describe('rankings', () => {
 			</table>
 		`;
 
-		const rankings = parseRankings(html);
+			const rankings = parser.rankings(html);
 
-		expect(rankings).toHaveLength(1);
-		expect(rankings[0]).toMatchObject({
-			rank: 1,
-			team: 'Team Liquid',
-			country: 'Brazil',
-			rating: 1850,
-			logoUrl: 'https://example.com/logo.png',
-			url: 'https://www.vlr.gg/team/123',
+			expect(rankings).toHaveLength(1);
+			expect(rankings[0]).toMatchObject({
+				rank: 1,
+				team: 'Team Liquid',
+				country: 'Brazil',
+				rating: 1850,
+				logoUrl: 'https://example.com/logo.png',
+				url: 'https://www.vlr.gg/team/123',
+			});
 		});
-	});
 
-	test('should return empty array when no rankings found', () => {
-		const html = '<div></div>';
+		test('should return empty array when no rankings found', () => {
+			const html = '<div></div>';
 
-		const rankings = parseRankings(html);
+			const rankings = parser.rankings(html);
 
-		expect(rankings).toHaveLength(0);
-	});
+			expect(rankings).toHaveLength(0);
+		});
 
-	test('should parse multiple rankings', () => {
-		const html = `
+		test('should parse multiple rankings', () => {
+			const html = `
 			<table>
 				<tbody>
 					<tr class="wf-card">
@@ -84,19 +85,19 @@ describe('rankings', () => {
 			</table>
 		`;
 
-		const rankings = parseRankings(html);
+			const rankings = parser.rankings(html);
 
-		expect(rankings).toHaveLength(3);
-		expect(rankings[0].rank).toBe(1);
-		expect(rankings[0].team).toBe('First Place Team');
-		expect(rankings[1].rank).toBe(2);
-		expect(rankings[1].team).toBe('Second Place Team');
-		expect(rankings[2].rank).toBe(3);
-		expect(rankings[2].team).toBe('Third Place Team');
-	});
+			expect(rankings).toHaveLength(3);
+			expect(rankings[0].rank).toBe(1);
+			expect(rankings[0].team).toBe('First Place Team');
+			expect(rankings[1].rank).toBe(2);
+			expect(rankings[1].team).toBe('Second Place Team');
+			expect(rankings[2].rank).toBe(3);
+			expect(rankings[2].team).toBe('Third Place Team');
+		});
 
-	test('should normalize whitespace in team names', () => {
-		const html = `
+		test('should normalize whitespace in team names', () => {
+			const html = `
 			<table>
 				<tbody>
 					<tr class="wf-card">
@@ -113,14 +114,14 @@ describe('rankings', () => {
 			</table>
 		`;
 
-		const rankings = parseRankings(html);
+			const rankings = parser.rankings(html);
 
-		expect(rankings).toHaveLength(1);
-		expect(rankings[0].team).toBe('Team With Spaces');
-	});
+			expect(rankings).toHaveLength(1);
+			expect(rankings[0].team).toBe('Team With Spaces');
+		});
 
-	test('should handle protocol-relative URLs for logos', () => {
-		const html = `
+		test('should handle protocol-relative URLs for logos', () => {
+			const html = `
 			<table>
 				<tbody>
 					<tr class="wf-card">
@@ -138,9 +139,10 @@ describe('rankings', () => {
 			</table>
 		`;
 
-		const rankings = parseRankings(html);
+			const rankings = parser.rankings(html);
 
-		expect(rankings).toHaveLength(1);
-		expect(rankings[0].logoUrl).toBe('https://cdn.example.com/logo.png');
+			expect(rankings).toHaveLength(1);
+			expect(rankings[0].logoUrl).toBe('https://cdn.example.com/logo.png');
+		});
 	});
 });
