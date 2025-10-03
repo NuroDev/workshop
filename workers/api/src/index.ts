@@ -1,8 +1,5 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-import { load as parseHtml } from 'cheerio';
-
-import { BASE_VLR_URL } from './constants';
 import {
 	EventSchema,
 	EventsPageSchema,
@@ -14,7 +11,10 @@ import {
 	StatSchema,
 	StatsRegionEnum,
 	StatsTimespanSchema,
-} from './schemas';
+} from '@valor/schema';
+import { load as parseHtml } from 'cheerio';
+
+import { BASE_VLR_URL } from './constants';
 
 const app = new OpenAPIHono({
 	defaultHook: (result, c) => {
