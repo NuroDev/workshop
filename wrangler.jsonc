@@ -15,10 +15,19 @@
 			}
 		}
 	},
+	"kv_namespaces": [
+		{
+			"binding": "KV",
+			"id": "f0105986a6ec42458fe8b99ac1f1b2f8"
+		}
+	],
 	"observability": {
 		"enabled": true,
 		"logs": {
 			"enabled": true
 		}
+	},
+	"triggers": {
+		"crons": ["0 * * * *", "* * * * *"]
 	}
 }

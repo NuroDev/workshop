@@ -6,7 +6,7 @@
 		"cf-typegen": "wrangler types",
 		"check": "biome check .",
 		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
+		"dev": "wrangler dev --test-scheduled",
 		"format": "biome format --write .",
 		"lint": "biome lint --write .",
 		"start": "wrangler dev",
