@@ -71,7 +71,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 		if (!rawId) continue;
 		const id = Number.parseInt(rawId, 10);
 
-		const dates = await getEventDates(id);
+		const date = await getEventDates(id);
 
 		const prizePoolElement = querySelector(element, '.event-item-inner .mod-prize');
 		// @ts-expect-error The `data` property does exist but is not typed
@@ -89,7 +89,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 		const region = regionCode ? { code: regionCode } : null;
 
 		events.push({
-			dates,
+			date,
 			id,
 			prizePool,
 			region,

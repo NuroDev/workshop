@@ -48,7 +48,7 @@ export const EventStatusEnum = z.enum(['upcoming', 'completed']).openapi({
 
 export const EventSchema = z
 	.object({
-		dates: z
+		date: z
 			.object({
 				start: z.date().openapi('', {
 					description: 'The start date of the event',
