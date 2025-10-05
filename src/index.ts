@@ -2,8 +2,8 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { BASE_VLR_URL } from '~/constants';
+import { controller } from '~/cron';
 import { EventSchema } from '~/schemas';
-import { CronController } from '~/utils/cron-controller';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>()
 	// GET /health
@@ -121,14 +121,6 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			url: '/spec.json',
 		})),
 	);
-
-const controller = new CronController()
-	.cron('0 * * * *', () => {
-		console.log('Running hourly tasks...');
-	})
-	.cron('* * * * *', () => {
-		console.log('Running tasks every minute...');
-	});
 
 export default {
 	fetch: app.fetch,
