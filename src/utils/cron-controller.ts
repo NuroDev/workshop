@@ -21,18 +21,22 @@ export class CronController<E = Env> {
 		env: E,
 		ctx: ExecutionContext,
 	): Promise<void> => {
-		const selectedJob = this._jobs.find((job) => job.schedule === controller.cron);
-		if (!selectedJob)
+		const jobs = this._jobs.filter((job) => job.schedule === controller.cron);
+		if (!jobs.length)
 			return console.warn(`No cron job found for schedule "${controller.cron}"`);
 
-		await selectedJob.handler(
-			Object.assign(
-				{},
-				{
-					controller,
-					env,
-				},
-				ctx,
+		await Promise.all(
+			jobs.map((job) =>
+				job.handler(
+					Object.assign(
+						{},
+						{
+							controller,
+							env,
+						},
+						ctx,
+					),
+				),
 			),
 		);
 	};
