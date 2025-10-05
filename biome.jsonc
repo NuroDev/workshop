@@ -49,6 +49,7 @@
 			"security": {},
 			"style": {
 				"noDefaultExport": "off",
+				"useArrayLiterals": "off",
 				"useBlockStatements": "off",
 				"useConsistentArrayType": {
 					"level": "warn",
