@@ -48,6 +48,16 @@ export const EventStatusEnum = z.enum(['upcoming', 'completed']).openapi({
 
 export const EventSchema = z
 	.object({
+		dates: z
+			.object({
+				start: z.date().openapi('', {
+					description: 'The start date of the event',
+				}),
+				end: z.date().openapi('', {
+					description: 'The end date of the event',
+				}),
+			})
+			.nullable(),
 		id: z.number().int().positive(),
 		prizePool: EventPrizePoolSchema,
 		region: EventRegionEnum.nullable(),
