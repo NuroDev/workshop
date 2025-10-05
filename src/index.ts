@@ -3,7 +3,8 @@ import { Scalar } from '@scalar/hono-api-reference';
 
 import { BASE_VLR_URL } from '~/constants';
 import { controller } from '~/cron';
-import { EventSchema } from '~/schemas';
+import { EventSchema, EventStatusEnum } from '~/schemas';
+import { chunkify } from '~/utils/chunk';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>()
 	// GET /health
@@ -67,6 +68,11 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 		createRoute({
 			method: 'get',
 			path: '/events',
+			request: {
+				query: z.object({
+					status: EventStatusEnum.optional(),
+				}),
+			},
 			responses: {
 				200: {
 					content: {
@@ -82,12 +88,30 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			},
 		}),
 		async (c) => {
-			const { keys } = await c.env.KV.list({ prefix: 'events/' });
-			const eventsMap = await c.env.KV.get<z.infer<typeof EventSchema>>(
-				keys.map((k) => k.name),
-				'json',
+			const prefixSegments = ['events'];
+
+			const { status } = c.req.valid('query');
+			if (status) prefixSegments.push(status);
+
+			// TODO(@nurodev): This query logic is very hacky and needs improving
+			const { keys } = await c.env.KV.list({ prefix: prefixSegments.join('/') });
+			const keyChunks = chunkify(keys, 100);
+
+			const events = new Array<z.infer<typeof EventSchema>>();
+			const eventsMaps = await Promise.all(
+				keyChunks.map((k) =>
+					c.env.KV.get<z.infer<typeof EventSchema>>(
+						k.map((k) => k.name),
+						'json',
+					),
+				),
 			);
-			const events = Array.from(eventsMap.values()).filter((e) => e !== null);
+			for (const map of eventsMaps) {
+				for (const [, event] of map) {
+					if (!event) continue;
+					events.push(event);
+				}
+			}
 
 			return c.json({
 				data: events,
