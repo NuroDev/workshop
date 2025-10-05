@@ -1,34 +1,45 @@
 import { z } from '@hono/zod-openapi';
 
-const EventRegionEnum = z
+export const EventRegionEnum = z
 	.enum([
-		'ap', // asia-pacific
+		'ar', // Argentina
+		'au', // Australia
 		'br', // Brazil
-		'cn', // china
-		'col', // collegiate
-		'eu', // europe
-		'gc', // game-changers
-		'jp', // japan
-		'kr', // korea
-		'la-n', // la-n
-		'la-s', // la-s
-		'la', // latin-america
-		'mn', // mena
-		'na', // north-america
-		'oce', // oceania
+		'ca', // Canada
+		'cn', // China
+		'de', // Germany
+		'dk', // Denmark
+		'es', // Spain
+		'eu', // Europe
+		'fr', // France
+		'id', // Indonesia
+		'in', // India
+		'is', // Iceland
+		'jp', // Japan
+		'kr', // Korea
+		'mx', // Mexico
+		'my', // Malaysia
+		'ph', // Philippines
+		'ru', // Russia
+		'th', // Thailand
+		'tr', // Turkey
+		'tw', // Taiwan
+		'un', // United Nation
+		'us', // United States
+		'vn', // Vietnam
 	])
 	.openapi({
 		description: 'The region the event is taking place in',
-		example: 'eu',
 	});
 
-const EventStatusEnum = z.enum(['upcoming', 'completed']).openapi({
+export const EventStatusEnum = z.enum(['upcoming', 'completed']).openapi({
 	description: 'The status of the event',
 });
 
 export const EventSchema = z
 	.object({
-		region: EventRegionEnum,
+		id: z.number().int().positive(),
+		region: EventRegionEnum.nullable(),
 		status: EventStatusEnum,
 		url: z.url().openapi({
 			description: 'The URL to the event on VLR.gg',
