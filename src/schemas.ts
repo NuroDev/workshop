@@ -10,7 +10,7 @@ export const EventPrizePoolSchema = z
 		return Number.isNaN(parsedValue) ? null : parsedValue;
 	});
 
-export const EventRegionEnum = z
+export const EventRegionCodeEnum = z
 	.enum([
 		'ar', // Argentina
 		'au', // Australia
@@ -60,7 +60,7 @@ export const EventSchema = z
 			.nullable(),
 		id: z.number().int().positive(),
 		prizePool: EventPrizePoolSchema,
-		region: EventRegionEnum.nullable(),
+		region: z.object({ code: EventRegionCodeEnum }).nullable(),
 		status: EventStatusEnum,
 		url: z.url().openapi({
 			description: 'The URL to the event on VLR.gg',
