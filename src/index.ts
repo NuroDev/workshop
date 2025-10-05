@@ -4,7 +4,6 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { BASE_VLR_URL } from '~/constants';
 import { controller } from '~/cron';
 import { EventSchema, EventStatusEnum } from '~/schemas';
-import { chunkify } from '~/utils/chunk';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>()
 	// GET /health
@@ -70,6 +69,8 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			path: '/events',
 			request: {
 				query: z.object({
+					cursor: z.string().nullish(),
+					limit: z.coerce.number().int().positive().max(100).default(20),
 					status: EventStatusEnum.optional(),
 				}),
 			},
@@ -78,6 +79,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					content: {
 						'application/json': {
 							schema: z.object({
+								cursor: z.string().nullish(),
 								data: z.array(EventSchema),
 								error: z.null(),
 							}),
@@ -88,33 +90,33 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			},
 		}),
 		async (c) => {
+			const { status, cursor, limit } = c.req.valid('query');
+
 			const prefixSegments = ['events'];
-
-			const { status } = c.req.valid('query');
 			if (status) prefixSegments.push(status);
+			const prefix = prefixSegments.join('/');
 
-			// TODO(@nurodev): This query logic is very hacky and needs improving
-			const { keys } = await c.env.KV.list({ prefix: prefixSegments.join('/') });
-			const keyChunks = chunkify(keys, 100);
+			const {
+				// @ts-expect-error KV list types restrict the `cursor` property behind a union.
+				cursor: nextCursor = null,
+				keys,
+			} = await c.env.KV.list({
+				cursor,
+				limit,
+				prefix,
+			});
 
-			const events = new Array<z.infer<typeof EventSchema>>();
-			const eventsMaps = await Promise.all(
-				keyChunks.map((k) =>
-					c.env.KV.get<z.infer<typeof EventSchema>>(
-						k.map((k) => k.name),
-						'json',
-					),
-				),
+			const dataMap = await c.env.KV.get<Array<z.infer<typeof EventSchema>>>(
+				keys.map((k) => k.name),
+				'json',
 			);
-			for (const map of eventsMaps) {
-				for (const [, event] of map) {
-					if (!event) continue;
-					events.push(event);
-				}
-			}
+			const data = Array.from(dataMap.values())
+				.filter((v) => v !== null)
+				.flat();
 
 			return c.json({
-				data: events,
+				cursor: nextCursor,
+				data,
 				error: null,
 			});
 		},
