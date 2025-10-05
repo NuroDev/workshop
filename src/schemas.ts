@@ -1,5 +1,15 @@
 import { z } from '@hono/zod-openapi';
 
+export const EventPrizePoolSchema = z
+	.string()
+	.nullable()
+	.transform((value) => {
+		if (!value || value === 'TBD') return null;
+		const normalizedValue = value.replace(/[$,]/g, '');
+		const parsedValue = Number.parseFloat(normalizedValue);
+		return Number.isNaN(parsedValue) ? null : parsedValue;
+	});
+
 export const EventRegionEnum = z
 	.enum([
 		'ar', // Argentina
@@ -39,6 +49,7 @@ export const EventStatusEnum = z.enum(['upcoming', 'completed']).openapi({
 export const EventSchema = z
 	.object({
 		id: z.number().int().positive(),
+		prizePool: EventPrizePoolSchema,
 		region: EventRegionEnum.nullable(),
 		status: EventStatusEnum,
 		url: z.url().openapi({
