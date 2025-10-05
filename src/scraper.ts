@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { BASE_VLR_URL } from '~/constants';
-import { EventRegionEnum, type EventSchema } from '~/schemas';
+import { EventPrizePoolSchema, EventRegionEnum, type EventSchema } from '~/schemas';
 import { getAttribute, parseHtml, querySelector, querySelectorAll } from '~/utils/dom';
 
 /**
@@ -40,6 +40,12 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 		// TODO(@nurodev): Add proper error handling
 		if (!id) continue;
 
+		const prizePoolElement = querySelector(element, '.event-item-inner .mod-prize');
+		// @ts-expect-error The `data` property does exist but is not typed
+		const rawPrizePool = prizePoolElement?.children[0]?.data?.trim() ?? null;
+		const parsedPrizePool = EventPrizePoolSchema.safeParse(rawPrizePool);
+		const prizePool = parsedPrizePool.success ? parsedPrizePool.data : null;
+
 		const regionElement = querySelector(
 			element,
 			'.event-item-inner div .mod-location i',
@@ -50,6 +56,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 
 		events.push({
 			id: Number.parseInt(id, 10),
+			prizePool,
 			region,
 			status: 'completed',
 			url: url.href,
