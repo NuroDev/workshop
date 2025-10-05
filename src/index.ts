@@ -2,9 +2,10 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { BASE_VLR_URL } from '~/constants';
+import { EventSchema } from '~/schemas';
 import { CronController } from '~/utils/cron-controller';
 
-export const app = new OpenAPIHono()
+export const app = new OpenAPIHono<{ Bindings: Env }>()
 	// GET /health
 	.openapi(
 		createRoute({
@@ -58,6 +59,40 @@ export const app = new OpenAPIHono()
 				},
 				200,
 			);
+		},
+	)
+
+	// GET /events
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/events',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.array(EventSchema),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'All upcoming & completed events',
+				},
+			},
+		}),
+		async (c) => {
+			const { keys } = await c.env.KV.list({ prefix: 'events/' });
+			const eventsMap = await c.env.KV.get<z.infer<typeof EventSchema>>(
+				keys.map((k) => k.name),
+				'json',
+			);
+			const events = Array.from(eventsMap.values()).filter((e) => e !== null);
+
+			return c.json({
+				data: events,
+				error: null,
+			});
 		},
 	)
 
