@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { BASE_VLR_URL } from '~/constants';
-import { EventPrizePoolSchema, EventRegionEnum, type EventSchema } from '~/schemas';
+import { EventPrizePoolSchema, EventRegionCodeEnum, type EventSchema } from '~/schemas';
 import { getAttribute, parseHtml, querySelector, querySelectorAll } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
@@ -84,8 +84,9 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 			'.event-item-inner div .mod-location i',
 		);
 		const rawRegion = regionElement?.attribs.class.replace('flag mod-', '') ?? null;
-		const parsedRegion = EventRegionEnum.safeParse(rawRegion);
-		const region = parsedRegion.success ? parsedRegion.data : null;
+		const parsedRegion = EventRegionCodeEnum.safeParse(rawRegion);
+		const regionCode = parsedRegion.success ? parsedRegion.data : null;
+		const region = regionCode ? { code: regionCode } : null;
 
 		events.push({
 			dates,
