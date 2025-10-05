@@ -105,6 +105,12 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 				limit,
 				prefix,
 			});
+			if (!keys.length)
+				return c.json({
+					cursor: nextCursor,
+					data: [],
+					error: null,
+				});
 
 			const dataMap = await c.env.KV.get<Array<z.infer<typeof EventSchema>>>(
 				keys.map((k) => k.name),
