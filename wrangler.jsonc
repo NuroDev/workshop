@@ -28,6 +28,9 @@
 		}
 	},
 	"triggers": {
-		"crons": ["0 * * * *", "* * * * *"]
+		"crons": [
+			"0 * * * *", // Every hour
+			"* * * * *" // Every minute
+		]
 	}
 }
