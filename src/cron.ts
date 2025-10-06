@@ -4,7 +4,7 @@ import { CronController } from '~/utils/cron-controller';
 export const controller = new CronController();
 
 // Fetch, parse & store all upcoming events every hour
-controller.cron('0 * * * *', async (c) => {
+controller.cron('*/30 * * * *', async (c) => {
 	console.info('Updating upcoming events...');
 	const events = await getEvents();
 	await Promise.all(
