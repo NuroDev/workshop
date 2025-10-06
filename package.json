@@ -5,6 +5,10 @@
 	"scripts": {
 		"cf-typegen": "wrangler types",
 		"check": "biome check .",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "wrangler d1 migrations apply valor",
+		"db:migrate:local": "wrangler d1 migrations apply valor --local",
+		"db:studio": "drizzle-kit studio",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --test-scheduled",
 		"format": "biome format --write .",

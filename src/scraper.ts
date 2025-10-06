@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { EventPrizePoolSchema, EventRegionCodeEnum, type EventSchema } from '~/schemas';
+import type { event } from '~/db/zod';
 import {
 	getAttribute,
 	getText,
@@ -75,13 +75,29 @@ async function getEventDates(
 }
 
 /**
+ * Transforms a raw prize pool string into a number or null.
+ *
+ * @param value - The raw prize pool string (e.g., "$100,000", "TBD", or null).
+ *
+ * @returns The prize pool as a number, or null if the value is "TBD" or cannot be parsed.
+ */
+function transformPrizePool(value: string | null): number | null {
+	if (!value || value === 'TBD') return null;
+
+	const normalizedValue = value.replace(/[$,]/g, '');
+	const parsedValue = Number.parseFloat(normalizedValue);
+
+	return Number.isNaN(parsedValue) ? null : parsedValue;
+}
+
+/**
  * Fetches and parses events from a specific page number.
  *
  * @param page {number} - The page number to fetch events from.
  *
  * @returns A promise that resolves to an array of events found on the specified page.
  */
-async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSchema>>> {
+async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.select>>> {
 	const eventsUrl = new URL('/events', BASE_VLR_URL);
 	eventsUrl.searchParams.set('page', page.toString());
 
@@ -95,7 +111,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 
 	const eventElements = querySelectorAll(doc, '.events-container-col a.wf-card');
 
-	const events = new Array<z.infer<typeof EventSchema>>();
+	const events = new Array<z.infer<typeof event.select>>();
 	for (const element of eventElements) {
 		const href = getAttribute(element, 'href');
 
@@ -119,27 +135,32 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 
 		const prizePoolElement = querySelector(element, '.event-item-inner .mod-prize');
 		const rawPrizePool = prizePoolElement ? getText(prizePoolElement).trim() : null;
-		const parsedPrizePool = EventPrizePoolSchema.safeParse(rawPrizePool);
-		const prizePool = parsedPrizePool.success ? parsedPrizePool.data : null;
+		const prizePool = transformPrizePool(rawPrizePool);
 
 		const regionElement = querySelector(
 			element,
 			'.event-item-inner div .mod-location i',
 		);
-		const rawRegion = regionElement?.attribs.class.replace('flag mod-', '') ?? null;
-		const parsedRegion = EventRegionCodeEnum.safeParse(rawRegion);
-		const regionCode = parsedRegion.success ? parsedRegion.data : null;
-		const region = regionCode ? { code: regionCode } : null;
+
+		// TODO(@nurodev): Add region code validation
+		const rawRegionCode = regionElement?.attribs.class.replace(
+			'flag mod-',
+			'',
+		) as string;
+		const parsedRegionCode = rawRegionCode as z.infer<
+			typeof event.select.shape.regionCode
+		>;
 
 		const titleElement = querySelector(element, '.event-item-title');
 		const title = titleElement ? getText(titleElement) : '';
 
 		events.push({
-			date,
+			dateEnd: date?.end ?? null,
+			dateStart: date?.start ?? null,
 			id,
 			logo,
 			prize: prizePool,
-			region,
+			regionCode: parsedRegionCode,
 			status: 'completed',
 			title,
 			url: url.href,
@@ -150,7 +171,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 }
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
-export async function getEvents(): Promise<Array<z.infer<typeof EventSchema>>> {
+export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> {
 	const eventsUrl = new URL('/events', BASE_VLR_URL);
 	const response = await fetch(eventsUrl);
 

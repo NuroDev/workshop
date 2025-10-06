@@ -7,7 +7,8 @@
 		{
 			"binding": "DB",
 			"database_name": "valor",
-			"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8"
+			"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8",
+			"migrations_dir": "src/db/migrations"
 		}
 	],
 	"env": {
@@ -22,12 +23,6 @@
 			}
 		}
 	},
-	"kv_namespaces": [
-		{
-			"binding": "KV",
-			"id": "f0105986a6ec42458fe8b99ac1f1b2f8"
-		}
-	],
 	"observability": {
 		"enabled": true,
 		"logs": {
