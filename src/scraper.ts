@@ -151,25 +151,23 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
 export async function getEvents(): Promise<Array<z.infer<typeof EventSchema>>> {
-	// const eventsUrl = new URL('/events', BASE_VLR_URL);
-	// const response = await fetch(eventsUrl);
+	const eventsUrl = new URL('/events', BASE_VLR_URL);
+	const response = await fetch(eventsUrl);
 
-	// // TODO(@nurodev): Add proper error handling
-	// if (!response.ok) return [];
+	// TODO(@nurodev): Add proper error handling
+	if (!response.ok) return [];
 
-	// const html = await response.text();
-	// const doc = parseHtml(html);
+	const html = await response.text();
+	const doc = parseHtml(html);
 
-	// const pagesContainer = querySelector(doc, '.action-container-pages');
-	// const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
+	const pagesContainer = querySelector(doc, '.action-container-pages');
+	const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
 
-	// const events = await Promise.all(
-	// 	Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
-	// 		getPageEvents(page),
-	// 	),
-	// );
+	const events = await Promise.all(
+		Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
+			getPageEvents(page),
+		),
+	);
 
-	// return events.flat();
-
-	return getPageEvents(1);
+	return events.flat();
 }
