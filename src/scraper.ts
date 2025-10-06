@@ -2,7 +2,13 @@ import type { z } from 'zod';
 
 import { BASE_VLR_URL } from '~/constants';
 import { EventPrizePoolSchema, EventRegionCodeEnum, type EventSchema } from '~/schemas';
-import { getAttribute, parseHtml, querySelector, querySelectorAll } from '~/utils/dom';
+import {
+	getAttribute,
+	getText,
+	parseHtml,
+	querySelector,
+	querySelectorAll,
+} from '~/utils/dom';
 
 /**
  * Fetches and extracts the start and end dates for a specific event.
@@ -106,9 +112,12 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 
 		const date = await getEventDates(id);
 
+		const imgEl = querySelector(element, '.event-item-thumb img');
+		const logoSrc = imgEl ? getAttribute(imgEl, 'src') || '' : '';
+		const logo = logoSrc.startsWith('//') ? `https:${logoSrc}` : logoSrc;
+
 		const prizePoolElement = querySelector(element, '.event-item-inner .mod-prize');
-		// @ts-expect-error The `data` property does exist but is not typed
-		const rawPrizePool = prizePoolElement?.children[0]?.data?.trim() ?? null;
+		const rawPrizePool = prizePoolElement ? getText(prizePoolElement).trim() : null;
 		const parsedPrizePool = EventPrizePoolSchema.safeParse(rawPrizePool);
 		const prizePool = parsedPrizePool.success ? parsedPrizePool.data : null;
 
@@ -121,12 +130,17 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 		const regionCode = parsedRegion.success ? parsedRegion.data : null;
 		const region = regionCode ? { code: regionCode } : null;
 
+		const titleElement = querySelector(element, '.event-item-title');
+		const title = titleElement ? getText(titleElement) : '';
+
 		events.push({
 			date,
 			id,
-			prizePool,
+			logo,
+			prize: prizePool,
 			region,
 			status: 'completed',
+			title,
 			url: url.href,
 		});
 	}
@@ -136,23 +150,25 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
 export async function getEvents(): Promise<Array<z.infer<typeof EventSchema>>> {
-	const eventsUrl = new URL('/events', BASE_VLR_URL);
-	const response = await fetch(eventsUrl);
+	// const eventsUrl = new URL('/events', BASE_VLR_URL);
+	// const response = await fetch(eventsUrl);
 
-	// TODO(@nurodev): Add proper error handling
-	if (!response.ok) return [];
+	// // TODO(@nurodev): Add proper error handling
+	// if (!response.ok) return [];
 
-	const html = await response.text();
-	const doc = parseHtml(html);
+	// const html = await response.text();
+	// const doc = parseHtml(html);
 
-	const pagesContainer = querySelector(doc, '.action-container-pages');
-	const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
+	// const pagesContainer = querySelector(doc, '.action-container-pages');
+	// const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
 
-	const events = await Promise.all(
-		Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
-			getPageEvents(page),
-		),
-	);
+	// const events = await Promise.all(
+	// 	Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
+	// 		getPageEvents(page),
+	// 	),
+	// );
 
-	return events.flat();
+	// return events.flat();
+
+	return getPageEvents(1);
 }
