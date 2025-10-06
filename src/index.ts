@@ -71,6 +71,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 				query: z.object({
 					cursor: z.string().nullish(),
 					limit: z.coerce.number().int().positive().max(100).default(20),
+					order: z.enum(['asc', 'desc']).default('desc'),
 					status: EventStatusEnum.optional(),
 				}),
 			},
@@ -90,11 +91,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			},
 		}),
 		async (c) => {
-			const { status, cursor, limit } = c.req.valid('query');
-
-			const prefixSegments = ['events'];
-			if (status) prefixSegments.push(status);
-			const prefix = prefixSegments.join('/');
+			const { cursor, limit, order, status } = c.req.valid('query');
 
 			const {
 				// @ts-expect-error KV list types restrict the `cursor` property behind a union.
@@ -103,7 +100,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			} = await c.env.KV.list({
 				cursor,
 				limit,
-				prefix,
+				prefix: 'events/',
 			});
 			if (!keys.length)
 				return c.json({
