@@ -4,7 +4,17 @@ import { BASE_VLR_URL } from '~/constants';
 import { EventPrizePoolSchema, EventRegionCodeEnum, type EventSchema } from '~/schemas';
 import { getAttribute, parseHtml, querySelector, querySelectorAll } from '~/utils/dom';
 
-// TODO(@nurodev): Add JSDoc comments and examples for all functions
+/**
+ * Fetches and extracts the start and end dates for a specific event.
+ *
+ * Parses the event page HTML to locate date information and handles multiple date formats:
+ * - Single comma format: "Month Day - Day, Year" (e.g., "January 15 - 20, 2024")
+ * - Double comma format: "Month Day, Year - Month Day, Year" (e.g., "January 15, 2024 - January 20, 2024")
+ *
+ * @param eventId {number} - The unique identifier of the event to fetch dates for.
+ *
+ * @returns A promise that resolves to an object containing start and end dates, or null if the dates cannot be fetched or parsed.
+ */
 async function getEventDates(
 	eventId: number,
 ): Promise<{ start: Date; end: Date } | null> {
@@ -26,18 +36,41 @@ async function getEventDates(
 	// @ts-expect-error The `data` property does exist but is not typed
 	const data = dateElement.data;
 	const value = (data as string)?.trim() ?? null;
-	const [start, end] = value.split(' - ');
 
-	return {
-		start: new Date(start),
-		end: new Date(end),
-	};
+	const numCommas = (value?.match(/,/g) ?? []).length;
+	switch (numCommas) {
+		case 1: {
+			const regex = /(\w+)\s+(\d+)\s*-\s*(\d+),\s*(\d{4})/;
+			const match = value.match(regex);
+			if (!match) {
+				console.warn('Unexpected date format:', value);
+				return null;
+			}
+
+			const [_, month, startDay, endDay, year] = match;
+			return {
+				start: new Date(`${month} ${startDay}, ${year}`),
+				end: new Date(`${month} ${endDay}, ${year}`),
+			};
+		}
+		case 2: {
+			const [start, end] = value.split(' - ');
+			return {
+				start: new Date(start),
+				end: new Date(end),
+			};
+		}
+		default: {
+			console.warn('Unexpected date format:', value);
+			return null;
+		}
+	}
 }
 
 /**
  * Fetches and parses events from a specific page number.
  *
- * @param page - The page number to fetch events from.
+ * @param page {number} - The page number to fetch events from.
  *
  * @returns A promise that resolves to an array of events found on the specified page.
  */
