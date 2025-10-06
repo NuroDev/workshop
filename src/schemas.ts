@@ -59,9 +59,11 @@ export const EventSchema = z
 			})
 			.nullable(),
 		id: z.number().int().positive(),
-		prizePool: EventPrizePoolSchema,
+		logo: z.url(),
+		prize: EventPrizePoolSchema,
 		region: z.object({ code: EventRegionCodeEnum }).nullable(),
 		status: EventStatusEnum,
+		title: z.string(),
 		url: z.url().openapi({
 			description: 'The URL to the event on VLR.gg',
 			example: 'https://www.vlr.gg/event/1234/example-event',
