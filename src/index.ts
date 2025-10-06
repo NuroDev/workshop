@@ -2,7 +2,8 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { controller } from '~/cron';
-import { EventSchema, EventStatusEnum } from '~/schemas';
+import { getDb } from '~/db';
+import { event } from '~/db/zod';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>()
 	// GET /health
@@ -41,10 +42,10 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			path: '/events',
 			request: {
 				query: z.object({
-					cursor: z.string().nullish(),
+					cursor: z.coerce.number().int().positive().nullish(),
 					limit: z.coerce.number().int().positive().max(100).default(20),
 					order: z.enum(['asc', 'desc']).default('desc'),
-					status: EventStatusEnum.optional(),
+					status: event.select.shape.status.optional(),
 				}),
 			},
 			responses: {
@@ -52,8 +53,8 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					content: {
 						'application/json': {
 							schema: z.object({
-								cursor: z.string().nullish(),
-								data: z.array(EventSchema),
+								cursor: z.number().int().positive().nullish(),
+								data: z.array(event.select),
 								error: z.null(),
 							}),
 						},
@@ -65,33 +66,11 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 		async (c) => {
 			const { cursor, limit, order, status } = c.req.valid('query');
 
-			const {
-				// @ts-expect-error KV list types restrict the `cursor` property behind a union.
-				cursor: nextCursor = null,
-				keys,
-			} = await c.env.KV.list({
-				cursor,
-				limit,
-				prefix: 'events/',
-			});
-			if (!keys.length)
-				return c.json({
-					cursor: nextCursor,
-					data: [],
-					error: null,
-				});
-
-			const dataMap = await c.env.KV.get<Array<z.infer<typeof EventSchema>>>(
-				keys.map((k) => k.name),
-				'json',
-			);
-			const data = Array.from(dataMap.values())
-				.filter((v) => v !== null)
-				.flat();
+			const db = getDb(c.env.DB);
 
 			return c.json({
-				cursor: nextCursor,
-				data,
+				cursor: null,
+				data: [],
 				error: null,
 			});
 		},
