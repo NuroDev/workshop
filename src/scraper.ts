@@ -135,7 +135,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof EventSc
 }
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
-export async function getCompletedEvents(): Promise<Array<z.infer<typeof EventSchema>>> {
+export async function getEvents(): Promise<Array<z.infer<typeof EventSchema>>> {
 	const eventsUrl = new URL('/events', BASE_VLR_URL);
 	const response = await fetch(eventsUrl);
 
@@ -155,22 +155,4 @@ export async function getCompletedEvents(): Promise<Array<z.infer<typeof EventSc
 	);
 
 	return events.flat();
-}
-
-// TODO(@nurodev): Add JSDoc comments and examples for all functions
-export async function getUpcomingEvents(): Promise<Array<z.infer<typeof EventSchema>>> {
-	const eventsUrl = new URL('/events', BASE_VLR_URL);
-	const response = await fetch(eventsUrl);
-
-	// TODO(@nurodev): Add proper error handling
-	if (!response.ok) return [];
-
-	const html = await response.text();
-	const _doc = parseHtml(html);
-
-	const events = new Array<z.infer<typeof EventSchema>>();
-
-	// TODO(@nurodev): Add DOM parsing logic once some more events are available on VLR.gg
-
-	return events;
 }
