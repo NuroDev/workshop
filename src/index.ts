@@ -1,8 +1,9 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
+import { asc, desc, eq } from 'drizzle-orm';
 
 import { controller } from '~/cron';
-import { getDb } from '~/db';
+import { getDb, schema } from '~/db';
 import { event } from '~/db/zod';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>()
@@ -42,7 +43,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			path: '/events',
 			request: {
 				query: z.object({
-					cursor: z.coerce.number().int().positive().nullish(),
+					// cursor: z.coerce.number().int().positive().nullish(),
 					limit: z.coerce.number().int().positive().max(100).default(20),
 					order: z.enum(['asc', 'desc']).default('desc'),
 					status: event.select.shape.status.optional(),
@@ -53,7 +54,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					content: {
 						'application/json': {
 							schema: z.object({
-								cursor: z.number().int().positive().nullish(),
+								// cursor: z.number().int().positive().nullish(),
 								data: z.array(event.select),
 								error: z.null(),
 							}),
@@ -64,13 +65,41 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			},
 		}),
 		async (c) => {
-			const { cursor, limit, order, status } = c.req.valid('query');
+			const {
+				// cursor,
+				limit,
+				order,
+				status,
+			} = c.req.valid('query');
 
 			const db = getDb(c.env.DB);
 
+			const query = db
+				.select({
+					dateEnd: schema.events.dateEnd,
+					dateStart: schema.events.dateStart,
+					id: schema.events.id,
+					logo: schema.events.logo,
+					prize: schema.events.prize,
+					regionCode: schema.events.regionCode,
+					status: schema.events.status,
+					title: schema.events.title,
+					url: schema.events.url,
+				})
+				.from(schema.events)
+				.limit(limit)
+				.orderBy(
+					order === 'asc'
+						? asc(schema.events.dateStart)
+						: desc(schema.events.dateStart),
+				);
+
+			if (status) query.where(eq(schema.events.status, status));
+			const events = await query;
+
 			return c.json({
 				cursor: null,
-				data: [],
+				data: events,
 				error: null,
 			});
 		},
