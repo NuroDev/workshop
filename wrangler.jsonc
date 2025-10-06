@@ -3,6 +3,13 @@
 	"name": "valor",
 	"main": "src/index.ts",
 	"compatibility_date": "2025-10-03",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "valor",
+			"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8"
+		}
+	],
 	"env": {
 		"development": {
 			"vars": {
