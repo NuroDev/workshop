@@ -142,11 +142,13 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 			'.event-item-inner div .mod-location i',
 		);
 
-		// TODO(@nurodev): Add region code validation
-		const rawRegionCode = regionElement?.attribs.class.replace(
-			'flag mod-',
-			'',
-		) as string;
+		// Skip events without a region code since it's required
+		if (!regionElement?.attribs?.class) {
+			console.warn(`Event ${id} is missing a region code, skipping`);
+			continue;
+		}
+
+		const rawRegionCode = regionElement.attribs.class.replace('flag mod-', '');
 		const parsedRegionCode = rawRegionCode as z.infer<
 			typeof event.select.shape.regionCode
 		>;
@@ -172,23 +174,25 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 
 // TODO(@nurodev): Add JSDoc comments and examples for all functions
 export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> {
-	const eventsUrl = new URL('/events', BASE_VLR_URL);
-	const response = await fetch(eventsUrl);
+	// const eventsUrl = new URL('/events', BASE_VLR_URL);
+	// const response = await fetch(eventsUrl);
 
-	// TODO(@nurodev): Add proper error handling
-	if (!response.ok) return [];
+	// // TODO(@nurodev): Add proper error handling
+	// if (!response.ok) return [];
 
-	const html = await response.text();
-	const doc = parseHtml(html);
+	// const html = await response.text();
+	// const doc = parseHtml(html);
 
-	const pagesContainer = querySelector(doc, '.action-container-pages');
-	const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
+	// const pagesContainer = querySelector(doc, '.action-container-pages');
+	// const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
 
-	const events = await Promise.all(
-		Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
-			getPageEvents(page),
-		),
-	);
+	// const events = await Promise.all(
+	// 	Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
+	// 		getPageEvents(page),
+	// 	),
+	// );
 
-	return events.flat();
+	// return events.flat();
+
+	return getPageEvents(1);
 }
