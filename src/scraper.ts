@@ -1,6 +1,5 @@
 import type { z } from 'zod';
 
-import { BASE_VLR_URL } from '~/constants';
 import { EventPrizePoolSchema, EventRegionCodeEnum, type EventSchema } from '~/schemas';
 import {
 	getAttribute,
@@ -9,6 +8,8 @@ import {
 	querySelector,
 	querySelectorAll,
 } from '~/utils/dom';
+
+const BASE_VLR_URL = 'https://www.vlr.gg';
 
 /**
  * Fetches and extracts the start and end dates for a specific event.
