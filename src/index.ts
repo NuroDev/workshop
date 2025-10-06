@@ -1,6 +1,6 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 
 import { controller } from '~/cron';
 import { getDb, schema } from '~/db';
@@ -43,7 +43,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			path: '/events',
 			request: {
 				query: z.object({
-					// cursor: z.coerce.number().int().positive().nullish(),
+					cursor: z.iso.datetime().nullish(),
 					limit: z.coerce.number().int().positive().max(100).default(20),
 					order: z.enum(['asc', 'desc']).default('desc'),
 					status: event.select.shape.status.optional(),
@@ -54,7 +54,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					content: {
 						'application/json': {
 							schema: z.object({
-								// cursor: z.number().int().positive().nullish(),
+								cursor: z.iso.datetime().nullish(),
 								data: z.array(event.select),
 								error: z.null(),
 							}),
@@ -65,16 +65,20 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 			},
 		}),
 		async (c) => {
-			const {
-				// cursor,
-				limit,
-				order,
-				status,
-			} = c.req.valid('query');
+			const { cursor, limit, order, status } = c.req.valid('query');
 
 			const db = getDb(c.env.DB);
+			const isAsc = order === 'asc';
 
-			const query = db
+			const filters = [
+				cursor &&
+					(isAsc
+						? gt(schema.events.dateStart, new Date(cursor))
+						: lt(schema.events.dateStart, new Date(cursor))),
+				status && eq(schema.events.status, status),
+			].filter((v) => !!v);
+
+			const events = await db
 				.select({
 					dateEnd: schema.events.dateEnd,
 					dateStart: schema.events.dateStart,
@@ -87,18 +91,18 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					url: schema.events.url,
 				})
 				.from(schema.events)
-				.limit(limit)
+				.where(filters.length > 0 ? and(...filters) : undefined)
 				.orderBy(
-					order === 'asc'
-						? asc(schema.events.dateStart)
-						: desc(schema.events.dateStart),
-				);
+					isAsc ? asc(schema.events.dateStart) : desc(schema.events.dateStart),
+					isAsc ? asc(schema.events.id) : desc(schema.events.id),
+				)
+				.limit(limit);
 
-			if (status) query.where(eq(schema.events.status, status));
-			const events = await query;
+			const nextCursor =
+				events.length === limit ? events[events.length - 1].dateStart : null;
 
 			return c.json({
-				cursor: null,
+				cursor: nextCursor,
 				data: events,
 				error: null,
 			});
