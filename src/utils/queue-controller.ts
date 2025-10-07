@@ -25,6 +25,14 @@ type ZodQueueHandler<E, S extends z.ZodType> = (
 
 type PayloadQueueHandler<E, P> = (context: QueueContext<E, P>) => void | Promise<void>;
 
+type SendMethods<H extends Record<string, unknown>> = {
+	[K in keyof H]: H[K] extends void
+		? () => Promise<void>
+		: H[K] extends undefined
+			? () => Promise<void>
+			: (payload: H[K]) => Promise<void>;
+};
+
 export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	private _binding: KeysOfType<E, Queue>;
 	private _handlers = new Map<
@@ -54,7 +62,7 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 		type: T,
 		schemaOrHandler: S | EmptyQueueHandler<E> | PayloadQueueHandler<E, unknown>,
 		maybeHandler?: ZodQueueHandler<E, S> | EmptyQueueHandler<E>,
-	): QueueController<E, H> {
+	): QueueController<E, H & Record<T, S extends z.ZodType ? z.infer<S> : void>> {
 		if (maybeHandler) {
 			this._schemas.set(type, schemaOrHandler as S);
 			this._handlers.set(type, maybeHandler);
@@ -69,13 +77,13 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 		return this;
 	}
 
-	async send<K extends keyof H>(
-		type: K,
-		...args: H[K] extends undefined ? [] : [payload: H[K]]
-	): Promise<void> {
-		const [payload] = args;
-		const binding = env[this._binding as keyof Env] as Queue;
-		await binding.send({ type, payload });
+	get send(): SendMethods<H> {
+		return new Proxy({} as SendMethods<H>, {
+			get: (_, type: string) => async (payload?: unknown) => {
+				const binding = env[this._binding as keyof Env] as Queue;
+				await binding.send({ type, payload });
+			},
+		});
 	}
 
 	process = async (
