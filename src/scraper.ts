@@ -172,7 +172,11 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 	return events;
 }
 
-// TODO(@nurodev): Add JSDoc comments and examples for all functions
+/**
+ * Fetches and aggregates all events across multiple pages.
+ *
+ * @returns A promise that resolves to an array of all events.
+ */
 export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> {
 	const eventsUrl = new URL('/events', BASE_VLR_URL);
 	const response = await fetch(eventsUrl);
