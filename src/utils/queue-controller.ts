@@ -1,0 +1,100 @@
+import type { z } from 'zod';
+
+export type QueueBody = {
+	payload?: unknown;
+	type: string;
+};
+
+type QueueContext<E, P = never> = [P] extends [never]
+	? { env: E }
+	: [P] extends [undefined]
+		? { env: E }
+		: { env: E; payload: P };
+
+type EmptyQueueHandler<E> = (context: QueueContext<E>) => void | Promise<void>;
+
+type ZodQueueHandler<E, S extends z.ZodType> = (
+	context: QueueContext<E, z.infer<S>>,
+) => void | Promise<void>;
+
+type PayloadQueueHandler<E, P> = (context: QueueContext<E, P>) => void | Promise<void>;
+
+export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
+	private _handlers = new Map<
+		string,
+		| EmptyQueueHandler<E>
+		| ZodQueueHandler<E, z.ZodType>
+		| PayloadQueueHandler<E, unknown>
+	>();
+	private _schemas = new Map<string, z.ZodType>();
+
+	handler<T extends string>(
+		type: T,
+		handler: EmptyQueueHandler<E>,
+	): QueueController<E, H & Record<T, void>>;
+
+	handler<T extends string, S extends z.ZodType>(
+		type: T,
+		schema: S,
+		handler: ZodQueueHandler<E, S>,
+	): QueueController<E, H & Record<T, z.infer<S>>>;
+
+	handler<T extends string, S extends z.ZodType>(
+		type: T,
+		schemaOrHandler: S | EmptyQueueHandler<E> | PayloadQueueHandler<E, unknown>,
+		maybeHandler?: ZodQueueHandler<E, S> | EmptyQueueHandler<E>,
+	): QueueController<E, H> {
+		if (maybeHandler) {
+			this._schemas.set(type, schemaOrHandler as S);
+			this._handlers.set(type, maybeHandler);
+			return this;
+		}
+
+		this._handlers.set(
+			type,
+			schemaOrHandler as EmptyQueueHandler<E> | PayloadQueueHandler<E, unknown>,
+		);
+
+		return this;
+	}
+
+	async send<K extends keyof H>(
+		binding: Queue,
+		type: K,
+		...args: H[K] extends undefined ? [] : [payload: H[K]]
+	): Promise<void> {
+		const [payload] = args;
+		await binding.send({ type, payload });
+	}
+
+	process = async (
+		batch: MessageBatch<QueueBody>,
+		env: E,
+		_ctx: ExecutionContext,
+	): Promise<void> => {
+		for (const message of batch.messages) {
+			const { type, payload } = message.body;
+			const handler = this._handlers.get(type);
+
+			if (!handler) {
+				console.error(`No handler found for message type: ${type}`);
+				message.retry();
+				continue;
+			}
+
+			try {
+				const schema = this._schemas.get(type);
+				const validatedPayload = schema ? schema.parse(payload) : payload;
+
+				await handler({
+					env,
+					payload: validatedPayload,
+				});
+				message.ack();
+			} catch (error) {
+				console.error(`Error processing message type ${type}:`, error);
+				message.retry();
+			}
+		}
+	};
+}
