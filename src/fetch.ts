@@ -108,6 +108,57 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 		},
 	)
 
+	// GET /events/:id
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/events/:id',
+			request: {
+				params: z.object({
+					id: z.coerce.number().int().positive(),
+				}),
+			},
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: event.select.nullable(),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'All upcoming & completed events',
+				},
+			},
+		}),
+		async (c) => {
+			const { id } = c.req.valid('param');
+
+			const db = getDb(c.env.DB);
+
+			const events = await db
+				.select({
+					dateEnd: schema.events.dateEnd,
+					dateStart: schema.events.dateStart,
+					id: schema.events.id,
+					logo: schema.events.logo,
+					prize: schema.events.prize,
+					regionCode: schema.events.regionCode,
+					status: schema.events.status,
+					title: schema.events.title,
+					url: schema.events.url,
+				})
+				.from(schema.events)
+				.where(eq(schema.events.id, id));
+
+			return c.json({
+				data: events.length > 0 ? events[0] : null,
+				error: null,
+			});
+		},
+	)
+
 	.doc('/spec.json', (c) => ({
 		info: {
 			description: 'Unofficial VLR.gg API',
