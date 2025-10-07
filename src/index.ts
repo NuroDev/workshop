@@ -1,5 +1,5 @@
 import { app } from '~/fetch';
-import { controller } from '~/schedule';
+import { controller } from '~/scheduled';
 
 export default {
 	fetch: app.fetch,
