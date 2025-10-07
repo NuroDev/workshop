@@ -41,8 +41,3 @@ controller.cron('*/30 * * * *', async (c) => {
 			});
 	}
 });
-
-// Fetch, parse & store all currently on-going matches every minute
-controller.cron('* * * * *', () => {
-	console.info('Running tasks every minute...');
-});
