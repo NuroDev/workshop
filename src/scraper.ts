@@ -50,7 +50,7 @@ async function getEventDates(
 			const regex = /(\w+)\s+(\d+)\s*-\s*(\d+),\s*(\d{4})/;
 			const match = value.match(regex);
 			if (!match) {
-				console.warn('Unexpected date format:', value);
+				console.warn('Unexpected date format:', { date: value, id: eventId });
 				return null;
 			}
 
@@ -68,7 +68,7 @@ async function getEventDates(
 			};
 		}
 		default: {
-			console.warn('Unexpected date format:', value);
+			console.warn('Unexpected date format:', { date: value, id: eventId });
 			return null;
 		}
 	}
