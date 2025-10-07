@@ -5,7 +5,7 @@ type ScheduleHandler<E> = (
 	},
 ) => void | Promise<void>;
 
-export class CronController<E = Env> {
+export class ScheduleController<E = Env> {
 	private _jobs: Array<{
 		handler: ScheduleHandler<E>;
 		schedule: string;
