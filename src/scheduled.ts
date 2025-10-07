@@ -2,7 +2,7 @@ import { getDb, schema } from '~/db';
 import { ScheduleController } from '~/utils/schedule-controller';
 import { getEvents } from '~/utils/scraper';
 
-export const controller = new ScheduleController()
+export const scheduled = new ScheduleController()
 
 	// Fetch, parse & store all upcoming events every hour
 	.cron('*/30 * * * *', async (c) => {

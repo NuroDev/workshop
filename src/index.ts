@@ -1,7 +1,7 @@
 import { app } from '~/fetch';
-import { controller } from '~/scheduled';
+import { scheduled } from '~/scheduled';
 
 export default {
 	fetch: app.fetch,
-	scheduled: controller.scheduled,
+	scheduled: scheduled.scheduled,
 } satisfies ExportedHandler<Env>;
