@@ -1,9 +1,15 @@
+import { env } from 'cloudflare:workers';
+
 import type { z } from 'zod';
 
 export type QueueBody = {
 	payload?: unknown;
 	type: string;
 };
+
+type KeysOfType<T, V> = {
+	[K in keyof T]: T[K] extends V ? K : never;
+}[keyof T];
 
 type QueueContext<E, P = never> = [P] extends [never]
 	? { env: E }
@@ -20,6 +26,7 @@ type ZodQueueHandler<E, S extends z.ZodType> = (
 type PayloadQueueHandler<E, P> = (context: QueueContext<E, P>) => void | Promise<void>;
 
 export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
+	private _binding: KeysOfType<E, Queue>;
 	private _handlers = new Map<
 		string,
 		| EmptyQueueHandler<E>
@@ -27,6 +34,10 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 		| PayloadQueueHandler<E, unknown>
 	>();
 	private _schemas = new Map<string, z.ZodType>();
+
+	constructor(binding: KeysOfType<E, Queue>) {
+		this._binding = binding;
+	}
 
 	handler<T extends string>(
 		type: T,
@@ -59,11 +70,11 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	}
 
 	async send<K extends keyof H>(
-		binding: Queue,
 		type: K,
 		...args: H[K] extends undefined ? [] : [payload: H[K]]
 	): Promise<void> {
 		const [payload] = args;
+		const binding = env[this._binding as keyof Env] as Queue;
 		await binding.send({ type, payload });
 	}
 
