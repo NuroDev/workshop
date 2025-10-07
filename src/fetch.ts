@@ -132,6 +132,17 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					},
 					description: 'A single event by ID',
 				},
+				404: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.null(),
+								error: z.null(),
+							}),
+						},
+					},
+					description: 'No event found',
+				},
 			},
 		}),
 		async (c) => {
@@ -154,10 +165,22 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 				.from(schema.events)
 				.where(eq(schema.events.id, id));
 
-			return c.json({
-				data: events.length > 0 ? events[0] : null,
-				error: null,
-			});
+			if (events.length === 1)
+				return c.json(
+					{
+						data: events[0],
+						error: null,
+					},
+					200,
+				);
+
+			return c.json(
+				{
+					data: null,
+					error: null,
+				},
+				404,
+			);
 		},
 	)
 
