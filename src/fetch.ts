@@ -123,12 +123,14 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: event.select.nullable(),
+								data: event.select.nullable().openapi({
+									example: {},
+								}),
 								error: z.null(),
 							}),
 						},
 					},
-					description: 'All upcoming & completed events',
+					description: 'A single event by ID',
 				},
 			},
 		}),
