@@ -8,6 +8,7 @@ import {
 	querySelector,
 	querySelectorAll,
 } from '~/utils/dom';
+import { EventDateRangeSchema } from '~/utils/zod';
 
 const BASE_VLR_URL = 'https://www.vlr.gg';
 
@@ -43,35 +44,13 @@ async function getEventDates(
 	// @ts-expect-error The `data` property does exist but is not typed
 	const data = dateElement.data;
 	const value = (data as string)?.trim() ?? null;
-
-	const numCommas = (value?.match(/,/g) ?? []).length;
-	switch (numCommas) {
-		case 1: {
-			const regex = /(\w+)\s+(\d+)\s*-\s*(\d+),\s*(\d{4})/;
-			const match = value.match(regex);
-			if (!match) {
-				console.warn('Unexpected date format:', { date: value, id: eventId });
-				return null;
-			}
-
-			const [_, month, startDay, endDay, year] = match;
-			return {
-				start: new Date(`${month} ${startDay}, ${year}`),
-				end: new Date(`${month} ${endDay}, ${year}`),
-			};
-		}
-		case 2: {
-			const [start, end] = value.split(' - ');
-			return {
-				start: new Date(start),
-				end: new Date(end),
-			};
-		}
-		default: {
-			console.warn('Unexpected date format:', { date: value, id: eventId });
-			return null;
-		}
+	const parsedValue = EventDateRangeSchema.safeParse(value);
+	if (!parsedValue.success) {
+		console.warn('Unexpected date format:', { date: value, id: eventId });
+		return null;
 	}
+
+	return parsedValue.data;
 }
 
 /**
@@ -154,7 +133,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 		>;
 
 		const titleElement = querySelector(element, '.event-item-title');
-		const title = titleElement ? getText(titleElement) : '';
+		const title = titleElement ? getText(titleElement).replace(/\s+/g, ' ') : '';
 
 		events.push({
 			dateEnd: date?.end ?? null,
