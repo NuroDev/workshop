@@ -186,11 +186,15 @@ export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> 
 	const pagesContainer = querySelector(doc, '.action-container-pages');
 	const numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
 
-	const events = await Promise.all(
-		Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
-			getPageEvents(page),
-		),
-	);
+	const events = new Array<z.infer<typeof event.select>>();
+	for (let page = 1; page <= numPages; page += 1) {
+		const pageEvents = await getPageEvents(page);
+		events.push(...pageEvents);
 
-	return events.flat();
+		// To try to avoid getting rate limited
+		// TODO(@nurodev): Implement exponential backoff in case of rate limiting
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+	}
+
+	return events;
 }
