@@ -21,8 +21,13 @@ export const event = {
 			example: 'https://owcdn.net/img/1234.png',
 		}),
 		prize: (s) =>
-			s.openapi({ description: 'The prize pool of the event', example: 1_000_000 }),
+			s.int().positive().min(0).openapi({
+				description: 'The prize pool of the event',
+				example: 1_000_000,
+			}),
+		regionCode: (s) => s.openapi({ description: 'The region code of the event' }),
 		status: (s) => s.openapi({ description: 'The status of the event' }),
+		title: (s) => s.openapi({ description: 'The title of the event' }),
 		url: z.url().openapi({
 			description: 'The URL to the event on VLR.gg',
 			example: 'https://www.vlr.gg/event/1234/example-event',
