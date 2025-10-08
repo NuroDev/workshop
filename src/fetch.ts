@@ -5,7 +5,18 @@ import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { getDb, schema } from '~/db';
 import { event } from '~/db/zod';
 
-export const app = new OpenAPIHono<{ Bindings: Env }>()
+export const app = new OpenAPIHono<{ Bindings: Env }>({
+	defaultHook: (result, c) => {
+		if (!result.success)
+			return c.json(
+				{
+					data: null,
+					error: result.error,
+				},
+				400,
+			);
+	},
+})
 	// GET /health
 	.openapi(
 		createRoute({
