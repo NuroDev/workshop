@@ -5,21 +5,6 @@ import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { getDb, schema } from '~/db';
 import { event } from '~/db/zod';
 
-const INVALID_REQUEST_RESPONSE = {
-	content: {
-		'application/json': {
-			schema: z.object({
-				data: z.null(),
-				error: z.object({
-					message: z.string(),
-					name: z.string(),
-				}),
-			}),
-		},
-	},
-	description: 'Invalid request parameters',
-};
-
 export const app = new OpenAPIHono<{ Bindings: Env }>({
 	defaultHook: (result, c) => {
 		if (!result.success)
@@ -87,7 +72,21 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					},
 					description: 'All upcoming & completed events',
 				},
-				400: INVALID_REQUEST_RESPONSE,
+				400: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								cursor: z.null(),
+								data: z.null(),
+								error: z.object({
+									message: z.string(),
+									name: z.string(),
+								}),
+							}),
+						},
+					},
+					description: 'Invalid request parameters',
+				},
 			},
 		}),
 		async (c) => {
@@ -162,7 +161,20 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					},
 					description: 'A single event by ID',
 				},
-				400: INVALID_REQUEST_RESPONSE,
+				400: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.null(),
+								error: z.object({
+									message: z.string(),
+									name: z.string(),
+								}),
+							}),
+						},
+					},
+					description: 'Invalid request parameters',
+				},
 				404: {
 					content: {
 						'application/json': {
