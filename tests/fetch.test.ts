@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'bun:test';
+import { env } from 'cloudflare:test';
 import { testClient } from 'hono/testing';
+import { describe, expect, it } from 'vitest';
 
 import { app } from '~/fetch';
 
-const client = testClient(app, {
-	ENVIRONMENT: 'testing',
-});
+const client = testClient(app, env);
 
 describe('fetch', () => {
 	describe('GET /health', () => {
@@ -36,7 +35,7 @@ describe('fetch', () => {
 	});
 
 	describe('GET /', () => {
-		it('should return 200 for the root route', async () => {
+		it('should return 200 for the Scalar UI', async () => {
 			const response = await client.index.$get();
 
 			expect(response.ok).toBe(true);
