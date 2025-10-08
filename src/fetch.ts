@@ -187,7 +187,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 	.doc('/spec.json', (c) => ({
 		info: {
 			description: 'Unofficial VLR.gg API',
-			title: 'VLR.gg API',
+			title: 'API | VLR.gg',
 			version: '1.0.0',
 		},
 		openapi: '3.0.0',
@@ -202,10 +202,10 @@ export const app = new OpenAPIHono<{ Bindings: Env }>()
 	.get(
 		'/',
 		Scalar<{ Bindings: Env }>((c) => ({
-			pageTitle: 'VLR.gg API',
+			pageTitle: 'API | VLR.gg',
 			showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
 			theme: 'saturn',
-			title: 'VLR.gg API',
+			title: 'API | VLR.gg',
 			url: '/spec.json',
 		})),
 	);
