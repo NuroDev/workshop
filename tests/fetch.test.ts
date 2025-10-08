@@ -47,4 +47,23 @@ describe('fetch', () => {
 			expect(html).toMatchSnapshot();
 		});
 	});
+
+	describe('GET /events', () => {
+		it('should return 200 with empty events list', async () => {
+			const response = await client.events.$get({
+				query: {},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+
+			expect(json).toMatchObject({
+				cursor: null,
+				data: [],
+				error: null,
+			});
+		});
+	});
 });
