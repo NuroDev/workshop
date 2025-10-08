@@ -5,8 +5,10 @@ import {
 } from '@cloudflare/vitest-pool-workers/config';
 
 export default defineWorkersProject(async () => {
-	const migrationsPath = path.join(__dirname, 'src', 'db', 'migrations');
-	const migrations = await readD1Migrations(migrationsPath);
+	const [migrations, seedData] = await Promise.all([
+		readD1Migrations(path.join(__dirname, 'src', 'db', 'migrations')),
+		readD1Migrations(path.join(__dirname, 'tests', 'fixtures', 'seed')),
+	]);
 
 	return {
 		resolve: {
@@ -22,6 +24,7 @@ export default defineWorkersProject(async () => {
 					miniflare: {
 						bindings: {
 							TEST_MIGRATIONS: migrations,
+							TEST_SEED_DATA: seedData,
 						},
 					},
 					wrangler: {
