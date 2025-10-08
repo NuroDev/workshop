@@ -1,0 +1,80 @@
+INSERT INTO
+  events (
+    id,
+    title,
+    status,
+    date_start,
+    date_end,
+    logo,
+    url,
+    region_code,
+    prize,
+    created_at,
+    updated_at
+  )
+VALUES
+  (
+    1,
+    'VCT Masters Tokyo',
+    'completed',
+    1717200000000,
+    1718409600000,
+    'https://owcdn.net/img/1.png',
+    'https://www.vlr.gg/event/1',
+    'jp',
+    1000000,
+    1717200000000,
+    1717200000000
+  ),
+  (
+    2,
+    'VCT Champions LA',
+    'completed',
+    1722470400000,
+    1724112000000,
+    'https://owcdn.net/img/2.png',
+    'https://www.vlr.gg/event/2',
+    'us',
+    2000000,
+    1722470400000,
+    1722470400000
+  ),
+  (
+    3,
+    'VCT Lock//In',
+    'upcoming',
+    1738368000000,
+    1740700800000,
+    'https://owcdn.net/img/3.png',
+    'https://www.vlr.gg/event/3',
+    'br',
+    500000,
+    1738368000000,
+    1738368000000
+  ),
+  (
+    4,
+    'VCT Pacific League',
+    'upcoming',
+    1740787200000,
+    1748563200000,
+    'https://owcdn.net/img/4.png',
+    'https://www.vlr.gg/event/4',
+    'kr',
+    750000,
+    1740787200000,
+    1740787200000
+  ),
+  (
+    5,
+    'Game Changers Championship',
+    'upcoming',
+    1743465600000,
+    1744675200000,
+    'https://owcdn.net/img/5.png',
+    'https://www.vlr.gg/event/5',
+    'eu',
+    300000,
+    1743465600000,
+    1743465600000
+  );

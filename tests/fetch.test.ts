@@ -49,7 +49,9 @@ describe('fetch', () => {
 	});
 
 	describe('GET /events', () => {
-		it('should return 200 with empty events list', async () => {
+		it('should return 200 with empty events list when no data exists', async () => {
+			await env.DB.exec('DELETE FROM events;');
+
 			const response = await client.events.$get({
 				query: {},
 			});
