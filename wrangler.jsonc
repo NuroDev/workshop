@@ -17,6 +17,11 @@
 				"ENVIRONMENT": "development"
 			}
 		},
+		"testing": {
+			"vars": {
+				"ENVIRONMENT": "testing"
+			}
+		},
 		"production": {
 			"vars": {
 				"ENVIRONMENT": "production"
