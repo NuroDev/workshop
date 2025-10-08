@@ -36,7 +36,11 @@
 
 		/* Skip type checking all .d.ts files. */
 		"skipLibCheck": true,
-		"types": ["@types/bun", "./worker-configuration.d.ts"],
+		"types": [
+			"@cloudflare/vitest-pool-workers",
+			"@types/bun",
+			"./worker-configuration.d.ts"
+		],
 
 		/* Add custom import path aliases */
 		"baseUrl": ".",
