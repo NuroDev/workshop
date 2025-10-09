@@ -1,6 +1,6 @@
 import { getDb, schema } from '~/db';
+import { getEvents } from '~/scraper/events';
 import { ScheduleController } from '~/utils/schedule-controller';
-import { getEvents } from '~/utils/scraper';
 
 export const scheduled = new ScheduleController()
 
