@@ -11,7 +11,9 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 			return c.json(
 				{
 					data: null,
-					error: result.error,
+					error: {
+						message: z.prettifyError(result.error),
+					},
 				},
 				400,
 			);
@@ -80,7 +82,6 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 								data: z.null(),
 								error: z.object({
 									message: z.string(),
-									name: z.string(),
 								}),
 							}),
 						},
@@ -135,6 +136,19 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 				200,
 			);
 		},
+		(result, c) => {
+			if (!result.success)
+				return c.json(
+					{
+						cursor: null,
+						data: null,
+						error: {
+							message: z.prettifyError(result.error),
+						},
+					},
+					400,
+				);
+		},
 	)
 
 	// GET /events/:id
@@ -168,7 +182,6 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 								data: z.null(),
 								error: z.object({
 									message: z.string(),
-									name: z.string(),
 								}),
 							}),
 						},
