@@ -33,6 +33,7 @@ type SendMethods<H extends Record<string, unknown>> = {
 			: (payload: H[K]) => Promise<void>;
 };
 
+// biome-ignore lint/complexity/noBannedTypes: We require an empty object type here
 export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	private _binding: KeysOfType<E, Queue>;
 	private _handlers = new Map<
@@ -80,7 +81,7 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	get send(): SendMethods<H> {
 		return new Proxy({} as SendMethods<H>, {
 			get: (_, type: string) => async (payload?: unknown) => {
-				const binding = env[this._binding as keyof Env] as Queue;
+				const binding = env[this._binding as keyof Env] as unknown as Queue;
 				await binding.send({ type, payload });
 			},
 		});
