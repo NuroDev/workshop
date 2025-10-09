@@ -25,8 +25,8 @@ bun run start
 # Run tests
 bun test
 
-# Run tests for a single file
-bun test path/to/file.test.ts
+# Run tests in watch mode
+bun run test:watch
 ```
 
 ### Code Quality
@@ -70,21 +70,26 @@ bun run deploy
 ### Core Components
 
 **Entry Point (`src/index.ts`)**
-- Hono OpenAPIHono app with Zod validation
-- Defines API routes (currently `/health` and `/events`)
 - Exports both HTTP handler (`fetch`) and scheduled handler (`scheduled`)
-- Scalar documentation at root `/`
+- HTTP handler comes from `src/fetch.ts`
+- Scheduled handler comes from `src/scheduled.ts`
 
-**Scraper (`src/scraper.ts`)**
+**HTTP API (`src/fetch.ts`)**
+- Hono OpenAPIHono app with Zod validation
+- Defines API routes (currently `/health`, `/events`, `/events/:id`)
+- Scalar documentation at root `/`
+- Custom error hook returns 400 with `{ data: null, error: { message } }` format
+
+**Scraper (`src/utils/scraper.ts`)**
 - Web scraping logic for VLR.gg
-- `getEvents()` - Main function that scrapes events across multiple pages
+- `getEvents()` - Fetches all events across multiple pages
 - `getEventDates()` - Fetches detailed date info for individual events
-- Uses custom DOM utilities for HTML parsing (not cheerio/jsdom)
+- Uses custom DOM utilities (not cheerio/jsdom)
 - Sequential page fetching with 1.5s delay to avoid rate limiting
 - Handles multiple date formats via `EventDateRangeSchema`
 
-**Cron Jobs (`src/cron.ts`)**
-- Uses custom `CronController` class (not standard Cloudflare syntax)
+**Scheduled Jobs (`src/scheduled.ts`)**
+- Uses custom `ScheduleController` class (not standard Cloudflare syntax)
 - Configured to run every 30 minutes (`*/30 * * * *`)
 - Fetches events via scraper and upserts into D1 database
 - Uses `onConflictDoUpdate` for idempotent updates
@@ -104,7 +109,7 @@ bun run deploy
 - Supports class selectors (`.foo`), tag selectors (`div`), and descendant selectors (`.parent .child`)
 - Helper functions: `hasClass`, `getChildren`, `removeChildren`, `filter`, `map`, `eq`, `first`
 
-**Cron Controller (`src/utils/cron-controller.ts`)**
+**Schedule Controller (`src/utils/schedule-controller.ts`)**
 - Custom wrapper for Cloudflare scheduled events
 - Fluent API: `controller.cron(schedule, handler).cron(schedule, handler)`
 - Matches scheduled jobs by cron string and executes handlers
@@ -132,17 +137,18 @@ bun run deploy
 
 ### Testing
 
-- Uses Bun's built-in test runner
-- MSW (Mock Service Worker) for HTTP mocking
-- Test fixtures in `tests/fixtures/` (HTML snapshots from VLR.gg)
-- Pattern: Mock both events list page and individual event detail pages
+- Uses Vitest with `@cloudflare/vitest-pool-workers`
+- Configured in `vitest.config.ts`
+- Test fixtures in `tests/fixtures/seed/` (SQL seed data)
+- Pattern: Uses `testClient` from `hono/testing` for endpoint testing
+- Setup file at `tests/setup.ts` handles migrations and seeding
 
 ## Development Patterns
 
 ### Adding New Endpoints
 
 1. Define Zod schemas in `src/db/zod.ts` with OpenAPI metadata
-2. Add route using `createRoute` from `@hono/zod-openapi`
+2. Add route using `createRoute` from `@hono/zod-openapi` in `src/fetch.ts`
 3. Chain with `.openapi()` method on the app
 4. Update Scalar docs automatically via `/spec.json`
 
@@ -156,16 +162,16 @@ bun run deploy
 
 ### Adding Scrapers
 
-1. Create scraping function in `src/scraper.ts`
+1. Create scraping function in `src/utils/scraper.ts`
 2. Use DOM utilities from `src/utils/dom.ts` for parsing
 3. Add validation with Zod schemas
 4. Handle errors gracefully (currently just returns null/empty arrays)
 5. Consider rate limiting (use delays between requests)
-6. Add corresponding cron job in `src/cron.ts` if needed
+6. Add corresponding cron job in `src/scheduled.ts` if needed
 
-### Working with Cron Jobs
+### Working with Scheduled Jobs
 
-1. Define handler in `src/cron.ts` using `controller.cron(schedule, handler)`
+1. Define handler in `src/scheduled.ts` using `controller.cron(schedule, handler)`
 2. Add schedule to `wrangler.jsonc` under `triggers.crons`
 3. Test locally with `bun run dev` (includes `--test-scheduled` flag)
 4. Access bindings via `c.env` in handler context
