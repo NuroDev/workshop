@@ -83,11 +83,11 @@ describe('fetch', () => {
 			expect(json.error).toBe(null);
 			expect(json.cursor).toBe(null); // No cursor when results < limit
 			// Should be in descending order by `dateStart` (newest first)
-			expect(json.data[0].title).toBe('Game Changers Championship');
-			expect(json.data[1].title).toBe('VCT Pacific League');
-			expect(json.data[2].title).toBe('VCT Lock//In');
-			expect(json.data[3].title).toBe('VCT Champions LA');
-			expect(json.data[4].title).toBe('VCT Masters Tokyo');
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[1].title).toBe('VCT 2025: Pacific Kickoff');
+			expect(json.data[2].title).toBe('VCT 2025: Americas Kickoff');
+			expect(json.data[3].title).toBe('Valorant Champions 2024');
+			expect(json.data[4].title).toBe('Champions Tour 2023: Masters Tokyo');
 		});
 
 		it('should respect custom limit parameter', async () => {
@@ -104,8 +104,8 @@ describe('fetch', () => {
 
 			expect(json.data).toHaveLength(2);
 			expect(json.cursor).toBeTruthy(); // Should have cursor when more results available
-			expect(json.data[0].title).toBe('Game Changers Championship');
-			expect(json.data[1].title).toBe('VCT Pacific League');
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[1].title).toBe('VCT 2025: Pacific Kickoff');
 		});
 
 		it('should enforce maximum limit of 100', async () => {
@@ -186,11 +186,11 @@ describe('fetch', () => {
 
 			expect(json.data).toHaveLength(5);
 			// Should be in ascending order by `dateStart` (oldest first)
-			expect(json.data[0].title).toBe('VCT Masters Tokyo');
-			expect(json.data[1].title).toBe('VCT Champions LA');
-			expect(json.data[2].title).toBe('VCT Lock//In');
-			expect(json.data[3].title).toBe('VCT Pacific League');
-			expect(json.data[4].title).toBe('Game Changers Championship');
+			expect(json.data[0].title).toBe('Champions Tour 2023: Masters Tokyo');
+			expect(json.data[1].title).toBe('Valorant Champions 2024');
+			expect(json.data[2].title).toBe('VCT 2025: Americas Kickoff');
+			expect(json.data[3].title).toBe('VCT 2025: Pacific Kickoff');
+			expect(json.data[4].title).toBe('Valorant Masters Bangkok 2025');
 		});
 
 		it('should filter by status=completed', async () => {
@@ -208,8 +208,8 @@ describe('fetch', () => {
 
 			expect(json.data).toHaveLength(2);
 			expect(json.data.every((event) => event.status === 'completed')).toBe(true);
-			expect(json.data[0].title).toBe('VCT Champions LA');
-			expect(json.data[1].title).toBe('VCT Masters Tokyo');
+			expect(json.data[0].title).toBe('Valorant Champions 2024');
+			expect(json.data[1].title).toBe('Champions Tour 2023: Masters Tokyo');
 		});
 
 		it('should filter by status=upcoming', async () => {
@@ -227,9 +227,9 @@ describe('fetch', () => {
 
 			expect(json.data).toHaveLength(3);
 			expect(json.data.every((event) => event.status === 'upcoming')).toBe(true);
-			expect(json.data[0].title).toBe('Game Changers Championship');
-			expect(json.data[1].title).toBe('VCT Pacific League');
-			expect(json.data[2].title).toBe('VCT Lock//In');
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[1].title).toBe('VCT 2025: Pacific Kickoff');
+			expect(json.data[2].title).toBe('VCT 2025: Americas Kickoff');
 		});
 
 		it('should handle cursor-based pagination (descending)', async () => {
@@ -284,7 +284,7 @@ describe('fetch', () => {
 
 			expect(firstJson.data).toHaveLength(2);
 			expect(firstJson.cursor).toBeTruthy();
-			expect(firstJson.data[0].title).toBe('VCT Masters Tokyo');
+			expect(firstJson.data[0].title).toBe('Champions Tour 2023: Masters Tokyo');
 
 			const secondResponse = await client.events.$get({
 				query: {
@@ -301,7 +301,7 @@ describe('fetch', () => {
 			if (!secondJson.data) throw new Error('No data returned');
 
 			expect(secondJson.data).toHaveLength(2);
-			expect(secondJson.data[0].title).toBe('VCT Lock//In');
+			expect(secondJson.data[0].title).toBe('VCT 2025: Americas Kickoff');
 		});
 
 		it('should combine status filter with pagination', async () => {
@@ -448,7 +448,7 @@ describe('fetch', () => {
 		it('should return a single event by valid ID', async () => {
 			const response = await client.events[':id'].$get({
 				param: {
-					id: '1',
+					id: '1494',
 				},
 			});
 
@@ -459,13 +459,13 @@ describe('fetch', () => {
 
 			expect(json).toMatchObject({
 				data: {
-					id: 1,
-					title: 'VCT Masters Tokyo',
+					id: 1494,
+					title: 'Champions Tour 2023: Masters Tokyo',
 					status: 'completed',
 					regionCode: 'jp',
 					prize: 1000000,
-					url: 'https://www.vlr.gg/event/1',
-					logo: 'https://owcdn.net/img/1.png',
+					url: 'https://www.vlr.gg/event/1494/champions-tour-2023-masters-tokyo',
+					logo: 'https://owcdn.net/img/603bfd7bf3f54.png',
 				},
 				error: null,
 			});
@@ -474,7 +474,7 @@ describe('fetch', () => {
 		it('should return correct event structure with all required fields', async () => {
 			const response = await client.events[':id'].$get({
 				param: {
-					id: '2',
+					id: '2097',
 				},
 			});
 
@@ -607,7 +607,7 @@ describe('fetch', () => {
 		it('should retrieve different events correctly', async () => {
 			const event3Response = await client.events[':id'].$get({
 				param: {
-					id: '3',
+					id: '2274',
 				},
 			});
 
@@ -616,18 +616,18 @@ describe('fetch', () => {
 
 			const event3Json = await event3Response.json();
 
-			expect(event3Json.data?.title).toBe('VCT Lock//In');
+			expect(event3Json.data?.title).toBe('VCT 2025: Americas Kickoff');
 			expect(event3Json.data?.status).toBe('upcoming');
 
 			const event5Response = await client.events[':id'].$get({
 				param: {
-					id: '5',
+					id: '2281',
 				},
 			});
 
 			expect(event5Response.ok).toBe(true);
 			const event5Json = await event5Response.json();
-			expect(event5Json.data?.title).toBe('Game Changers Championship');
+			expect(event5Json.data?.title).toBe('Valorant Masters Bangkok 2025');
 			expect(event5Json.data?.status).toBe('upcoming');
 		});
 	});
