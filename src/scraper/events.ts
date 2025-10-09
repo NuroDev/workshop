@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { event } from '~/db/zod';
+import { vlr } from '~/utils/client';
 import {
 	getAttribute,
 	getText,
@@ -9,8 +10,6 @@ import {
 	querySelectorAll,
 } from '~/utils/dom';
 import { EventDateRangeSchema } from '~/utils/zod';
-
-const BASE_VLR_URL = 'https://www.vlr.gg';
 
 /**
  * Fetches and extracts the start and end dates for a specific event.
@@ -26,8 +25,11 @@ const BASE_VLR_URL = 'https://www.vlr.gg';
 async function getEventDates(
 	eventId: number,
 ): Promise<{ start: Date; end: Date } | null> {
-	const eventUrl = new URL(`/event/${eventId}`, BASE_VLR_URL);
-	const response = await fetch(eventUrl);
+	const response = await vlr.event[':id'].$get({
+		param: {
+			id: eventId.toString(),
+		},
+	});
 
 	// TODO(@nurodev): Add proper error handling
 	if (!response.ok) return null;
@@ -77,10 +79,11 @@ function transformPrizePool(value: string | null): number | null {
  * @returns A promise that resolves to an array of events found on the specified page.
  */
 async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.select>>> {
-	const eventsUrl = new URL('/events', BASE_VLR_URL);
-	eventsUrl.searchParams.set('page', page.toString());
-
-	const response = await fetch(eventsUrl);
+	const response = await vlr.events.$get({
+		query: {
+			page: page.toString(),
+		},
+	});
 
 	// TODO(@nurodev): Add proper error handling
 	if (!response.ok) return [];
@@ -97,10 +100,10 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 		// TODO(@nurodev): Add proper error handling
 		if (!href) continue;
 
-		const url = new URL(href, BASE_VLR_URL);
+		const url = new URL(href, vlr.index.$url());
 		const rawId =
-			new URLPattern('/event/:id/*', BASE_VLR_URL).exec(url)?.pathname.groups.id ??
-			null;
+			new URLPattern('/event/:id/*', vlr.index.$url().href).exec(url)?.pathname
+				.groups.id ?? null;
 
 		// TODO(@nurodev): Add proper error handling
 		if (!rawId) continue;
@@ -157,8 +160,9 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
  * @returns A promise that resolves to an array of all events.
  */
 export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> {
-	const eventsUrl = new URL('/events', BASE_VLR_URL);
-	const response = await fetch(eventsUrl);
+	const response = await vlr.events.$get({
+		query: {},
+	});
 
 	// TODO(@nurodev): Add proper error handling
 	if (!response.ok) return [];
