@@ -443,4 +443,192 @@ describe('fetch', () => {
 			expect(['completed', 'upcoming']).toContain(event.status);
 		});
 	});
+
+	describe('GET /events/:id', () => {
+		it('should return a single event by valid ID', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: '1',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+
+			expect(json).toMatchObject({
+				data: {
+					id: 1,
+					title: 'VCT Masters Tokyo',
+					status: 'completed',
+					regionCode: 'jp',
+					prize: 1000000,
+					url: 'https://www.vlr.gg/event/1',
+					logo: 'https://owcdn.net/img/1.png',
+				},
+				error: null,
+			});
+		});
+
+		it('should return correct event structure with all required fields', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: '2',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data).toHaveProperty('id');
+			expect(json.data).toHaveProperty('title');
+			expect(json.data).toHaveProperty('status');
+			expect(json.data).toHaveProperty('dateStart');
+			expect(json.data).toHaveProperty('dateEnd');
+			expect(json.data).toHaveProperty('logo');
+			expect(json.data).toHaveProperty('url');
+			expect(json.data).toHaveProperty('regionCode');
+			expect(json.data).toHaveProperty('prize');
+
+			expect(json.data).not.toHaveProperty('createdAt');
+			expect(json.data).not.toHaveProperty('updatedAt');
+
+			expect(typeof json.data.id).toBe('number');
+			expect(typeof json.data.title).toBe('string');
+			expect(['completed', 'upcoming']).toContain(json.data.status);
+		});
+
+		it('should return 404 when event does not exist', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: '9999',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(404);
+
+			const json = await response.json();
+
+			expect(json).toMatchObject({
+				data: null,
+				error: null,
+			});
+		});
+
+		it('should reject negative ID', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: '-1',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(400);
+
+			const json = await response.json();
+			if (!json.error) throw new Error('No error returned');
+
+			expect(json).toMatchObject({
+				data: null,
+				error: {
+					message: '✖ Too small: expected number to be >0\n  → at id',
+				},
+			});
+		});
+
+		it('should reject zero ID', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: '0',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(400);
+
+			const json = await response.json();
+			if (!json.error) throw new Error('No error returned');
+
+			expect(json).toMatchObject({
+				data: null,
+				error: {
+					message: '✖ Too small: expected number to be >0\n  → at id',
+				},
+			});
+		});
+
+		it('should reject non-integer ID', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: '1.5',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(400);
+
+			const json = await response.json();
+			if (!json.error) throw new Error('No error returned');
+
+			expect(json).toMatchObject({
+				data: null,
+				error: {
+					message: '✖ Invalid input: expected int, received number\n  → at id',
+				},
+			});
+		});
+
+		it('should reject non-numeric ID', async () => {
+			const response = await client.events[':id'].$get({
+				param: {
+					id: 'abc',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(400);
+
+			const json = await response.json();
+			if (!json.error) throw new Error('No error returned');
+
+			expect(json).toMatchObject({
+				data: null,
+				error: {
+					message: '✖ Invalid input: expected number, received NaN\n  → at id',
+				},
+			});
+		});
+
+		it('should retrieve different events correctly', async () => {
+			const event3Response = await client.events[':id'].$get({
+				param: {
+					id: '3',
+				},
+			});
+
+			expect(event3Response.ok).toBe(true);
+			expect(event3Response.status).toBe(200);
+
+			const event3Json = await event3Response.json();
+
+			expect(event3Json.data?.title).toBe('VCT Lock//In');
+			expect(event3Json.data?.status).toBe('upcoming');
+
+			const event5Response = await client.events[':id'].$get({
+				param: {
+					id: '5',
+				},
+			});
+
+			expect(event5Response.ok).toBe(true);
+			const event5Json = await event5Response.json();
+			expect(event5Json.data?.title).toBe('Game Changers Championship');
+			expect(event5Json.data?.status).toBe('upcoming');
+		});
+	});
 });
