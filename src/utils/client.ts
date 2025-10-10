@@ -11,6 +11,15 @@ const mockVlr = new Hono()
 			'query',
 			z.object({
 				page: z.string().optional(),
+				tier: z.enum([
+					'all',
+					'60', // VCT
+					'61', // VCL
+					'62', // T3
+					'63', // Game Changers
+					'64', // Collegiate
+					'67', // Offseason
+				]),
 			}),
 		),
 	)
