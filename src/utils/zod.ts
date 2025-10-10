@@ -70,9 +70,12 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 	const tbdMatch = val.match(/^([A-Za-z]+)\s+(\d+)\s+[–-]\s+TBD$/i);
 	if (tbdMatch) {
 		const [, month, day] = tbdMatch;
-		// Use current year as a reasonable default for events without specified year
-		const currentYear = new Date().getFullYear();
-		const start = new Date(`${month} ${day}, ${currentYear}`);
+		const now = new Date();
+		const currentYear = now.getFullYear();
+
+		// If the date is in the past, assume next year
+		let start = new Date(`${month} ${day}, ${currentYear}`);
+		if (start < now) start = new Date(`${month} ${day}, ${currentYear + 1}`);
 
 		if (Number.isNaN(start.getTime())) {
 			ctx.addIssue({
