@@ -23,9 +23,10 @@ import { EventDateRangeSchema } from '~/utils/zod';
  *
  * @returns A promise that resolves to an object containing start and end dates, or null if the dates cannot be fetched or parsed.
  */
-async function getEventDates(
-	eventId: number,
-): Promise<{ start: Date; end: Date } | null> {
+async function getEventDates(eventId: number): Promise<{
+	start: z.infer<typeof event.select>['dateStart'];
+	end: z.infer<typeof event.select>['dateEnd'];
+} | null> {
 	const response = await vlr.event[':id'].$get({
 		param: {
 			id: eventId.toString(),
