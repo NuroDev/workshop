@@ -66,6 +66,28 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 		};
 	}
 
+	// Format 4: "Jan 2 – TBD" (start date without year, end is TBD)
+	const tbdMatch = val.match(/^([A-Za-z]+)\s+(\d+)\s+[–-]\s+TBD$/i);
+	if (tbdMatch) {
+		const [, month, day] = tbdMatch;
+		// Use current year as a reasonable default for events without specified year
+		const currentYear = new Date().getFullYear();
+		const start = new Date(`${month} ${day}, ${currentYear}`);
+
+		if (Number.isNaN(start.getTime())) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: 'Invalid date value',
+			});
+			return z.NEVER;
+		}
+
+		return {
+			start,
+			end: null,
+		};
+	}
+
 	ctx.addIssue({
 		code: z.ZodIssueCode.custom,
 		message: 'Invalid date range format',
