@@ -4,7 +4,7 @@ import { hc } from 'hono/client';
 import { z } from 'zod';
 
 const mockVlr = new Hono()
-	.get('/', (c) => c.html(''))
+	.get('/')
 	.get(
 		'/events',
 		zValidator(
@@ -13,8 +13,7 @@ const mockVlr = new Hono()
 				page: z.string().optional(),
 			}),
 		),
-		(c) => c.html(''),
 	)
-	.get('/event/:id', (c) => c.html(''));
+	.get('/event/:id');
 
 export const vlr = hc<typeof mockVlr>('https://www.vlr.gg');
