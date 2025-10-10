@@ -11,6 +11,15 @@ const mockVlr = new Hono()
 			'query',
 			z.object({
 				page: z.string().optional(),
+				region: z
+					.enum([
+						'all',
+						'26', // Americas
+						'27', // EMEA
+						'28', // Pacific
+						'24', // China
+					])
+					.optional(),
 				tier: z
 					.enum([
 						'all',
@@ -21,7 +30,7 @@ const mockVlr = new Hono()
 						'64', // Collegiate
 						'67', // Offseason
 					])
-					.optional(),
+					.default('all'),
 			}),
 		),
 	)
