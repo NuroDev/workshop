@@ -1,3 +1,4 @@
+import type { Element } from 'domhandler';
 import type { z } from 'zod';
 
 import type { event } from '~/db/zod';
@@ -74,28 +75,20 @@ function transformPrizePool(value: string | null): number | null {
 }
 
 /**
- * Fetches and parses events from a specific page number.
+ * Parses events from a column element with a given status.
  *
- * @param page {number} - The page number to fetch events from.
+ * @param column - The DOM element representing the column container.
+ * @param status - The status to assign to all events in this column.
  *
- * @returns A promise that resolves to an array of events found on the specified page.
+ * @returns A promise that resolves to an array of events found in the column.
  */
-async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.select>>> {
-	const response = await vlr.events.$get({
-		query: {
-			page: page.toString(),
-		},
-	});
-
-	// TODO(@nurodev): Add proper error handling
-	if (!response.ok) return [];
-
-	const html = await response.text();
-	const doc = parseHtml(html);
-
-	const eventElements = querySelectorAll(doc, '.events-container-col a.wf-card');
-
+async function getEventsFromColumn(
+	column: Element,
+	status: z.infer<typeof event.select>['status'],
+): Promise<Array<z.infer<typeof event.select>>> {
 	const events = new Array<z.infer<typeof event.select>>();
+	const eventElements = querySelectorAll(column, 'a.wf-card.event-item');
+
 	for (const element of eventElements) {
 		const href = getAttribute(element, 'href');
 
@@ -147,10 +140,56 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 			logo,
 			prize: prizePool,
 			regionCode: parsedRegionCode,
-			status: 'completed',
+			status,
 			title,
 			url: url.href,
 		});
+	}
+
+	return events;
+}
+
+/**
+ * Fetches and parses events from a specific page number.
+ *
+ * @param page {number} - The page number to fetch events from.
+ *
+ * @returns A promise that resolves to an array of events found on the specified page.
+ */
+async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.select>>> {
+	const response = await vlr.events.$get({
+		query: {
+			page: page.toString(),
+		},
+	});
+
+	// TODO(@nurodev): Add proper error handling
+	if (!response.ok) return [];
+
+	const html = await response.text();
+	const doc = parseHtml(html);
+
+	const events = new Array<z.infer<typeof event.select>>();
+	const columns = querySelectorAll(doc, '.events-container-col');
+
+	for (const column of columns) {
+		const labelElement = querySelector(column, '.wf-label');
+		const hasUpcomingClass = labelElement?.attribs?.class?.includes('mod-upcoming');
+		const hasCompletedClass = labelElement?.attribs?.class?.includes('mod-completed');
+
+		// TODO(@nurodev): Clean this up a bit
+		let status: z.infer<typeof event.select>['status'];
+		if (hasUpcomingClass) {
+			status = 'upcoming';
+		} else if (hasCompletedClass) {
+			status = 'completed';
+		} else {
+			console.warn('Unable to determine event column status, skipping');
+			continue;
+		}
+
+		const columnEvents = await getEventsFromColumn(column, status);
+		events.push(...columnEvents);
 	}
 
 	return events;
@@ -195,7 +234,7 @@ export async function getEvents(
 
 		// To try to avoid getting rate limited
 		// TODO(@nurodev): Implement exponential backoff in case of rate limiting
-		await new Promise((resolve) => setTimeout(resolve, 1500));
+		await new Promise((resolve) => setTimeout(resolve, 1000));
 	}
 
 	return events;
