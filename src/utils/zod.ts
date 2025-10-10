@@ -13,7 +13,7 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 
 		if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
 			ctx.addIssue({
-				code: z.ZodIssueCode.custom,
+				code: 'custom',
 				message: 'Invalid date values',
 			});
 			return z.NEVER;
@@ -34,7 +34,7 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 
 		if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
 			ctx.addIssue({
-				code: z.ZodIssueCode.custom,
+				code: 'custom',
 				message: 'Invalid date values',
 			});
 			return z.NEVER;
@@ -54,7 +54,7 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 
 		if (Number.isNaN(date.getTime())) {
 			ctx.addIssue({
-				code: z.ZodIssueCode.custom,
+				code: 'custom',
 				message: 'Invalid date value',
 			});
 			return z.NEVER;
@@ -76,7 +76,7 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 
 		if (Number.isNaN(start.getTime())) {
 			ctx.addIssue({
-				code: z.ZodIssueCode.custom,
+				code: 'custom',
 				message: 'Invalid date value',
 			});
 			return z.NEVER;
@@ -89,7 +89,7 @@ export const EventDateRangeSchema = z.string().transform((val, ctx) => {
 	}
 
 	ctx.addIssue({
-		code: z.ZodIssueCode.custom,
+		code: 'custom',
 		message: 'Invalid date range format',
 	});
 
