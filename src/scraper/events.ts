@@ -159,7 +159,7 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
  *
  * @returns A promise that resolves to the number of event pages, or null if the information cannot be fetched.
  */
-async function getNumEventPages(): Promise<number | null> {
+export async function getNumEventPages(): Promise<number | null> {
 	const response = await vlr.events.$get({
 		query: {},
 	});
@@ -178,24 +178,23 @@ async function getNumEventPages(): Promise<number | null> {
 /**
  * Fetches and aggregates all events across multiple pages.
  *
+ * @param numPages {number} - The number of pages to fetch events from.
+ *
  * @returns A promise that resolves to an array of all events.
  */
-export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> {
-	// // TODO(@nurodev): Re-enable when queue's have been added
-	// const numPages = await getNumEventPages();
-	// if (!numPages) return [];
+export async function getEvents(
+	numPages: number,
+): Promise<Array<z.infer<typeof event.select>>> {
+	const events = new Array<z.infer<typeof event.select>>();
 
-	// const events = new Array<z.infer<typeof event.select>>();
-	// for (let page = 1; page <= numPages; page += 1) {
-	// 	const pageEvents = await getPageEvents(page);
-	// 	events.push(...pageEvents);
+	for (let page = 1; page <= numPages; page += 1) {
+		const pageEvents = await getPageEvents(page);
+		events.push(...pageEvents);
 
-	// 	// To try to avoid getting rate limited
-	// 	// TODO(@nurodev): Implement exponential backoff in case of rate limiting
-	// 	await new Promise((resolve) => setTimeout(resolve, 1500));
-	// }
+		// To try to avoid getting rate limited
+		// TODO(@nurodev): Implement exponential backoff in case of rate limiting
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+	}
 
-	// return events;
-
-	return getPageEvents(1);
+	return events;
 }

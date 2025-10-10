@@ -1,13 +1,20 @@
 import { getDb, schema } from '~/db';
-import { getEvents } from '~/scraper/events';
+import {
+	getEvents,
+	// getNumEventPages
+} from '~/scraper/events';
 import { ScheduleController } from '~/utils/schedule-controller';
 
 export const scheduled = new ScheduleController()
 
 	// Fetch, parse & store all upcoming events every hour
-	.cron('*/30 * * * *', async (c) => {
+	.cron('*/30 * * * *', async (c): Promise<void> => {
 		console.info('Updating upcoming events...');
-		const fetchedEvents = await getEvents();
+
+		// // TODO(@nurodev): Re-enable when queue's have been added
+		// const numPages = await getNumEventPages();
+		// if (!numPages) return;
+		const fetchedEvents = await getEvents(1);
 
 		const db = getDb(c.env.DB);
 		for (const event of fetchedEvents) {
