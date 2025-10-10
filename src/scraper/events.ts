@@ -155,24 +155,35 @@ async function getPageEvents(page: number): Promise<Array<z.infer<typeof event.s
 }
 
 /**
+ * Fetches the total number of event pages available.
+ *
+ * @returns A promise that resolves to the number of event pages, or null if the information cannot be fetched.
+ */
+async function getNumEventPages(): Promise<number | null> {
+	const response = await vlr.events.$get({
+		query: {},
+	});
+
+	// TODO(@nurodev): Add proper error handling
+	if (!response.ok) return null;
+
+	const html = await response.text();
+	const doc = parseHtml(html);
+
+	const pagesContainer = querySelector(doc, '.action-container-pages');
+
+	return pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
+}
+
+/**
  * Fetches and aggregates all events across multiple pages.
  *
  * @returns A promise that resolves to an array of all events.
  */
 export async function getEvents(): Promise<Array<z.infer<typeof event.select>>> {
-	// TODO(@nurodev): Re-enable when queue's have been added
-	// const response = await vlr.events.$get({
-	// 	query: {},
-	// });
-
-	// // TODO(@nurodev): Add proper error handling
-	// if (!response.ok) return [];
-
-	// const html = await response.text();
-	// const doc = parseHtml(html);
-
-	// const pagesContainer = querySelector(doc, '.action-container-pages');
-	// const _numPages = pagesContainer ? querySelectorAll(pagesContainer, '*').length : 1;
+	// // TODO(@nurodev): Re-enable when queue's have been added
+	// const numPages = await getNumEventPages();
+	// if (!numPages) return [];
 
 	// const events = new Array<z.infer<typeof event.select>>();
 	// for (let page = 1; page <= numPages; page += 1) {
