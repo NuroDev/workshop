@@ -17,6 +17,7 @@ import { EventDateRangeSchema } from '~/utils/zod';
  * Parses the event page HTML to locate date information and handles multiple date formats:
  * - Single comma format: "Month Day - Day, Year" (e.g., "January 15 - 20, 2024")
  * - Double comma format: "Month Day, Year - Month Day, Year" (e.g., "January 15, 2024 - January 20, 2024")
+ * - TBD format: "Month Day – TBD" (e.g., "Jan 2 – TBD") - end date is null when TBD
  *
  * @param eventId {number} - The unique identifier of the event to fetch dates for.
  *
