@@ -3,6 +3,8 @@ import { Hono } from 'hono';
 import { hc } from 'hono/client';
 import { z } from 'zod';
 
+import { EventTierIdMap } from '~/parsers/events/numPages';
+
 const mockVlr = new Hono()
 	.get('/')
 	.get(
@@ -20,17 +22,7 @@ const mockVlr = new Hono()
 						'24', // China
 					])
 					.optional(),
-				tier: z
-					.enum([
-						'all',
-						'60', // VCT
-						'61', // VCL
-						'62', // T3
-						'63', // Game Changers
-						'64', // Collegiate
-						'67', // Offseason
-					])
-					.default('all'),
+				tier: z.enum(['all', ...Object.values(EventTierIdMap)]).default('all'),
 			}),
 		),
 	)

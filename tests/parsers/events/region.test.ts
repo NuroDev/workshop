@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getRegionFromCard, RegionNameMap } from '~/parsers/events';
+import { getRegionFromCard, RegionNameMap } from '~/parsers/events/region';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
