@@ -2,6 +2,7 @@ import type { Document } from 'domhandler';
 import type { SelectEvent } from '~/db/zod';
 import { getDatesFromCard } from '~/parsers/events/dates';
 import { getIdFromCard } from '~/parsers/events/id';
+import { getLogoFromCard } from '~/parsers/events/logo';
 import type { EventTierIdMap } from '~/parsers/events/numPages';
 import { getRegionFromCard } from '~/parsers/events/region';
 import { getStatusFromCard } from '~/parsers/events/status';
@@ -37,14 +38,14 @@ export async function parseEvents(
 			dateEnd,
 			dateStart,
 			id,
-			logo: 'TODO',
+			logo: getLogoFromCard(card),
 			prize: 0,
 			regionCode: region.code,
 			regionName: region.name,
 			status: getStatusFromCard(card),
 			tier,
+			title: getTitleFromCard(card),
 			url: getUrlFromCard(card),
-			url: 'TODO',
 		});
 	}
 
