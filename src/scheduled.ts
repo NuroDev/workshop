@@ -1,5 +1,6 @@
 import { ScheduleController } from '~/controllers/schedule.controller';
-import { EventTierIdMap, getTotalNumPages } from '~/parsers/events';
+import { EventTierIdMap } from '~/parsers/events';
+import { getTotalNumPages } from '~/parsers/events/numPages';
 import { queue } from '~/queue';
 
 export const scheduled = new ScheduleController().cron(
