@@ -11,11 +11,16 @@ type KeysOfType<T, V> = {
 	[K in keyof T]: T[K] extends V ? K : never;
 }[keyof T];
 
+type SharedQueueContext<E> = {
+	env: E;
+	message: Message<QueueBody>;
+};
+
 type QueueContext<E, P = never> = [P] extends [never]
-	? { env: E }
+	? SharedQueueContext<E>
 	: [P] extends [undefined]
-		? { env: E }
-		: { env: E; payload: P };
+		? SharedQueueContext<E>
+		: SharedQueueContext<E> & { payload: P };
 
 type EmptyQueueHandler<E> = (context: QueueContext<E>) => void | Promise<void>;
 
@@ -108,6 +113,7 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 
 				await handler({
 					env,
+					message,
 					payload: validatedPayload,
 				});
 				message.ack();
