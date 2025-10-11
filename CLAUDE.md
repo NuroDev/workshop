@@ -23,7 +23,7 @@ bun run dev
 bun run start
 
 # Run tests
-bun test
+bun run test
 
 # Run tests in watch mode
 bun run test:watch
