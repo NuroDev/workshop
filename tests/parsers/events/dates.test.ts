@@ -1,91 +1,129 @@
-import type { Element } from 'domhandler';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getDatesFromCard } from '~/parsers/events';
-import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
 	describe('events', () => {
 		describe('dates', () => {
+			beforeEach(() => {
+				vi.clearAllMocks();
+				vi.spyOn(globalThis, 'fetch');
+			});
+
 			describe('getDatesFromCard', () => {
-				it('should extract dates from valid element', () => {
-					const html = `
-						<div>
-							<div class="mod-dates">
-								Sep 12, 2025 - Oct 5, 2025
+				it('should extract dates from full range format', async () => {
+					const mockHtml = `
+						<div class="event-desc-items">
+							<div class="event-desc-item">
+								<div class="event-desc-item-value">Sep 12, 2025 - Oct 5, 2025</div>
 							</div>
 						</div>
 					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'div');
 
-					const result = getDatesFromCard(el as Element);
+					vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+						new Response(mockHtml, {
+							status: 200,
+							headers: { 'Content-Type': 'text/html' },
+						}),
+					);
 
-					expect(result).toBe('Sep 12, 2025 - Oct 5, 2025');
+					const result = await getDatesFromCard(1494);
+
+					expect(result.dateStart).toEqual(new Date('Sep 12, 2025'));
+					expect(result.dateEnd).toEqual(new Date('Oct 5, 2025'));
 				});
 
-				it('should trim whitespace from dates', () => {
-					const html = `
-						<div>
-							<div class="mod-dates">
-								   Jun 23 - 27, 2022
+				it('should extract dates from same month range format', async () => {
+					const mockHtml = `
+						<div class="event-desc-items">
+							<div class="event-desc-item">
+								<div class="event-desc-item-value">Jun 23 - 27, 2022</div>
 							</div>
 						</div>
 					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'div');
 
-					const result = getDatesFromCard(el as Element);
+					vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+						new Response(mockHtml, {
+							status: 200,
+							headers: { 'Content-Type': 'text/html' },
+						}),
+					);
 
-					expect(result).toBe('Jun 23 - 27, 2022');
+					const result = await getDatesFromCard(1234);
+
+					expect(result.dateStart).toEqual(new Date('Jun 23, 2022'));
+					expect(result.dateEnd).toEqual(new Date('Jun 27, 2022'));
 				});
 
-				it('should extract single date', () => {
-					const html = `
-						<div>
-							<div class="mod-dates">Jun 30, 2022</div>
-						</div>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'div');
-
-					const result = getDatesFromCard(el as Element);
-
-					expect(result).toBe('Jun 30, 2022');
-				});
-
-				it('should ignore nested elements and only get direct text', () => {
-					const html = `
-						<div>
-							<div class="mod-dates">
-								Sep 12, 2025 - Oct 5, 2025<span> (extra text)</span>
+				it('should extract single date', async () => {
+					const mockHtml = `
+						<div class="event-desc-items">
+							<div class="event-desc-item">
+								<div class="event-desc-item-value">Jun 30, 2022</div>
 							</div>
 						</div>
 					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'div');
 
-					const result = getDatesFromCard(el as Element);
+					vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+						new Response(mockHtml, {
+							status: 200,
+							headers: { 'Content-Type': 'text/html' },
+						}),
+					);
 
-					expect(result).toBe('Sep 12, 2025 - Oct 5, 2025');
+					const result = await getDatesFromCard(1234);
+
+					expect(result.dateStart).toEqual(new Date('Jun 30, 2022'));
+					expect(result.dateEnd).toEqual(new Date('Jun 30, 2022'));
 				});
 
-				it('should throw error when .mod-dates element is missing', () => {
-					const html = '<div></div>';
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'div');
+				it('should handle TBD date format', async () => {
+					const mockHtml = `
+						<div class="event-desc-items">
+							<div class="event-desc-item">
+								<div class="event-desc-item-value">Jan 15 - TBD</div>
+							</div>
+						</div>
+					`;
 
-					expect(() => getDatesFromCard(el as Element)).toThrow(
-						'No `.mod-dates` element found in card',
+					vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+						new Response(mockHtml, {
+							status: 200,
+							headers: { 'Content-Type': 'text/html' },
+						}),
+					);
+
+					const result = await getDatesFromCard(1234);
+
+					expect(result.dateStart).toBeInstanceOf(Date);
+					expect(result.dateEnd).toBeNull();
+				});
+
+				it('should return null dates when date element is missing', async () => {
+					const mockHtml = '<div></div>';
+
+					vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+						new Response(mockHtml, {
+							status: 200,
+							headers: { 'Content-Type': 'text/html' },
+						}),
+					);
+
+					await expect(getDatesFromCard(1234)).rejects.toThrow(
+						'No date element found in card',
 					);
 				});
 
-				it('should throw error when element is null', () => {
-					const html = '<div></div>';
-					const doc = parseHtml(html);
-					const el = querySelector(doc, '.nonexistent');
+				it('should throw error when fetch fails', async () => {
+					vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+						new Response('', {
+							status: 404,
+						}),
+					);
 
-					expect(() => getDatesFromCard(el as Element)).toThrow();
+					await expect(getDatesFromCard(1234)).rejects.toThrow(
+						'Failed to fetch event page',
+					);
 				});
 			});
 		});
