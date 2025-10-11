@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getDatesFromCard } from '~/parsers/events';
+import { getDatesFromCard } from '~/parsers/events/dates';
 
 describe('parsers', () => {
 	describe('events', () => {

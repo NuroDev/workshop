@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EventTierIdMap, getTotalNumPages } from '~/parsers/events';
+import { EventTierIdMap, getTotalNumPages } from '~/parsers/events/numPages';
 
 describe('parsers', () => {
 	describe('events', () => {
