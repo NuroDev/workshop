@@ -1,13 +1,13 @@
 {
-	"version": "7",
-	"dialect": "sqlite",
-	"entries": [
-		{
-			"idx": 0,
-			"version": "6",
-			"when": 1759791756502,
-			"tag": "0000_rich_rogue",
-			"breakpoints": true
-		}
-	]
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1760205353522,
+      "tag": "0000_acoustic_triathlon",
+      "breakpoints": true
+    }
+  ]
 }
