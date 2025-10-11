@@ -29,6 +29,10 @@
 			"enabled": true
 		}
 	},
+	"queues": {
+		"consumers": [],
+		"producers": []
+	},
 	"triggers": {
 		"crons": [
 			"*/30 * * * *" // Every 30 mins
