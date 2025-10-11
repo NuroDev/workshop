@@ -3,7 +3,8 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 
 import { getDb, schema } from '~/db';
-import { event } from '~/db/zod';
+import { SelectEventSchema } from '~/db/zod';
+import { EventStatusEnum, EventTierEnum } from '~/parsers/events';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>({
 	defaultHook: (result, c) => {
@@ -58,7 +59,8 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					cursor: z.iso.datetime().nullish(),
 					limit: z.coerce.number().int().positive().max(100).default(20),
 					order: z.enum(['asc', 'desc']).default('desc'),
-					status: event.select.shape.status.optional(),
+					status: EventStatusEnum.optional(),
+					tier: EventTierEnum.optional(),
 				}),
 			},
 			responses: {
@@ -67,7 +69,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 						'application/json': {
 							schema: z.object({
 								cursor: z.iso.datetime().nullish(),
-								data: z.array(event.select),
+								data: z.array(SelectEventSchema),
 								error: z.null(),
 							}),
 						},
@@ -91,7 +93,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 			},
 		}),
 		async (c) => {
-			const { cursor, limit, order, status } = c.req.valid('query');
+			const { cursor, limit, order, status, tier } = c.req.valid('query');
 
 			const db = getDb(c.env.DB);
 			const isAsc = order === 'asc';
@@ -102,6 +104,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 						? gt(schema.events.dateStart, new Date(cursor))
 						: lt(schema.events.dateStart, new Date(cursor))),
 				status && eq(schema.events.status, status),
+				tier && eq(schema.events.tier, tier),
 			].filter((v) => !!v);
 
 			const events = await db
@@ -112,7 +115,9 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					logo: schema.events.logo,
 					prize: schema.events.prize,
 					regionCode: schema.events.regionCode,
+					regionName: schema.events.regionName,
 					status: schema.events.status,
+					tier: schema.events.tier,
 					title: schema.events.title,
 					url: schema.events.url,
 				})
@@ -166,7 +171,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: event.select.nullable().openapi({
+								data: SelectEventSchema.nullable().openapi({
 									example: {},
 								}),
 								error: z.null(),
@@ -214,7 +219,9 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					logo: schema.events.logo,
 					prize: schema.events.prize,
 					regionCode: schema.events.regionCode,
+					regionName: schema.events.regionName,
 					status: schema.events.status,
+					tier: schema.events.tier,
 					title: schema.events.title,
 					url: schema.events.url,
 				})

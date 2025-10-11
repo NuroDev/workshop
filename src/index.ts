@@ -1,8 +1,10 @@
+import type { QueueBody } from '~/controllers/queue.controller';
 import { app } from '~/fetch';
+import { queue } from '~/queue';
 import { scheduled } from '~/scheduled';
-import type { QueueBody } from '~/utils/queue-controller';
 
 export default {
 	fetch: app.fetch,
-	scheduled: scheduled.scheduled,
+	queue: queue.process,
+	scheduled: scheduled.process,
 } satisfies ExportedHandler<Env, QueueBody>;

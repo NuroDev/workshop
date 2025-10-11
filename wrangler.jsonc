@@ -30,8 +30,19 @@
 		}
 	},
 	"queues": {
-		"consumers": [],
-		"producers": []
+		"consumers": [
+			{
+				"max_batch_size": 1,
+				"max_batch_timeout": 1,
+				"queue": "events-scraper"
+			}
+		],
+		"producers": [
+			{
+				"binding": "EVENTS_QUEUE",
+				"queue": "events-scraper"
+			}
+		]
 	},
 	"triggers": {
 		"crons": [
