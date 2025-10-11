@@ -36,7 +36,7 @@ type SendMethods<H extends Record<string, unknown>> = {
 		? () => Promise<void>
 		: H[K] extends undefined
 			? () => Promise<void>
-			: (payload: H[K]) => Promise<void>;
+			: (payload: H[K], options?: QueueSendOptions) => Promise<void>;
 };
 
 // biome-ignore lint/complexity/noBannedTypes: We require an empty object type here
@@ -117,9 +117,9 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 
 	get send(): SendMethods<H> {
 		return new Proxy({} as SendMethods<H>, {
-			get: (_, type: string) => async (payload?: unknown) => {
+			get: (_, type) => async (payload?: unknown, options?: QueueSendOptions) => {
 				const binding = env[this._binding as keyof Env] as unknown as Queue;
-				await binding.send({ type, payload });
+				await binding.send({ type, payload }, options);
 			},
 		});
 	}
