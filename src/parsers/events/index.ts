@@ -6,6 +6,7 @@ import type { EventTierIdMap } from '~/parsers/events/numPages';
 import { getRegionFromCard } from '~/parsers/events/region';
 import { getStatusFromCard } from '~/parsers/events/status';
 import { getTitleFromCard } from '~/parsers/events/title';
+import { getUrlFromCard } from '~/parsers/events/url';
 import { querySelectorAll } from '~/utils/dom';
 
 export {
@@ -42,7 +43,7 @@ export async function parseEvents(
 			regionName: region.name,
 			status: getStatusFromCard(card),
 			tier,
-			title: getTitleFromCard(card),
+			url: getUrlFromCard(card),
 			url: 'TODO',
 		});
 	}
