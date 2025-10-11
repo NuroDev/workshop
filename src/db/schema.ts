@@ -13,6 +13,7 @@ export const events = sqliteTable('events', {
 	logo: text('logo').notNull(),
 	prize: real('prize'),
 	regionName: text('region_name'),
+	// TODO(@nurodev): Replace `length` with `enum` from `RegionCodeEnum`
 	regionCode: text('region_code', { length: 2 }).notNull(),
 	status: text('status', {
 		enum: [
