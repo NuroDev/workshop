@@ -13,6 +13,7 @@ type KeysOfType<T, V> = {
 
 type SharedQueueContext<E> = {
 	env: E;
+	executionCtx: ExecutionContext;
 	message: Message<QueueBody>;
 };
 
@@ -92,35 +93,34 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 		});
 	}
 
-	process = async (
-		batch: MessageBatch<QueueBody>,
-		env: E,
-		_ctx: ExecutionContext,
-	): Promise<void> => {
-		for (const message of batch.messages) {
-			const { type, payload } = message.body;
-			const handler = this._handlers.get(type);
+	get process(): ExportedHandlerQueueHandler<E, QueueBody> {
+		return async (batch, env, ctx) => {
+			for (const message of batch.messages) {
+				const { type, payload } = message.body;
+				const handler = this._handlers.get(type);
 
-			if (!handler) {
-				console.error(`No handler found for message type: ${type}`);
-				message.retry();
-				continue;
+				if (!handler) {
+					console.error(`No handler found for message type: ${type}`);
+					message.retry();
+					continue;
+				}
+
+				try {
+					const schema = this._schemas.get(type);
+					const validatedPayload = schema ? schema.parse(payload) : payload;
+
+					await handler({
+						env,
+						executionCtx: ctx,
+						message,
+						payload: validatedPayload,
+					});
+					message.ack();
+				} catch (error) {
+					console.error(`Error processing message type ${type}:`, error);
+					message.retry();
+				}
 			}
-
-			try {
-				const schema = this._schemas.get(type);
-				const validatedPayload = schema ? schema.parse(payload) : payload;
-
-				await handler({
-					env,
-					message,
-					payload: validatedPayload,
-				});
-				message.ack();
-			} catch (error) {
-				console.error(`Error processing message type ${type}:`, error);
-				message.retry();
-			}
-		}
-	};
+		};
+	}
 }
