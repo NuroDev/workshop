@@ -11,17 +11,17 @@ type KeysOfType<T, V> = {
 	[K in keyof T]: T[K] extends V ? K : never;
 }[keyof T];
 
-type SharedQueueContext<E> = {
+type BaseQueueContext<E> = {
 	env: E;
 	executionCtx: ExecutionContext;
 	message: Message<QueueBody>;
 };
 
 type QueueContext<E, P = never> = [P] extends [never]
-	? SharedQueueContext<E>
+	? BaseQueueContext<E>
 	: [P] extends [undefined]
-		? SharedQueueContext<E>
-		: SharedQueueContext<E> & { payload: P };
+		? BaseQueueContext<E>
+		: BaseQueueContext<E> & { payload: P };
 
 type EmptyQueueHandler<E> = (context: QueueContext<E>) => void | Promise<void>;
 
@@ -50,7 +50,7 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	>();
 	private _schemas = new Map<string, z.ZodType>();
 
-	constructor(binding: KeysOfType<E, Queue>) {
+	constructor(binding: NoInfer<KeysOfType<E, Queue>>) {
 		this._binding = binding;
 	}
 
