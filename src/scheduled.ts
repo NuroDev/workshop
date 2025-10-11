@@ -1,50 +1,37 @@
-import { getDb, schema } from '~/db';
-import {
-	getEvents,
-	// getNumEventPages
-} from '~/scraper/events';
-import { ScheduleController } from '~/utils/schedule-controller';
+import { ScheduleController } from '~/controllers/schedule.controller';
+import { EventTierIdMap, getTotalNumPages } from '~/parsers/events';
+import { queue } from '~/queue';
 
-export const scheduled = new ScheduleController()
+export const scheduled = new ScheduleController().cron(
+	'*/30 * * * *',
+	async (): Promise<void> => {
+		console.info('Queuing event scraping jobs...');
 
-	// Fetch, parse & store all upcoming events every hour
-	.cron('*/30 * * * *', async (c): Promise<void> => {
-		console.info('Updating upcoming events...');
+		// Fan out jobs to scrape each page of each tier
+		for (const [rawTier, tierId] of Object.entries(EventTierIdMap)) {
+			const tier = rawTier as keyof typeof EventTierIdMap;
 
-		// // TODO(@nurodev): Re-enable when queue's have been added
-		// const numPages = await getNumEventPages();
-		// if (!numPages) return;
-		const fetchedEvents = await getEvents(1);
+			const numPages = await getTotalNumPages(tierId);
+			if (!numPages)
+				throw new Error(`Failed to get number of pages for tier ${tier}`);
 
-		const db = getDb(c.env.DB);
-		for (const event of fetchedEvents) {
-			await db
-				.insert(schema.events)
-				.values({
-					dateEnd: event.dateEnd,
-					dateStart: event.dateStart,
-					id: event.id,
-					logo: event.logo,
-					prize: event.prize,
-					regionCode: event.regionCode,
-					status: event.status,
-					title: event.title,
-					updatedAt: new Date(),
-					url: event.url,
-				})
-				.onConflictDoUpdate({
-					target: schema.events.id,
-					set: {
-						dateEnd: event.dateEnd,
-						dateStart: event.dateStart,
-						logo: event.logo,
-						prize: event.prize,
-						regionCode: event.regionCode,
-						status: event.status,
-						title: event.title,
-						updatedAt: new Date(),
-						url: event.url,
-					},
-				});
+			await Promise.all(
+				Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
+					queue.send.scrapeEventsPage(
+						{
+							currentPageNum: page,
+							totalNumPages: numPages,
+							tier,
+						},
+						{
+							// Random delay between 0-10 seconds
+							delaySeconds: Math.floor(Math.random() * 10),
+						},
+					),
+				),
+			);
+
+			console.info(`Queued ${numPages} pages for tier ${tier}`);
 		}
-	});
+	},
+);

@@ -1,12 +1,20 @@
 import { z } from 'zod';
-import { QueueController } from '~/utils/queue-controller';
 
-export const queue = new QueueController('MY_QUEUE')
-	//
-	.handler('example', z.object({ name: z.string() }), () => {
-		console.log('Running example task');
-	})
-	//
-	.handler('scrape-events', () => {
-		console.log('Running scrape-events task');
-	});
+import { QueueController } from '~/controllers/queue.controller';
+import { EventTierEnum } from '~/parsers/events';
+
+export const queue = new QueueController('EVENTS_QUEUE').handler(
+	'scrapeEventsPage',
+	z.object({
+		currentPageNum: z.number().int().positive(),
+		totalNumPages: z.number().int().positive(),
+		tier: EventTierEnum,
+	}),
+	async (c) => {
+		const { currentPageNum, tier } = c.payload;
+
+		console.info(
+			`Processing events for ${tier} page ${currentPageNum} of ${c.payload.totalNumPages}`,
+		);
+	},
+);
