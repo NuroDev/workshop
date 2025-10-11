@@ -88,8 +88,8 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 		return async (batch, env, ctx) => {
 			for (const message of batch.messages) {
 				const { type, payload } = message.body;
-				const handler = this._handlers.get(type);
 
+				const handler = this._handlers.get(type);
 				if (!handler) {
 					console.error(`No handler found for message type: ${type}`);
 					message.retry();
