@@ -84,15 +84,6 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 		return this;
 	}
 
-	get send(): SendMethods<H> {
-		return new Proxy({} as SendMethods<H>, {
-			get: (_, type: string) => async (payload?: unknown) => {
-				const binding = env[this._binding as keyof Env] as unknown as Queue;
-				await binding.send({ type, payload });
-			},
-		});
-	}
-
 	get process(): ExportedHandlerQueueHandler<E, QueueBody> {
 		return async (batch, env, ctx) => {
 			for (const message of batch.messages) {
@@ -122,5 +113,14 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 				}
 			}
 		};
+	}
+
+	get send(): SendMethods<H> {
+		return new Proxy({} as SendMethods<H>, {
+			get: (_, type: string) => async (payload?: unknown) => {
+				const binding = env[this._binding as keyof Env] as unknown as Queue;
+				await binding.send({ type, payload });
+			},
+		});
 	}
 }
