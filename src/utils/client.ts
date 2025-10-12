@@ -21,7 +21,7 @@ const mockVlr = new Hono()
 						'28', // Pacific
 						'24', // China
 					])
-					.optional(),
+					.default('all'),
 				tier: z.enum(['all', ...Object.values(EventTierIdMap)]).default('all'),
 			}),
 		),
