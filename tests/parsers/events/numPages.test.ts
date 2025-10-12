@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EventTierIdMap, getTotalNumPages } from '~/parsers/events/numPages';
+import {
+	EventTierEnum,
+	EventTierIdMap,
+	getTotalNumPages,
+} from '~/parsers/events/numPages';
 
 describe('parsers', () => {
 	describe('events', () => {
@@ -212,6 +216,81 @@ describe('parsers', () => {
 					for (const value of enumValues) {
 						expect(EventTierIdMap[value]).toBeDefined();
 						expect(typeof EventTierIdMap[value]).toBe('string');
+					}
+				});
+			});
+
+			describe('EventTierEnum', () => {
+				it('should accept all valid tier values', () => {
+					const validValues = [
+						'collegiate',
+						'game_changers',
+						'offseason',
+						't3',
+						'vcl',
+						'vct',
+					] as const;
+
+					for (const value of validValues) {
+						const result = EventTierEnum.safeParse(value);
+						expect(result.success).toBe(true);
+						if (result.success) {
+							expect(result.data).toBe(value);
+						}
+					}
+				});
+
+				it('should reject invalid tier values', () => {
+					const invalidValues = [
+						'invalid',
+						'VCT',
+						'vct-international',
+						'',
+						null,
+						undefined,
+						123,
+						{},
+						[],
+					];
+
+					for (const value of invalidValues) {
+						const result = EventTierEnum.safeParse(value);
+						expect(result.success).toBe(false);
+					}
+				});
+
+				it('should have all expected enum values', () => {
+					expect(EventTierEnum.enum.collegiate).toBe('collegiate');
+					expect(EventTierEnum.enum.game_changers).toBe('game_changers');
+					expect(EventTierEnum.enum.offseason).toBe('offseason');
+					expect(EventTierEnum.enum.t3).toBe('t3');
+					expect(EventTierEnum.enum.vcl).toBe('vcl');
+					expect(EventTierEnum.enum.vct).toBe('vct');
+				});
+
+				it('should have correct number of enum values', () => {
+					const enumValues = Object.keys(EventTierEnum.enum);
+					expect(enumValues).toHaveLength(6);
+				});
+
+				it('should provide enum options array', () => {
+					const options = EventTierEnum.options;
+					expect(options).toEqual([
+						'collegiate',
+						'game_changers',
+						'offseason',
+						't3',
+						'vcl',
+						'vct',
+					]);
+				});
+
+				it('should return error details for invalid input', () => {
+					const result = EventTierEnum.safeParse('invalid_tier');
+					expect(result.success).toBe(false);
+					if (!result.success) {
+						expect(result.error.issues).toHaveLength(1);
+						expect(result.error.issues[0].code).toBe('invalid_value');
 					}
 				});
 			});
