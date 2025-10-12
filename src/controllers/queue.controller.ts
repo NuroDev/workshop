@@ -39,6 +39,14 @@ type SendMethods<H extends Record<string, unknown>> = {
 			: (payload: H[K], options?: QueueSendOptions) => Promise<void>;
 };
 
+type BatchMessageItem<T> = T extends undefined
+	? { options?: QueueSendOptions }
+	: { payload: T; options?: QueueSendOptions };
+
+type SendBatchMethods<H extends Record<string, unknown>> = {
+	[K in keyof H]: (messages: Array<BatchMessageItem<H[K]>>) => Promise<void>;
+};
+
 // biome-ignore lint/complexity/noBannedTypes: We require an empty object type here
 export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	private _binding: KeysOfType<E, Queue>;
@@ -120,6 +128,23 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 			get: (_, type) => async (payload?: unknown, options?: QueueSendOptions) => {
 				const binding = env[this._binding as keyof Env] as unknown as Queue;
 				await binding.send({ type, payload }, options);
+			},
+		});
+	}
+
+	get sendBatch(): SendBatchMethods<H> {
+		return new Proxy({} as SendBatchMethods<H>, {
+			get: (_, type) => async (messages: Array<BatchMessageItem<unknown>>) => {
+				const binding = env[this._binding as keyof Env] as unknown as Queue;
+				await binding.sendBatch(
+					messages.map((msg) => ({
+						body: {
+							type,
+							payload: 'payload' in msg ? msg.payload : undefined,
+						},
+						...(msg.options || {}),
+					})),
+				);
 			},
 		});
 	}
