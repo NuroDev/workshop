@@ -16,15 +16,14 @@ export const scheduled = new ScheduleController()
 
 			console.log(`Queuing ${numTierPages} pages for ${tier} tier`);
 
-			const pageIndexArray = Array.from({ length: numTierPages }, (_, i) => i + 1);
-			await Promise.all(
-				pageIndexArray.map((page) =>
-					queue.send.scrapeEventsPage({
+			await queue.sendBatch.scrapeEventsPage(
+				Array.from({ length: numTierPages }, (_, i) => i + 1).map((page) => ({
+					payload: {
 						currentPageNum: page,
 						totalNumPages: numTierPages,
 						tier,
-					}),
-				),
+					},
+				})),
 			);
 		}
 	});
