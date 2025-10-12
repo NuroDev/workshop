@@ -3,6 +3,7 @@ import type { SelectEvent } from '~/db/zod';
 import { getDatesFromCard } from '~/parsers/events/dates';
 import { getIdFromCard } from '~/parsers/events/id';
 import { getLogoFromCard } from '~/parsers/events/logo';
+import { getPrizePoolFromCard } from '~/parsers/events/prize';
 import { getRegionFromCard } from '~/parsers/events/region';
 import { getStatusFromCard } from '~/parsers/events/status';
 import type { EventTierIdMap } from '~/parsers/events/tier';
@@ -39,7 +40,7 @@ export async function parseEventsPage(
 			dateStart,
 			id,
 			logo: getLogoFromCard(card),
-			prize: 0,
+			prize: getPrizePoolFromCard(card),
 			regionCode: region.code,
 			regionName: region.name,
 			status: getStatusFromCard(card),
