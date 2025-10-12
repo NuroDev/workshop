@@ -18,7 +18,7 @@ export { RegionCodeEnum, RegionNameMap } from '~/parsers/events/region';
 export { EventStatusEnum } from '~/parsers/events/status';
 
 // TODO(@nurodev): Add JSDoc comments
-export async function parseEvents(
+export async function parseEventsPage(
 	tier: keyof typeof EventTierIdMap,
 	html: Document,
 ): Promise<Array<SelectEvent>> {
