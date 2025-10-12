@@ -3,9 +3,9 @@ import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
 import { getTotalNumPages } from '~/parsers/events/numPages';
 import { queue } from '~/queue';
 
-export const scheduled = new ScheduleController().cron(
-	'*/30 * * * *',
-	async (): Promise<void> => {
+export const scheduled = new ScheduleController()
+	//
+	.handler('*/30 * * * *', async (): Promise<void> => {
 		console.info('Preparing to queue event scraping jobs...');
 
 		// Fan out jobs to scrape each page of each tier
@@ -27,5 +27,4 @@ export const scheduled = new ScheduleController().cron(
 				),
 			);
 		}
-	},
-);
+	});
