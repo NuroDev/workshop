@@ -60,7 +60,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					limit: z.coerce.number().int().positive().max(100).default(20),
 					order: z.enum(['asc', 'desc']).default('desc'),
 					status: EventStatusEnum.optional(),
-					tier: EventTierEnum.optional(),
+					tier: EventTierEnum.default('vct'),
 				}),
 			},
 			responses: {
