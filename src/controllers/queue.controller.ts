@@ -92,7 +92,7 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 				const handler = this._handlers.get(type);
 				if (!handler) {
 					console.error(`No handler found for message type: ${type}`);
-					message.retry();
+					message.retry({ delaySeconds: 30 });
 					continue;
 				}
 
@@ -109,7 +109,7 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 					message.ack();
 				} catch (error) {
 					console.error(`Error processing message type ${type}:`, error);
-					message.retry();
+					message.retry({ delaySeconds: 30 });
 				}
 			}
 		};
