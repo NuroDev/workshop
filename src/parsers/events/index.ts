@@ -3,19 +3,19 @@ import type { SelectEvent } from '~/db/zod';
 import { getDatesFromCard } from '~/parsers/events/dates';
 import { getIdFromCard } from '~/parsers/events/id';
 import { getLogoFromCard } from '~/parsers/events/logo';
-import type { EventTierIdMap } from '~/parsers/events/numPages';
 import { getRegionFromCard } from '~/parsers/events/region';
 import { getStatusFromCard } from '~/parsers/events/status';
+import type { EventTierIdMap } from '~/parsers/events/tier';
 import { getTitleFromCard } from '~/parsers/events/title';
 import { getUrlFromCard } from '~/parsers/events/url';
 import { querySelectorAll } from '~/utils/dom';
 
+export { RegionCodeEnum, RegionNameMap } from '~/parsers/events/region';
+export { EventStatusEnum } from '~/parsers/events/status';
 export {
 	EventTierEnum,
 	EventTierIdMap,
-} from '~/parsers/events/numPages';
-export { RegionCodeEnum, RegionNameMap } from '~/parsers/events/region';
-export { EventStatusEnum } from '~/parsers/events/status';
+} from '~/parsers/events/tier';
 
 // TODO(@nurodev): Add JSDoc comments
 export async function parseEventsPage(
