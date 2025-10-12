@@ -29,8 +29,10 @@ describe('parsers', () => {
 
 					const result = await getDatesFromCard(1494);
 
-					expect(result.dateStart).toEqual(new Date('Sep 12, 2025'));
-					expect(result.dateEnd).toEqual(new Date('Oct 5, 2025'));
+					expect(result).toMatchObject({
+						dateStart: new Date('Sep 12, 2025'),
+						dateEnd: new Date('Oct 5, 2025'),
+					});
 				});
 
 				it('should extract dates from same month range format', async () => {
@@ -51,8 +53,10 @@ describe('parsers', () => {
 
 					const result = await getDatesFromCard(1234);
 
-					expect(result.dateStart).toEqual(new Date('Jun 23, 2022'));
-					expect(result.dateEnd).toEqual(new Date('Jun 27, 2022'));
+					expect(result).toMatchObject({
+						dateStart: new Date('Jun 23, 2022'),
+						dateEnd: new Date('Jun 27, 2022'),
+					});
 				});
 
 				it('should extract single date', async () => {
@@ -73,8 +77,10 @@ describe('parsers', () => {
 
 					const result = await getDatesFromCard(1234);
 
-					expect(result.dateStart).toEqual(new Date('Jun 30, 2022'));
-					expect(result.dateEnd).toEqual(new Date('Jun 30, 2022'));
+					expect(result).toMatchObject({
+						dateStart: new Date('Jun 30, 2022'),
+						dateEnd: new Date('Jun 30, 2022'),
+					});
 				});
 
 				it('should handle TBD date format', async () => {
