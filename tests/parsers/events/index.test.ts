@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EVENTS_LIST_FIXTURE } from '@/fixtures/html/events-list';
-import { parseEvents } from '~/parsers/events';
+import { parseEventsPage } from '~/parsers/events';
 import * as datesModule from '~/parsers/events/dates';
 import { parseHtml } from '~/utils/dom';
 
@@ -49,7 +49,7 @@ describe('parsers', () => {
 			it('should parse multiple events from HTML fixture', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result).toHaveLength(5);
 				expect(result[0]).toMatchObject({
@@ -68,7 +68,7 @@ describe('parsers', () => {
 			it('should extract correct data from all events', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result[0]).toMatchObject({
 					id: 2049,
@@ -93,7 +93,7 @@ describe('parsers', () => {
 			it('should handle protocol-relative URLs in logos', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result[0]).toMatchObject({
 					logo: 'https://owcdn.net/img/65f6c8a9b5a3e.png',
@@ -109,7 +109,7 @@ describe('parsers', () => {
 			it('should handle absolute URLs in logos', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result[1]).toMatchObject({
 					logo: 'https://vlr.gg/images/events/masters-tokyo.png',
@@ -122,17 +122,17 @@ describe('parsers', () => {
 			it('should apply correct tier to all events', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const vctResult = await parseEvents('vct', doc);
+				const vctResult = await parseEventsPage('vct', doc);
 				expect(vctResult.every((event) => event.tier === 'vct')).toBe(true);
 
-				const vclResult = await parseEvents('vcl', doc);
+				const vclResult = await parseEventsPage('vcl', doc);
 				expect(vclResult.every((event) => event.tier === 'vcl')).toBe(true);
 			});
 
 			it('should set prize to 0 for all events', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result.every((event) => event.prize === 0)).toBe(true);
 			});
@@ -140,7 +140,7 @@ describe('parsers', () => {
 			it('should fetch dates for each event', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result[0]).toMatchObject({
 					dateStart: new Date('2025-08-15'),
@@ -167,7 +167,7 @@ describe('parsers', () => {
 
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result).toHaveLength(5);
 				expect(result[0]).toMatchObject({
@@ -186,7 +186,7 @@ describe('parsers', () => {
 				const html = '<html><body><div>No events</div></body></html>';
 				const doc = parseHtml(html);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result).toEqual([]);
 			});
@@ -194,7 +194,7 @@ describe('parsers', () => {
 			it('should handle different region codes correctly', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				expect(result[0]).toMatchObject({
 					regionCode: 'us',
@@ -221,7 +221,7 @@ describe('parsers', () => {
 			it('should handle all event statuses', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 
 				const statuses = result.map((event) => event.status);
 				expect(statuses).toContain('upcoming');
@@ -232,7 +232,7 @@ describe('parsers', () => {
 			it('should convert relative event URLs to absolute', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
-				const result = await parseEvents('vct', doc);
+				const result = await parseEventsPage('vct', doc);
 				for (const event of result) {
 					expect(event.url).toMatch(/^https:\/\/www\.vlr\.gg\/event\/\d+\/.+$/);
 				}
