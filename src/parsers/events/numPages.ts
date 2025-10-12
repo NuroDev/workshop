@@ -1,25 +1,6 @@
-import { z } from 'zod';
-
 import { vlr } from '~/utils/client';
 import { getText, parseHtml, querySelectorAll } from '~/utils/dom';
-
-export const EventTierEnum = z.enum([
-	'collegiate',
-	'game_changers',
-	'offseason',
-	't3',
-	'vcl',
-	'vct',
-]);
-
-export const EventTierIdMap = {
-	[EventTierEnum.enum.collegiate]: '64',
-	[EventTierEnum.enum.game_changers]: '63',
-	[EventTierEnum.enum.offseason]: '67',
-	[EventTierEnum.enum.t3]: '62',
-	[EventTierEnum.enum.vcl]: '61',
-	[EventTierEnum.enum.vct]: '60',
-} as const;
+import type { EventTierIdMap } from './tier';
 
 /**
  * Fetches the total number of event pages for a given tier.

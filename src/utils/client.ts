@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { hc } from 'hono/client';
 import { z } from 'zod';
 
-import { EventTierIdMap } from '~/parsers/events/numPages';
+import { EventTierIdMap } from '~/parsers/events/tier';
 
 const mockVlr = new Hono()
 	.get('/')
