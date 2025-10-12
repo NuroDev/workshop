@@ -18,7 +18,7 @@ export const scheduled = new ScheduleController().cron(
 
 			await Promise.all(
 				Array.from({ length: numPages }, (_, i) => i + 1).map((page) =>
-					queue.send.scrapeEventsPage(
+					queue.send.scrapeEvents(
 						{
 							currentPageNum: page,
 							totalNumPages: numPages,
