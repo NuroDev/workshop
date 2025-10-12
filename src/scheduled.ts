@@ -19,16 +19,11 @@ export const scheduled = new ScheduleController().cron(
 			const pageIndexArray = Array.from({ length: numTierPages }, (_, i) => i + 1);
 			await Promise.all(
 				pageIndexArray.map((page) =>
-					queue.send.scrapeEventsPage(
-						{
-							currentPageNum: page,
-							totalNumPages: numTierPages,
-							tier,
-						},
-						{
-							// TODO(@nurodev): Add a delay
-						},
-					),
+					queue.send.scrapeEventsPage({
+						currentPageNum: page,
+						totalNumPages: numTierPages,
+						tier,
+					}),
 				),
 			);
 		}
