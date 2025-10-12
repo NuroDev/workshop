@@ -16,7 +16,7 @@ bun run dev                    # Start local development server with scheduled t
 bun run start                  # Start local development server without scheduled triggers
 
 # Testing
-bun test                       # Run all tests once
+bun run test                       # Run all tests once
 bun run test:watch             # Run tests in watch mode
 
 # Code Quality
