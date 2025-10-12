@@ -21,7 +21,7 @@ An unofficial REST API for [VLR.gg](https://www.vlr.gg) - providing structured a
 ### Health
 
 #### `GET /health`
-Check API and VLR.gg availability.
+Check API health and availability.
 
 **Response:**
 ```json
@@ -33,185 +33,63 @@ Check API and VLR.gg availability.
 
 ---
 
-### Matches
-
-#### `GET /matches/live_score`
-Get currently live matches with scores.
-
-**Response:**
-```json
-{
-  "data": [
-    {
-      "url": "https://www.vlr.gg/...",
-      "event": "VCT Americas",
-      "series": "Best of 3",
-      "status": "LIVE",
-      "time": "12:00 PM",
-      "eta": "30min",
-      "thumbnailUrl": "https://...",
-      "teams": [
-        {
-          "name": "Team A",
-          "flag": "us",
-          "score": "1"
-        },
-        {
-          "name": "Team B",
-          "flag": "br",
-          "score": "0"
-        }
-      ]
-    }
-  ],
-  "error": null
-}
-```
-
-#### `GET /matches/upcoming`
-Get scheduled upcoming matches.
-
-#### `GET /matches/results`
-Get completed match results.
-
----
-
 ### Events
 
-#### `GET /events/completed?page=1`
-Get completed tournaments and events.
+#### `GET /events`
+Get tournament events with filtering and cursor-based pagination.
 
 **Query Parameters:**
-- `page` (optional): Page number (1-100, default: 1)
+- `cursor` (optional): ISO datetime cursor for pagination
+- `limit` (optional): Number of results per page (1-100, default: 20)
+- `order` (optional): Sort order - `asc` or `desc` (default: `desc`)
+- `status` (optional): Filter by status - `upcoming`, `ongoing`, or `completed`
+- `tier` (optional): Filter by tier - `vct`, `vcl`, `t3`, `game_changers`, `collegiate`, or `offseason` (default: `vct`)
 
 **Response:**
 ```json
 {
+  "cursor": "2024-08-25T00:00:00.000Z",
   "data": [
     {
-      "url": "https://www.vlr.gg/event/...",
+      "id": 2097,
+      "url": "https://www.vlr.gg/event/2097/vct-champions-2024",
       "title": "VCT Champions 2024",
-      "thumbnailUrl": "https://...",
-      "dates": "Aug 1 - Aug 25",
-      "prize": "$1,000,000",
-      "region": "international",
-      "status": "Completed"
+      "logo": "https://owcdn.net/img/...",
+      "dateStart": "2024-08-01T00:00:00.000Z",
+      "dateEnd": "2024-08-25T00:00:00.000Z",
+      "prize": 1000000,
+      "tier": "vct",
+      "regionCode": "INT",
+      "regionName": "International",
+      "status": "completed"
     }
   ],
   "error": null
 }
 ```
 
-#### `GET /events/upcoming`
-Get upcoming tournaments and events.
-
----
-
-### News
-
-#### `GET /news`
-Get latest Valorant esports news articles.
-
-**Response:**
-```json
-{
-  "data": [
-    {
-      "url": "https://www.vlr.gg/...",
-      "title": "Article Title",
-      "description": "Article preview text...",
-      "author": "Author Name",
-      "date": "2h ago"
-    }
-  ],
-  "error": null
-}
-```
-
----
-
-### Rankings
-
-#### `GET /rankings/:region`
-Get team rankings for a specific region.
+#### `GET /events/:id`
+Get a single tournament event by ID.
 
 **Path Parameters:**
-- `region`: Region code (see available regions below)
-
-**Available Regions:**
-- `na` - North America
-- `eu` - Europe
-- `ap` - Asia-Pacific
-- `br` - Brazil
-- `kr` - Korea
-- `jp` - Japan
-- `la` - Latin America
-- `la-n` - Latin America North
-- `la-s` - Latin America South
-- `oce` - Oceania
-- `mn` - MENA
-- `cn` - China
-- `gc` - Game Changers
-- `col` - Collegiate
+- `id`: Event ID (positive integer)
 
 **Response:**
 ```json
 {
-  "data": [
-    {
-      "rank": 1,
-      "team": "Team Name",
-      "country": "us",
-      "rating": 1000,
-      "url": "https://www.vlr.gg/team/...",
-      "logoUrl": "https://..."
-    }
-  ],
-  "error": null
-}
-```
-
----
-
-### Statistics
-
-#### `GET /stats/:region?timespan=30d`
-Get player statistics for a specific region and timeframe.
-
-**Path Parameters:**
-- `region`: Region code (`na`, `eu`, `ap`, `jp`, `mn`, `oce`, `la`)
-
-**Query Parameters:**
-- `timespan`: Time period - `30d`, `60d`, `90d`, or `all` (default: `30d`)
-
-**Response:**
-```json
-{
-  "data": [
-    {
-      "player": "Player Name",
-      "org": "Team Name",
-      "url": "https://www.vlr.gg/player/...",
-      "agents": ["Jett", "Raze"],
-      "rating": 1.25,
-      "averageCombatScore": 250,
-      "killDeathRatio": 1.5,
-      "kills": 1500,
-      "deaths": 1000,
-      "assists": 500,
-      "killsPerRound": 0.85,
-      "assistsPerRound": 0.25,
-      "firstKills": 200,
-      "firstKillsPerRound": 0.15,
-      "firstDeaths": 150,
-      "firstDeathsPerRound": 0.10,
-      "averageDamagePerRound": 160,
-      "headshotPercentage": 25,
-      "clutchSuccessPercentage": 35,
-      "maxKills": 35,
-      "rounds": 2000
-    }
-  ],
+  "data": {
+    "id": 2097,
+    "url": "https://www.vlr.gg/event/2097/vct-champions-2024",
+    "title": "VCT Champions 2024",
+    "logo": "https://owcdn.net/img/...",
+    "dateStart": "2024-08-01T00:00:00.000Z",
+    "dateEnd": "2024-08-25T00:00:00.000Z",
+    "prize": 1000000,
+    "tier": "vct",
+    "regionCode": "INT",
+    "regionName": "International",
+    "status": "completed"
+  },
   "error": null
 }
 ```
@@ -224,20 +102,23 @@ Visit the deployed API to access interactive Scalar documentation where you can 
 
 ## Development
 
-This is a Bun monorepo. See [CLAUDE.md](./CLAUDE.md) for detailed development instructions.
+This project uses Bun as its package manager and runtime. See [CLAUDE.md](./CLAUDE.md) for detailed development instructions.
 
 ```bash
 # Install dependencies
 bun install
 
-# Run in development mode
+# Run in development mode (with scheduled triggers)
 bun run dev
+
+# Run in development mode (without scheduled triggers)
+bun run start
 
 # Run tests
 bun test
 
-# Build all packages
-bun run build
+# Deploy to Cloudflare Workers
+bun run deploy
 ```
 
 ## License
