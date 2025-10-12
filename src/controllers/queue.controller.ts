@@ -1,5 +1,4 @@
 import { env } from 'cloudflare:workers';
-import pLimit from 'p-limit';
 
 import type { z } from 'zod';
 
@@ -40,42 +39,19 @@ type SendMethods<H extends Record<string, unknown>> = {
 			: (payload: H[K], options?: QueueSendOptions) => Promise<void>;
 };
 
-export type QueueControllerOptions = {
-	/**
-	 * Maximum number of messages to process concurrently within a batch
-	 *
-	 * @default 3
-	 */
-	concurrency?: number;
-
-	/**
-	 * Default delay in seconds before retrying a failed message
-	 *
-	 * @default 30
-	 */
-	retryDelaySeconds?: number;
-};
-
 // biome-ignore lint/complexity/noBannedTypes: We require an empty object type here
 export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	private _binding: KeysOfType<E, Queue>;
-	private _concurrency: number;
 	private _handlers = new Map<
 		string,
 		| EmptyQueueHandler<E>
 		| ZodQueueHandler<E, z.ZodType>
 		| PayloadQueueHandler<E, unknown>
 	>();
-	private _retryDelay: number;
 	private _schemas = new Map<string, z.ZodType>();
 
-	constructor(
-		binding: NoInfer<KeysOfType<E, Queue>>,
-		options: QueueControllerOptions = {},
-	) {
+	constructor(binding: NoInfer<KeysOfType<E, Queue>>) {
 		this._binding = binding;
-		this._concurrency = options.concurrency ?? 3;
-		this._retryDelay = options.retryDelaySeconds ?? 30;
 	}
 
 	handler<T extends string>(
@@ -109,48 +85,33 @@ export class QueueController<E = Env, H extends Record<string, unknown> = {}> {
 	}
 
 	get process(): ExportedHandlerQueueHandler<E, QueueBody> {
-		return async (batch, env, ctx): Promise<void> => {
-			const limit = pLimit(this._concurrency);
+		return async (batch, env, ctx) => {
+			for (const message of batch.messages) {
+				const { type, payload } = message.body;
 
-			await Promise.all(
-				batch.messages.map(
-					(message): Promise<void> =>
-						limit(async (): Promise<void> => {
-							const { type, payload } = message.body;
+				const handler = this._handlers.get(type);
+				if (!handler) {
+					console.error(`No handler found for message type: ${type}`);
+					message.retry({ delaySeconds: 30 });
+					continue;
+				}
 
-							const handler = this._handlers.get(type);
-							if (!handler) {
-								console.error(
-									`No handler found for message type: ${type}`,
-								);
-								message.retry({ delaySeconds: this._retryDelay });
-								return;
-							}
+				try {
+					const schema = this._schemas.get(type);
+					const validatedPayload = schema ? schema.parse(payload) : payload;
 
-							try {
-								const schema = this._schemas.get(type);
-								const validatedPayload = schema
-									? schema.parse(payload)
-									: payload;
-
-								await handler({
-									env,
-									executionCtx: ctx,
-									message,
-									payload: validatedPayload,
-								});
-
-								message.ack();
-							} catch (error) {
-								console.error(
-									`Error processing message type ${type}:`,
-									error,
-								);
-								message.retry({ delaySeconds: this._retryDelay });
-							}
-						}),
-				),
-			);
+					await handler({
+						env,
+						executionCtx: ctx,
+						message,
+						payload: validatedPayload,
+					});
+					message.ack();
+				} catch (error) {
+					console.error(`Error processing message type ${type}:`, error);
+					message.retry({ delaySeconds: 30 });
+				}
+			}
 		};
 	}
 
