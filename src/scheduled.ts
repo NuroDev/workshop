@@ -6,7 +6,7 @@ import { queue } from '~/queue';
 export const scheduled = new ScheduleController()
 	//
 	.handler('*/30 * * * *', async (): Promise<void> => {
-		console.info('Preparing to queue event scraping jobs...');
+		console.info('Scheduled: Starting event scraper');
 
 		// Fan out jobs to scrape each page of each tier
 		for (const tier of Object.values(EventTierEnum.enum)) {
@@ -14,7 +14,7 @@ export const scheduled = new ScheduleController()
 
 			const numTierPages = await getTotalNumPages(tierId);
 
-			console.log(`Queuing ${numTierPages} pages for ${tier} tier`);
+			console.info(`Scheduled: Queuing ${tier} tier (${numTierPages} pages)`);
 
 			await queue.sendBatch.scrapeEventsPage(
 				Array.from({ length: numTierPages }, (_, i) => i + 1).map((page) => ({

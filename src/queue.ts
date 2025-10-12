@@ -19,9 +19,7 @@ export const queue = new QueueController('PARSER_QUEUE')
 			const { currentPageNum, totalNumPages, tier } = c.payload;
 			const db = getDb(c.env.DB);
 
-			console.log(
-				`Processing tier ${tier} page ${currentPageNum} of ${totalNumPages}...`,
-			);
+			console.info(`Queue: Processing ${tier} page ${currentPageNum}/${totalNumPages}`);
 
 			const html = await vlr.events
 				.$get({
@@ -70,8 +68,8 @@ export const queue = new QueueController('PARSER_QUEUE')
 					});
 			}
 
-			console.log(
-				`Finished processing tier ${tier} page ${currentPageNum} of ${totalNumPages}.`,
+			console.info(
+				`Queue: Processed ${tier} page ${currentPageNum}/${totalNumPages} (${events.length} events)`,
 			);
 		},
 	);
