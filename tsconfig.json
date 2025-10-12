@@ -45,7 +45,8 @@
 		/* Add custom import path aliases */
 		"baseUrl": ".",
 		"paths": {
-			"~/*": ["./src/*"]
+			"~/*": ["./src/*"],
+			"~/tests/*": ["./tests/*"]
 		}
 	},
 	"exclude": ["test"],

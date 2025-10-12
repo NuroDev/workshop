@@ -1,7 +1,7 @@
-import { EVENTS_LIST_FIXTURE } from '@tests/fixtures/html/events-list';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseEvents } from '~/parsers/events';
 import * as datesModule from '~/parsers/events/dates';
+import { EVENTS_LIST_FIXTURE } from '~/tests/fixtures/html/events-list';
 import { parseHtml } from '~/utils/dom';
 
 describe('parsers', () => {
