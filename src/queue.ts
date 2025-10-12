@@ -69,5 +69,9 @@ export const queue = new QueueController('EVENTS_QUEUE')
 						},
 					});
 			}
+
+			console.log(
+				`Finished processing tier ${tier} page ${currentPageNum} of ${totalNumPages}.`,
+			);
 		},
 	);
