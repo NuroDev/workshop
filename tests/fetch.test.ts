@@ -225,6 +225,132 @@ describe('fetch', () => {
 			expect(json.data[0].id).toBe(1019);
 		});
 
+		it('should filter by status=ongoing', async () => {
+			const response = await client.events.$get({
+				query: {
+					status: 'ongoing',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data.every((event) => event.status === 'ongoing')).toBe(true);
+		});
+
+		it('should filter by tier=vct', async () => {
+			const response = await client.events.$get({
+				query: {
+					tier: 'vct',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data.length).toBeGreaterThan(0);
+			expect(json.data.every((event) => event.tier === 'vct')).toBe(true);
+		});
+
+		it('should filter by tier=vcl', async () => {
+			const response = await client.events.$get({
+				query: {
+					tier: 'vcl',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data.length).toBeGreaterThan(0);
+			expect(json.data.every((event) => event.tier === 'vcl')).toBe(true);
+		});
+
+		it('should filter by tier=collegiate', async () => {
+			const response = await client.events.$get({
+				query: {
+					tier: 'collegiate',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data.length).toBeGreaterThan(0);
+			expect(json.data.every((event) => event.tier === 'collegiate')).toBe(true);
+		});
+
+		it('should combine tier and status filters', async () => {
+			const response = await client.events.$get({
+				query: {
+					tier: 'vct',
+					status: 'upcoming',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data.every((event) => event.tier === 'vct')).toBe(true);
+			expect(json.data.every((event) => event.status === 'upcoming')).toBe(true);
+		});
+
+		it('should combine tier filter with pagination', async () => {
+			const response = await client.events.$get({
+				query: {
+					tier: 'vct',
+					limit: 2,
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			if (!json.data) throw new Error('No data returned');
+
+			expect(json.data).toHaveLength(2);
+			expect(json.data.every((event) => event.tier === 'vct')).toBe(true);
+		});
+
+		it('should reject invalid tier value', async () => {
+			const response = await client.events.$get({
+				query: {
+					// @ts-expect-error - Testing validation
+					tier: 'invalid',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(400);
+
+			const json = await response.json();
+			if (!json.error) throw new Error('No error returned');
+
+			expect(json).toMatchObject({
+				cursor: null,
+				data: null,
+				error: {
+					message: expect.stringContaining('Invalid option'),
+				},
+			});
+		});
+
 		it('should handle cursor-based pagination (descending)', async () => {
 			const firstResponse = await client.events.$get({
 				query: {
