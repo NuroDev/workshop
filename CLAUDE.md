@@ -4,182 +4,135 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Valor is an unofficial REST API for VLR.gg (Valorant esports website) that scrapes and serves structured data about matches, events, news, rankings, and player statistics. Built on Cloudflare Workers with D1 database for edge performance.
+Valor is an unofficial REST API for VLR.gg (Valorant esports site) built on Cloudflare Workers. It scrapes VLR.gg HTML to provide structured access to Valorant esports data including events, matches, news, rankings, and player statistics.
 
-**Key characteristics:**
-- Web scraping based (prone to breaking when VLR.gg structure changes)
-- Type-safe with Zod schema validation
-- Scheduled cron jobs for data updates
-- OpenAPI documentation via Scalar
+**Important**: This API relies on web scraping and is prone to breaking when VLR.gg's HTML structure changes. Parser functions must be carefully maintained and tested.
 
-## Commands
+## Development Commands
 
-### Development
 ```bash
-# Start dev server with scheduled trigger support
-bun run dev
+# Development
+bun run dev                    # Start local development server with scheduled triggers
+bun run start                  # Start local development server without scheduled triggers
 
-# Basic dev server without scheduled triggers
-bun run start
+# Testing
+bun test                       # Run all tests once
+bun run test:watch             # Run tests in watch mode
 
-# Run tests
-bun run test
+# Code Quality
+bun run check                  # Run Biome check (lint + format)
+bun run lint                   # Lint and auto-fix with Biome
+bun run format                 # Format code with Biome
 
-# Run tests in watch mode
-bun run test:watch
+# Database
+bun run db:generate            # Generate Drizzle migrations from schema
+bun run db:migrate:local       # Apply migrations to local D1 database
+bun run db:migrate:prod        # Apply migrations to production D1 database
+bun run db:studio              # Open Drizzle Studio to inspect database
+
+# Deployment
+bun run deploy                 # Deploy to Cloudflare Workers
+bun run cf-typegen             # Generate TypeScript types from wrangler.jsonc
 ```
 
-### Code Quality
+## Testing
+
+Tests use Vitest with `@cloudflare/vitest-pool-workers` to simulate the Cloudflare Workers environment. The test setup (tests/setup.ts) applies D1 migrations and seed data before running tests.
+
+Run a single test file:
 ```bash
-# Run all Biome checks (lint + format)
-bun run check
-
-# Format code
-bun run format
-
-# Lint and fix
-bun run lint
+bun test tests/parsers/events/id.test.ts
 ```
 
-### Database
+Run tests matching a pattern:
 ```bash
-# Generate Drizzle migrations from schema changes
-bun run db:generate
-
-# Apply migrations locally (requires wrangler dev or local D1)
-bun run db:migrate:local
-
-# Apply migrations to production
-bun run db:migrate:prod
-
-# Open Drizzle Studio for database inspection
-bun run db:studio
-```
-
-### Deployment
-```bash
-# Generate Cloudflare Worker types
-bun run cf-typegen
-
-# Deploy to Cloudflare
-bun run deploy
+bun test -t "should parse event ID"
 ```
 
 ## Architecture
 
-### Core Components
+### Three Handler Types
 
-**Entry Point (`src/index.ts`)**
-- Exports both HTTP handler (`fetch`) and scheduled handler (`scheduled`)
-- HTTP handler comes from `src/fetch.ts`
-- Scheduled handler comes from `src/scheduled.ts`
+The application exports three handlers from src/index.ts:
 
-**HTTP API (`src/fetch.ts`)**
-- Hono OpenAPIHono app with Zod validation
-- Defines API routes (currently `/health`, `/events`, `/events/:id`)
-- Scalar documentation at root `/`
-- Custom error hook returns 400 with `{ data: null, error: { message } }` format
+1. **fetch** (src/fetch.ts): HTTP API endpoints using Hono with OpenAPI/Zod validation
+2. **queue** (src/queue.ts): Background job processing for scraping events
+3. **scheduled** (src/scheduled.ts): Cron jobs that run every 30 minutes
 
-**Scraper (`src/utils/scraper.ts`)**
-- Web scraping logic for VLR.gg
-- `getEvents()` - Fetches all events across multiple pages
-- `getEventDates()` - Fetches detailed date info for individual events
-- Uses custom DOM utilities (not cheerio/jsdom)
-- Sequential page fetching with 1.5s delay to avoid rate limiting
-- Handles multiple date formats via `EventDateRangeSchema`
+### Custom Controller Pattern
 
-**Scheduled Jobs (`src/scheduled.ts`)**
-- Uses custom `ScheduleController` class (not standard Cloudflare syntax)
-- Configured to run every 30 minutes (`*/30 * * * *`)
-- Fetches events via scraper and upserts into D1 database
-- Uses `onConflictDoUpdate` for idempotent updates
+The codebase uses custom controller classes to define handlers declaratively:
 
-**Database (`src/db/`)**
-- `schema.ts` - Drizzle ORM schema (currently just `events` table)
-- `index.ts` - Database instance factory (`getDb()`)
-- `zod.ts` - Zod schemas generated from Drizzle schema with OpenAPI metadata
-- Uses Cloudflare D1 (SQLite) as storage
-- Migration files stored in `src/db/migrations/`
+**QueueController** (src/controllers/queue.controller.ts):
+- Type-safe queue message handling with Zod validation
+- Provides `.handler()` to register message type handlers
+- Provides `.send` proxy for type-safe message sending
+- Example: `queue.send.scrapeEventsPage({ tier: 'vct', ... })`
 
-### Utilities
+**ScheduleController** (src/controllers/schedule.controller.ts):
+- Registers cron job handlers with `.cron(schedule, handler)`
+- Matches cron schedules at runtime
 
-**DOM Utilities (`src/utils/dom.ts`)**
-- Custom DOM manipulation using `htmlparser2` and `domutils`
-- jQuery-style API: `querySelector`, `querySelectorAll`, `getText`, `getAttribute`
-- Supports class selectors (`.foo`), tag selectors (`div`), and descendant selectors (`.parent .child`)
-- Helper functions: `hasClass`, `getChildren`, `removeChildren`, `filter`, `map`, `eq`, `first`
+### Web Scraping Flow
 
-**Schedule Controller (`src/utils/schedule-controller.ts`)**
-- Custom wrapper for Cloudflare scheduled events
-- Fluent API: `controller.cron(schedule, handler).cron(schedule, handler)`
-- Matches scheduled jobs by cron string and executes handlers
+1. **Scheduled trigger** (every 30 min) → src/scheduled.ts
+2. Queries total pages for each event tier (src/parsers/events/numPages.ts)
+3. Fans out queue messages for each page (with random 0-10s delay)
+4. **Queue consumer** → src/queue.ts processes each page
+5. Parser functions extract data from HTML using htmlparser2 + domhandler
+6. Upserts events into D1 SQLite database
 
-**Zod Schemas (`src/utils/zod.ts`)**
-- `EventDateRangeSchema` - Parses date ranges in 3 formats:
-  - Full range: "Sep 12, 2025 - Oct 5, 2025"
-  - Same month: "Jun 23 - 27, 2022"
-  - Single date: "Jun 30, 2022"
+### Database Layer
 
-### Configuration
+- **Schema**: src/db/schema.ts (Drizzle ORM with SQLite)
+- **Migrations**: src/db/migrations/ (generated by drizzle-kit)
+- **Zod schemas**: src/db/zod.ts (generated from Drizzle schema using drizzle-zod)
+- Access via `getDb(env.DB)` from src/db/index.ts
 
-**Import Paths**
-- Uses `~/*` alias for `./src/*` (configured in `tsconfig.json`)
-- Example: `import { getDb } from '~/db'`
+### Parsers
 
-**Environment Variables**
-- `ENVIRONMENT` - Set to `development` or `production` (defined in `wrangler.jsonc`)
-- Drizzle Kit requires: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_D1_TOKEN`
+HTML parsers are in src/parsers/events/:
+- Each parser is a focused function (e.g., `getIdFromCard`, `getTitleFromCard`)
+- Use DOM utilities from src/utils/dom.ts (querySelector, querySelectorAll, etc.)
+- Main orchestrator: `parseEvents()` in src/parsers/events/index.ts
+- All parsers should have corresponding unit tests in tests/parsers/events/
 
-**Database Binding**
-- D1 database bound as `DB` in worker environment
-- Access via `c.env.DB` in route handlers
-- Local database stored in `.wrangler/state/v3/d1/`
+### Path Aliases
 
-### Testing
+Configured in tsconfig.json and vitest.config.ts:
+- `~/` → `./src/`
+- `@tests/` → `./tests/`
 
-- Uses Vitest with `@cloudflare/vitest-pool-workers`
-- Configured in `vitest.config.ts`
-- Test fixtures in `tests/fixtures/seed/` (SQL seed data)
-- Pattern: Uses `testClient` from `hono/testing` for endpoint testing
-- Setup file at `tests/setup.ts` handles migrations and seeding
-
-## Development Patterns
-
-### Adding New Endpoints
-
-1. Define Zod schemas in `src/db/zod.ts` with OpenAPI metadata
-2. Add route using `createRoute` from `@hono/zod-openapi` in `src/fetch.ts`
-3. Chain with `.openapi()` method on the app
-4. Update Scalar docs automatically via `/spec.json`
-
-### Updating Database Schema
-
-1. Modify `src/db/schema.ts` (Drizzle schema)
-2. Run `bun run db:generate` to create migration
-3. Run `bun run db:migrate:local` to test locally
-4. Deploy migration with `bun run db:migrate:prod`
-5. Update Zod schemas in `src/db/zod.ts` if needed
-
-### Adding Scrapers
-
-1. Create scraping function in `src/utils/scraper.ts`
-2. Use DOM utilities from `src/utils/dom.ts` for parsing
-3. Add validation with Zod schemas
-4. Handle errors gracefully (currently just returns null/empty arrays)
-5. Consider rate limiting (use delays between requests)
-6. Add corresponding cron job in `src/scheduled.ts` if needed
-
-### Working with Scheduled Jobs
-
-1. Define handler in `src/scheduled.ts` using `controller.cron(schedule, handler)`
-2. Add schedule to `wrangler.jsonc` under `triggers.crons`
-3. Test locally with `bun run dev` (includes `--test-scheduled` flag)
-4. Access bindings via `c.env` in handler context
+Always use `~/` imports for src files.
 
 ## Code Style
 
-- Formatter: Biome (tab indentation, 90 char line width, single quotes)
-- Strict TypeScript enabled
-- Prefer array generic syntax: `Array<T>` over `T[]`
-- No default export restrictions
-- JSDoc comments on functions (especially in utilities)
+**Formatter**: Biome (biome.jsonc)
+- Tabs for indentation (width: 4)
+- Single quotes
+- Trailing commas
+- Line width: 90
+
+**Key conventions**:
+- Use generic array syntax: `Array<T>` not `T[]`
+- Prefer early returns over deep nesting
+- Use `console.info()` for logging, `console.error()` for errors
+
+## API Response Format
+
+All endpoints return:
+```ts
+{ data: T | null, error: { message: string } | null }
+```
+
+Validation errors use `z.prettifyError()` from Zod.
+
+## Important Notes
+
+- The project uses **Bun** as package manager (not npm/pnpm/yarn)
+- Cloudflare Workers use Node.js compatibility mode for htmlparser2/domhandler
+- Database uses Cloudflare D1 (SQLite)
+- Queue system uses Cloudflare Queues
+- Cron triggers defined in wrangler.jsonc
+- When adding new parsers, always add corresponding tests
+- HTML structure changes on VLR.gg require parser updates
