@@ -26,8 +26,7 @@ export const scheduled = new ScheduleController().cron(
 							tier,
 						},
 						{
-							// Add a small random delay between 1-5 seconds to help avoid hammering vlr.gg
-							delaySeconds: Math.floor(Math.random() * 5) + 1,
+							// TODO(@nurodev): Add a delay
 						},
 					),
 				),
