@@ -34,13 +34,13 @@
 			{
 				"max_batch_size": 1,
 				"max_batch_timeout": 1,
-				"queue": "events-scraper"
+				"queue": "vlr-parser"
 			}
 		],
 		"producers": [
 			{
-				"binding": "EVENTS_QUEUE",
-				"queue": "events-scraper"
+				"binding": "PARSER_QUEUE",
+				"queue": "vlr-parser"
 			}
 		]
 	},
