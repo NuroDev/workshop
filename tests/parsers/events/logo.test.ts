@@ -163,6 +163,22 @@ describe('parsers', () => {
 					);
 				});
 
+				it('should convert relative path to absolute URL', () => {
+					const html = `
+						<div>
+							<div class="event-item-thumb">
+								<img src="/img/vlr/tmp/vlr.png" />
+							</div>
+						</div>
+					`;
+					const doc = parseHtml(html);
+					const el = querySelector(doc, 'div');
+
+					const result = getLogoFromCard(el as Element);
+
+					expect(result).toBe('https://www.vlr.gg/img/vlr/tmp/vlr.png');
+				});
+
 				it('should throw error when element is null', () => {
 					const html = '<div></div>';
 					const doc = parseHtml(html);

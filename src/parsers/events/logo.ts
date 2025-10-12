@@ -15,5 +15,12 @@ export function getLogoFromCard(el: Element): SelectEvent['logo'] {
 	// TODO(@nurodev): Improve error handling
 	if (!logoSrc) throw new Error('Logo image has no `src` attribute');
 
-	return logoSrc.startsWith('//') ? `https:${logoSrc}` : logoSrc;
+	// Handle protocol-relative URLs (//owcdn.net/...)
+	if (logoSrc.startsWith('//')) return `https:${logoSrc}`;
+
+	// Handle relative paths (/img/vlr/tmp/vlr.png)
+	if (logoSrc.startsWith('/')) return `https://www.vlr.gg${logoSrc}`;
+
+	// Return absolute URLs as-is
+	return logoSrc;
 }
