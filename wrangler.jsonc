@@ -32,17 +32,15 @@
 	"queues": {
 		"consumers": [
 			{
-				"max_batch_size": 25,
-				"max_concurrency": 1,
-				"max_retries": 3,
-				"queue": "vlr-parser",
-				"retry_delay": 60
+				"max_batch_size": 1,
+				"max_batch_timeout": 1,
+				"queue": "events-scraper"
 			}
 		],
 		"producers": [
 			{
-				"binding": "PARSER_QUEUE",
-				"queue": "vlr-parser"
+				"binding": "EVENTS_QUEUE",
+				"queue": "events-scraper"
 			}
 		]
 	},

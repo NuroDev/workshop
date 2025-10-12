@@ -6,7 +6,7 @@ import { EventTierEnum, EventTierIdMap, parseEventsPage } from '~/parsers/events
 import { vlr } from '~/utils/client';
 import { parseHtml } from '~/utils/dom';
 
-export const queue = new QueueController('PARSER_QUEUE')
+export const queue = new QueueController('EVENTS_QUEUE')
 	//
 	.handler(
 		'scrapeEventsPage',
