@@ -11,7 +11,7 @@ export class ScheduleController<E = Env> {
 		schedule: string;
 	}> = [];
 
-	cron = (schedule: string, handler: ScheduleHandler<E>): this => {
+	handler = (schedule: string, handler: ScheduleHandler<E>): this => {
 		this._jobs.push({ handler, schedule });
 		return this;
 	};
