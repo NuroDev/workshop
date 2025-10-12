@@ -4,7 +4,7 @@ import { QueueController } from '~/controllers/queue.controller';
 import { EventTierEnum } from '~/parsers/events';
 
 export const queue = new QueueController('EVENTS_QUEUE').handler(
-	'scrapeEventsPage',
+	'scrapeEvents',
 	z.object({
 		currentPageNum: z.number().int().positive(),
 		totalNumPages: z.number().int().positive(),
