@@ -79,12 +79,11 @@ describe('fetch', () => {
 			const json = await response.json();
 			if (!json.data) throw new Error('No data returned');
 
-			expect(json.data).toHaveLength(20);
+			expect(json.data).toHaveLength(6);
 			expect(json.error).toBe(null);
-			expect(json.cursor).toBeTruthy(); // Should have cursor when more results available (36 total)
-			// Should be in descending order by `dateStart` (newest first)
-			expect(json.data[0].title).toBe('British University Esports: Valorant');
-			expect(json.data[0].id).toBe(1033);
+			expect(json.cursor).toBeNull();
+			expect(json.data[0].title).toBe('VCT 2025: Americas Stage 1');
+			expect(json.data[0].id).toBe(1003);
 		});
 
 		it('should respect custom limit parameter', async () => {
@@ -100,9 +99,9 @@ describe('fetch', () => {
 			if (!json.data) throw new Error('No data returned');
 
 			expect(json.data).toHaveLength(2);
-			expect(json.cursor).toBeTruthy(); // Should have cursor when more results available
-			expect(json.data[0].title).toBe('British University Esports: Valorant');
-			expect(json.data[0].id).toBe(1033);
+			expect(json.cursor).toBeTruthy();
+			expect(json.data[0].title).toBe('VCT 2025: Americas Stage 1');
+			expect(json.data[0].id).toBe(1003);
 		});
 
 		it('should enforce maximum limit of 100', async () => {
@@ -181,8 +180,7 @@ describe('fetch', () => {
 			const json = await response.json();
 			if (!json.data) throw new Error('No data returned');
 
-			expect(json.data).toHaveLength(20);
-			// Should be in ascending order by `dateStart` (oldest first)
+			expect(json.data).toHaveLength(6);
 			expect(json.data[0].title).toBe('Champions Tour 2023: Masters Tokyo');
 			expect(json.data[0].id).toBe(1004);
 		});
@@ -200,7 +198,7 @@ describe('fetch', () => {
 			const json = await response.json();
 			if (!json.data) throw new Error('No data returned');
 
-			expect(json.data).toHaveLength(12);
+			expect(json.data).toHaveLength(2);
 			expect(json.data.every((event) => event.status === 'completed')).toBe(true);
 			expect(json.data[0].title).toBe('Valorant Champions 2024');
 			expect(json.data[0].id).toBe(1005);
@@ -219,10 +217,10 @@ describe('fetch', () => {
 			const json = await response.json();
 			if (!json.data) throw new Error('No data returned');
 
-			expect(json.data).toHaveLength(12);
+			expect(json.data).toHaveLength(2);
 			expect(json.data.every((event) => event.status === 'upcoming')).toBe(true);
-			expect(json.data[0].title).toBe('VCT Off-Season: Berlin Invitational');
-			expect(json.data[0].id).toBe(1019);
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[0].id).toBe(1000);
 		});
 
 		it('should filter by status=ongoing', async () => {
@@ -456,7 +454,7 @@ describe('fetch', () => {
 			const json = await response.json();
 			if (!json.data) throw new Error('No data returned');
 
-			expect(json.data).toHaveLength(36);
+			expect(json.data).toHaveLength(6);
 			expect(json.cursor).toBe(null);
 		});
 

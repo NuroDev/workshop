@@ -61,7 +61,7 @@ describe('parsers', () => {
 					tier: 'vct',
 					regionCode: 'us',
 					regionName: 'United States',
-					prize: 0,
+					prize: null,
 				});
 			});
 
@@ -129,12 +129,12 @@ describe('parsers', () => {
 				expect(vclResult.every((event) => event.tier === 'vcl')).toBe(true);
 			});
 
-			it('should set prize to 0 for all events', async () => {
+			it('should set prize to null when no prize is present', async () => {
 				const doc = parseHtml(EVENTS_LIST_FIXTURE);
 
 				const result = await parseEventsPage('vct', doc);
 
-				expect(result.every((event) => event.prize === 0)).toBe(true);
+				expect(result.every((event) => event.prize === null)).toBe(true);
 			});
 
 			it('should fetch dates for each event', async () => {
