@@ -49,6 +49,11 @@ Run tests matching a pattern:
 bun test -t "should parse event ID"
 ```
 
+Test scheduled jobs locally:
+```bash
+curl -sSL "http://localhost:8787/__scheduled?cron=*/30%20*%20*%20*%20*"
+```
+
 ## Architecture
 
 ### Handler Types
