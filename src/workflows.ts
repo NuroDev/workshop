@@ -66,7 +66,7 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 					const batch = events.slice(i, i + BATCH_SIZE);
 					if (batch.length === 0) continue;
 
-					const [firstQuery, queries] = batch.map((event) =>
+					const queries = batch.map((event) =>
 						db
 							.insert(schema.events)
 							.values({
@@ -101,7 +101,9 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 							}),
 					);
 
-					await db.batch([firstQuery, queries]);
+					await db.batch(
+						queries as [(typeof queries)[0], ...Array<(typeof queries)[0]>],
+					);
 				}
 			});
 
