@@ -92,13 +92,13 @@ export class ScrapeEventsWorkflow<P = Record<string, never>> extends WorkflowEnt
 				);
 
 				if (pageNum < numPages)
-					await step.sleep(`delay-after-${tier}-page-${pageNum}`, '1 second');
+					await step.sleep(`delay-after-${tier}-page-${pageNum}`, '3 second');
 			}
 
 			console.info(`Workflow: Completed ${tier} tier (${numPages} pages)`);
 
 			const isLastTier = tier === tiers[tiers.length - 1];
-			if (!isLastTier) await step.sleep(`delay-after-tier-${tier}`, '2 seconds');
+			if (!isLastTier) await step.sleep(`delay-after-tier-${tier}`, '3 seconds');
 		}
 
 		const end = Date.now();
