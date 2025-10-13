@@ -1,29 +1,14 @@
+import { env } from 'cloudflare:workers';
+
 import { ScheduleController } from '~/controllers/schedule.controller';
-import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
-import { getTotalNumPages } from '~/parsers/events/numPages';
-import { queue } from '~/queue';
 
 export const scheduled = new ScheduleController()
 	//
 	.handler('*/30 * * * *', async (): Promise<void> => {
-		console.info('Scheduled: Starting event scraper');
+		console.info('Scheduled: Triggering event scraper workflow');
 
-		// Fan out jobs to scrape each page of each tier
-		for (const tier of Object.values(EventTierEnum.enum)) {
-			const tierId = EventTierIdMap[tier];
+		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
+		using workflow = await env.SCRAPE_EVENTS_WORKFLOW.create();
 
-			const numTierPages = await getTotalNumPages(tierId);
-
-			console.info(`Scheduled: Queuing ${tier} tier (${numTierPages} pages)`);
-
-			await queue.sendBatch.scrapeEventsPage(
-				Array.from({ length: numTierPages }, (_, i) => i + 1).map((page) => ({
-					payload: {
-						currentPageNum: page,
-						totalNumPages: numTierPages,
-						tier,
-					},
-				})),
-			);
-		}
+		console.info(`Scheduled: Workflow instance created: ${workflow.id}`);
 	});

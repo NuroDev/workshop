@@ -51,36 +51,48 @@ bun test -t "should parse event ID"
 
 ## Architecture
 
-### Three Handler Types
+### Handler Types
 
-The application exports three handlers from src/index.ts:
+The application exports two handlers from src/index.ts:
 
 1. **fetch** (src/fetch.ts): HTTP API endpoints using Hono with OpenAPI/Zod validation
-2. **queue** (src/queue.ts): Background job processing for scraping events
-3. **scheduled** (src/scheduled.ts): Cron jobs that run every 30 minutes
+2. **scheduled** (src/scheduled.ts): Cron jobs that run every 30 minutes and trigger workflows
 
 ### Custom Controller Pattern
-
-The codebase uses custom controller classes to define handlers declaratively:
-
-**QueueController** (src/controllers/queue.controller.ts):
-- Type-safe queue message handling with Zod validation
-- Provides `.handler()` to register message type handlers
-- Provides `.send` proxy for type-safe message sending
-- Example: `queue.send.scrapeEventsPage({ tier: 'vct', ... })`
 
 **ScheduleController** (src/controllers/schedule.controller.ts):
 - Registers cron job handlers with `.cron(schedule, handler)`
 - Matches cron schedules at runtime
 
+### Workflows (Cloudflare Workflows)
+
+The application uses **Cloudflare Workflows** for orchestrating scraping tasks. Workflows provide:
+- Built-in retry logic and error handling
+- Idempotent operations with `step.do()`
+- Native delays/sleeps with `step.sleep()` (no resource consumption)
+- Automatic state persistence and resumability
+- Better observability than queues
+
+**ParseEventsWorkflow** (src/workflows.ts):
+- Main workflow triggered by cron every 30 minutes
+- Queries total pages for each event tier
+- Processes pages sequentially (one at a time) to avoid rate limits
+- Uses `step.do()` for idempotent fetch/parse/upsert operations
+- Rate limiting: 1s between pages, 5s between tiers (matches scripts/scrape_events.ts)
+- Handles all scraping logic in a single workflow
+
+**Adding new workflows**:
+See detailed instructions and examples in src/workflows.ts
+
 ### Web Scraping Flow
 
 1. **Scheduled trigger** (every 30 min) → src/scheduled.ts
-2. Queries total pages for each event tier (src/parsers/events/numPages.ts)
-3. Fans out queue messages for each page (with random 0-10s delay)
-4. **Queue consumer** → src/queue.ts processes each page
-5. Parser functions extract data from HTML using htmlparser2 + domhandler
-6. Upserts events into D1 SQLite database
+2. Scheduled handler triggers **ParseEventsWorkflow** via `env.PARSE_EVENTS_WORKFLOW.create()`
+3. Workflow queries total pages for each event tier (src/parsers/events/numPages.ts)
+4. Workflow processes pages sequentially with 1s delays between pages and 5s delays between tiers
+5. For each page: fetch HTML → parse events → upsert to D1
+6. Parser functions extract data from HTML using htmlparser2 + domhandler
+7. All operations are idempotent and resumable via workflow steps
 
 ### Database Layer
 
@@ -132,7 +144,7 @@ Validation errors use `z.prettifyError()` from Zod.
 - The project uses **Bun** as package manager (not npm/pnpm/yarn)
 - Cloudflare Workers use Node.js compatibility mode for htmlparser2/domhandler
 - Database uses Cloudflare D1 (SQLite)
-- Queue system uses Cloudflare Queues
-- Cron triggers defined in wrangler.jsonc
+- Scraping orchestration uses Cloudflare Workflows (configured in wrangler.jsonc)
+- Cron triggers defined in wrangler.jsonc trigger workflows
 - When adding new parsers, always add corresponding tests
 - HTML structure changes on VLR.gg require parser updates

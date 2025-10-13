@@ -29,21 +29,13 @@
 			"enabled": true
 		}
 	},
-	"queues": {
-		"consumers": [
-			{
-				"max_batch_size": 1,
-				"max_batch_timeout": 1,
-				"queue": "vlr-parser"
-			}
-		],
-		"producers": [
-			{
-				"binding": "PARSER_QUEUE",
-				"queue": "vlr-parser"
-			}
-		]
-	},
+	"workflows": [
+		{
+			"binding": "SCRAPE_EVENTS_WORKFLOW",
+			"class_name": "ScrapeEventsWorkflow",
+			"name": "scrape-events"
+		}
+	],
 	"triggers": {
 		"crons": [
 			"*/30 * * * *" // Every 30 mins
