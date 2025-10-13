@@ -10,7 +10,10 @@ export const scheduled = new ScheduleController()
 	.handler('*/30 * * * *', async (c): Promise<void> => {
 		console.info('Scheduled: Starting event scraper coordination');
 
-		const tiersToProcess = [EventTierEnum.enum.vct];
+		const tiersToProcess =
+			c.env.ENVIRONMENT === 'production'
+				? Object.values(EventTierEnum.enum)
+				: [EventTierEnum.enum.vct];
 
 		console.info(`Scheduled: Processing ${tiersToProcess.length} tiers`);
 
