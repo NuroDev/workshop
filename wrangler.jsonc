@@ -11,18 +11,6 @@
 			"migrations_dir": "src/db/migrations"
 		}
 	],
-	"env": {
-		"development": {
-			"vars": {
-				"ENVIRONMENT": "development"
-			}
-		},
-		"production": {
-			"vars": {
-				"ENVIRONMENT": "production"
-			}
-		}
-	},
 	"observability": {
 		"enabled": true,
 		"logs": {
