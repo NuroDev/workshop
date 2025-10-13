@@ -10,8 +10,7 @@ export const scheduled = new ScheduleController()
 	.handler('*/30 * * * *', async (c): Promise<void> => {
 		console.info('Scheduled: Starting event scraper coordination');
 
-		// TODO(@nurodev): Conditionally set this to a fixed array for local development
-		const tiersToProcess = Object.values(EventTierEnum.enum);
+		const tiersToProcess = [EventTierEnum.enum.vct];
 
 		console.info(`Scheduled: Processing ${tiersToProcess.length} tiers`);
 
