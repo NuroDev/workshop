@@ -1,25 +1,54 @@
-import { env } from 'cloudflare:workers';
-
 import { ScheduleController } from '~/controllers/schedule.controller';
-import { EventTierEnum } from '~/parsers/events';
+import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
+import { getTotalNumPages } from '~/parsers/events/numPages';
 import type { ScrapeEventsWorkflowPayload } from '~/workflows';
+
+const PAGES_PER_CHUNK = 50;
 
 export const scheduled = new ScheduleController()
 	//
-	.handler('*/30 * * * *', async (): Promise<void> => {
-		console.info('Scheduled: Triggering event scraper workflow');
+	.handler('*/30 * * * *', async (c): Promise<void> => {
+		console.info('Scheduled: Starting event scraper coordination');
 
-		const batchWorkflows = Object.values(EventTierEnum.enum).map(
-			(tier): WorkflowInstanceCreateOptions<ScrapeEventsWorkflowPayload> => ({
-				params: {
-					tier,
-				},
-			}),
-		);
+		// TODO(@nurodev): Conditionally set this to a fixed array for local development
+		const tiersToProcess = Object.values(EventTierEnum.enum);
+
+		console.info(`Scheduled: Processing ${tiersToProcess.length} tiers`);
+
+		const workflows = new Array<
+			WorkflowInstanceCreateOptions<ScrapeEventsWorkflowPayload>
+		>();
+		for (const tier of tiersToProcess) {
+			const tierId = EventTierIdMap[tier];
+			const totalPages = await getTotalNumPages(tierId);
+
+			console.info(`Scheduled: ${tier} tier has ${totalPages} pages`);
+
+			for (
+				let startPage = 1;
+				startPage <= totalPages;
+				startPage += PAGES_PER_CHUNK
+			) {
+				const endPage = Math.min(startPage + PAGES_PER_CHUNK - 1, totalPages);
+				workflows.push({
+					params: {
+						tier,
+						startPage,
+						endPage,
+					},
+				});
+			}
+		}
+
+		console.info(`Scheduled: Creating ${workflows.length} workflow instances`);
 
 		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
-		using workflows = await env.SCRAPE_EVENTS_WORKFLOW.createBatch(batchWorkflows);
-		for (const workflow of workflows) {
-			console.info(`Scheduled: Workflow instance created: ${workflow.id}`);
+		using instances = await c.env.SCRAPE_EVENTS_WORKFLOW.createBatch(workflows);
+		for (const instance of instances) {
+			console.info(`Scheduled: Workflow instance created: ${instance.id}`);
 		}
+
+		console.info(
+			`Scheduled: Successfully created all ${workflows.length} workflow instances`,
+		);
 	});
