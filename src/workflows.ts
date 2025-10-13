@@ -7,11 +7,21 @@ import type { z } from 'zod';
 
 import { getDb, schema } from '~/db';
 import { type EventTierEnum, EventTierIdMap, parseEventsPage } from '~/parsers/events';
-import { getTotalNumPages } from '~/parsers/events/numPages';
 import { vlr } from '~/utils/client';
 import { parseHtml } from '~/utils/dom';
 
 export interface ScrapeEventsWorkflowPayload {
+	/**
+	 * The last page to scrape (inclusive).
+	 */
+	endPage: number;
+	/**
+	 * The first page to scrape (inclusive
+	 */
+	startPage: number;
+	/**
+	 * The event tier to scrape.
+	 */
 	tier: z.infer<typeof EventTierEnum>;
 }
 
@@ -23,23 +33,16 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 		{ payload }: WorkflowEvent<ScrapeEventsWorkflowPayload>,
 		step: WorkflowStep,
 	) {
-		console.info('Workflow: Starting event scraper');
-
-		const { tier } = payload;
+		const { tier, startPage, endPage } = payload;
 		const db = getDb(this.env.DB);
+
+		console.info(
+			`Workflow: Starting event scraper for ${tier} tier (pages ${startPage}-${endPage})`,
+		);
 
 		const start = Date.now();
 
-		const numPages = await step.do(`query-${tier}-pages`, async () => {
-			const tierId = EventTierIdMap[tier];
-			const numPages = await getTotalNumPages(tierId);
-
-			console.info(`Workflow: Scraping ${tier} tier (${numPages} pages)`);
-
-			return numPages;
-		});
-
-		for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+		for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
 			const htmlText = await step.do(`fetch-${tier}-page-${pageNum}-html`, () =>
 				vlr.events
 					.$get({
@@ -58,28 +61,18 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 			});
 
 			await step.do(`upsert-${tier}-page-${pageNum}-events`, async () => {
-				for (const event of events) {
-					await db
-						.insert(schema.events)
-						.values({
-							dateEnd: event.dateEnd,
-							dateStart: event.dateStart,
-							id: event.id,
-							logo: event.logo,
-							prize: event.prize,
-							regionCode: event.regionCode,
-							regionName: event.regionName,
-							status: event.status,
-							tier: event.tier,
-							title: event.title,
-							updatedAt: new Date(),
-							url: event.url,
-						})
-						.onConflictDoUpdate({
-							target: schema.events.id,
-							set: {
+				const BATCH_SIZE = 50;
+				for (let i = 0; i < events.length; i += BATCH_SIZE) {
+					const batch = events.slice(i, i + BATCH_SIZE);
+					if (batch.length === 0) continue;
+
+					const [firstQuery, queries] = batch.map((event) =>
+						db
+							.insert(schema.events)
+							.values({
 								dateEnd: event.dateEnd,
 								dateStart: event.dateStart,
+								id: event.id,
 								logo: event.logo,
 								prize: event.prize,
 								regionCode: event.regionCode,
@@ -89,23 +82,42 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 								title: event.title,
 								updatedAt: new Date(),
 								url: event.url,
-							},
-						});
+							})
+							.onConflictDoUpdate({
+								target: schema.events.id,
+								set: {
+									dateEnd: event.dateEnd,
+									dateStart: event.dateStart,
+									logo: event.logo,
+									prize: event.prize,
+									regionCode: event.regionCode,
+									regionName: event.regionName,
+									status: event.status,
+									tier: event.tier,
+									title: event.title,
+									updatedAt: new Date(),
+									url: event.url,
+								},
+							}),
+					);
+
+					await db.batch([firstQuery, queries]);
 				}
 			});
 
 			console.info(
-				`Workflow: Processed ${tier} page ${pageNum}/${numPages} (${events.length} events)`,
+				`Workflow: Processed ${tier} page ${pageNum}/${endPage} (${events.length} events)`,
 			);
 
-			if (pageNum < numPages)
-				await step.sleep(`delay-after-${tier}-page-${pageNum}`, '2 second');
+			if (pageNum < endPage)
+				await step.sleep(`delay-after-${tier}-page-${pageNum}`, '1 second');
 		}
 
 		const end = Date.now();
+		const totalPages = endPage - startPage + 1;
 
 		console.info(
-			`Workflow: Completed ${tier} tier (${numPages} pages) in ${end - start}ms`,
+			`Workflow: Completed ${tier} tier (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
 		);
 	}
 }
