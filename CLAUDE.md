@@ -73,12 +73,12 @@ The application uses **Cloudflare Workflows** for orchestrating scraping tasks. 
 - Automatic state persistence and resumability
 - Better observability than queues
 
-**ParseEventsWorkflow** (src/workflows.ts):
+**ScrapeEventsWorkflow** (src/workflows.ts):
 - Main workflow triggered by cron every 30 minutes
 - Queries total pages for each event tier
 - Processes pages sequentially (one at a time) to avoid rate limits
 - Uses `step.do()` for idempotent fetch/parse/upsert operations
-- Rate limiting: 1s between pages, 5s between tiers (matches scripts/scrape_events.ts)
+- Rate limiting: 1s between pages, 2s between tiers
 - Handles all scraping logic in a single workflow
 
 **Adding new workflows**:
@@ -87,9 +87,9 @@ See detailed instructions and examples in src/workflows.ts
 ### Web Scraping Flow
 
 1. **Scheduled trigger** (every 30 min) → src/scheduled.ts
-2. Scheduled handler triggers **ParseEventsWorkflow** via `env.PARSE_EVENTS_WORKFLOW.create()`
+2. Scheduled handler triggers **ScrapeEventsWorkflow** via `env.SCRAPE_EVENTS_WORKFLOW.create()`
 3. Workflow queries total pages for each event tier (src/parsers/events/numPages.ts)
-4. Workflow processes pages sequentially with 1s delays between pages and 5s delays between tiers
+4. Workflow processes pages sequentially with 1s delays between pages and 2s delays between tiers
 5. For each page: fetch HTML → parse events → upsert to D1
 6. Parser functions extract data from HTML using htmlparser2 + domhandler
 7. All operations are idempotent and resumable via workflow steps
@@ -113,7 +113,7 @@ HTML parsers are in src/parsers/events/:
 
 Configured in tsconfig.json and vitest.config.ts:
 - `~/` → `./src/`
-- `@tests/` → `./tests/`
+- `@/` → `./tests/`
 
 Always use `~/` imports for src files.
 
