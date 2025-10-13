@@ -33,7 +33,7 @@
 		{
 			"binding": "SCRAPE_EVENTS_WORKFLOW",
 			"class_name": "ScrapeEventsWorkflow",
-			"name": "scrape-events"
+			"name": "valor-scrape-events"
 		}
 	],
 	"triggers": {
