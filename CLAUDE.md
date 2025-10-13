@@ -73,13 +73,30 @@ The application uses **Cloudflare Workflows** for orchestrating scraping tasks. 
 - Automatic state persistence and resumability
 - Better observability than queues
 
-**ScrapeEventsWorkflow** (src/workflows.ts):
-- Main workflow triggered by cron every 30 minutes
-- Queries total pages for each event tier
-- Processes pages sequentially (one at a time) to avoid rate limits
-- Uses `step.do()` for idempotent fetch/parse/upsert operations
-- Rate limiting: 1s between pages, 2s between tiers
-- Handles all scraping logic in a single workflow
+**Chunked Workflow Architecture:**
+
+The scraping system uses a **coordinator pattern** to stay under Cloudflare's 1000 subrequest limit:
+
+1. **Scheduled Coordinator** (src/scheduled.ts):
+   - Triggered by cron every 30 minutes
+   - Queries total pages for each event tier
+   - Splits pages into chunks (configurable via `PAGES_PER_CHUNK`, default: 50)
+   - Creates multiple workflow instances per tier using `createBatch()`
+   - All workflow instances run in parallel
+
+2. **ScrapeEventsWorkflow** (src/workflows.ts):
+   - Accepts `tier`, `startPage`, and `endPage` parameters
+   - Processes a specific page range (e.g., pages 1-50, 51-100, etc.)
+   - Uses `step.do()` for idempotent fetch/parse/upsert operations
+   - Rate limiting: 1s delay between pages
+   - Each workflow stays well under the 1000 subrequest limit
+
+**Example:** A tier with 1400+ events (~100 pages) creates ~2 workflow instances, each processing 50 pages in parallel.
+
+**Configuration:**
+- Adjust `PAGES_PER_CHUNK` in src/scheduled.ts to tune chunk size
+- Smaller chunks = more workflows, safer limits
+- Larger chunks = fewer workflows, more efficient (but closer to limits)
 
 **Adding new workflows**:
 See detailed instructions and examples in src/workflows.ts
@@ -87,12 +104,13 @@ See detailed instructions and examples in src/workflows.ts
 ### Web Scraping Flow
 
 1. **Scheduled trigger** (every 30 min) → src/scheduled.ts
-2. Scheduled handler triggers **ScrapeEventsWorkflow** via `env.SCRAPE_EVENTS_WORKFLOW.create()`
-3. Workflow queries total pages for each event tier (src/parsers/events/numPages.ts)
-4. Workflow processes pages sequentially with 1s delays between pages and 2s delays between tiers
-5. For each page: fetch HTML → parse events → upsert to D1
-6. Parser functions extract data from HTML using htmlparser2 + domhandler
-7. All operations are idempotent and resumable via workflow steps
+2. **Coordinator queries pages**: For each tier, queries total pages (src/parsers/events/numPages.ts)
+3. **Chunk calculation**: Splits pages into chunks of 50 (configurable)
+4. **Batch workflow creation**: Creates multiple workflow instances using `createBatch()`
+5. **Parallel execution**: All workflow instances run in parallel, each processing their page range
+6. **Per workflow**: For each page in range: fetch HTML → parse events → upsert to D1
+7. **Parser extraction**: Extract data from HTML using htmlparser2 + domhandler
+8. **Idempotency**: All operations are idempotent and resumable via workflow steps
 
 ### Database Layer
 
