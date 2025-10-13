@@ -264,10 +264,11 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 
 	.get(
 		'/',
-		Scalar<{ Bindings: Env }>({
+		Scalar<{ Bindings: Env }>((c) => ({
 			pageTitle: 'API | VLR.gg',
+			showToolbar: c.env.ENVIRONMENT === 'production' ? 'never' : undefined,
 			theme: 'saturn',
 			title: 'API | VLR.gg',
 			url: '/spec.json',
-		}),
+		})),
 	);

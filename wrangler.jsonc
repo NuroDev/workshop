@@ -6,16 +6,49 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "valor-data",
 			"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8",
+			"database_name": "valor-data",
 			"migrations_dir": "src/db/migrations"
 		}
 	],
+	"env": {
+		"development": {
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_id": "mock-db-id",
+					"database_name": "valor-data-dev",
+					"migrations_dir": "src/db/migrations"
+				}
+			],
+			"triggers": {
+				"crons": [
+					"*/30 * * * *" // Every 30 mins
+				]
+			},
+			"vars": {
+				"ENVIRONMENT": "development"
+			},
+			"workflows": [
+				{
+					"binding": "SCRAPE_EVENTS_WORKFLOW",
+					"class_name": "ScrapeEventsWorkflow",
+					"name": "valor-scrape-events-dev"
+				}
+			]
+		}
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {
 			"enabled": true
 		}
+	},
+	"triggers": {
+		"crons": []
+	},
+	"vars": {
+		"ENVIRONMENT": "production"
 	},
 	"workflows": [
 		{
@@ -23,10 +56,5 @@
 			"class_name": "ScrapeEventsWorkflow",
 			"name": "valor-scrape-events"
 		}
-	],
-	"triggers": {
-		"crons": [
-			// "*/30 * * * *" // Every 30 mins
-		]
-	}
+	]
 }
