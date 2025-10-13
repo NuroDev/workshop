@@ -38,7 +38,7 @@
 	],
 	"triggers": {
 		"crons": [
-			"*/30 * * * *" // Every 30 mins
+			// "*/30 * * * *" // Every 30 mins
 		]
 	}
 }
