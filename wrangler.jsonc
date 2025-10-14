@@ -44,8 +44,8 @@
 			"d1_databases": [
 				{
 					"binding": "DB",
-					"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8",
-					"database_name": "valor-data",
+					"database_id": "mock-db-id",
+					"database_name": "valor-data-testing",
 					"migrations_dir": "src/db/migrations"
 				}
 			],
