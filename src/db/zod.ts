@@ -48,3 +48,36 @@ export const SelectEventSchema = createSelectSchema(schema.events, {
 	});
 
 export type SelectEvent = z.infer<typeof SelectEventSchema>;
+
+export const SelectNewsSchema = createSelectSchema(schema.news, {
+	id: z.number().int().positive(),
+
+	publishedAt: (s) =>
+		s.openapi({
+			description: 'The publish date of the news article',
+			example: new Date(),
+		}),
+
+	regionCode: (s) => s.openapi({ description: 'The region code of the news article' }),
+
+	regionName: (s) =>
+		s.openapi({ description: 'The name of the region the news article is about' }),
+
+	title: (s) => s.openapi({ description: 'The title of the news article' }),
+
+	// TODO(@nurodev): Add hostname regex pattern
+	url: z.url().openapi({
+		description: 'The URL to the news article on VLR.gg',
+		example: 'https://www.vlr.gg/1234/example-news-article',
+	}),
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('News', {
+		title: 'News',
+		description: 'An article about Valorant esports',
+	});
+
+export type SelectNews = z.infer<typeof SelectNewsSchema>;
