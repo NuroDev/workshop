@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
-import { getTotalNumPages } from '~/parsers/events/numPages';
+import { getTotalNumEventPages } from '~/parsers/events/numPages';
 
 describe('parsers', () => {
 	describe('events', () => {
@@ -30,7 +30,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getTotalNumPages('all');
+					const result = await getTotalNumEventPages('all');
 
 					expect(result).toBe(5);
 					expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -55,7 +55,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getTotalNumPages(EventTierIdMap.vct);
+					const result = await getTotalNumEventPages(EventTierIdMap.vct);
 
 					expect(result).toBe(3);
 					expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -78,7 +78,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getTotalNumPages('all');
+					const result = await getTotalNumEventPages('all');
 
 					expect(result).toBe(1);
 				});
@@ -101,7 +101,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getTotalNumPages('all');
+					const result = await getTotalNumEventPages('all');
 
 					expect(result).toBe(100);
 				});
@@ -122,7 +122,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getTotalNumPages('all');
+					const result = await getTotalNumEventPages('all');
 
 					expect(result).toBe(10);
 				});
@@ -146,7 +146,7 @@ describe('parsers', () => {
 							}),
 						);
 
-						const result = await getTotalNumPages(tierId);
+						const result = await getTotalNumEventPages(tierId);
 
 						expect(result).toBe(2);
 						expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -169,9 +169,9 @@ describe('parsers', () => {
 						}),
 					);
 
-					await expect(getTotalNumPages('all')).rejects.toThrow();
-					await expect(getTotalNumPages('all')).rejects.toThrow();
-					await expect(getTotalNumPages('all')).rejects.toThrow();
+					await expect(getTotalNumEventPages('all')).rejects.toThrow();
+					await expect(getTotalNumEventPages('all')).rejects.toThrow();
+					await expect(getTotalNumEventPages('all')).rejects.toThrow();
 				});
 
 				it('should throw error for missing pagination container', async () => {
@@ -184,9 +184,9 @@ describe('parsers', () => {
 						}),
 					);
 
-					await expect(getTotalNumPages('all')).rejects.toThrow();
-					await expect(getTotalNumPages('all')).rejects.toThrow();
-					await expect(getTotalNumPages('all')).rejects.toThrow();
+					await expect(getTotalNumEventPages('all')).rejects.toThrow();
+					await expect(getTotalNumEventPages('all')).rejects.toThrow();
+					await expect(getTotalNumEventPages('all')).rejects.toThrow();
 				});
 			});
 
