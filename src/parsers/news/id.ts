@@ -5,9 +5,13 @@ import { vlr } from '~/utils/client';
 import { getAttribute } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getNewsIdFromCard(el: Element): SelectNews['id'] {
+export function getNewsIdFromCard(el: Element): SelectNews['id'] | null {
 	const href = getAttribute(el, 'href');
 	if (!href) throw new Error('No `href` attribute found on element');
+
+	// Some news cards have `href="//"` which leads to invalid URL parsing
+	// So we instea just return null in order to skip them.
+	if (href === '//') return null;
 
 	const url = new URL(href, vlr.index.$url());
 	const pattern = new URLPattern('/:id/*', vlr.index.$url().href);
