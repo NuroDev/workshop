@@ -1,0 +1,30 @@
+import type { Document } from 'domhandler';
+
+import type { SelectNews } from '~/db/zod';
+import { getNewsIdFromCard } from '~/parsers/news/id';
+import { getPublishedAtFromCard } from '~/parsers/news/publishedAt';
+import { getNewsRegionFromCard } from '~/parsers/news/region';
+import { getNewsTitleFromCard } from '~/parsers/news/title';
+import { getUrlFromCard } from '~/parsers/shared/url';
+import { querySelectorAll } from '~/utils/dom';
+
+// TODO(@nurodev): Add JSDoc comments
+export async function parseNewsPage(html: Document): Promise<Array<SelectNews>> {
+	const articles = new Array<SelectNews>();
+
+	const cards = querySelectorAll(html, 'a.wf-module-item');
+	for (const card of cards) {
+		const region = getNewsRegionFromCard(card);
+
+		articles.push({
+			id: getNewsIdFromCard(card),
+			publishedAt: getPublishedAtFromCard(card),
+			regionCode: region.code,
+			regionName: region.name,
+			title: getNewsTitleFromCard(card),
+			url: getUrlFromCard(card),
+		});
+	}
+
+	return articles;
+}
