@@ -26,6 +26,33 @@ const mockVlr = new Hono()
 			}),
 		),
 	)
-	.get('/event/:id');
+	.get(
+		'/event/:id',
+		zValidator(
+			'param',
+			z.object({
+				id: z.number(),
+			}),
+		),
+	)
+	.get(
+		'/news',
+		zValidator(
+			'query',
+			z.object({
+				page: z.coerce.number().optional(),
+			}),
+		),
+	)
+	.get(
+		'/:id/:slug',
+		zValidator(
+			'param',
+			z.object({
+				id: z.number(),
+				slug: z.string(),
+			}),
+		),
+	);
 
 export const vlr = hc<typeof mockVlr>('https://www.vlr.gg');
