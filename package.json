@@ -6,7 +6,7 @@
 		"cf-typegen": "wrangler types --env development",
 		"check": "biome check .",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate:prod": "wrangler d1 migrations apply valor-data --remote",
+		"db:migrate:prod": "wrangler d1 migrations apply valor-data --remote --env production",
 		"db:migrate:local": "wrangler d1 migrations apply valor-data-dev --env development",
 		"db:studio": "drizzle-kit studio",
 		"deploy": "wrangler deploy --env production",
