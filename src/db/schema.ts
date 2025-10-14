@@ -38,3 +38,19 @@ export const events = sqliteTable('events', {
 		.$defaultFn(() => new Date()),
 	url: text('url').notNull(),
 });
+
+export const news = sqliteTable('news', {
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	id: integer('id').primaryKey(),
+	publishedAt: integer('published_at', { mode: 'timestamp' }).notNull(),
+	regionName: text('region_name'),
+	// TODO(@nurodev): Replace `length` with `enum` from `RegionCodeEnum`
+	regionCode: text('region_code', { length: 2 }).notNull(),
+	title: text('title').notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	url: text('url').notNull(),
+});
