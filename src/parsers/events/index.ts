@@ -3,11 +3,11 @@ import type { SelectEvent } from '~/db/zod';
 import { getEventDatesFromCard } from '~/parsers/events/dates';
 import { getEventLogoFromCard } from '~/parsers/events/logo';
 import { getEventPrizePoolFromCard } from '~/parsers/events/prize';
+import { getEventRegionFromCard } from '~/parsers/events/region';
 import { getEventStatusFromCard } from '~/parsers/events/status';
 import type { EventTierIdMap } from '~/parsers/events/tier';
 import { getEventTitleFromCard } from '~/parsers/events/title';
 import { getIdFromCard } from '~/parsers/shared/id';
-import { getRegionFromCard } from '~/parsers/shared/region';
 import { getUrlFromCard } from '~/parsers/shared/url';
 import { querySelectorAll } from '~/utils/dom';
 
@@ -26,7 +26,7 @@ export async function parseEventsPage(
 	const cards = querySelectorAll(html, 'a.wf-card');
 	for (const card of cards) {
 		const id = getIdFromCard(card);
-		const region = getRegionFromCard(card);
+		const region = getEventRegionFromCard(card);
 
 		// TODO(@nurodev): Improve error handling
 		const { dateEnd, dateStart } = await getEventDatesFromCard(id).catch((err) => {

@@ -1,7 +1,8 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getRegionFromCard, RegionNameMap } from '~/parsers/shared/region';
+import { getEventRegionFromCard } from '~/parsers/events/region';
+import { RegionNameMap } from '~/parsers/shared/region';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
@@ -23,7 +24,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getRegionFromCard(el as Element);
+					const result = getEventRegionFromCard(el as Element);
 
 					expect(result).toEqual({
 						code: 'us',
@@ -46,7 +47,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getRegionFromCard(el as Element);
+					const result = getEventRegionFromCard(el as Element);
 
 					expect(result).toEqual({
 						code: 'jp',
@@ -69,7 +70,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getRegionFromCard(el as Element);
+					const result = getEventRegionFromCard(el as Element);
 
 					expect(result).toEqual({
 						code: 'eu',
@@ -92,7 +93,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getRegionFromCard(el as Element);
+					const result = getEventRegionFromCard(el as Element);
 
 					expect(result).toEqual({
 						code: 'br',
@@ -105,7 +106,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getRegionFromCard(el as Element)).toThrow(
+					expect(() => getEventRegionFromCard(el as Element)).toThrow(
 						'No region code found in card',
 					);
 				});
@@ -125,7 +126,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getRegionFromCard(el as Element)).toThrow(
+					expect(() => getEventRegionFromCard(el as Element)).toThrow(
 						'No region code found in card',
 					);
 				});
@@ -145,7 +146,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getRegionFromCard(el as Element)).toThrow(
+					expect(() => getEventRegionFromCard(el as Element)).toThrow(
 						'Invalid region code: invalid',
 					);
 				});
@@ -155,7 +156,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, '.nonexistent');
 
-					expect(() => getRegionFromCard(el as Element)).toThrow();
+					expect(() => getEventRegionFromCard(el as Element)).toThrow();
 				});
 
 				it('should handle all valid region codes', () => {
@@ -178,7 +179,7 @@ describe('parsers', () => {
 						const doc = parseHtml(html);
 						const el = querySelector(doc, 'div');
 
-						const result = getRegionFromCard(el as Element);
+						const result = getEventRegionFromCard(el as Element);
 
 						expect(result.code).toBe(regionCode);
 						expect(result.name).toBe(RegionNameMap[regionCode]);
