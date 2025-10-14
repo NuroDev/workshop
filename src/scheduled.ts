@@ -1,7 +1,8 @@
 import { ScheduleController } from '~/controllers/schedule.controller';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
 import { getTotalNumEventPages } from '~/parsers/events/numPages';
-import type { ScrapeEventsWorkflowPayload } from '~/workflows';
+import { getTotalNumNewsPages } from '~/parsers/news/numPages';
+import type { ScrapeEventsWorkflowPayload, ScrapeNewsWorkflowPayload } from '~/workflows';
 
 const PAGES_PER_CHUNK = 50;
 
@@ -46,6 +47,38 @@ export const scheduled = new ScheduleController()
 
 		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
 		using instances = await c.env.SCRAPE_EVENTS_WORKFLOW.createBatch(workflows);
+		for (const instance of instances) {
+			console.info(`Scheduled: Workflow instance created: ${instance.id}`);
+		}
+
+		console.info(
+			`Scheduled: Successfully created all ${workflows.length} workflow instances`,
+		);
+	})
+	.handler('*/30 * * * *', async (c): Promise<void> => {
+		console.info('Scheduled: Starting news scraper coordination');
+
+		const totalPages = await getTotalNumNewsPages();
+
+		console.info(`Scheduled: News tier has ${totalPages} pages`);
+
+		const workflows = new Array<
+			WorkflowInstanceCreateOptions<ScrapeNewsWorkflowPayload>
+		>();
+		for (let startPage = 1; startPage <= totalPages; startPage += PAGES_PER_CHUNK) {
+			const endPage = Math.min(startPage + PAGES_PER_CHUNK - 1, totalPages);
+			workflows.push({
+				params: {
+					startPage,
+					endPage,
+				},
+			});
+		}
+
+		console.info(`Scheduled: Creating ${workflows.length} workflow instances`);
+
+		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
+		using instances = await c.env.SCRAPE_NEWS_WORKFLOW.createBatch(workflows);
 		for (const instance of instances) {
 			console.info(`Scheduled: Workflow instance created: ${instance.id}`);
 		}
