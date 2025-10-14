@@ -6,4 +6,4 @@ export default {
 	scheduled: scheduled.process,
 } satisfies ExportedHandler<Env>;
 
-export { ScrapeEventsWorkflow } from '~/workflows';
+export { ScrapeEventsWorkflow, ScrapeNewsWorkflow } from '~/workflows';

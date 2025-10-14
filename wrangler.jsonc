@@ -32,6 +32,11 @@
 					"binding": "SCRAPE_EVENTS_WORKFLOW",
 					"class_name": "ScrapeEventsWorkflow",
 					"name": "valor-scrape-events-dev"
+				},
+				{
+					"binding": "SCRAPE_NEWS_WORKFLOW",
+					"class_name": "ScrapeNewsWorkflow",
+					"name": "valor-scrape-news-dev"
 				}
 			]
 		},
@@ -74,6 +79,11 @@
 					"binding": "SCRAPE_EVENTS_WORKFLOW",
 					"class_name": "ScrapeEventsWorkflow",
 					"name": "valor-scrape-events"
+				},
+				{
+					"binding": "SCRAPE_NEWS_WORKFLOW",
+					"class_name": "ScrapeNewsWorkflow",
+					"name": "valor-scrape-news"
 				}
 			]
 		}
