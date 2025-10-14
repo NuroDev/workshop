@@ -8,6 +8,7 @@ import type { z } from 'zod';
 import { getDb, schema } from '~/db';
 import { type EventTierEnum, EventTierIdMap, parseEventsPage } from '~/parsers/events';
 import { parseNewsPage } from '~/parsers/news';
+import { getTotalNumNewsPages } from '~/parsers/news/numPages';
 import { vlr } from '~/utils/client';
 import { parseHtml } from '~/utils/dom';
 
@@ -125,30 +126,19 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 	}
 }
 
-export interface ScrapeNewsWorkflowPayload {
-	/**
-	 * The last page to scrape (inclusive).
-	 */
-	endPage: number;
-	/**
-	 * The first page to scrape (inclusive
-	 */
-	startPage: number;
-}
-
-export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
-	Env,
-	ScrapeNewsWorkflowPayload
-> {
-	async run({ payload }: WorkflowEvent<ScrapeNewsWorkflowPayload>, step: WorkflowStep) {
-		const { startPage, endPage } = payload;
+export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env> {
+	async run(_event: WorkflowEvent<object>, step: WorkflowStep) {
 		const db = getDb(this.env.DB);
 
-		console.info(`Workflow: Starting news scraper (pages ${startPage}-${endPage})`);
+		console.info('Workflow: Starting news scraper');
 
 		const start = Date.now();
 
-		for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
+		const totalPages = await step.do('get-total-pages', getTotalNumNewsPages);
+
+		console.info(`Workflow: Found ${totalPages} pages to scrape`);
+
+		for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
 			const htmlText = await step.do(`fetch-news-page-${pageNum}-html`, () =>
 				vlr.news
 					.$get({
@@ -202,18 +192,19 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 			});
 
 			console.info(
-				`Workflow: Processed page ${pageNum}/${endPage} (${articles.length} articles)`,
+				`Workflow: Processed page ${pageNum}/${totalPages} (${articles.length} articles)`,
 			);
 
-			if (pageNum < endPage)
-				await step.sleep(`delay-after-news-page-${pageNum}`, '1 second');
+			if (pageNum < totalPages)
+				await step.do(`delay-after-news-page-${pageNum}`, async () => {
+					await new Promise((resolve) => setTimeout(resolve, 500));
+				});
 		}
 
 		const end = Date.now();
-		const totalPages = endPage - startPage + 1;
 
 		console.info(
-			`Workflow: Completed news scraper (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
+			`Workflow: Completed news scraper (${totalPages} pages) in ${end - start}ms`,
 		);
 	}
 }
