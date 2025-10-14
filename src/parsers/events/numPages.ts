@@ -9,7 +9,7 @@ import type { EventTierIdMap } from './tier';
  *
  * @returns A promise that resolves to the number of event pages, or null if the information cannot be fetched.
  */
-export async function getTotalNumPages(
+export async function getTotalNumEventPages(
 	tierId: 'all' | (typeof EventTierIdMap)[keyof typeof EventTierIdMap],
 ): Promise<number> {
 	const html = await vlr.events
