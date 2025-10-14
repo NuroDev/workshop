@@ -35,6 +35,19 @@
 				}
 			]
 		},
+		"testing": {
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8",
+					"database_name": "valor-data",
+					"migrations_dir": "src/db/migrations"
+				}
+			],
+			"vars": {
+				"ENVIRONMENT": "testing"
+			}
+		},
 		"production": {
 			"d1_databases": [
 				{
