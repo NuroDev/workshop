@@ -175,6 +175,7 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 							.insert(schema.news)
 							.values({
 								id: news.id,
+								publishedAt: news.publishedAt,
 								regionCode: news.regionCode,
 								regionName: news.regionName,
 								title: news.title,
@@ -184,6 +185,7 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 							.onConflictDoUpdate({
 								target: schema.news.id,
 								set: {
+									publishedAt: news.publishedAt,
 									regionCode: news.regionCode,
 									regionName: news.regionName,
 									title: news.title,
