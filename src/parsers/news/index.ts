@@ -14,10 +14,13 @@ export async function parseNewsPage(html: Document): Promise<Array<SelectNews>> 
 
 	const cards = querySelectorAll(html, 'a.wf-module-item');
 	for (const card of cards) {
+		const id = getNewsIdFromCard(card);
+		if (id === null) continue;
+
 		const region = getNewsRegionFromCard(card);
 
 		articles.push({
-			id: getNewsIdFromCard(card),
+			id,
 			publishedAt: getPublishedAtFromCard(card),
 			regionCode: region.code,
 			regionName: region.name,
