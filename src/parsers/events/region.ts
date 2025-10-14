@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 
 import type { SelectEvent } from '~/db/zod';
-import { RegionCodeEnum, RegionNameMap } from '~/parsers/shared';
+import { RegionCodeEnum, RegionNameMap } from '~/parsers/shared/region';
 import { querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
