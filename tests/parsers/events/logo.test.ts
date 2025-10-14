@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getLogoFromCard } from '~/parsers/events/logo';
+import { getEventLogoFromCard } from '~/parsers/events/logo';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
@@ -19,7 +19,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('https://example.com/logo.png');
 				});
@@ -35,7 +35,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('https://owcdn.net/img/logo.png');
 				});
@@ -51,7 +51,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('https://vlr.gg/images/events/champions.png');
 				});
@@ -67,7 +67,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('http://example.com/logo.jpg');
 				});
@@ -83,7 +83,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('https://cdn.example.com/logo.png?v=2');
 				});
@@ -102,7 +102,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('https://static.vlr.gg/event-logo.webp');
 				});
@@ -116,7 +116,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getLogoFromCard(el as Element)).toThrow(
+					expect(() => getEventLogoFromCard(el as Element)).toThrow(
 						'No logo image found in card',
 					);
 				});
@@ -126,7 +126,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getLogoFromCard(el as Element)).toThrow(
+					expect(() => getEventLogoFromCard(el as Element)).toThrow(
 						'No logo image found in card',
 					);
 				});
@@ -142,7 +142,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getLogoFromCard(el as Element)).toThrow(
+					expect(() => getEventLogoFromCard(el as Element)).toThrow(
 						'Logo image has no `src` attribute',
 					);
 				});
@@ -158,7 +158,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getLogoFromCard(el as Element)).toThrow(
+					expect(() => getEventLogoFromCard(el as Element)).toThrow(
 						'Logo image has no `src` attribute',
 					);
 				});
@@ -174,7 +174,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getLogoFromCard(el as Element);
+					const result = getEventLogoFromCard(el as Element);
 
 					expect(result).toBe('https://www.vlr.gg/img/vlr/tmp/vlr.png');
 				});
@@ -184,7 +184,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, '.nonexistent');
 
-					expect(() => getLogoFromCard(el as Element)).toThrow();
+					expect(() => getEventLogoFromCard(el as Element)).toThrow();
 				});
 			});
 		});

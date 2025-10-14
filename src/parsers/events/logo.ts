@@ -4,7 +4,7 @@ import type { SelectEvent } from '~/db/zod';
 import { getAttribute, querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getLogoFromCard(el: Element): SelectEvent['logo'] {
+export function getEventLogoFromCard(el: Element): SelectEvent['logo'] {
 	const imgEl = querySelector(el, '.event-item-thumb img');
 
 	// TODO(@nurodev): Improve error handling

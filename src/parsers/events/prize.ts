@@ -4,7 +4,7 @@ import type { SelectEvent } from '~/db/zod';
 import { getText, querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getPrizePoolFromCard(el: Element): SelectEvent['prize'] {
+export function getEventPrizePoolFromCard(el: Element): SelectEvent['prize'] {
 	const prizePoolElement = querySelector(el, '.event-item-inner .mod-prize');
 	const rawPrizePool = prizePoolElement ? getText(prizePoolElement).trim() : null;
 

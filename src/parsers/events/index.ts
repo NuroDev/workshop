@@ -1,17 +1,16 @@
 import type { Document } from 'domhandler';
 import type { SelectEvent } from '~/db/zod';
-import { getDatesFromCard } from '~/parsers/events/dates';
-import { getIdFromCard } from '~/parsers/events/id';
-import { getLogoFromCard } from '~/parsers/events/logo';
-import { getPrizePoolFromCard } from '~/parsers/events/prize';
-import { getRegionFromCard } from '~/parsers/events/region';
-import { getStatusFromCard } from '~/parsers/events/status';
+import { getEventDatesFromCard } from '~/parsers/events/dates';
+import { getEventLogoFromCard } from '~/parsers/events/logo';
+import { getEventPrizePoolFromCard } from '~/parsers/events/prize';
+import { getEventStatusFromCard } from '~/parsers/events/status';
 import type { EventTierIdMap } from '~/parsers/events/tier';
-import { getTitleFromCard } from '~/parsers/events/title';
-import { getUrlFromCard } from '~/parsers/events/url';
+import { getEventTitleFromCard } from '~/parsers/events/title';
+import { getIdFromCard } from '~/parsers/shared/id';
+import { getRegionFromCard } from '~/parsers/shared/region';
+import { getUrlFromCard } from '~/parsers/shared/url';
 import { querySelectorAll } from '~/utils/dom';
 
-export { RegionCodeEnum, RegionNameMap } from '~/parsers/events/region';
 export { EventStatusEnum } from '~/parsers/events/status';
 export {
 	EventTierEnum,
@@ -30,7 +29,7 @@ export async function parseEventsPage(
 		const region = getRegionFromCard(card);
 
 		// TODO(@nurodev): Improve error handling
-		const { dateEnd, dateStart } = await getDatesFromCard(id).catch((err) => {
+		const { dateEnd, dateStart } = await getEventDatesFromCard(id).catch((err) => {
 			console.error(`Error fetching dates for event ID ${id}:`, err);
 			return { dateEnd: null, dateStart: null };
 		});
@@ -39,13 +38,13 @@ export async function parseEventsPage(
 			dateEnd,
 			dateStart,
 			id,
-			logo: getLogoFromCard(card),
-			prize: getPrizePoolFromCard(card),
+			logo: getEventLogoFromCard(card),
+			prize: getEventPrizePoolFromCard(card),
 			regionCode: region.code,
 			regionName: region.name,
-			status: getStatusFromCard(card),
+			status: getEventStatusFromCard(card),
 			tier,
-			title: getTitleFromCard(card),
+			title: getEventTitleFromCard(card),
 			url: getUrlFromCard(card),
 		});
 	}

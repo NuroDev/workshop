@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getPrizePoolFromCard } from '~/parsers/events/prize';
+import { getEventPrizePoolFromCard } from '~/parsers/events/prize';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
@@ -19,7 +19,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBe(100_000);
 				});
@@ -35,7 +35,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBe(50_000);
 				});
@@ -51,7 +51,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBe(1_000_000);
 				});
@@ -67,7 +67,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBe(75_500.5);
 				});
@@ -83,7 +83,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBe(25_000);
 				});
@@ -99,7 +99,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBeNull();
 				});
@@ -113,7 +113,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBeNull();
 				});
@@ -129,7 +129,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBeNull();
 				});
@@ -145,7 +145,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBeNull();
 				});
@@ -161,7 +161,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBeNull();
 				});
@@ -177,7 +177,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBeNull();
 				});
@@ -193,7 +193,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getPrizePoolFromCard(el as Element);
+					const result = getEventPrizePoolFromCard(el as Element);
 
 					expect(result).toBe(100_000);
 				});

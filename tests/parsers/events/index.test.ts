@@ -8,7 +8,7 @@ describe('parsers', () => {
 	describe('events', () => {
 		describe('parseEvents', () => {
 			beforeEach(() => {
-				vi.spyOn(datesModule, 'getDatesFromCard').mockImplementation(
+				vi.spyOn(datesModule, 'getEventDatesFromCard').mockImplementation(
 					async (id: number) => {
 						const mockDates: Record<
 							number,
@@ -151,9 +151,9 @@ describe('parsers', () => {
 					dateEnd: new Date('2024-06-25'),
 				});
 
-				expect(datesModule.getDatesFromCard).toHaveBeenCalledTimes(5);
-				expect(datesModule.getDatesFromCard).toHaveBeenCalledWith(2049);
-				expect(datesModule.getDatesFromCard).toHaveBeenCalledWith(1923);
+				expect(datesModule.getEventDatesFromCard).toHaveBeenCalledTimes(5);
+				expect(datesModule.getEventDatesFromCard).toHaveBeenCalledWith(2049);
+				expect(datesModule.getEventDatesFromCard).toHaveBeenCalledWith(1923);
 			});
 
 			it('should handle date fetching errors gracefully', async () => {
@@ -161,7 +161,7 @@ describe('parsers', () => {
 					.spyOn(console, 'error')
 					.mockImplementation(() => {});
 
-				vi.spyOn(datesModule, 'getDatesFromCard').mockRejectedValueOnce(
+				vi.spyOn(datesModule, 'getEventDatesFromCard').mockRejectedValueOnce(
 					new Error('Failed to fetch dates'),
 				);
 
