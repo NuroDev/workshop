@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getUrlFromCard } from '~/parsers/events/url';
+import { getUrlFromCard } from '~/parsers/shared/url';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {

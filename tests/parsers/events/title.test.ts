@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getTitleFromCard } from '~/parsers/events/title';
+import { getEventTitleFromCard } from '~/parsers/events/title';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
@@ -17,7 +17,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getTitleFromCard(el as Element);
+					const result = getEventTitleFromCard(el as Element);
 
 					expect(result).toBe('Champions Tour 2023: Masters Tokyo');
 				});
@@ -33,7 +33,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getTitleFromCard(el as Element);
+					const result = getEventTitleFromCard(el as Element);
 
 					expect(result).toBe('VCT 2025: Pacific Kickoff');
 				});
@@ -47,7 +47,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getTitleFromCard(el as Element);
+					const result = getEventTitleFromCard(el as Element);
 
 					expect(result).toBe('Test: Event & Tournament - 2024');
 				});
@@ -61,7 +61,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getTitleFromCard(el as Element);
+					const result = getEventTitleFromCard(el as Element);
 
 					expect(result).toBe('VCT 2025 Stage 1');
 				});
@@ -77,7 +77,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getTitleFromCard(el as Element);
+					const result = getEventTitleFromCard(el as Element);
 
 					expect(result).toBe(longTitle);
 				});
@@ -87,7 +87,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getTitleFromCard(el as Element)).toThrow(
+					expect(() => getEventTitleFromCard(el as Element)).toThrow(
 						'No `.event-item-title` element found in card',
 					);
 				});
@@ -101,7 +101,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getTitleFromCard(el as Element);
+					const result = getEventTitleFromCard(el as Element);
 
 					expect(result).toBe('');
 				});
@@ -111,7 +111,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, '.nonexistent');
 
-					expect(() => getTitleFromCard(el as Element)).toThrow();
+					expect(() => getEventTitleFromCard(el as Element)).toThrow();
 				});
 			});
 		});

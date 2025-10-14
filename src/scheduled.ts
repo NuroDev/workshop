@@ -1,6 +1,6 @@
 import { ScheduleController } from '~/controllers/schedule.controller';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
-import { getTotalNumPages } from '~/parsers/events/numPages';
+import { getTotalNumEventPages } from '~/parsers/events/numPages';
 import type { ScrapeEventsWorkflowPayload } from '~/workflows';
 
 const PAGES_PER_CHUNK = 50;
@@ -22,7 +22,7 @@ export const scheduled = new ScheduleController()
 		>();
 		for (const tier of tiersToProcess) {
 			const tierId = EventTierIdMap[tier];
-			const totalPages = await getTotalNumPages(tierId);
+			const totalPages = await getTotalNumEventPages(tierId);
 
 			console.info(`Scheduled: ${tier} tier has ${totalPages} pages`);
 

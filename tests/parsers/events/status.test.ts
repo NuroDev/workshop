@@ -1,7 +1,7 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
-import { getStatusFromCard } from '~/parsers/events/status';
+import { getEventStatusFromCard } from '~/parsers/events/status';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
@@ -17,7 +17,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getStatusFromCard(el as Element);
+					const result = getEventStatusFromCard(el as Element);
 
 					expect(result).toBe('upcoming');
 				});
@@ -31,7 +31,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getStatusFromCard(el as Element);
+					const result = getEventStatusFromCard(el as Element);
 
 					expect(result).toBe('ongoing');
 				});
@@ -45,7 +45,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getStatusFromCard(el as Element);
+					const result = getEventStatusFromCard(el as Element);
 
 					expect(result).toBe('completed');
 				});
@@ -61,7 +61,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					const result = getStatusFromCard(el as Element);
+					const result = getEventStatusFromCard(el as Element);
 
 					expect(result).toBe('upcoming');
 				});
@@ -71,7 +71,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getStatusFromCard(el as Element)).toThrow(
+					expect(() => getEventStatusFromCard(el as Element)).toThrow(
 						'No `.event-item-desc-item-status` element found in card',
 					);
 				});
@@ -85,7 +85,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getStatusFromCard(el as Element)).toThrow(
+					expect(() => getEventStatusFromCard(el as Element)).toThrow(
 						'Invalid event status value: invalid-status',
 					);
 				});
@@ -99,7 +99,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, 'div');
 
-					expect(() => getStatusFromCard(el as Element)).toThrow(
+					expect(() => getEventStatusFromCard(el as Element)).toThrow(
 						'Invalid event status value:',
 					);
 				});
@@ -109,7 +109,7 @@ describe('parsers', () => {
 					const doc = parseHtml(html);
 					const el = querySelector(doc, '.nonexistent');
 
-					expect(() => getStatusFromCard(el as Element)).toThrow();
+					expect(() => getEventStatusFromCard(el as Element)).toThrow();
 				});
 			});
 		});

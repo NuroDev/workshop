@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getDatesFromCard } from '~/parsers/events/dates';
+import { getEventDatesFromCard } from '~/parsers/events/dates';
 
 describe('parsers', () => {
 	describe('events', () => {
@@ -27,7 +27,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getDatesFromCard(1494);
+					const result = await getEventDatesFromCard(1494);
 
 					expect(result).toMatchObject({
 						dateStart: new Date('Sep 12, 2025'),
@@ -51,7 +51,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getDatesFromCard(1234);
+					const result = await getEventDatesFromCard(1234);
 
 					expect(result).toMatchObject({
 						dateStart: new Date('Jun 23, 2022'),
@@ -75,7 +75,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getDatesFromCard(1234);
+					const result = await getEventDatesFromCard(1234);
 
 					expect(result).toMatchObject({
 						dateStart: new Date('Jun 30, 2022'),
@@ -99,7 +99,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					const result = await getDatesFromCard(1234);
+					const result = await getEventDatesFromCard(1234);
 
 					expect(result.dateStart).toBeInstanceOf(Date);
 					expect(result.dateEnd).toBeNull();
@@ -115,7 +115,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					await expect(getDatesFromCard(1234)).rejects.toThrow(
+					await expect(getEventDatesFromCard(1234)).rejects.toThrow(
 						'No date element found in card',
 					);
 				});
@@ -127,7 +127,7 @@ describe('parsers', () => {
 						}),
 					);
 
-					await expect(getDatesFromCard(1234)).rejects.toThrow(
+					await expect(getEventDatesFromCard(1234)).rejects.toThrow(
 						'Failed to fetch event page',
 					);
 				});

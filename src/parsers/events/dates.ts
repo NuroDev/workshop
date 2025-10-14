@@ -104,7 +104,7 @@ const EventDateRangeSchema = z.string().transform((val, ctx) => {
 });
 
 // TODO(@nurodev): Add JSDoc comments
-export async function getDatesFromCard(id: SelectEvent['id']): Promise<{
+export async function getEventDatesFromCard(id: SelectEvent['id']): Promise<{
 	dateStart: SelectEvent['dateStart'];
 	dateEnd: SelectEvent['dateEnd'];
 }> {
