@@ -1,13 +1,13 @@
 import type { Element } from 'domhandler';
 
-import type { SelectNews } from '~/db/zod';
+import type { SelectArticles } from '~/db/zod';
 import { RegionCodeEnum, RegionNameMap } from '~/parsers/shared/region';
 import { querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
 export function getNewsRegionFromCard(el: Element): {
-	code: SelectNews['regionCode'];
-	name: SelectNews['regionName'];
+	code: SelectArticles['regionCode'];
+	name: SelectArticles['regionName'];
 } {
 	const regionElement = querySelector(el, '.ge-text-light i');
 
