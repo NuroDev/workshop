@@ -12,7 +12,9 @@ export const SelectEventSchema = createSelectSchema(schema.events, {
 	dateEnd: (s) =>
 		s.openapi({ description: 'The end date of the event', example: new Date() }),
 
-	id: z.number().int().positive(),
+	id: z.number().int().positive().openapi({
+		description: 'The unique ID of the event',
+	}),
 
 	logo: z.url().openapi({
 		description: 'The URL to the logo of the event',
@@ -50,11 +52,13 @@ export const SelectEventSchema = createSelectSchema(schema.events, {
 export type SelectEvent = z.infer<typeof SelectEventSchema>;
 
 export const SelectNewsSchema = createSelectSchema(schema.news, {
-	id: z.number().int().positive(),
+	id: z.number().int().positive().openapi({
+		description: 'The unique ID of the news article',
+	}),
 
 	publishedAt: (s) =>
 		s.openapi({
-			description: 'The publish date of the news article',
+			description: 'The date the news article was published',
 			example: new Date(),
 		}),
 
@@ -75,9 +79,9 @@ export const SelectNewsSchema = createSelectSchema(schema.news, {
 		createdAt: true,
 		updatedAt: true,
 	})
-	.openapi('News', {
-		title: 'News',
-		description: 'An article about Valorant esports',
+	.openapi('Article', {
+		title: 'Article',
+		description: 'A news article about Valorant esports',
 	});
 
 export type SelectNews = z.infer<typeof SelectNewsSchema>;
