@@ -39,7 +39,7 @@ export const events = sqliteTable('events', {
 	url: text('url').notNull(),
 });
 
-export const news = sqliteTable('news', {
+export const articles = sqliteTable('articles', {
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.$defaultFn(() => new Date()),

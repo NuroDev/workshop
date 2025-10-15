@@ -1,10 +1,10 @@
 import type { Element } from 'domhandler';
 
-import type { SelectNews } from '~/db/zod';
+import type { SelectArticles } from '~/db/zod';
 import { getText, querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getPublishedAtFromCard(el: Element): SelectNews['publishedAt'] {
+export function getPublishedAtFromCard(el: Element): SelectArticles['publishedAt'] {
 	const dateElement = querySelector(el, '.ge-text-light');
 	if (!dateElement) throw new Error('Date element not found in news card');
 

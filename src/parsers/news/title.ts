@@ -1,10 +1,10 @@
 import type { Element } from 'domhandler';
 
-import type { SelectNews } from '~/db/zod';
+import type { SelectArticles } from '~/db/zod';
 import { getChildren, getText } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getNewsTitleFromCard(el: Element): SelectNews['title'] {
+export function getNewsTitleFromCard(el: Element): SelectArticles['title'] {
 	const children = getChildren(el);
 	if (!children.length) throw new Error('No child elements found in news card');
 

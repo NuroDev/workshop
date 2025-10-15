@@ -51,7 +51,7 @@ export const SelectEventSchema = createSelectSchema(schema.events, {
 
 export type SelectEvent = z.infer<typeof SelectEventSchema>;
 
-export const SelectNewsSchema = createSelectSchema(schema.news, {
+export const SelectArticlesSchema = createSelectSchema(schema.articles, {
 	id: z.number().int().positive().openapi({
 		description: 'The unique ID of the news article',
 	}),
@@ -84,4 +84,4 @@ export const SelectNewsSchema = createSelectSchema(schema.news, {
 		description: 'A news article about Valorant esports',
 	});
 
-export type SelectNews = z.infer<typeof SelectNewsSchema>;
+export type SelectArticles = z.infer<typeof SelectArticlesSchema>;

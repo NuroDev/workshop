@@ -162,7 +162,7 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env> {
 
 					const queries = batch.map((news) =>
 						db
-							.insert(schema.news)
+							.insert(schema.articles)
 							.values({
 								id: news.id,
 								publishedAt: news.publishedAt,
@@ -173,7 +173,7 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env> {
 								url: news.url,
 							})
 							.onConflictDoUpdate({
-								target: schema.news.id,
+								target: schema.articles.id,
 								set: {
 									publishedAt: news.publishedAt,
 									regionCode: news.regionCode,

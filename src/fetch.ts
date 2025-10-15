@@ -1,9 +1,9 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-import { and, asc, desc, eq, gt, lt, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 
 import { getDb, schema } from '~/db';
-import { SelectEventSchema, SelectNewsSchema } from '~/db/zod';
+import { SelectArticlesSchema, SelectEventSchema } from '~/db/zod';
 import { EventStatusEnum, EventTierEnum } from '~/parsers/events';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>({
@@ -265,7 +265,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 						'application/json': {
 							schema: z.object({
 								cursor: z.iso.datetime().nullish(),
-								data: z.array(SelectNewsSchema),
+								data: z.array(SelectArticlesSchema),
 								error: z.null(),
 							}),
 						},
@@ -303,18 +303,20 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 
 			const events = await db
 				.select({
-					id: schema.news.id,
-					publishedAt: schema.news.publishedAt,
-					regionCode: schema.news.regionCode,
-					regionName: schema.news.regionName,
-					title: schema.news.title,
-					url: schema.news.url,
+					id: schema.articles.id,
+					publishedAt: schema.articles.publishedAt,
+					regionCode: schema.articles.regionCode,
+					regionName: schema.articles.regionName,
+					title: schema.articles.title,
+					url: schema.articles.url,
 				})
-				.from(schema.news)
+				.from(schema.articles)
 				.where(filters.length > 0 ? and(...filters) : undefined)
 				.orderBy(
-					isAsc ? asc(schema.news.publishedAt) : desc(schema.news.publishedAt),
-					isAsc ? asc(schema.news.id) : desc(schema.news.id),
+					isAsc
+						? asc(schema.articles.publishedAt)
+						: desc(schema.articles.publishedAt),
+					isAsc ? asc(schema.articles.id) : desc(schema.articles.id),
 				)
 				.limit(limit);
 
@@ -360,7 +362,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					content: {
 						'application/json': {
 							schema: z.object({
-								data: SelectNewsSchema.nullable().openapi({
+								data: SelectArticlesSchema.nullable().openapi({
 									example: {},
 								}),
 								error: z.null(),
@@ -402,15 +404,15 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 
 			const articles = await db
 				.select({
-					id: schema.news.id,
-					publishedAt: schema.news.publishedAt,
-					regionCode: schema.news.regionCode,
-					regionName: schema.news.regionName,
-					title: schema.news.title,
-					url: schema.news.url,
+					id: schema.articles.id,
+					publishedAt: schema.articles.publishedAt,
+					regionCode: schema.articles.regionCode,
+					regionName: schema.articles.regionName,
+					title: schema.articles.title,
+					url: schema.articles.url,
 				})
-				.from(schema.news)
-				.where(eq(schema.news.id, id));
+				.from(schema.articles)
+				.where(eq(schema.articles.id, id));
 
 			if (articles.length === 1)
 				return c.json(
