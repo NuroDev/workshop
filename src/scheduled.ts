@@ -1,7 +1,7 @@
 import { createTaskHandler, ScheduleController } from '~/controllers/schedule.controller';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
-import { getTotalNumEventPages } from '~/parsers/events/numPages';
-import { getTotalNumNewsPages } from '~/parsers/news/numPages';
+import { getTotalNumEventPages } from '~/parsers/events/num-pages';
+import { getTotalNumNewsPages } from '~/parsers/news/num-pages';
 import type { ScrapeEventsWorkflowPayload, ScrapeNewsWorkflowPayload } from '~/workflows';
 
 const EVENTS_PAGES_PER_CHUNK = 50;
