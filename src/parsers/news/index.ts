@@ -2,7 +2,7 @@ import type { Document } from 'domhandler';
 
 import type { SelectArticles } from '~/db/zod';
 import { getNewsIdFromCard } from '~/parsers/news/id';
-import { getPublishedAtFromCard } from '~/parsers/news/publishedAt';
+import { getPublishedAtFromCard } from '~/parsers/news/published-at';
 import { getNewsRegionFromCard } from '~/parsers/news/region';
 import { getNewsTitleFromCard } from '~/parsers/news/title';
 import { getUrlFromCard } from '~/parsers/shared/url';
