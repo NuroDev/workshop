@@ -30,7 +30,7 @@ export default defineWorkersProject(async () => {
 					},
 					wrangler: {
 						configPath: './wrangler.jsonc',
-						environment: 'testing',
+						// environment: 'testing',
 					},
 				},
 			},

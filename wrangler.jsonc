@@ -3,91 +3,52 @@
 	"name": "valor",
 	"main": "src/index.ts",
 	"compatibility_date": "2025-10-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8",
+			"database_name": "valor-data",
+			"migrations_dir": "src/db/migrations"
+		}
+	],
 	"env": {
 		"development": {
-			"d1_databases": [
-				{
-					"binding": "DB",
-					"database_id": "mock-db-id",
-					"database_name": "valor-data-dev",
-					"migrations_dir": "src/db/migrations"
-				}
-			],
-			"observability": {
-				"enabled": true,
-				"logs": {
-					"enabled": true
-				}
-			},
-			"triggers": {
-				"crons": [
-					"*/30 * * * *" // Every 30 mins
-				]
-			},
 			"vars": {
 				"ENVIRONMENT": "development"
-			},
-			"workflows": [
-				{
-					"binding": "SCRAPE_EVENTS_WORKFLOW",
-					"class_name": "ScrapeEventsWorkflow",
-					"name": "valor-scrape-events-dev"
-				},
-				{
-					"binding": "SCRAPE_NEWS_WORKFLOW",
-					"class_name": "ScrapeNewsWorkflow",
-					"name": "valor-scrape-news-dev"
-				}
-			]
+			}
 		},
 		"testing": {
-			"d1_databases": [
-				{
-					"binding": "DB",
-					"database_id": "mock-db-id",
-					"database_name": "valor-data-testing",
-					"migrations_dir": "src/db/migrations"
-				}
-			],
 			"vars": {
 				"ENVIRONMENT": "testing"
 			}
 		},
 		"production": {
-			"d1_databases": [
-				{
-					"binding": "DB",
-					"database_id": "2f6cc67d-5e33-4fc3-9c64-1362d3224af8",
-					"database_name": "valor-data",
-					"migrations_dir": "src/db/migrations"
-				}
-			],
-			"observability": {
-				"enabled": true,
-				"logs": {
-					"enabled": true
-				}
-			},
-			"triggers": {
-				"crons": [
-					"*/30 * * * *" // Every 30 mins
-				]
-			},
 			"vars": {
 				"ENVIRONMENT": "production"
-			},
-			"workflows": [
-				{
-					"binding": "SCRAPE_EVENTS_WORKFLOW",
-					"class_name": "ScrapeEventsWorkflow",
-					"name": "valor-scrape-events"
-				},
-				{
-					"binding": "SCRAPE_NEWS_WORKFLOW",
-					"class_name": "ScrapeNewsWorkflow",
-					"name": "valor-scrape-news"
-				}
-			]
+			}
 		}
-	}
+	},
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true
+		}
+	},
+	"triggers": {
+		"crons": [
+			"*/30 * * * *" // Every 30 mins
+		]
+	},
+	"workflows": [
+		{
+			"binding": "SCRAPE_EVENTS_WORKFLOW",
+			"class_name": "ScrapeEventsWorkflow",
+			"name": "valor-scrape-events"
+		},
+		{
+			"binding": "SCRAPE_NEWS_WORKFLOW",
+			"class_name": "ScrapeNewsWorkflow",
+			"name": "valor-scrape-news"
+		}
+	]
 }
