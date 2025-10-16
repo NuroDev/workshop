@@ -633,7 +633,9 @@ describe('fetch', () => {
 
 			expect(json).toMatchObject({
 				data: null,
-				error: null,
+				error: {
+					message: 'Not Found',
+				},
 			});
 		});
 
