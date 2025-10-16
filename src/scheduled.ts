@@ -8,7 +8,7 @@ import { getTotalNumNewsPages } from '~/parsers/news/numPages';
 import type { ScrapeEventsWorkflowPayload, ScrapeNewsWorkflowPayload } from '~/workflows';
 
 const EVENTS_PAGES_PER_CHUNK = 50;
-const NEWS_PAGES_PER_CHUNK = 3;
+const NEWS_PAGES_PER_CHUNK = 30;
 
 const _scrapeEventsTask = defineScheduledTask(async (c): Promise<void> => {
 	console.info('Scheduled: Starting event scraper coordination');
