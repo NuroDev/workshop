@@ -55,7 +55,9 @@ describe('parsers', () => {
 
 					const result = getNewsTitleFromCard(el as Element);
 
-					expect(result).toBe("Fnatic's victory: A 3-0 sweep & dominant performance");
+					expect(result).toBe(
+						"Fnatic's victory: A 3-0 sweep & dominant performance",
+					);
 				});
 
 				it('should extract title with numbers', () => {
