@@ -198,7 +198,11 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 						'application/json': {
 							schema: z.object({
 								data: z.null(),
-								error: z.null(),
+								error: z.object({
+									message: z.string().openapi({
+										example: 'Not Found',
+									}),
+								}),
 							}),
 						},
 					},
@@ -240,7 +244,9 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 			return c.json(
 				{
 					data: null,
-					error: null,
+					error: {
+						message: 'Not Found',
+					},
 				},
 				404,
 			);
@@ -295,13 +301,13 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 			const isAsc = order === 'asc';
 
 			const filters = [
-				// cursor &&
-				// 	(isAsc
-				// 		? gt(schema.news.dateStart, new Date(cursor))
-				// 		: lt(schema.news.dateStart, new Date(cursor))),
+				cursor &&
+					(isAsc
+						? gt(schema.articles.publishedAt, new Date(cursor))
+						: lt(schema.articles.publishedAt, new Date(cursor))),
 			].filter((v) => !!v);
 
-			const events = await db
+			const articles = await db
 				.select({
 					id: schema.articles.id,
 					publishedAt: schema.articles.publishedAt,
@@ -321,12 +327,14 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 				.limit(limit);
 
 			const nextCursor =
-				events.length === limit ? events[events.length - 1].publishedAt : null;
+				articles.length === limit
+					? articles[articles.length - 1].publishedAt
+					: null;
 
 			return c.json(
 				{
 					cursor: nextCursor,
-					data: events,
+					data: articles,
 					error: null,
 				},
 				200,
@@ -389,7 +397,11 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 						'application/json': {
 							schema: z.object({
 								data: z.null(),
-								error: z.null(),
+								error: z.object({
+									message: z.string().openapi({
+										example: 'Not Found',
+									}),
+								}),
 							}),
 						},
 					},
@@ -426,7 +438,9 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 			return c.json(
 				{
 					data: null,
-					error: null,
+					error: {
+						message: 'Not Found',
+					},
 				},
 				404,
 			);
