@@ -5,7 +5,7 @@ type ScheduleHandler<E> = (
 	},
 ) => void | Promise<void>;
 
-export const defineScheduledTask = <E = Env>(
+export const createTaskHandler = <E = Env>(
 	handler: ScheduleHandler<E>,
 ): ScheduleHandler<E> => handler;
 
