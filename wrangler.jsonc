@@ -34,6 +34,16 @@
 			"enabled": true
 		}
 	},
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			"namespace_id": "",
+			"simple": {
+				"limit": 100,
+				"period": 60
+			}
+		}
+	],
 	"triggers": {
 		"crons": [
 			"*/30 * * * *" // Every 30 mins

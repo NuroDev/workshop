@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 
 import { getDb, schema } from '~/db';
 import { SelectArticlesSchema, SelectEventSchema } from '~/db/zod';
+import { rateLimit } from '~/middleware/rate-limit';
 import { EventStatusEnum, EventTierEnum } from '~/parsers/events';
 
 export const app = new OpenAPIHono<{ Bindings: Env }>({
@@ -54,6 +55,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 	.openapi(
 		createRoute({
 			method: 'get',
+			middleware: [rateLimit()],
 			path: '/events',
 			request: {
 				query: z.object({
@@ -143,25 +145,13 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 				200,
 			);
 		},
-		(result, c) => {
-			if (!result.success)
-				return c.json(
-					{
-						cursor: null,
-						data: null,
-						error: {
-							message: z.prettifyError(result.error),
-						},
-					},
-					400,
-				);
-		},
 	)
 
 	// GET /events/:id
 	.openapi(
 		createRoute({
 			method: 'get',
+			middleware: [rateLimit()],
 			path: '/events/:id',
 			request: {
 				params: z.object({
@@ -260,6 +250,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 	.openapi(
 		createRoute({
 			method: 'get',
+			middleware: [rateLimit()],
 			path: '/news',
 			request: {
 				query: z.object({
@@ -344,25 +335,13 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 				200,
 			);
 		},
-		(result, c) => {
-			if (!result.success)
-				return c.json(
-					{
-						cursor: null,
-						data: null,
-						error: {
-							message: z.prettifyError(result.error),
-						},
-					},
-					400,
-				);
-		},
 	)
 
 	// GET /news/:id
 	.openapi(
 		createRoute({
 			method: 'get',
+			middleware: [rateLimit()],
 			path: '/news/:id',
 			request: {
 				params: z.object({
