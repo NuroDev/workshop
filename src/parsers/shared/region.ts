@@ -85,6 +85,7 @@ export const RegionCodeEnum = z.enum([
 	'uz',
 	'vn',
 	'wa',
+	'za',
 ]);
 
 export type RegionCode = z.infer<typeof RegionCodeEnum>;
@@ -174,6 +175,7 @@ export const RegionNameMap = {
 	uz: 'Uzbekistan',
 	vn: 'Vietnam',
 	wa: 'Wales',
+	za: 'South Africa',
 } as const;
 
 export type RegionName = (typeof RegionNameMap)[RegionCode];
