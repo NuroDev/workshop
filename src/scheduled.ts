@@ -7,53 +7,53 @@ const PAGES_PER_CHUNK = 50;
 
 export const scheduled = new ScheduleController()
 	//
-	.handler('*/30 * * * *', async (c): Promise<void> => {
-		console.info('Scheduled: Starting event scraper coordination');
+	// .handler('*/30 * * * *', async (c): Promise<void> => {
+	// 	console.info('Scheduled: Starting event scraper coordination');
 
-		const tiersToProcess =
-			c.env.ENVIRONMENT === 'production'
-				? Object.values(EventTierEnum.enum)
-				: [EventTierEnum.enum.vct];
+	// 	const tiersToProcess =
+	// 		c.env.ENVIRONMENT === 'production'
+	// 			? Object.values(EventTierEnum.enum)
+	// 			: [EventTierEnum.enum.vct];
 
-		console.info(`Scheduled: Processing ${tiersToProcess.length} tiers`);
+	// 	console.info(`Scheduled: Processing ${tiersToProcess.length} tiers`);
 
-		const workflows = new Array<
-			WorkflowInstanceCreateOptions<ScrapeEventsWorkflowPayload>
-		>();
-		for (const tier of tiersToProcess) {
-			const tierId = EventTierIdMap[tier];
-			const totalPages = await getTotalNumEventPages(tierId);
+	// 	const workflows = new Array<
+	// 		WorkflowInstanceCreateOptions<ScrapeEventsWorkflowPayload>
+	// 	>();
+	// 	for (const tier of tiersToProcess) {
+	// 		const tierId = EventTierIdMap[tier];
+	// 		const totalPages = await getTotalNumEventPages(tierId);
 
-			console.info(`Scheduled: ${tier} tier has ${totalPages} pages`);
+	// 		console.info(`Scheduled: ${tier} tier has ${totalPages} pages`);
 
-			for (
-				let startPage = 1;
-				startPage <= totalPages;
-				startPage += PAGES_PER_CHUNK
-			) {
-				const endPage = Math.min(startPage + PAGES_PER_CHUNK - 1, totalPages);
-				workflows.push({
-					params: {
-						tier,
-						startPage,
-						endPage,
-					},
-				});
-			}
-		}
+	// 		for (
+	// 			let startPage = 1;
+	// 			startPage <= totalPages;
+	// 			startPage += PAGES_PER_CHUNK
+	// 		) {
+	// 			const endPage = Math.min(startPage + PAGES_PER_CHUNK - 1, totalPages);
+	// 			workflows.push({
+	// 				params: {
+	// 					tier,
+	// 					startPage,
+	// 					endPage,
+	// 				},
+	// 			});
+	// 		}
+	// 	}
 
-		console.info(`Scheduled: Creating ${workflows.length} workflow instances`);
+	// 	console.info(`Scheduled: Creating ${workflows.length} workflow instances`);
 
-		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
-		using instances = await c.env.SCRAPE_EVENTS_WORKFLOW.createBatch(workflows);
-		for (const instance of instances) {
-			console.info(`Scheduled: Workflow instance created: ${instance.id}`);
-		}
+	// 	// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
+	// 	using instances = await c.env.SCRAPE_EVENTS_WORKFLOW.createBatch(workflows);
+	// 	for (const instance of instances) {
+	// 		console.info(`Scheduled: Workflow instance created: ${instance.id}`);
+	// 	}
 
-		console.info(
-			`Scheduled: Successfully created all ${workflows.length} workflow instances`,
-		);
-	})
+	// 	console.info(
+	// 		`Scheduled: Successfully created all ${workflows.length} workflow instances`,
+	// 	);
+	// })
 	.handler('*/30 * * * *', async (c): Promise<void> => {
 		console.info('Scheduled: Starting news scraper');
 
