@@ -5,6 +5,10 @@ type ScheduleHandler<E> = (
 	},
 ) => void | Promise<void>;
 
+export const defineScheduledTask = <E = Env>(
+	handler: ScheduleHandler<E>,
+): ScheduleHandler<E> => handler;
+
 export class ScheduleController<E = Env> {
 	private _jobs: Array<{
 		handler: ScheduleHandler<E>;
