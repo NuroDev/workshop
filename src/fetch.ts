@@ -38,6 +38,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					description: 'Successful Response',
 				},
 			},
+			tags: ['Health'],
 		}),
 		(c) =>
 			c.json(
@@ -91,6 +92,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					description: 'Invalid request parameters',
 				},
 			},
+			tags: ['Events'],
 		}),
 		async (c) => {
 			const { cursor, limit, order, status, tier } = c.req.valid('query');
@@ -209,6 +211,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					description: 'No event found',
 				},
 			},
+			tags: ['Events'],
 		}),
 		async (c) => {
 			const { id } = c.req.valid('param');
@@ -293,6 +296,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					description: 'Invalid request parameters',
 				},
 			},
+			tags: ['News'],
 		}),
 		async (c) => {
 			const { cursor, limit, order } = c.req.valid('query');
@@ -408,6 +412,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 					description: 'No news article found',
 				},
 			},
+			tags: ['News'],
 		}),
 		async (c) => {
 			const { id } = c.req.valid('param');
