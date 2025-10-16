@@ -7,8 +7,6 @@ import type { z } from 'zod';
 
 import { getDb, schema } from '~/db';
 import { type EventTierEnum, EventTierIdMap, parseEventsPage } from '~/parsers/events';
-import { parseNewsPage } from '~/parsers/news';
-import { getTotalNumNewsPages } from '~/parsers/news/numPages';
 import { vlr } from '~/utils/client';
 import { parseHtml } from '~/utils/dom';
 
@@ -122,89 +120,6 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 
 		console.info(
 			`Workflow: Completed ${tier} tier (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
-		);
-	}
-}
-
-export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env> {
-	async run(_event: WorkflowEvent<object>, step: WorkflowStep) {
-		const db = getDb(this.env.DB);
-
-		console.info('Workflow: Starting news scraper');
-
-		const start = Date.now();
-
-		const totalPages = await step.do('get-total-pages', getTotalNumNewsPages);
-
-		console.info(`Workflow: Found ${totalPages} pages to scrape`);
-
-		for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-			const htmlText = await step.do(`fetch-news-page-${pageNum}-html`, () =>
-				vlr.news
-					.$get({
-						query: {
-							page: pageNum.toString(),
-						},
-					})
-					.then((res) => res.text()),
-			);
-
-			const articles = await step.do(`parse-news-page-${pageNum}`, () => {
-				const html = parseHtml(htmlText);
-				return parseNewsPage(html);
-			});
-
-			await step.do(`upsert-news-page-${pageNum}-articles`, async () => {
-				const BATCH_SIZE = 50;
-				for (let i = 0; i < articles.length; i += BATCH_SIZE) {
-					const batch = articles.slice(i, i + BATCH_SIZE);
-					if (batch.length === 0) continue;
-
-					const queries = batch.map((news) =>
-						db
-							.insert(schema.articles)
-							.values({
-								id: news.id,
-								publishedAt: news.publishedAt,
-								regionCode: news.regionCode,
-								regionName: news.regionName,
-								title: news.title,
-								updatedAt: new Date(),
-								url: news.url,
-							})
-							.onConflictDoUpdate({
-								target: schema.articles.id,
-								set: {
-									publishedAt: news.publishedAt,
-									regionCode: news.regionCode,
-									regionName: news.regionName,
-									title: news.title,
-									updatedAt: new Date(),
-									url: news.url,
-								},
-							}),
-					);
-
-					await db.batch(
-						queries as [(typeof queries)[0], ...Array<(typeof queries)[0]>],
-					);
-				}
-			});
-
-			console.info(
-				`Workflow: Processed page ${pageNum}/${totalPages} (${articles.length} articles)`,
-			);
-
-			if (pageNum < totalPages)
-				await step.do(`delay-after-news-page-${pageNum}`, async () => {
-					await new Promise((resolve) => setTimeout(resolve, 500));
-				});
-		}
-
-		const end = Date.now();
-
-		console.info(
-			`Workflow: Completed news scraper (${totalPages} pages) in ${end - start}ms`,
 		);
 	}
 }
