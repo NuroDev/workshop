@@ -69,7 +69,9 @@
 				}
 			},
 			"triggers": {
-				"crons": []
+				"crons": [
+					"*/30 * * * *" // Every 30 mins
+				]
 			},
 			"vars": {
 				"ENVIRONMENT": "production"
