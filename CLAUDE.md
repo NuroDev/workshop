@@ -66,7 +66,7 @@ The application exports two handlers from src/index.ts:
 ### Custom Controller Pattern
 
 **ScheduleController** (src/controllers/schedule.controller.ts):
-- Registers cron job handlers with `.cron(schedule, handler)`
+- Registers cron job handlers with `.handler(schedule, handler)`
 - Matches cron schedules at runtime
 
 ### Workflows (Cloudflare Workflows)
@@ -99,21 +99,24 @@ The scraping system uses a **coordinator pattern** to stay under Cloudflare's 10
 **Example:** A tier with 1400+ events (~100 pages) creates ~2 workflow instances, each processing 50 pages in parallel.
 
 **Configuration:**
-- Adjust `PAGES_PER_CHUNK` in src/scheduled.ts to tune chunk size
+- Adjust `EVENTS_PAGES_PER_CHUNK` or `NEWS_PAGES_PER_CHUNK` in src/scheduled.ts
 - Smaller chunks = more workflows, safer limits
 - Larger chunks = fewer workflows, more efficient (but closer to limits)
 
 **Adding new workflows**:
-See detailed instructions and examples in src/workflows.ts
+- Workflow classes are in src/workflows/ (events.ts, news.ts)
+- Export new workflows from src/workflows/index.ts
+- Register workflow bindings in wrangler.jsonc
+- See existing workflows for examples
 
 ### Web Scraping Flow
 
 1. **Scheduled trigger** (every 30 min) → src/scheduled.ts
-2. **Coordinator queries pages**: For each tier, queries total pages (src/parsers/events/numPages.ts)
-3. **Chunk calculation**: Splits pages into chunks of 50 (configurable)
+2. **Coordinator queries pages**: For each tier/category, queries total pages
+3. **Chunk calculation**: Splits pages into chunks (50 for events, 30 for news)
 4. **Batch workflow creation**: Creates multiple workflow instances using `createBatch()`
 5. **Parallel execution**: All workflow instances run in parallel, each processing their page range
-6. **Per workflow**: For each page in range: fetch HTML → parse events → upsert to D1
+6. **Per workflow**: For each page in range: fetch HTML → parse data → upsert to D1
 7. **Parser extraction**: Extract data from HTML using htmlparser2 + domhandler
 8. **Idempotency**: All operations are idempotent and resumable via workflow steps
 
@@ -126,11 +129,14 @@ See detailed instructions and examples in src/workflows.ts
 
 ### Parsers
 
-HTML parsers are in src/parsers/events/:
+HTML parsers are in src/parsers/:
+- **events/**: Event-specific parsers (title, dates, prize, tier, status, etc.)
+- **news/**: News-specific parsers (title, published date, etc.)
+- **shared/**: Reusable parsers (id, url, region)
 - Each parser is a focused function (e.g., `getIdFromCard`, `getTitleFromCard`)
 - Use DOM utilities from src/utils/dom.ts (querySelector, querySelectorAll, etc.)
-- Main orchestrator: `parseEvents()` in src/parsers/events/index.ts
-- All parsers should have corresponding unit tests in tests/parsers/events/
+- Main orchestrators: `parseEventsPage()` and `parseNewsPage()` in respective index.ts
+- All parsers should have corresponding unit tests in tests/parsers/
 
 ### Path Aliases
 
