@@ -1,7 +1,4 @@
-import {
-	defineScheduledTask,
-	ScheduleController,
-} from '~/controllers/schedule.controller';
+import { createTaskHandler, ScheduleController } from '~/controllers/schedule.controller';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
 import { getTotalNumEventPages } from '~/parsers/events/numPages';
 import { getTotalNumNewsPages } from '~/parsers/news/numPages';
@@ -10,7 +7,7 @@ import type { ScrapeEventsWorkflowPayload, ScrapeNewsWorkflowPayload } from '~/w
 const EVENTS_PAGES_PER_CHUNK = 50;
 const NEWS_PAGES_PER_CHUNK = 30;
 
-const _scrapeEventsTask = defineScheduledTask(async (c): Promise<void> => {
+const _scrapeEventsTask = createTaskHandler(async (c): Promise<void> => {
 	console.info('Scheduled: Starting event scraper coordination');
 
 	const tiersToProcess =
@@ -58,7 +55,7 @@ const _scrapeEventsTask = defineScheduledTask(async (c): Promise<void> => {
 	);
 });
 
-const scrapeNewsTask = defineScheduledTask(async (c): Promise<void> => {
+const scrapeNewsTask = createTaskHandler(async (c): Promise<void> => {
 	console.info('Scheduled: Starting news scraper coordination');
 
 	const totalPages = await getTotalNumNewsPages();
