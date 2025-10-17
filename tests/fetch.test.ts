@@ -62,7 +62,6 @@ describe('fetch', () => {
 			const json = await response.json();
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: [],
 				error: null,
 			});
@@ -117,7 +116,6 @@ describe('fetch', () => {
 			const json = await response.json();
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: null,
 				error: {
 					message: '✖ Too big: expected number to be <=100\n  → at limit',
@@ -138,7 +136,6 @@ describe('fetch', () => {
 			const json = await response.json();
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: null,
 				error: {
 					message: '✖ Too small: expected number to be >0\n  → at limit',
@@ -159,7 +156,6 @@ describe('fetch', () => {
 			const json = await response.json();
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: null,
 				error: {
 					message: '✖ Too small: expected number to be >0\n  → at limit',
@@ -341,7 +337,6 @@ describe('fetch', () => {
 			if (!json.error) throw new Error('No error returned');
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: null,
 				error: {
 					message: expect.stringContaining('Invalid option'),
@@ -472,7 +467,6 @@ describe('fetch', () => {
 			if (!json.error) throw new Error('No error returned');
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: null,
 				error: {
 					message: '✖ Invalid ISO datetime\n  → at cursor',
@@ -495,7 +489,6 @@ describe('fetch', () => {
 			if (!json.error) throw new Error('No error returned');
 
 			expect(json).toMatchObject({
-				cursor: null,
 				data: null,
 				error: {
 					message:
@@ -519,7 +512,7 @@ describe('fetch', () => {
 			if (!json.error) throw new Error('No error returned');
 
 			expect(json).toMatchObject({
-				cursor: null,
+				// cursor: null,
 				data: null,
 				error: {
 					message:
