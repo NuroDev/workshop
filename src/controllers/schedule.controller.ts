@@ -1,4 +1,4 @@
-type ScheduleHandler<E> = (
+export type ScheduleHandler<E = Env> = (
 	context: ExecutionContext & {
 		controller: ScheduledController;
 		env: E;
