@@ -46,7 +46,28 @@
 	],
 	"triggers": {
 		"crons": [
-			// "*/30 * * * *" // Every 30 mins
+			// Every 30 minutes
+			//  - Events (Tier 1: pages 1-2)
+			//  - News (pages 1-2)
+			"*/30 * * * *",
+
+			// Every 2 hours
+			//  - Events (Tier 2+: pages 1-2)
+			"0 */2 * * *",
+
+			// Every 6 hours
+			//  - Events (Tier 1: pages 3-10)
+			//  - News (pages 3-10)
+			"0 */6 * * *",
+
+			// Daily at midnight
+			//  - Events (Tier 1: pages 11+)
+			//  - News (pages 11+)
+			"0 0 * * *",
+
+			// Weekly on Sunday
+			//  - Events (Tier 2+: pages 3+)
+			"0 0 * * 0"
 		]
 	},
 	"workflows": [
