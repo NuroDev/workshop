@@ -67,7 +67,7 @@
 
 			// Weekly on Sunday
 			//  - Events (Tier 2+: pages 3+)
-			"0 0 * * 0"
+			"0 0 * * 7"
 		]
 	},
 	"workflows": [
