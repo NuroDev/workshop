@@ -23,5 +23,5 @@ export const CRON_SCHEDULES = {
 	/**
 	 * Weekly on Sunday at midnight.
 	 */
-	WEEKLY: '0 0 * * 0',
+	WEEKLY: '0 0 * * 7',
 } as const;
