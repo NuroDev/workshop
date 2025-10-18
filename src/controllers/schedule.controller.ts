@@ -84,10 +84,7 @@ export const createTaskHandler = <E = Env>(
  * ```
  */
 export class ScheduleController<E = Env> {
-	private _jobs: Array<{
-		handler: ScheduleHandler<E>;
-		schedule: string;
-	}> = [];
+	private _jobs: Map<string, Array<ScheduleHandler<E>>> = new Map();
 
 	/**
 	 * Registers a scheduled task handler for a specific cron schedule.
@@ -109,7 +106,8 @@ export class ScheduleController<E = Env> {
 	 * ```
 	 */
 	handler = (schedule: string, handler: ScheduleHandler<E>): this => {
-		this._jobs.push({ handler, schedule });
+		const existingHandlers = this._jobs.get(schedule) ?? [];
+		this._jobs.set(schedule, existingHandlers.concat(handler));
 		return this;
 	};
 
@@ -142,15 +140,15 @@ export class ScheduleController<E = Env> {
 	 */
 	get process(): ExportedHandlerScheduledHandler<E> {
 		return async (controller, env, ctx): Promise<void> => {
-			const jobs = this._jobs.filter((job) => job.schedule === controller.cron);
+			const jobs = this._jobs.get(controller.cron) ?? [];
 			if (!jobs.length)
 				return console.warn(
 					`No cron job found for schedule "${controller.cron}"`,
 				);
 
 			await Promise.all(
-				jobs.map((job) =>
-					job.handler(
+				jobs.map((handler) =>
+					handler(
 						Object.assign(
 							{},
 							{
