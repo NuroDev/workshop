@@ -57,7 +57,7 @@ function createNewsScraperTask(
 				const endPage = Math.min(startPage + chunkSize - 1, cappedEndPage);
 				const idSuffix = crypto.randomUUID().split('-').slice(0, 2).join('');
 				workflows.push({
-					id: `news-${startPage}-${endPage}-${idSuffix}`,
+					id: `pages-${startPage}-${endPage}-${idSuffix}`,
 					params: {
 						startPage,
 						endPage,
