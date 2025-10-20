@@ -29,13 +29,13 @@
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.1.14",
-		"astro": "^5.14.4",
+		"astro": "^5.14.6",
 		"astro-icon": "^1.1.5",
 		"astro-robots-txt": "^1.0.0",
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
-		"lucide-preact": "^0.545.0",
+		"lucide-preact": "^0.546.0",
 		"nanostores": "^1.0.1",
 		"preact": "^10.27.2",
 		"rehype-accessible-emojis": "^0.3.2",
@@ -51,8 +51,8 @@
 		"vite-plugin-base64": "^0.2.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.2.5",
+		"@biomejs/biome": "^2.2.6",
 		"@total-typescript/ts-reset": "^0.6.1",
-		"wrangler": "^4.42.2"
+		"wrangler": "^4.43.0"
 	}
 }
