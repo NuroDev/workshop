@@ -6,6 +6,8 @@ import { getText, querySelectorAll } from '~/utils/dom';
 
 export const EventStatusEnum = z.enum(['upcoming', 'ongoing', 'completed']);
 
+export type EventStatus = z.infer<typeof EventStatusEnum>;
+
 // TODO(@nurodev): Add JSDoc comments
 export function getEventStatusFromCard(el: Element): SelectEvent['status'] {
 	const statusEl = querySelectorAll(el, '.event-item-desc-item-status');
