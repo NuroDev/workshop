@@ -5,6 +5,7 @@ import {
 } from 'cloudflare:workers';
 
 import { getDb, schema } from '~/db';
+import { logger } from '~/logger';
 import { parseNewsPage } from '~/parsers/news';
 import { vlr } from '~/utils/client';
 import { parseHtml } from '~/utils/dom';
@@ -28,7 +29,9 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 		const { startPage, endPage } = payload;
 		const db = getDb(this.env.DB);
 
-		console.info(`Workflow: Starting news scraper (pages ${startPage}-${endPage})`);
+		logger.workflows.news.info(
+			`Starting news scraper (pages ${startPage}-${endPage})`,
+		);
 
 		const start = Date.now();
 
@@ -85,8 +88,8 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 				}
 			});
 
-			console.info(
-				`Workflow: Processed news page ${pageNum}/${endPage} (${articles.length} articles)`,
+			logger.workflows.news.info(
+				`Processed news page ${pageNum}/${endPage} (${articles.length} articles)`,
 			);
 
 			if (pageNum < endPage)
@@ -96,8 +99,8 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 		const end = Date.now();
 		const totalPages = endPage - startPage + 1;
 
-		console.info(
-			`Workflow: Completed news scraper (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
+		logger.workflows.news.info(
+			`Completed news scraper (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
 		);
 	}
 }

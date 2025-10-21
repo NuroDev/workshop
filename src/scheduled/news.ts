@@ -2,6 +2,7 @@ import {
 	createTaskHandler,
 	type ScheduleHandler,
 } from '~/controllers/schedule.controller';
+import { logger } from '~/logger';
 import { getTotalNumNewsPages } from '~/parsers/news/num-pages';
 import { CRON_SCHEDULES } from '~/utils/scheduled';
 import type { ScrapeNewsWorkflowPayload } from '~/workflows';
@@ -23,12 +24,14 @@ function createNewsScraperTask(
 	description: string,
 ): ScheduleHandler {
 	return createTaskHandler(async (c): Promise<void> => {
-		console.info(`Scheduled: Starting news scraper - ${description} (cron: ${cron})`);
+		logger.scheduled.news.info(
+			`Starting news scraper - ${description} (cron: ${cron})`,
+		);
 
 		const totalPages = await getTotalNumNewsPages();
 
-		console.info(
-			`Scheduled: News has ${totalPages} total pages, scraping ${pageRanges.length} range(s)`,
+		logger.scheduled.news.info(
+			`News has ${totalPages} total pages, scraping ${pageRanges.length} range(s)`,
 		);
 
 		const workflows = new Array<
@@ -43,8 +46,8 @@ function createNewsScraperTask(
 
 			// Skip if range is invalid (start page exceeds total pages)
 			if (rangeStart > totalPages) {
-				console.info(
-					`Scheduled: Skipping range ${rangeStart}-${rangeEnd} - exceeds total pages ${totalPages}`,
+				logger.scheduled.news.info(
+					`Skipping range ${rangeStart}-${rangeEnd} - exceeds total pages ${totalPages}`,
 				);
 				continue;
 			}
@@ -67,20 +70,20 @@ function createNewsScraperTask(
 		}
 
 		if (workflows.length === 0) {
-			console.info('Scheduled: No workflows to create for this schedule');
+			logger.scheduled.news.info('No workflows to create for this schedule');
 			return;
 		}
 
-		console.info(`Scheduled: Creating ${workflows.length} workflow instances`);
+		logger.scheduled.news.info(`Creating ${workflows.length} workflow instances`);
 
 		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
 		using instances = await c.env.SCRAPE_NEWS_WORKFLOW.createBatch(workflows);
 		for (const instance of instances) {
-			console.info(`Scheduled: Workflow instance created: ${instance.id}`);
+			logger.scheduled.news.info(`Workflow instance created: ${instance.id}`);
 		}
 
-		console.info(
-			`Scheduled: Successfully created all ${workflows.length} workflow instances`,
+		logger.scheduled.news.info(
+			`Successfully created all ${workflows.length} workflow instances`,
 		);
 	});
 }

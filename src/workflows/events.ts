@@ -6,6 +6,7 @@ import {
 import type { z } from 'zod';
 
 import { getDb, schema } from '~/db';
+import { logger } from '~/logger';
 import { type EventTierEnum, EventTierIdMap, parseEventsPage } from '~/parsers/events';
 import { vlr } from '~/utils/client';
 import { parseHtml } from '~/utils/dom';
@@ -36,8 +37,8 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 		const { tier, startPage, endPage } = payload;
 		const db = getDb(this.env.DB);
 
-		console.info(
-			`Workflow: Starting event scraper for ${tier} tier (pages ${startPage}-${endPage})`,
+		logger.workflows.events.info(
+			`Starting event scraper for ${tier} tier (pages ${startPage}-${endPage})`,
 		);
 
 		const start = Date.now();
@@ -107,8 +108,8 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 				}
 			});
 
-			console.info(
-				`Workflow: Processed ${tier} page ${pageNum}/${endPage} (${events.length} events)`,
+			logger.workflows.events.info(
+				`Processed ${tier} page ${pageNum}/${endPage} (${events.length} events)`,
 			);
 
 			if (pageNum < endPage)
@@ -118,8 +119,8 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<
 		const end = Date.now();
 		const totalPages = endPage - startPage + 1;
 
-		console.info(
-			`Workflow: Completed ${tier} tier (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
+		logger.workflows.events.info(
+			`Completed ${tier} tier (pages ${startPage}-${endPage}, ${totalPages} pages) in ${end - start}ms`,
 		);
 	}
 }
