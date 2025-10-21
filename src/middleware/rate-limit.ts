@@ -8,7 +8,9 @@ import type { MiddlewareHandler } from 'hono';
  *
  * @returns JSON response with 429 status if rate limit exceeded.
  */
-export const rateLimit: () => MiddlewareHandler = () => async (c, next) => {
+export const rateLimit: () => MiddlewareHandler<{
+	Bindings: Env;
+}> = () => async (c, next) => {
 	const clientIp = c.req.header('CF-Connecting-IP') || 'unknown';
 
 	const { success } = await c.env.RATE_LIMITER.limit({ key: clientIp });
