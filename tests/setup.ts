@@ -1,5 +1,6 @@
 import { applyD1Migrations, env } from 'cloudflare:test';
-import { beforeAll } from 'vitest';
+import { reset } from '@logtape/logtape';
+import { beforeAll, beforeEach } from 'vitest';
 
 declare module 'cloudflare:test' {
 	interface ProvidedEnv extends Cloudflare.Env {
@@ -11,4 +12,8 @@ declare module 'cloudflare:test' {
 beforeAll(async () => {
 	await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
 	await applyD1Migrations(env.DB, env.TEST_SEED_DATA);
+});
+
+beforeEach(async () => {
+	await reset();
 });

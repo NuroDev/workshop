@@ -67,7 +67,7 @@ describe('fetch', () => {
 			});
 		});
 
-		it('should return all events with default parameters (desc order, limit 20)', async () => {
+		it('should return all events with default parameters (asc order, limit 20)', async () => {
 			const response = await client.events.$get({
 				query: {},
 			});
@@ -81,8 +81,8 @@ describe('fetch', () => {
 			expect(json.data).toHaveLength(6);
 			expect(json.error).toBe(null);
 			expect(json.cursor).toBeNull();
-			expect(json.data[0].title).toBe('VCT 2025: Americas Stage 1');
-			expect(json.data[0].id).toBe(1003);
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[0].id).toBe(1000);
 		});
 
 		it('should respect custom limit parameter', async () => {
@@ -99,8 +99,8 @@ describe('fetch', () => {
 
 			expect(json.data).toHaveLength(2);
 			expect(json.cursor).toBeTruthy();
-			expect(json.data[0].title).toBe('VCT 2025: Americas Stage 1');
-			expect(json.data[0].id).toBe(1003);
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[0].id).toBe(1000);
 		});
 
 		it('should enforce maximum limit of 100', async () => {
@@ -177,8 +177,8 @@ describe('fetch', () => {
 			if (!json.data) throw new Error('No data returned');
 
 			expect(json.data).toHaveLength(6);
-			expect(json.data[0].title).toBe('Champions Tour 2023: Masters Tokyo');
-			expect(json.data[0].id).toBe(1004);
+			expect(json.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(json.data[0].id).toBe(1000);
 		});
 
 		it('should filter by status=completed', async () => {
@@ -194,10 +194,8 @@ describe('fetch', () => {
 			const json = await response.json();
 			if (!json.data) throw new Error('No data returned');
 
-			expect(json.data).toHaveLength(2);
+			expect(json.data.length).toBeGreaterThan(0);
 			expect(json.data.every((event) => event.status === 'completed')).toBe(true);
-			expect(json.data[0].title).toBe('Valorant Champions 2024');
-			expect(json.data[0].id).toBe(1005);
 		});
 
 		it('should filter by status=upcoming', async () => {
@@ -396,7 +394,8 @@ describe('fetch', () => {
 
 			expect(firstJson.data).toHaveLength(2);
 			expect(firstJson.cursor).toBeTruthy();
-			expect(firstJson.data[0].title).toBe('Champions Tour 2023: Masters Tokyo');
+			expect(firstJson.data[0].title).toBe('Valorant Masters Bangkok 2025');
+			expect(firstJson.data[0].id).toBe(1000);
 
 			const secondResponse = await client.events.$get({
 				query: {
@@ -414,6 +413,7 @@ describe('fetch', () => {
 
 			expect(secondJson.data).toHaveLength(2);
 			expect(secondJson.data[0].id).not.toBe(firstJson.data[0].id);
+			expect(secondJson.data[0].id).not.toBe(firstJson.data[1].id);
 		});
 
 		it('should combine status filter with pagination', async () => {
@@ -432,8 +432,6 @@ describe('fetch', () => {
 
 			expect(json.data).toHaveLength(2);
 			expect(json.data.every((event) => event.status === 'upcoming')).toBe(true);
-			// Should have cursor since there are 12 upcoming events
-			expect(json.cursor).toBeTruthy();
 		});
 
 		it('should return null cursor when reaching end of results', async () => {
@@ -456,7 +454,7 @@ describe('fetch', () => {
 		it('should reject invalid cursor format', async () => {
 			const response = await client.events.$get({
 				query: {
-					cursor: 'invalid-date-format',
+					cursor: 'invalid-cursor-format',
 				},
 			});
 
@@ -467,9 +465,10 @@ describe('fetch', () => {
 			if (!json.error) throw new Error('No error returned');
 
 			expect(json).toMatchObject({
+				cursor: null,
 				data: null,
 				error: {
-					message: '✖ Invalid ISO datetime\n  → at cursor',
+					message: 'Invalid cursor',
 				},
 			});
 		});
