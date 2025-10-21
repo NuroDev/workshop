@@ -1,11 +1,11 @@
 import { ScheduleController } from '~/controllers/schedule.controller';
-import {
-	scrapeEventsDaily,
-	scrapeEventsEvery2Hours,
-	scrapeEventsEvery6Hours,
-	scrapeEventsEvery30Minutes,
-	scrapeEventsWeekly,
-} from '~/scheduled/events';
+// import {
+// 	scrapeEventsDaily,
+// 	scrapeEventsEvery2Hours,
+// 	scrapeEventsEvery6Hours,
+// 	scrapeEventsEvery30Minutes,
+// 	scrapeEventsWeekly,
+// } from '~/scheduled/events';
 import {
 	scrapeNewsDaily,
 	scrapeNewsEvery6Hours,
