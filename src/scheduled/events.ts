@@ -1,10 +1,10 @@
-import { CRON_SCHEDULES } from '~/config/scheduled';
 import {
 	createTaskHandler,
 	type ScheduleHandler,
 } from '~/controllers/schedule.controller';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
 import { getTotalNumEventPages } from '~/parsers/events/num-pages';
+import { CRON_SCHEDULES } from '~/utils/scheduled';
 import type { ScrapeEventsWorkflowPayload } from '~/workflows';
 
 /**

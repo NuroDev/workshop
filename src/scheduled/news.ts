@@ -1,9 +1,9 @@
-import { CRON_SCHEDULES } from '~/config/scheduled';
 import {
 	createTaskHandler,
 	type ScheduleHandler,
 } from '~/controllers/schedule.controller';
 import { getTotalNumNewsPages } from '~/parsers/news/num-pages';
+import { CRON_SCHEDULES } from '~/utils/scheduled';
 import type { ScrapeNewsWorkflowPayload } from '~/workflows';
 
 /**

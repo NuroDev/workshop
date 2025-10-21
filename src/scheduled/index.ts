@@ -1,4 +1,3 @@
-import { CRON_SCHEDULES } from '~/config/scheduled';
 import { ScheduleController } from '~/controllers/schedule.controller';
 import {
 	scrapeEventsDaily,
@@ -12,6 +11,7 @@ import {
 	scrapeNewsEvery6Hours,
 	scrapeNewsEvery30Minutes,
 } from '~/scheduled/news';
+import { CRON_SCHEDULES } from '~/utils/scheduled';
 
 export const scheduled = new ScheduleController()
 	// Events
