@@ -11,9 +11,8 @@ import { getIdFromCard } from '~/parsers/shared/id';
 import { getUrlFromCard } from '~/parsers/shared/url';
 import { querySelectorAll } from '~/utils/dom';
 
-export { type EventStatus, EventStatusEnum } from '~/parsers/events/status';
+export { EventStatusEnum } from '~/parsers/events/status';
 export {
-	type EventTier,
 	EventTierEnum,
 	EventTierIdMap,
 } from '~/parsers/events/tier';

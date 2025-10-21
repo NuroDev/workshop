@@ -9,8 +9,6 @@ export const EventTierEnum = z.enum([
 	'vct',
 ]);
 
-export type EventTier = z.infer<typeof EventTierEnum>;
-
 export const EventTierIdMap = {
 	[EventTierEnum.enum.collegiate]: '64',
 	[EventTierEnum.enum.game_changers]: '63',
