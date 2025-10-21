@@ -1,5 +1,6 @@
 import type { Document } from 'domhandler';
 import type { SelectEvent } from '~/db/zod';
+import { logger } from '~/logger';
 import { getEventDatesFromCard } from '~/parsers/events/dates';
 import { getEventLogoFromCard } from '~/parsers/events/logo';
 import { getEventPrizePoolFromCard } from '~/parsers/events/prize';
@@ -30,7 +31,7 @@ export async function parseEventsPage(
 
 		// TODO(@nurodev): Improve error handling
 		const { dateEnd, dateStart } = await getEventDatesFromCard(id).catch((err) => {
-			console.error(`Error fetching dates for event ID ${id}:`, err);
+			logger.parsers.events.error(`Error fetching dates for event ID ${id}:`, err);
 			return { dateEnd: null, dateStart: null };
 		});
 

@@ -26,11 +26,16 @@ configureSync({
 });
 
 const baseLogger = getLogger(['valor']);
+const parsersLogger = baseLogger.getChild('parsers');
 const scheduledLogger = baseLogger.getChild('scheduled');
 const workflowsLogger = baseLogger.getChild('workflows');
 
 export const logger = {
+	parsers: {
+		events: parsersLogger.getChild('events'),
+	},
 	scheduled: {
+		default: scheduledLogger,
 		events: scheduledLogger.getChild('events'),
 		news: scheduledLogger.getChild('news'),
 	},
