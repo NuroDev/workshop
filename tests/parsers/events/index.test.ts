@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EVENTS_LIST_FIXTURE } from '@/fixtures/html/events-list';
+import { logger } from '~/logger';
 import { parseEventsPage } from '~/parsers/events';
 import * as datesModule from '~/parsers/events/dates';
 import { parseHtml } from '~/utils/dom';
@@ -157,8 +158,8 @@ describe('parsers', () => {
 			});
 
 			it('should handle date fetching errors gracefully', async () => {
-				const consoleErrorSpy = vi
-					.spyOn(console, 'error')
+				const loggerErrorSpy = vi
+					.spyOn(logger.parsers.events, 'error')
 					.mockImplementation(() => {});
 
 				vi.spyOn(datesModule, 'getEventDatesFromCard').mockRejectedValueOnce(
@@ -174,12 +175,12 @@ describe('parsers', () => {
 					dateStart: null,
 					dateEnd: null,
 				});
-				expect(consoleErrorSpy).toHaveBeenCalledWith(
+				expect(loggerErrorSpy).toHaveBeenCalledWith(
 					'Error fetching dates for event ID 2049:',
 					expect.any(Error),
 				);
 
-				consoleErrorSpy.mockRestore();
+				loggerErrorSpy.mockRestore();
 			});
 
 			it('should return empty array when no event cards found', async () => {
