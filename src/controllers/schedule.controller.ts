@@ -1,3 +1,5 @@
+import { logger } from '~/logger';
+
 export type ScheduleHandler<E = Env> = (
 	context: ExecutionContext & {
 		controller: ScheduledController;
@@ -142,7 +144,7 @@ export class ScheduleController<E = Env> {
 		return async (controller, env, ctx): Promise<void> => {
 			const jobs = this._jobs.get(controller.cron) ?? [];
 			if (!jobs.length)
-				return console.warn(
+				return logger.scheduled.default.warn(
 					`No cron job found for schedule "${controller.cron}"`,
 				);
 
