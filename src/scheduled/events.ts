@@ -2,6 +2,7 @@ import {
 	createTaskHandler,
 	type ScheduleHandler,
 } from '~/controllers/schedule.controller';
+import { logger } from '~/logger';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
 import { getTotalNumEventPages } from '~/parsers/events/num-pages';
 import { CRON_SCHEDULES } from '~/utils/scheduled';
@@ -24,8 +25,8 @@ function createEventScraperTask(
 	description: string,
 ): ScheduleHandler {
 	return createTaskHandler(async (c): Promise<void> => {
-		console.info(
-			`Scheduled: Starting event scraper - ${description} (cron: ${cron})`,
+		logger.scheduled.events.info(
+			`Starting event scraper - ${description} (cron: ${cron})`,
 		);
 
 		const tiersToProcess =
@@ -33,7 +34,7 @@ function createEventScraperTask(
 				? Object.values(EventTierEnum.enum)
 				: [EventTierEnum.enum.vct];
 
-		console.info(`Scheduled: Processing ${tiersToProcess.length} tiers`);
+		logger.scheduled.events.info(`Processing ${tiersToProcess.length} tiers`);
 
 		const workflows = new Array<
 			WorkflowInstanceCreateOptions<ScrapeEventsWorkflowPayload>
@@ -43,8 +44,8 @@ function createEventScraperTask(
 			const tierId = EventTierIdMap[tier];
 			const totalPages = await getTotalNumEventPages(tierId);
 
-			console.info(
-				`Scheduled: ${tier} tier has ${totalPages} total pages, scraping ${pageRanges.length} range(s)`,
+			logger.scheduled.events.info(
+				`${tier} tier has ${totalPages} total pages, scraping ${pageRanges.length} range(s)`,
 			);
 
 			for (const range of pageRanges) {
@@ -55,8 +56,8 @@ function createEventScraperTask(
 
 				// Skip if range is invalid (start page exceeds total pages)
 				if (rangeStart > totalPages) {
-					console.info(
-						`Scheduled: Skipping ${tier} tier - range ${rangeStart}-${rangeEnd} exceeds total pages ${totalPages}`,
+					logger.scheduled.events.info(
+						`Skipping ${tier} tier - range ${rangeStart}-${rangeEnd} exceeds total pages ${totalPages}`,
 					);
 					continue;
 				}
@@ -81,20 +82,20 @@ function createEventScraperTask(
 		}
 
 		if (workflows.length === 0) {
-			console.info('Scheduled: No workflows to create for this schedule');
+			logger.scheduled.events.info('No workflows to create for this schedule');
 			return;
 		}
 
-		console.info(`Scheduled: Creating ${workflows.length} workflow instances`);
+		logger.scheduled.events.info(`Creating ${workflows.length} workflow instances`);
 
 		// @ts-expect-error `WorkflowInstance` currently does not include a `[Symbol.dispose]()` method
 		using instances = await c.env.SCRAPE_EVENTS_WORKFLOW.createBatch(workflows);
 		for (const instance of instances) {
-			console.info(`Scheduled: Workflow instance created: ${instance.id}`);
+			logger.scheduled.events.info(`Workflow instance created: ${instance.id}`);
 		}
 
-		console.info(
-			`Scheduled: Successfully created all ${workflows.length} workflow instances`,
+		logger.scheduled.events.info(
+			`Successfully created all ${workflows.length} workflow instances`,
 		);
 	});
 }
