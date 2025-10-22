@@ -18,7 +18,7 @@ import type { ScrapeNewsWorkflowPayload } from '~/workflows';
  * @returns Task handler function
  */
 function createNewsScraperTask(
-	cron: string,
+	cron: (typeof CRON_SCHEDULES)[keyof typeof CRON_SCHEDULES],
 	pageRanges: Array<{ startPage: number; endPage: number }>,
 	chunkSize: number,
 	description: string,
