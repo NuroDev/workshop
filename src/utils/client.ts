@@ -5,8 +5,7 @@ import { z } from 'zod';
 
 import { EventTierIdMap } from '~/parsers/events/tier';
 
-const mockVlr = new Hono()
-	.get('/')
+const eventsRouter = new Hono()
 	.get(
 		'/events',
 		zValidator(
@@ -34,7 +33,9 @@ const mockVlr = new Hono()
 				id: z.number(),
 			}),
 		),
-	)
+	);
+
+const newsRouter = new Hono()
 	.get(
 		'/news',
 		zValidator(
@@ -45,14 +46,15 @@ const mockVlr = new Hono()
 		),
 	)
 	.get(
-		'/:id/:slug',
+		'/:id',
 		zValidator(
 			'param',
 			z.object({
 				id: z.number(),
-				slug: z.string(),
 			}),
 		),
 	);
+
+const mockVlr = new Hono().get('/').route('/', eventsRouter).route('/', newsRouter);
 
 export const vlr = hc<typeof mockVlr>('https://www.vlr.gg');
