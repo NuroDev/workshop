@@ -367,8 +367,7 @@ export const app = new OpenAPIHono<{ Bindings: Env }>({
 				.select({
 					id: schema.articles.id,
 					publishedAt: schema.articles.publishedAt,
-					regionCode: schema.articles.regionCode,
-					regionName: schema.articles.regionName,
+					region: schema.articles.region,
 					title: schema.articles.title,
 					url: schema.articles.url,
 				})
