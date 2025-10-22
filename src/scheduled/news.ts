@@ -88,16 +88,16 @@ function createNewsScraperTask(
 
 export const scrapeNewsEvery30Minutes = createNewsScraperTask(
 	CRON_SCHEDULES.EVERY_30_MINUTES,
-	[{ startPage: 1, endPage: 2 }],
+	[{ startPage: 1, endPage: 1 }],
 	2,
-	'pages 1-2',
+	'page 1',
 );
 
 export const scrapeNewsEvery6Hours = createNewsScraperTask(
 	CRON_SCHEDULES.EVERY_6_HOURS,
-	[{ startPage: 3, endPage: 10 }],
+	[{ startPage: 2, endPage: 10 }],
 	8,
-	'pages 3-10',
+	'pages 2-10',
 );
 
 export const scrapeNewsDaily = createNewsScraperTask(
