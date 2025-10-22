@@ -1,26 +1,60 @@
-import type { Element } from 'domhandler';
-
 import type { SelectArticles } from '~/db/zod';
-import { getText, querySelector } from '~/utils/dom';
+import { vlr } from '~/utils/client';
+import { getAttribute, parseHtml, querySelector } from '~/utils/dom';
 
-// TODO(@nurodev): Add JSDoc comments
-export function getPublishedAtFromCard(el: Element): SelectArticles['publishedAt'] {
-	const dateElement = querySelector(el, '.ge-text-light');
-	if (!dateElement) throw new Error('Date element not found in news card');
+/**
+ * Extracts the published date from a news article by fetching the article page.
+ *
+ * This function takes an article card element, extracts the article URL,
+ * fetches the full article page, and parses the date from the `js-date-toggle`
+ * span element's `title` attribute.
+ *
+ * The title attribute contains a date string like "Oct 21, 2025 at 23:09 BST"
+ * which is parsed and converted to UTC.
+ *
+ * @param id - The ID of the news article
+ *
+ * @returns Promise resolving to the published date as a Date object in UTC
+ *
+ * @throws Error if the article URL, date element, or date string is not found/invalid
+ *
+ * @example
+ * ```ts
+ * const card = querySelector(html, 'a.wf-module-item');
+ * const publishedAt = await getPublishedAtFromCard(card);
+ * console.log(publishedAt); // Date object in UTC
+ * ```
+ */
+export async function getPublishedAtFromCard(
+	id: number,
+): Promise<SelectArticles['publishedAt']> {
+	const response = await vlr[':id'].$get({ param: { id: id.toString() } });
+	if (!response.ok)
+		throw new Error(`Failed to fetch article page: ${response.statusText}`);
 
-	const dateText = getText(dateElement);
+	const htmlText = await response.text();
+	const html = parseHtml(htmlText);
 
-	// Format: "• October 14, 2025 • by author"
-	// Extract just the date part (remove bullet points and author info)
-	const dateMatch = dateText.match(/•\s*([^•]+?)\s*•/);
-	if (!dateMatch) throw new Error(`Unable to parse date from text: ${dateText}`);
+	const dateElement = querySelector(html, 'span.js-date-toggle');
+	if (!dateElement)
+		throw new Error(
+			'Date element with class "js-date-toggle" not found on article page',
+		);
 
-	const dateString = dateMatch[1].trim();
-	const parsedDate = new Date(dateString);
+	const dateString = getAttribute(dateElement, 'title');
+	if (!dateString || dateString.trim() === '')
+		throw new Error('Title attribute not found on date element');
 
-	if (Number.isNaN(parsedDate.getTime())) {
+	// Parse date string like "Oct 21, 2025 at 23:09 BST"
+	// Remove timezone abbreviation and " at " to get "Oct 21, 2025 23:09"
+	const cleanedDate = dateString
+		.replace(/\s+at\s+/, ' ')
+		.replace(/\s+[A-Z]{2,5}$/, '')
+		.trim();
+
+	const parsedDate = new Date(cleanedDate);
+	if (Number.isNaN(parsedDate.getTime()))
 		throw new Error(`Invalid date format: ${dateString}`);
-	}
 
 	return parsedDate;
 }

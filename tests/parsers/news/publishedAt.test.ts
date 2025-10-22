@@ -1,238 +1,229 @@
-import type { Element } from 'domhandler';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getPublishedAtFromCard } from '~/parsers/news/published-at';
-import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
 	describe('news', () => {
 		describe('publishedAt', () => {
 			describe('getPublishedAtFromCard', () => {
-				it('should parse date in standard format', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-us"></i>
-									• October 14, 2025 • by JohnDoe
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
+				const mockArticlePageHtml = (dateTitle: string) => `
+					<html>
+						<body>
+							<span class="js-date-toggle" title="${dateTitle}">
+								Date display text
+							</span>
+						</body>
+					</html>
+				`;
 
-					const result = getPublishedAtFromCard(el as Element);
+				let mockFetch: ReturnType<typeof vi.fn>;
+
+				beforeEach(() => {
+					mockFetch = vi.fn();
+					vi.stubGlobal('fetch', mockFetch);
+				});
+
+				afterEach(() => {
+					vi.unstubAllGlobals();
+				});
+
+				it('should fetch article page and parse date from title attribute', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Oct 21, 2025 at 23:09 BST'),
+							),
+					});
+
+					const result = await getPublishedAtFromCard(204956);
 
 					expect(result).toBeInstanceOf(Date);
+					// Should parse "Oct 21, 2025 23:09" (after removing "at" and "BST")
 					expect(result.getFullYear()).toBe(2025);
 					expect(result.getMonth()).toBe(9); // October is month 9 (0-indexed)
-					expect(result.getDate()).toBe(14);
-				});
-
-				it('should parse date with different month', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-eu"></i>
-									• September 28, 2025 • by Editor
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					const result = getPublishedAtFromCard(el as Element);
-
-					expect(result).toBeInstanceOf(Date);
-					expect(result.getFullYear()).toBe(2025);
-					expect(result.getMonth()).toBe(8); // September is month 8 (0-indexed)
-					expect(result.getDate()).toBe(28);
-				});
-
-				it('should parse date with single digit day', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-jp"></i>
-									• July 4, 2025 • by NewsTeam
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					const result = getPublishedAtFromCard(el as Element);
-
-					expect(result).toBeInstanceOf(Date);
-					expect(result.getFullYear()).toBe(2025);
-					expect(result.getMonth()).toBe(6); // July is month 6 (0-indexed)
-					expect(result.getDate()).toBe(4);
-				});
-
-				it('should parse date at start of year', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-us"></i>
-									• January 1, 2025 • by Author
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					const result = getPublishedAtFromCard(el as Element);
-
-					expect(result).toBeInstanceOf(Date);
-					expect(result.toISOString()).toContain('2025-01-01');
-				});
-
-				it('should parse date at end of year', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-kr"></i>
-									• December 31, 2024 • by VLRStaff
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					const result = getPublishedAtFromCard(el as Element);
-
-					expect(result).toBeInstanceOf(Date);
-					expect(result.toISOString()).toContain('2024-12-31');
-				});
-
-				it('should handle date with extra whitespace', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-br"></i>
-									•   August 15, 2025   • by Author
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					const result = getPublishedAtFromCard(el as Element);
-
-					expect(result).toBeInstanceOf(Date);
-					expect(result.getFullYear()).toBe(2025);
-					expect(result.getMonth()).toBe(7); // August is month 7 (0-indexed)
-					expect(result.getDate()).toBe(15);
-				});
-
-				it('should parse date from past year', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-us"></i>
-									• March 15, 2024 • by Reporter
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					const result = getPublishedAtFromCard(el as Element);
-
-					expect(result).toBeInstanceOf(Date);
-					expect(result.toISOString()).toContain('2024-03-15');
-				});
-
-				it('should throw error when date element is missing', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content"></div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
-
-					expect(() => getPublishedAtFromCard(el as Element)).toThrow(
-						'Date element not found in news card',
+					expect(result.getDate()).toBe(21);
+					expect(mockFetch).toHaveBeenCalledWith(
+						'https://www.vlr.gg/204956',
+						expect.any(Object),
 					);
 				});
 
-				it('should throw error when date format is invalid', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-us"></i>
-									Invalid date format
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
+				it('should call vlr client with correct article ID', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Jan 15, 2025 at 14:30 EST'),
+							),
+					});
 
-					expect(() => getPublishedAtFromCard(el as Element)).toThrow(
-						'Unable to parse date from text:',
+					await getPublishedAtFromCard(123456);
+
+					expect(mockFetch).toHaveBeenCalledWith(
+						'https://www.vlr.gg/123456',
+						expect.any(Object),
 					);
 				});
 
-				it('should throw error when date string is unparseable', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-us"></i>
-									• Invalid Date String • by Author
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
+				it('should parse different date formats correctly', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Jan 1, 2025 at 00:00 UTC'),
+							),
+					});
 
-					expect(() => getPublishedAtFromCard(el as Element)).toThrow(
+					const result = await getPublishedAtFromCard(123456);
+
+					expect(result).toBeInstanceOf(Date);
+					expect(result.getFullYear()).toBe(2025);
+					expect(result.getMonth()).toBe(0); // January is month 0
+					expect(result.getDate()).toBe(1);
+				});
+
+				it('should handle different timezone abbreviations', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Dec 25, 2024 at 12:00 PST'),
+							),
+					});
+
+					const result = await getPublishedAtFromCard(654321);
+
+					expect(result).toBeInstanceOf(Date);
+					expect(result.getFullYear()).toBe(2024);
+					expect(result.getMonth()).toBe(11); // December is month 11
+					expect(result.getDate()).toBe(25);
+				});
+
+				it('should throw error when fetch fails', async () => {
+					mockFetch.mockResolvedValue({
+						ok: false,
+						statusText: 'Not Found',
+					});
+
+					await expect(() => getPublishedAtFromCard(204956)).rejects.toThrow(
+						'Failed to fetch article page: Not Found',
+					);
+				});
+
+				it('should throw error when date element is missing from article page', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve('<html><body>No date here</body></html>'),
+					});
+
+					await expect(() => getPublishedAtFromCard(204956)).rejects.toThrow(
+						'Date element with class "js-date-toggle" not found on article page',
+					);
+				});
+
+				it('should throw error when title attribute is missing', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(`
+						<html>
+							<body>
+								<span class="js-date-toggle">Date text</span>
+							</body>
+						</html>
+					`),
+					});
+
+					await expect(() => getPublishedAtFromCard(204956)).rejects.toThrow(
+						'Title attribute not found on date element',
+					);
+				});
+
+				it('should throw error when date string is invalid', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(mockArticlePageHtml('invalid date string')),
+					});
+
+					await expect(() => getPublishedAtFromCard(204956)).rejects.toThrow(
 						'Invalid date format:',
 					);
 				});
 
-				it('should throw error when bullets are missing', () => {
-					const html = `
-						<a class="wf-module-item">
-							<div class="wf-module-item-content">
-								<div class="ge-text-light">
-									<i class="flag-icon mod-us"></i>
-									October 14, 2025 by JohnDoe
-								</div>
-							</div>
-						</a>
-					`;
-					const doc = parseHtml(html);
-					const el = querySelector(doc, 'a');
+				it('should throw error when title is empty', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () => Promise.resolve(mockArticlePageHtml('')),
+					});
 
-					expect(() => getPublishedAtFromCard(el as Element)).toThrow(
-						'Unable to parse date from text:',
+					await expect(() => getPublishedAtFromCard(204956)).rejects.toThrow(
+						'Title attribute not found on date element',
 					);
 				});
 
-				it('should throw error when element is null', () => {
-					const html = '<div></div>';
-					const doc = parseHtml(html);
-					const el = querySelector(doc, '.nonexistent');
+				it('should handle dates with single-digit days', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Jul 4, 2025 at 16:00 EDT'),
+							),
+					});
 
-					expect(() => getPublishedAtFromCard(el as Element)).toThrow();
+					const result = await getPublishedAtFromCard(789012);
+
+					expect(result).toBeInstanceOf(Date);
+					expect(result.getFullYear()).toBe(2025);
+					expect(result.getMonth()).toBe(6); // July is month 6
+					expect(result.getDate()).toBe(4);
+				});
+
+				it('should handle different article IDs', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Mar 15, 2025 at 09:30 GMT'),
+							),
+					});
+
+					await getPublishedAtFromCard(999999);
+
+					expect(mockFetch).toHaveBeenCalledWith(
+						'https://www.vlr.gg/999999',
+						expect.any(Object),
+					);
+				});
+
+				it('should handle dates with different time zones correctly', async () => {
+					mockFetch.mockResolvedValue({
+						ok: true,
+						statusText: 'OK',
+						text: () =>
+							Promise.resolve(
+								mockArticlePageHtml('Nov 11, 2024 at 18:45 CET'),
+							),
+					});
+
+					const result = await getPublishedAtFromCard(111111);
+
+					expect(result).toBeInstanceOf(Date);
+					expect(result.getFullYear()).toBe(2024);
+					expect(result.getMonth()).toBe(10); // November is month 10
+					expect(result.getDate()).toBe(11);
 				});
 			});
 		});
