@@ -2,14 +2,14 @@ import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vitest';
 
 import { getEventRegionFromCard } from '~/parsers/events/region';
-import { RegionNameMap } from '~/parsers/shared/region';
+import { RegionCodeEnum } from '~/parsers/shared/region';
 import { parseHtml, querySelector } from '~/utils/dom';
 
 describe('parsers', () => {
 	describe('events', () => {
 		describe('region', () => {
 			describe('getRegionFromCard', () => {
-				it('should extract region code and name for US', () => {
+				it('should extract region code for US', () => {
 					const html = `
 						<div>
 							<div class="event-item-inner">
@@ -26,13 +26,10 @@ describe('parsers', () => {
 
 					const result = getEventRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'us',
-						name: 'United States',
-					});
+					expect(result).toBe('us');
 				});
 
-				it('should extract region code and name for Japan', () => {
+				it('should extract region code for Japan', () => {
 					const html = `
 						<div>
 							<div class="event-item-inner">
@@ -49,13 +46,10 @@ describe('parsers', () => {
 
 					const result = getEventRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'jp',
-						name: 'Japan',
-					});
+					expect(result).toBe('jp');
 				});
 
-				it('should extract region code and name for Europe', () => {
+				it('should extract region code for Europe', () => {
 					const html = `
 						<div>
 							<div class="event-item-inner">
@@ -72,10 +66,7 @@ describe('parsers', () => {
 
 					const result = getEventRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'eu',
-						name: 'Europe',
-					});
+					expect(result).toBe('eu');
 				});
 
 				it('should handle region with multiple classes on flag element', () => {
@@ -95,10 +86,7 @@ describe('parsers', () => {
 
 					const result = getEventRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'br',
-						name: 'Brazil',
-					});
+					expect(result).toBe('br');
 				});
 
 				it('should throw error when region element is missing', () => {
@@ -160,10 +148,7 @@ describe('parsers', () => {
 				});
 
 				it('should handle all valid region codes', () => {
-					const validRegions = Object.keys(RegionNameMap) as Array<
-						keyof typeof RegionNameMap
-					>;
-
+					const validRegions = Object.values(RegionCodeEnum.enum);
 					for (const regionCode of validRegions) {
 						const html = `
 							<div>
@@ -181,8 +166,7 @@ describe('parsers', () => {
 
 						const result = getEventRegionFromCard(el as Element);
 
-						expect(result.code).toBe(regionCode);
-						expect(result.name).toBe(RegionNameMap[regionCode]);
+						expect(result).toBe(regionCode);
 					}
 				});
 			});

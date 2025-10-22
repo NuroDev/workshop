@@ -1,14 +1,11 @@
 import type { Element } from 'domhandler';
 
 import type { SelectArticles } from '~/db/zod';
-import { RegionCodeEnum, RegionNameMap } from '~/parsers/shared/region';
+import { RegionCodeEnum } from '~/parsers/shared/region';
 import { querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getNewsRegionFromCard(el: Element): {
-	code: SelectArticles['regionCode'];
-	name: SelectArticles['regionName'];
-} {
+export function getNewsRegionFromCard(el: Element): SelectArticles['region'] {
 	const regionElement = querySelector(el, '.ge-text-light i');
 
 	if (!regionElement?.attribs?.class) throw new Error('No region code found in card');
@@ -22,10 +19,5 @@ export function getNewsRegionFromCard(el: Element): {
 	if (!parsedRegionCode.success)
 		throw new Error(`Invalid region code: ${rawRegionCode}`);
 
-	const regionCode = parsedRegionCode.data;
-
-	return {
-		code: regionCode,
-		name: RegionNameMap[regionCode] || null,
-	};
+	return parsedRegionCode.data;
 }

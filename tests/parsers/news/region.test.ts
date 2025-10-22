@@ -23,10 +23,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'us',
-						name: 'United States',
-					});
+					expect(result).toBe('us');
 				});
 
 				it('should extract EU region code and name', () => {
@@ -44,10 +41,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'eu',
-						name: 'Europe',
-					});
+					expect(result).toBe('eu');
 				});
 
 				it('should extract JP region code and name', () => {
@@ -65,10 +59,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'jp',
-						name: 'Japan',
-					});
+					expect(result).toBe('jp');
 				});
 
 				it('should extract KR region code and name', () => {
@@ -86,10 +77,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'kr',
-						name: 'South Korea',
-					});
+					expect(result).toBe('kr');
 				});
 
 				it('should extract BR region code and name', () => {
@@ -107,10 +95,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'br',
-						name: 'Brazil',
-					});
+					expect(result).toBe('br');
 				});
 
 				it('should extract CN region code and name', () => {
@@ -128,10 +113,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'cn',
-						name: 'China',
-					});
+					expect(result).toBe('cn');
 				});
 
 				it('should handle region element with multiple classes', () => {
@@ -149,10 +131,7 @@ describe('parsers', () => {
 
 					const result = getNewsRegionFromCard(el as Element);
 
-					expect(result).toEqual({
-						code: 'au',
-						name: 'Australia',
-					});
+					expect(result).toBe('au');
 				});
 
 				it('should throw error when region element is missing', () => {

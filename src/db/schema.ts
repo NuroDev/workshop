@@ -12,9 +12,8 @@ export const events = sqliteTable('events', {
 	id: integer('id').primaryKey(),
 	logo: text('logo').notNull(),
 	prize: real('prize'),
-	regionName: text('region_name'),
 	// TODO(@nurodev): Replace `length` with `enum` from `RegionCodeEnum`
-	regionCode: text('region_code', { length: 2 }).notNull(),
+	region: text('region', { length: 2 }).notNull(),
 	status: text('status', {
 		enum: [
 			EventStatusEnum.enum.upcoming,
@@ -45,9 +44,8 @@ export const articles = sqliteTable('articles', {
 		.$defaultFn(() => new Date()),
 	id: integer('id').primaryKey(),
 	publishedAt: integer('published_at', { mode: 'timestamp' }).notNull(),
-	regionName: text('region_name'),
 	// TODO(@nurodev): Replace `length` with `enum` from `RegionCodeEnum`
-	regionCode: text('region_code', { length: 2 }).notNull(),
+	region: text('region', { length: 2 }).notNull(),
 	title: text('title').notNull(),
 	updatedAt: integer('updated_at', { mode: 'timestamp' })
 		.notNull()

@@ -23,10 +23,7 @@ export const SelectEventSchema = createSelectSchema(schema.events, {
 
 	prize: (s) => s.int().positive().min(0).openapi({ example: 1_000_000 }),
 
-	regionCode: (s) => s.openapi({ description: 'The region code of the event' }),
-
-	regionName: (s) =>
-		s.openapi({ description: 'The name of the region the event is held in' }),
+	region: (s) => s.openapi({ description: 'The ISO 3166 region code of the event' }),
 
 	status: (s) => s.openapi({ description: 'The status of the event' }),
 
@@ -62,10 +59,8 @@ export const SelectArticlesSchema = createSelectSchema(schema.articles, {
 			example: new Date(),
 		}),
 
-	regionCode: (s) => s.openapi({ description: 'The region code of the news article' }),
-
-	regionName: (s) =>
-		s.openapi({ description: 'The name of the region the news article is about' }),
+	region: (s) =>
+		s.openapi({ description: 'The ISO 3166 region code of the news article' }),
 
 	title: (s) => s.openapi({ description: 'The title of the news article' }),
 

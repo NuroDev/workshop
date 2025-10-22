@@ -541,7 +541,7 @@ describe('fetch', () => {
 			expect(event).toHaveProperty('dateEnd');
 			expect(event).toHaveProperty('logo');
 			expect(event).toHaveProperty('url');
-			expect(event).toHaveProperty('regionCode');
+			expect(event).toHaveProperty('region');
 			expect(event).toHaveProperty('prize');
 
 			expect(event).not.toHaveProperty('createdAt');
@@ -571,7 +571,7 @@ describe('fetch', () => {
 					id: 1004,
 					title: 'Champions Tour 2023: Masters Tokyo',
 					status: 'completed',
-					regionCode: 'jp',
+					region: 'jp',
 					prize: 1000000,
 					url: 'https://www.vlr.gg/event/1004/champions-tour-2023-masters-tokyo',
 					logo: 'https://owcdn.net/img/603bfd7bf3f54.png',
@@ -600,7 +600,7 @@ describe('fetch', () => {
 			expect(json.data).toHaveProperty('dateEnd');
 			expect(json.data).toHaveProperty('logo');
 			expect(json.data).toHaveProperty('url');
-			expect(json.data).toHaveProperty('regionCode');
+			expect(json.data).toHaveProperty('region');
 			expect(json.data).toHaveProperty('prize');
 
 			expect(json.data).not.toHaveProperty('createdAt');

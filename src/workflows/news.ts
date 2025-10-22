@@ -63,8 +63,7 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 							.values({
 								id: news.id,
 								publishedAt: news.publishedAt,
-								regionCode: news.regionCode,
-								regionName: news.regionName,
+								region: news.region,
 								title: news.title,
 								updatedAt: new Date(),
 								url: news.url,
@@ -73,8 +72,7 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 								target: schema.articles.id,
 								set: {
 									publishedAt: news.publishedAt,
-									regionCode: news.regionCode,
-									regionName: news.regionName,
+									region: news.region,
 									title: news.title,
 									updatedAt: new Date(),
 									url: news.url,

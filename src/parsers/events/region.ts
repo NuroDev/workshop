@@ -1,14 +1,11 @@
 import type { Element } from 'domhandler';
 
 import type { SelectEvent } from '~/db/zod';
-import { RegionCodeEnum, RegionNameMap } from '~/parsers/shared/region';
+import { RegionCodeEnum } from '~/parsers/shared/region';
 import { querySelector } from '~/utils/dom';
 
 // TODO(@nurodev): Add JSDoc comments
-export function getEventRegionFromCard(el: Element): {
-	code: SelectEvent['regionCode'];
-	name: SelectEvent['regionName'];
-} {
+export function getEventRegionFromCard(el: Element): SelectEvent['region'] {
 	const regionElement = querySelector(el, '.event-item-inner div .mod-location i');
 
 	if (!regionElement?.attribs?.class) throw new Error('No region code found in card');
@@ -22,10 +19,5 @@ export function getEventRegionFromCard(el: Element): {
 	if (!parsedRegionCode.success)
 		throw new Error(`Invalid region code: ${rawRegionCode}`);
 
-	const regionCode = parsedRegionCode.data;
-
-	return {
-		code: regionCode,
-		name: RegionNameMap[regionCode] || null,
-	};
+	return parsedRegionCode.data;
 }

@@ -60,8 +60,7 @@ describe('parsers', () => {
 					logo: 'https://owcdn.net/img/65f6c8a9b5a3e.png',
 					status: 'upcoming',
 					tier: 'vct',
-					regionCode: 'us',
-					regionName: 'United States',
+					region: 'us',
 					prize: null,
 				});
 			});
@@ -74,19 +73,19 @@ describe('parsers', () => {
 				expect(result[0]).toMatchObject({
 					id: 2049,
 					title: 'VCT 2025: Champions',
-					regionCode: 'us',
+					region: 'us',
 					status: 'upcoming',
 				});
 				expect(result[1]).toMatchObject({
 					id: 1923,
 					title: 'VCT 2024: Masters Tokyo',
-					regionCode: 'jp',
+					region: 'jp',
 					status: 'completed',
 				});
 				expect(result[2]).toMatchObject({
 					id: 1755,
 					title: 'Champions Tour 2023: EMEA League',
-					regionCode: 'eu',
+					region: 'eu',
 					status: 'ongoing',
 				});
 			});
@@ -198,24 +197,19 @@ describe('parsers', () => {
 				const result = await parseEventsPage('vct', doc);
 
 				expect(result[0]).toMatchObject({
-					regionCode: 'us',
-					regionName: 'United States',
+					region: 'us',
 				});
 				expect(result[1]).toMatchObject({
-					regionCode: 'jp',
-					regionName: 'Japan',
+					region: 'jp',
 				});
 				expect(result[2]).toMatchObject({
-					regionCode: 'eu',
-					regionName: 'Europe',
+					region: 'eu',
 				});
 				expect(result[3]).toMatchObject({
-					regionCode: 'kr',
-					regionName: 'South Korea',
+					region: 'kr',
 				});
 				expect(result[4]).toMatchObject({
-					regionCode: 'br',
-					regionName: 'Brazil',
+					region: 'br',
 				});
 			});
 
