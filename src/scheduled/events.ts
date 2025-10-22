@@ -19,7 +19,7 @@ import type { ScrapeEventsWorkflowPayload } from '~/workflows';
  * @returns Task handler function
  */
 function createEventScraperTask(
-	cron: string,
+	cron: (typeof CRON_SCHEDULES)[keyof typeof CRON_SCHEDULES],
 	pageRanges: Array<{ startPage: number; endPage: number }>,
 	chunkSize: number,
 	description: string,
