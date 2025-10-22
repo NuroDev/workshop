@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi';
 
 import { createSchemaFactory } from 'drizzle-zod';
 import * as schema from '~/db/schema';
+import { RegionCodeEnum } from '~/parsers/shared/region';
 
 const { createSelectSchema } = createSchemaFactory({ zodInstance: z });
 
@@ -23,7 +24,11 @@ export const SelectEventSchema = createSelectSchema(schema.events, {
 
 	prize: (s) => s.int().positive().min(0).openapi({ example: 1_000_000 }),
 
-	region: (s) => s.openapi({ description: 'The ISO 3166 region code of the event' }),
+	region: (s) =>
+		s.openapi({
+			description: 'The ISO 3166 region code of the event',
+			example: RegionCodeEnum.enum.us,
+		}),
 
 	status: (s) => s.openapi({ description: 'The status of the event' }),
 
@@ -60,7 +65,10 @@ export const SelectArticlesSchema = createSelectSchema(schema.articles, {
 		}),
 
 	region: (s) =>
-		s.openapi({ description: 'The ISO 3166 region code of the news article' }),
+		s.openapi({
+			description: 'The ISO 3166 region code of the news article',
+			example: RegionCodeEnum.enum.us,
+		}),
 
 	title: (s) => s.openapi({ description: 'The title of the news article' }),
 
