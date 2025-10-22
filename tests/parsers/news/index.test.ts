@@ -50,8 +50,7 @@ describe('parsers', () => {
 				expect(result[0]).toMatchObject({
 					id: 204956,
 					title: 'Sentinels sign former EG player N4RRATE',
-					regionCode: 'us',
-					regionName: 'United States',
+					region: 'us',
 					url: 'https://www.vlr.gg/204956/sentinels-sign-former-eg-player-narrate',
 				});
 				expect(result[0].publishedAt).toBeInstanceOf(Date);
@@ -67,32 +66,27 @@ describe('parsers', () => {
 					{
 						id: 204956,
 						title: 'Sentinels sign former EG player N4RRATE',
-						regionCode: 'us',
-						regionName: 'United States',
+						region: 'us',
 					},
 					{
 						id: 198234,
 						title: 'Team Liquid announce major roster changes for 2025',
-						regionCode: 'eu',
-						regionName: 'Europe',
+						region: 'eu',
 					},
 					{
 						id: 195678,
 						title: 'Fnatic dominate EMEA Challengers with 3-0 victory',
-						regionCode: 'eu',
-						regionName: 'Europe',
+						region: 'eu',
 					},
 					{
 						id: 192345,
 						title: 'ZETA DIVISION welcome new head coach',
-						regionCode: 'jp',
-						regionName: 'Japan',
+						region: 'jp',
 					},
 					{
 						id: 189012,
 						title: 'DRX secure Masters qualification with clutch performance',
-						regionCode: 'kr',
-						regionName: 'South Korea',
+						region: 'kr',
 					},
 				]);
 			});
@@ -117,20 +111,16 @@ describe('parsers', () => {
 				expect(result).toHaveLength(5);
 
 				expect(result[0]).toMatchObject({
-					regionCode: 'us',
-					regionName: 'United States',
+					region: 'us',
 				});
 				expect(result[1]).toMatchObject({
-					regionCode: 'eu',
-					regionName: 'Europe',
+					region: 'eu',
 				});
 				expect(result[3]).toMatchObject({
-					regionCode: 'jp',
-					regionName: 'Japan',
+					region: 'jp',
 				});
 				expect(result[4]).toMatchObject({
-					regionCode: 'kr',
-					regionName: 'South Korea',
+					region: 'kr',
 				});
 			});
 
@@ -219,8 +209,7 @@ describe('parsers', () => {
 					expect(typeof article.id).toBe('number');
 					expect(typeof article.title).toBe('string');
 					expect(typeof article.url).toBe('string');
-					expect(typeof article.regionCode).toBe('string');
-					expect(typeof article.regionName).toBe('string');
+					expect(typeof article.region).toBe('string');
 					expect(article.publishedAt).toBeInstanceOf(Date);
 				}
 			});

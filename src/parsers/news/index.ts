@@ -26,13 +26,11 @@ export async function parseNewsPage(html: Document): Promise<Array<SelectArticle
 		if (id === null) continue;
 
 		const publishedAt = await getPublishedAtFromCard(id);
-		const region = getNewsRegionFromCard(card);
 
 		articles.push({
 			id,
 			publishedAt,
-			regionCode: region.code,
-			regionName: region.name,
+			region: getNewsRegionFromCard(card),
 			title: getNewsTitleFromCard(card),
 			url: getUrlFromCard(card),
 		});

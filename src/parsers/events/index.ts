@@ -27,7 +27,6 @@ export async function parseEventsPage(
 	const cards = querySelectorAll(html, 'a.wf-card');
 	for (const card of cards) {
 		const id = getIdFromCard(card);
-		const region = getEventRegionFromCard(card);
 
 		// TODO(@nurodev): Improve error handling
 		const { dateEnd, dateStart } = await getEventDatesFromCard(id).catch((err) => {
@@ -41,8 +40,7 @@ export async function parseEventsPage(
 			id,
 			logo: getEventLogoFromCard(card),
 			prize: getEventPrizePoolFromCard(card),
-			regionCode: region.code,
-			regionName: region.name,
+			region: getEventRegionFromCard(card),
 			status: getEventStatusFromCard(card),
 			tier,
 			title: getEventTitleFromCard(card),
