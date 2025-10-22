@@ -1,11 +1,11 @@
-import {
-	createTaskHandler,
-	type ScheduleHandler,
-} from '~/controllers/schedule.controller';
 import { logger } from '~/logger';
 import { EventTierEnum, EventTierIdMap } from '~/parsers/events';
 import { getTotalNumEventPages } from '~/parsers/events/num-pages';
-import { CRON_SCHEDULES } from '~/utils/scheduled';
+import {
+	CRON_SCHEDULES,
+	createTaskHandler,
+	type ScheduleHandler,
+} from '~/utils/scheduled';
 import type { ScrapeEventsWorkflowPayload } from '~/workflows';
 
 /**
