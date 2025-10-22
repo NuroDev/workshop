@@ -19,6 +19,7 @@ exports[`fetch > GET / > should return 200 for the Scalar UI 1`] = `
     <script type="text/javascript">
       Scalar.createApiReference('#app', {
         "_integration": "hono",
+        "showToolbar": "never",
         "title": "API | VLR.gg",
         "url": "/spec.json",
         "theme": "saturn"})

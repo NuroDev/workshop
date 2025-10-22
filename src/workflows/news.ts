@@ -46,9 +46,9 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<
 					.then((res) => res.text()),
 			);
 
-			const articles = await step.do(`parse-news-page-${pageNum}`, () => {
+			const articles = await step.do(`parse-news-page-${pageNum}`, async () => {
 				const html = parseHtml(htmlText);
-				return parseNewsPage(html);
+				return await parseNewsPage(html);
 			});
 
 			await step.do(`upsert-news-page-${pageNum}-articles`, async () => {
