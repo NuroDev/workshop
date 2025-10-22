@@ -7,8 +7,8 @@ import { ScheduleController } from '~/controllers/schedule.controller';
 // 	scrapeEventsWeekly,
 // } from '~/scheduled/events';
 import {
-	scrapeNewsDaily,
-	scrapeNewsEvery6Hours,
+	// scrapeNewsDaily,
+	// scrapeNewsEvery6Hours,
 	scrapeNewsEvery30Minutes,
 } from '~/scheduled/news';
 import { CRON_SCHEDULES } from '~/utils/scheduled';
@@ -22,6 +22,6 @@ export const scheduled = new ScheduleController()
 	// .handler(CRON_SCHEDULES.WEEKLY, scrapeEventsWeekly)
 
 	// News
-	.handler(CRON_SCHEDULES.EVERY_30_MINUTES, scrapeNewsEvery30Minutes)
-	.handler(CRON_SCHEDULES.EVERY_6_HOURS, scrapeNewsEvery6Hours)
-	.handler(CRON_SCHEDULES.DAILY, scrapeNewsDaily);
+	.handler(CRON_SCHEDULES.EVERY_30_MINUTES, scrapeNewsEvery30Minutes);
+// .handler(CRON_SCHEDULES.EVERY_6_HOURS, scrapeNewsEvery6Hours)
+// .handler(CRON_SCHEDULES.DAILY, scrapeNewsDaily);
