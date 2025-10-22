@@ -21,11 +21,6 @@
 			"vars": {
 				"ENVIRONMENT": "testing"
 			}
-		},
-		"production": {
-			"vars": {
-				"ENVIRONMENT": "production"
-			}
 		}
 	},
 	"observability": {
@@ -81,5 +76,8 @@
 			"class_name": "ScrapeNewsWorkflow",
 			"name": "valor-scrape-news"
 		}
-	]
+	],
+	"vars": {
+		"ENVIRONMENT": "production"
+	}
 }
