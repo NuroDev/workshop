@@ -17,7 +17,8 @@ const [events, posts] = await Promise.all([
 	getCollection('events').then((events) =>
 		events
 			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-			.map(({ data }) => data),
+			.map(({ data }) => data)
+			.filter((event) => event.hidden === false),
 	),
 	getCollection('posts', filterPosts({ archived: false })).then((posts) =>
 		posts

@@ -5,6 +5,7 @@ const events = defineCollection({
 		.object({
 			$schema: z.string().optional(),
 			date: z.coerce.date(),
+			hidden: z.boolean().optional().default(false),
 			icon: z.string(),
 			title: z.string(),
 			url: z.string().optional(),
