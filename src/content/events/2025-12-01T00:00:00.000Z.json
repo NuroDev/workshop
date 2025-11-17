@@ -1,7 +1,6 @@
 {
 	"$schema": "../../../.astro/collections/events.schema.json",
 	"date": "2025-12-01T00:00:00.000Z",
-	"enabled": false,
 	"icon": "Cloud",
 	"title": "Joined @ Cloudflare",
 	"url": "https://cloudflare.com/"
