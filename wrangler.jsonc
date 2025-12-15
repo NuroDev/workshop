@@ -16,5 +16,9 @@
 		"traces": {
 			"enabled": true
 		}
+	},
+	"route": {
+		"custom_domain": true,
+		"pattern": "nuro.dev"
 	}
 }
