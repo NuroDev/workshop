@@ -17,7 +17,7 @@ interface HookContext {
 	setUrl: (url: string) => void;
 }
 
-interface UseWaidOptions {
+interface UseWaidOptions<T extends object = object> {
 	hooks?: {
 		/**
 		 * Called after the WebSocket connection is successfully established.
@@ -47,6 +47,12 @@ interface UseWaidOptions {
 		 */
 		beforeDisconnect?: (context: HookContext) => void;
 	};
+
+	/**
+	 * Initial presence data to use before receiving updates from the WebSocket.
+	 */
+	initial?: T | null | undefined;
+
 	/**
 	 * The URL of the Waid websocket instance to connect to.
 	 *
@@ -78,7 +84,7 @@ interface UseWaidOptions {
  */
 export function useWaid<T extends object = object>(
 	userId: string,
-	options?: UseWaidOptions,
+	options?: UseWaidOptions<T>,
 ): {
 	connect: () => void;
 	data: T | null;
@@ -89,7 +95,7 @@ export function useWaid<T extends object = object>(
 
 	const [url, setUrl] = useState<string>(initialUrl);
 	const [status, setStatus] = useState<ConnectionStatus>('disconnected');
-	const [presence, setPresence] = useState<T | null>(null);
+	const [presence, setPresence] = useState<T | null>(options?.initial ?? null);
 
 	const heartbeatIntervalRef = useRef<number | null>(null);
 	const socketRef = useRef<WebSocket | null>(null);
