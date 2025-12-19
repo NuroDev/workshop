@@ -4,25 +4,17 @@ import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useWaid } from '~/hooks/waid';
+import type { WaidData } from '~/types/waid';
 
-export function Building(): JSX.Element {
+interface BuildingProps {
+	initial?: WaidData | null;
+}
+
+export function Building({ initial }: BuildingProps): JSX.Element {
 	// TODO(@nurodev): Replace this with types from the `waid` package once it's published.
-	const { data } = useWaid<{
-		status: {
-			code: string;
-		};
-		vscode: {
-			file: string | null;
-			logo: {
-				url: string;
-			};
-			workspace: string | null;
-		} | null;
-	}>(DISCORD_ACCOUNT_ID);
+	const { data } = useWaid<WaidData>(DISCORD_ACCOUNT_ID, { initial });
 
-	const vscode = data?.vscode;
-
-	if (data?.status.code === 'offline' || !vscode)
+	if (data?.status.code === 'offline' || !data?.vscode)
 		return (
 			<Inactive
 				heading='Nothing right now'
@@ -44,19 +36,19 @@ export function Building(): JSX.Element {
 						class='h-16 w-16 rounded-md border-2 border-gray-100 dark:border-gray-900'
 						crossorigin='anonymous'
 						referrerpolicy='no-referrer'
-						src={vscode.logo.url}
+						src={data.vscode.logo.url}
 					/>
 
 					<div class='flex grow flex-col truncate'>
 						<h1
 							class='line-clamp-1 font-bold text-gray-600 text-md dark:text-white'
-							title={`Editing ${vscode.file}`}>
-							Editing {vscode.file}
+							title={`Editing ${data.vscode.file}`}>
+							Editing {data.vscode.file}
 						</h1>
 						<h2
 							class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'
-							title={`Workspace: ${vscode.workspace}`}>
-							in {vscode.workspace}
+							title={`Workspace: ${data.vscode.workspace}`}>
+							in {data.vscode.workspace}
 						</h2>
 					</div>
 				</div>
