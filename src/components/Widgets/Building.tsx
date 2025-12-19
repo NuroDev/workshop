@@ -3,28 +3,26 @@ import { Hammer } from 'lucide-preact';
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
 import { DISCORD_ACCOUNT_ID } from '~/constants';
-import { useLanyard } from '~/hooks/lanyard';
+import { useWaid } from '~/hooks/waid';
 
-import type { LanyardData } from '~/types/lanyard';
+export function Building(): JSX.Element {
+	// TODO(@nurodev): Replace this with types from the `waid` package once it's published.
+	const { data } = useWaid<{
+		status: {
+			code: string;
+		};
+		vscode: {
+			file: string | null;
+			logo: {
+				url: string;
+			};
+			workspace: string | null;
+		} | null;
+	}>(DISCORD_ACCOUNT_ID);
 
-interface BuildingProps {
-	initial: LanyardData | null;
-}
+	const vscode = data?.vscode;
 
-export function Building({ initial }: BuildingProps): JSX.Element {
-	const { status } = useLanyard(DISCORD_ACCOUNT_ID, { initial });
-
-	const activity = status?.activities.find(
-		(activity) =>
-			activity.application_id === '383226320970055681' ||
-			activity.name === 'Visual Studio Code',
-	);
-
-	if (
-		status?.discord_status === 'offline' ||
-		!activity ||
-		!activity.assets?.large_image
-	)
+	if (data?.status.code === 'offline' || !vscode)
 		return (
 			<Inactive
 				heading='Nothing right now'
@@ -42,23 +40,23 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 				<div class='flex w-full items-center justify-between space-x-3 rounded-md'>
 					<img
-						alt={`${activity.name} icon`}
+						alt='Visual Studio Code logo'
 						class='h-16 w-16 rounded-md border-2 border-gray-100 dark:border-gray-900'
 						crossorigin='anonymous'
 						referrerpolicy='no-referrer'
-						src={`https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets.large_image}.webp`}
+						src={vscode.logo.url}
 					/>
 
 					<div class='flex grow flex-col truncate'>
 						<h1
 							class='line-clamp-1 font-bold text-gray-600 text-md dark:text-white'
-							title={activity.details}>
-							{activity.details}
+							title={`Editing ${vscode.file}`}>
+							Editing {vscode.file}
 						</h1>
 						<h2
 							class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'
-							title={activity.state}>
-							{activity.state}
+							title={`Workspace: ${vscode.workspace}`}>
+							in {vscode.workspace}
 						</h2>
 					</div>
 				</div>
