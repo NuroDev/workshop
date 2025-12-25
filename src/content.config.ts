@@ -38,7 +38,7 @@ const socialLinks = defineCollection({
 			$schema: z.string().optional(),
 			icon: z.string(),
 			name: z.string(),
-			url: z.string().url(),
+			url: z.url(),
 		})
 		.strict(),
 });
