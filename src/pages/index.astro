@@ -21,7 +21,7 @@ const [events, posts] = await Promise.all([
 	getCollection('posts', filterPosts({ archived: false })).then((posts) =>
 		posts
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 ]);
 ---
