@@ -32,6 +32,7 @@
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
+		"file-type": "^21.2.0",
 		"lucide-preact": "^0.554.0",
 		"preact": "^10.28.1",
 		"rehype-accessible-emojis": "^0.3.2",
@@ -42,8 +43,7 @@
 		"sharp": "^0.34.5",
 		"tailwind-merge": "^3.4.0",
 		"tailwindcss": "^4.1.18",
-		"typescript": "^5.9.3",
-		"vite-plugin-base64": "^0.2.0"
+		"typescript": "^5.9.3"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.3.10",
