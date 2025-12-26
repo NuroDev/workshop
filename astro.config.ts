@@ -47,12 +47,6 @@ export default defineConfig({
 	},
 	site: getSite(),
 	vite: {
-		optimizeDeps: {
-			exclude: ['@resvg/resvg-js'],
-		},
 		plugins: [base64(), tailwind()],
-		ssr: {
-			external: ['@resvg/resvg-js'],
-		},
 	},
 });
