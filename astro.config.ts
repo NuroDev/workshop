@@ -5,7 +5,7 @@ import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
 import { fileTypeFromBuffer } from 'file-type';
@@ -42,6 +42,14 @@ export default defineConfig({
 	}),
 	build: {
 		concurrency: 4,
+	},
+	env: {
+		schema: {
+			DISCORD_USER_ID: envField.string({
+				access: 'public',
+				context: 'client',
+			}),
+		},
 	},
 	integrations: [
 		icon(),
