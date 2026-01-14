@@ -1,8 +1,9 @@
+import { DISCORD_USER_ID } from 'astro:env/client';
 import type { JSX } from 'astro/jsx-runtime';
 import { Music as MusicIcon } from 'lucide-preact';
+
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
-import { DISCORD_ACCOUNT_ID } from '~/constants';
 import { useWaid } from '~/hooks/waid';
 import type { WaidData } from '~/types/waid';
 
@@ -12,7 +13,7 @@ interface MusicProps {
 
 export function Music({ initial }: MusicProps): JSX.Element {
 	// TODO(@nurodev): Replace this with types from the `waid` package once it's published.
-	const { data } = useWaid<WaidData>(DISCORD_ACCOUNT_ID, { initial });
+	const { data } = useWaid<WaidData>(DISCORD_USER_ID, { initial });
 
 	if (!data || data?.status.code === 'offline' || !data?.spotify)
 		return (
