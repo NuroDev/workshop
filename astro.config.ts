@@ -11,16 +11,7 @@ import robotsTxt from 'astro-robots-txt';
 import { fileTypeFromBuffer } from 'file-type';
 import type { Plugin } from 'vite';
 
-import { SITE_URL } from './src/constants.ts';
 import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
-
-function getSite(): string {
-	if (process.env.CF_PAGES_URL && process.env.CF_PAGES_BRANCH !== 'main')
-		return process.env.CF_PAGES_URL;
-	if (import.meta.env.SITE) return import.meta.env.SITE;
-	if (import.meta.env.DEV) return 'http://localhost:4321';
-	return SITE_URL;
-}
 
 function base64(): Plugin {
 	return {
@@ -57,7 +48,7 @@ export default defineConfig({
 		mdx(),
 		preact(),
 		robotsTxt({
-			sitemap: new URL('/sitemap-index.xml', getSite()).href,
+			sitemap: new URL('/sitemap-index.xml', import.meta.url).href,
 		}),
 		sitemap(),
 	],
@@ -71,7 +62,7 @@ export default defineConfig({
 	server: {
 		allowedHosts: ['astro.dev.local'],
 	},
-	site: getSite(),
+	site: 'https://nuro.dev',
 	vite: {
 		plugins: [base64(), tailwind()],
 	},
