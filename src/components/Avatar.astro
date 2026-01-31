@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
+// import { Image } from 'astro:assets';
 
-import avatarSrc from '~/assets/avatar.jpg';
+// import avatarSrc from '~/assets/avatar.jpg';
 import { cn } from '~/utils/cn';
 
 export interface Props {
@@ -12,13 +12,13 @@ const { className } = Astro.props;
 ---
 
 <div class={cn('relative inline-flex', className)} transition:name='avatar'>
-	<Image
+	<!-- <Image
 		alt='A photo of myself sat on the green cliffs of Cornwall in the UK with the ocean & sky in the background.'
 		class='z-10 h-full w-full rounded-full'
 		height={256}
 		src={avatarSrc}
 		width={256}
-	/>
+	/> -->
 
 	<div
 		class='absolute h-full w-full rounded-full bg-gray-100 dark:bg-gray-900 motion-safe:animate-pulse'
