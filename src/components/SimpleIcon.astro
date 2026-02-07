@@ -1,0 +1,33 @@
+---
+import { icons } from '@iconify-json/simple-icons';
+import { getIconData, iconToSVG } from '@iconify/utils';
+
+interface Props {
+	class?: string;
+	name: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const iconCategoryPrefix = 'simple-icons:';
+const iconName = name.startsWith(iconCategoryPrefix)
+	? name.slice(iconCategoryPrefix.length)
+	: name;
+
+const iconData = getIconData(icons, iconName);
+const renderData = iconData
+	? iconToSVG(iconData, { height: 'auto' })
+	: null;
+---
+
+{renderData && (
+	<svg
+		class={className}
+		fill="currentColor"
+		height={renderData.attributes.height}
+		set:html={renderData.body}
+		viewBox={renderData.attributes.viewBox}
+		width={renderData.attributes.width}
+		xmlns="http://www.w3.org/2000/svg"
+	/>
+)}

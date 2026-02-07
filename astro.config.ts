@@ -6,7 +6,6 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
 import { defineConfig, envField } from 'astro/config';
-import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
 import { fileTypeFromBuffer } from 'file-type';
 import type { Plugin } from 'vite';
@@ -52,7 +51,6 @@ export default defineConfig({
 		},
 	},
 	integrations: [
-		icon(),
 		mdx(),
 		preact(),
 		robotsTxt({
