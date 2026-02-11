@@ -6,9 +6,7 @@
 		"catalog": {},
 		"packages": []
 	},
-	"scripts": {
-		
-	},
+	"scripts": {},
 	"devDependencies": {
 		"@biomejs/biome": "^2.3.14"
 	}
