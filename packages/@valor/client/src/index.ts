@@ -26,7 +26,7 @@ export class Client {
 	}
 
 	/** Fetch a VLR.gg page and return the HTML. */
-	async fetchPage(path: string): Promise<Result<string, Error>> {
+	private async _fetch(path: string): Promise<Result<string, Error>> {
 		const url = new URL(path, this.baseUrl).href;
 
 		try {
@@ -50,27 +50,27 @@ export class Client {
 	}
 
 	/** Fetch the matches list page. */
-	fetchMatches(page = 1) {
-		return this.fetchPage(`/matches?page=${page}`);
+	public getMatches(page = 1) {
+		return this._fetch(`/matches?page=${page}`);
 	}
 
 	/** Fetch the match results page. */
-	fetchMatchResults(page = 1) {
-		return this.fetchPage(`/matches/results?page=${page}`);
+	public getMatchResults(page = 1) {
+		return this._fetch(`/matches/results?page=${page}`);
 	}
 
 	/** Fetch a match detail page. */
-	fetchMatchDetail(id: number, slug: string) {
-		return this.fetchPage(`/${id}/${slug}`);
+	public getMatchDetail(id: number, slug: string) {
+		return this._fetch(`/${id}/${slug}`);
 	}
 
 	/** Fetch the events list page. */
-	fetchEvents(page = 1) {
-		return this.fetchPage(`/events?page=${page}`);
+	public getEvents(page = 1) {
+		return this._fetch(`/events?page=${page}`);
 	}
 
 	/** Fetch the news list page. */
-	fetchNews(page = 1) {
-		return this.fetchPage(`/news?page=${page}`);
+	public getNews(page = 1) {
+		return this._fetch(`/news?page=${page}`);
 	}
 }
