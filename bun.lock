@@ -9,6 +9,13 @@
         "typescript": "^5.8.3",
       },
     },
+    "packages/@valor/client": {
+      "name": "@valor/client",
+      "version": "0.0.0",
+      "dependencies": {
+        "neverthrow": "catalog:",
+      },
+    },
     "packages/@valor/database": {
       "name": "@valor/database",
       "version": "0.0.0",
@@ -37,6 +44,7 @@
       "name": "@valor/scripts",
       "version": "0.0.0",
       "dependencies": {
+        "@valor/client": "workspace:*",
         "@valor/scraper": "workspace:*",
       },
       "devDependencies": {
@@ -49,6 +57,7 @@
       "dependencies": {
         "@hono/zod-openapi": "^0.19.6",
         "@scalar/hono-api-reference": "^0.5.183",
+        "@valor/client": "workspace:*",
         "@valor/database": "workspace:*",
         "@valor/scraper": "workspace:*",
         "drizzle-orm": "catalog:",
@@ -310,6 +319,8 @@
     "@types/node": ["@types/node@25.2.3", "", { "dependencies": { "undici-types": "~7.16.0" } }, "sha512-m0jEgYlYz+mDJZ2+F4v8D1AyQb+QzsNqRuI7xg1VQX/KlKS0qT9r1Mo16yo5F/MtifXFgaofIFsdFMox2SxIbQ=="],
 
     "@unhead/schema": ["@unhead/schema@1.11.20", "", { "dependencies": { "hookable": "^5.5.3", "zhead": "^2.2.4" } }, "sha512-0zWykKAaJdm+/Y7yi/Yds20PrUK7XabLe9c3IRcjnwYmSWY6z0Cr19VIs3ozCj8P+GhR+/TI2mwtGlueCEYouA=="],
+
+    "@valor/client": ["@valor/client@workspace:packages/@valor/client"],
 
     "@valor/database": ["@valor/database@workspace:packages/@valor/database"],
 
