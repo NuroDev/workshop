@@ -1,5 +1,3 @@
-export type { VlrClientOptions } from './client';
-export { VlrClient } from './client';
 export * from './dom';
 export { parseEventList } from './parsers/events/index';
 export { parseMatchDetail } from './parsers/matches/detail';

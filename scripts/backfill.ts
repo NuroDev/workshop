@@ -11,7 +11,8 @@
  */
 
 import { exists } from 'node:fs/promises';
-import { parseMatchDetail, parseMatchList, VlrClient } from '@valor/scraper';
+import { Client } from '@valor/client';
+import { parseMatchDetail, parseMatchList } from '@valor/scraper';
 
 const DELAY_BETWEEN_DETAILS_MS = 3_000;
 const DELAY_BETWEEN_PAGES_MS = 2_500;
@@ -41,7 +42,7 @@ const PROGRESS = {
 };
 
 async function main(): Promise<void> {
-	const client = new VlrClient();
+	const client = new Client();
 
 	const progress = await PROGRESS.load();
 	const startPage = progress.lastPage + 1;

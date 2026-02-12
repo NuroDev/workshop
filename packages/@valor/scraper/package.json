@@ -5,7 +5,6 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
-		"./client": "./src/client.ts",
 		"./parsers/*": "./src/parsers/*/index.ts",
 		"./types": "./src/types/index.ts"
 	},

@@ -7,6 +7,7 @@
 		"backfill": "bun run ./backfill.ts"
 	},
 	"dependencies": {
+		"@valor/client": "workspace:*",
 		"@valor/scraper": "workspace:*"
 	},
 	"devDependencies": {

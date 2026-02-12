@@ -3,8 +3,9 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
+import { Client } from '@valor/client';
 import * as schema from '@valor/database/schema';
-import { parseNewsList, VlrClient } from '@valor/scraper';
+import { parseNewsList } from '@valor/scraper';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Env } from '~/types';
 
@@ -16,7 +17,7 @@ interface ScrapeNewsParams {
 export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env, ScrapeNewsParams> {
 	async run(event: WorkflowEvent<ScrapeNewsParams>, step: WorkflowStep) {
 		const { endPage, startPage } = event.payload;
-		const client = new VlrClient();
+		const client = new Client();
 
 		for (let page = startPage; page <= endPage; page++) {
 			const html = await step.do(`fetch-news-page-${page}`, async () => {
