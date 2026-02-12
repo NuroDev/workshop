@@ -7,6 +7,9 @@
 		".": "./src/index.ts"
 	},
 	"dependencies": {
-		"better-result": "catalog:"
+		"@hono/zod-validator": "^0.7.6",
+		"better-result": "catalog:",
+		"hono": "catalog:",
+		"zod": "catalog:"
 	}
 }
