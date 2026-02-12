@@ -3,8 +3,9 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
+import { Client } from '@valor/client';
 import * as schema from '@valor/database/schema';
-import { parseMatchList, VlrClient } from '@valor/scraper';
+import { parseMatchList } from '@valor/scraper';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Env } from '~/types';
 
@@ -20,7 +21,7 @@ export class ScrapeMatchListWorkflow extends WorkflowEntrypoint<
 > {
 	async run(event: WorkflowEvent<ScrapeMatchListParams>, step: WorkflowStep) {
 		const { endPage, startPage, type } = event.payload;
-		const client = new VlrClient();
+		const client = new Client();
 
 		for (let page = startPage; page <= endPage; page++) {
 			const html = await step.do(`fetch-${type}-page-${page}`, async () => {

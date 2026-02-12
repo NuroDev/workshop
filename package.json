@@ -13,6 +13,7 @@
 	"dependencies": {
 		"@hono/zod-openapi": "^0.19.6",
 		"@scalar/hono-api-reference": "^0.5.183",
+		"@valor/client": "workspace:*",
 		"@valor/database": "workspace:*",
 		"@valor/scraper": "workspace:*",
 		"drizzle-orm": "catalog:",
