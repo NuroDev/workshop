@@ -7,7 +7,7 @@ describe('parseEventList', () => {
 		const result = parseEventList(EVENTS_HTML);
 		expect(result.isOk()).toBe(true);
 
-		const items = result._unsafeUnwrap();
+		const items = result.unwrap();
 		expect(items).toHaveLength(2);
 
 		const first = items[0]!;
@@ -30,7 +30,7 @@ describe('parseEventList', () => {
 
 	it('should infer tier from title', () => {
 		const result = parseEventList(EVENTS_HTML);
-		const items = result._unsafeUnwrap();
+		const items = result.unwrap();
 
 		// VCT Kickoff → tier S
 		expect(items[0]!.tier).toBe('S');
@@ -40,6 +40,6 @@ describe('parseEventList', () => {
 	it('should return empty array for HTML with no events', () => {
 		const result = parseEventList('<div>No events</div>');
 		expect(result.isOk()).toBe(true);
-		expect(result._unsafeUnwrap()).toHaveLength(0);
+		expect(result.unwrap()).toHaveLength(0);
 	});
 });

@@ -1,4 +1,4 @@
-import { err, ok, type Result } from 'neverthrow';
+import { Result } from 'better-result';
 import {
 	extractIdFromUrl,
 	extractSlugFromUrl,
@@ -92,9 +92,9 @@ export function parseMatchList(html: string): Result<Array<ParsedMatchListItem>,
 			});
 		}
 
-		return ok(items);
+		return Result.ok(items);
 	} catch (error) {
-		return err(
+		return Result.err(
 			error instanceof Error ? error : new Error('Failed to parse match list'),
 		);
 	}

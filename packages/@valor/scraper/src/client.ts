@@ -1,4 +1,4 @@
-import { err, ok, type Result } from 'neverthrow';
+import { Result } from 'better-result';
 
 const BASE_URL = 'https://www.vlr.gg';
 
@@ -35,7 +35,7 @@ export class VlrClient {
 			});
 
 			if (!response.ok) {
-				return err(
+				return Result.err(
 					new Error(
 						`HTTP ${response.status}: ${response.statusText} for ${url}`,
 					),
@@ -43,9 +43,9 @@ export class VlrClient {
 			}
 
 			const html = await response.text();
-			return ok(html);
+			return Result.ok(html);
 		} catch (error) {
-			return err(
+			return Result.err(
 				error instanceof Error ? error : new Error(`Failed to fetch ${url}`),
 			);
 		}

@@ -8,7 +8,7 @@ describe('parseMatchList', () => {
 		const result = parseMatchList(MATCH_LIST_RESULTS_HTML);
 		expect(result.isOk()).toBe(true);
 
-		const items = result._unsafeUnwrap();
+		const items = result.unwrap();
 		expect(items).toHaveLength(2);
 
 		const first = items[0]!;
@@ -34,7 +34,7 @@ describe('parseMatchList', () => {
 		const result = parseMatchList(MATCH_LIST_LIVE_HTML);
 		expect(result.isOk()).toBe(true);
 
-		const items = result._unsafeUnwrap();
+		const items = result.unwrap();
 		expect(items).toHaveLength(1);
 
 		const match = items[0]!;
@@ -49,6 +49,6 @@ describe('parseMatchList', () => {
 	it('should return empty array for HTML with no matches', () => {
 		const result = parseMatchList('<div>No matches</div>');
 		expect(result.isOk()).toBe(true);
-		expect(result._unsafeUnwrap()).toHaveLength(0);
+		expect(result.unwrap()).toHaveLength(0);
 	});
 });

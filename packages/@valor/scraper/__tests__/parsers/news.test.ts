@@ -7,7 +7,7 @@ describe('parseNewsList', () => {
 		const result = parseNewsList(NEWS_HTML);
 		expect(result.isOk()).toBe(true);
 
-		const items = result._unsafeUnwrap();
+		const items = result.unwrap();
 		expect(items).toHaveLength(2);
 
 		const first = items[0]!;
@@ -29,6 +29,6 @@ describe('parseNewsList', () => {
 	it('should return empty array for HTML with no news', () => {
 		const result = parseNewsList('<div>No news</div>');
 		expect(result.isOk()).toBe(true);
-		expect(result._unsafeUnwrap()).toHaveLength(0);
+		expect(result.unwrap()).toHaveLength(0);
 	});
 });
