@@ -1,5 +1,5 @@
+import { Result } from 'better-result';
 import type { Element } from 'domhandler';
-import { err, ok, type Result } from 'neverthrow';
 import {
 	extractIdFromUrl,
 	getAttribute,
@@ -32,7 +32,7 @@ export function parseMatchDetail(
 		// ─── Header ──────────────────────────────────────────────
 		const header = querySelector(doc, 'div.match-header');
 		if (!header) {
-			return err(new Error('Match header not found'));
+			return Result.err(new Error('Match header not found'));
 		}
 
 		// Event
@@ -73,7 +73,7 @@ export function parseMatchDetail(
 		const team2 = parseTeamFromHeader(team2Link);
 
 		if (!team1 || !team2) {
-			return err(new Error('Could not parse teams from match header'));
+			return Result.err(new Error('Could not parse teams from match header'));
 		}
 
 		// Match score
@@ -169,7 +169,7 @@ export function parseMatchDetail(
 
 		const url = `/${matchId}/${extractSlugFromHref(eventHref, matchId)}`;
 
-		return ok({
+		return Result.ok({
 			bestOf,
 			eventId,
 			eventName,
@@ -185,7 +185,7 @@ export function parseMatchDetail(
 			url: `/${matchId}/`,
 		});
 	} catch (error) {
-		return err(
+		return Result.err(
 			error instanceof Error ? error : new Error('Failed to parse match detail'),
 		);
 	}

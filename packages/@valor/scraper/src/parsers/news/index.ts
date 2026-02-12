@@ -1,4 +1,4 @@
-import { err, ok, type Result } from 'neverthrow';
+import { Result } from 'better-result';
 import {
 	extractIdFromUrl,
 	getAttribute,
@@ -66,9 +66,9 @@ export function parseNewsList(html: string): Result<Array<ParsedNewsItem>, Error
 			});
 		}
 
-		return ok(items);
+		return Result.ok(items);
 	} catch (error) {
-		return err(
+		return Result.err(
 			error instanceof Error ? error : new Error('Failed to parse news list'),
 		);
 	}

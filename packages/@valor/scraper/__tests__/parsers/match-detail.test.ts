@@ -7,7 +7,7 @@ describe('parseMatchDetail', () => {
 		const result = parseMatchDetail(MATCH_DETAIL_HTML, 608883);
 		expect(result.isOk()).toBe(true);
 
-		const match = result._unsafeUnwrap();
+		const match = result.unwrap();
 		expect(match.id).toBe(608883);
 		expect(match.status).toBe('completed');
 		expect(match.eventId).toBe(2787);
@@ -18,7 +18,7 @@ describe('parseMatchDetail', () => {
 
 	it('should parse teams', () => {
 		const result = parseMatchDetail(MATCH_DETAIL_HTML, 608883);
-		const match = result._unsafeUnwrap();
+		const match = result.unwrap();
 
 		expect(match.team1.id).toBe(16606);
 		expect(match.team1.name).toBe('MIBR Academy');
@@ -30,7 +30,7 @@ describe('parseMatchDetail', () => {
 
 	it('should parse match scores', () => {
 		const result = parseMatchDetail(MATCH_DETAIL_HTML, 608883);
-		const match = result._unsafeUnwrap();
+		const match = result.unwrap();
 
 		// MIBR Academy won 2-1 (they have more map wins)
 		// Map 1 (Breeze): MIBR 10 - 13 2Game → 2Game wins
@@ -41,7 +41,7 @@ describe('parseMatchDetail', () => {
 
 	it('should parse map data', () => {
 		const result = parseMatchDetail(MATCH_DETAIL_HTML, 608883);
-		const match = result._unsafeUnwrap();
+		const match = result.unwrap();
 
 		expect(match.maps).toHaveLength(1);
 
@@ -55,7 +55,7 @@ describe('parseMatchDetail', () => {
 
 	it('should parse player stats on a map', () => {
 		const result = parseMatchDetail(MATCH_DETAIL_HTML, 608883);
-		const match = result._unsafeUnwrap();
+		const match = result.unwrap();
 		const map1 = match.maps[0]!;
 
 		expect(map1.playerStats.length).toBeGreaterThanOrEqual(2);
