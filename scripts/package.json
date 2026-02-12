@@ -1,0 +1,15 @@
+{
+	"name": "@valor/scripts",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"backfill": "bun run ./backfill.ts"
+	},
+	"dependencies": {
+		"@valor/scraper": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.3.9"
+	}
+}
