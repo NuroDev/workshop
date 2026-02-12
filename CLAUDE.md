@@ -14,34 +14,34 @@ Valor is an unofficial VLR.gg REST API running on Cloudflare Workers. It scrapes
 
 ## Commands
 
+All commands run from the repo root via workspace scripts.
+
 ```bash
 # Install dependencies
 bun install
 
-# Lint & format (root)
+# Lint & format
 bun run check          # biome check --write
 bun run lint           # biome lint
 bun run format         # biome format --write
 
-# API worker (from workers/api/)
-bun run --cwd workers/api dev          # wrangler dev
-bun run --cwd workers/api deploy       # wrangler deploy
-bun run --cwd workers/api test         # vitest run
-bun run --cwd workers/api test:watch   # vitest (watch mode)
-bun run --cwd workers/api cf-typegen   # wrangler types
+# API worker
+bun run dev            # wrangler dev
+bun run deploy         # wrangler deploy
+bun run cf-typegen     # wrangler types
 
-# Scraper tests (from packages/@valor/scraper/)
-bun run --cwd packages/@valor/scraper test
-bun run --cwd packages/@valor/scraper test:watch
-
-# Database migrations (from packages/@valor/database/)
-bun run --cwd packages/@valor/database generate   # drizzle-kit generate
-bun run --cwd packages/@valor/database migrate     # drizzle-kit migrate
+# Testing
+bun run test           # run all tests (all packages)
+bun run test:api       # API tests only
+bun run test:scraper   # scraper tests only
 
 # Run a single test file
 bun vitest run path/to/file.test.ts --config packages/@valor/scraper/vitest.config.ts
-# or for API tests:
 bun vitest run path/to/file.test.ts --config workers/api/vitest.config.ts
+
+# Database migrations
+bun run db:generate    # drizzle-kit generate
+bun run db:migrate     # drizzle-kit migrate
 
 # Backfill script
 bun run scripts/backfill.ts

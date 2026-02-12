@@ -16,9 +16,17 @@
 		]
 	},
 	"scripts": {
+		"cf-typegen": "bun run --filter '*' cf-typegen",
 		"check": "biome check --write .",
+		"db:generate": "bun run --filter @valor/database generate",
+		"db:migrate": "bun run --filter @valor/database migrate",
+		"deploy": "bun run --filter api deploy",
+		"dev": "bun run --filter * dev",
+		"format": "biome format --write .",
 		"lint": "biome lint .",
-		"format": "biome format --write ."
+		"test": "bun run --filter '*' test",
+		"test:api": "bun run --filter api test",
+		"test:scraper": "bun run --filter @valor/scraper test"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.3.14",
