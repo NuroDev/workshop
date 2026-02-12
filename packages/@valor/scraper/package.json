@@ -1,0 +1,24 @@
+{
+	"name": "@valor/scraper",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./client": "./src/client.ts",
+		"./parsers/*": "./src/parsers/*/index.ts",
+		"./types": "./src/types/index.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"test:watch": "vitest"
+	},
+	"dependencies": {
+		"domhandler": "^5.0.3",
+		"htmlparser2": "^10.0.0",
+		"neverthrow": "catalog:"
+	},
+	"devDependencies": {
+		"vitest": "^3.2.1"
+	}
+}
