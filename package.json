@@ -1,13 +1,28 @@
 {
+	"name": "api",
 	"private": true,
-	"name": "valor",
-	"packageManager": "bun@1.3.6",
-	"workspaces": {
-		"catalog": {},
-		"packages": []
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"cf-typegen": "wrangler types"
 	},
-	"scripts": {},
+	"dependencies": {
+		"@hono/zod-openapi": "^0.19.6",
+		"@scalar/hono-api-reference": "^0.5.183",
+		"@valor/database": "workspace:*",
+		"@valor/scraper": "workspace:*",
+		"drizzle-orm": "catalog:",
+		"hono": "catalog:",
+		"zod": "catalog:"
+	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.3.14"
+		"@cloudflare/vitest-pool-workers": "^0.9.3",
+		"@cloudflare/workers-types": "^4.20250620.0",
+		"vitest": "^3.2.1",
+		"wrangler": "^4.20.0"
 	}
 }

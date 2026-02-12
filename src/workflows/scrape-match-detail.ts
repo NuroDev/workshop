@@ -1,0 +1,221 @@
+import {
+	WorkflowEntrypoint,
+	type WorkflowEvent,
+	type WorkflowStep,
+} from 'cloudflare:workers';
+import * as schema from '@valor/database/schema';
+import { parseMatchDetail, VlrClient } from '@valor/scraper';
+import { and, eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/d1';
+import type { Env } from '~/types';
+
+interface ScrapeMatchDetailParams {
+	matchId: number;
+	slug: string;
+}
+
+export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
+	Env,
+	ScrapeMatchDetailParams
+> {
+	async run(event: WorkflowEvent<ScrapeMatchDetailParams>, step: WorkflowStep) {
+		const { matchId, slug } = event.payload;
+		const client = new VlrClient();
+
+		const html = await step.do('fetch-match-detail', async () => {
+			const result = await client.fetchMatchDetail(matchId, slug);
+			if (result.isErr()) throw new Error(result.error.message);
+			return result.value;
+		});
+
+		const matchData = await step.do('parse-match-detail', async () => {
+			const result = parseMatchDetail(html, matchId);
+			if (result.isErr()) throw new Error(result.error.message);
+			return result.value;
+		});
+
+		await step.do('upsert-teams', async () => {
+			const db = drizzle(this.env.DB, { schema });
+
+			for (const team of [matchData.team1, matchData.team2]) {
+				await db
+					.insert(schema.teams)
+					.values({
+						id: team.id,
+						logo: team.logo,
+						name: team.name,
+						updatedAt: new Date(),
+						url: team.url,
+					})
+					.onConflictDoUpdate({
+						set: {
+							logo: team.logo,
+							name: team.name,
+							updatedAt: new Date(),
+							url: team.url,
+						},
+						target: schema.teams.id,
+					});
+			}
+		});
+
+		await step.do('upsert-match', async () => {
+			const db = drizzle(this.env.DB, { schema });
+
+			await db
+				.insert(schema.matches)
+				.values({
+					bestOf: matchData.bestOf,
+					eventId: matchData.eventId,
+					id: matchData.id,
+					patch: matchData.patch,
+					scheduledAt: matchData.scheduledAt,
+					scoreTeam1: matchData.scoreTeam1,
+					scoreTeam2: matchData.scoreTeam2,
+					status: matchData.status,
+					team1Id: matchData.team1.id,
+					team2Id: matchData.team2.id,
+					updatedAt: new Date(),
+					url: matchData.url,
+				})
+				.onConflictDoUpdate({
+					set: {
+						bestOf: matchData.bestOf,
+						eventId: matchData.eventId,
+						patch: matchData.patch,
+						scheduledAt: matchData.scheduledAt,
+						scoreTeam1: matchData.scoreTeam1,
+						scoreTeam2: matchData.scoreTeam2,
+						status: matchData.status,
+						team1Id: matchData.team1.id,
+						team2Id: matchData.team2.id,
+						updatedAt: new Date(),
+					},
+					target: schema.matches.id,
+				});
+		});
+
+		await step.do('upsert-maps-and-stats', async () => {
+			const db = drizzle(this.env.DB, { schema });
+
+			for (const map of matchData.maps) {
+				// Upsert the map
+				const existingMaps = await db
+					.select()
+					.from(schema.matchMaps)
+					.where(
+						and(
+							eq(schema.matchMaps.matchId, matchData.id),
+							eq(schema.matchMaps.mapNumber, map.mapNumber),
+						),
+					);
+
+				let mapId: number;
+
+				if (existingMaps.length > 0 && existingMaps[0]) {
+					mapId = existingMaps[0].id;
+					await db
+						.update(schema.matchMaps)
+						.set({
+							duration: map.duration,
+							mapName: map.mapName,
+							scoreTeam1: map.scoreTeam1,
+							scoreTeam1Atk: map.scoreTeam1Atk,
+							scoreTeam1Def: map.scoreTeam1Def,
+							scoreTeam1Ot: map.scoreTeam1Ot,
+							scoreTeam2: map.scoreTeam2,
+							scoreTeam2Atk: map.scoreTeam2Atk,
+							scoreTeam2Def: map.scoreTeam2Def,
+							scoreTeam2Ot: map.scoreTeam2Ot,
+							updatedAt: new Date(),
+						})
+						.where(eq(schema.matchMaps.id, mapId));
+				} else {
+					const inserted = await db
+						.insert(schema.matchMaps)
+						.values({
+							duration: map.duration,
+							mapName: map.mapName,
+							mapNumber: map.mapNumber,
+							matchId: matchData.id,
+							scoreTeam1: map.scoreTeam1,
+							scoreTeam1Atk: map.scoreTeam1Atk,
+							scoreTeam1Def: map.scoreTeam1Def,
+							scoreTeam1Ot: map.scoreTeam1Ot,
+							scoreTeam2: map.scoreTeam2,
+							scoreTeam2Atk: map.scoreTeam2Atk,
+							scoreTeam2Def: map.scoreTeam2Def,
+							scoreTeam2Ot: map.scoreTeam2Ot,
+						})
+						.returning({ id: schema.matchMaps.id });
+
+					if (!inserted[0]) continue;
+					mapId = inserted[0].id;
+				}
+
+				// Upsert player stats
+				for (const stat of map.playerStats) {
+					// Ensure player exists
+					await db
+						.insert(schema.players)
+						.values({
+							id: stat.playerId,
+							name: stat.playerName,
+							teamId: stat.teamId,
+							updatedAt: new Date(),
+						})
+						.onConflictDoUpdate({
+							set: {
+								name: stat.playerName,
+								teamId: stat.teamId,
+								updatedAt: new Date(),
+							},
+							target: schema.players.id,
+						});
+
+					// Upsert player stats
+					await db
+						.insert(schema.playerMatchMapStats)
+						.values({
+							acs: stat.acs,
+							adr: stat.adr,
+							agent: stat.agent,
+							assists: stat.assists,
+							deaths: stat.deaths,
+							firstDeaths: stat.firstDeaths,
+							firstKills: stat.firstKills,
+							hsPercent: stat.hsPercent,
+							kast: stat.kast,
+							kills: stat.kills,
+							mapId,
+							playerId: stat.playerId,
+							plusMinus: stat.plusMinus,
+							teamId: stat.teamId,
+							updatedAt: new Date(),
+						})
+						.onConflictDoUpdate({
+							set: {
+								acs: stat.acs,
+								adr: stat.adr,
+								agent: stat.agent,
+								assists: stat.assists,
+								deaths: stat.deaths,
+								firstDeaths: stat.firstDeaths,
+								firstKills: stat.firstKills,
+								hsPercent: stat.hsPercent,
+								kast: stat.kast,
+								kills: stat.kills,
+								plusMinus: stat.plusMinus,
+								teamId: stat.teamId,
+								updatedAt: new Date(),
+							},
+							target: [
+								schema.playerMatchMapStats.mapId,
+								schema.playerMatchMapStats.playerId,
+							],
+						});
+				}
+			}
+		});
+	}
+}
