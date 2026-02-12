@@ -5,43 +5,45 @@
  * match, and writes data to the remote D1 database via HTTP.
  *
  * Usage:
- *   bun run scripts/backfill.ts
+ *   bun run backfill
  *
  * Progress is tracked in a local JSON file so the script can be resumed.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { exists } from 'node:fs/promises';
 import { parseMatchDetail, parseMatchList, VlrClient } from '@valor/scraper';
 
-const PROGRESS_FILE = './scripts/.backfill-progress.json';
-const DELAY_BETWEEN_PAGES_MS = 2500;
-const DELAY_BETWEEN_DETAILS_MS = 3000;
+const DELAY_BETWEEN_DETAILS_MS = 3_000;
+const DELAY_BETWEEN_PAGES_MS = 2_500;
 const MAX_RESULTS_PAGES = 50;
+const PROGRESS_FILE = './scripts/.backfill-progress.json';
 
 interface Progress {
 	lastPage: number;
 	processedMatchIds: Array<number>;
 }
 
-function loadProgress(): Progress {
-	if (existsSync(PROGRESS_FILE)) {
-		const raw = readFileSync(PROGRESS_FILE, 'utf-8');
-		return JSON.parse(raw) as Progress;
-	}
-	return { lastPage: 0, processedMatchIds: [] };
-}
+const PROGRESS = {
+	load: async (): Promise<Progress> => {
+		const fileExists = await exists(PROGRESS_FILE);
+		if (fileExists) {
+			return (await Bun.file(PROGRESS_FILE).json()) as Progress;
+		}
 
-function saveProgress(progress: Progress): void {
-	writeFileSync(PROGRESS_FILE, JSON.stringify(progress, null, '\t'));
-}
+		return {
+			lastPage: 0,
+			processedMatchIds: [],
+		};
+	},
+	save: async (progress: Progress): Promise<void> => {
+		await Bun.write(PROGRESS_FILE, JSON.stringify(progress, null, '\t'));
+	},
+};
 
-function sleep(ms: number): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function main() {
+async function main(): Promise<void> {
 	const client = new VlrClient();
-	const progress = loadProgress();
+
+	const progress = await PROGRESS.load();
 	const startPage = progress.lastPage + 1;
 	const processedSet = new Set(progress.processedMatchIds);
 
@@ -87,7 +89,7 @@ async function main() {
 				console.error(
 					`    Failed to fetch detail: ${detailResult.error.message}`,
 				);
-				await sleep(DELAY_BETWEEN_DETAILS_MS);
+				await Bun.sleep(DELAY_BETWEEN_DETAILS_MS);
 				continue;
 			}
 
@@ -106,15 +108,15 @@ async function main() {
 
 			processedSet.add(match.id);
 			progress.processedMatchIds = [...processedSet];
-			saveProgress(progress);
+			await PROGRESS.save(progress);
 
-			await sleep(DELAY_BETWEEN_DETAILS_MS);
+			await Bun.sleep(DELAY_BETWEEN_DETAILS_MS);
 		}
 
 		progress.lastPage = page;
-		saveProgress(progress);
+		await PROGRESS.save(progress);
 
-		await sleep(DELAY_BETWEEN_PAGES_MS);
+		await Bun.sleep(DELAY_BETWEEN_PAGES_MS);
 	}
 
 	console.log(`\nBackfill complete. Processed ${processedSet.size} total matches.`);
