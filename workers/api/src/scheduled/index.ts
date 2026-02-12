@@ -1,5 +1,6 @@
+import { Client } from '@valor/client';
 import * as schema from '@valor/database/schema';
-import { parseMatchList, VlrClient } from '@valor/scraper';
+import { parseMatchList } from '@valor/scraper';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Env } from '~/types';
@@ -72,7 +73,7 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 }
 
 async function trackLiveMatches(env: Env): Promise<void> {
-	const client = new VlrClient();
+	const client = new Client();
 	const result = await client.fetchMatches();
 	if (result.isErr()) return;
 
