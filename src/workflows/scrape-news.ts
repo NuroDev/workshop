@@ -23,7 +23,10 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env, ScrapeNewsParams
 				const response = await client.news.$get({
 					query: { page: String(page) },
 				});
-				if (!response.ok) throw new Error(`Failed to fetch news page ${page}: ${response.status}`);
+				if (!response.ok)
+					throw new Error(
+						`Failed to fetch news page ${page}: ${response.status}`,
+					);
 				return response.text();
 			});
 
