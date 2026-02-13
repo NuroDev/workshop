@@ -4,6 +4,15 @@ import { z } from 'zod';
 
 const router = new Hono()
 	.get(
+		'/events',
+		zValidator(
+			'query',
+			z.object({
+				page: z.string().optional(),
+			}),
+		),
+	)
+	.get(
 		'/matches',
 		zValidator(
 			'query',
@@ -14,6 +23,15 @@ const router = new Hono()
 	)
 	.get(
 		'/matches/results',
+		zValidator(
+			'query',
+			z.object({
+				page: z.string().optional(),
+			}),
+		),
+	)
+	.get(
+		'/news',
 		zValidator(
 			'query',
 			z.object({
