@@ -1,6 +1,8 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { eventQueries } from '~/db/queries';
 import { SelectEvent } from '~/db/zod';
+import { db } from '~/middleware/db';
+import { rateLimit } from '~/middleware/rate-limit';
 import type { AppBindings } from '~/types';
 import { CursorPaginationQuery, paginateResults } from '~/utils/pagination';
 import {
@@ -17,6 +19,7 @@ const app = new OpenAPIHono<AppBindings>();
 
 const listRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/',
 	request: {
 		query: CursorPaginationQuery.extend({
@@ -42,6 +45,7 @@ const listRoute = createRoute({
 
 const getRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/{id}',
 	request: {
 		params: z.object({ id: z.coerce.number() }),
@@ -69,6 +73,7 @@ export const eventsRouter = app
 	.openapi(listRoute, async (c) => {
 		const { cursor, limit, region, status, tier } = c.req.valid('query');
 		const db = c.get('db');
+
 		const items = await eventQueries.list(db, {
 			cursor,
 			limit,
@@ -82,9 +87,16 @@ export const eventsRouter = app
 	.openapi(getRoute, async (c) => {
 		const { id } = c.req.valid('param');
 		const db = c.get('db');
+
 		const event = await eventQueries.getById(db, id);
-		if (!event) {
-			return c.json({ data: null, error: 'Event not found' }, 404) as any;
-		}
+		if (!event)
+			return c.json(
+				{
+					data: null,
+					error: 'Event not found',
+				},
+				404,
+			) as any;
+
 		return c.json(success(event));
 	});
