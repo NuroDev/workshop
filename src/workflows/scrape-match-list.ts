@@ -3,9 +3,9 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import { Client } from '@valor/vlr-client';
 import * as schema from '@valor/database/schema';
 import { parseMatchList } from '@valor/scraper';
+import { client } from '@valor/vlr-client';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Env } from '~/types';
 
@@ -21,16 +21,19 @@ export class ScrapeMatchListWorkflow extends WorkflowEntrypoint<
 > {
 	async run(event: WorkflowEvent<ScrapeMatchListParams>, step: WorkflowStep) {
 		const { endPage, startPage, type } = event.payload;
-		const client = new Client();
 
 		for (let page = startPage; page <= endPage; page++) {
 			const html = await step.do(`fetch-${type}-page-${page}`, async () => {
-				const result =
+				const response =
 					type === 'results'
-						? await client.fetchMatchResults(page)
-						: await client.fetchMatches(page);
-				if (result.isErr()) throw new Error(result.error.message);
-				return result.value;
+						? await client.matches.results.$get({
+								query: { page: String(page) },
+							})
+						: await client.matches.$get({
+								query: { page: String(page) },
+							});
+				if (!response.ok) throw new Error(`Failed to fetch ${type} page ${page}: ${response.status}`);
+				return response.text();
 			});
 
 			const matches = await step.do(`parse-${type}-page-${page}`, async () => {
