@@ -1,6 +1,8 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { playerQueries } from '~/db/queries';
 import { SelectPlayer, SelectTeam } from '~/db/zod';
+import { db } from '~/middleware/db';
+import { rateLimit } from '~/middleware/rate-limit';
 import type { AppBindings } from '~/types';
 import { CursorPaginationQuery, paginateResults } from '~/utils/pagination';
 import {
@@ -21,6 +23,7 @@ const PlayerListItem = SelectPlayer.extend({
 
 const listRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/',
 	request: {
 		query: CursorPaginationQuery.extend({
@@ -45,6 +48,7 @@ const listRoute = createRoute({
 
 const getRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/{id}',
 	request: {
 		params: z.object({ id: z.coerce.number() }),
@@ -76,6 +80,7 @@ export const playersRouter = app
 	.openapi(listRoute, async (c) => {
 		const { cursor, limit, search, teamId } = c.req.valid('query');
 		const db = c.get('db');
+
 		const items = await playerQueries.list(db, {
 			cursor,
 			limit,
@@ -88,10 +93,22 @@ export const playersRouter = app
 	.openapi(getRoute, async (c) => {
 		const { id } = c.req.valid('param');
 		const db = c.get('db');
+
 		const player = await playerQueries.getById(db, id);
-		if (!player) {
-			return c.json({ data: null, error: 'Player not found' }, 404) as any;
-		}
+		if (!player)
+			return c.json(
+				{
+					data: null,
+					error: 'Player not found',
+				},
+				404,
+			) as any;
+
 		const recentStats = await playerQueries.getRecentStats(db, id);
-		return c.json(success({ ...player, recentStats }));
+		return c.json(
+			success({
+				...player,
+				recentStats,
+			}),
+		);
 	});

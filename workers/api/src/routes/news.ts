@@ -1,6 +1,8 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { articleQueries } from '~/db/queries';
 import { SelectArticle } from '~/db/zod';
+import { db } from '~/middleware/db';
+import { rateLimit } from '~/middleware/rate-limit';
 import type { AppBindings } from '~/types';
 import { CursorPaginationQuery, paginateResults } from '~/utils/pagination';
 import {
@@ -17,6 +19,7 @@ const app = new OpenAPIHono<AppBindings>();
 
 const listRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/',
 	request: {
 		query: CursorPaginationQuery.extend({
@@ -40,6 +43,7 @@ const listRoute = createRoute({
 
 const getRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/{id}',
 	request: {
 		params: z.object({ id: z.coerce.number() }),
@@ -67,6 +71,7 @@ export const newsRouter = app
 	.openapi(listRoute, async (c) => {
 		const { cursor, limit, region } = c.req.valid('query');
 		const db = c.get('db');
+
 		const items = await articleQueries.list(db, {
 			cursor,
 			limit,
@@ -78,9 +83,16 @@ export const newsRouter = app
 	.openapi(getRoute, async (c) => {
 		const { id } = c.req.valid('param');
 		const db = c.get('db');
+
 		const article = await articleQueries.getById(db, id);
-		if (!article) {
-			return c.json({ data: null, error: 'Article not found' }, 404) as any;
-		}
+		if (!article)
+			return c.json(
+				{
+					data: null,
+					error: 'Article not found',
+				},
+				404,
+			) as any;
+
 		return c.json(success(article));
 	});

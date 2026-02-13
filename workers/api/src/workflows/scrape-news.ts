@@ -7,7 +7,6 @@ import { parseNewsList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '~/db/schema';
-import type { Env } from '~/types';
 
 interface ScrapeNewsParams {
 	endPage: number;
