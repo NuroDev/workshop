@@ -1,27 +1,38 @@
-import { resolve } from 'node:path';
+import path from 'node:path';
 import {
 	defineWorkersConfig,
 	readD1Migrations,
 } from '@cloudflare/vitest-pool-workers/config';
 
-export default defineWorkersConfig({
-	resolve: {
-		alias: {
-			'~': resolve(__dirname, 'src'),
+export default defineWorkersConfig(async () => {
+	const migrations = await readD1Migrations(
+		path.join(__dirname, 'src', 'db', 'migrations'),
+	);
+
+	return {
+		resolve: {
+			alias: {
+				'@': path.resolve(__dirname, 'tests'),
+				'~': path.resolve(__dirname, 'src'),
+			},
 		},
-	},
-	test: {
-		name: 'api',
-		include: ['__tests__/**/*.test.ts'],
-		poolOptions: {
-			workers: {
-				miniflare: {
-					d1Databases: ['DB'],
-				},
-				wrangler: {
-					configPath: './wrangler.jsonc',
+		test: {
+			name: 'api',
+			include: ['__tests__/**/*.test.ts'],
+			poolOptions: {
+				workers: {
+					// singleWorker: true,
+					miniflare: {
+						bindings: {
+							TEST_MIGRATIONS: migrations,
+						},
+						d1Databases: ['DB'],
+					},
+					wrangler: {
+						configPath: './wrangler.jsonc',
+					},
 				},
 			},
 		},
-	},
+	};
 });

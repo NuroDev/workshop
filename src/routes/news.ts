@@ -1,6 +1,6 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { articleQueries } from '@valor/database/queries';
-import { SelectArticle } from '@valor/database/zod';
+import { articleQueries } from '~/db/queries';
+import { SelectArticle } from '~/db/zod';
 import type { AppBindings } from '~/types';
 import { CursorPaginationQuery, paginateResults } from '~/utils/pagination';
 import {

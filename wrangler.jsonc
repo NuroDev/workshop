@@ -17,8 +17,9 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "valor-db",
-			"database_id": ""
+			"database_id": "2265768b-dfd9-434e-a8db-3711f5cff4db",
+			"database_name": "valor-data",
+			"migrations_dir": "./src/db/migrations"
 		}
 	],
 	"workflows": [
