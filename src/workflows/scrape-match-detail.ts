@@ -8,7 +8,6 @@ import { client } from '@valor/vlr-client';
 import { and, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '~/db/schema';
-import type { Env } from '~/types';
 
 interface ScrapeMatchDetailParams {
 	matchId: number;

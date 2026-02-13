@@ -1,13 +1,17 @@
 import { parseMatchList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
 import { drizzle } from 'drizzle-orm/d1';
+
 import * as schema from '~/db/schema';
-import type { Env } from '~/types';
 
-export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
-	const cron = event.cron;
-
-	switch (cron) {
+/**
+ * @todo Add documentation
+ */
+export async function handleScheduled(
+	event: ScheduledController,
+	env: Env,
+): Promise<void> {
+	switch (event.cron) {
 		// Every minute: live match tracking
 		case '* * * * *':
 			await trackLiveMatches(env);
@@ -17,15 +21,25 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 		case '*/30 * * * *':
 			await env.SCRAPE_MATCH_LIST.create({
 				id: `upcoming-${Date.now()}`,
-				params: { endPage: 2, startPage: 1, type: 'upcoming' },
+				params: {
+					startPage: 1,
+					endPage: 2,
+					type: 'upcoming',
+				},
 			});
 			await env.SCRAPE_EVENTS.create({
 				id: `events-frequent-${Date.now()}`,
-				params: { endPage: 2, startPage: 1 },
+				params: {
+					startPage: 1,
+					endPage: 2,
+				},
 			});
 			await env.SCRAPE_NEWS.create({
 				id: `news-frequent-${Date.now()}`,
-				params: { endPage: 2, startPage: 1 },
+				params: {
+					startPage: 1,
+					endPage: 2,
+				},
 			});
 			break;
 
@@ -33,11 +47,18 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 		case '0 */2 * * *':
 			await env.SCRAPE_MATCH_LIST.create({
 				id: `results-2h-${Date.now()}`,
-				params: { endPage: 3, startPage: 1, type: 'results' },
+				params: {
+					startPage: 1,
+					endPage: 3,
+					type: 'results',
+				},
 			});
 			await env.SCRAPE_EVENTS.create({
 				id: `events-2h-${Date.now()}`,
-				params: { endPage: 2, startPage: 1 },
+				params: {
+					startPage: 1,
+					endPage: 2,
+				},
 			});
 			break;
 
@@ -45,11 +66,17 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 		case '0 */6 * * *':
 			await env.SCRAPE_EVENTS.create({
 				id: `events-6h-${Date.now()}`,
-				params: { endPage: 10, startPage: 3 },
+				params: {
+					startPage: 3,
+					endPage: 10,
+				},
 			});
 			await env.SCRAPE_NEWS.create({
 				id: `news-6h-${Date.now()}`,
-				params: { endPage: 10, startPage: 3 },
+				params: {
+					startPage: 3,
+					endPage: 10,
+				},
 			});
 			break;
 
@@ -57,7 +84,11 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 		case '0 0 * * *':
 			await env.SCRAPE_MATCH_LIST.create({
 				id: `results-daily-${Date.now()}`,
-				params: { endPage: 10, startPage: 4, type: 'results' },
+				params: {
+					startPage: 4,
+					endPage: 10,
+					type: 'results',
+				},
 			});
 			break;
 
@@ -65,12 +96,18 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 		case '0 0 * * 0':
 			await env.SCRAPE_EVENTS.create({
 				id: `events-weekly-${Date.now()}`,
-				params: { endPage: 20, startPage: 3 },
+				params: {
+					startPage: 3,
+					endPage: 20,
+				},
 			});
 			break;
 	}
 }
 
+/**
+ * @todo Add documentation
+ */
 async function trackLiveMatches(env: Env): Promise<void> {
 	const response = await client.matches.$get({
 		query: {},

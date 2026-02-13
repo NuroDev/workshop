@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fetch > GET / > should return 200 for the Scalar UI 1`] = `
+"
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>API | VLR.gg</title>
+        <meta charset="utf-8" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1" />
+        <style>
+          
+        </style>
+      </head>
+      <body>
+        
+      <script
+        id="api-reference"
+        type="application/json"
+        data-configuration="{&quot;hideClientButton&quot;:false,&quot;showSidebar&quot;:true,&quot;spec&quot;:{&quot;url&quot;:&quot;/spec.json&quot;,&quot;title&quot;:&quot;API | VLR.gg&quot;},&quot;theme&quot;:&quot;saturn&quot;,&quot;_integration&quot;:&quot;hono&quot;,&quot;layout&quot;:&quot;modern&quot;,&quot;isEditable&quot;:false,&quot;hideModels&quot;:false,&quot;hideDownloadButton&quot;:false,&quot;hideTestRequestButton&quot;:false,&quot;hideSearch&quot;:false,&quot;hideDarkModeToggle&quot;:false,&quot;withDefaultFonts&quot;:true}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+    
+      </body>
+    </html>
+  "
+`;

@@ -23,6 +23,37 @@
 			"migrations_table": "__drizzle_migrations"
 		}
 	],
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			"namespace_id": "9393",
+			"simple": {
+				"limit": 1000,
+				"period": 60
+			}
+		}
+	],
+	"triggers": {
+		"crons": [
+			// Every minute: Live match tracking
+			"* * * * *",
+
+			// Every 30 min: Upcoming matches, events, news, etc
+			"*/30 * * * *",
+
+			// Every 2 hours: Recent results + events
+			"0 */2 * * *",
+
+			// Every 6 hours: Deeper scrape
+			"0 */6 * * *",
+
+			// Daily: Deep scrape
+			"0 0 * * *",
+
+			// Weekly: All events deep
+			"0 0 * * 0"
+		]
+	},
 	"workflows": [
 		{
 			"name": "scrape-match-list-workflow",
@@ -44,15 +75,5 @@
 			"binding": "SCRAPE_NEWS",
 			"class_name": "ScrapeNewsWorkflow"
 		}
-	],
-	"triggers": {
-		"crons": [
-			"* * * * *",
-			"*/30 * * * *",
-			"0 */2 * * *",
-			"0 */6 * * *",
-			"0 0 * * *",
-			"0 0 * * 0"
-		]
-	}
+	]
 }
