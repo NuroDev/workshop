@@ -24,7 +24,7 @@
 	},
 	"devDependencies": {
 		"msw": "^2.12.10",
-		"tsdown": "^0.20.3",
+		"tsdown": "catalog:",
 		"vitest": "catalog:"
 	}
 }

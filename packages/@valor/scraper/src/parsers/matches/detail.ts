@@ -10,14 +10,14 @@ import {
 	parseNumber,
 	querySelector,
 	querySelectorAll,
-} from '~/dom';
-import { normalizeText } from '~/parsers/shared';
+} from '../../dom';
+import { normalizeText } from '../shared';
 import type {
 	ParsedMatchDetail,
 	ParsedMatchMap,
 	ParsedPlayerMapStats,
 	ParsedTeam,
-} from '~/types';
+} from '../../types';
 
 /**
  * Parse a VLR.gg match detail page HTML into a ParsedMatchDetail.
