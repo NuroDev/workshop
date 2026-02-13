@@ -2,7 +2,7 @@ import type { Element } from 'domhandler';
 
 import { extractIdFromUrl, getAttribute } from '~/dom';
 
-/** Map VLR.gg region abbreviations to full names. */
+/** Maps VLR.gg region abbreviation codes to their full display names. */
 export const REGION_MAP: Record<string, string> = {
 	apac: 'Asia Pacific',
 	br: 'Brazil',
@@ -20,7 +20,13 @@ export const REGION_MAP: Record<string, string> = {
 	sea: 'Southeast Asia',
 };
 
-/** Extract a numeric VLR ID from an anchor element's href. */
+/**
+ * Extracts a numeric VLR ID from an anchor element's `href` attribute.
+ *
+ * @param el - The anchor {@link Element} to extract from.
+ *
+ * @returns The parsed numeric ID, or `null` if the href is missing or has no ID.
+ */
 export function extractIdFromAnchor(el: Element): number | null {
 	const href = getAttribute(el, 'href');
 	if (!href) return null;
@@ -28,14 +34,24 @@ export function extractIdFromAnchor(el: Element): number | null {
 }
 
 /**
- * Normalize whitespace in a string: collapse runs of
- * whitespace to a single space and trim.
+ * Normalizes whitespace in a string by collapsing runs of
+ * whitespace to a single space and trimming.
+ *
+ * @param text - The raw text to normalize.
+ *
+ * @returns The cleaned string.
  */
 export function normalizeText(text: string): string {
 	return text.replace(/\s+/g, ' ').trim();
 }
 
-/** Parse a VLR.gg status string to our status enum. */
+/**
+ * Parses a VLR.gg match status string into a normalized status value.
+ *
+ * @param text - The raw status text (e.g. `'live'`, `'final'`).
+ *
+ * @returns One of `'upcoming'`, `'live'`, or `'completed'`.
+ */
 export function parseMatchStatus(text: string): 'upcoming' | 'live' | 'completed' {
 	const lower = text.toLowerCase().trim();
 	if (lower === 'live') return 'live';
@@ -43,7 +59,13 @@ export function parseMatchStatus(text: string): 'upcoming' | 'live' | 'completed
 	return 'upcoming';
 }
 
-/** Parse an event status string. */
+/**
+ * Parses a VLR.gg event status string into a normalized status value.
+ *
+ * @param text - The raw status text (e.g. `'ongoing'`, `'completed'`).
+ *
+ * @returns One of `'upcoming'`, `'ongoing'`, or `'completed'`.
+ */
 export function parseEventStatus(text: string): 'upcoming' | 'ongoing' | 'completed' {
 	const lower = text.toLowerCase().trim();
 	if (lower === 'ongoing' || lower === 'live') return 'ongoing';

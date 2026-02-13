@@ -12,13 +12,20 @@ import { normalizeText } from '~/parsers/shared';
 import type { ParsedNewsItem } from '~/types';
 
 /**
- * Parse the VLR.gg /news page HTML into an array of news items.
+ * Parses the VLR.gg `/news` page HTML into an array of news items.
+ *
+ * Extracts article ID, title, region, and publish date from each
+ * `a.wf-module-item` element.
+ *
+ * @param html - The raw HTML string of the news page.
+ *
+ * @returns A {@link Result} containing the parsed news items, or an error.
  */
 export function parseNewsList(html: string): Result<Array<ParsedNewsItem>, Error> {
 	try {
 		const doc = parseHtml(html);
 		const newsElements = querySelectorAll(doc, 'a.wf-module-item');
-		const items: Array<ParsedNewsItem> = [];
+		const items = new Array<ParsedNewsItem>();
 
 		for (const el of newsElements) {
 			const href = getAttribute(el, 'href') ?? '';

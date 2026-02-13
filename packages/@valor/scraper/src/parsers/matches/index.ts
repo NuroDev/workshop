@@ -13,14 +13,21 @@ import { normalizeText, parseMatchStatus } from '~/parsers/shared';
 import type { ParsedMatchListItem } from '~/types';
 
 /**
- * Parse the VLR.gg /matches or /matches/results page HTML
+ * Parses the VLR.gg `/matches` or `/matches/results` page HTML
  * into an array of match list items.
+ *
+ * Extracts match ID, slug, status, ETA, scheduled time, team names,
+ * scores, event name, and event logo from each `a.match-item` element.
+ *
+ * @param html - The raw HTML string of the matches page.
+ *
+ * @returns A {@link Result} containing the parsed match items, or an error.
  */
 export function parseMatchList(html: string): Result<Array<ParsedMatchListItem>, Error> {
 	try {
 		const doc = parseHtml(html);
 		const matchElements = querySelectorAll(doc, 'a.match-item');
-		const items: Array<ParsedMatchListItem> = [];
+		const items = new Array<ParsedMatchListItem>();
 
 		for (const el of matchElements) {
 			const href = getAttribute(el, 'href') ?? '';

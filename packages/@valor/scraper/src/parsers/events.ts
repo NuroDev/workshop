@@ -13,13 +13,20 @@ import { normalizeText, parseEventStatus } from '~/parsers/shared';
 import type { ParsedEventListItem } from '~/types';
 
 /**
- * Parse the VLR.gg /events page HTML into an array of event list items.
+ * Parses the VLR.gg `/events` page HTML into an array of event list items.
+ *
+ * Extracts event ID, title, status, prize pool, dates, region, logo,
+ * and inferred tier from each `a.event-item` element.
+ *
+ * @param html - The raw HTML string of the events page.
+ *
+ * @returns A {@link Result} containing the parsed event items, or an error.
  */
 export function parseEventList(html: string): Result<Array<ParsedEventListItem>, Error> {
 	try {
 		const doc = parseHtml(html);
 		const eventElements = querySelectorAll(doc, 'a.event-item');
-		const items: Array<ParsedEventListItem> = [];
+		const items = new Array<ParsedEventListItem>();
 
 		for (const el of eventElements) {
 			const href = getAttribute(el, 'href') ?? '';
@@ -101,6 +108,13 @@ export function parseEventList(html: string): Result<Array<ParsedEventListItem>,
 	}
 }
 
+/**
+ * Infers the event tier from its title based on keyword matching.
+ *
+ * @param title - The event title string.
+ *
+ * @returns A tier letter (`'S'`–`'C'`), or `undefined` if no tier is inferred.
+ */
 function inferTier(title: string): string | undefined {
 	const lower = title.toLowerCase();
 	if (lower.includes('champions')) return 'S';
