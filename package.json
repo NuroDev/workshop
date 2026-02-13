@@ -28,7 +28,7 @@
 		"lint": "biome lint .",
 		"test": "vitest run",
 		"test:api": "vitest run --project api",
-		"test:client": "vitest run --project @valor/client",
+		"test:client": "vitest run --project @valor/vlr-client",
 		"test:scraper": "vitest run --project @valor/scraper"
 	},
 	"devDependencies": {

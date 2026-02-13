@@ -4,7 +4,7 @@ export default defineConfig({
 	test: {
 		projects: [
 			'packages/@valor/scraper',
-			'packages/@valor/client',
+			'packages/@valor/vlr-client',
 			'workers/api',
 		],
 	},

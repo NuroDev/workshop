@@ -3,7 +3,7 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import { Client } from '@valor/client';
+import { Client } from '@valor/vlr-client';
 import * as schema from '@valor/database/schema';
 import { parseMatchDetail } from '@valor/scraper';
 import { and, eq } from 'drizzle-orm';

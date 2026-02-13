@@ -11,7 +11,7 @@
  */
 
 import { exists } from 'node:fs/promises';
-import { Client } from '@valor/client';
+import { Client } from '@valor/vlr-client';
 import { parseMatchDetail, parseMatchList } from '@valor/scraper';
 
 const DELAY_BETWEEN_DETAILS_MS = 3_000;

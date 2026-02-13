@@ -10,7 +10,7 @@ Valor is an unofficial VLR.gg REST API running on Cloudflare Workers. It scrapes
 
 - **`packages/@valor/database`** — Drizzle ORM schema, Zod validators (via drizzle-zod), and query helpers for D1
 - **`packages/@valor/scraper`** — HTML parser for VLR.gg pages using htmlparser2, with a `VlrClient` fetch wrapper returning `better-result` Result types
-- **`packages/@valor/client`** — Typed Hono RPC client for the API (uses `hc` from `hono/client`)
+- **`packages/@valor/vlr-client`** — Typed Hono RPC client for the API (uses `hc` from `hono/client`)
 - **`workers/api`** — Hono + `@hono/zod-openapi` API worker with routes, middleware, cron-triggered scrape workflows, and Scalar API docs UI
 - **`scripts/`** — Backfill and utility scripts
 
