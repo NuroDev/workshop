@@ -11,6 +11,7 @@ export default defineWorkersConfig({
 		},
 	},
 	test: {
+		name: 'api',
 		include: ['__tests__/**/*.test.ts'],
 		poolOptions: {
 			workers: {
