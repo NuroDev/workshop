@@ -7,7 +7,11 @@ import { client } from '~/index';
 
 const server = setupServer();
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() =>
+	server.listen({
+		onUnhandledRequest: 'error',
+	}),
+);
 
 afterEach(() => server.resetHandlers());
 

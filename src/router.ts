@@ -2,7 +2,7 @@ import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-const matchesRouter = new Hono()
+const router = new Hono()
 	.get(
 		'/matches',
 		zValidator(
@@ -31,7 +31,5 @@ const matchesRouter = new Hono()
 			}),
 		),
 	);
-
-const router = new Hono().route('/', matchesRouter);
 
 export type Router = typeof router;
