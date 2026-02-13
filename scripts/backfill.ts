@@ -11,8 +11,8 @@
  */
 
 import { exists } from 'node:fs/promises';
-import { Client } from '@valor/vlr-client';
 import { parseMatchDetail, parseMatchList } from '@valor/scraper';
+import { client } from '@valor/vlr-client';
 
 const DELAY_BETWEEN_DETAILS_MS = 3_000;
 const DELAY_BETWEEN_PAGES_MS = 2_500;
@@ -42,8 +42,6 @@ const PROGRESS = {
 };
 
 async function main(): Promise<void> {
-	const client = new Client();
-
 	const progress = await PROGRESS.load();
 	const startPage = progress.lastPage + 1;
 	const processedSet = new Set(progress.processedMatchIds);
@@ -55,13 +53,18 @@ async function main(): Promise<void> {
 	for (let page = startPage; page <= MAX_RESULTS_PAGES; page++) {
 		console.log(`\nFetching results page ${page}...`);
 
-		const pageResult = await client.fetchMatchResults(page);
-		if (pageResult.isErr()) {
-			console.error(`Failed to fetch page ${page}: ${pageResult.error.message}`);
+		const pageResult = await client.matches.results.$get({
+			query: {
+				page: String(page),
+			},
+		});
+		if (!pageResult.ok) {
+			console.error(`Failed to fetch page ${page}: ${pageResult.statusText}`);
 			break;
 		}
+		const pageResultHtml = await pageResult.text();
 
-		const matches = parseMatchList(pageResult.value);
+		const matches = parseMatchList(pageResultHtml);
 		if (matches.isErr()) {
 			console.error(`Failed to parse page ${page}: ${matches.error.message}`);
 			break;
@@ -85,16 +88,20 @@ async function main(): Promise<void> {
 				`  Fetching detail for match ${match.id} (${match.team1Name} vs ${match.team2Name})...`,
 			);
 
-			const detailResult = await client.fetchMatchDetail(match.id, match.slug);
-			if (detailResult.isErr()) {
-				console.error(
-					`    Failed to fetch detail: ${detailResult.error.message}`,
-				);
+			const detailResult = await client[':id'][':slug'].$get({
+				param: {
+					id: String(match.id),
+					slug: match.slug,
+				},
+			});
+			if (!detailResult.ok) {
+				console.error(`    Failed to fetch detail: ${detailResult.statusText}`);
 				await Bun.sleep(DELAY_BETWEEN_DETAILS_MS);
 				continue;
 			}
+			const detailResultHtml = await detailResult.text();
 
-			const detail = parseMatchDetail(detailResult.value, match.id);
+			const detail = parseMatchDetail(detailResultHtml, match.id);
 			if (detail.isErr()) {
 				console.error(`    Failed to parse detail: ${detail.error.message}`);
 			} else {
