@@ -8,7 +8,7 @@ export default defineConfig({
 		},
 	},
 	test: {
-		name: '@valor/client',
+		name: '@valor/vlr-client',
 		include: ['__tests__/**/*.test.ts'],
 	},
 });
