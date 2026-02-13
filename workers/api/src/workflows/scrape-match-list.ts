@@ -32,7 +32,10 @@ export class ScrapeMatchListWorkflow extends WorkflowEntrypoint<
 						: await client.matches.$get({
 								query: { page: String(page) },
 							});
-				if (!response.ok) throw new Error(`Failed to fetch ${type} page ${page}: ${response.status}`);
+				if (!response.ok)
+					throw new Error(
+						`Failed to fetch ${type} page ${page}: ${response.status}`,
+					);
 				return response.text();
 			});
 

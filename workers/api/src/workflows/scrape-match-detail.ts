@@ -26,7 +26,8 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 			const response = await client[':id'][':slug'].$get({
 				param: { id: String(matchId), slug },
 			});
-			if (!response.ok) throw new Error(`Failed to fetch match ${matchId}: ${response.status}`);
+			if (!response.ok)
+				throw new Error(`Failed to fetch match ${matchId}: ${response.status}`);
 			return response.text();
 		});
 

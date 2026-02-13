@@ -23,7 +23,10 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<Env, ScrapeEventsPa
 				const response = await client.events.$get({
 					query: { page: String(page) },
 				});
-				if (!response.ok) throw new Error(`Failed to fetch events page ${page}: ${response.status}`);
+				if (!response.ok)
+					throw new Error(
+						`Failed to fetch events page ${page}: ${response.status}`,
+					);
 				return response.text();
 			});
 
