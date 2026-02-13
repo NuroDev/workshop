@@ -6,9 +6,9 @@ import {
 	parseHtml,
 	querySelector,
 	querySelectorAll,
-} from '~/dom';
-import { normalizeText, parseEventStatus } from '~/parsers/shared';
-import type { ParsedEventListItem } from '~/types';
+} from '../../dom';
+import { normalizeText, parseEventStatus } from '../shared';
+import type { ParsedEventListItem } from '../../types';
 
 /**
  * Parse the VLR.gg /events page HTML into an array of event list items.

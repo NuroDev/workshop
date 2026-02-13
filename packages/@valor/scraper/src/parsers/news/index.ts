@@ -6,9 +6,9 @@ import {
 	parseHtml,
 	querySelector,
 	querySelectorAll,
-} from '~/dom';
-import { normalizeText } from '~/parsers/shared';
-import type { ParsedNewsItem } from '~/types';
+} from '../../dom';
+import { normalizeText } from '../shared';
+import type { ParsedNewsItem } from '../../types';
 
 /**
  * Parse the VLR.gg /news page HTML into an array of news items.

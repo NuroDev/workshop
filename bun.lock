@@ -31,6 +31,7 @@
         "htmlparser2": "^10.0.0",
       },
       "devDependencies": {
+        "tsdown": "catalog:",
         "vitest": "catalog:",
       },
     },
@@ -45,7 +46,7 @@
       },
       "devDependencies": {
         "msw": "^2.12.10",
-        "tsdown": "^0.20.3",
+        "tsdown": "catalog:",
         "vitest": "catalog:",
       },
     },
@@ -86,6 +87,7 @@
     "drizzle-orm": "^0.45.1",
     "drizzle-zod": "^0.8.3",
     "hono": "^4.7.10",
+    "tsdown": "^0.20.3",
     "vitest": "^3.2.4",
     "zod": "^4.3.6",
   },

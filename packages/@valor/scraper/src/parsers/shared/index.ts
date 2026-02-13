@@ -5,7 +5,7 @@ import {
 	getText,
 	parseNumber,
 	querySelector,
-} from '~/dom';
+} from '../../dom';
 
 /** Map VLR.gg region abbreviations to full names. */
 export const REGION_MAP: Record<string, string> = {
