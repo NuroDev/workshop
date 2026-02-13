@@ -21,7 +21,16 @@ import type {
 } from '~/types';
 
 /**
- * Parse a VLR.gg match detail page HTML into a ParsedMatchDetail.
+ * Parses a VLR.gg match detail page HTML into a {@link ParsedMatchDetail}.
+ *
+ * Extracts header info (teams, event, scores, status, patch, schedule),
+ * per-map results (scores, half-side breakdowns, overtime), and
+ * individual player stats for each map.
+ *
+ * @param html - The raw HTML string of the match detail page.
+ * @param matchId - The VLR.gg match ID (used for URL construction).
+ *
+ * @returns A {@link Result} containing the parsed match detail, or an error.
  */
 export function parseMatchDetail(
 	html: string,
@@ -122,7 +131,7 @@ export function parseMatchDetail(
 		const _mapNavItems = querySelectorAll(doc, 'div.vm-stats-gamesnav-item');
 		const gameElements = querySelectorAll(doc, 'div.vm-stats-game');
 
-		const maps: Array<ParsedMatchMap> = [];
+		const maps = new Array<ParsedMatchMap>();
 		let team1MapWins = 0;
 		let team2MapWins = 0;
 
@@ -192,11 +201,26 @@ export function parseMatchDetail(
 	}
 }
 
+/**
+ * Extracts the slug segment from a VLR.gg href given a known match ID.
+ *
+ * @param href - The full href string.
+ * @param matchId - The numeric match ID to locate within the href.
+ *
+ * @returns The slug string, or an empty string if not found.
+ */
 function extractSlugFromHref(href: string, matchId: number): string {
 	const match = href.match(new RegExp(`/${matchId}/(.+?)(?:/|$)`));
 	return match?.[1] ?? '';
 }
 
+/**
+ * Parses team info (ID, name, logo, URL) from a match header link element.
+ *
+ * @param linkEl - The `a.match-header-link` element, or `null`.
+ *
+ * @returns The parsed {@link ParsedTeam}, or `null` if the element is missing or invalid.
+ */
 function parseTeamFromHeader(linkEl: Element | null): ParsedTeam | null {
 	if (!linkEl) return null;
 
@@ -218,6 +242,19 @@ function parseTeamFromHeader(linkEl: Element | null): ParsedTeam | null {
 	};
 }
 
+/**
+ * Parses a single map's data from a `div.vm-stats-game` element.
+ *
+ * Extracts map name, duration, team scores (including half-side and
+ * overtime breakdowns), and per-player stats from the overview tables.
+ *
+ * @param gameEl - The `div.vm-stats-game` element for this map.
+ * @param mapNumber - The 1-based map number in the series.
+ * @param team1 - The first team's parsed info.
+ * @param team2 - The second team's parsed info.
+ *
+ * @returns The parsed {@link ParsedMatchMap}, or `null` if the header is missing.
+ */
 function parseMapGame(
 	gameEl: Element,
 	mapNumber: number,
@@ -304,7 +341,7 @@ function parseMapGame(
 
 	// Player stats — two tables per map (one per team)
 	const tables = querySelectorAll(gameEl, 'table.mod-overview');
-	const playerStats: Array<ParsedPlayerMapStats> = [];
+	const playerStats = new Array<ParsedPlayerMapStats>();
 
 	for (let tableIdx = 0; tableIdx < tables.length; tableIdx++) {
 		const table = tables[tableIdx];
@@ -339,6 +376,17 @@ function parseMapGame(
 	};
 }
 
+/**
+ * Parses a single player's stats from a table row in a map overview.
+ *
+ * Reads player ID, name, agent, and stat values (ACS, K, D, A, +/-,
+ * KAST, ADR, HS%, FK, FD) from the `mod-both` spans.
+ *
+ * @param row - The `<tr>` element containing the player's stats.
+ * @param team - The team this player belongs to.
+ *
+ * @returns The parsed {@link ParsedPlayerMapStats}, or `null` if the row is invalid.
+ */
 function parsePlayerStatRow(row: Element, team: ParsedTeam): ParsedPlayerMapStats | null {
 	// Player name and ID
 	const playerLink = querySelector(row, 'a');

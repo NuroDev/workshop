@@ -44,7 +44,7 @@ function matchesSelector(node: AnyNode, selector: string): boolean {
 	if (tag) remaining = remaining.slice(tag.length);
 
 	// Extract all classes
-	const classNames: Array<string> = [];
+	const classNames = new Array<string>();
 	for (;;) {
 		const classMatch = remaining.match(/^\.([\w-]+)/);
 		if (!classMatch) break;
@@ -105,7 +105,7 @@ export function querySelectorAll(
 	root: AnyNode | Document,
 	selector: string,
 ): Array<Element> {
-	const results: Array<Element> = [];
+	const results = new Array<Element>();
 
 	function walk(node: AnyNode) {
 		if (matchesSelector(node, selector)) {
@@ -167,7 +167,7 @@ export function querySelector(
 export function getText(node: AnyNode | null | undefined): string {
 	if (!node) return '';
 
-	const parts: Array<string> = [];
+	const parts = new Array<string>();
 
 	function walk(n: AnyNode) {
 		if (isText(n)) {
