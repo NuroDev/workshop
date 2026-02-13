@@ -13,6 +13,8 @@ Valor is an unofficial VLR.gg REST API running on Cloudflare Workers. It scrapes
 - **`workers/api`** — Hono + `@hono/zod-openapi` API worker with routes, middleware, cron-triggered scrape workflows, Scalar API docs UI, and Drizzle ORM schema/queries for D1
 - **`scripts/`** — Backfill and utility scripts
 
+Build orchestration uses **Turbo** (`turbo.json` at root). Commands like `bun run build`, `bun run dev`, and `bun run deploy` delegate to Turbo.
+
 ## Commands
 
 All commands run from the repo root via workspace scripts.
@@ -31,14 +33,15 @@ bun run dev            # wrangler dev
 bun run deploy         # wrangler deploy
 bun run cf-typegen     # wrangler types
 
-# Testing
+# Testing (Vitest projects via root config)
 bun run test           # run all tests (all packages)
-bun run test:api       # API tests only
-bun run test:scraper   # scraper tests only
+bun run test:api       # API tests only (--project api)
+bun run test:scraper   # scraper tests only (--project @valor/scraper)
+bun run test:client    # vlr-client tests only (--project @valor/vlr-client)
 
-# Run a single test file
-bun vitest run path/to/file.test.ts --config packages/@valor/scraper/vitest.config.ts
-bun vitest run path/to/file.test.ts --config workers/api/vitest.config.ts
+# Run a single test file (must specify the correct project)
+bun vitest run path/to/file.test.ts --project @valor/scraper
+bun vitest run path/to/file.test.ts --project api
 
 # Database migrations
 bun run db:generate    # drizzle-kit generate
