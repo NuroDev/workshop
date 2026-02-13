@@ -18,12 +18,13 @@
 		]
 	},
 	"scripts": {
+		"build": "bun run --filter '*' build",
 		"cf-typegen": "bun run --filter '*' cf-typegen",
 		"check": "biome check --write .",
 		"db:generate": "bun run --filter @valor/database generate",
 		"db:migrate": "bun run --filter @valor/database migrate",
 		"deploy": "bun run --filter api deploy",
-		"dev": "bun run --filter * dev",
+		"dev": "bun run --filter '*' dev",
 		"format": "biome format --write .",
 		"lint": "biome lint .",
 		"test": "vitest run",
