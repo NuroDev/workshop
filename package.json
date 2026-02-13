@@ -1,0 +1,22 @@
+{
+	"name": "@valor/vlr-client",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"@hono/zod-validator": "^0.7.6",
+		"better-result": "catalog:",
+		"hono": "catalog:",
+		"zod": "catalog:"
+	},
+	"scripts": {
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"msw": "^2.12.10",
+		"vitest": "catalog:"
+	}
+}
