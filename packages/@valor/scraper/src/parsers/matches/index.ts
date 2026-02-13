@@ -1,4 +1,5 @@
 import { Result } from 'better-result';
+
 import {
 	extractIdFromUrl,
 	extractSlugFromUrl,
@@ -7,9 +8,9 @@ import {
 	parseHtml,
 	querySelector,
 	querySelectorAll,
-} from '../../dom';
-import { normalizeText, parseMatchStatus } from '../shared';
-import type { ParsedMatchListItem } from '../../types';
+} from '~/dom';
+import { normalizeText, parseMatchStatus } from '~/parsers/shared';
+import type { ParsedMatchListItem } from '~/types';
 
 /**
  * Parse the VLR.gg /matches or /matches/results page HTML

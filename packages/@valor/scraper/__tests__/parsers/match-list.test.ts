@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+
 import { parseMatchList } from '~/parsers/matches/index';
-import { MATCH_LIST_LIVE_HTML } from '../fixtures/html/match-list-live';
-import { MATCH_LIST_RESULTS_HTML } from '../fixtures/html/match-list-results';
+import MATCH_LIST_LIVE_HTML from '../fixtures/html/match-list-live.html?raw';
+import MATCH_LIST_RESULTS_HTML from '../fixtures/html/match-list-results.html?raw';
 
 describe('parseMatchList', () => {
 	it('should parse completed match results', () => {

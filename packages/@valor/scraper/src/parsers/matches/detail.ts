@@ -1,5 +1,6 @@
 import { Result } from 'better-result';
 import type { Element } from 'domhandler';
+
 import {
 	extractIdFromUrl,
 	getAttribute,
@@ -10,14 +11,14 @@ import {
 	parseNumber,
 	querySelector,
 	querySelectorAll,
-} from '../../dom';
-import { normalizeText } from '../shared';
+} from '~/dom';
+import { normalizeText } from '~/parsers/shared';
 import type {
 	ParsedMatchDetail,
 	ParsedMatchMap,
 	ParsedPlayerMapStats,
 	ParsedTeam,
-} from '../../types';
+} from '~/types';
 
 /**
  * Parse a VLR.gg match detail page HTML into a ParsedMatchDetail.
@@ -118,7 +119,7 @@ export function parseMatchDetail(
 		}
 
 		// ─── Maps ────────────────────────────────────────────────
-		const mapNavItems = querySelectorAll(doc, 'div.vm-stats-gamesnav-item');
+		const _mapNavItems = querySelectorAll(doc, 'div.vm-stats-gamesnav-item');
 		const gameElements = querySelectorAll(doc, 'div.vm-stats-game');
 
 		const maps: Array<ParsedMatchMap> = [];
@@ -167,7 +168,7 @@ export function parseMatchDetail(
 		// Best of — infer from total maps played or the score note
 		const bestOf = maps.length > 0 ? maps.length : undefined;
 
-		const url = `/${matchId}/${extractSlugFromHref(eventHref, matchId)}`;
+		const _url = `/${matchId}/${extractSlugFromHref(eventHref, matchId)}`;
 
 		return Result.ok({
 			bestOf,
