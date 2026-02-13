@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseNewsList } from '~/parsers/news/index';
-import { NEWS_HTML } from '../fixtures/html/news';
+
+import { parseNewsList } from '~/parsers/news';
+import NEWS_HTML from '../fixtures/html/news.html?raw';
 
 describe('parseNewsList', () => {
 	it('should parse news items', () => {

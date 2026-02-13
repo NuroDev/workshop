@@ -5,13 +5,12 @@ import {
 	type Element,
 	isTag,
 	isText,
-	type ParentNode,
 } from 'domhandler';
-import * as htmlparser2 from 'htmlparser2';
+import { parseDocument } from 'htmlparser2';
 
 /** Parse an HTML string into a Document. */
 export function parseHtml(html: string): Document {
-	return htmlparser2.parseDocument(html);
+	return parseDocument(html);
 }
 
 /** Check if a node matches a CSS-like selector (simple subset). */

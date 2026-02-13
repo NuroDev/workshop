@@ -1,11 +1,6 @@
 import type { Element } from 'domhandler';
-import {
-	extractIdFromUrl,
-	getAttribute,
-	getText,
-	parseNumber,
-	querySelector,
-} from '../../dom';
+
+import { extractIdFromUrl, getAttribute } from '~/dom';
 
 /** Map VLR.gg region abbreviations to full names. */
 export const REGION_MAP: Record<string, string> = {

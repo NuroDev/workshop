@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
 import { parseMatchDetail } from '~/parsers/matches/detail';
-import { MATCH_DETAIL_HTML } from '../fixtures/html/match-detail';
+import MATCH_DETAIL_HTML from '../fixtures/html/match-detail.html?raw';
 
 describe('parseMatchDetail', () => {
 	it('should parse match header info', () => {

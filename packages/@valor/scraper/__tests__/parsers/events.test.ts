@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseEventList } from '~/parsers/events/index';
-import { EVENTS_HTML } from '../fixtures/html/events';
+
+import { parseEventList } from '~/parsers/events';
+import EVENTS_HTML from '../fixtures/html/events.html?raw';
 
 describe('parseEventList', () => {
 	it('should parse event list items', () => {
