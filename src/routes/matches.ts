@@ -8,6 +8,8 @@ import {
 	SelectPlayerMatchMapStats,
 	SelectTeam,
 } from '~/db/zod';
+import { db } from '~/middleware/db';
+import { rateLimit } from '~/middleware/rate-limit';
 import type { AppBindings } from '~/types';
 import { CursorPaginationQuery, paginateResults } from '~/utils/pagination';
 import {
@@ -46,6 +48,7 @@ const MatchDetail = SelectMatch.extend({
 
 const listRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/',
 	request: {
 		query: CursorPaginationQuery.extend({
@@ -71,6 +74,7 @@ const listRoute = createRoute({
 
 const liveRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/live',
 	responses: {
 		200: {
@@ -89,6 +93,7 @@ const liveRoute = createRoute({
 
 const getRoute = createRoute({
 	method: 'get',
+	middleware: [db(), rateLimit()],
 	path: '/{id}',
 	request: {
 		params: z.object({ id: z.coerce.number() }),
@@ -115,12 +120,14 @@ const getRoute = createRoute({
 export const matchesRouter = app
 	.openapi(liveRoute, async (c) => {
 		const db = c.get('db');
+
 		const matches = await matchQueries.listLive(db);
 		return c.json(success(matches));
 	})
 	.openapi(listRoute, async (c) => {
 		const { cursor, eventId, limit, status, teamId } = c.req.valid('query');
 		const db = c.get('db');
+
 		const items = await matchQueries.list(db, {
 			cursor,
 			eventId,
@@ -134,9 +141,16 @@ export const matchesRouter = app
 	.openapi(getRoute, async (c) => {
 		const { id } = c.req.valid('param');
 		const db = c.get('db');
+
 		const match = await matchQueries.getById(db, id);
-		if (!match) {
-			return c.json({ data: null, error: 'Match not found' }, 404) as any;
-		}
+		if (!match)
+			return c.json(
+				{
+					data: null,
+					error: 'Match not found',
+				},
+				404,
+			) as any;
+
 		return c.json(success(match));
 	});
