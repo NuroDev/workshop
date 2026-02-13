@@ -1,6 +1,6 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { teamQueries } from '@valor/database/queries';
-import { SelectEvent, SelectMatch, SelectPlayer, SelectTeam } from '@valor/database/zod';
+import { teamQueries } from '~/db/queries';
+import { SelectEvent, SelectMatch, SelectPlayer, SelectTeam } from '~/db/zod';
 import type { AppBindings } from '~/types';
 import { CursorPaginationQuery, paginateResults } from '~/utils/pagination';
 import {
