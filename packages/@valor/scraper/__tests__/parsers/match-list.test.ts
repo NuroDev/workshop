@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseMatchList } from '~/parsers/matches/index';
+import type { ParsedMatchListItem } from '~/types';
 import MATCH_LIST_LIVE_HTML from '../fixtures/html/match-list-live.html?raw';
 import MATCH_LIST_RESULTS_HTML from '../fixtures/html/match-list-results.html?raw';
 
@@ -12,7 +13,7 @@ describe('parseMatchList', () => {
 		const items = result.unwrap();
 		expect(items).toHaveLength(2);
 
-		const first = items[0]!;
+		const [first, second] = items as [ParsedMatchListItem, ParsedMatchListItem];
 		expect(first.id).toBe(608883);
 		expect(first.status).toBe('completed');
 		expect(first.team1Name).toBe('MIBR Academy');
@@ -23,7 +24,6 @@ describe('parseMatchList', () => {
 		expect(first.eta).toBe('3h 25m');
 		expect(first.url).toContain('/608883/');
 
-		const second = items[1]!;
 		expect(second.id).toBe(608884);
 		expect(second.team1Name).toBe('ELEVATE');
 		expect(second.team2Name).toBe('Equipe Caos');
@@ -38,7 +38,7 @@ describe('parseMatchList', () => {
 		const items = result.unwrap();
 		expect(items).toHaveLength(1);
 
-		const match = items[0]!;
+		const [match] = items as [ParsedMatchListItem];
 		expect(match.id).toBe(620672);
 		expect(match.status).toBe('live');
 		expect(match.team1Name).toBe('NRG Academy');

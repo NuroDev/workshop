@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseEventList } from '~/parsers/events';
+import type { ParsedEventListItem } from '~/types';
 import EVENTS_HTML from '../fixtures/html/events.html?raw';
 
 describe('parseEventList', () => {
@@ -11,7 +12,8 @@ describe('parseEventList', () => {
 		const items = result.unwrap();
 		expect(items).toHaveLength(2);
 
-		const first = items[0]!;
+		const [first, second] = items as [ParsedEventListItem, ParsedEventListItem];
+
 		expect(first.id).toBe(2684);
 		expect(first.title).toBe('VCT 2026: EMEA Kickoff');
 		expect(first.status).toBe('ongoing');
@@ -22,7 +24,6 @@ describe('parseEventList', () => {
 		expect(first.logo).toBe('//owcdn.net/img/65ab59620a233.png');
 		expect(first.url).toContain('/event/2684/');
 
-		const second = items[1]!;
 		expect(second.id).toBe(2682);
 		expect(second.title).toBe('VCT 2026: Americas Kickoff');
 		expect(second.prize).toBe('$300,000');
@@ -34,8 +35,9 @@ describe('parseEventList', () => {
 		const items = result.unwrap();
 
 		// VCT Kickoff → tier S
-		expect(items[0]!.tier).toBe('S');
-		expect(items[1]!.tier).toBe('S');
+		const [first, second] = items as [ParsedEventListItem, ParsedEventListItem];
+		expect(first.tier).toBe('S');
+		expect(second.tier).toBe('S');
 	});
 
 	it('should return empty array for HTML with no events', () => {
