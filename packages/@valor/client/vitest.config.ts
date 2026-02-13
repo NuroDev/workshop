@@ -8,6 +8,7 @@ export default defineConfig({
 		},
 	},
 	test: {
+		name: '@valor/client',
 		include: ['__tests__/**/*.test.ts'],
 	},
 });
