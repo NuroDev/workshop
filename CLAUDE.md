@@ -8,10 +8,9 @@ Valor is an unofficial VLR.gg REST API running on Cloudflare Workers. It scrapes
 
 ## Monorepo Structure
 
-- **`packages/@valor/database`** — Drizzle ORM schema, Zod validators (via drizzle-zod), and query helpers for D1
 - **`packages/@valor/scraper`** — HTML parser for VLR.gg pages using htmlparser2, with a `VlrClient` fetch wrapper returning `better-result` Result types
 - **`packages/@valor/vlr-client`** — Typed Hono RPC client for the API (uses `hc` from `hono/client`)
-- **`workers/api`** — Hono + `@hono/zod-openapi` API worker with routes, middleware, cron-triggered scrape workflows, and Scalar API docs UI
+- **`workers/api`** — Hono + `@hono/zod-openapi` API worker with routes, middleware, cron-triggered scrape workflows, Scalar API docs UI, and Drizzle ORM schema/queries for D1
 - **`scripts/`** — Backfill and utility scripts
 
 ## Commands
@@ -97,7 +96,7 @@ const child = querySelector(parent, 'span.child');
 
 ### Database Schema
 
-7 tables: `events`, `teams`, `players`, `matches`, `match_maps`, `player_match_map_stats`, `articles`. All use VLR.gg IDs as primary keys except `match_maps` and `player_match_map_stats` (autoincrement). Schema in `packages/@valor/database/src/schema.ts`.
+7 tables: `events`, `teams`, `players`, `matches`, `match_maps`, `player_match_map_stats`, `articles`. All use VLR.gg IDs as primary keys except `match_maps` and `player_match_map_stats` (autoincrement). Schema in `workers/api/src/db/schema.ts`, queries in `workers/api/src/db/queries/`, Zod validators in `workers/api/src/db/zod.ts`.
 
 ### Error Handling
 
@@ -113,4 +112,4 @@ const child = querySelector(parent, 'span.child');
 
 ## Path Aliases
 
-Each sub-package defines `~/*` → `./src/*` in its own `tsconfig.json`. These aliases only resolve within that package — cross-package imports use workspace references (`@valor/database`, `@valor/scraper`).
+Each sub-package defines `~/*` → `./src/*` in its own `tsconfig.json`. These aliases only resolve within that package — cross-package imports use workspace references (`@valor/scraper`).
