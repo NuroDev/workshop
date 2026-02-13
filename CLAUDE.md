@@ -9,8 +9,10 @@ Valor is an unofficial VLR.gg REST API running on Cloudflare Workers. It scrapes
 ## Monorepo Structure
 
 - **`packages/@valor/database`** — Drizzle ORM schema, Zod validators (via drizzle-zod), and query helpers for D1
-- **`packages/@valor/scraper`** — HTML parser for VLR.gg pages using htmlparser2, with a `VlrClient` fetch wrapper returning `neverthrow` Result types
+- **`packages/@valor/scraper`** — HTML parser for VLR.gg pages using htmlparser2, with a `VlrClient` fetch wrapper returning `better-result` Result types
+- **`packages/@valor/client`** — Typed Hono RPC client for the API (uses `hc` from `hono/client`)
 - **`workers/api`** — Hono + `@hono/zod-openapi` API worker with routes, middleware, cron-triggered scrape workflows, and Scalar API docs UI
+- **`scripts/`** — Backfill and utility scripts
 
 ## Commands
 
@@ -67,6 +69,8 @@ VLR.gg HTML → VlrClient.fetch*() → Result<string> → parse*() → Result<Pa
 
 ### API Layer
 
+- Routes: events, health, matches, news, players, teams — mounted at `/api/v1/*`
+- OpenAPI spec at `/api/openapi.json`, Scalar docs UI at `/`
 - Routes use `@hono/zod-openapi` with `createRoute()` + `.openapi(route, handler)` chaining
 - Cursor-based pagination (fetches `limit + 1` to detect next page)
 - Response envelope: `{ data, error }` or `{ data, error, cursor }` for paginated
@@ -97,7 +101,7 @@ const child = querySelector(parent, 'span.child');
 
 ### Error Handling
 
-- Scraper functions return `neverthrow` `Result` types — always check `.isOk()` / `.isErr()`
+- Scraper functions return `better-result` `Result` types — always check `.isOk()` / `.isErr()`
 - API routes return typed error responses via `error()` helper from `utils/response.ts`
 - `@hono/zod-openapi` strict typing may require `as any` on 404 response branches
 
