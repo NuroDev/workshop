@@ -169,5 +169,8 @@ dist
 # Backfill progress
 .backfill-progress.json
 
+# Turborepo
+.turbo/
+
 # macOS
 .DS_Store

@@ -19,13 +19,13 @@
 		]
 	},
 	"scripts": {
-		"build": "bun run --filter '*' build",
-		"cf-typegen": "bun run --filter '*' cf-typegen",
+		"build": "turbo build",
+		"cf-typegen": "turbo cf-typegen",
 		"check": "biome check --write .",
 		"db:generate": "bun run --filter @valor/database generate",
 		"db:migrate": "bun run --filter @valor/database migrate",
-		"deploy": "bun run --filter api deploy",
-		"dev": "bun run --filter '*' dev",
+		"deploy": "turbo deploy",
+		"dev": "turbo dev",
 		"format": "biome format --write .",
 		"lint": "biome lint .",
 		"test": "vitest run",
@@ -35,6 +35,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.3.14",
+		"turbo": "^2.8.7",
 		"typescript": "^5.8.3",
 		"vitest": "catalog:"
 	}
