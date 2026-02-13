@@ -7,6 +7,10 @@
 		".": {
 			"import": "./dist/index.mjs",
 			"types": "./dist/index.d.mts"
+		},
+		"./constants": {
+			"import": "./dist/constants.mjs",
+			"types": "./dist/constants.d.mts"
 		}
 	},
 	"files": [
