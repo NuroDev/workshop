@@ -3,9 +3,9 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import { Client } from '@valor/vlr-client';
 import * as schema from '@valor/database/schema';
 import { parseEventList } from '@valor/scraper';
+import { client } from '@valor/vlr-client';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Env } from '~/types';
 
@@ -17,13 +17,14 @@ interface ScrapeEventsParams {
 export class ScrapeEventsWorkflow extends WorkflowEntrypoint<Env, ScrapeEventsParams> {
 	async run(event: WorkflowEvent<ScrapeEventsParams>, step: WorkflowStep) {
 		const { endPage, startPage } = event.payload;
-		const client = new Client();
 
 		for (let page = startPage; page <= endPage; page++) {
 			const html = await step.do(`fetch-events-page-${page}`, async () => {
-				const result = await client.fetchEvents(page);
-				if (result.isErr()) throw new Error(result.error.message);
-				return result.value;
+				const response = await client.events.$get({
+					query: { page: String(page) },
+				});
+				if (!response.ok) throw new Error(`Failed to fetch events page ${page}: ${response.status}`);
+				return response.text();
 			});
 
 			const events = await step.do(`parse-events-page-${page}`, async () => {

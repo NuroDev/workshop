@@ -1,5 +1,4 @@
 import { createRoute, z } from '@hono/zod-openapi';
-import type { AppBindings } from '~/types';
 
 export const healthRoute = createRoute({
 	method: 'get',

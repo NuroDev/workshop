@@ -3,9 +3,9 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import { Client } from '@valor/vlr-client';
 import * as schema from '@valor/database/schema';
 import { parseMatchDetail } from '@valor/scraper';
+import { client } from '@valor/vlr-client';
 import { and, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Env } from '~/types';
@@ -21,12 +21,13 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 > {
 	async run(event: WorkflowEvent<ScrapeMatchDetailParams>, step: WorkflowStep) {
 		const { matchId, slug } = event.payload;
-		const client = new Client();
 
 		const html = await step.do('fetch-match-detail', async () => {
-			const result = await client.fetchMatchDetail(matchId, slug);
-			if (result.isErr()) throw new Error(result.error.message);
-			return result.value;
+			const response = await client[':id'][':slug'].$get({
+				param: { id: String(matchId), slug },
+			});
+			if (!response.ok) throw new Error(`Failed to fetch match ${matchId}: ${response.status}`);
+			return response.text();
 		});
 
 		const matchData = await step.do('parse-match-detail', async () => {
