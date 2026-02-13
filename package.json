@@ -5,8 +5,6 @@
 	"workspaces": {
 		"catalog": {
 			"better-result": "^2.7.0",
-			"drizzle-orm": "^0.45.1",
-			"drizzle-zod": "^0.8.3",
 			"hono": "^4.7.10",
 			"tsdown": "^0.20.3",
 			"vitest": "^3.2.4",
@@ -22,8 +20,8 @@
 		"build": "turbo build",
 		"cf-typegen": "turbo cf-typegen",
 		"check": "biome check --write .",
-		"db:generate": "bun run --filter @valor/database generate",
-		"db:migrate": "bun run --filter @valor/database migrate",
+		"db:generate": "bun run --filter api generate",
+		"db:migrate": "bun run --filter api migrate",
 		"deploy": "turbo deploy",
 		"dev": "turbo dev",
 		"format": "biome format --write .",
