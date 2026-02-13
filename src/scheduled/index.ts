@@ -1,4 +1,4 @@
-import { Client } from '@valor/client';
+import { Client } from '@valor/vlr-client';
 import * as schema from '@valor/database/schema';
 import { parseMatchList } from '@valor/scraper';
 import { eq } from 'drizzle-orm';
