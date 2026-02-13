@@ -11,5 +11,12 @@
 		"better-result": "catalog:",
 		"hono": "catalog:",
 		"zod": "catalog:"
+	},
+	"scripts": {
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"msw": "^2.12.10",
+		"vitest": "catalog:"
 	}
 }

@@ -28,6 +28,7 @@
 		"lint": "biome lint .",
 		"test": "bun run --filter '*' test",
 		"test:api": "bun run --filter api test",
+		"test:client": "bun run --filter @valor/client test",
 		"test:scraper": "bun run --filter @valor/scraper test"
 	},
 	"devDependencies": {

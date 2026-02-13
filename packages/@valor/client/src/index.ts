@@ -1,7 +1,6 @@
 import { hc } from 'hono/client';
 
-import type { Router } from './router';
-
-const BASE_URL = 'https://www.vlr.gg';
+import { BASE_URL } from '~/constants';
+import type { Router } from '~/router';
 
 export const client = hc<Router>(BASE_URL);
