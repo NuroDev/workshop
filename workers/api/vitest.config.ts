@@ -17,11 +17,11 @@ export default defineWorkersConfig(async () => {
 			},
 		},
 		test: {
-			name: 'api',
 			include: ['__tests__/**/*.test.ts'],
+			name: 'api',
 			poolOptions: {
 				workers: {
-					// singleWorker: true,
+					singleWorker: true,
 					miniflare: {
 						bindings: {
 							TEST_MIGRATIONS: migrations,
@@ -33,6 +33,7 @@ export default defineWorkersConfig(async () => {
 					},
 				},
 			},
+			setupFiles: ['__tests__/setup.ts'],
 		},
 	};
 });
