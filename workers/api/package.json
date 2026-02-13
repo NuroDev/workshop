@@ -4,11 +4,11 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
+		"cf-typegen": "wrangler types",
 		"deploy": "wrangler deploy",
-		"test": "vitest run",
+		"dev": "wrangler dev",
 		"test:watch": "vitest",
-		"cf-typegen": "wrangler types"
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@hono/zod-openapi": "^0.19.6",

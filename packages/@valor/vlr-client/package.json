@@ -12,15 +12,15 @@
 	"files": [
 		"dist"
 	],
+	"scripts": {
+		"build": "tsdown",
+		"test": "vitest run"
+	},
 	"dependencies": {
 		"@hono/zod-validator": "^0.7.6",
 		"better-result": "catalog:",
 		"hono": "catalog:",
 		"zod": "catalog:"
-	},
-	"scripts": {
-		"build": "tsdown",
-		"test": "vitest run"
 	},
 	"devDependencies": {
 		"msw": "^2.12.10",
