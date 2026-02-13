@@ -10,10 +10,10 @@ export interface ParsedMatchListItem {
 	scoreTeam2?: number;
 	slug: string;
 	status: 'upcoming' | 'live' | 'completed';
-	team1Name?: string;
 	team1Logo?: string;
-	team2Name?: string;
+	team1Name?: string;
 	team2Logo?: string;
+	team2Name?: string;
 	url: string;
 }
 
