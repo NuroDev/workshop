@@ -4,8 +4,14 @@
 	"version": "0.0.0",
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": {
+			"import": "./dist/index.mjs",
+			"types": "./dist/index.d.mts"
+		}
 	},
+	"files": [
+		"dist"
+	],
 	"dependencies": {
 		"@hono/zod-validator": "^0.7.6",
 		"better-result": "catalog:",
@@ -13,10 +19,12 @@
 		"zod": "catalog:"
 	},
 	"scripts": {
+		"build": "tsdown",
 		"test": "vitest run"
 	},
 	"devDependencies": {
 		"msw": "^2.12.10",
+		"tsdown": "^0.20.3",
 		"vitest": "catalog:"
 	}
 }
