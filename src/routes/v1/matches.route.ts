@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
+import { RouteTag } from '~/constants';
 
 import { SelectMatch } from '~/db/zod';
 import { db } from '~/middleware/db';
@@ -27,7 +28,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 				description: 'Successful Response',
 			},
 		},
-		tags: ['System'],
+		tags: [RouteTag.MATCHES],
 	}),
 	async (c) => {
 		const _query = c.req.valid('query');
