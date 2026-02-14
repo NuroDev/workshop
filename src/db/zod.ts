@@ -84,11 +84,12 @@ export const SelectMatch = createSelectSchema(matches, {
 	eventId: (s) =>
 		s.openapi({
 			description: 'ID of the parent event',
+			example: 1234,
 		}),
 	id: (s) =>
 		s.positive().openapi({
 			description: 'VLR.gg match ID',
-			example: 98765,
+			example: 596408,
 		}),
 	patch: (s) =>
 		s.openapi({
@@ -100,12 +101,12 @@ export const SelectMatch = createSelectSchema(matches, {
 			description: 'Scheduled match start time',
 		}),
 	scoreTeam1: (s) =>
-		s.openapi({
+		s.min(0).openapi({
 			description: 'Maps won by team 1',
 			example: 2,
 		}),
 	scoreTeam2: (s) =>
-		s.openapi({
+		s.min(0).openapi({
 			description: 'Maps won by team 2',
 			example: 1,
 		}),
@@ -116,15 +117,17 @@ export const SelectMatch = createSelectSchema(matches, {
 	team1Id: (s) =>
 		s.openapi({
 			description: 'VLR.gg team ID for team 1',
+			example: 2593,
 		}),
 	team2Id: (s) =>
 		s.openapi({
 			description: 'VLR.gg team ID for team 2',
+			example: 7386,
 		}),
 	url: (s) =>
 		s.min(1).openapi({
 			description: 'VLR.gg match page path',
-			example: '/98765/team-a-vs-team-b',
+			example: '/596408/team-a-vs-team-b',
 		}),
 })
 	.omit({
@@ -325,7 +328,7 @@ export const SelectTeam = createSelectSchema(teams, {
 	id: (s) =>
 		s.positive().openapi({
 			description: 'VLR.gg team ID',
-			example: 188,
+			example: 2593,
 		}),
 	logo: (s) =>
 		s.url().openapi({
@@ -344,7 +347,7 @@ export const SelectTeam = createSelectSchema(teams, {
 	url: (s) =>
 		s.openapi({
 			description: 'VLR.gg team page path',
-			example: '/team/188/sentinels',
+			example: '/team/2593/sentinels',
 		}),
 })
 	.omit({
