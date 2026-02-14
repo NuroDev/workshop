@@ -14,8 +14,8 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "^0.19.6",
-		"@scalar/hono-api-reference": "^0.5.183",
+		"@hono/zod-openapi": "^1.2.1",
+		"@scalar/hono-api-reference": "^0.9.40",
 		"@valor/vlr-client": "workspace:*",
 		"@valor/scraper": "workspace:*",
 		"drizzle-orm": "^0.45.1",
