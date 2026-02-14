@@ -16,7 +16,7 @@ const { createInsertSchema, createSelectSchema } = createSchemaFactory({
 
 // ─── Select Schemas ──────────────────────────────────────────────────
 
-export const SelectEvent = createSelectSchema(events, {
+export const SelectEventSchema = createSelectSchema(events, {
 	dateEnd: (s) =>
 		s.openapi({
 			description: 'End date of the event',
@@ -75,7 +75,7 @@ export const SelectEvent = createSelectSchema(events, {
 		description: 'A Valorant esports event',
 	});
 
-export const SelectMatch = createSelectSchema(matches, {
+export const SelectMatchSchema = createSelectSchema(matches, {
 	bestOf: (s) =>
 		s.openapi({
 			description: 'Best-of series format',
@@ -139,7 +139,7 @@ export const SelectMatch = createSelectSchema(matches, {
 		description: 'A Valorant esports match',
 	});
 
-export const SelectMatchMap = createSelectSchema(matchMaps, {
+export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 	duration: (s) =>
 		s.openapi({
 			description: 'Map duration',
@@ -207,7 +207,7 @@ export const SelectMatchMap = createSelectSchema(matchMaps, {
 		description: 'A Valorant esports match map',
 	});
 
-export const SelectPlayer = createSelectSchema(players, {
+export const SelectPlayerSchema = createSelectSchema(players, {
 	id: (s) =>
 		s.positive().openapi({
 			description: 'VLR.gg player ID',
@@ -242,7 +242,7 @@ export const SelectPlayer = createSelectSchema(players, {
 		description: `A Valorant esports player`,
 	});
 
-export const SelectPlayerMatchMapStats = createSelectSchema(playerMatchMapStats, {
+export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMapStats, {
 	acs: (s) =>
 		s.openapi({
 			description: 'Average Combat Score',
@@ -324,7 +324,7 @@ export const SelectPlayerMatchMapStats = createSelectSchema(playerMatchMapStats,
 		description: "A Valorant esports player's statistics",
 	});
 
-export const SelectTeam = createSelectSchema(teams, {
+export const SelectTeamSchema = createSelectSchema(teams, {
 	id: (s) =>
 		s.positive().openapi({
 			description: 'VLR.gg team ID',
@@ -361,7 +361,7 @@ export const SelectTeam = createSelectSchema(teams, {
 
 // ─── Insert Schemas ──────────────────────────────────────────────────
 
-export const InsertEvent = createInsertSchema(events, {
+export const InsertEventSchema = createInsertSchema(events, {
 	id: (s) => s.positive(),
 	logo: (s) => s.url(),
 	status: (s) => s,
@@ -369,7 +369,7 @@ export const InsertEvent = createInsertSchema(events, {
 	url: (s) => s.min(1),
 });
 
-export const InsertMatch = createInsertSchema(matches, {
+export const InsertMatchSchema = createInsertSchema(matches, {
 	bestOf: (s) => s.positive(),
 	eventId: (s) => s.positive(),
 	id: (s) => s.positive(),
@@ -380,7 +380,7 @@ export const InsertMatch = createInsertSchema(matches, {
 	url: (s) => s.min(1),
 });
 
-export const InsertMatchMap = createInsertSchema(matchMaps, {
+export const InsertMatchMapSchema = createInsertSchema(matchMaps, {
 	mapNumber: (s) => s.positive(),
 	matchId: (s) => s.positive(),
 	scoreTeam1: (s) => s.min(0),
@@ -393,13 +393,13 @@ export const InsertMatchMap = createInsertSchema(matchMaps, {
 	scoreTeam2Ot: (s) => s.min(0),
 });
 
-export const InsertPlayer = createInsertSchema(players, {
+export const InsertPlayerSchema = createInsertSchema(players, {
 	id: (s) => s.positive(),
 	name: (s) => s.min(1),
 	teamId: (s) => s.positive(),
 });
 
-export const InsertPlayerMatchMapStats = createInsertSchema(playerMatchMapStats, {
+export const InsertPlayerMatchMapStatsSchema = createInsertSchema(playerMatchMapStats, {
 	acs: (s) => s.min(0),
 	adr: (s) => s.min(0),
 	assists: (s) => s.min(0),
@@ -414,7 +414,7 @@ export const InsertPlayerMatchMapStats = createInsertSchema(playerMatchMapStats,
 	teamId: (s) => s.positive(),
 });
 
-export const InsertTeam = createInsertSchema(teams, {
+export const InsertTeamSchema = createInsertSchema(teams, {
 	id: (s) => s.positive(),
 	logo: (s) => s.url(),
 	name: (s) => s.min(1),
