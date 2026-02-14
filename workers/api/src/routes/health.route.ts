@@ -23,7 +23,7 @@ export const healthRoute = new OpenAPIHono<Context>().openapi(
 				description: 'Successful Response',
 			},
 		},
-		tags: [RouteTag.SYSTEM],
+		tags: [RouteTag.SERVICE],
 	}),
 	(c) =>
 		// TODO: Work out why passing in `SuccessResponse<null>` as a type arg here breaks types
