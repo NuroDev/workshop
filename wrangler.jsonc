@@ -65,9 +65,24 @@
 	},
 	"workflows": [
 		{
-			"name": "scrape-match-detail-workflow",
+			"binding": "SCRAPE_EVENTS",
+			"class_name": "ScrapeEventsWorkflow",
+			"name": "scrape-events-workflow"
+		},
+		{
 			"binding": "SCRAPE_MATCH_DETAIL",
-			"class_name": "ScrapeMatchDetailWorkflow"
+			"class_name": "ScrapeMatchDetailWorkflow",
+			"name": "scrape-match-detail-workflow"
+		},
+		{
+			"binding": "SCRAPE_MATCH_LIST",
+			"class_name": "ScrapeMatchListWorkflow",
+			"name": "scrape-match-list-workflow"
+		},
+		{
+			"binding": "SCRAPE_NEWS",
+			"class_name": "ScrapeNewsWorkflow",
+			"name": "scrape-news-workflow"
 		}
 	]
 }
