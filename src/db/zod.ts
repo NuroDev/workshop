@@ -87,7 +87,7 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 			example: 1234,
 		}),
 	id: (s) =>
-		s.positive().openapi({
+		s.positive().int().openapi({
 			description: 'VLR.gg match ID',
 			example: 596408,
 		}),
