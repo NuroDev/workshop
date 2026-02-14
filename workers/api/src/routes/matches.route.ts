@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { Result } from 'better-result';
 import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
 import { RouteTag } from '~/constants';
@@ -67,13 +68,13 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 		const { cursor, eventId, limit, status } = c.req.valid('query');
 		const db = c.get('db');
 
-		try {
-			const conditions = new Array<SQLWrapper>();
-			if (cursor) conditions.push(lt(matches.id, cursor));
-			if (status) conditions.push(eq(matches.status, status));
-			if (eventId) conditions.push(eq(matches.eventId, eventId));
+		const conditions = new Array<SQLWrapper>();
+		if (cursor) conditions.push(lt(matches.id, cursor));
+		if (status) conditions.push(eq(matches.status, status));
+		if (eventId) conditions.push(eq(matches.eventId, eventId));
 
-			const rows = await db
+		const result = await Result.tryPromise(() =>
+			db
 				.select({
 					bestOf: matches.bestOf,
 					eventId: matches.eventId,
@@ -90,24 +91,10 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 				.from(matches)
 				.where(conditions.length > 0 ? and(...conditions) : undefined)
 				.orderBy(desc(matches.id))
-				.limit(limit + 1);
-
-			let nextCursor: number | null = null;
-			if (rows.length > limit) {
-				rows.pop();
-				nextCursor = rows.at(-1)?.id ?? null;
-			}
-
-			return c.json(
-				{
-					cursor: nextCursor,
-					data: rows,
-					error: null,
-				},
-				200,
-			);
-		} catch (err) {
-			console.error(err);
+				.limit(limit + 1),
+		);
+		if (result.isErr()) {
+			console.error(result.error);
 			return c.json(
 				{
 					cursor: null,
@@ -119,5 +106,21 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 				500,
 			);
 		}
+
+		const rows = result.value;
+		let nextCursor: number | null = null;
+		if (rows.length > limit) {
+			rows.pop();
+			nextCursor = rows.at(-1)?.id ?? null;
+		}
+
+		return c.json(
+			{
+				cursor: nextCursor,
+				data: rows,
+				error: null,
+			},
+			200,
+		);
 	},
 );
