@@ -9,5 +9,9 @@ export default defineConfig({
 		schema: 'src/schema/index.ts',
 		types: 'src/types.ts',
 	},
-	format: ['esm', 'cjs'],
+	format: [
+		'esm',
+		// Note: CommonJS is required for `drizzle-kit` to import schemas
+		'cjs',
+	],
 });
