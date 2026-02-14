@@ -6,18 +6,22 @@
 	"exports": {
 		".": {
 			"import": "./dist/index.mjs",
+			"require": "./dist/index.cjs",
 			"types": "./dist/index.d.mts"
 		},
 		"./enums": {
 			"import": "./dist/enums.mjs",
+			"require": "./dist/enums.cjs",
 			"types": "./dist/enums.d.mts"
 		},
 		"./schema": {
-			"import": "./dist/schema/index.mjs",
-			"types": "./dist/schema/index.d.mts"
+			"import": "./dist/schema.mjs",
+			"require": "./dist/schema.cjs",
+			"types": "./dist/schema.d.mts"
 		},
 		"./types": {
 			"import": "./dist/types.mjs",
+			"require": "./dist/types.cjs",
 			"types": "./dist/types.d.mts"
 		}
 	},
