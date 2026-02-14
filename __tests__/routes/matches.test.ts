@@ -134,12 +134,10 @@ describe('routes', () => {
 		});
 
 		it('should filter by `eventId`', async () => {
-			await db
-				.insert(schema.events)
-				.values([
-					{ id: 100, title: 'Event A', url: '/event/100' },
-					{ id: 200, title: 'Event B', url: '/event/200' },
-				]);
+			await db.insert(schema.events).values([
+				{ id: 100, title: 'Event A', url: '/event/100' },
+				{ id: 200, title: 'Event B', url: '/event/200' },
+			]);
 			await db
 				.insert(schema.matches)
 				.values([
@@ -163,12 +161,10 @@ describe('routes', () => {
 		});
 
 		it('should combine `status` and `eventId` filters', async () => {
-			await db
-				.insert(schema.events)
-				.values([
-					{ id: 100, title: 'Event A', url: '/event/100' },
-					{ id: 200, title: 'Event B', url: '/event/200' },
-				]);
+			await db.insert(schema.events).values([
+				{ id: 100, title: 'Event A', url: '/event/100' },
+				{ id: 200, title: 'Event B', url: '/event/200' },
+			]);
 			await db
 				.insert(schema.matches)
 				.values([
