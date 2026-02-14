@@ -7,19 +7,3 @@ export interface Context {
 		db: DrizzleD1Database<typeof schema>;
 	};
 }
-
-export interface ErrorResponse {
-	data: null;
-	error: {
-		message: string;
-	};
-}
-
-export interface SuccessResponse<T> {
-	data: T;
-	error: null;
-}
-
-export interface PaginatedSuccessResponse<T> extends SuccessResponse<T> {
-	cursor: number | null;
-}
