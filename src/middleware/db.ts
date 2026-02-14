@@ -5,7 +5,7 @@ import * as schema from '~/db/schema';
 import type { Context } from '~/types';
 
 /**
- * Rate limiting middleware to access the D1 database.
+ * Creates a (Drizzle-powered) database client to the Hono context variables
  *
  * @param c - Context
  * @param next - Next middleware
