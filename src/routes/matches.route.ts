@@ -9,6 +9,7 @@ import { matches } from '~/db/schema';
 import { SelectEventSchema, SelectMatchSchema } from '~/db/zod';
 import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
+import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -49,13 +50,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 			500: {
 				content: {
 					'application/json': {
-						schema: z.object({
-							cursor: z.null(),
-							data: z.null(),
-							error: z.object({
-								message: z.string(),
-							}),
-						}),
+						schema: CursorErrorResponseSchema,
 					},
 				},
 				description: 'Internal Server Error',
@@ -149,12 +144,7 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			404: {
 				content: {
 					'application/json': {
-						schema: z.object({
-							data: z.null(),
-							error: z.object({
-								message: z.string(),
-							}),
-						}),
+						schema: ErrorResponseSchema,
 					},
 				},
 				description: 'Match Not Found',
@@ -162,12 +152,7 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			500: {
 				content: {
 					'application/json': {
-						schema: z.object({
-							data: z.null(),
-							error: z.object({
-								message: z.string(),
-							}),
-						}),
+						schema: ErrorResponseSchema,
 					},
 				},
 				description: 'Internal Server Error',
@@ -211,7 +196,7 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			);
 		}
 
-		const match = result.value[0];
+		const [match] = result.value;
 		if (!match)
 			return c.json(
 				{

@@ -203,7 +203,7 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		createdAt: true,
 		updatedAt: true,
 	})
-	.openapi('TMatch MapT', {
+	.openapi('Match Map', {
 		title: 'Match Map',
 		description: 'A Valorant esports match map',
 	});

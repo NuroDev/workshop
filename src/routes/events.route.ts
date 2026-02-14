@@ -9,6 +9,7 @@ import { events } from '~/db/schema';
 import { SelectEventSchema } from '~/db/zod';
 import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
+import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -52,13 +53,7 @@ export const listEventsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi
 			500: {
 				content: {
 					'application/json': {
-						schema: z.object({
-							cursor: z.null(),
-							data: z.null(),
-							error: z.object({
-								message: z.string(),
-							}),
-						}),
+						schema: CursorErrorResponseSchema,
 					},
 				},
 				description: 'Internal Server Error',
@@ -151,12 +146,7 @@ export const getEventRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			404: {
 				content: {
 					'application/json': {
-						schema: z.object({
-							data: z.null(),
-							error: z.object({
-								message: z.string(),
-							}),
-						}),
+						schema: ErrorResponseSchema,
 					},
 				},
 				description: 'Event Not Found',
@@ -164,12 +154,7 @@ export const getEventRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			500: {
 				content: {
 					'application/json': {
-						schema: z.object({
-							data: z.null(),
-							error: z.object({
-								message: z.string(),
-							}),
-						}),
+						schema: ErrorResponseSchema,
 					},
 				},
 				description: 'Internal Server Error',
