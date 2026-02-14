@@ -183,12 +183,14 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 							name: stat.playerName,
 							teamId: stat.teamId,
 							updatedAt: new Date(),
+							url: stat.playerUrl,
 						})
 						.onConflictDoUpdate({
 							set: {
 								name: stat.playerName,
 								teamId: stat.teamId,
 								updatedAt: new Date(),
+								url: stat.playerUrl,
 							},
 							target: schema.players.id,
 						});
