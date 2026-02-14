@@ -75,7 +75,5 @@ export class ScrapeMatchListWorkflow extends WorkflowEntrypoint<
 					});
 			}
 		});
-
-		console.log(`ScrapeMatchList complete: ${allMatches.length} matches upserted`);
 	}
 }

@@ -239,7 +239,5 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 				}
 			}
 		});
-
-		console.log('Workflow complete');
 	}
 }

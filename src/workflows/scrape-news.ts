@@ -63,7 +63,5 @@ export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env, ScrapeNewsParams
 					});
 			}
 		});
-
-		console.log(`ScrapeNews complete: ${allNews.length} news items upserted`);
 	}
 }
