@@ -4,6 +4,8 @@ export { matchMaps, matchMapsRelations } from './match-maps';
 
 export { matches, matchesRelations } from './matches';
 
+export { news } from './news';
+
 export {
 	playerMatchMapStats,
 	playerMatchMapStatsRelations,
