@@ -1,5 +1,6 @@
 import { parseMatchList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
+import { Result } from 'better-result';
 import { drizzle } from 'drizzle-orm/d1';
 
 import * as schema from '~/db/schema';
@@ -9,54 +10,62 @@ import { defineTask, ScheduleController } from '~/utils/scheduled';
  * @todo Add documentation
  */
 const handleLiveMatch = defineTask(async (ctx) => {
-	const response = await client.matches.$get({
-		query: {},
-	});
+	const fetchResult = await Result.tryPromise(() => client.matches.$get({ query: {} }));
+	if (fetchResult.isErr()) {
+		console.error('Failed to fetch match list:', fetchResult.error);
+		return;
+	}
+
+	const response = fetchResult.value;
 	if (!response.ok) return;
 
 	const html = await response.text();
+
 	const parsed = parseMatchList(html);
 	if (parsed.isErr()) return;
 
 	const liveMatches = parsed.value.filter((m) => m.status === 'live');
-
 	for (const match of liveMatches) {
-		try {
-			await ctx.env.SCRAPE_MATCH_DETAIL.create({
+		// Workflow with this ID already running is expected — ignore errors
+		await Result.tryPromise(() =>
+			ctx.env.SCRAPE_MATCH_DETAIL.create({
 				id: `live-match-${match.id}`,
 				params: {
 					matchId: match.id,
 					slug: match.slug,
 				},
-			});
-		} catch {
-			// Workflow with this ID already running — expected
-		}
+			}),
+		);
 	}
 
 	// Also upsert all matches from the page to keep statuses current
 	const db = drizzle(ctx.env.DB, { schema });
 	for (const match of parsed.value) {
-		await db
-			.insert(schema.matches)
-			.values({
-				id: match.id,
-				scheduledAt: match.scheduledAt,
-				scoreTeam1: match.scoreTeam1,
-				scoreTeam2: match.scoreTeam2,
-				status: match.status,
-				updatedAt: new Date(),
-				url: match.url,
-			})
-			.onConflictDoUpdate({
-				set: {
+		const upsertResult = await Result.tryPromise(() =>
+			db
+				.insert(schema.matches)
+				.values({
+					id: match.id,
+					scheduledAt: match.scheduledAt,
 					scoreTeam1: match.scoreTeam1,
 					scoreTeam2: match.scoreTeam2,
 					status: match.status,
 					updatedAt: new Date(),
-				},
-				target: schema.matches.id,
-			});
+					url: match.url,
+				})
+				.onConflictDoUpdate({
+					set: {
+						scoreTeam1: match.scoreTeam1,
+						scoreTeam2: match.scoreTeam2,
+						status: match.status,
+						updatedAt: new Date(),
+					},
+					target: schema.matches.id,
+				}),
+		);
+		if (upsertResult.isErr()) {
+			console.error(`Failed to upsert match ${match.id}:`, upsertResult.error);
+		}
 	}
 });
 
@@ -64,102 +73,127 @@ const handleLiveMatch = defineTask(async (ctx) => {
  * @todo Add documentation
  */
 const handleUpcoming = defineTask(async (ctx) => {
-	await Promise.all([
-		ctx.env.SCRAPE_MATCH_LIST.create({
-			id: `upcoming-${Date.now()}`,
-			params: {
-				startPage: 1,
-				endPage: 2,
-				type: 'upcoming',
-			},
-		}),
-		ctx.env.SCRAPE_EVENTS.create({
-			id: `events-frequent-${Date.now()}`,
-			params: {
-				startPage: 1,
-				endPage: 2,
-			},
-		}),
-		ctx.env.SCRAPE_NEWS.create({
-			id: `news-frequent-${Date.now()}`,
-			params: {
-				startPage: 1,
-				endPage: 2,
-			},
-		}),
-	]);
+	const result = await Result.tryPromise(() =>
+		Promise.all([
+			ctx.env.SCRAPE_MATCH_LIST.create({
+				id: `upcoming-${Date.now()}`,
+				params: {
+					startPage: 1,
+					endPage: 2,
+					type: 'upcoming',
+				},
+			}),
+			ctx.env.SCRAPE_EVENTS.create({
+				id: `events-frequent-${Date.now()}`,
+				params: {
+					startPage: 1,
+					endPage: 2,
+				},
+			}),
+			ctx.env.SCRAPE_NEWS.create({
+				id: `news-frequent-${Date.now()}`,
+				params: {
+					startPage: 1,
+					endPage: 2,
+				},
+			}),
+		]),
+	);
+	if (result.isErr()) {
+		console.error('Failed to dispatch upcoming workflows:', result.error);
+	}
 });
 
 /**
  * @todo Add documentation
  */
 const handleRecent = defineTask(async (ctx) => {
-	await Promise.all([
-		ctx.env.SCRAPE_MATCH_LIST.create({
-			id: `results-2h-${Date.now()}`,
-			params: {
-				startPage: 1,
-				endPage: 3,
-				type: 'results',
-			},
-		}),
-		ctx.env.SCRAPE_EVENTS.create({
-			id: `events-2h-${Date.now()}`,
-			params: {
-				startPage: 1,
-				endPage: 2,
-			},
-		}),
-	]);
+	const result = await Result.tryPromise(() =>
+		Promise.all([
+			ctx.env.SCRAPE_MATCH_LIST.create({
+				id: `results-2h-${Date.now()}`,
+				params: {
+					startPage: 1,
+					endPage: 3,
+					type: 'results',
+				},
+			}),
+			ctx.env.SCRAPE_EVENTS.create({
+				id: `events-2h-${Date.now()}`,
+				params: {
+					startPage: 1,
+					endPage: 2,
+				},
+			}),
+		]),
+	);
+	if (result.isErr()) {
+		console.error('Failed to dispatch recent workflows:', result.error);
+	}
 });
 
 /**
  * @todo Add documentation
  */
 const handleHalfDay = defineTask(async (ctx) => {
-	await Promise.all([
-		ctx.env.SCRAPE_EVENTS.create({
-			id: `events-6h-${Date.now()}`,
-			params: {
-				startPage: 3,
-				endPage: 10,
-			},
-		}),
-		ctx.env.SCRAPE_NEWS.create({
-			id: `news-6h-${Date.now()}`,
-			params: {
-				startPage: 3,
-				endPage: 10,
-			},
-		}),
-	]);
+	const result = await Result.tryPromise(() =>
+		Promise.all([
+			ctx.env.SCRAPE_EVENTS.create({
+				id: `events-6h-${Date.now()}`,
+				params: {
+					startPage: 3,
+					endPage: 10,
+				},
+			}),
+			ctx.env.SCRAPE_NEWS.create({
+				id: `news-6h-${Date.now()}`,
+				params: {
+					startPage: 3,
+					endPage: 10,
+				},
+			}),
+		]),
+	);
+	if (result.isErr()) {
+		console.error('Failed to dispatch half-day workflows:', result.error);
+	}
 });
 
 /**
  * @todo Add documentation
  */
 const handleDaily = defineTask(async (ctx) => {
-	await ctx.env.SCRAPE_MATCH_LIST.create({
-		id: `results-daily-${Date.now()}`,
-		params: {
-			startPage: 4,
-			endPage: 10,
-			type: 'results',
-		},
-	});
+	const result = await Result.tryPromise(() =>
+		ctx.env.SCRAPE_MATCH_LIST.create({
+			id: `results-daily-${Date.now()}`,
+			params: {
+				startPage: 4,
+				endPage: 10,
+				type: 'results',
+			},
+		}),
+	);
+	if (result.isErr()) {
+		console.error('Failed to dispatch daily workflow:', result.error);
+	}
 });
 
 /**
  * @todo Add documentation
  */
 const handleWeekly = defineTask(async (ctx) => {
-	await ctx.env.SCRAPE_EVENTS.create({
-		id: `events-weekly-${Date.now()}`,
-		params: {
-			startPage: 3,
-			endPage: 20,
-		},
-	});
+	const result = await Result.tryPromise(() =>
+		ctx.env.SCRAPE_EVENTS.create({
+			id: `events-weekly-${Date.now()}`,
+			params: {
+				startPage: 3,
+				endPage: 20,
+			},
+		}),
+	);
+	if (result.isErr()) {
+		console.error('Failed to dispatch weekly workflow:', result.error);
+	}
 });
 
 export const scheduled = new ScheduleController()
