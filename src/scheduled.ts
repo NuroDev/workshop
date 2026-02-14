@@ -7,7 +7,7 @@ import * as schema from '~/db/schema';
 import { defineTask, ScheduleController } from '~/utils/scheduled';
 
 /**
- * @todo Add documentation
+ * @TODO(@nurodev) Add documentation
  */
 const handleLiveMatch = defineTask(async (ctx) => {
 	const fetchResult = await Result.tryPromise(() => client.matches.$get({ query: {} }));
@@ -70,7 +70,7 @@ const handleLiveMatch = defineTask(async (ctx) => {
 });
 
 /**
- * @todo Add documentation
+ * @TODO(@nurodev) Add documentation
  */
 const handleUpcoming = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
@@ -105,7 +105,7 @@ const handleUpcoming = defineTask(async (ctx) => {
 });
 
 /**
- * @todo Add documentation
+ * @TODO(@nurodev) Add documentation
  */
 const handleRecent = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
@@ -133,7 +133,7 @@ const handleRecent = defineTask(async (ctx) => {
 });
 
 /**
- * @todo Add documentation
+ * @TODO(@nurodev) Add documentation
  */
 const handleHalfDay = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
@@ -160,7 +160,7 @@ const handleHalfDay = defineTask(async (ctx) => {
 });
 
 /**
- * @todo Add documentation
+ * @TODO(@nurodev) Add documentation
  */
 const handleDaily = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
@@ -179,7 +179,7 @@ const handleDaily = defineTask(async (ctx) => {
 });
 
 /**
- * @todo Add documentation
+ * @TODO(@nurodev) Add documentation
  */
 const handleWeekly = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
