@@ -19,3 +19,7 @@ export interface SuccessResponse<T> {
 	data: T;
 	error: null;
 }
+
+export interface PaginatedSuccessResponse<T> extends SuccessResponse<T> {
+	cursor: number | null;
+}
