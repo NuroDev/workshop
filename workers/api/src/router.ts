@@ -20,13 +20,22 @@ export const app = new OpenAPIHono<Context>({
 			);
 	},
 })
-
 	.route('/', healthRoute)
 	.route('/', listMatchesRoute)
 
 	.doc('/spec', (c) => ({
 		info: {
-			description: 'Unofficial VLR.gg API',
+			// contact: {
+			// 	email: '#',
+			// 	name: 'Contact',
+			// 	url: '#',
+			// },
+			// description: 'TODO',
+			// license: {
+			// 	name: 'License',
+			// 	url: '#',
+			// },
+			// termsOfService: '#',
 			title: 'API | VLR.gg',
 			version: '1.0.0',
 		},
@@ -46,6 +55,7 @@ export const app = new OpenAPIHono<Context>({
 				disabled: true,
 			},
 			pageTitle: 'API | VLR.gg',
+			showDeveloperTools: 'never',
 			theme: 'saturn',
 			title: 'API | VLR.gg',
 			url: '/spec',
