@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { apiReference } from '@scalar/hono-api-reference';
+import { Scalar } from '@scalar/hono-api-reference';
 import { z } from 'zod';
 
 import { healthRoute } from '~/routes/health.route';
@@ -39,13 +39,11 @@ export const app = new OpenAPIHono<Context>({
 
 	.get(
 		'/',
-		apiReference<Context>({
+		Scalar<Context>({
 			pageTitle: 'API | VLR.gg',
-			spec: {
-				title: 'API | VLR.gg',
-				url: '/spec.json',
-			},
 			theme: 'saturn',
+			title: 'API | VLR.gg',
+			url: '/spec.json',
 		}),
 	)
 
