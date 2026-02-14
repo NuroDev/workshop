@@ -65,7 +65,15 @@ export const SelectEvent = createSelectSchema(events, {
 			description: 'VLR.gg event page path',
 			example: '/event/1234/vct-masters-tokyo',
 		}),
-});
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('Event', {
+		title: 'Event',
+		description: 'A Valorant esports event',
+	});
 
 export const SelectMatch = createSelectSchema(matches, {
 	bestOf: (s) =>
@@ -118,7 +126,15 @@ export const SelectMatch = createSelectSchema(matches, {
 			description: 'VLR.gg match page path',
 			example: '/98765/team-a-vs-team-b',
 		}),
-});
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('Match', {
+		title: 'Match',
+		description: 'A Valorant esports match',
+	});
 
 export const SelectMatchMap = createSelectSchema(matchMaps, {
 	duration: (s) =>
@@ -178,7 +194,15 @@ export const SelectMatchMap = createSelectSchema(matchMaps, {
 		s.openapi({
 			description: 'Overtime rounds won by team 2',
 		}),
-});
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('TMatch MapT', {
+		title: 'Match Map',
+		description: 'A Valorant esports match map',
+	});
 
 export const SelectPlayer = createSelectSchema(players, {
 	id: (s) =>
@@ -205,7 +229,15 @@ export const SelectPlayer = createSelectSchema(players, {
 			description: 'VLR.gg player page path',
 			example: '/player/2716/tenz',
 		}),
-});
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('Player', {
+		title: 'Player',
+		description: `A Valorant esports player`,
+	});
 
 export const SelectPlayerMatchMapStats = createSelectSchema(playerMatchMapStats, {
 	acs: (s) =>
@@ -279,7 +311,15 @@ export const SelectPlayerMatchMapStats = createSelectSchema(playerMatchMapStats,
 		s.openapi({
 			description: 'Team ID the player played for',
 		}),
-});
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('Player Match Map Stats', {
+		title: 'Player Match Map Stats',
+		description: "A Valorant esports player's statistics",
+	});
 
 export const SelectTeam = createSelectSchema(teams, {
 	id: (s) =>
@@ -306,7 +346,15 @@ export const SelectTeam = createSelectSchema(teams, {
 			description: 'VLR.gg team page path',
 			example: '/team/188/sentinels',
 		}),
-});
+})
+	.omit({
+		createdAt: true,
+		updatedAt: true,
+	})
+	.openapi('Team', {
+		title: 'Team',
+		description: 'A Valorant esports team',
+	});
 
 // ─── Insert Schemas ──────────────────────────────────────────────────
 
