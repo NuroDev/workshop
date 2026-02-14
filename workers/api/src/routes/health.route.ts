@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
+import { RouteTag } from '~/constants';
 
 import type { Context, SuccessResponse } from '~/types';
 
@@ -22,7 +23,7 @@ export const healthRoute = new OpenAPIHono<Context>().openapi(
 				description: 'Successful Response',
 			},
 		},
-		tags: ['System'],
+		tags: [RouteTag.SYSTEM],
 	}),
 	(c) =>
 		// TODO: Work out why passing in `SuccessResponse<null>` as a type arg here breaks types
