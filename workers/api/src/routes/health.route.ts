@@ -11,7 +11,7 @@ const ResponseSchema = z.object({
 export const healthRoute = new OpenAPIHono<Context>().openapi(
 	createRoute({
 		method: 'get',
-		path: '/health',
+		path: '/api/health',
 		responses: {
 			200: {
 				content: {
