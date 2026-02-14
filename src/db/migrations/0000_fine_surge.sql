@@ -52,6 +52,16 @@ CREATE TABLE `matches` (
 	FOREIGN KEY (`team2_id`) REFERENCES `teams`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
+CREATE TABLE `news` (
+	`created_at` integer NOT NULL,
+	`id` integer PRIMARY KEY NOT NULL,
+	`published_at` text,
+	`region` text,
+	`title` text NOT NULL,
+	`updated_at` integer NOT NULL,
+	`url` text NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE `player_match_map_stats` (
 	`acs` real,
 	`adr` real,
