@@ -42,6 +42,9 @@ export const app = new OpenAPIHono<Context>({
 	.get(
 		'/',
 		Scalar<Context>({
+			agent: {
+				disabled: true,
+			},
 			pageTitle: 'API | VLR.gg',
 			theme: 'saturn',
 			title: 'API | VLR.gg',
