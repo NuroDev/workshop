@@ -45,7 +45,7 @@ export const app = new OpenAPIHono<Context>({
 			pageTitle: 'API | VLR.gg',
 			theme: 'saturn',
 			title: 'API | VLR.gg',
-			url: '/spec.json',
+			url: '/spec',
 		}),
 	)
 
