@@ -1,14 +1,7 @@
 import { app } from '~/router';
-import { handleScheduled } from '~/scheduled';
+import { scheduled } from '~/scheduled';
 
 export default {
 	fetch: app.fetch,
-	scheduled: async (event, env, ctx) => {
-		ctx.waitUntil(handleScheduled(event, env));
-	},
+	scheduled: scheduled.process,
 } satisfies ExportedHandler<Env>;
-
-export { ScrapeEventsWorkflow } from '~/workflows/scrape-events';
-export { ScrapeMatchDetailWorkflow } from '~/workflows/scrape-match-detail';
-export { ScrapeMatchListWorkflow } from '~/workflows/scrape-match-list';
-export { ScrapeNewsWorkflow } from '~/workflows/scrape-news';
