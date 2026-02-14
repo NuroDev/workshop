@@ -23,7 +23,7 @@ export const app = new OpenAPIHono<Context>({
 	.route('/', healthRoute)
 	.route('/', listMatchesRoute)
 
-	.doc('/spec', (c) => ({
+	.doc('/spec.json', (c) => ({
 		info: {
 			// contact: {
 			// 	email: '#',
@@ -58,7 +58,7 @@ export const app = new OpenAPIHono<Context>({
 			showDeveloperTools: 'never',
 			theme: 'saturn',
 			title: 'API | VLR.gg',
-			url: '/spec',
+			url: '/spec.json',
 		}),
 	)
 
