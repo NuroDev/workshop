@@ -5,24 +5,24 @@
 	"type": "module",
 	"exports": {
 		".": {
+			"types": "./dist/index.d.mts",
 			"import": "./dist/index.mjs",
-			"require": "./dist/index.cjs",
-			"types": "./dist/index.d.mts"
+			"require": "./dist/index.cjs"
 		},
 		"./enums": {
+			"types": "./dist/enums.d.mts",
 			"import": "./dist/enums.mjs",
-			"require": "./dist/enums.cjs",
-			"types": "./dist/enums.d.mts"
+			"require": "./dist/enums.cjs"
 		},
 		"./schema": {
+			"types": "./dist/schema.d.mts",
 			"import": "./dist/schema.mjs",
-			"require": "./dist/schema.cjs",
-			"types": "./dist/schema.d.mts"
+			"require": "./dist/schema.cjs"
 		},
 		"./types": {
+			"types": "./dist/types.d.mts",
 			"import": "./dist/types.mjs",
-			"require": "./dist/types.cjs",
-			"types": "./dist/types.d.mts"
+			"require": "./dist/types.cjs"
 		}
 	},
 	"files": [
