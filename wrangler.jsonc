@@ -60,5 +60,11 @@
 			"0 0 * * 0"
 		]
 	},
-	"workflows": []
+	"workflows": [
+		{
+			"name": "scrape-match-detail-workflow",
+			"binding": "SCRAPE_MATCH_DETAIL",
+			"class_name": "ScrapeMatchDetailWorkflow"
+		}
+	]
 }

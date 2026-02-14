@@ -40,6 +40,7 @@ const handleLiveMatch = defineTask(async (ctx) => {
 
 	// Also upsert all matches from the page to keep statuses current
 	const db = drizzle(ctx.env.DB, { schema });
+	console.log('matches', parsed.value);
 	for (const match of parsed.value) {
 		const upsertResult = await Result.tryPromise(() =>
 			db
