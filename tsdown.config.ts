@@ -6,8 +6,8 @@ export default defineConfig({
 	entry: {
 		index: 'src/index.ts',
 		enums: 'src/enums.ts',
-		'schema/index': 'src/schema/index.ts',
+		schema: 'src/schema/index.ts',
 		types: 'src/types.ts',
 	},
-	format: 'esm',
+	format: ['esm', 'cjs'],
 });
