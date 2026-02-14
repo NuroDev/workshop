@@ -10,8 +10,8 @@
 		"db:migrate:local": "wrangler d1 migrations apply valor-data",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --test-scheduled",
-		"test:watch": "vitest",
-		"test": "vitest run"
+		"test": "vitest run",
+		"test:watch": "vitest"
 	},
 	"dependencies": {
 		"@hono/zod-openapi": "^1.2.1",
