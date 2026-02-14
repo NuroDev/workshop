@@ -23,7 +23,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 					description: 'Cursor for pagination (Match ID)',
 					example: 596_408,
 				}),
-				eventId: SelectEventSchema.shape.id.optional(),
+				eventId: z.coerce.number().pipe(SelectEventSchema.shape.id).optional(),
 				limit: z.coerce.number().int().min(1).max(100).default(25).openapi({
 					description: 'Number of results per page',
 					example: 25,
@@ -117,6 +117,115 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 			{
 				cursor: nextCursor,
 				data: rows,
+				error: null,
+			},
+			200,
+		);
+	},
+);
+
+export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
+	createRoute({
+		method: 'get',
+		middleware: [db(), rateLimit()],
+		path: '/matches/{id}',
+		request: {
+			params: z.object({
+				id: z.coerce.number().pipe(SelectMatchSchema.shape.id),
+			}),
+		},
+		responses: {
+			200: {
+				content: {
+					'application/json': {
+						schema: z.object({
+							data: SelectMatchSchema,
+							error: z.null(),
+						}),
+					},
+				},
+				description: 'Successful Response',
+			},
+			404: {
+				content: {
+					'application/json': {
+						schema: z.object({
+							data: z.null(),
+							error: z.object({
+								message: z.string(),
+							}),
+						}),
+					},
+				},
+				description: 'Match Not Found',
+			},
+			500: {
+				content: {
+					'application/json': {
+						schema: z.object({
+							data: z.null(),
+							error: z.object({
+								message: z.string(),
+							}),
+						}),
+					},
+				},
+				description: 'Internal Server Error',
+			},
+		},
+		tags: [RouteTag.MATCHES],
+	}),
+	async (c) => {
+		const { id } = c.req.valid('param');
+		const db = c.get('db');
+
+		const result = await Result.tryPromise(() =>
+			db
+				.select({
+					bestOf: matches.bestOf,
+					eventId: matches.eventId,
+					id: matches.id,
+					patch: matches.patch,
+					scheduledAt: matches.scheduledAt,
+					scoreTeam1: matches.scoreTeam1,
+					scoreTeam2: matches.scoreTeam2,
+					status: matches.status,
+					team1Id: matches.team1Id,
+					team2Id: matches.team2Id,
+					url: matches.url,
+				})
+				.from(matches)
+				.where(eq(matches.id, id))
+				.limit(1),
+		);
+		if (result.isErr()) {
+			console.error(result.error);
+			return c.json(
+				{
+					data: null,
+					error: {
+						message: 'Failed to fetch match',
+					},
+				},
+				500,
+			);
+		}
+
+		const match = result.value[0];
+		if (!match)
+			return c.json(
+				{
+					data: null,
+					error: {
+						message: 'Match not found',
+					},
+				},
+				404,
+			);
+
+		return c.json(
+			{
+				data: match,
 				error: null,
 			},
 			200,

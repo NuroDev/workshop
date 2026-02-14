@@ -345,4 +345,120 @@ describe('routes', () => {
 			expect(invalidStatusResponse.status).toBe(400);
 		});
 	});
+
+	describe('GET /matches/:id', () => {
+		beforeEach(async () => {
+			await db.delete(schema.matches);
+		});
+
+		it('should return 200 with match data when match exists', async () => {
+			await db.insert(schema.matches).values([createMatch(100)]);
+
+			const response = await client.matches[':id'].$get({
+				param: {
+					id: '100',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+
+			expect(json.data).toBeTruthy();
+			expect(json.data?.id).toBe(100);
+			expect(json.error).toBeNull();
+		});
+
+		it('should return 404 when match does not exist', async () => {
+			const response = await client.matches[':id'].$get({
+				param: {
+					id: '999',
+				},
+			});
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(404);
+
+			const json = await response.json();
+
+			expect(json.data).toBeNull();
+			expect(json.error?.message).toBe('Match not found');
+		});
+
+		it('should not include createdAt or updatedAt in response', async () => {
+			await db.insert(schema.matches).values([createMatch(100)]);
+
+			const response = await client.matches[':id'].$get({
+				param: {
+					id: '100',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+
+			expect(json.data).not.toHaveProperty('createdAt');
+			expect(json.data).not.toHaveProperty('updatedAt');
+		});
+
+		it('should return 400 for invalid ID', async () => {
+			const zeroResponse = await client.matches[':id'].$get({
+				param: {
+					id: '0',
+				},
+			});
+			expect(zeroResponse.status).toBe(400);
+
+			const negativeResponse = await client.matches[':id'].$get({
+				param: {
+					id: '-1',
+				},
+			});
+			expect(negativeResponse.status).toBe(400);
+
+			const nonNumericResponse = await client.matches[':id'].$get({
+				param: {
+					id: 'abc',
+				},
+			});
+			expect(nonNumericResponse.status).toBe(400);
+		});
+
+		it('should return all expected fields in response data', async () => {
+			await db.insert(schema.matches).values([
+				createMatch(100, {
+					bestOf: 3,
+					patch: '9.08',
+					scoreTeam1: 2,
+					scoreTeam2: 1,
+				}),
+			]);
+
+			const response = await client.matches[':id'].$get({
+				param: {
+					id: '100',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+
+			const json = await response.json();
+			const data = json.data;
+
+			expect(data).toHaveProperty('bestOf');
+			expect(data).toHaveProperty('eventId');
+			expect(data).toHaveProperty('id');
+			expect(data).toHaveProperty('patch');
+			expect(data).toHaveProperty('scheduledAt');
+			expect(data).toHaveProperty('scoreTeam1');
+			expect(data).toHaveProperty('scoreTeam2');
+			expect(data).toHaveProperty('status');
+			expect(data).toHaveProperty('team1Id');
+			expect(data).toHaveProperty('team2Id');
+			expect(data).toHaveProperty('url');
+		});
+	});
 });
