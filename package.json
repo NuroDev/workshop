@@ -33,7 +33,7 @@
 		"dev": "tsdown --watch"
 	},
 	"dependencies": {
-		"drizzle-orm": "^0.45.1"
+		"drizzle-orm": "catalog:"
 	},
 	"devDependencies": {
 		"tsdown": "catalog:"
