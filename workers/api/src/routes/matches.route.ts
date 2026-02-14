@@ -11,7 +11,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 	createRoute({
 		method: 'get',
 		middleware: [db(), rateLimit()],
-		path: '/api/v1/matches',
+		path: '/matches',
 		request: {
 			query: z.object({}),
 		},
