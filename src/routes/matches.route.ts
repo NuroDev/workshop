@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { MATCH_STATUSES } from '@valor/database';
 import { Result } from 'better-result';
 import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
@@ -27,7 +28,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 					description: 'Number of results per page',
 					example: 25,
 				}),
-				status: z.enum(['upcoming', 'live', 'completed']).optional().openapi({
+				status: z.enum(MATCH_STATUSES).optional().openapi({
 					description: 'Filter by match status',
 				}),
 			}),
