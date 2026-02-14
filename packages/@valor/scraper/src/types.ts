@@ -23,6 +23,7 @@ export interface ParsedMatchDetail {
 	bestOf?: number;
 	eventId?: number;
 	eventName?: string;
+	eventUrl?: string;
 	id: number;
 	maps: Array<ParsedMatchMap>;
 	patch?: string;

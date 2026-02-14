@@ -183,6 +183,7 @@ export function parseMatchDetail(
 			bestOf,
 			eventId,
 			eventName,
+			eventUrl: eventHref || undefined,
 			id: matchId,
 			maps,
 			patch,
