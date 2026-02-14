@@ -3,13 +3,14 @@ import { z } from 'zod';
 import { RouteTag } from '~/constants';
 
 import type { Context } from '~/types';
+import { defaultHook } from '~/utils/hono';
 
 const ResponseSchema = z.object({
 	data: z.null(),
 	error: z.null(),
 });
 
-export const healthRoute = new OpenAPIHono<Context>().openapi(
+export const healthRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		description: 'Get the healthiness of the service',
 		method: 'get',

@@ -1,25 +1,12 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-import { z } from 'zod';
 
 import { healthRoute } from '~/routes/health.route';
-import { listMatchesRoute } from '~/routes/matches.route';
+import { getMatchRoute, listMatchesRoute } from '~/routes/matches.route';
 import type { Context, ErrorResponse } from '~/types';
+import { defaultHook } from '~/utils/hono';
 
-export const app = new OpenAPIHono<Context>({
-	defaultHook: (result, c) => {
-		if (!result.success)
-			return c.json<ErrorResponse>(
-				{
-					data: null,
-					error: {
-						message: z.prettifyError(result.error),
-					},
-				},
-				400,
-			);
-	},
-})
+export const app = new OpenAPIHono<Context>({ defaultHook })
 	.route('/', healthRoute)
 	.route('/', listMatchesRoute)
 
