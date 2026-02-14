@@ -208,4 +208,4 @@ export const scheduled = new ScheduleController()
 	// Daily: Deep scrape
 	.handler('0 0 * * *', handleDaily)
 	// Weekly: All events deep
-	.handler('0 0 * * 0', handleWeekly);
+	.handler('0 0 * * 7', handleWeekly);
