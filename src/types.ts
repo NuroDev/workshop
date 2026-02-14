@@ -7,3 +7,10 @@ export interface Context {
 		db: DrizzleD1Database<typeof schema>;
 	};
 }
+
+export interface ErrorResponse {
+	data: null;
+	error: {
+		message: string;
+	};
+}
