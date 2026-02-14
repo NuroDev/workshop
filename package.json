@@ -20,6 +20,7 @@
 		"@valor/scraper": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
 		"better-result": "catalog:",
+		"drizzle-orm": "catalog:",
 		"drizzle-zod": "^0.8.3",
 		"hono": "catalog:",
 		"zod": "catalog:"
