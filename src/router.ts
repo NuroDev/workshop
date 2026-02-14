@@ -3,7 +3,7 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { z } from 'zod';
 
 import { healthRoute } from '~/routes/health.route';
-import { listMatchesRoute } from '~/routes/v1/matches.route';
+import { listMatchesRoute } from '~/routes/matches.route';
 import type { Context, ErrorResponse } from '~/types';
 
 export const app = new OpenAPIHono<Context>({
@@ -24,7 +24,7 @@ export const app = new OpenAPIHono<Context>({
 	.route('/', healthRoute)
 	.route('/', listMatchesRoute)
 
-	.doc('/spec.json', (c) => ({
+	.doc('/spec', (c) => ({
 		info: {
 			description: 'Unofficial VLR.gg API',
 			title: 'API | VLR.gg',
