@@ -6,8 +6,8 @@
 	"scripts": {
 		"cf-typegen": "wrangler types",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate:prod": "wrangler d1 migrations apply valor-data --remote",
 		"db:migrate:local": "wrangler d1 migrations apply valor-data",
+		"db:migrate:prod": "wrangler d1 migrations apply valor-data --remote",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --test-scheduled",
 		"test": "vitest run",
