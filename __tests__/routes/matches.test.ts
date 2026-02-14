@@ -50,7 +50,9 @@ describe('routes', () => {
 				.values([createMatch(100), createMatch(200), createMatch(300)]);
 
 			const response = await client.matches.$get({
-				query: { limit: '2' },
+				query: {
+					limit: '2',
+				},
 			});
 
 			expect(response.ok).toBe(true);
@@ -59,9 +61,11 @@ describe('routes', () => {
 			const json = await response.json();
 
 			expect(json.data).toHaveLength(2);
+
 			// Ordered by desc ID
-			expect(json.data[0]?.id).toBe(300);
-			expect(json.data[1]?.id).toBe(200);
+			expect(json.data?.[0]?.id).toBe(300);
+			expect(json.data?.[1]?.id).toBe(200);
+
 			// Cursor is the last returned item's ID
 			expect(json.cursor).toBe(200);
 		});
@@ -87,8 +91,8 @@ describe('routes', () => {
 			const json2 = await response2.json();
 
 			expect(json2.data).toHaveLength(2);
-			expect(json2.data[0]?.id).toBe(30);
-			expect(json2.data[1]?.id).toBe(20);
+			expect(json2.data?.[0]?.id).toBe(30);
+			expect(json2.data?.[1]?.id).toBe(20);
 			expect(json2.cursor).toBe(20);
 
 			// Use cursor to fetch next page — id < 20 returns [10]
@@ -98,7 +102,7 @@ describe('routes', () => {
 			const json3 = await response3.json();
 
 			expect(json3.data).toHaveLength(1);
-			expect(json3.data[0]?.id).toBe(10);
+			expect(json3.data?.[0]?.id).toBe(10);
 			expect(json3.cursor).toBeNull();
 		});
 

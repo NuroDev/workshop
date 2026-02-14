@@ -2,7 +2,7 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { RouteTag } from '~/constants';
 
-import type { Context, SuccessResponse } from '~/types';
+import type { Context } from '~/types';
 
 const ResponseSchema = z.object({
 	data: z.null(),
@@ -31,7 +31,7 @@ export const healthRoute = new OpenAPIHono<Context>().openapi(
 			{
 				data: null,
 				error: null,
-			} satisfies SuccessResponse<null>,
+			},
 			200,
 		),
 );
