@@ -2,10 +2,10 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { Result } from 'better-result';
 import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
-import { RouteTag } from '~/constants';
 
+import { RouteTag } from '~/constants';
 import { matches } from '~/db/schema';
-import { SelectMatchSchema } from '~/db/zod';
+import { SelectEventSchema, SelectMatchSchema } from '~/db/zod';
 import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
 import type { Context } from '~/types';
@@ -21,10 +21,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 					description: 'Cursor for pagination (Match ID)',
 					example: 596_408,
 				}),
-				eventId: z.coerce.number().positive().optional().openapi({
-					description: 'Filter by event ID',
-					example: 1234,
-				}),
+				eventId: SelectEventSchema.shape.id.optional(),
 				limit: z.coerce.number().int().min(1).max(100).default(25).openapi({
 					description: 'Number of results per page',
 					example: 25,
