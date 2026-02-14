@@ -4,11 +4,10 @@ import { z } from 'zod';
 import { RouteTag } from '~/constants';
 
 import { matches } from '~/db/schema';
-import type { Match } from '~/db/types';
 import { SelectMatchSchema } from '~/db/zod';
 import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
-import type { Context, PaginatedSuccessResponse } from '~/types';
+import type { Context } from '~/types';
 
 export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 	createRoute({
@@ -47,6 +46,20 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 				},
 				description: 'Successful Response',
 			},
+			500: {
+				content: {
+					'application/json': {
+						schema: z.object({
+							cursor: z.null(),
+							data: z.null(),
+							error: z.object({
+								message: z.string(),
+							}),
+						}),
+					},
+				},
+				description: 'Internal Server Error',
+			},
 		},
 		tags: [RouteTag.MATCHES],
 	}),
@@ -54,43 +67,57 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 		const { cursor, eventId, limit, status } = c.req.valid('query');
 		const db = c.get('db');
 
-		const conditions = new Array<SQLWrapper>();
-		if (cursor) conditions.push(lt(matches.id, cursor));
-		if (status) conditions.push(eq(matches.status, status));
-		if (eventId) conditions.push(eq(matches.eventId, eventId));
+		try {
+			const conditions = new Array<SQLWrapper>();
+			if (cursor) conditions.push(lt(matches.id, cursor));
+			if (status) conditions.push(eq(matches.status, status));
+			if (eventId) conditions.push(eq(matches.eventId, eventId));
 
-		const rows = await db
-			.select({
-				bestOf: matches.bestOf,
-				eventId: matches.eventId,
-				id: matches.id,
-				patch: matches.patch,
-				scheduledAt: matches.scheduledAt,
-				scoreTeam1: matches.scoreTeam1,
-				scoreTeam2: matches.scoreTeam2,
-				status: matches.status,
-				team1Id: matches.team1Id,
-				team2Id: matches.team2Id,
-				url: matches.url,
-			})
-			.from(matches)
-			.where(conditions.length > 0 ? and(...conditions) : undefined)
-			.orderBy(desc(matches.id))
-			.limit(limit + 1);
+			const rows = await db
+				.select({
+					bestOf: matches.bestOf,
+					eventId: matches.eventId,
+					id: matches.id,
+					patch: matches.patch,
+					scheduledAt: matches.scheduledAt,
+					scoreTeam1: matches.scoreTeam1,
+					scoreTeam2: matches.scoreTeam2,
+					status: matches.status,
+					team1Id: matches.team1Id,
+					team2Id: matches.team2Id,
+					url: matches.url,
+				})
+				.from(matches)
+				.where(conditions.length > 0 ? and(...conditions) : undefined)
+				.orderBy(desc(matches.id))
+				.limit(limit + 1);
 
-		let nextCursor: number | null = null;
-		if (rows.length > limit) {
-			rows.pop();
-			nextCursor = rows.at(-1)?.id ?? null;
+			let nextCursor: number | null = null;
+			if (rows.length > limit) {
+				rows.pop();
+				nextCursor = rows.at(-1)?.id ?? null;
+			}
+
+			return c.json(
+				{
+					cursor: nextCursor,
+					data: rows,
+					error: null,
+				},
+				200,
+			);
+		} catch (err) {
+			console.error(err);
+			return c.json(
+				{
+					cursor: null,
+					data: null,
+					error: {
+						message: 'Failed to fetch matches',
+					},
+				},
+				500,
+			);
 		}
-
-		return c.json(
-			{
-				cursor: nextCursor,
-				data: rows,
-				error: null,
-			} satisfies PaginatedSuccessResponse<Array<Match>>,
-			200,
-		);
 	},
 );
