@@ -9,6 +9,7 @@ import { defaultHook } from '~/utils/hono';
 export const app = new OpenAPIHono<Context>({ defaultHook })
 	.route('/', healthRoute)
 	.route('/', listMatchesRoute)
+	.route('/', getMatchRoute)
 
 	.doc('/spec.json', (c) => ({
 		info: {
