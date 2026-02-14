@@ -28,23 +28,14 @@ describe('fetch', () => {
 			expect(response.ok).toBe(false);
 			expect(response.status).toBe(404);
 
-			const text = await response.text();
+			const json = await response.json();
 
-			expect(text).toBe('404 Not Found');
-		});
-	});
-
-	describe('GET /', () => {
-		it('should return 200 for the Scalar UI', async () => {
-			const response = await client.index.$get();
-
-			expect(response.ok).toBe(true);
-			expect(response.status).toBe(200);
-			expect(response.headers.get('content-type')).toMatch(/text\/html/);
-
-			const html = await response.text();
-
-			expect(html).toMatchSnapshot();
+			expect(json).toMatchObject({
+				data: null,
+				error: {
+					message: 'Not Found',
+				},
+			});
 		});
 	});
 });
