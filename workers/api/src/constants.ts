@@ -1,4 +1,4 @@
 export const RouteTag = {
 	MATCHES: 'Matches',
-	SYSTEM: 'System',
+	SERVICE: 'Service',
 } as const;
