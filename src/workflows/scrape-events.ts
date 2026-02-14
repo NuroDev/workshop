@@ -72,7 +72,5 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<Env, ScrapeEventsPa
 					});
 			}
 		});
-
-		console.log(`ScrapeEvents complete: ${allEvents.length} events upserted`);
 	}
 }
