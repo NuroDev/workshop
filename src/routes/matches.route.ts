@@ -9,8 +9,9 @@ import { SelectEventSchema, SelectMatchSchema } from '~/db/zod';
 import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
 import type { Context } from '~/types';
+import { defaultHook } from '~/utils/hono';
 
-export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
+export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
 		middleware: [db(), rateLimit()],
