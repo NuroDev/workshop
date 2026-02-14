@@ -11,6 +11,9 @@
 		"enable_nodejs_perf_hooks_module",
 		"enable_nodejs_tty_module"
 	],
+	"limits": {
+		"subrequests": 10000
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {
