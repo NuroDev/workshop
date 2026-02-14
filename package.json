@@ -7,6 +7,7 @@
 			"better-result": "^2.7.0",
 			"hono": "^4.7.10",
 			"tsdown": "^0.20.3",
+			"typescript": "^5.5.2",
 			"vitest": "^3.2.4",
 			"zod": "^4.3.6"
 		},
