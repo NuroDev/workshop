@@ -12,7 +12,13 @@
 		"enable_nodejs_tty_module"
 	],
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"logs": {
+			"enabled": true
+		},
+		"traces": {
+			"enabled": true
+		}
 	},
 	"d1_databases": [
 		{
