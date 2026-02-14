@@ -1,11 +1,14 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
 import { RouteTag } from '~/constants';
 
-import { SelectMatch } from '~/db/zod';
+import { matches } from '~/db/schema';
+import type { Match } from '~/db/types';
+import { SelectMatchSchema } from '~/db/zod';
 import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
-import type { Context, SuccessResponse } from '~/types';
+import type { Context, PaginatedSuccessResponse } from '~/types';
 
 export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 	createRoute({
@@ -13,14 +16,31 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 		middleware: [db(), rateLimit()],
 		path: '/matches',
 		request: {
-			query: z.object({}),
+			query: z.object({
+				cursor: z.coerce.number().positive().optional().openapi({
+					description: 'Cursor for pagination (Match ID)',
+					example: 596_408,
+				}),
+				eventId: z.coerce.number().positive().optional().openapi({
+					description: 'Filter by event ID',
+					example: 1234,
+				}),
+				limit: z.coerce.number().int().min(1).max(100).default(25).openapi({
+					description: 'Number of results per page',
+					example: 25,
+				}),
+				status: z.enum(['upcoming', 'live', 'completed']).optional().openapi({
+					description: 'Filter by match status',
+				}),
+			}),
 		},
 		responses: {
 			200: {
 				content: {
 					'application/json': {
 						schema: z.object({
-							data: z.array(SelectMatch),
+							cursor: z.number().nullable(),
+							data: z.array(SelectMatchSchema),
 							error: z.null(),
 						}),
 					},
@@ -31,14 +51,45 @@ export const listMatchesRoute = new OpenAPIHono<Context>().openapi(
 		tags: [RouteTag.MATCHES],
 	}),
 	async (c) => {
-		const _query = c.req.valid('query');
-		const _db = c.get('db');
+		const { cursor, eventId, limit, status } = c.req.valid('query');
+		const db = c.get('db');
 
-		return c.json<SuccessResponse<Array<z.infer<typeof SelectMatch>>>>(
+		const conditions = new Array<SQLWrapper>();
+		if (cursor) conditions.push(lt(matches.id, cursor));
+		if (status) conditions.push(eq(matches.status, status));
+		if (eventId) conditions.push(eq(matches.eventId, eventId));
+
+		const rows = await db
+			.select({
+				bestOf: matches.bestOf,
+				eventId: matches.eventId,
+				id: matches.id,
+				patch: matches.patch,
+				scheduledAt: matches.scheduledAt,
+				scoreTeam1: matches.scoreTeam1,
+				scoreTeam2: matches.scoreTeam2,
+				status: matches.status,
+				team1Id: matches.team1Id,
+				team2Id: matches.team2Id,
+				url: matches.url,
+			})
+			.from(matches)
+			.where(conditions.length > 0 ? and(...conditions) : undefined)
+			.orderBy(desc(matches.id))
+			.limit(limit + 1);
+
+		let nextCursor: number | null = null;
+		if (rows.length > limit) {
+			rows.pop();
+			nextCursor = rows.at(-1)?.id ?? null;
+		}
+
+		return c.json(
 			{
-				data: [],
+				cursor: nextCursor,
+				data: rows,
 				error: null,
-			},
+			} satisfies PaginatedSuccessResponse<Array<Match>>,
 			200,
 		);
 	},
