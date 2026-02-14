@@ -3,112 +3,12 @@ import { client } from '@valor/vlr-client';
 import { drizzle } from 'drizzle-orm/d1';
 
 import * as schema from '~/db/schema';
+import { defineTask, ScheduleController } from '~/utils/scheduled';
 
 /**
  * @todo Add documentation
  */
-export async function handleScheduled(
-	event: ScheduledController,
-	env: Env,
-): Promise<void> {
-	switch (event.cron) {
-		// Every minute: live match tracking
-		case '* * * * *':
-			await trackLiveMatches(env);
-			break;
-
-		// Every 30 min: upcoming matches, events, news
-		case '*/30 * * * *':
-			await env.SCRAPE_MATCH_LIST.create({
-				id: `upcoming-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-					type: 'upcoming',
-				},
-			});
-			await env.SCRAPE_EVENTS.create({
-				id: `events-frequent-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-				},
-			});
-			await env.SCRAPE_NEWS.create({
-				id: `news-frequent-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-				},
-			});
-			break;
-
-		// Every 2 hours: recent results + events
-		case '0 */2 * * *':
-			await env.SCRAPE_MATCH_LIST.create({
-				id: `results-2h-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 3,
-					type: 'results',
-				},
-			});
-			await env.SCRAPE_EVENTS.create({
-				id: `events-2h-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-				},
-			});
-			break;
-
-		// Every 6 hours: deeper scrape
-		case '0 */6 * * *':
-			await env.SCRAPE_EVENTS.create({
-				id: `events-6h-${Date.now()}`,
-				params: {
-					startPage: 3,
-					endPage: 10,
-				},
-			});
-			await env.SCRAPE_NEWS.create({
-				id: `news-6h-${Date.now()}`,
-				params: {
-					startPage: 3,
-					endPage: 10,
-				},
-			});
-			break;
-
-		// Daily: deep scrape
-		case '0 0 * * *':
-			await env.SCRAPE_MATCH_LIST.create({
-				id: `results-daily-${Date.now()}`,
-				params: {
-					startPage: 4,
-					endPage: 10,
-					type: 'results',
-				},
-			});
-			break;
-
-		// Weekly: all events deep
-		case '0 0 * * 0':
-			await env.SCRAPE_EVENTS.create({
-				id: `events-weekly-${Date.now()}`,
-				params: {
-					startPage: 3,
-					endPage: 20,
-				},
-			});
-			break;
-	}
-}
-
-/**
- * @todo Add documentation
- */
-async function trackLiveMatches(env: Env): Promise<void> {
+const handleLiveMatch = defineTask(async (ctx) => {
 	const response = await client.matches.$get({
 		query: {},
 	});
@@ -122,7 +22,7 @@ async function trackLiveMatches(env: Env): Promise<void> {
 
 	for (const match of liveMatches) {
 		try {
-			await env.SCRAPE_MATCH_DETAIL.create({
+			await ctx.env.SCRAPE_MATCH_DETAIL.create({
 				id: `live-match-${match.id}`,
 				params: {
 					matchId: match.id,
@@ -158,4 +58,120 @@ async function trackLiveMatches(env: Env): Promise<void> {
 				target: schema.matches.id,
 			});
 	}
-}
+});
+
+/**
+ * @todo Add documentation
+ */
+const handleUpcoming = defineTask(async (ctx) => {
+	await Promise.all([
+		ctx.env.SCRAPE_MATCH_LIST.create({
+			id: `upcoming-${Date.now()}`,
+			params: {
+				startPage: 1,
+				endPage: 2,
+				type: 'upcoming',
+			},
+		}),
+		ctx.env.SCRAPE_EVENTS.create({
+			id: `events-frequent-${Date.now()}`,
+			params: {
+				startPage: 1,
+				endPage: 2,
+			},
+		}),
+		ctx.env.SCRAPE_NEWS.create({
+			id: `news-frequent-${Date.now()}`,
+			params: {
+				startPage: 1,
+				endPage: 2,
+			},
+		}),
+	]);
+});
+
+/**
+ * @todo Add documentation
+ */
+const handleRecent = defineTask(async (ctx) => {
+	await Promise.all([
+		ctx.env.SCRAPE_MATCH_LIST.create({
+			id: `results-2h-${Date.now()}`,
+			params: {
+				startPage: 1,
+				endPage: 3,
+				type: 'results',
+			},
+		}),
+		ctx.env.SCRAPE_EVENTS.create({
+			id: `events-2h-${Date.now()}`,
+			params: {
+				startPage: 1,
+				endPage: 2,
+			},
+		}),
+	]);
+});
+
+/**
+ * @todo Add documentation
+ */
+const handleHalfDay = defineTask(async (ctx) => {
+	await Promise.all([
+		ctx.env.SCRAPE_EVENTS.create({
+			id: `events-6h-${Date.now()}`,
+			params: {
+				startPage: 3,
+				endPage: 10,
+			},
+		}),
+		ctx.env.SCRAPE_NEWS.create({
+			id: `news-6h-${Date.now()}`,
+			params: {
+				startPage: 3,
+				endPage: 10,
+			},
+		}),
+	]);
+});
+
+/**
+ * @todo Add documentation
+ */
+const handleDaily = defineTask(async (ctx) => {
+	await ctx.env.SCRAPE_MATCH_LIST.create({
+		id: `results-daily-${Date.now()}`,
+		params: {
+			startPage: 4,
+			endPage: 10,
+			type: 'results',
+		},
+	});
+});
+
+/**
+ * @todo Add documentation
+ */
+const handleWeekly = defineTask(async (ctx) => {
+	await ctx.env.SCRAPE_EVENTS.create({
+		id: `events-weekly-${Date.now()}`,
+		params: {
+			startPage: 3,
+			endPage: 20,
+		},
+	});
+});
+
+export const scheduled = new ScheduleController()
+	// Every minute: Live match tracking
+	.handler('* * * * *', handleLiveMatch)
+	// Every 30 min: Upcoming matches, events, news
+	.handler('*/30 * * * *', handleUpcoming)
+	// Every 2 hours: Recent results + events
+	.handler('0 */2 * * *', handleRecent)
+	// Every 6 hours: Deeper scrape
+	.handler('0 */6 * * *', handleHalfDay)
+	// Daily: Deep scrape
+	.handler('0 0 * * *', handleDaily)
+	// Weekly: All events deep
+	.handler('0 0 * * 0', handleWeekly);
