@@ -1,13 +1,3 @@
-CREATE TABLE `articles` (
-	`created_at` integer NOT NULL,
-	`id` integer PRIMARY KEY NOT NULL,
-	`published_at` text,
-	`region` text,
-	`title` text NOT NULL,
-	`updated_at` integer NOT NULL,
-	`url` text NOT NULL
-);
---> statement-breakpoint
 CREATE TABLE `events` (
 	`created_at` integer NOT NULL,
 	`date_end` text,
