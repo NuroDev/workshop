@@ -40,6 +40,16 @@ const router = new Hono()
 		),
 	)
 	.get(
+		'/event/:id/:slug',
+		zValidator(
+			'param',
+			z.object({
+				id: z.string(),
+				slug: z.string(),
+			}),
+		),
+	)
+	.get(
 		'/:id/:slug',
 		zValidator(
 			'param',
