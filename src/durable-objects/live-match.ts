@@ -43,18 +43,17 @@ export class LiveMatch extends DurableObject {
 	}
 
 	public async init(matchId: number) {
-		// Persist `matchId` so the alarm handler can read it
 		await this.ctx.storage.put('matchId', matchId);
 
-		const existingAlarm = await this.ctx.storage.getAlarm();
-		if (!existingAlarm) {
-			await this.ctx.storage.setAlarm(Date.now() + 1_000);
+		// Clear completed state so the DO re-bootstraps from the DB
+		const state = await this.getState();
+		if (state?.phase === 'completed') {
+			await this.ctx.storage.delete('state');
 		}
 
-		return {
-			alarmScheduled: true,
-			existingAlarm: existingAlarm ? new Date(existingAlarm).toISOString() : null,
-		};
+		// Always clear and re-set to avoid stale alarms after restarts
+		await this.ctx.storage.deleteAlarm();
+		await this.ctx.storage.setAlarm(Date.now() + 1_000);
 	}
 
 	public async alarm(): Promise<void> {
