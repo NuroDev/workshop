@@ -1,7 +1,7 @@
 {
 	"version": "6",
 	"dialect": "sqlite",
-	"id": "0e088704-3827-42af-b460-ad551240e23a",
+	"id": "f68522f5-0c57-4afe-b0ff-3408d3de5ebc",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"tables": {
 		"events": {
@@ -110,7 +110,7 @@
 				},
 				"duration": {
 					"name": "duration",
-					"type": "text",
+					"type": "integer",
 					"primaryKey": false,
 					"notNull": false,
 					"autoincrement": false
