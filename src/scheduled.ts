@@ -1,71 +1,26 @@
-import { parseMatchList } from '@valor/scraper';
-import { client } from '@valor/vlr-client';
 import { Result } from 'better-result';
-import { drizzle } from 'drizzle-orm/d1';
 
-import * as schema from '~/db/schema';
 import { defineTask, ScheduleController } from '~/utils/scheduled';
 
 /**
- * @TODO(@nurodev) Add documentation
+ * Pings the LiveMatchTracker Durable Object to ensure it is alive
+ * and has an alarm scheduled. Acts as a safety net — if the DO ever
+ * stops (hibernation, error), this 30-min cron restarts it.
  */
-const handleLiveMatch = defineTask(async (ctx) => {
-	const fetchResult = await Result.tryPromise(() => client.matches.$get({ query: {} }));
-	if (fetchResult.isErr())
-		throw new Error('Failed to fetch match list', {
-			cause: fetchResult.error,
+const handleWakeLiveTracker = defineTask(async (ctx) => {
+	const stub = ctx.env.LIVE_MATCH_TRACKER.getByName('singleton');
+	const result = await Result.tryPromise(() =>
+		stub.fetch(new Request('http://do/trigger')),
+	);
+	if (result.isErr())
+		throw new Error('Failed to wake LiveMatchTracker DO', {
+			cause: result.error,
 		});
 
-	const response = fetchResult.value;
-	if (!response.ok) return;
+	if (!result.value.ok)
+		throw new Error(`LiveMatchTracker DO returned HTTP ${result.value.status}`);
 
-	const html = await response.text();
-
-	const parsed = parseMatchList(html);
-	if (parsed.isErr()) return;
-
-	const liveMatches = parsed.value.filter((m) => m.status === 'live');
-	for (const match of liveMatches) {
-		await Result.tryPromise(() =>
-			ctx.env.SCRAPE_MATCH_DETAIL.create({
-				id: `live-match-${match.id}-${Date.now()}`,
-				params: {
-					matchId: match.id,
-					slug: match.slug,
-				},
-			}),
-		);
-	}
-
-	// Also upsert all matches from the page to keep statuses current
-	const db = drizzle(ctx.env.DB, { schema });
-	for (const match of parsed.value) {
-		const upsertResult = await Result.tryPromise(() =>
-			db
-				.insert(schema.matches)
-				.values({
-					id: match.id,
-					scoreTeam1: match.team1.score,
-					scoreTeam2: match.team2.score,
-					status: match.status,
-					updatedAt: new Date(),
-					url: match.url,
-				})
-				.onConflictDoUpdate({
-					set: {
-						scoreTeam1: match.team1.score,
-						scoreTeam2: match.team2.score,
-						status: match.status,
-						updatedAt: new Date(),
-					},
-					target: schema.matches.id,
-				}),
-		);
-		if (upsertResult.isErr())
-			throw new Error(`Failed to upsert match ${match.id}:`, {
-				cause: upsertResult.error,
-			});
-	}
+	console.info('[scheduled] LiveMatchTracker DO is alive');
 });
 
 /**
@@ -201,9 +156,8 @@ const handleWeekly = defineTask(async (ctx) => {
 });
 
 export const scheduled = new ScheduleController()
-	// Every minute: Live match tracking
-	.handler('* * * * *', handleLiveMatch)
-	// Every 30 min: Upcoming matches, events, news
+	// Every 30 min: Upcoming matches, events, news + wake live tracker DO
+	.handler('*/30 * * * *', handleWakeLiveTracker)
 	.handler('*/30 * * * *', handleUpcoming)
 	// Every 2 hours: Recent results + events
 	.handler('0 */2 * * *', handleRecent)
