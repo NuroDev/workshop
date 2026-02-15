@@ -3,7 +3,6 @@ import type { Match } from '@valor/database';
 import { extractSlugFromUrl } from '@valor/scraper';
 import { Result } from 'better-result';
 import { eq } from 'drizzle-orm';
-import { Hono } from 'hono/tiny';
 
 import { db, schema } from '~/db';
 
@@ -43,36 +42,19 @@ export class LiveMatch extends DurableObject {
 		await this.ctx.storage.put('state', state);
 	}
 
-	private extractMatchId(): number | null {
-		const name = this.ctx.id.name;
-		if (!name) return null;
+	public async init(matchId: number) {
+		// Persist `matchId` so the alarm handler can read it
+		await this.ctx.storage.put('matchId', matchId);
 
-		const match = name.match(/^match-(\d+)$/);
-		return match ? Number(match[1]) : null;
-	}
+		const existingAlarm = await this.ctx.storage.getAlarm();
+		if (!existingAlarm) {
+			await this.ctx.storage.setAlarm(Date.now() + 1_000);
+		}
 
-	public async fetch(request: Request): Promise<Response> {
-		return new Hono()
-			.get('/trigger', async (c) => {
-				const existingAlarm = await this.ctx.storage.getAlarm();
-				if (!existingAlarm) {
-					await this.ctx.storage.setAlarm(Date.now() + 1_000);
-				}
-
-				return c.json({
-					alarmScheduled: true,
-					existingAlarm: existingAlarm
-						? new Date(existingAlarm).toISOString()
-						: null,
-				});
-			})
-			.get('/status', async (c) => {
-				const state = await this.getState();
-				return c.json({
-					state,
-				});
-			})
-			.fetch(request);
+		return {
+			alarmScheduled: true,
+			existingAlarm: existingAlarm ? new Date(existingAlarm).toISOString() : null,
+		};
 	}
 
 	public async alarm(): Promise<void> {
@@ -80,9 +62,9 @@ export class LiveMatch extends DurableObject {
 
 		// Bootstrap: First alarm, no state yet
 		if (!state) {
-			const matchId = this.extractMatchId();
+			const matchId = await this.ctx.storage.get<number>('matchId');
 			if (!matchId) {
-				console.error('[LiveMatch] Could not extract matchId from DO name');
+				console.error('[LiveMatch] No matchId found in storage');
 				return;
 			}
 

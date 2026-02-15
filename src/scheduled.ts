@@ -33,8 +33,7 @@ const handleLiveMatches = defineTask(async (ctx) => {
 	await Promise.all(
 		matches.map(async (match) => {
 			const stub = ctx.env.LIVE_MATCH.getByName(`match-${match.id}`);
-			const promise = stub.fetch(new Request('http://do/trigger'));
-			const result = await Result.tryPromise(() => promise);
+			const result = await Result.tryPromise(() => stub.init(match.id));
 			if (result.isErr()) {
 				console.error(
 					`[scheduled:error] Failed to spawn \`LiveMatch\` DO for match ${match.id}:`,
