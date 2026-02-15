@@ -10,7 +10,7 @@ export const matchMaps = sqliteTable(
 		createdAt: integer('created_at', { mode: 'timestamp' })
 			.notNull()
 			.$defaultFn(() => new Date()),
-		duration: text('duration'),
+		duration: integer('duration'),
 		id: integer('id').primaryKey({ autoIncrement: true }),
 		mapName: text('map_name'),
 		mapNumber: integer('map_number').notNull(),
