@@ -46,17 +46,16 @@ const handleLiveMatch = defineTask(async (ctx) => {
 				.insert(schema.matches)
 				.values({
 					id: match.id,
-					scheduledAt: match.scheduledAt,
-					scoreTeam1: match.scoreTeam1,
-					scoreTeam2: match.scoreTeam2,
+					scoreTeam1: match.team1.score,
+					scoreTeam2: match.team2.score,
 					status: match.status,
 					updatedAt: new Date(),
 					url: match.url,
 				})
 				.onConflictDoUpdate({
 					set: {
-						scoreTeam1: match.scoreTeam1,
-						scoreTeam2: match.scoreTeam2,
+						scoreTeam1: match.team1.score,
+						scoreTeam2: match.team2.score,
 						status: match.status,
 						updatedAt: new Date(),
 					},
