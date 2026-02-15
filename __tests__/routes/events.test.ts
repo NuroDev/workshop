@@ -1,13 +1,11 @@
 import { env } from 'cloudflare:test';
-import { drizzle } from 'drizzle-orm/d1';
 import { testClient } from 'hono/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import * as schema from '~/db/schema';
+import { db, schema } from '~/db';
 import { app } from '~/router';
 
 const client = testClient(app, env);
-const db = drizzle(env.DB, { schema });
 
 function createEvent(
 	id: number,

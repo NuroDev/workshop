@@ -4,9 +4,9 @@ import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { RouteTag } from '~/constants';
+import { db } from '~/db';
 import { news } from '~/db/schema';
 import { SelectNewsSchema } from '~/db/zod';
-import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
@@ -15,7 +15,7 @@ import { defaultHook } from '~/utils/hono';
 export const listNewsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [db(), rateLimit()],
+		middleware: [rateLimit()],
 		path: '/news',
 		request: {
 			query: z.object({
@@ -59,7 +59,6 @@ export const listNewsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	}),
 	async (c) => {
 		const { cursor, limit, region } = c.req.valid('query');
-		const db = c.get('db');
 
 		const conditions = new Array<SQLWrapper>();
 		if (cursor) conditions.push(lt(news.id, cursor));
@@ -114,7 +113,7 @@ export const listNewsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 export const getNewsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [db(), rateLimit()],
+		middleware: [rateLimit()],
 		path: '/news/{id}',
 		request: {
 			params: z.object({
@@ -154,7 +153,6 @@ export const getNewsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	}),
 	async (c) => {
 		const { id } = c.req.valid('param');
-		const db = c.get('db');
 
 		const result = await Result.tryPromise(() =>
 			db
