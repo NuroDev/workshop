@@ -19,8 +19,6 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 	ScrapeMatchDetailParams
 > {
 	async run(event: WorkflowEvent<ScrapeMatchDetailParams>, step: WorkflowStep) {
-		const start = performance.now();
-
 		const { matchId, slug } = event.payload;
 
 		const html = await step.do('fetch-match-detail', async () => {
@@ -239,8 +237,5 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 				}
 			}
 		});
-
-		const end = performance.now();
-		console.log(`Completed workflow in ${end - start} milliseconds`);
 	}
 }
