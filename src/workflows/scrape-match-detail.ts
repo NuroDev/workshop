@@ -77,7 +77,7 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 					})
 					.onConflictDoUpdate({
 						set: {
-							title: matchData.eventName!,
+							title: matchData.eventName as string,
 							updatedAt: new Date(),
 						},
 						target: schema.events.id,
