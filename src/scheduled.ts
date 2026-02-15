@@ -26,10 +26,9 @@ const handleLiveMatch = defineTask(async (ctx) => {
 
 	const liveMatches = parsed.value.filter((m) => m.status === 'live');
 	for (const match of liveMatches) {
-		// Workflow with this ID already running is expected — ignore errors
 		await Result.tryPromise(() =>
 			ctx.env.SCRAPE_MATCH_DETAIL.create({
-				id: `live-match-${match.id}`,
+				id: `live-match-${match.id}-${Date.now()}`,
 				params: {
 					matchId: match.id,
 					slug: match.slug,
