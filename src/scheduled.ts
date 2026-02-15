@@ -11,10 +11,10 @@ import { defineTask, ScheduleController } from '~/utils/scheduled';
  */
 const handleLiveMatch = defineTask(async (ctx) => {
 	const fetchResult = await Result.tryPromise(() => client.matches.$get({ query: {} }));
-	if (fetchResult.isErr()) {
-		console.error('Failed to fetch match list:', fetchResult.error);
-		return;
-	}
+	if (fetchResult.isErr())
+		throw new Error('Failed to fetch match list', {
+			cause: fetchResult.error,
+		});
 
 	const response = fetchResult.value;
 	if (!response.ok) return;
