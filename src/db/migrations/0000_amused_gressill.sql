@@ -15,7 +15,7 @@ CREATE TABLE `events` (
 --> statement-breakpoint
 CREATE TABLE `match_maps` (
 	`created_at` integer NOT NULL,
-	`duration` text,
+	`duration` integer,
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`map_name` text,
 	`map_number` integer NOT NULL,
