@@ -1,26 +1,48 @@
 import { Result } from 'better-result';
+import { and, eq, gte, lte, or } from 'drizzle-orm';
 
+import { db, schema } from '~/db';
 import { defineTask, ScheduleController } from '~/utils/scheduled';
 
 /**
- * Pings the LiveMatchTracker Durable Object to ensure it is alive
- * and has an alarm scheduled. Acts as a safety net — if the DO ever
- * stops (hibernation, error), this 30-min cron restarts it.
+ * Queries for upcoming & live matches, then spawns (or wakes)
+ * a per-match `LiveMatch` Durable Object for each one.
  */
-const handleWakeLiveTracker = defineTask(async (ctx) => {
-	const stub = ctx.env.LIVE_MATCH_TRACKER.getByName('singleton');
-	const result = await Result.tryPromise(() =>
-		stub.fetch(new Request('http://do/trigger')),
+const handleLiveMatches = defineTask(async (ctx) => {
+	const now = new Date();
+	const soon = new Date(now.getTime() + 35 * 60_000);
+
+	const matches = await db
+		.select({
+			id: schema.matches.id,
+		})
+		.from(schema.matches)
+		.where(
+			or(
+				and(
+					eq(schema.matches.status, 'upcoming'),
+					gte(schema.matches.scheduledAt, now.toISOString()),
+					lte(schema.matches.scheduledAt, soon.toISOString()),
+				),
+				eq(schema.matches.status, 'live'),
+			),
+		);
+
+	console.info(`[scheduled:info] Spawning ${matches.length} match tracker DO(s)`);
+
+	await Promise.all(
+		matches.map(async (match) => {
+			const stub = ctx.env.LIVE_MATCH.getByName(`match-${match.id}`);
+			const promise = stub.fetch(new Request('http://do/trigger'));
+			const result = await Result.tryPromise(() => promise);
+			if (result.isErr()) {
+				console.error(
+					`[scheduled:error] Failed to spawn \`LiveMatch\` DO for match ${match.id}:`,
+					result.error.message,
+				);
+			}
+		}),
 	);
-	if (result.isErr())
-		throw new Error('Failed to wake LiveMatchTracker DO', {
-			cause: result.error,
-		});
-
-	if (!result.value.ok)
-		throw new Error(`LiveMatchTracker DO returned HTTP ${result.value.status}`);
-
-	console.info('[scheduled] LiveMatchTracker DO is alive');
 });
 
 /**
@@ -156,8 +178,8 @@ const handleWeekly = defineTask(async (ctx) => {
 });
 
 export const scheduled = new ScheduleController()
-	// Every 30 min: Upcoming matches, events, news + wake live tracker DO
-	.handler('*/30 * * * *', handleWakeLiveTracker)
+	// Every 30 min: Upcoming matches, events, news + spawn live match tracking DOs
+	.handler('*/30 * * * *', handleLiveMatches)
 	.handler('*/30 * * * *', handleUpcoming)
 	// Every 2 hours: Recent results + events
 	.handler('0 */2 * * *', handleRecent)
