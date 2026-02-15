@@ -143,8 +143,8 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 	duration: (s) =>
 		s.openapi({
-			description: 'Map duration',
-			example: '32:15',
+			description: 'Map duration in seconds',
+			example: 1935,
 		}),
 	id: (s) =>
 		s.positive().openapi({
