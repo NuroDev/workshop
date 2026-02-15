@@ -25,6 +25,20 @@
 			"migrations_table": "__drizzle_migrations"
 		}
 	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "LIVE_MATCH_TRACKER",
+				"class_name": "LiveMatchTracker"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_classes": ["LiveMatchTracker"]
+		}
+	],
 	"ratelimits": [
 		{
 			"name": "RATE_LIMITER",
@@ -37,10 +51,7 @@
 	],
 	"triggers": {
 		"crons": [
-			// Every minute: Live match tracking
-			"* * * * *",
-
-			// Every 30 min: Upcoming matches, events, news, etc
+			// Every 30 min: Upcoming matches, events, news + wake live tracker DO
 			"*/30 * * * *",
 
 			// Every 2 hours: Recent results + events
