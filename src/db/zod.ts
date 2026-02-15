@@ -20,51 +20,53 @@ const { createInsertSchema, createSelectSchema } = createSchemaFactory({
 export const SelectEventSchema = createSelectSchema(events, {
 	dateEnd: (s) =>
 		s.openapi({
-			description: 'End date of the event',
+			description: 'End date of the event (YYYY-MM-DD)',
 			example: '2025-03-15',
 		}),
 	dateStart: (s) =>
 		s.openapi({
-			description: 'Start date of the event',
+			description: 'Start date of the event (YYYY-MM-DD)',
 			example: '2025-03-01',
 		}),
 	id: (s) =>
 		s.positive().openapi({
 			description: 'VLR.gg event ID',
-			example: 1234,
+			example: 2097,
 		}),
 	logo: (s) =>
 		s.url().openapi({
 			description: 'URL to the event logo image',
+			example: 'https://owcdn.net/img/63067806d167d.png',
 		}),
 	prize: (s) =>
 		s.openapi({
-			description: 'Prize pool',
-			example: '$100,000',
+			description: 'Prize pool amount',
+			example: '$1,000,000',
 		}),
 	region: (s) =>
 		s.openapi({
-			description: 'Event region',
-			example: 'North America',
+			description: 'Geographic region of the event',
+			example: 'International',
 		}),
 	status: (s) =>
 		s.openapi({
-			description: 'Current event status',
+			description: 'Current event status: upcoming, ongoing, or completed',
+			example: 'completed',
 		}),
 	tier: (s) =>
 		s.openapi({
-			description: 'Event tier',
+			description: 'Event tier (S, A, B, C, D)',
 			example: 'S',
 		}),
 	title: (s) =>
 		s.min(1).openapi({
 			description: 'Event name',
-			example: 'VCT Masters Tokyo',
+			example: 'Champions Tour 2025: Masters Bangkok',
 		}),
 	url: (s) =>
 		s.min(1).openapi({
 			description: 'VLR.gg event page path',
-			example: '/event/1234/vct-masters-tokyo',
+			example: '/event/2097/champions-tour-2025-masters-bangkok',
 		}),
 })
 	.omit({
@@ -79,13 +81,13 @@ export const SelectEventSchema = createSelectSchema(events, {
 export const SelectMatchSchema = createSelectSchema(matches, {
 	bestOf: (s) =>
 		s.openapi({
-			description: 'Best-of series format',
+			description: 'Best-of series format (1, 3, or 5)',
 			example: 3,
 		}),
 	eventId: (s) =>
 		s.openapi({
-			description: 'ID of the parent event',
-			example: 1234,
+			description: 'VLR.gg event ID of the parent event',
+			example: 2097,
 		}),
 	id: (s) =>
 		s.positive().int().openapi({
@@ -94,26 +96,28 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 		}),
 	patch: (s) =>
 		s.openapi({
-			description: 'Game patch version',
-			example: '9.08',
+			description: 'Valorant game patch version',
+			example: '12.00',
 		}),
 	scheduledAt: (s) =>
 		s.openapi({
-			description: 'Scheduled match start time',
+			description: 'Scheduled match start time (ISO 8601 datetime)',
+			example: '2025-03-01T18:00:00Z',
 		}),
 	scoreTeam1: (s) =>
 		s.min(0).openapi({
-			description: 'Maps won by team 1',
+			description: 'Number of maps won by team 1',
 			example: 2,
 		}),
 	scoreTeam2: (s) =>
 		s.min(0).openapi({
-			description: 'Maps won by team 2',
+			description: 'Number of maps won by team 2',
 			example: 1,
 		}),
 	status: (s) =>
 		s.openapi({
-			description: 'Current match status',
+			description: 'Current match status: upcoming, live, or completed',
+			example: 'completed',
 		}),
 	team1Id: (s) =>
 		s.openapi({
@@ -128,7 +132,7 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 	url: (s) =>
 		s.min(1).openapi({
 			description: 'VLR.gg match page path',
-			example: '/596408/team-a-vs-team-b',
+			example: '/596408/mibr-vs-furia',
 		}),
 })
 	.omit({
@@ -144,15 +148,17 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 	duration: (s) =>
 		s.openapi({
 			description: 'Map duration in seconds',
-			example: 1935,
+			example: 2340,
 		}),
 	id: (s) =>
 		s.positive().openapi({
 			description: 'Auto-incremented map record ID',
+			example: 1,
 		}),
 	mapName: (s) =>
 		s.openapi({
-			description: 'Name of the map played',
+			description:
+				'Name of the Valorant map played (e.g. Abyss, Ascent, Bind, Breeze, Fracture, Haven, Icebox, Lotus, Pearl, Split, Sunset)',
 			example: 'Lotus',
 		}),
 	mapNumber: (s) =>
@@ -162,7 +168,8 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		}),
 	matchId: (s) =>
 		s.positive().openapi({
-			description: 'Parent match ID',
+			description: 'VLR.gg match ID of the parent match',
+			example: 596408,
 		}),
 	scoreTeam1: (s) =>
 		s.openapi({
@@ -171,15 +178,18 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		}),
 	scoreTeam1Atk: (s) =>
 		s.openapi({
-			description: 'Attack rounds won by team 1',
+			description: 'Rounds won by team 1 on attack side',
+			example: 7,
 		}),
 	scoreTeam1Def: (s) =>
 		s.openapi({
-			description: 'Defense rounds won by team 1',
+			description: 'Rounds won by team 1 on defense side',
+			example: 6,
 		}),
 	scoreTeam1Ot: (s) =>
 		s.openapi({
 			description: 'Overtime rounds won by team 1',
+			example: 0,
 		}),
 	scoreTeam2: (s) =>
 		s.openapi({
@@ -188,15 +198,18 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		}),
 	scoreTeam2Atk: (s) =>
 		s.openapi({
-			description: 'Attack rounds won by team 2',
+			description: 'Rounds won by team 2 on attack side',
+			example: 3,
 		}),
 	scoreTeam2Def: (s) =>
 		s.openapi({
-			description: 'Defense rounds won by team 2',
+			description: 'Rounds won by team 2 on defense side',
+			example: 6,
 		}),
 	scoreTeam2Ot: (s) =>
 		s.openapi({
 			description: 'Overtime rounds won by team 2',
+			example: 0,
 		}),
 })
 	.omit({
@@ -216,18 +229,18 @@ export const SelectNewsSchema = createSelectSchema(news, {
 		}),
 	publishedAt: (s) =>
 		s.openapi({
-			description: 'Publication date',
-			example: 'February 9, 2026',
+			description: 'Publication date (YYYY-MM-DD)',
+			example: '2025-03-01',
 		}),
 	region: (s) =>
 		s.openapi({
-			description: 'News region',
+			description: 'Geographic region the article relates to',
 			example: 'North America',
 		}),
 	title: (s) =>
 		s.min(1).openapi({
-			description: 'Article title',
-			example: 'VCT Americas 2026 kicks off next week',
+			description: 'Article headline',
+			example: 'VCT Americas 2025 kicks off next week',
 		}),
 	url: (s) =>
 		s.min(1).openapi({
@@ -262,7 +275,8 @@ export const SelectPlayerSchema = createSelectSchema(players, {
 		}),
 	teamId: (s) =>
 		s.openapi({
-			description: 'Current team ID',
+			description: "VLR.gg team ID of the player's current team",
+			example: 2593,
 		}),
 	url: (s) =>
 		s.openapi({
@@ -282,7 +296,7 @@ export const SelectPlayerSchema = createSelectSchema(players, {
 export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMapStats, {
 	acs: (s) =>
 		s.openapi({
-			description: 'Average Combat Score',
+			description: 'Average Combat Score per round',
 			example: 256.3,
 		}),
 	adr: (s) =>
@@ -292,64 +306,69 @@ export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMap
 		}),
 	agent: (s) =>
 		s.openapi({
-			description: 'Agent played',
+			description: 'Valorant agent played this map',
 			example: 'Jett',
 		}),
 	assists: (s) =>
 		s.openapi({
-			description: 'Number of assists',
+			description: 'Total assists',
 			example: 4,
 		}),
 	deaths: (s) =>
 		s.openapi({
-			description: 'Number of deaths',
+			description: 'Total deaths',
 			example: 12,
 		}),
 	firstDeaths: (s) =>
 		s.openapi({
-			description: 'First deaths',
+			description: 'Number of rounds where this player died first',
 			example: 3,
 		}),
 	firstKills: (s) =>
 		s.openapi({
-			description: 'First kills',
+			description: 'Number of rounds where this player got the first kill',
 			example: 5,
 		}),
 	hsPercent: (s) =>
 		s.openapi({
-			description: 'Headshot percentage (0-100)',
+			description: 'Headshot percentage (0.0-100.0)',
 			example: 28.5,
 		}),
 	id: (s) =>
 		s.positive().openapi({
 			description: 'Auto-incremented stat record ID',
+			example: 1,
 		}),
 	kast: (s) =>
 		s.openapi({
-			description: 'Kill/Assist/Survive/Trade percentage (0-100)',
+			description:
+				'Percentage of rounds with a Kill, Assist, Survived, or Traded (0.0-100.0)',
 			example: 75.0,
 		}),
 	kills: (s) =>
 		s.openapi({
-			description: 'Number of kills',
+			description: 'Total kills',
 			example: 22,
 		}),
 	mapId: (s) =>
 		s.positive().openapi({
-			description: 'Parent match map ID',
+			description: 'ID of the parent match map record',
+			example: 1,
 		}),
 	playerId: (s) =>
 		s.positive().openapi({
-			description: 'Player ID',
+			description: 'VLR.gg player ID',
+			example: 2716,
 		}),
 	plusMinus: (s) =>
 		s.openapi({
-			description: 'Kill/death differential',
+			description: 'Kill/death differential (kills minus deaths)',
 			example: 10,
 		}),
 	teamId: (s) =>
 		s.openapi({
-			description: 'Team ID the player played for',
+			description: 'VLR.gg team ID of the team the player played for',
+			example: 2593,
 		}),
 })
 	.omit({
@@ -370,6 +389,7 @@ export const SelectTeamSchema = createSelectSchema(teams, {
 	logo: (s) =>
 		s.url().openapi({
 			description: 'URL to the team logo image',
+			example: 'https://owcdn.net/img/62a40cc2b5e29.png',
 		}),
 	name: (s) =>
 		s.min(1).openapi({
@@ -378,13 +398,13 @@ export const SelectTeamSchema = createSelectSchema(teams, {
 		}),
 	region: (s) =>
 		s.openapi({
-			description: 'Team region',
+			description: 'Geographic region of the team',
 			example: 'North America',
 		}),
 	url: (s) =>
 		s.openapi({
 			description: 'VLR.gg team page path',
-			example: '/team/2593/sentinels',
+			example: '/team/2593/fnatic',
 		}),
 })
 	.omit({
