@@ -5,8 +5,8 @@ import {
 } from 'cloudflare:workers';
 import { type ParsedMatchListItem, parseMatchList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
-import { drizzle } from 'drizzle-orm/d1';
-import * as schema from '~/db/schema';
+
+import { db, schema } from '~/db';
 
 interface ScrapeMatchListParams {
 	endPage: number;
@@ -20,8 +20,6 @@ export class ScrapeMatchListWorkflow extends WorkflowEntrypoint<
 > {
 	async run(event: WorkflowEvent<ScrapeMatchListParams>, step: WorkflowStep) {
 		const { endPage, startPage, type } = event.payload;
-
-		const db = drizzle(this.env.DB, { schema });
 
 		const allMatches = new Array<ParsedMatchListItem>();
 		for (let page = startPage; page <= endPage; page++) {

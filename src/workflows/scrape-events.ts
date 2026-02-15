@@ -5,8 +5,8 @@ import {
 } from 'cloudflare:workers';
 import { type ParsedEventListItem, parseEventList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
-import { drizzle } from 'drizzle-orm/d1';
-import * as schema from '~/db/schema';
+
+import { db, schema } from '~/db';
 
 interface ScrapeEventsParams {
 	startPage: number;
@@ -16,8 +16,6 @@ interface ScrapeEventsParams {
 export class ScrapeEventsWorkflow extends WorkflowEntrypoint<Env, ScrapeEventsParams> {
 	async run(event: WorkflowEvent<ScrapeEventsParams>, step: WorkflowStep) {
 		const { endPage, startPage } = event.payload;
-
-		const db = drizzle(this.env.DB, { schema });
 
 		const allEvents = new Array<ParsedEventListItem>();
 		for (let page = startPage; page <= endPage; page++) {

@@ -5,8 +5,8 @@ import {
 } from 'cloudflare:workers';
 import { type ParsedNewsItem, parseNewsList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
-import { drizzle } from 'drizzle-orm/d1';
-import * as schema from '~/db/schema';
+
+import { db, schema } from '~/db';
 
 interface ScrapeNewsParams {
 	endPage: number;
@@ -16,8 +16,6 @@ interface ScrapeNewsParams {
 export class ScrapeNewsWorkflow extends WorkflowEntrypoint<Env, ScrapeNewsParams> {
 	async run(event: WorkflowEvent<ScrapeNewsParams>, step: WorkflowStep) {
 		const { endPage, startPage } = event.payload;
-
-		const db = drizzle(this.env.DB, { schema });
 
 		const allNews = new Array<ParsedNewsItem>();
 		for (let page = startPage; page <= endPage; page++) {

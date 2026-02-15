@@ -6,8 +6,8 @@ import {
 import { parseMatchDetail } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
 import { and, eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/d1';
-import * as schema from '~/db/schema';
+
+import { db, schema } from '~/db';
 
 interface ScrapeMatchDetailParams {
 	matchId: number;
@@ -19,9 +19,9 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 	ScrapeMatchDetailParams
 > {
 	async run(event: WorkflowEvent<ScrapeMatchDetailParams>, step: WorkflowStep) {
-		const { matchId, slug } = event.payload;
+		const start = performance.now();
 
-		const db = drizzle(this.env.DB, { schema });
+		const { matchId, slug } = event.payload;
 
 		const html = await step.do('fetch-match-detail', async () => {
 			const response = await client[':id'][':slug'].$get({
@@ -70,8 +70,8 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 				await db
 					.insert(schema.events)
 					.values({
-						id: matchData.eventId!,
-						title: matchData.eventName!,
+						id: matchData.eventId as number,
+						title: matchData.eventName as string,
 						updatedAt: new Date(),
 						url: matchData.eventUrl ?? `/event/${matchData.eventId}`,
 					})
@@ -239,5 +239,8 @@ export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
 				}
 			}
 		});
+
+		const end = performance.now();
+		console.log(`Completed workflow in ${end - start} milliseconds`);
 	}
 }

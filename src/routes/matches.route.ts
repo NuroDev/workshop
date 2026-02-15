@@ -5,9 +5,9 @@ import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { RouteTag } from '~/constants';
+import { db } from '~/db';
 import { matches } from '~/db/schema';
 import { SelectEventSchema, SelectMatchSchema } from '~/db/zod';
-import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
@@ -16,7 +16,7 @@ import { defaultHook } from '~/utils/hono';
 export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [db(), rateLimit()],
+		middleware: [rateLimit()],
 		path: '/matches',
 		request: {
 			query: z.object({
@@ -60,7 +60,6 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 	}),
 	async (c) => {
 		const { cursor, eventId, limit, status } = c.req.valid('query');
-		const db = c.get('db');
 
 		const conditions = new Array<SQLWrapper>();
 		if (cursor) conditions.push(lt(matches.id, cursor));
@@ -122,7 +121,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [db(), rateLimit()],
+		middleware: [rateLimit()],
 		path: '/matches/{id}',
 		request: {
 			params: z.object({
@@ -162,7 +161,6 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	}),
 	async (c) => {
 		const { id } = c.req.valid('param');
-		const db = c.get('db');
 
 		const result = await Result.tryPromise(() =>
 			db

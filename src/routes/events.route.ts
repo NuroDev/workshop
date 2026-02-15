@@ -5,9 +5,9 @@ import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { RouteTag } from '~/constants';
+import { db } from '~/db';
 import { events } from '~/db/schema';
 import { SelectEventSchema } from '~/db/zod';
-import { db } from '~/middleware/db';
 import { rateLimit } from '~/middleware/rate-limit';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
@@ -16,7 +16,7 @@ import { defaultHook } from '~/utils/hono';
 export const listEventsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [db(), rateLimit()],
+		middleware: [rateLimit()],
 		path: '/events',
 		request: {
 			query: z.object({
@@ -63,7 +63,6 @@ export const listEventsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi
 	}),
 	async (c) => {
 		const { cursor, limit, region, status } = c.req.valid('query');
-		const db = c.get('db');
 
 		const conditions = new Array<SQLWrapper>();
 		if (cursor) conditions.push(lt(events.id, cursor));
@@ -124,7 +123,7 @@ export const listEventsRoute = new OpenAPIHono<Context>({ defaultHook }).openapi
 export const getEventRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [db(), rateLimit()],
+		middleware: [rateLimit()],
 		path: '/events/{id}',
 		request: {
 			params: z.object({
@@ -164,7 +163,6 @@ export const getEventRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	}),
 	async (c) => {
 		const { id } = c.req.valid('param');
-		const db = c.get('db');
 
 		const result = await Result.tryPromise(() =>
 			db
