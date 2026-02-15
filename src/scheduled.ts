@@ -62,9 +62,10 @@ const handleLiveMatch = defineTask(async (ctx) => {
 					target: schema.matches.id,
 				}),
 		);
-		if (upsertResult.isErr()) {
-			console.error(`Failed to upsert match ${match.id}:`, upsertResult.error);
-		}
+		if (upsertResult.isErr())
+			throw new Error(`Failed to upsert match ${match.id}:`, {
+				cause: upsertResult.error,
+			});
 	}
 });
 
@@ -98,9 +99,10 @@ const handleUpcoming = defineTask(async (ctx) => {
 			}),
 		]),
 	);
-	if (result.isErr()) {
-		console.error('Failed to dispatch upcoming workflows:', result.error);
-	}
+	if (result.isErr())
+		throw new Error('Failed to dispatch upcoming workflows:', {
+			cause: result.error,
+		});
 });
 
 /**
@@ -126,9 +128,10 @@ const handleRecent = defineTask(async (ctx) => {
 			}),
 		]),
 	);
-	if (result.isErr()) {
-		console.error('Failed to dispatch recent workflows:', result.error);
-	}
+	if (result.isErr())
+		throw new Error('Failed to dispatch recent workflows:', {
+			cause: result.error,
+		});
 });
 
 /**
@@ -153,9 +156,10 @@ const handleHalfDay = defineTask(async (ctx) => {
 			}),
 		]),
 	);
-	if (result.isErr()) {
-		console.error('Failed to dispatch half-day workflows:', result.error);
-	}
+	if (result.isErr())
+		throw new Error('Failed to dispatch half-day workflows:', {
+			cause: result.error,
+		});
 });
 
 /**
@@ -172,9 +176,10 @@ const handleDaily = defineTask(async (ctx) => {
 			},
 		}),
 	);
-	if (result.isErr()) {
-		console.error('Failed to dispatch daily workflow:', result.error);
-	}
+	if (result.isErr())
+		throw new Error('Failed to dispatch daily workflow:', {
+			cause: result.error,
+		});
 });
 
 /**
@@ -190,9 +195,10 @@ const handleWeekly = defineTask(async (ctx) => {
 			},
 		}),
 	);
-	if (result.isErr()) {
-		console.error('Failed to dispatch weekly workflow:', result.error);
-	}
+	if (result.isErr())
+		throw new Error('Failed to dispatch weekly workflow:', {
+			cause: result.error,
+		});
 });
 
 export const scheduled = new ScheduleController()
