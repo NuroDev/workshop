@@ -39,6 +39,12 @@ export class ScrapeEventsWorkflow extends WorkflowEntrypoint<Env, ScrapeEventsPa
 			allEvents.push(...events);
 		}
 
+		// TODO(@nurodev) Enrich events with ISO dates by fetching event detail
+		// pages (using parseEventDetail). List pages omit the year from dates
+		// (e.g. "Aug 16" instead of "2025-08-16"). The detail page parser and
+		// VlrClient route (/event/:id/:slug) are already implemented — just need
+		// to wire them in here before the upsert step.
+
 		await step.do('upsert-events', async () => {
 			for (const evt of allEvents) {
 				await db
