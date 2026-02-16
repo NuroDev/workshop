@@ -66,12 +66,12 @@
 		},
 		{
 			"binding": "SCRAPE_MATCH",
-			"class_name": "ScrapeMatchDetailWorkflow",
+			"class_name": "ScrapeMatchWorkflow",
 			"name": "scrape-match"
 		},
 		{
 			"binding": "SCRAPE_MATCHES",
-			"class_name": "ScrapeMatchListWorkflow",
+			"class_name": "ScrapeMatchesWorkflow",
 			"name": "scrape-matches"
 		}
 	]
