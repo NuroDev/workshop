@@ -47,64 +47,63 @@ const handleLiveMatches = defineTask(async (ctx) => {
 /**
  * @TODO(@nurodev) Add documentation
  */
-const handleUpcoming = defineTask(async (ctx) => {
-	const result = await Result.tryPromise(() =>
-		Promise.all([
-			ctx.env.SCRAPE_MATCHES.create({
-				id: `upcoming-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-					type: 'upcoming',
-				},
-			}),
-			ctx.env.SCRAPE_EVENTS.create({
-				id: `events-frequent-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-				},
-			}),
-		]),
-	);
-	if (result.isErr())
-		throw new Error('Failed to dispatch upcoming workflows:', {
-			cause: result.error,
-		});
+const handleUpcomingEvents = defineTask(async (ctx) => {
+	await ctx.env.SCRAPE_EVENTS.create({
+		id: `events-frequent-${Date.now()}`,
+		params: {
+			startPage: 1,
+			endPage: 2,
+		},
+	});
 });
 
 /**
  * @TODO(@nurodev) Add documentation
  */
-const handleRecent = defineTask(async (ctx) => {
-	const result = await Result.tryPromise(() =>
-		Promise.all([
-			ctx.env.SCRAPE_MATCHES.create({
-				id: `results-2h-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 3,
-					type: 'results',
-				},
-			}),
-			ctx.env.SCRAPE_EVENTS.create({
-				id: `events-2h-${Date.now()}`,
-				params: {
-					startPage: 1,
-					endPage: 2,
-				},
-			}),
-		]),
-	);
-	if (result.isErr())
-		throw new Error('Failed to dispatch recent workflows:', {
-			cause: result.error,
-		});
+const handleUpcomingMatches = defineTask(async (ctx) => {
+	await ctx.env.SCRAPE_MATCHES.create({
+		id: `upcoming-${Date.now()}`,
+		params: {
+			startPage: 1,
+			endPage: 2,
+			type: 'upcoming',
+		},
+	});
+});
+
+/**
+ * @TODO(@nurodev) Add documentation
+ */
+const handleRecentEvents = defineTask(async (ctx) => {
+	await ctx.env.SCRAPE_EVENTS.create({
+		id: `events-2h-${Date.now()}`,
+		params: {
+			startPage: 1,
+			endPage: 2,
+		},
+	});
+});
+
+/**
+ * @TODO(@nurodev) Add documentation
+ */
+const handleRecentMatches = defineTask(async (ctx) => {
+	await ctx.env.SCRAPE_MATCHES.create({
+		id: `results-2h-${Date.now()}`,
+		params: {
+			startPage: 1,
+			endPage: 3,
+			type: 'results',
+		},
+	});
 });
 
 export const scheduled = new ScheduleController()
-	// Every 30 min: Upcoming matches, events + spawn live match tracking DOs
+	// Every 30 min
 	.handler('*/30 * * * *', handleLiveMatches)
-	.handler('*/30 * * * *', handleUpcoming)
-	// Every 2 hours: Recent results + events (safety net for missed live matches)
-	.handler('0 */2 * * *', handleRecent);
+	.handler('*/30 * * * *', handleUpcomingEvents)
+	.handler('*/30 * * * *', handleUpcomingMatches)
+
+	// Every 2 hours (Safety net for missed live matches)
+	.handler('0 */2 * * *', handleRecentEvents)
+	.handler('0 */2 * * *', handleRecentMatches);
