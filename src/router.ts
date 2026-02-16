@@ -31,15 +31,6 @@ const router = new Hono()
 		),
 	)
 	.get(
-		'/news',
-		zValidator(
-			'query',
-			z.object({
-				page: z.string().optional(),
-			}),
-		),
-	)
-	.get(
 		'/event/:id/:slug',
 		zValidator(
 			'param',
