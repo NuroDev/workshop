@@ -45,7 +45,8 @@ const handleLiveMatches = defineTask(async (ctx) => {
 });
 
 /**
- * @TODO(@nurodev) Add documentation
+ * Scrapes the first 2 pages of VLR.gg events to keep upcoming
+ * event data fresh.
  */
 const handleUpcomingEvents = defineTask(async (ctx) => {
 	await ctx.env.SCRAPE_EVENTS.create({
@@ -58,7 +59,8 @@ const handleUpcomingEvents = defineTask(async (ctx) => {
 });
 
 /**
- * @TODO(@nurodev) Add documentation
+ * Scrapes the first 2 pages of upcoming matches from VLR.gg
+ * to discover newly scheduled matches.
  */
 const handleUpcomingMatches = defineTask(async (ctx) => {
 	await ctx.env.SCRAPE_MATCHES.create({
@@ -72,7 +74,8 @@ const handleUpcomingMatches = defineTask(async (ctx) => {
 });
 
 /**
- * @TODO(@nurodev) Add documentation
+ * Safety-net scrape of events every 2 hours to catch any
+ * updates missed by the more frequent 30-minute cycle.
  */
 const handleRecentEvents = defineTask(async (ctx) => {
 	await ctx.env.SCRAPE_EVENTS.create({
@@ -85,7 +88,9 @@ const handleRecentEvents = defineTask(async (ctx) => {
 });
 
 /**
- * @TODO(@nurodev) Add documentation
+ * Safety-net scrape of recent match results (3 pages) every
+ * 2 hours to backfill any completed matches missed by the
+ * live match tracker.
  */
 const handleRecentMatches = defineTask(async (ctx) => {
 	await ctx.env.SCRAPE_MATCHES.create({
@@ -99,11 +104,11 @@ const handleRecentMatches = defineTask(async (ctx) => {
 });
 
 export const scheduled = new ScheduleController()
-	// Every 30 min
+	// Every 30 mins
 	.handler('*/30 * * * *', handleLiveMatches)
 	.handler('*/30 * * * *', handleUpcomingEvents)
 	.handler('*/30 * * * *', handleUpcomingMatches)
 
-	// Every 2 hours (Safety net for missed live matches)
+	// Every 2 hours
 	.handler('0 */2 * * *', handleRecentEvents)
 	.handler('0 */2 * * *', handleRecentMatches);
