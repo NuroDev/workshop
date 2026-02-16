@@ -4,7 +4,6 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { getEventRoute, listEventsRoute } from '~/routes/events.route';
 import { healthRoute } from '~/routes/health.route';
 import { getMatchRoute, listMatchesRoute } from '~/routes/matches.route';
-import { getNewsRoute, listNewsRoute } from '~/routes/news.route';
 import type { Context, ErrorResponse } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -20,10 +19,6 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 	// Matches
 	.route('/', listMatchesRoute)
 	.route('/', getMatchRoute)
-
-	// News
-	.route('/', listNewsRoute)
-	.route('/', getNewsRoute)
 
 	// OpenAPI
 	.doc('/spec.json', (c) => ({
