@@ -60,7 +60,8 @@ export class ScrapeMatchWorkflow extends WorkflowEntrypoint<Env, ScrapeMatchPara
 			}
 		});
 
-		if (matchData.eventId && matchData.eventName) {
+		const isValidEvent = matchData.eventId && matchData.eventName;
+		if (isValidEvent) {
 			await step.do('upsert-event', async () => {
 				await db
 					.insert(schema.events)
