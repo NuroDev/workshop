@@ -10,4 +10,3 @@ export { LiveMatch } from '~/durable-objects/live-match';
 export { ScrapeEventsWorkflow } from '~/workflows/scrape-events';
 export { ScrapeMatchDetailWorkflow } from '~/workflows/scrape-match-detail';
 export { ScrapeMatchListWorkflow } from '~/workflows/scrape-match-list';
-export { ScrapeNewsWorkflow } from '~/workflows/scrape-news';

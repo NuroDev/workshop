@@ -5,7 +5,6 @@ import {
 	events,
 	matches,
 	matchMaps,
-	news,
 	playerMatchMapStats,
 	players,
 	teams,
@@ -221,42 +220,6 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		description: 'A Valorant esports match map',
 	});
 
-export const SelectNewsSchema = createSelectSchema(news, {
-	id: (s) =>
-		s.positive().openapi({
-			description: 'VLR.gg news article ID',
-			example: 5678,
-		}),
-	publishedAt: (s) =>
-		s.openapi({
-			description: 'Publication date (YYYY-MM-DD)',
-			example: '2025-03-01',
-		}),
-	region: (s) =>
-		s.openapi({
-			description: 'Geographic region the article relates to',
-			example: 'North America',
-		}),
-	title: (s) =>
-		s.min(1).openapi({
-			description: 'Article headline',
-			example: 'VCT Americas 2025 kicks off next week',
-		}),
-	url: (s) =>
-		s.min(1).openapi({
-			description: 'VLR.gg news article path',
-			example: '/5678/vct-americas-2026-kicks-off',
-		}),
-})
-	.omit({
-		createdAt: true,
-		updatedAt: true,
-	})
-	.openapi('News', {
-		title: 'News',
-		description: 'A VLR.gg news article',
-	});
-
 export const SelectPlayerSchema = createSelectSchema(players, {
 	id: (s) =>
 		s.positive().openapi({
@@ -448,12 +411,6 @@ export const InsertMatchMapSchema = createInsertSchema(matchMaps, {
 	scoreTeam2Atk: (s) => s.min(0),
 	scoreTeam2Def: (s) => s.min(0),
 	scoreTeam2Ot: (s) => s.min(0),
-});
-
-export const InsertNewsSchema = createInsertSchema(news, {
-	id: (s) => s.positive(),
-	title: (s) => s.min(1),
-	url: (s) => s.min(1),
 });
 
 export const InsertPlayerSchema = createInsertSchema(players, {

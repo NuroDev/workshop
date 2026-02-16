@@ -51,20 +51,11 @@
 	],
 	"triggers": {
 		"crons": [
-			// Every 30 min: Upcoming matches, events, news + spawn live match tracking DOs
+			// Every 30 min: Upcoming matches, events + spawn live match tracking DOs
 			"*/30 * * * *",
 
 			// Every 2 hours: Recent results + events
-			"0 */2 * * *",
-
-			// Every 6 hours: Deeper scrape
-			"0 */6 * * *",
-
-			// Daily: Deep scrape
-			"0 0 * * *",
-
-			// Weekly: All events deep
-			"0 0 * * 7"
+			"0 */2 * * *"
 		]
 	},
 	"workflows": [
@@ -82,11 +73,6 @@
 			"binding": "SCRAPE_MATCH_LIST",
 			"class_name": "ScrapeMatchListWorkflow",
 			"name": "scrape-match-list-workflow"
-		},
-		{
-			"binding": "SCRAPE_NEWS",
-			"class_name": "ScrapeNewsWorkflow",
-			"name": "scrape-news-workflow"
 		}
 	]
 }
