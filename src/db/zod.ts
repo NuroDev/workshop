@@ -379,6 +379,75 @@ export const SelectTeamSchema = createSelectSchema(teams, {
 		description: 'A Valorant esports team',
 	});
 
+// ─── Composite Schemas (Enriched Responses) ─────────────────────────
+
+const MatchTeamSchema = SelectTeamSchema.pick({
+	id: true,
+	logo: true,
+	name: true,
+}).openapi('MatchTeam', {
+	description: 'Inline team summary for match responses',
+	title: 'Match Team',
+});
+
+const MatchEventSchema = SelectEventSchema.pick({
+	id: true,
+	logo: true,
+	title: true,
+}).openapi('MatchEvent', {
+	description: 'Inline event summary for match responses',
+	title: 'Match Event',
+});
+
+export const MatchListItemSchema = SelectMatchSchema.omit({
+	eventId: true,
+	team1Id: true,
+	team2Id: true,
+})
+	.extend({
+		event: MatchEventSchema.nullable(),
+		team1: MatchTeamSchema.nullable(),
+		team2: MatchTeamSchema.nullable(),
+	})
+	.openapi('MatchListItem', {
+		description: 'A match with inline team and event details',
+		title: 'Match List Item',
+	});
+
+export const MatchDetailPlayerStatSchema = SelectPlayerMatchMapStatsSchema.omit({
+	mapId: true,
+})
+	.extend({
+		player: SelectPlayerSchema.pick({
+			id: true,
+			name: true,
+		}),
+	})
+	.openapi('MatchDetailPlayerStat', {
+		description: 'Player statistics for a single map with inline player info',
+		title: 'Match Detail Player Stat',
+	});
+
+export const MatchDetailMapSchema = SelectMatchMapSchema.omit({
+	matchId: true,
+})
+	.extend({
+		playerStats: z.array(MatchDetailPlayerStatSchema),
+	})
+	.openapi('MatchDetailMap', {
+		description: 'A map result with per-player stats',
+		title: 'Match Detail Map',
+	});
+
+export const MatchDetailSchema = MatchListItemSchema.omit({})
+	.extend({
+		maps: z.array(MatchDetailMapSchema),
+	})
+	.openapi('MatchDetail', {
+		description: 'Full match detail with maps and player stats',
+		title: 'Match Detail',
+	});
+
 // ─── Insert Schemas ──────────────────────────────────────────────────
 
 export const InsertEventSchema = createInsertSchema(events, {

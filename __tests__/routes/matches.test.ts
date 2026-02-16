@@ -19,11 +19,25 @@ function createMatch(
 	};
 }
 
+function createTeam(
+	id: number,
+	overrides: Partial<typeof schema.teams.$inferInsert> = {},
+) {
+	return {
+		id,
+		name: `Team ${id}`,
+		...overrides,
+	};
+}
+
 describe('routes', () => {
 	describe('GET /matches', () => {
 		beforeEach(async () => {
+			await db.delete(schema.playerMatchMapStats);
+			await db.delete(schema.matchMaps);
 			await db.delete(schema.matches);
 			await db.delete(schema.events);
+			await db.delete(schema.teams);
 		});
 
 		it('should return 200 with empty data when no matches exist', async () => {
@@ -155,7 +169,7 @@ describe('routes', () => {
 
 			expect(response.status).toBe(200);
 			expect(json.data).toHaveLength(2);
-			expect(json.data?.every((m) => m.eventId === 100)).toBe(true);
+			expect(json.data?.every((m) => m.event?.id === 100)).toBe(true);
 		});
 
 		it('should combine `status` and `eventId` filters', async () => {
@@ -342,11 +356,84 @@ describe('routes', () => {
 			});
 			expect(invalidStatusResponse.status).toBe(400);
 		});
+
+		it('should include inline team and event objects', async () => {
+			await db.insert(schema.teams).values([
+				createTeam(10, {
+					name: 'Sentinels',
+					logo: 'https://example.com/sen.png',
+				}),
+				createTeam(20, {
+					name: 'Fnatic',
+					logo: 'https://example.com/fnc.png',
+				}),
+			]);
+			await db.insert(schema.events).values([
+				{
+					id: 100,
+					title: 'Masters',
+					url: '/event/100',
+					logo: 'https://example.com/masters.png',
+				},
+			]);
+			await db.insert(schema.matches).values([
+				createMatch(1, {
+					team1Id: 10,
+					team2Id: 20,
+					eventId: 100,
+				}),
+			]);
+
+			const response = await client.matches.$get({ query: {} });
+
+			expect(response.ok).toBe(true);
+
+			const json = await response.json();
+			const match = json.data?.[0];
+
+			expect(match?.team1).toEqual({
+				id: 10,
+				logo: 'https://example.com/sen.png',
+				name: 'Sentinels',
+			});
+			expect(match?.team2).toEqual({
+				id: 20,
+				logo: 'https://example.com/fnc.png',
+				name: 'Fnatic',
+			});
+			expect(match?.event).toEqual({
+				id: 100,
+				logo: 'https://example.com/masters.png',
+				title: 'Masters',
+			});
+
+			// Should not have raw FK fields
+			expect(match).not.toHaveProperty('eventId');
+			expect(match).not.toHaveProperty('team1Id');
+			expect(match).not.toHaveProperty('team2Id');
+		});
+
+		it('should return null for team/event when not set', async () => {
+			await db.insert(schema.matches).values([createMatch(1)]);
+
+			const response = await client.matches.$get({ query: {} });
+			const json = await response.json();
+			const match = json.data?.[0];
+
+			expect(match?.team1).toBeNull();
+			expect(match?.team2).toBeNull();
+			expect(match?.event).toBeNull();
+		});
 	});
 
 	describe('GET /matches/:id', () => {
 		beforeEach(async () => {
+			await db.delete(schema.playerMatchMapStats);
+			await db.delete(schema.matchMaps);
 			await db.delete(schema.matches);
+			await db.delete(schema.events);
+			await db.delete(schema.teams);
+			await db.delete(schema.players);
 		});
 
 		it('should return 200 with match data when match exists', async () => {
@@ -425,6 +512,147 @@ describe('routes', () => {
 			expect(nonNumericResponse.status).toBe(400);
 		});
 
+		it('should return enriched match detail with maps and player stats', async () => {
+			await db.insert(schema.teams).values([
+				createTeam(10, {
+					name: 'Sentinels',
+				}),
+				createTeam(20, {
+					name: 'Fnatic',
+				}),
+			]);
+			await db.insert(schema.events).values([
+				{
+					id: 100,
+					title: 'Masters',
+					url: '/event/100',
+				},
+			]);
+			await db.insert(schema.players).values([
+				{
+					id: 1,
+					name: 'TenZ',
+				},
+				{
+					id: 2,
+					name: 'Boaster',
+				},
+			]);
+			await db.insert(schema.matches).values([
+				createMatch(500, {
+					bestOf: 3,
+					team1Id: 10,
+					team2Id: 20,
+					eventId: 100,
+					scoreTeam1: 2,
+					scoreTeam2: 1,
+				}),
+			]);
+			await db.insert(schema.matchMaps).values([
+				{
+					matchId: 500,
+					mapNumber: 1,
+					mapName: 'Lotus',
+					scoreTeam1: 13,
+					scoreTeam2: 9,
+				},
+			]);
+
+			// Get the auto-incremented map ID
+			const maps = await db.query.matchMaps.findMany({
+				where: (m, { eq }) => eq(m.matchId, 500),
+			});
+			const mapId = maps[0]?.id as number;
+
+			await db.insert(schema.playerMatchMapStats).values([
+				{
+					acs: 256.3,
+					adr: 162.5,
+					agent: 'Jett',
+					assists: 4,
+					deaths: 12,
+					firstDeaths: 3,
+					firstKills: 5,
+					hsPercent: 28.5,
+					kast: 75.0,
+					kills: 22,
+					mapId,
+					playerId: 1,
+					plusMinus: 10,
+					teamId: 10,
+				},
+				{
+					acs: 180.0,
+					adr: 130.0,
+					agent: 'Sova',
+					assists: 8,
+					deaths: 18,
+					firstDeaths: 5,
+					firstKills: 2,
+					hsPercent: 22.0,
+					kast: 65.0,
+					kills: 15,
+					mapId,
+					playerId: 2,
+					plusMinus: -3,
+					teamId: 20,
+				},
+			]);
+
+			const response = await client.matches[':id'].$get({
+				param: {
+					id: '500',
+				},
+			});
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
+			const json = await response.json();
+			const data = json.data;
+
+			// Inline team and event objects
+			expect(data?.team1).toEqual(
+				expect.objectContaining({
+					id: 10,
+					name: 'Sentinels',
+				}),
+			);
+			expect(data?.team2).toEqual(
+				expect.objectContaining({
+					id: 20,
+					name: 'Fnatic',
+				}),
+			);
+			expect(data?.event).toEqual(
+				expect.objectContaining({
+					id: 100,
+					title: 'Masters',
+				}),
+			);
+
+			// Maps array
+			expect(data?.maps).toHaveLength(1);
+			expect(data?.maps?.[0]?.mapName).toBe('Lotus');
+			expect(data?.maps?.[0]?.scoreTeam1).toBe(13);
+
+			// Player stats within map
+			const stats = data?.maps?.[0]?.playerStats;
+			expect(stats).toHaveLength(2);
+
+			// Stats ordered by ACS desc
+			expect(stats?.[0]?.player?.name).toBe('TenZ');
+			expect(stats?.[0]?.acs).toBe(256.3);
+			expect(stats?.[1]?.player?.name).toBe('Boaster');
+
+			// No raw FK fields
+			expect(data).not.toHaveProperty('eventId');
+			expect(data).not.toHaveProperty('team1Id');
+			expect(data).not.toHaveProperty('team2Id');
+			expect(data?.maps?.[0]).not.toHaveProperty('matchId');
+			expect(stats?.[0]).not.toHaveProperty('mapId');
+		});
+
 		it('should return all expected fields in response data', async () => {
 			await db.insert(schema.matches).values([
 				createMatch(100, {
@@ -447,15 +675,16 @@ describe('routes', () => {
 			const data = json.data;
 
 			expect(data).toHaveProperty('bestOf');
-			expect(data).toHaveProperty('eventId');
+			expect(data).toHaveProperty('event');
 			expect(data).toHaveProperty('id');
+			expect(data).toHaveProperty('maps');
 			expect(data).toHaveProperty('patch');
 			expect(data).toHaveProperty('scheduledAt');
 			expect(data).toHaveProperty('scoreTeam1');
 			expect(data).toHaveProperty('scoreTeam2');
 			expect(data).toHaveProperty('status');
-			expect(data).toHaveProperty('team1Id');
-			expect(data).toHaveProperty('team2Id');
+			expect(data).toHaveProperty('team1');
+			expect(data).toHaveProperty('team2');
 			expect(data).toHaveProperty('url');
 		});
 	});
