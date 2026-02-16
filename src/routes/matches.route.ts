@@ -1,13 +1,18 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { MATCH_STATUSES } from '@valor/database';
 import { Result } from 'better-result';
-import { and, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
+import { and, asc, desc, eq, lt, type SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { RouteTag } from '~/constants';
 import { db } from '~/db';
-import { matches } from '~/db/schema';
-import { SelectEventSchema, SelectMatchSchema } from '~/db/zod';
+import { matches, matchMaps, playerMatchMapStats } from '~/db/schema';
+import {
+	MatchDetailSchema,
+	MatchListItemSchema,
+	SelectEventSchema,
+	SelectMatchSchema,
+} from '~/db/zod';
 import { rateLimit } from '~/middleware/rate-limit';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
@@ -40,7 +45,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 					'application/json': {
 						schema: z.object({
 							cursor: z.number().nullable(),
-							data: z.array(SelectMatchSchema),
+							data: z.array(MatchListItemSchema),
 							error: z.null(),
 						}),
 					},
@@ -67,24 +72,41 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 		if (eventId) conditions.push(eq(matches.eventId, eventId));
 
 		const result = await Result.tryPromise(() =>
-			db
-				.select({
-					bestOf: matches.bestOf,
-					eventId: matches.eventId,
-					id: matches.id,
-					patch: matches.patch,
-					scheduledAt: matches.scheduledAt,
-					scoreTeam1: matches.scoreTeam1,
-					scoreTeam2: matches.scoreTeam2,
-					status: matches.status,
-					team1Id: matches.team1Id,
-					team2Id: matches.team2Id,
-					url: matches.url,
-				})
-				.from(matches)
-				.where(conditions.length > 0 ? and(...conditions) : undefined)
-				.orderBy(desc(matches.id))
-				.limit(limit + 1),
+			db.query.matches.findMany({
+				columns: {
+					createdAt: false,
+					eventId: false,
+					team1Id: false,
+					team2Id: false,
+					updatedAt: false,
+				},
+				limit: limit + 1,
+				orderBy: [desc(matches.id)],
+				where: conditions.length > 0 ? and(...conditions) : undefined,
+				with: {
+					event: {
+						columns: {
+							id: true,
+							logo: true,
+							title: true,
+						},
+					},
+					team1: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
+						},
+					},
+					team2: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
+						},
+					},
+				},
+			}),
 		);
 		if (result.isErr()) {
 			console.error(result.error);
@@ -133,7 +155,7 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 				content: {
 					'application/json': {
 						schema: z.object({
-							data: SelectMatchSchema,
+							data: MatchDetailSchema,
 							error: z.null(),
 						}),
 					},
@@ -163,23 +185,65 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 		const { id } = c.req.valid('param');
 
 		const result = await Result.tryPromise(() =>
-			db
-				.select({
-					bestOf: matches.bestOf,
-					eventId: matches.eventId,
-					id: matches.id,
-					patch: matches.patch,
-					scheduledAt: matches.scheduledAt,
-					scoreTeam1: matches.scoreTeam1,
-					scoreTeam2: matches.scoreTeam2,
-					status: matches.status,
-					team1Id: matches.team1Id,
-					team2Id: matches.team2Id,
-					url: matches.url,
-				})
-				.from(matches)
-				.where(eq(matches.id, id))
-				.limit(1),
+			db.query.matches.findFirst({
+				columns: {
+					createdAt: false,
+					eventId: false,
+					team1Id: false,
+					team2Id: false,
+					updatedAt: false,
+				},
+				where: eq(matches.id, id),
+				with: {
+					event: {
+						columns: {
+							id: true,
+							logo: true,
+							title: true,
+						},
+					},
+					maps: {
+						columns: {
+							createdAt: false,
+							matchId: false,
+							updatedAt: false,
+						},
+						orderBy: [asc(matchMaps.mapNumber)],
+						with: {
+							playerStats: {
+								columns: {
+									createdAt: false,
+									mapId: false,
+									updatedAt: false,
+								},
+								orderBy: [desc(playerMatchMapStats.acs)],
+								with: {
+									player: {
+										columns: {
+											id: true,
+											name: true,
+										},
+									},
+								},
+							},
+						},
+					},
+					team1: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
+						},
+					},
+					team2: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
+						},
+					},
+				},
+			}),
 		);
 		if (result.isErr()) {
 			console.error(result.error);
@@ -194,7 +258,7 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			);
 		}
 
-		const [match] = result.value;
+		const match = result.value;
 		if (!match)
 			return c.json(
 				{
