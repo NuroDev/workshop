@@ -163,7 +163,7 @@ export class LiveMatch extends DurableObject {
 
 		// Dispatch scrape workflow (fire-and-forget)
 		const workflowResult = await Result.tryPromise(() =>
-			this.env.SCRAPE_MATCH_DETAIL.create({
+			this.env.SCRAPE_MATCH.create({
 				id: `live-match-${matchId}-${Date.now()}`,
 				params: { matchId, slug },
 			}),
