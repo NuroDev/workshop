@@ -50,7 +50,7 @@ const handleLiveMatches = defineTask(async (ctx) => {
 const handleUpcoming = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
 		Promise.all([
-			ctx.env.SCRAPE_MATCH_LIST.create({
+			ctx.env.SCRAPE_MATCHES.create({
 				id: `upcoming-${Date.now()}`,
 				params: {
 					startPage: 1,
@@ -79,7 +79,7 @@ const handleUpcoming = defineTask(async (ctx) => {
 const handleRecent = defineTask(async (ctx) => {
 	const result = await Result.tryPromise(() =>
 		Promise.all([
-			ctx.env.SCRAPE_MATCH_LIST.create({
+			ctx.env.SCRAPE_MATCHES.create({
 				id: `results-2h-${Date.now()}`,
 				params: {
 					startPage: 1,
