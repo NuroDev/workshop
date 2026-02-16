@@ -9,16 +9,13 @@ import { and, eq } from 'drizzle-orm';
 
 import { db, schema } from '~/db';
 
-interface ScrapeMatchDetailParams {
+interface ScrapeMatchParams {
 	matchId: number;
 	slug: string;
 }
 
-export class ScrapeMatchDetailWorkflow extends WorkflowEntrypoint<
-	Env,
-	ScrapeMatchDetailParams
-> {
-	async run(event: WorkflowEvent<ScrapeMatchDetailParams>, step: WorkflowStep) {
+export class ScrapeMatchWorkflow extends WorkflowEntrypoint<Env, ScrapeMatchParams> {
+	async run(event: WorkflowEvent<ScrapeMatchParams>, step: WorkflowStep) {
 		const { matchId, slug } = event.payload;
 
 		const html = await step.do('fetch-match-detail', async () => {

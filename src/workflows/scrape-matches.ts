@@ -8,17 +8,14 @@ import { client } from '@valor/vlr-client';
 
 import { db, schema } from '~/db';
 
-interface ScrapeMatchListParams {
-	endPage: number;
+interface ScrapeMatchesParams {
 	startPage: number;
+	endPage: number;
 	type: 'upcoming' | 'results';
 }
 
-export class ScrapeMatchListWorkflow extends WorkflowEntrypoint<
-	Env,
-	ScrapeMatchListParams
-> {
-	async run(event: WorkflowEvent<ScrapeMatchListParams>, step: WorkflowStep) {
+export class ScrapeMatchesWorkflow extends WorkflowEntrypoint<Env, ScrapeMatchesParams> {
+	async run(event: WorkflowEvent<ScrapeMatchesParams>, step: WorkflowStep) {
 		const { endPage, startPage, type } = event.payload;
 
 		const allMatches = new Array<ParsedMatchListItem>();
