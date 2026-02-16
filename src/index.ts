@@ -8,5 +8,5 @@ export default {
 
 export { LiveMatch } from '~/durable-objects/live-match';
 export { ScrapeEventsWorkflow } from '~/workflows/scrape-events';
-export { ScrapeMatchWorkflow as ScrapeMatchDetailWorkflow } from '~/workflows/scrape-match';
-export { ScrapeMatchesWorkflow as ScrapeMatchListWorkflow } from '~/workflows/scrape-matches';
+export { ScrapeMatchWorkflow } from '~/workflows/scrape-match';
+export { ScrapeMatchesWorkflow } from '~/workflows/scrape-matches';
