@@ -49,6 +49,10 @@
 			}
 		}
 	],
+	"route": {
+		"custom_domain": true,
+		"pattern": "valor.nuro.gg"
+	},
 	"triggers": {
 		"crons": [
 			"0 * * * *" // Every hour
