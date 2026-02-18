@@ -28,14 +28,14 @@
 	"durable_objects": {
 		"bindings": [
 			{
-				"name": "LIVE_MATCH",
-				"class_name": "LiveMatch"
+				"name": "MATCH_TRACKER",
+				"class_name": "MatchTracker"
 			}
 		]
 	},
 	"migrations": [
 		{
-			"new_sqlite_classes": ["LiveMatch"],
+			"new_sqlite_classes": ["MatchTracker"],
 			"tag": "v1"
 		}
 	],
@@ -51,28 +51,7 @@
 	],
 	"triggers": {
 		"crons": [
-			// Every 30 min: Upcoming matches, events + spawn live match tracking DOs
-			"*/30 * * * *",
-
-			// Every 2 hours: Recent results + events
-			"0 */2 * * *"
+			"0 * * * *" // Every hour
 		]
-	},
-	"workflows": [
-		{
-			"binding": "SCRAPE_EVENTS",
-			"class_name": "ScrapeEventsWorkflow",
-			"name": "scrape-events"
-		},
-		{
-			"binding": "SCRAPE_MATCH",
-			"class_name": "ScrapeMatchWorkflow",
-			"name": "scrape-match"
-		},
-		{
-			"binding": "SCRAPE_MATCHES",
-			"class_name": "ScrapeMatchesWorkflow",
-			"name": "scrape-matches"
-		}
-	]
+	}
 }

@@ -6,7 +6,4 @@ export default {
 	scheduled: scheduled.process,
 } satisfies ExportedHandler<Env>;
 
-export { LiveMatch } from '~/durable-objects/live-match';
-export { ScrapeEventsWorkflow } from '~/workflows/scrape-events';
-export { ScrapeMatchWorkflow } from '~/workflows/scrape-match';
-export { ScrapeMatchesWorkflow } from '~/workflows/scrape-matches';
+export { MatchTracker } from '~/durable-objects/match-tracker';

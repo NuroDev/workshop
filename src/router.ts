@@ -1,7 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
-import { getEventRoute, listEventsRoute } from '~/routes/events.route';
 import { healthRoute } from '~/routes/health.route';
 import { getMatchRoute, listMatchesRoute } from '~/routes/matches.route';
 import type { Context, ErrorResponse } from '~/types';
@@ -11,10 +10,6 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 
 	// Service
 	.route('/', healthRoute)
-
-	// Events
-	.route('/', listEventsRoute)
-	.route('/', getEventRoute)
 
 	// Matches
 	.route('/', listMatchesRoute)

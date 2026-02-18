@@ -1,4 +1,5 @@
 import path from 'node:path';
+
 import {
 	defineWorkersConfig,
 	readD1Migrations,
