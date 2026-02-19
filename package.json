@@ -14,8 +14,8 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "^1.2.1",
-		"@scalar/hono-api-reference": "^0.9.40",
+		"@hono/zod-openapi": "^1.2.2",
+		"@scalar/hono-api-reference": "^0.9.41",
 		"@valor/database": "workspace:*",
 		"@valor/scraper": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
@@ -26,11 +26,11 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
-		"@cloudflare/vitest-pool-workers": "^0.12.12",
+		"@cloudflare/vitest-pool-workers": "^0.12.13",
 		"@types/node": "^25.2.3",
-		"drizzle-kit": "^0.31.1",
+		"drizzle-kit": "^0.31.9",
 		"typescript": "catalog:",
 		"vitest": "catalog:",
-		"wrangler": "^4.20.0"
+		"wrangler": "^4.66.0"
 	}
 }
