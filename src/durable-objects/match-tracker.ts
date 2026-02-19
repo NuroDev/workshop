@@ -1,5 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
-import { type ParsedMatchDetail, parseMatchDetail } from '@valor/scraper';
+import {
+	type ParsedMatchDetail,
+	type ParsedMatchListItem,
+	parseMatchDetail,
+} from '@valor/scraper';
 import { client } from '@valor/vlr-client';
 import { and, eq } from 'drizzle-orm';
 
@@ -69,23 +73,22 @@ export class MatchTracker extends DurableObject<Env> {
 	/**
 	 * Fetches the match detail page to extract the scheduled start time.
 	 *
-	 * @param matchId - The VLR.gg match ID.
-	 * @param slug - The URL slug for the match.
+	 * @param match - The parsed match data
 	 *
 	 * @returns The scheduled start time as a Unix timestamp (ms), or `null` if unavailable.
 	 */
-	private async getScheduledAt(matchId: number, slug: string): Promise<number | null> {
+	private async getScheduledAt(match: ParsedMatchListItem): Promise<number | null> {
 		try {
 			const response = await client[':id'][':slug'].$get({
 				param: {
-					id: String(matchId),
-					slug,
+					id: String(match.id),
+					slug: match.slug,
 				},
 			});
 			if (!response.ok) return null;
 
 			const html = await response.text();
-			const result = parseMatchDetail(html, matchId);
+			const result = parseMatchDetail(html, match.id);
 			if (result.isErr()) return null;
 
 			const { scheduledAt } = result.value;
@@ -106,41 +109,39 @@ export class MatchTracker extends DurableObject<Env> {
 	 *   then sleeps until that time. Falls back to polling in 30s if
 	 *   the scheduled time can't be determined.
 	 *
-	 * @param matchId - The VLR.gg match ID.
-	 * @param slug - The URL slug for the match.
-	 * @param isLive - Whether the match is currently live (vs upcoming).
+	 * @param match - The parsed match data
 	 */
-	public async schedule(matchId: number, slug: string, isLive: boolean): Promise<void> {
+	public async schedule(match: ParsedMatchListItem): Promise<void> {
 		const existingAlarm = await this.ctx.storage.getAlarm();
 		if (existingAlarm) {
-			console.log(`[${matchId}] Already tracking, skipping schedule`);
+			console.log(`[${match.id}] Already tracking, skipping schedule`);
 			return;
 		}
 
 		await this.ctx.storage.put({
-			matchId,
-			slug,
+			matchId: match.id,
+			slug: match.slug,
 		});
 
-		if (isLive) {
-			console.log(`[${matchId}] Live match, starting poll immediately`);
+		if (match.status === 'live') {
+			console.log(`[${match.id}] Live match, starting poll immediately`);
 			await this.ctx.storage.setAlarm(Date.now());
 			return;
 		}
 
-		const scheduledAt = await this.getScheduledAt(matchId, slug);
+		const scheduledAt = await this.getScheduledAt(match);
 		if (scheduledAt) {
 			const alarmTime = Math.max(scheduledAt, Date.now());
 			const delayMs = alarmTime - Date.now();
 			console.log(
-				`[${matchId}] Upcoming match, sleeping ${Math.round(delayMs / 1000)}s until ${new Date(alarmTime).toISOString()}`,
+				`[${match.id}] Upcoming match, sleeping ${Math.round(delayMs / 1000)}s until ${new Date(alarmTime).toISOString()}`,
 			);
 			await this.ctx.storage.setAlarm(alarmTime);
 			return;
 		}
 
 		console.log(
-			`[${matchId}] Upcoming match, no \`scheduledAt\` found, polling in ${POLL_INTERVAL / 1000}s`,
+			`[${match.id}] Upcoming match, no \`scheduledAt\` found, polling in ${POLL_INTERVAL / 1000}s`,
 		);
 		await this.ctx.storage.setAlarm(Date.now() + POLL_INTERVAL);
 	}
