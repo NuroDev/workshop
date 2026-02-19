@@ -1,31 +1,158 @@
-import { DurableObject } from 'cloudflare:workers';
 import {
 	type ParsedMatchDetail,
 	type ParsedMatchListItem,
 	parseMatchDetail,
 } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
+import { Agent, type AgentStaticOptions } from 'agents';
 import { and, eq } from 'drizzle-orm';
 
 import { db, schema } from '~/db';
 
-const POLL_INTERVAL = 30_000;
+const MAX_FAILURES = 100;
+const POLL_INTERVAL_SECONDS = 30;
+const STALENESS_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-export class MatchTracker extends DurableObject<Env> {
+/**
+ * Payload passed to scheduled polling callbacks.
+ */
+interface PollPayload {
+	matchId: number;
+	slug: string;
+}
+
+/**
+ * State persisted by the MatchTracker agent.
+ */
+interface MatchTrackerState extends PollPayload {
+	failureCount: number;
+	scheduledAt: number | null;
+}
+
+/**
+ * MatchTracker is a Durable Object agent that polls VLR.gg for live match
+ * updates and upserts the data to D1.
+ *
+ * Uses the `agents` package for scheduling with built-in:
+ * - Interval-based polling with overlap prevention
+ * - Exponential backoff retry on failures
+ * - Schedule management (list, cancel)
+ */
+export class MatchTracker extends Agent<Env, MatchTrackerState> {
 	/**
-	 * Alarm handler that runs the polling loop. Each invocation fetches
-	 * the match detail from VLR.gg, parses it, and upserts all data to D1.
-	 *
-	 * - If the match is still live, schedules the next alarm in 30s.
-	 * - If the match is completed, does a final upsert and cleans up storage.
-	 * - On error, retries in 30s.
+	 * Default state for new instances.
 	 */
-	async alarm(): Promise<void> {
-		const [matchId, slug] = await Promise.all([
-			this.ctx.storage.get<number>('matchId'),
-			this.ctx.storage.get<string>('slug'),
-		]);
-		if (!matchId || !slug) return;
+	initialState: MatchTrackerState = {
+		failureCount: 0,
+		// TODO: Should these be nullable?
+		matchId: 0,
+		scheduledAt: null,
+		// TODO: Should these be nullable?
+		slug: '',
+	};
+
+	static options = {
+		hibernate: true,
+		retry: {
+			baseDelayMs: 30_000, // Start at 30s
+			maxAttempts: MAX_FAILURES,
+			maxDelayMs: 15 * 60 * 1000, // Cap at 15 minutes
+		},
+	} satisfies AgentStaticOptions;
+
+	/**
+	 * Entry point called by the cron handler to begin tracking a match.
+	 * Idempotent - if already tracking (has active schedules), no-ops.
+	 *
+	 * - `live`: Starts interval polling immediately (every 30s)
+	 * - `upcoming`: Schedules a one-time task at the match start time, which then kicks off interval polling
+	 *
+	 * @param match - The parsed match data from the match list
+	 */
+	public async startTracking(match: ParsedMatchListItem): Promise<void> {
+		// Check if we're already tracking this match
+		const existingSchedules = this.getSchedules();
+		if (existingSchedules.length > 0) {
+			console.log(`[${match.id}] Already tracking, skipping`);
+			return;
+		}
+
+		const payload = {
+			matchId: match.id,
+			slug: match.slug,
+		} satisfies PollPayload;
+
+		if (match.status === 'live') {
+			// Live match - start polling immediately with 30s interval
+			this.setState({
+				failureCount: 0,
+				matchId: match.id,
+				scheduledAt: null,
+				slug: match.slug,
+			});
+
+			console.log(`[${match.id}] Live match, starting 30s interval polling`);
+			await this.scheduleEvery(POLL_INTERVAL_SECONDS, 'pollMatch', payload);
+			return;
+		}
+
+		// Upcoming match - fetch the scheduled start time
+		const scheduledAt = await this.fetchScheduledAt(match);
+
+		this.setState({
+			failureCount: 0,
+			matchId: match.id,
+			scheduledAt,
+			slug: match.slug,
+		});
+
+		if (scheduledAt) {
+			const now = Date.now();
+			const startTime = new Date(Math.max(scheduledAt, now));
+			const delaySeconds = Math.max(0, Math.round((scheduledAt - now) / 1000));
+
+			console.log(
+				`[${match.id}] Upcoming match, scheduling start in ${delaySeconds}s at ${startTime.toISOString()}`,
+			);
+
+			// Schedule a one-time task to start polling at match time
+			await this.schedule(startTime, 'startPolling', payload);
+			return;
+		}
+
+		// No scheduled time found - start polling after a short delay
+		console.log(
+			`[${match.id}] Upcoming match, no \`scheduledAt\` found, starting polling in ${POLL_INTERVAL_SECONDS}s`,
+		);
+		await this.schedule(POLL_INTERVAL_SECONDS, 'startPolling', payload);
+	}
+
+	// TODO: Add @param docs here
+	/**
+	 * Callback triggered when an upcoming match reaches its start time.
+	 * Kicks off interval-based polling.
+	 */
+	async startPolling(payload: PollPayload): Promise<void> {
+		console.log(
+			`[${payload.matchId}] Match time reached, starting 30s interval polling`,
+		);
+		await this.scheduleEvery(POLL_INTERVAL_SECONDS, 'pollMatch', payload);
+	}
+
+	// TODO: Add @param docs here
+	/**
+	 * Main polling callback. Fetches match detail from VLR.gg, parses it,
+	 * and upserts to D1.
+	 *
+	 * - On success: resets failure count, continues polling
+	 * - On 404: cleans up immediately (match removed)
+	 * - On other errors: increments failure count (retry handled by agents framework)
+	 * - On completion: cancels polling and destroys the agent
+	 * - On staleness (24h+ past scheduled time): cleans up
+	 */
+	async pollMatch(payload: PollPayload): Promise<void> {
+		const { matchId, slug } = payload;
+		const { failureCount, scheduledAt } = this.state;
 
 		try {
 			const response = await client[':id'][':slug'].$get({
@@ -34,42 +161,107 @@ export class MatchTracker extends DurableObject<Env> {
 					slug,
 				},
 			});
+
+			// Match page not found - clean up
+			if (response.status === 404) {
+				await this.cleanup(`match page not found (404)`);
+				return;
+			}
+
 			if (!response.ok) {
 				console.error(
-					`[${matchId}] Failed to fetch match detail: ${response.statusText}`,
+					`[${matchId}] Failed to fetch match detail: ${response.status} ${response.statusText}`,
 				);
-				// TODO: Add exponential backoff to avoid hammering VLR if it's actually offline
-				await this.ctx.storage.setAlarm(Date.now() + POLL_INTERVAL);
+				await this.handleFailure();
 				return;
 			}
 
 			const html = await response.text();
 			const result = parseMatchDetail(html, matchId);
+
 			if (result.isErr()) {
 				console.error(
 					`[${matchId}] Failed to parse match detail: ${result.error.message}`,
 				);
-				await this.ctx.storage.setAlarm(Date.now() + POLL_INTERVAL);
+				await this.handleFailure();
 				return;
 			}
 
 			const matchData = result.value;
-			await this.upsertMatchData(matchData);
 
-			if (matchData.status === 'completed') {
-				console.log(`[${matchId}] Match completed, cleaning up`);
-				await this.ctx.storage.deleteAll();
+			// Check for stale matches (24h+ past scheduled time and still not completed)
+			if (
+				scheduledAt &&
+				matchData.status !== 'completed' &&
+				Date.now() - scheduledAt > STALENESS_THRESHOLD_MS
+			) {
+				await this.cleanup(
+					`match stale (24h+ past scheduled time, status: ${matchData.status})`,
+				);
 				return;
 			}
 
-			await this.ctx.storage.setAlarm(Date.now() + POLL_INTERVAL);
+			// Upsert all match data to D1
+			await this.upsertMatchData(matchData);
+
+			// Match completed - final cleanup
+			if (matchData.status === 'completed') {
+				await this.cleanup('match completed');
+				return;
+			}
+
+			// Success - reset failure count if it was elevated
+			if (failureCount > 0) {
+				this.setState({ ...this.state, failureCount: 0 });
+			}
 		} catch (error) {
 			console.error(
-				`[${matchId}] Alarm error:`,
+				`[${matchId}] Poll error:`,
 				error instanceof Error ? error.message : error,
 			);
-			await this.ctx.storage.setAlarm(Date.now() + POLL_INTERVAL);
+			await this.handleFailure();
 		}
+	}
+
+	/**
+	 * Handles a polling failure by incrementing the failure count.
+	 *
+	 * If max failures reached, cleans up. Otherwise, the agents framework
+	 * handles retry scheduling automatically.
+	 */
+	private async handleFailure(): Promise<void> {
+		const newFailureCount = this.state.failureCount + 1;
+
+		if (newFailureCount >= MAX_FAILURES) {
+			await this.cleanup(
+				`max retries exceeded (${MAX_FAILURES} consecutive failures)`,
+			);
+			return;
+		}
+
+		console.log(`[${this.state.matchId}] Failure ${newFailureCount}/${MAX_FAILURES}`);
+
+		this.setState({
+			...this.state,
+			failureCount: newFailureCount,
+		});
+	}
+
+	// TODO: Add @param docs here
+	/**
+	 * Cleans up the agent: Cancels all schedules and destroys the Durable Object.
+	 */
+	private async cleanup(reason: string): Promise<void> {
+		console.log(`[${this.state.matchId}] Cleaning up: ${reason}`);
+
+		// Cancel all active schedules
+		const schedules = this.getSchedules();
+		for (const schedule of schedules) {
+			await this.cancelSchedule(schedule.id);
+		}
+
+		// Destroy the agent (clears all storage)
+		await this.destroy();
 	}
 
 	/**
@@ -77,9 +269,9 @@ export class MatchTracker extends DurableObject<Env> {
 	 *
 	 * @param match - The parsed match data
 	 *
-	 * @returns The scheduled start time as a Unix timestamp (ms), or `null` if unavailable.
+	 * @returns The scheduled start time as a Unix timestamp (ms), or null if unavailable.
 	 */
-	private async getScheduledAt(match: ParsedMatchListItem): Promise<number | null> {
+	private async fetchScheduledAt(match: ParsedMatchListItem): Promise<number | null> {
 		try {
 			const response = await client[':id'][':slug'].$get({
 				param: {
@@ -103,54 +295,8 @@ export class MatchTracker extends DurableObject<Env> {
 	}
 
 	/**
-	 * Entry point called by the cron handler to begin tracking a match.
-	 * Idempotent — if the DO already has an alarm set, it no-ops.
-	 *
-	 * - Live matches: starts polling immediately (alarm set to now).
-	 * - Upcoming matches: fetches the match detail to get `scheduledAt`,
-	 *   then sleeps until that time. Falls back to polling in 30s if
-	 *   the scheduled time can't be determined.
-	 *
-	 * @param match - The parsed match data
-	 */
-	public async schedule(match: ParsedMatchListItem): Promise<void> {
-		const existingAlarm = await this.ctx.storage.getAlarm();
-		if (existingAlarm) {
-			console.log(`[${match.id}] Already tracking, skipping schedule`);
-			return;
-		}
-
-		await this.ctx.storage.put({
-			matchId: match.id,
-			slug: match.slug,
-		});
-
-		if (match.status === 'live') {
-			console.log(`[${match.id}] Live match, starting poll immediately`);
-			await this.ctx.storage.setAlarm(Date.now());
-			return;
-		}
-
-		const scheduledAt = await this.getScheduledAt(match);
-		if (scheduledAt) {
-			const alarmTime = Math.max(scheduledAt, Date.now());
-			const delayMs = alarmTime - Date.now();
-			console.log(
-				`[${match.id}] Upcoming match, sleeping ${Math.round(delayMs / 1000)}s until ${new Date(alarmTime).toISOString()}`,
-			);
-			await this.ctx.storage.setAlarm(alarmTime);
-			return;
-		}
-
-		console.log(
-			`[${match.id}] Upcoming match, no \`scheduledAt\` found, polling in ${POLL_INTERVAL / 1000}s`,
-		);
-		await this.ctx.storage.setAlarm(Date.now() + POLL_INTERVAL);
-	}
-
-	/**
-	 * Upserts all parsed match data to D1: teams, event, match, maps,
-	 * and per-player stats. All writes use `onConflictDoUpdate` for
+	 * Upserts all parsed match data to D1: teams, match, maps,
+	 * and per-player stats. All writes use onConflictDoUpdate for
 	 * idempotent upserts.
 	 *
 	 * @param matchData - The parsed data about an individual match
