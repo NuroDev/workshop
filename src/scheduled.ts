@@ -22,8 +22,9 @@ const scheduleMatches = defineTask(async (ctx) => {
 
 	for (const match of matches) {
 		const stub = ctx.env.MATCH_TRACKER.getByName(`match-${match.id}`);
-		await stub.schedule(match);
+		await stub.startTracking(match);
 
+		// Stagger requests to avoid hammering VLR.gg
 		const duration = Math.floor(Math.random() * 10 + 1) * 1000;
 		await setTimeout(duration);
 	}
