@@ -10,9 +10,15 @@ const scheduleMatches = defineTask(async (ctx) => {
 	const result = parseMatchList(html);
 	if (result.isErr()) throw result.error;
 
-	const matches = result.value.filter(
-		(match) => match.status === 'live' || match.status === 'upcoming',
-	);
+	const matches = result.value.filter((match) => {
+		// Note: Some matches have their teams marked as "TBD" and so for now we need to skip them
+		const hasValidTeams =
+			match.teams[0].name !== null && match.teams[1].name !== null;
+
+		const isLiveOrUpcoming = match.status === 'live' || match.status === 'upcoming';
+
+		return isLiveOrUpcoming && hasValidTeams;
+	});
 
 	for (const match of matches) {
 		const stub = ctx.env.MATCH_TRACKER.getByName(`match-${match.id}`);
