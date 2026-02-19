@@ -19,7 +19,7 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_id": "aa800465-036c-4c83-bf2f-f8e825cddef3",
+			"database_id": "af37f38e-1cc5-4753-86f9-4039e14dfdda",
 			"database_name": "valor-data",
 			"migrations_dir": "./src/db/migrations",
 			"migrations_table": "__drizzle_migrations"
