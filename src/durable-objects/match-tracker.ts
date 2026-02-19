@@ -176,31 +176,11 @@ export class MatchTracker extends DurableObject<Env> {
 				});
 		}
 
-		// Upsert event
-		if (matchData.eventId && matchData.eventName) {
-			await db
-				.insert(schema.events)
-				.values({
-					id: matchData.eventId,
-					title: matchData.eventName,
-					updatedAt: new Date(),
-					url: matchData.eventUrl ?? `/event/${matchData.eventId}`,
-				})
-				.onConflictDoUpdate({
-					set: {
-						title: matchData.eventName,
-						updatedAt: new Date(),
-					},
-					target: schema.events.id,
-				});
-		}
-
 		// Upsert match
 		await db
 			.insert(schema.matches)
 			.values({
 				bestOf: matchData.bestOf,
-				eventId: matchData.eventId,
 				id: matchData.id,
 				patch: matchData.patch,
 				scheduledAt: matchData.scheduledAt,
@@ -215,7 +195,6 @@ export class MatchTracker extends DurableObject<Env> {
 			.onConflictDoUpdate({
 				set: {
 					bestOf: matchData.bestOf,
-					eventId: matchData.eventId,
 					patch: matchData.patch,
 					scheduledAt: matchData.scheduledAt,
 					scoreTeam1: matchData.scoreTeam1,
