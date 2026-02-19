@@ -4,18 +4,6 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2026-02-12",
 	"compatibility_flags": ["nodejs_compat"],
-	"limits": {
-		"subrequests": 10000
-	},
-	"observability": {
-		"enabled": true,
-		"logs": {
-			"enabled": true
-		},
-		"traces": {
-			"enabled": true
-		}
-	},
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -33,12 +21,24 @@
 			}
 		]
 	},
+	"limits": {
+		"subrequests": 10000
+	},
 	"migrations": [
 		{
 			"new_sqlite_classes": ["MatchTracker"],
 			"tag": "v1"
 		}
 	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true
+		},
+		"traces": {
+			"enabled": true
+		}
+	},
 	"ratelimits": [
 		{
 			"name": "RATE_LIMITER",
