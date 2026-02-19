@@ -21,8 +21,10 @@ export class MatchTracker extends DurableObject<Env> {
 	 * - On error, retries in 30s.
 	 */
 	async alarm(): Promise<void> {
-		const matchId = await this.ctx.storage.get<number>('matchId');
-		const slug = await this.ctx.storage.get<string>('slug');
+		const [matchId, slug] = await Promise.all([
+			this.ctx.storage.get<number>('matchId'),
+			this.ctx.storage.get<string>('slug'),
+		]);
 		if (!matchId || !slug) return;
 
 		try {
