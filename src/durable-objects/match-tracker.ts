@@ -76,7 +76,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 					},
 				});
 				const html = await response.text();
-				const result = parseMatchDetail(html, matchId);
+				const result = parseMatchDetail(html, matchId, slug);
 				if (result.isErr()) throw result.error;
 				return result.value;
 			},
