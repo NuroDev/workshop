@@ -2,7 +2,11 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { healthRoute } from '~/routes/health.route';
-import { getMatchRoute, listMatchesRoute } from '~/routes/matches.route';
+import {
+	getMatchRoute,
+	listMatchesRoute,
+	trackMatchesRoute,
+} from '~/routes/matches.route';
 import type { Context, ErrorResponse } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -14,6 +18,7 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 	// Matches
 	.route('/', listMatchesRoute)
 	.route('/', getMatchRoute)
+	.route('/', trackMatchesRoute)
 
 	// OpenAPI
 	.doc('/spec.json', (c) => ({
