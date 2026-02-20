@@ -1,378 +1,259 @@
-import {
-	type ParsedMatchDetail,
-	type ParsedMatchListItem,
-	parseMatchDetail,
-} from '@valor/scraper';
+import type { MatchStatus } from '@valor/database/enums';
+import type { ParsedMatchDetail, ParsedMatchListItem } from '@valor/scraper';
+
+import { parseMatchDetail } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
-import { Agent, type AgentStaticOptions } from 'agents';
-import { and, eq } from 'drizzle-orm';
+import { Agent, callable } from 'agents';
+import { drizzle } from 'drizzle-orm/d1';
+import { schema } from '~/db';
 
-import { db, schema } from '~/db';
+const MATCH_START_RETRY_SECONDS = 300; // 5 minutes
+const MAX_LIFETIME_MS = 12 * 60 * 60 * 1_000; // 12 hours
+const SCRAPE_INTERVAL_SECONDS = 30;
 
-const MAX_FAILURES = 100;
-const POLL_INTERVAL_SECONDS = 30;
-const STALENESS_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 24 hours
-
-/**
- * Payload passed to scheduled polling callbacks.
- */
-interface PollPayload {
+interface MatchTrackerState {
+	consecutiveFailures: number;
+	createdAt: number;
 	matchId: number;
+	scheduledAt: string | undefined;
 	slug: string;
+	status: MatchStatus;
 }
 
-/**
- * State persisted by the MatchTracker agent.
- */
-interface MatchTrackerState extends PollPayload {
-	failureCount: number;
-	scheduledAt: number | null;
-}
-
-/**
- * MatchTracker is a Durable Object agent that polls VLR.gg for live match
- * updates and upserts the data to D1.
- *
- * Uses the `agents` package for scheduling with built-in:
- * - Interval-based polling with overlap prevention
- * - Exponential backoff retry on failures
- * - Schedule management (list, cancel)
- */
 export class MatchTracker extends Agent<Env, MatchTrackerState> {
-	/**
-	 * Default state for new instances.
-	 */
+	private db = drizzle(this.env.DB, { schema: schema });
+
 	initialState: MatchTrackerState = {
-		failureCount: 0,
-		// TODO: Should these be nullable?
+		consecutiveFailures: 0,
+		createdAt: 0,
 		matchId: 0,
-		scheduledAt: null,
-		// TODO: Should these be nullable?
+		scheduledAt: undefined,
 		slug: '',
+		status: 'upcoming',
 	};
 
-	static options = {
-		hibernate: true,
-		retry: {
-			baseDelayMs: 30_000, // Start at 30s
-			maxAttempts: MAX_FAILURES,
-			maxDelayMs: 15 * 60 * 1000, // Cap at 15 minutes
-		},
-	} satisfies AgentStaticOptions;
-
-	/**
-	 * Entry point called by the cron handler to begin tracking a match.
-	 * Idempotent - if already tracking (has active schedules), no-ops.
-	 *
-	 * - `live`: Starts interval polling immediately (every 30s)
-	 * - `upcoming`: Schedules a one-time task at the match start time, which then kicks off interval polling
-	 *
-	 * @param match - The parsed match data from the match list
-	 */
-	public async startTracking(match: ParsedMatchListItem): Promise<void> {
-		// Check if we're already tracking this match
-		const existingSchedules = this.getSchedules();
-		if (existingSchedules.length > 0) {
-			console.log(`[${match.id}] Already tracking, skipping`);
-			return;
-		}
-
-		const payload = {
-			matchId: match.id,
-			slug: match.slug,
-		} satisfies PollPayload;
-
-		if (match.status === 'live') {
-			// Live match - start polling immediately with 30s interval
-			this.setState({
-				failureCount: 0,
-				matchId: match.id,
-				scheduledAt: null,
-				slug: match.slug,
-			});
-
-			console.log(`[${match.id}] Live match, starting 30s interval polling`);
-			await this.scheduleEvery(POLL_INTERVAL_SECONDS, 'pollMatch', payload);
-			return;
-		}
-
-		// Upcoming match - fetch the scheduled start time
-		const scheduledAt = await this.fetchScheduledAt(match);
-
-		this.setState({
-			failureCount: 0,
-			matchId: match.id,
-			scheduledAt,
-			slug: match.slug,
-		});
-
-		if (scheduledAt) {
-			const now = Date.now();
-			const startTime = new Date(Math.max(scheduledAt, now));
-			const delaySeconds = Math.max(0, Math.round((scheduledAt - now) / 1000));
-
-			console.log(
-				`[${match.id}] Upcoming match, scheduling start in ${delaySeconds}s at ${startTime.toISOString()}`,
-			);
-
-			// Schedule a one-time task to start polling at match time
-			await this.schedule(startTime, 'startPolling', payload);
-			return;
-		}
-
-		// No scheduled time found - start polling after a short delay
-		console.log(
-			`[${match.id}] Upcoming match, no \`scheduledAt\` found, starting polling in ${POLL_INTERVAL_SECONDS}s`,
-		);
-		await this.schedule(POLL_INTERVAL_SECONDS, 'startPolling', payload);
-	}
-
-	// TODO: Add @param docs here
-	/**
-	 * Callback triggered when an upcoming match reaches its start time.
-	 * Kicks off interval-based polling.
-	 */
-	async startPolling(payload: PollPayload): Promise<void> {
-		console.log(
-			`[${payload.matchId}] Match time reached, starting 30s interval polling`,
-		);
-		await this.scheduleEvery(POLL_INTERVAL_SECONDS, 'pollMatch', payload);
-	}
-
-	// TODO: Add @param docs here
-	/**
-	 * Main polling callback. Fetches match detail from VLR.gg, parses it,
-	 * and upserts to D1.
-	 *
-	 * - On success: resets failure count, continues polling
-	 * - On 404: cleans up immediately (match removed)
-	 * - On other errors: increments failure count (retry handled by agents framework)
-	 * - On completion: cancels polling and destroys the agent
-	 * - On staleness (24h+ past scheduled time): cleans up
-	 */
-	async pollMatch(payload: PollPayload): Promise<void> {
-		const { matchId, slug } = payload;
-		const { failureCount, scheduledAt } = this.state;
-
-		try {
-			const response = await client[':id'][':slug'].$get({
-				param: {
-					id: String(matchId),
-					slug,
-				},
-			});
-
-			// Match page not found - clean up
-			if (response.status === 404) {
-				await this.cleanup(`match page not found (404)`);
-				return;
-			}
-
-			if (!response.ok) {
-				console.error(
-					`[${matchId}] Failed to fetch match detail: ${response.status} ${response.statusText}`,
-				);
-				await this.handleFailure();
-				return;
-			}
-
-			const html = await response.text();
-			const result = parseMatchDetail(html, matchId);
-
-			if (result.isErr()) {
-				console.error(
-					`[${matchId}] Failed to parse match detail: ${result.error.message}`,
-				);
-				await this.handleFailure();
-				return;
-			}
-
-			const matchData = result.value;
-
-			// Check for stale matches (24h+ past scheduled time and still not completed)
-			if (
-				scheduledAt &&
-				matchData.status !== 'completed' &&
-				Date.now() - scheduledAt > STALENESS_THRESHOLD_MS
-			) {
-				await this.cleanup(
-					`match stale (24h+ past scheduled time, status: ${matchData.status})`,
-				);
-				return;
-			}
-
-			// Upsert all match data to D1
-			await this.upsertMatchData(matchData);
-
-			// Match completed - final cleanup
-			if (matchData.status === 'completed') {
-				await this.cleanup('match completed');
-				return;
-			}
-
-			// Success - reset failure count if it was elevated
-			if (failureCount > 0) {
-				this.setState({ ...this.state, failureCount: 0 });
-			}
-		} catch (error) {
-			console.error(
-				`[${matchId}] Poll error:`,
-				error instanceof Error ? error.message : error,
-			);
-			await this.handleFailure();
-		}
-	}
-
-	/**
-	 * Handles a polling failure by incrementing the failure count.
-	 *
-	 * If max failures reached, cleans up. Otherwise, the agents framework
-	 * handles retry scheduling automatically.
-	 */
-	private async handleFailure(): Promise<void> {
-		const newFailureCount = this.state.failureCount + 1;
-
-		if (newFailureCount >= MAX_FAILURES) {
-			await this.cleanup(
-				`max retries exceeded (${MAX_FAILURES} consecutive failures)`,
-			);
-			return;
-		}
-
-		console.log(`[${this.state.matchId}] Failure ${newFailureCount}/${MAX_FAILURES}`);
-
-		this.setState({
-			...this.state,
-			failureCount: newFailureCount,
-		});
-	}
-
-	// TODO: Add @param docs here
-	/**
-	 * Cleans up the agent: Cancels all schedules and destroys the Durable Object.
-	 */
-	private async cleanup(reason: string): Promise<void> {
-		console.log(`[${this.state.matchId}] Cleaning up: ${reason}`);
-
-		// Cancel all active schedules
+	private async cleanup(): Promise<void> {
 		const schedules = this.getSchedules();
 		for (const schedule of schedules) {
 			await this.cancelSchedule(schedule.id);
 		}
 
-		// Destroy the agent (clears all storage)
 		await this.destroy();
 	}
 
-	/**
-	 * Fetches the match detail page to extract the scheduled start time.
-	 *
-	 * @param match - The parsed match data
-	 *
-	 * @returns The scheduled start time as a Unix timestamp (ms), or null if unavailable.
-	 */
-	private async fetchScheduledAt(match: ParsedMatchListItem): Promise<number | null> {
-		try {
-			const response = await client[':id'][':slug'].$get({
-				param: {
-					id: String(match.id),
-					slug: match.slug,
-				},
-			});
-			if (!response.ok) return null;
+	public async onMatchStart(): Promise<void> {
+		await this.scrapeMatch();
 
-			const html = await response.text();
-			const result = parseMatchDetail(html, match.id);
-			if (result.isErr()) return null;
-
-			const { scheduledAt } = result.value;
-			if (!scheduledAt) return null;
-
-			return new Date(scheduledAt).getTime();
-		} catch {
-			return null;
+		if (this.state.status === 'live') {
+			const hasInterval = this.getSchedules().some((s) => s.type === 'interval');
+			if (!hasInterval) {
+				await this.scheduleEvery(SCRAPE_INTERVAL_SECONDS, 'scrapeMatch');
+			}
+		} else if (this.state.status === 'upcoming') {
+			// Match delayed — retry in 5 minutes
+			await this.schedule(MATCH_START_RETRY_SECONDS, 'onMatchStart');
 		}
 	}
 
-	/**
-	 * Upserts all parsed match data to D1: teams, match, maps,
-	 * and per-player stats. All writes use onConflictDoUpdate for
-	 * idempotent upserts.
-	 *
-	 * @param matchData - The parsed data about an individual match
-	 */
-	private async upsertMatchData(matchData: ParsedMatchDetail): Promise<void> {
-		// Upsert teams
-		for (const team of [matchData.team1, matchData.team2]) {
-			await db
+	public async scrapeMatch(): Promise<void> {
+		const { createdAt, matchId, slug } = this.state;
+
+		// 12-hour max lifetime safety net
+		if (createdAt > 0 && Date.now() - createdAt > MAX_LIFETIME_MS) {
+			console.warn(
+				`MatchTracker[${matchId}]: exceeded 12-hour lifetime, cleaning up`,
+			);
+			await this.cleanup();
+			return;
+		}
+
+		const detail = await this.retry(
+			async () => {
+				const response = await client[':id'][':slug'].$get({
+					param: {
+						id: String(matchId),
+						slug,
+					},
+				});
+				const html = await response.text();
+				const result = parseMatchDetail(html, matchId);
+				if (result.isErr()) throw result.error;
+				return result.value;
+			},
+			{
+				baseDelayMs: 1_000,
+				maxAttempts: 3,
+				maxDelayMs: 5_000,
+			},
+		);
+
+		// Capture previous status before updating
+		const previousStatus = this.state.status;
+
+		// Reset failures on success
+		this.setState({
+			...this.state,
+			consecutiveFailures: 0,
+			scheduledAt: detail.scheduledAt ?? this.state.scheduledAt,
+			status: detail.status,
+		});
+
+		await this.upsertMatchData(detail);
+
+		if (detail.status === 'completed') {
+			await this.cleanup();
+			return;
+		}
+
+		// Transition from upcoming -> live
+		if (detail.status === 'live' && previousStatus !== 'live') {
+			// Cancel any one-time start schedules
+			for (const s of this.getSchedules()) {
+				if (s.type === 'scheduled' && s.callback === 'onMatchStart') {
+					await this.cancelSchedule(s.id);
+				}
+			}
+
+			const hasInterval = this.getSchedules().some(
+				(schedule) => schedule.type === 'interval',
+			);
+			if (!hasInterval) {
+				await this.scheduleEvery(SCRAPE_INTERVAL_SECONDS, 'scrapeMatch');
+			}
+		}
+	}
+
+	@callable()
+	public async startTracking(match: ParsedMatchListItem): Promise<void> {
+		const isFirstCall = this.state.matchId === 0;
+
+		this.setState({
+			...this.state,
+			createdAt: isFirstCall ? Date.now() : this.state.createdAt,
+			matchId: match.id,
+			slug: match.slug,
+			status: match.status,
+		});
+
+		const existingSchedules = this.getSchedules();
+
+		if (match.status === 'completed') {
+			await this.cleanup();
+			return;
+		}
+
+		if (match.status === 'live') {
+			const hasInterval = existingSchedules.some((s) => s.type === 'interval');
+			if (!hasInterval) {
+				await this.scrapeMatch();
+				await this.scheduleEvery(SCRAPE_INTERVAL_SECONDS, 'scrapeMatch');
+			}
+			return;
+		}
+
+		// Upcoming — Scrape once for detail data, then schedule start
+		await this.scrapeMatch();
+
+		const { scheduledAt } = this.state;
+		if (scheduledAt) {
+			const startTime = new Date(scheduledAt);
+			if (startTime.getTime() > Date.now()) {
+				const hasScheduledStart = existingSchedules.some(
+					(s) => s.type === 'scheduled' && s.callback === 'onMatchStart',
+				);
+				if (hasScheduledStart) return;
+
+				await this.schedule(startTime, 'onMatchStart');
+			}
+		}
+
+		// `scheduledAt` is in the past or missing — treat as live
+		const hasInterval = existingSchedules.some((s) => s.type === 'interval');
+		if (!hasInterval) {
+			await this.scheduleEvery(SCRAPE_INTERVAL_SECONDS, 'scrapeMatch');
+		}
+	}
+
+	private async upsertMatchData(detail: ParsedMatchDetail): Promise<void> {
+		const now = new Date();
+
+		// 1. Teams
+		for (const team of [detail.team1, detail.team2]) {
+			await this.db
 				.insert(schema.teams)
 				.values({
+					createdAt: now,
 					id: team.id,
 					logo: team.logo,
 					name: team.name,
-					updatedAt: new Date(),
+					updatedAt: now,
 					url: team.url,
 				})
 				.onConflictDoUpdate({
 					set: {
 						logo: team.logo,
 						name: team.name,
-						updatedAt: new Date(),
+						updatedAt: now,
 						url: team.url,
 					},
 					target: schema.teams.id,
 				});
 		}
 
-		// Upsert match
-		await db
+		// 2. Match
+		await this.db
 			.insert(schema.matches)
 			.values({
-				bestOf: matchData.bestOf,
-				id: matchData.id,
-				patch: matchData.patch,
-				scheduledAt: matchData.scheduledAt,
-				scoreTeam1: matchData.scoreTeam1,
-				scoreTeam2: matchData.scoreTeam2,
-				status: matchData.status,
-				team1Id: matchData.team1.id,
-				team2Id: matchData.team2.id,
-				updatedAt: new Date(),
-				url: matchData.url,
+				bestOf: detail.bestOf,
+				createdAt: now,
+				id: detail.id,
+				patch: detail.patch,
+				scheduledAt: detail.scheduledAt,
+				scoreTeam1: detail.scoreTeam1,
+				scoreTeam2: detail.scoreTeam2,
+				status: detail.status,
+				team1Id: detail.team1.id,
+				team2Id: detail.team2.id,
+				updatedAt: now,
+				url: detail.url,
 			})
 			.onConflictDoUpdate({
 				set: {
-					bestOf: matchData.bestOf,
-					patch: matchData.patch,
-					scheduledAt: matchData.scheduledAt,
-					scoreTeam1: matchData.scoreTeam1,
-					scoreTeam2: matchData.scoreTeam2,
-					status: matchData.status,
-					team1Id: matchData.team1.id,
-					team2Id: matchData.team2.id,
-					updatedAt: new Date(),
+					bestOf: detail.bestOf,
+					patch: detail.patch,
+					scheduledAt: detail.scheduledAt,
+					scoreTeam1: detail.scoreTeam1,
+					scoreTeam2: detail.scoreTeam2,
+					status: detail.status,
+					team1Id: detail.team1.id,
+					team2Id: detail.team2.id,
+					updatedAt: now,
 				},
 				target: schema.matches.id,
 			});
 
-		// Upsert maps & player stats
-		for (const map of matchData.maps) {
-			const existingMaps = await db
-				.select()
-				.from(schema.matchMaps)
-				.where(
-					and(
-						eq(schema.matchMaps.matchId, matchData.id),
-						eq(schema.matchMaps.mapNumber, map.mapNumber),
-					),
-				);
-
-			let mapId: number;
-			if (existingMaps.length > 0 && existingMaps[0]) {
-				mapId = existingMaps[0].id;
-				await db
-					.update(schema.matchMaps)
-					.set({
+		// 3. Maps -> Players -> Stats
+		for (const map of detail.maps) {
+			const rows = await this.db
+				.insert(schema.matchMaps)
+				.values({
+					createdAt: now,
+					duration: map.duration,
+					mapName: map.mapName,
+					mapNumber: map.mapNumber,
+					matchId: detail.id,
+					scoreTeam1: map.team1Score.total,
+					scoreTeam1Atk: map.team1Score.atk,
+					scoreTeam1Def: map.team1Score.def,
+					scoreTeam1Ot: map.team1Score.ot,
+					scoreTeam2: map.team2Score.total,
+					scoreTeam2Atk: map.team2Score.atk,
+					scoreTeam2Def: map.team2Score.def,
+					scoreTeam2Ot: map.team2Score.ot,
+					updatedAt: now,
+				})
+				.onConflictDoUpdate({
+					set: {
 						duration: map.duration,
 						mapName: map.mapName,
 						scoreTeam1: map.team1Score.total,
@@ -383,59 +264,47 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 						scoreTeam2Atk: map.team2Score.atk,
 						scoreTeam2Def: map.team2Score.def,
 						scoreTeam2Ot: map.team2Score.ot,
-						updatedAt: new Date(),
-					})
-					.where(eq(schema.matchMaps.id, mapId));
-			} else {
-				const inserted = await db
-					.insert(schema.matchMaps)
-					.values({
-						duration: map.duration,
-						mapName: map.mapName,
-						mapNumber: map.mapNumber,
-						matchId: matchData.id,
-						scoreTeam1: map.team1Score.total,
-						scoreTeam1Atk: map.team1Score.atk,
-						scoreTeam1Def: map.team1Score.def,
-						scoreTeam1Ot: map.team1Score.ot,
-						scoreTeam2: map.team2Score.total,
-						scoreTeam2Atk: map.team2Score.atk,
-						scoreTeam2Def: map.team2Score.def,
-						scoreTeam2Ot: map.team2Score.ot,
-					})
-					.returning({ id: schema.matchMaps.id });
+						updatedAt: now,
+					},
+					target: [schema.matchMaps.matchId, schema.matchMaps.mapNumber],
+				})
+				.returning({
+					id: schema.matchMaps.id,
+				});
 
-				if (!inserted[0]) continue;
-				mapId = inserted[0].id;
-			}
+			const mapId = rows[0]?.id as number;
 
 			for (const stat of map.playerStats) {
-				await db
+				// 4. Player
+				await this.db
 					.insert(schema.players)
 					.values({
+						createdAt: now,
 						id: stat.playerId,
 						name: stat.playerName,
 						teamId: stat.teamId,
-						updatedAt: new Date(),
+						updatedAt: now,
 						url: stat.playerUrl,
 					})
 					.onConflictDoUpdate({
 						set: {
 							name: stat.playerName,
 							teamId: stat.teamId,
-							updatedAt: new Date(),
+							updatedAt: now,
 							url: stat.playerUrl,
 						},
 						target: schema.players.id,
 					});
 
-				await db
+				// 5. Player stats
+				await this.db
 					.insert(schema.playerMatchMapStats)
 					.values({
 						acs: stat.acs,
 						adr: stat.adr,
 						agent: stat.agent,
 						assists: stat.assists,
+						createdAt: now,
 						deaths: stat.deaths,
 						firstDeaths: stat.firstDeaths,
 						firstKills: stat.firstKills,
@@ -446,7 +315,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 						playerId: stat.playerId,
 						plusMinus: stat.plusMinus,
 						teamId: stat.teamId,
-						updatedAt: new Date(),
+						updatedAt: now,
 					})
 					.onConflictDoUpdate({
 						set: {
@@ -462,7 +331,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 							kills: stat.kills,
 							plusMinus: stat.plusMinus,
 							teamId: stat.teamId,
-							updatedAt: new Date(),
+							updatedAt: now,
 						},
 						target: [
 							schema.playerMatchMapStats.mapId,
