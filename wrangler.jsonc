@@ -21,9 +21,6 @@
 			}
 		]
 	},
-	"limits": {
-		"subrequests": 10000
-	},
 	"migrations": [
 		{
 			"new_sqlite_classes": ["MatchTracker"],
