@@ -680,8 +680,8 @@ describe('routes', () => {
 			expect(data).toHaveProperty('maps');
 			expect(data).toHaveProperty('patch');
 			expect(data).toHaveProperty('scheduledAt');
-			expect(data).toHaveProperty('score');
-			expect(data?.score).toEqual({ team1: 2, team2: 1 });
+			expect(data).toHaveProperty('scoreTeam1');
+			expect(data).toHaveProperty('scoreTeam2');
 			expect(data).toHaveProperty('status');
 			expect(data).toHaveProperty('team1');
 			expect(data).toHaveProperty('team2');

@@ -399,26 +399,13 @@ const MatchEventSchema = SelectEventSchema.pick({
 	title: 'Match Event',
 });
 
-const MatchScoreSchema = z
-	.object({
-		team1: SelectMatchSchema.shape.scoreTeam1,
-		team2: SelectMatchSchema.shape.scoreTeam2,
-	})
-	.openapi('MatchScore', {
-		description: 'Match score (maps won by each team)',
-		title: 'Match Score',
-	});
-
 export const MatchListItemSchema = SelectMatchSchema.omit({
 	eventId: true,
-	scoreTeam1: true,
-	scoreTeam2: true,
 	team1Id: true,
 	team2Id: true,
 })
 	.extend({
 		event: MatchEventSchema.nullable(),
-		score: MatchScoreSchema,
 		team1: MatchTeamSchema.nullable(),
 		team2: MatchTeamSchema.nullable(),
 	})
