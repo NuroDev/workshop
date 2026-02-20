@@ -25,6 +25,7 @@ export default defineWorkersConfig(async () => {
 					singleWorker: true,
 					miniflare: {
 						bindings: {
+							API_TOKEN: 'test-token',
 							TEST_MIGRATIONS: migrations,
 						},
 						d1Databases: ['DB'],

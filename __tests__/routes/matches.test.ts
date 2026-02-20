@@ -688,4 +688,57 @@ describe('routes', () => {
 			expect(data).toHaveProperty('url');
 		});
 	});
+
+	describe('POST /matches/track', () => {
+		it('should return 401 when no Authorization header is provided', async () => {
+			const response = await client.matches.track.$post();
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(401);
+		});
+
+		it('should return 400 when Authorization header is not Bearer', async () => {
+			const response = await client.matches.track.$post(
+				{},
+				{
+					headers: {
+						Authorization: 'Basic abc123',
+					},
+				},
+			);
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(400);
+		});
+
+		it('should return 401 when Bearer token is invalid', async () => {
+			const response = await client.matches.track.$post(
+				{},
+				{
+					headers: {
+						Authorization: 'Bearer wrong-token',
+					},
+				},
+			);
+
+			expect(response.ok).toBe(false);
+			expect(response.status).toBe(401);
+		});
+
+		it('should pass auth with a valid Bearer token', async () => {
+			const response = await client.matches.track.$post(
+				{},
+				{
+					headers: {
+						Authorization: `Bearer ${env.API_TOKEN}`,
+					},
+				},
+			);
+
+			// The request passes auth but may fail downstream (no VLR.gg available in tests),
+			// so we just verify it's not a 401/403
+			expect(response.status).not.toBe(401);
+			expect(response.status).not.toBe(403);
+		});
+	});
 });

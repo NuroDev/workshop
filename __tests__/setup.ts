@@ -3,6 +3,7 @@ import { beforeAll } from 'vitest';
 
 declare module 'cloudflare:test' {
 	interface ProvidedEnv extends Cloudflare.Env {
+		API_TOKEN: string;
 		TEST_MIGRATIONS: Array<D1Migration>;
 	}
 }
