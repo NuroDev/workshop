@@ -129,10 +129,18 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 			nextCursor = rows.at(-1)?.id ?? null;
 		}
 
+		const data = rows.map(({ scoreTeam1, scoreTeam2, ...rest }) => ({
+			...rest,
+			score: {
+				team1: scoreTeam1,
+				team2: scoreTeam2,
+			},
+		}));
+
 		return c.json(
 			{
 				cursor: nextCursor,
-				data: rows,
+				data,
 				error: null,
 			},
 			200,
@@ -270,9 +278,17 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 				404,
 			);
 
+		const { scoreTeam1, scoreTeam2, ...rest } = match;
+
 		return c.json(
 			{
-				data: match,
+				data: {
+					...rest,
+					score: {
+						team1: scoreTeam1,
+						team2: scoreTeam2,
+					},
+				},
 				error: null,
 			},
 			200,
