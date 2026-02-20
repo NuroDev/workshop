@@ -26,7 +26,7 @@ const scheduleMatches = defineTask(async (ctx) => {
 	const results = await Promise.allSettled(
 		matches.map(async (match) => {
 			const stub = await getAgentByName(
-				ctx.env.VLR_MATCH_TRACKER,
+				ctx.env.MATCH_TRACKER,
 				`match-${match.id}`,
 			);
 			await stub.startTracking(match);

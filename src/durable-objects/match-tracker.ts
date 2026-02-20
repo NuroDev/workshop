@@ -11,7 +11,7 @@ const MATCH_START_RETRY_SECONDS = 300; // 5 minutes
 const MAX_LIFETIME_MS = 12 * 60 * 60 * 1_000; // 12 hours
 const SCRAPE_INTERVAL_SECONDS = 30;
 
-interface VlrMatchTrackerState {
+interface MatchTrackerState {
 	consecutiveFailures: number;
 	createdAt: number;
 	matchId: number;
@@ -20,10 +20,10 @@ interface VlrMatchTrackerState {
 	status: MatchStatus;
 }
 
-export class VlrMatchTracker extends Agent<Env, VlrMatchTrackerState> {
+export class MatchTracker extends Agent<Env, MatchTrackerState> {
 	private db = drizzle(this.env.DB, { schema: schema });
 
-	initialState: VlrMatchTrackerState = {
+	initialState: MatchTrackerState = {
 		consecutiveFailures: 0,
 		createdAt: 0,
 		matchId: 0,
@@ -61,7 +61,7 @@ export class VlrMatchTracker extends Agent<Env, VlrMatchTrackerState> {
 		// 12-hour max lifetime safety net
 		if (createdAt > 0 && Date.now() - createdAt > MAX_LIFETIME_MS) {
 			console.warn(
-				`VlrMatchTracker[${matchId}]: exceeded 12-hour lifetime, cleaning up`,
+				`MatchTracker[${matchId}]: exceeded 12-hour lifetime, cleaning up`,
 			);
 			await this.cleanup();
 			return;
