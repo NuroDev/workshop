@@ -6,4 +6,4 @@ export default {
 	scheduled: scheduled.process,
 } satisfies ExportedHandler<Env>;
 
-export { VlrMatchTracker } from '~/durable-objects/vlr-match-tracker';
+export { MatchTracker } from '~/durable-objects/match-tracker';
