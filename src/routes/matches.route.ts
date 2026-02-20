@@ -13,10 +13,12 @@ import {
 	SelectEventSchema,
 	SelectMatchSchema,
 } from '~/db/zod';
+import { bearerAuth } from '~/middleware/bearer-auth';
 import { rateLimit } from '~/middleware/rate-limit';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
+import { scheduleMatches } from '~/utils/matches';
 
 export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
@@ -277,5 +279,80 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			},
 			200,
 		);
+	},
+);
+
+export const trackMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
+	createRoute({
+		method: 'post',
+		middleware: [bearerAuth()],
+		path: '/matches/track',
+		responses: {
+			401: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Missing or invalid Authorization header',
+			},
+			403: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Invalid token',
+			},
+			200: {
+				content: {
+					'application/json': {
+						schema: z.object({
+							data: z.object({
+								failed: z.number(),
+								live: z.number(),
+								total: z.number(),
+								upcoming: z.number(),
+							}),
+							error: z.null(),
+						}),
+					},
+				},
+				description: 'Successful Response',
+			},
+			500: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Internal Server Error',
+			},
+		},
+		tags: [RouteTag.MATCHES],
+	}),
+	async (c) => {
+		try {
+			const result = await scheduleMatches(c.env);
+
+			return c.json(
+				{
+					data: result,
+					error: null,
+				},
+				200,
+			);
+		} catch (err) {
+			console.error('Failed to schedule matches:', err);
+			return c.json(
+				{
+					data: null,
+					error: {
+						message: 'Failed to schedule match tracking',
+					},
+				},
+				500,
+			);
+		}
 	},
 );
