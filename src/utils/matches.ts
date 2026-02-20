@@ -9,6 +9,12 @@ export interface ScheduleMatchesResult {
 	upcoming: number;
 }
 
+/**
+ * Fetches the VLR.gg match list, filters to live/upcoming matches with valid teams,
+ * and dispatches a MatchTracker Durable Object for each (up to 10).
+ *
+ * Used by both the hourly cron job and the manual `POST /matches/track` endpoint.
+ */
 export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> {
 	const response = await client.matches.$get({ query: {} });
 	const html = await response.text();
