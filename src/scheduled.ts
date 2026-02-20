@@ -21,14 +21,11 @@ const scheduleMatches = defineTask(async (ctx) => {
 
 			return isLiveOrUpcoming && hasValidTeams;
 		})
-		.slice(0, 2);
+		.slice(0, 10);
 
 	const results = await Promise.allSettled(
 		matches.map(async (match) => {
-			const stub = await getAgentByName(
-				ctx.env.MATCH_TRACKER,
-				`match-${match.id}`,
-			);
+			const stub = await getAgentByName(ctx.env.MATCH_TRACKER, `match-${match.id}`);
 			await stub.startTracking(match);
 		}),
 	);
