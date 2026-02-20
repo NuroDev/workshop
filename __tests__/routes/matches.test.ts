@@ -391,15 +391,17 @@ describe('routes', () => {
 			const json = await response.json();
 			const match = json.data?.[0];
 
-			expect(match?.team1).toEqual({
+			expect(match?.teams?.[0]).toEqual({
 				id: 10,
 				logo: 'https://example.com/sen.png',
 				name: 'Sentinels',
+				score: null,
 			});
-			expect(match?.team2).toEqual({
+			expect(match?.teams?.[1]).toEqual({
 				id: 20,
 				logo: 'https://example.com/fnc.png',
 				name: 'Fnatic',
+				score: null,
 			});
 			expect(match?.event).toEqual({
 				id: 100,
@@ -411,6 +413,8 @@ describe('routes', () => {
 			expect(match).not.toHaveProperty('eventId');
 			expect(match).not.toHaveProperty('team1Id');
 			expect(match).not.toHaveProperty('team2Id');
+			expect(match).not.toHaveProperty('scoreTeam1');
+			expect(match).not.toHaveProperty('scoreTeam2');
 		});
 
 		it('should return null for team/event when not set', async () => {
@@ -420,8 +424,8 @@ describe('routes', () => {
 			const json = await response.json();
 			const match = json.data?.[0];
 
-			expect(match?.team1).toBeNull();
-			expect(match?.team2).toBeNull();
+			expect(match?.teams?.[0]).toBeNull();
+			expect(match?.teams?.[1]).toBeNull();
 			expect(match?.event).toBeNull();
 		});
 	});
@@ -612,13 +616,13 @@ describe('routes', () => {
 			const data = json.data;
 
 			// Inline team and event objects
-			expect(data?.team1).toEqual(
+			expect(data?.teams?.[0]).toEqual(
 				expect.objectContaining({
 					id: 10,
 					name: 'Sentinels',
 				}),
 			);
-			expect(data?.team2).toEqual(
+			expect(data?.teams?.[1]).toEqual(
 				expect.objectContaining({
 					id: 20,
 					name: 'Fnatic',
@@ -633,8 +637,9 @@ describe('routes', () => {
 
 			// Maps array
 			expect(data?.maps).toHaveLength(1);
-			expect(data?.maps?.[0]?.mapName).toBe('Lotus');
-			expect(data?.maps?.[0]?.scoreTeam1).toBe(13);
+			expect(data?.maps?.[0]?.name).toBe('Lotus');
+			expect(data?.maps?.[0]?.teamScores?.[0]?.value).toBe(13);
+			expect(data?.maps?.[0]?.order).toBe(1);
 
 			// Player stats within map
 			const stats = data?.maps?.[0]?.playerStats;
@@ -649,8 +654,13 @@ describe('routes', () => {
 			expect(data).not.toHaveProperty('eventId');
 			expect(data).not.toHaveProperty('team1Id');
 			expect(data).not.toHaveProperty('team2Id');
+			expect(data).not.toHaveProperty('scoreTeam1');
+			expect(data).not.toHaveProperty('scoreTeam2');
 			expect(data?.maps?.[0]).not.toHaveProperty('matchId');
+			expect(data?.maps?.[0]).not.toHaveProperty('mapName');
+			expect(data?.maps?.[0]).not.toHaveProperty('mapNumber');
 			expect(stats?.[0]).not.toHaveProperty('mapId');
+			expect(stats?.[0]).not.toHaveProperty('playerId');
 		});
 
 		it('should return all expected fields in response data', async () => {
@@ -680,11 +690,8 @@ describe('routes', () => {
 			expect(data).toHaveProperty('maps');
 			expect(data).toHaveProperty('patch');
 			expect(data).toHaveProperty('scheduledAt');
-			expect(data).toHaveProperty('scoreTeam1');
-			expect(data).toHaveProperty('scoreTeam2');
 			expect(data).toHaveProperty('status');
-			expect(data).toHaveProperty('team1');
-			expect(data).toHaveProperty('team2');
+			expect(data).toHaveProperty('teams');
 			expect(data).toHaveProperty('url');
 		});
 	});

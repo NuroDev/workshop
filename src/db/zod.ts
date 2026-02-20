@@ -130,8 +130,8 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 		}),
 	url: (s) =>
 		s.min(1).openapi({
-			description: 'VLR.gg match page path',
-			example: '/596408/mibr-vs-furia',
+			description: 'VLR.gg match page URL',
+			example: 'https://www.vlr.gg/596408/mibr-vs-furia',
 		}),
 })
 	.omit({
@@ -390,6 +390,40 @@ const MatchTeamSchema = SelectTeamSchema.pick({
 	title: 'Match Team',
 });
 
+const MatchTeamWithScoreSchema = MatchTeamSchema.extend({
+	score: z.number().min(0).nullable().openapi({
+		description: 'Number of maps won by this team',
+		example: 2,
+	}),
+}).openapi('MatchTeamWithScore', {
+	description: 'Team summary with series score',
+	title: 'Match Team With Score',
+});
+
+const MapTeamScoreSchema = z
+	.object({
+		attack: z.number().nullable().openapi({
+			description: 'Rounds won on attack side',
+			example: 7,
+		}),
+		defense: z.number().nullable().openapi({
+			description: 'Rounds won on defense side',
+			example: 6,
+		}),
+		overTime: z.number().nullable().openapi({
+			description: 'Overtime rounds won',
+			example: 0,
+		}),
+		value: z.number().nullable().openapi({
+			description: 'Total rounds won',
+			example: 13,
+		}),
+	})
+	.openapi('MapTeamScore', {
+		description: 'Round scores for a team on a single map',
+		title: 'Map Team Score',
+	});
+
 const MatchEventSchema = SelectEventSchema.pick({
 	id: true,
 	logo: true,
@@ -401,13 +435,17 @@ const MatchEventSchema = SelectEventSchema.pick({
 
 export const MatchListItemSchema = SelectMatchSchema.omit({
 	eventId: true,
+	scoreTeam1: true,
+	scoreTeam2: true,
 	team1Id: true,
 	team2Id: true,
 })
 	.extend({
 		event: MatchEventSchema.nullable(),
-		team1: MatchTeamSchema.nullable(),
-		team2: MatchTeamSchema.nullable(),
+		teams: z.tuple([
+			MatchTeamWithScoreSchema.nullable(),
+			MatchTeamWithScoreSchema.nullable(),
+		]),
 	})
 	.openapi('MatchListItem', {
 		description: 'A match with inline team and event details',
@@ -416,6 +454,7 @@ export const MatchListItemSchema = SelectMatchSchema.omit({
 
 export const MatchDetailPlayerStatSchema = SelectPlayerMatchMapStatsSchema.omit({
 	mapId: true,
+	playerId: true,
 })
 	.extend({
 		player: SelectPlayerSchema.pick({
@@ -429,10 +468,30 @@ export const MatchDetailPlayerStatSchema = SelectPlayerMatchMapStatsSchema.omit(
 	});
 
 export const MatchDetailMapSchema = SelectMatchMapSchema.omit({
+	mapName: true,
+	mapNumber: true,
 	matchId: true,
+	scoreTeam1: true,
+	scoreTeam1Atk: true,
+	scoreTeam1Def: true,
+	scoreTeam1Ot: true,
+	scoreTeam2: true,
+	scoreTeam2Atk: true,
+	scoreTeam2Def: true,
+	scoreTeam2Ot: true,
 })
 	.extend({
+		name: z.string().nullable().openapi({
+			description:
+				'Name of the Valorant map played (e.g. Abyss, Ascent, Bind, Breeze, Fracture, Haven, Icebox, Lotus, Pearl, Split, Sunset)',
+			example: 'Lotus',
+		}),
+		order: z.number().positive().openapi({
+			description: 'Map number in the series (1-indexed)',
+			example: 1,
+		}),
 		playerStats: z.array(MatchDetailPlayerStatSchema),
+		teamScores: z.tuple([MapTeamScoreSchema, MapTeamScoreSchema]),
 	})
 	.openapi('MatchDetailMap', {
 		description: 'A map result with per-player stats',
