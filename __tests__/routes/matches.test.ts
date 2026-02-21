@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:test';
+import { env, fetchMock } from 'cloudflare:test';
 import { testClient } from 'hono/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -875,6 +875,13 @@ describe('routes', () => {
 		});
 
 		it('should pass auth with a valid Bearer token', async () => {
+			fetchMock.activate();
+			fetchMock.disableNetConnect();
+			fetchMock
+				.get('https://www.vlr.gg')
+				.intercept({ path: /.*/ })
+				.reply(200, '<html></html>');
+
 			const response = await client.matches.track.$post(
 				{},
 				{
@@ -884,7 +891,10 @@ describe('routes', () => {
 				},
 			);
 
-			// The request passes auth but may fail downstream (no VLR.gg available in tests),
+			fetchMock.assertNoPendingInterceptors();
+			fetchMock.deactivate();
+
+			// The request passes auth but may fail downstream (parsing empty HTML),
 			// so we just verify it's not a 401/403
 			expect(response.status).not.toBe(401);
 			expect(response.status).not.toBe(403);
