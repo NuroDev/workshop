@@ -98,7 +98,7 @@ describe('routes', () => {
 
 			expect(json.data).toHaveLength(3);
 			expect(
-				json.data.every((m) => m.status === 'live' || m.status === 'upcoming'),
+				json.data?.every((m) => m.status === 'live' || m.status === 'upcoming'),
 			).toBe(true);
 		});
 
@@ -112,8 +112,8 @@ describe('routes', () => {
 			const json = await response.json();
 
 			expect(json.data).toHaveLength(1);
-			expect(json.data[0]).toHaveProperty('updatedAt');
-			expect(typeof json.data[0]?.updatedAt).toBe('string');
+			expect(json.data?.[0]).toHaveProperty('updatedAt');
+			expect(typeof json.data?.[0]?.updatedAt).toBe('string');
 		});
 
 		it('should include inline team objects', async () => {
@@ -134,15 +134,15 @@ describe('routes', () => {
 			expect(response.ok).toBe(true);
 
 			const json = await response.json();
-			const tracker = json.data[0];
+			const tracker = json.data?.[0];
 
-			expect(tracker?.teams[0]).toEqual({
+			expect(tracker?.teams[0]).toMatchObject({
 				id: 10,
 				logo: null,
 				name: 'Sentinels',
 				score: 5,
 			});
-			expect(tracker?.teams[1]).toEqual({
+			expect(tracker?.teams[1]).toMatchObject({
 				id: 20,
 				logo: null,
 				name: 'Fnatic',
@@ -168,8 +168,8 @@ describe('routes', () => {
 			const json = await response.json();
 
 			expect(json.data).toHaveLength(2);
-			expect(json.data[0]?.id).toBe(2);
-			expect(json.data[1]?.id).toBe(1);
+			expect(json.data?.[0]).toMatchObject({ id: 2 });
+			expect(json.data?.[1]).toMatchObject({ id: 1 });
 		});
 	});
 

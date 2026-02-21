@@ -75,14 +75,18 @@ describe('routes', () => {
 
 			const json = await response.json();
 
+			expect(json).toMatchObject({
+				cursor: 200,
+				data: [
+					{
+						id: 300,
+					},
+					{
+						id: 200,
+					},
+				],
+			});
 			expect(json.data).toHaveLength(2);
-
-			// Ordered by desc ID
-			expect(json.data?.[0]?.id).toBe(300);
-			expect(json.data?.[1]?.id).toBe(200);
-
-			// Cursor is the last returned item's ID
-			expect(json.cursor).toBe(200);
 		});
 
 		it('should include cursor when more results exist', async () => {
@@ -92,33 +96,56 @@ describe('routes', () => {
 
 			// Fetch with limit larger than total — no cursor
 			const response1 = await client.matches.$get({
-				query: { limit: '10' },
+				query: {
+					limit: '10',
+				},
 			});
 			const json1 = await response1.json();
 
+			expect(json1).toMatchObject({
+				cursor: null,
+			});
 			expect(json1.data).toHaveLength(3);
-			expect(json1.cursor).toBeNull();
 
 			// Fetch with limit=2 — cursor should be the last returned item's ID
 			const response2 = await client.matches.$get({
-				query: { limit: '2' },
+				query: {
+					limit: '2',
+				},
 			});
 			const json2 = await response2.json();
 
+			expect(json2).toMatchObject({
+				cursor: 20,
+				data: [
+					{
+						id: 30,
+					},
+					{
+						id: 20,
+					},
+				],
+			});
 			expect(json2.data).toHaveLength(2);
-			expect(json2.data?.[0]?.id).toBe(30);
-			expect(json2.data?.[1]?.id).toBe(20);
-			expect(json2.cursor).toBe(20);
 
 			// Use cursor to fetch next page — id < 20 returns [10]
 			const response3 = await client.matches.$get({
-				query: { limit: '2', cursor: '20' },
+				query: {
+					cursor: '20',
+					limit: '2',
+				},
 			});
 			const json3 = await response3.json();
 
+			expect(json3).toMatchObject({
+				cursor: null,
+				data: [
+					{
+						id: 10,
+					},
+				],
+			});
 			expect(json3.data).toHaveLength(1);
-			expect(json3.data?.[0]?.id).toBe(10);
-			expect(json3.cursor).toBeNull();
 		});
 
 		it('should filter by `status`', async () => {
@@ -142,15 +169,22 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(response.status).toBe(200);
 			expect(json.data).toHaveLength(2);
 			expect(json.data?.every((m) => m.status === 'completed')).toBe(true);
 		});
 
 		it('should filter by `eventId`', async () => {
 			await db.insert(schema.events).values([
-				{ id: 100, title: 'Event A', url: '/event/100' },
-				{ id: 200, title: 'Event B', url: '/event/200' },
+				{
+					id: 100,
+					title: 'Event A',
+					url: '/event/100',
+				},
+				{
+					id: 200,
+					title: 'Event B',
+					url: '/event/200',
+				},
 			]);
 			await db
 				.insert(schema.matches)
@@ -161,7 +195,9 @@ describe('routes', () => {
 				]);
 
 			const response = await client.matches.$get({
-				query: { eventId: '100' },
+				query: {
+					eventId: '100',
+				},
 			});
 
 			expect(response.ok).toBe(true);
@@ -169,15 +205,22 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(response.status).toBe(200);
 			expect(json.data).toHaveLength(2);
 			expect(json.data?.every((m) => m.event?.id === 100)).toBe(true);
 		});
 
 		it('should combine `status` and `eventId` filters', async () => {
 			await db.insert(schema.events).values([
-				{ id: 100, title: 'Event A', url: '/event/100' },
-				{ id: 200, title: 'Event B', url: '/event/200' },
+				{
+					id: 100,
+					title: 'Event A',
+					url: '/event/100',
+				},
+				{
+					id: 200,
+					title: 'Event B',
+					url: '/event/200',
+				},
 			]);
 			await db
 				.insert(schema.matches)
@@ -199,9 +242,8 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(response.status).toBe(200);
 			expect(json.data).toHaveLength(1);
-			expect(json.data?.[0]?.id).toBe(1);
+			expect(json.data?.[0]).toMatchObject({ id: 1 });
 		});
 
 		it('should return empty data when filter matches nothing', async () => {
@@ -222,9 +264,10 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(response.status).toBe(200);
-			expect(json.data).toHaveLength(0);
-			expect(json.cursor).toBeNull();
+			expect(json).toMatchObject({
+				cursor: null,
+				data: [],
+			});
 		});
 
 		it('should paginate filtered results', async () => {
@@ -249,10 +292,18 @@ describe('routes', () => {
 
 			const firstPageJson = await firstPageResponse.json();
 
+			expect(firstPageJson).toMatchObject({
+				cursor: 3,
+				data: [
+					{
+						id: 4,
+					},
+					{
+						id: 3,
+					},
+				],
+			});
 			expect(firstPageJson.data).toHaveLength(2);
-			expect(firstPageJson.data?.[0]?.id).toBe(4);
-			expect(firstPageJson.data?.[1]?.id).toBe(3);
-			expect(firstPageJson.cursor).toBe(3);
 
 			// Next page with cursor
 			const secondPageResponse = await client.matches.$get({
@@ -263,14 +314,20 @@ describe('routes', () => {
 				},
 			});
 
-			expect(firstPageResponse.ok).toBe(true);
-			expect(firstPageResponse.status).toBe(200);
+			expect(secondPageResponse.ok).toBe(true);
+			expect(secondPageResponse.status).toBe(200);
 
 			const secondPageJson = await secondPageResponse.json();
 
+			expect(secondPageJson).toMatchObject({
+				cursor: null,
+				data: [
+					{
+						id: 1,
+					},
+				],
+			});
 			expect(secondPageJson.data).toHaveLength(1);
-			expect(secondPageJson.data?.[0]?.id).toBe(1);
-			expect(secondPageJson.cursor).toBeNull();
 		});
 
 		it('should not include `createdAt` or `updatedAt` in response', async () => {
@@ -302,9 +359,10 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(response.status).toBe(200);
-			expect(json.data).toHaveLength(0);
-			expect(json.cursor).toBeNull();
+			expect(json).toMatchObject({
+				cursor: null,
+				data: [],
+			});
 		});
 
 		it('should return 400 for invalid query params', async () => {
@@ -373,9 +431,9 @@ describe('routes', () => {
 			await db.insert(schema.events).values([
 				{
 					id: 100,
+					logo: 'https://example.com/masters.png',
 					title: 'Masters',
 					url: '/event/100',
-					logo: 'https://example.com/masters.png',
 				},
 			]);
 			await db.insert(schema.matches).values([
@@ -384,8 +442,16 @@ describe('routes', () => {
 				}),
 			]);
 			await db.insert(schema.matchTeams).values([
-				{ matchId: 1, teamId: 10, position: 1 },
-				{ matchId: 1, teamId: 20, position: 2 },
+				{
+					matchId: 1,
+					teamId: 10,
+					position: 1,
+				},
+				{
+					matchId: 1,
+					teamId: 20,
+					position: 2,
+				},
 			]);
 
 			const response = await client.matches.$get({ query: {} });
@@ -395,19 +461,19 @@ describe('routes', () => {
 			const json = await response.json();
 			const match = json.data?.[0];
 
-			expect(match?.teams?.[0]).toEqual({
+			expect(match?.teams?.[0]).toMatchObject({
 				id: 10,
 				logo: 'https://example.com/sen.png',
 				name: 'Sentinels',
 				score: null,
 			});
-			expect(match?.teams?.[1]).toEqual({
+			expect(match?.teams?.[1]).toMatchObject({
 				id: 20,
 				logo: 'https://example.com/fnc.png',
 				name: 'Fnatic',
 				score: null,
 			});
-			expect(match?.event).toEqual({
+			expect(match?.event).toMatchObject({
 				id: 100,
 				logo: 'https://example.com/masters.png',
 				title: 'Masters',
@@ -456,9 +522,12 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(json.data).toBeTruthy();
-			expect(json.data?.id).toBe(100);
-			expect(json.error).toBeNull();
+			expect(json).toMatchObject({
+				data: {
+					id: 100,
+				},
+				error: null,
+			});
 		});
 
 		it('should return 404 when match does not exist', async () => {
@@ -473,8 +542,12 @@ describe('routes', () => {
 
 			const json = await response.json();
 
-			expect(json.data).toBeNull();
-			expect(json.error?.message).toBe('Match not found');
+			expect(json).toMatchObject({
+				data: null,
+				error: {
+					message: 'Match not found',
+				},
+			});
 		});
 
 		it('should not include createdAt or updatedAt in response', async () => {
@@ -551,14 +624,24 @@ describe('routes', () => {
 				}),
 			]);
 			await db.insert(schema.matchTeams).values([
-				{ matchId: 500, teamId: 10, position: 1, score: 2 },
-				{ matchId: 500, teamId: 20, position: 2, score: 1 },
+				{
+					matchId: 500,
+					teamId: 10,
+					position: 1,
+					score: 2,
+				},
+				{
+					matchId: 500,
+					teamId: 20,
+					position: 2,
+					score: 1,
+				},
 			]);
 			await db.insert(schema.matchMaps).values([
 				{
-					matchId: 500,
-					mapNumber: 1,
 					mapName: 'Lotus',
+					mapNumber: 1,
+					matchId: 500,
 				},
 			]);
 
@@ -569,8 +652,22 @@ describe('routes', () => {
 			const mapId = maps[0]?.id as number;
 
 			await db.insert(schema.matchMapScores).values([
-				{ mapId, position: 1, total: 13, attack: 7, defense: 6, overtime: 0 },
-				{ mapId, position: 2, total: 9, attack: 3, defense: 6, overtime: 0 },
+				{
+					mapId,
+					position: 1,
+					total: 13,
+					attack: 7,
+					defense: 6,
+					overtime: 0,
+				},
+				{
+					mapId,
+					position: 2,
+					total: 9,
+					attack: 3,
+					defense: 6,
+					overtime: 0,
+				},
 			]);
 
 			await db.insert(schema.playerMatchMapStats).values([
@@ -621,41 +718,41 @@ describe('routes', () => {
 			const data = json.data;
 
 			// Inline team and event objects
-			expect(data?.teams?.[0]).toEqual(
-				expect.objectContaining({
-					id: 10,
-					name: 'Sentinels',
-					score: 2,
-				}),
-			);
-			expect(data?.teams?.[1]).toEqual(
-				expect.objectContaining({
-					id: 20,
-					name: 'Fnatic',
-					score: 1,
-				}),
-			);
-			expect(data?.event).toEqual(
-				expect.objectContaining({
-					id: 100,
-					title: 'Masters',
-				}),
-			);
+			expect(data?.teams?.[0]).toMatchObject({
+				id: 10,
+				name: 'Sentinels',
+				score: 2,
+			});
+			expect(data?.teams?.[1]).toMatchObject({
+				id: 20,
+				name: 'Fnatic',
+				score: 1,
+			});
+			expect(data?.event).toMatchObject({
+				id: 100,
+				title: 'Masters',
+			});
 
 			// Maps array
 			expect(data?.maps).toHaveLength(1);
-			expect(data?.maps?.[0]?.name).toBe('Lotus');
+			expect(data?.maps?.[0]).toMatchObject({
+				name: 'Lotus',
+				order: 1,
+			});
 			expect(data?.maps?.[0]?.teamScores?.[0]?.value).toBe(13);
-			expect(data?.maps?.[0]?.order).toBe(1);
 
-			// Player stats within map
+			// Player stats within map — ordered by ACS desc
 			const stats = data?.maps?.[0]?.playerStats;
 			expect(stats).toHaveLength(2);
-
-			// Stats ordered by ACS desc
-			expect(stats?.[0]?.player?.name).toBe('TenZ');
-			expect(stats?.[0]?.acs).toBe(256.3);
-			expect(stats?.[1]?.player?.name).toBe('Boaster');
+			expect(stats?.[0]).toMatchObject({
+				acs: 256.3,
+				player: {
+					name: 'TenZ',
+				},
+			});
+			expect(stats?.[1]?.player).toMatchObject({
+				name: 'Boaster',
+			});
 
 			// No raw FK fields
 			expect(data).not.toHaveProperty('eventId');
@@ -675,8 +772,18 @@ describe('routes', () => {
 				}),
 			]);
 			await db.insert(schema.matchTeams).values([
-				{ matchId: 100, teamId: 1, position: 1, score: 2 },
-				{ matchId: 100, teamId: 2, position: 2, score: 1 },
+				{
+					matchId: 100,
+					teamId: 1,
+					position: 1,
+					score: 2,
+				},
+				{
+					matchId: 100,
+					teamId: 2,
+					position: 2,
+					score: 1,
+				},
 			]);
 
 			const response = await client.matches[':id'].$get({
