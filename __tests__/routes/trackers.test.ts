@@ -35,13 +35,15 @@ function createTeam(
 describe('routes', () => {
 	describe('GET /trackers', () => {
 		beforeEach(async () => {
-			await db.delete(schema.playerMatchMapStats);
-			await db.delete(schema.matchMapScores);
-			await db.delete(schema.matchMaps);
-			await db.delete(schema.matchTeams);
-			await db.delete(schema.matches);
-			await db.delete(schema.events);
-			await db.delete(schema.teams);
+			await db.batch([
+				db.delete(schema.playerMatchMapStats),
+				db.delete(schema.matchMapScores),
+				db.delete(schema.matchMaps),
+				db.delete(schema.matchTeams),
+				db.delete(schema.matches),
+				db.delete(schema.events),
+				db.delete(schema.teams),
+			]);
 		});
 
 		it('should return 401 when no Authorization header is provided', async () => {
@@ -117,16 +119,34 @@ describe('routes', () => {
 		});
 
 		it('should include inline team objects', async () => {
-			await db
-				.insert(schema.teams)
-				.values([
-					createTeam(10, { name: 'Sentinels' }),
-					createTeam(20, { name: 'Fnatic' }),
-				]);
-			await db.insert(schema.matches).values([createMatch(1, { status: 'live' })]);
-			await db.insert(schema.matchTeams).values([
-				{ matchId: 1, teamId: 10, position: 1, score: 5 },
-				{ matchId: 1, teamId: 20, position: 2, score: 3 },
+			await db.batch([
+				db.insert(schema.teams).values([
+					createTeam(10, {
+						name: 'Sentinels',
+					}),
+					createTeam(20, {
+						name: 'Fnatic',
+					}),
+				]),
+				db.insert(schema.matches).values([
+					createMatch(1, {
+						status: 'live',
+					}),
+				]),
+				db.insert(schema.matchTeams).values([
+					{
+						matchId: 1,
+						position: 1,
+						score: 5,
+						teamId: 10,
+					},
+					{
+						matchId: 1,
+						position: 2,
+						score: 3,
+						teamId: 20,
+					},
+				]),
 			]);
 
 			const response = await client.trackers.$get({}, { headers: AUTH_HEADER });
