@@ -34,7 +34,9 @@ describe('routes', () => {
 	describe('GET /matches', () => {
 		beforeEach(async () => {
 			await db.delete(schema.playerMatchMapStats);
+			await db.delete(schema.matchMapScores);
 			await db.delete(schema.matchMaps);
+			await db.delete(schema.matchTeams);
 			await db.delete(schema.matches);
 			await db.delete(schema.events);
 			await db.delete(schema.teams);
@@ -378,10 +380,12 @@ describe('routes', () => {
 			]);
 			await db.insert(schema.matches).values([
 				createMatch(1, {
-					team1Id: 10,
-					team2Id: 20,
 					eventId: 100,
 				}),
+			]);
+			await db.insert(schema.matchTeams).values([
+				{ matchId: 1, teamId: 10, position: 1 },
+				{ matchId: 1, teamId: 20, position: 2 },
 			]);
 
 			const response = await client.matches.$get({ query: {} });
@@ -411,10 +415,6 @@ describe('routes', () => {
 
 			// Should not have raw FK fields
 			expect(match).not.toHaveProperty('eventId');
-			expect(match).not.toHaveProperty('team1Id');
-			expect(match).not.toHaveProperty('team2Id');
-			expect(match).not.toHaveProperty('scoreTeam1');
-			expect(match).not.toHaveProperty('scoreTeam2');
 		});
 
 		it('should return null for team/event when not set', async () => {
@@ -433,7 +433,9 @@ describe('routes', () => {
 	describe('GET /matches/:id', () => {
 		beforeEach(async () => {
 			await db.delete(schema.playerMatchMapStats);
+			await db.delete(schema.matchMapScores);
 			await db.delete(schema.matchMaps);
+			await db.delete(schema.matchTeams);
 			await db.delete(schema.matches);
 			await db.delete(schema.events);
 			await db.delete(schema.teams);
@@ -545,20 +547,18 @@ describe('routes', () => {
 			await db.insert(schema.matches).values([
 				createMatch(500, {
 					bestOf: 3,
-					team1Id: 10,
-					team2Id: 20,
 					eventId: 100,
-					scoreTeam1: 2,
-					scoreTeam2: 1,
 				}),
+			]);
+			await db.insert(schema.matchTeams).values([
+				{ matchId: 500, teamId: 10, position: 1, score: 2 },
+				{ matchId: 500, teamId: 20, position: 2, score: 1 },
 			]);
 			await db.insert(schema.matchMaps).values([
 				{
 					matchId: 500,
 					mapNumber: 1,
 					mapName: 'Lotus',
-					scoreTeam1: 13,
-					scoreTeam2: 9,
 				},
 			]);
 
@@ -567,6 +567,11 @@ describe('routes', () => {
 				where: (m, { eq }) => eq(m.matchId, 500),
 			});
 			const mapId = maps[0]?.id as number;
+
+			await db.insert(schema.matchMapScores).values([
+				{ mapId, position: 1, total: 13, attack: 7, defense: 6, overtime: 0 },
+				{ mapId, position: 2, total: 9, attack: 3, defense: 6, overtime: 0 },
+			]);
 
 			await db.insert(schema.playerMatchMapStats).values([
 				{
@@ -620,12 +625,14 @@ describe('routes', () => {
 				expect.objectContaining({
 					id: 10,
 					name: 'Sentinels',
+					score: 2,
 				}),
 			);
 			expect(data?.teams?.[1]).toEqual(
 				expect.objectContaining({
 					id: 20,
 					name: 'Fnatic',
+					score: 1,
 				}),
 			);
 			expect(data?.event).toEqual(
@@ -652,10 +659,6 @@ describe('routes', () => {
 
 			// No raw FK fields
 			expect(data).not.toHaveProperty('eventId');
-			expect(data).not.toHaveProperty('team1Id');
-			expect(data).not.toHaveProperty('team2Id');
-			expect(data).not.toHaveProperty('scoreTeam1');
-			expect(data).not.toHaveProperty('scoreTeam2');
 			expect(data?.maps?.[0]).not.toHaveProperty('matchId');
 			expect(data?.maps?.[0]).not.toHaveProperty('mapName');
 			expect(data?.maps?.[0]).not.toHaveProperty('mapNumber');
@@ -664,13 +667,16 @@ describe('routes', () => {
 		});
 
 		it('should return all expected fields in response data', async () => {
+			await db.insert(schema.teams).values([createTeam(1), createTeam(2)]);
 			await db.insert(schema.matches).values([
 				createMatch(100, {
 					bestOf: 3,
 					patch: '9.08',
-					scoreTeam1: 2,
-					scoreTeam2: 1,
 				}),
+			]);
+			await db.insert(schema.matchTeams).values([
+				{ matchId: 100, teamId: 1, position: 1, score: 2 },
+				{ matchId: 100, teamId: 2, position: 2, score: 1 },
 			]);
 
 			const response = await client.matches[':id'].$get({

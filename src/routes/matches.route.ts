@@ -6,7 +6,13 @@ import { z } from 'zod';
 
 import { RouteTag } from '~/constants';
 import { db } from '~/db';
-import { matches, matchMaps, playerMatchMapStats } from '~/db/schema';
+import {
+	matches,
+	matchMapScores,
+	matchMaps,
+	matchTeams,
+	playerMatchMapStats,
+} from '~/db/schema';
 import {
 	type MatchDetailMapSchema,
 	MatchDetailSchema,
@@ -82,8 +88,6 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 				columns: {
 					createdAt: false,
 					eventId: false,
-					team1Id: false,
-					team2Id: false,
 					updatedAt: false,
 				},
 				limit: limit + 1,
@@ -97,18 +101,16 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 							title: true,
 						},
 					},
-					team1: {
-						columns: {
-							id: true,
-							logo: true,
-							name: true,
-						},
-					},
-					team2: {
-						columns: {
-							id: true,
-							logo: true,
-							name: true,
+					teams: {
+						orderBy: [asc(matchTeams.position)],
+						with: {
+							team: {
+								columns: {
+									id: true,
+									logo: true,
+									name: true,
+								},
+							},
 						},
 					},
 				},
@@ -146,8 +148,12 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 					scheduledAt: row.scheduledAt,
 					status: row.status,
 					teams: [
-						row.team1 ? { ...row.team1, score: row.scoreTeam1 } : null,
-						row.team2 ? { ...row.team2, score: row.scoreTeam2 } : null,
+						row.teams[0]
+							? { ...row.teams[0].team, score: row.teams[0].score }
+							: null,
+						row.teams[1]
+							? { ...row.teams[1].team, score: row.teams[1].score }
+							: null,
 					] satisfies MatchListItem['teams'],
 					url: row.url,
 				})),
@@ -207,8 +213,6 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 				columns: {
 					createdAt: false,
 					eventId: false,
-					team1Id: false,
-					team2Id: false,
 					updatedAt: false,
 				},
 				where: eq(matches.id, id),
@@ -244,20 +248,27 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 									},
 								},
 							},
+							teamScores: {
+								columns: {
+									createdAt: false,
+									id: false,
+									mapId: false,
+									updatedAt: false,
+								},
+								orderBy: [asc(matchMapScores.position)],
+							},
 						},
 					},
-					team1: {
-						columns: {
-							id: true,
-							logo: true,
-							name: true,
-						},
-					},
-					team2: {
-						columns: {
-							id: true,
-							logo: true,
-							name: true,
+					teams: {
+						orderBy: [asc(matchTeams.position)],
+						with: {
+							team: {
+								columns: {
+									id: true,
+									logo: true,
+									name: true,
+								},
+							},
 						},
 					},
 				},
@@ -317,16 +328,16 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 						})),
 						teamScores: [
 							{
-								attack: map.scoreTeam1Atk,
-								defense: map.scoreTeam1Def,
-								overTime: map.scoreTeam1Ot,
-								value: map.scoreTeam1,
+								attack: map.teamScores[0]?.attack ?? null,
+								defense: map.teamScores[0]?.defense ?? null,
+								overTime: map.teamScores[0]?.overtime ?? null,
+								value: map.teamScores[0]?.total ?? null,
 							},
 							{
-								attack: map.scoreTeam2Atk,
-								defense: map.scoreTeam2Def,
-								overTime: map.scoreTeam2Ot,
-								value: map.scoreTeam2,
+								attack: map.teamScores[1]?.attack ?? null,
+								defense: map.teamScores[1]?.defense ?? null,
+								overTime: map.teamScores[1]?.overtime ?? null,
+								value: map.teamScores[1]?.total ?? null,
 							},
 						] satisfies MatchDetailMap['teamScores'],
 					})),
@@ -334,8 +345,12 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 					scheduledAt: match.scheduledAt,
 					status: match.status,
 					teams: [
-						match.team1 ? { ...match.team1, score: match.scoreTeam1 } : null,
-						match.team2 ? { ...match.team2, score: match.scoreTeam2 } : null,
+						match.teams[0]
+							? { ...match.teams[0].team, score: match.teams[0].score }
+							: null,
+						match.teams[1]
+							? { ...match.teams[1].team, score: match.teams[1].score }
+							: null,
 					] satisfies MatchListItem['teams'],
 					url: match.url,
 				},
