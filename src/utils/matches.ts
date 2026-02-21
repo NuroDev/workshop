@@ -21,18 +21,15 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 	const result = parseMatchList(html);
 	if (result.isErr()) throw result.error;
 
-	const matches = result.value
-		.filter((match) => {
-			// Note: Some matches have their teams marked as "TBD" and so for now we need to skip them
-			const hasValidTeams =
-				match.teams[0].name !== null && match.teams[1].name !== null;
+	const matches = result.value.filter((match) => {
+		// Note: Some matches have their teams marked as "TBD" and so for now we need to skip them
+		const hasValidTeams =
+			match.teams[0].name !== null && match.teams[1].name !== null;
 
-			const isLiveOrUpcoming =
-				match.status === 'live' || match.status === 'upcoming';
+		const isLiveOrUpcoming = match.status === 'live' || match.status === 'upcoming';
 
-			return isLiveOrUpcoming && hasValidTeams;
-		})
-		.slice(0, 10);
+		return isLiveOrUpcoming && hasValidTeams;
+	});
 
 	const results = await Promise.allSettled(
 		matches.map(async (match) => {
