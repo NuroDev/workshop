@@ -178,7 +178,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 		const now = new Date();
 
 		// 1. Teams
-		for (const team of [detail.team1, detail.team2]) {
+		for (const team of detail.teams) {
 			await this.db
 				.insert(schema.teams)
 				.values({
@@ -209,11 +209,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 				id: detail.id,
 				patch: detail.patch,
 				scheduledAt: detail.scheduledAt,
-				scoreTeam1: detail.scoreTeam1,
-				scoreTeam2: detail.scoreTeam2,
 				status: detail.status,
-				team1Id: detail.team1.id,
-				team2Id: detail.team2.id,
 				updatedAt: now,
 				url: detail.url,
 			})
@@ -222,17 +218,36 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 					bestOf: detail.bestOf,
 					patch: detail.patch,
 					scheduledAt: detail.scheduledAt,
-					scoreTeam1: detail.scoreTeam1,
-					scoreTeam2: detail.scoreTeam2,
 					status: detail.status,
-					team1Id: detail.team1.id,
-					team2Id: detail.team2.id,
 					updatedAt: now,
 				},
 				target: schema.matches.id,
 			});
 
-		// 3. Maps -> Players -> Stats
+		// 3. Match teams (join table)
+		const [teamA, teamB] = detail.teams;
+		for (const [idx, team] of [teamA, teamB].entries()) {
+			await this.db
+				.insert(schema.matchTeams)
+				.values({
+					createdAt: now,
+					matchId: detail.id,
+					position: idx + 1,
+					score: team.score,
+					teamId: team.id,
+					updatedAt: now,
+				})
+				.onConflictDoUpdate({
+					set: {
+						score: team.score,
+						teamId: team.id,
+						updatedAt: now,
+					},
+					target: [schema.matchTeams.matchId, schema.matchTeams.position],
+				});
+		}
+
+		// 4. Maps -> Map scores -> Players -> Stats
 		for (const map of detail.maps) {
 			const rows = await this.db
 				.insert(schema.matchMaps)
@@ -242,28 +257,12 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 					mapName: map.mapName,
 					mapNumber: map.mapNumber,
 					matchId: detail.id,
-					scoreTeam1: map.team1Score.total,
-					scoreTeam1Atk: map.team1Score.atk,
-					scoreTeam1Def: map.team1Score.def,
-					scoreTeam1Ot: map.team1Score.ot,
-					scoreTeam2: map.team2Score.total,
-					scoreTeam2Atk: map.team2Score.atk,
-					scoreTeam2Def: map.team2Score.def,
-					scoreTeam2Ot: map.team2Score.ot,
 					updatedAt: now,
 				})
 				.onConflictDoUpdate({
 					set: {
 						duration: map.duration,
 						mapName: map.mapName,
-						scoreTeam1: map.team1Score.total,
-						scoreTeam1Atk: map.team1Score.atk,
-						scoreTeam1Def: map.team1Score.def,
-						scoreTeam1Ot: map.team1Score.ot,
-						scoreTeam2: map.team2Score.total,
-						scoreTeam2Atk: map.team2Score.atk,
-						scoreTeam2Def: map.team2Score.def,
-						scoreTeam2Ot: map.team2Score.ot,
 						updatedAt: now,
 					},
 					target: [schema.matchMaps.matchId, schema.matchMaps.mapNumber],
@@ -274,8 +273,38 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 
 			const mapId = rows[0]?.id as number;
 
+			// Map scores (join table)
+			const [scoreA, scoreB] = map.teamScores;
+			for (const [idx, score] of [scoreA, scoreB].entries()) {
+				await this.db
+					.insert(schema.matchMapScores)
+					.values({
+						attack: score.atk,
+						createdAt: now,
+						defense: score.def,
+						mapId,
+						overtime: score.ot,
+						position: idx + 1,
+						total: score.total,
+						updatedAt: now,
+					})
+					.onConflictDoUpdate({
+						set: {
+							attack: score.atk,
+							defense: score.def,
+							overtime: score.ot,
+							total: score.total,
+							updatedAt: now,
+						},
+						target: [
+							schema.matchMapScores.mapId,
+							schema.matchMapScores.position,
+						],
+					});
+			}
+
 			for (const stat of map.playerStats) {
-				// 4. Player
+				// Player
 				await this.db
 					.insert(schema.players)
 					.values({
@@ -296,7 +325,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 						target: schema.players.id,
 					});
 
-				// 5. Player stats
+				// Player stats
 				await this.db
 					.insert(schema.playerMatchMapStats)
 					.values({
