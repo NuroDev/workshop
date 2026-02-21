@@ -124,6 +124,11 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 	}
 
 	@callable()
+	public async stopTracking(): Promise<void> {
+		await this.cleanup();
+	}
+
+	@callable()
 	public async startTracking(match: ParsedMatchListItem): Promise<void> {
 		const isFirstCall = this.state.matchId === 0;
 
