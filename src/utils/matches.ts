@@ -1,6 +1,7 @@
 import { parseMatchList } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
 import { getAgentByName } from 'agents';
+import { TRACKER_MANAGER_INSTANCE_NAME } from '~/constants';
 
 export interface ScheduleMatchesResult {
 	failed: number;
@@ -11,7 +12,7 @@ export interface ScheduleMatchesResult {
 
 /**
  * Fetches the VLR.gg match list, filters to live/upcoming matches with valid teams,
- * and dispatches a MatchTracker Durable Object for each (up to 3).
+ * and dispatches tracking via the MatchTrackerManager (up to 3 matches).
  *
  * Used by both the hourly cron job and the manual `POST /matches/track` endpoint.
  */
@@ -34,22 +35,14 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 		})
 		.slice(0, 3);
 
-	const results = await Promise.allSettled(
-		matches.map(async (match) => {
-			const stub = await getAgentByName(env.MATCH_TRACKER, `match-${match.id}`);
-			await stub.startTracking(match);
-		}),
+	const manager = await getAgentByName(
+		env.TRACKER_MANAGER,
+		TRACKER_MANAGER_INSTANCE_NAME,
 	);
-
-	const failed = results.filter((r) => r.status === 'rejected');
-	if (failed.length > 0) {
-		for (const r of failed) {
-			console.error('Failed to dispatch match tracker:', r.reason);
-		}
-	}
+	const { failed } = await manager.trackMatches(matches);
 
 	const summary = {
-		failed: failed.length,
+		failed,
 		live: matches.filter((m) => m.status === 'live').length,
 		total: matches.length,
 		upcoming: matches.filter((m) => m.status === 'upcoming').length,
