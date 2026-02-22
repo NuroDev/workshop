@@ -7,9 +7,11 @@ const router = new Hono()
 		'/matches',
 		zValidator(
 			'query',
-			z.object({
-				page: z.string().optional(),
-			}),
+			z
+				.object({
+					page: z.string().optional(),
+				})
+				.optional(),
 		),
 	)
 	.get(
