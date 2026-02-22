@@ -7,6 +7,11 @@ import {
 	listMatchesRoute,
 	trackMatchesRoute,
 } from '~/routes/matches.route';
+import {
+	listTrackersRoute,
+	startTrackerRoute,
+	stopTrackerRoute,
+} from '~/routes/trackers.route';
 import type { Context, ErrorResponse } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -19,6 +24,11 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 	.route('/', listMatchesRoute)
 	.route('/', getMatchRoute)
 	.route('/', trackMatchesRoute)
+
+	// Trackers
+	.route('/', listTrackersRoute)
+	.route('/', startTrackerRoute)
+	.route('/', stopTrackerRoute)
 
 	// OpenAPI
 	.doc('/spec.json', (c) => ({
