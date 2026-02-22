@@ -23,8 +23,16 @@
 	},
 	"migrations": [
 		{
-			"new_sqlite_classes": ["MatchTracker"],
+			"new_classes": ["MatchTracker"],
 			"tag": "v1"
+		},
+		{
+			"deleted_classes": ["MatchTracker"],
+			"tag": "v2"
+		},
+		{
+			"new_sqlite_classes": ["MatchTracker"],
+			"tag": "v3"
 		}
 	],
 	"observability": {
