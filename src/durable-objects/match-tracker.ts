@@ -2,8 +2,9 @@ import type { MatchStatus } from '@valor/database/enums';
 import type { ParsedMatchDetail, ParsedMatchListItem } from '@valor/scraper';
 import { parseMatchDetail } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
-import { Agent, callable } from 'agents';
+import { Agent, callable, getAgentByName } from 'agents';
 import { drizzle } from 'drizzle-orm/d1';
+import { TRACKER_MANAGER_INSTANCE_NAME } from '~/constants';
 
 import { schema } from '~/db';
 
@@ -35,13 +36,24 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 	private async cleanup(): Promise<void> {
 		const schedules = this.getSchedules();
 
-		console.log(this.logPrefix, 'Cleaning up', { schedulesRemoved: schedules.length, status: this.state.status });
+		console.log(this.logPrefix, 'Cleaning up', {
+			schedulesRemoved: schedules.length,
+			status: this.state.status,
+		});
 
 		for (const schedule of schedules) {
 			await this.cancelSchedule(schedule.id);
 		}
 
 		await this.destroy();
+	}
+
+	private async reportToManager(): Promise<void> {
+		const manager = await getAgentByName(
+			this.env.TRACKER_MANAGER,
+			TRACKER_MANAGER_INSTANCE_NAME,
+		);
+		this.ctx.waitUntil(manager.reportStatus(this.state.matchId, this.state.status));
 	}
 
 	private get logPrefix() {
@@ -55,14 +67,18 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 		if (this.state.status === 'live') {
 			const hasInterval = this.getSchedules().some((s) => s.type === 'interval');
 			if (!hasInterval) {
-				console.log(this.logPrefix, 'Match is live, starting scrape interval', { intervalSeconds: SCRAPE_INTERVAL_SECONDS });
+				console.log(this.logPrefix, 'Match is live, starting scrape interval', {
+					intervalSeconds: SCRAPE_INTERVAL_SECONDS,
+				});
 				await this.scheduleEvery(SCRAPE_INTERVAL_SECONDS, 'scrapeMatch');
 			}
 			return;
 		}
 
 		if (this.state.status === 'upcoming') {
-			console.log(this.logPrefix, 'Match still upcoming, retrying', { retrySeconds: MATCH_START_RETRY_SECONDS });
+			console.log(this.logPrefix, 'Match still upcoming, retrying', {
+				retrySeconds: MATCH_START_RETRY_SECONDS,
+			});
 			await this.schedule(MATCH_START_RETRY_SECONDS, 'onMatchStart');
 		}
 	}
@@ -72,7 +88,9 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 
 		// 12-hour max lifetime safety net
 		if (createdAt > 0 && Date.now() - createdAt > MAX_LIFETIME_MS) {
-			console.warn(this.logPrefix, 'Exceeded 6-hour lifetime, cleaning up', { createdAt: new Date(createdAt).toISOString() });
+			console.warn(this.logPrefix, 'Exceeded 6-hour lifetime, cleaning up', {
+				createdAt: new Date(createdAt).toISOString(),
+			});
 			await this.cleanup();
 			return;
 		}
@@ -103,7 +121,10 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 		} catch (error) {
 			const failures = this.state.consecutiveFailures + 1;
 			this.setState({ ...this.state, consecutiveFailures: failures });
-			console.warn(this.logPrefix, 'Scrape failed', { consecutiveFailures: failures, error: error instanceof Error ? error.message : String(error) });
+			console.warn(this.logPrefix, 'Scrape failed', {
+				consecutiveFailures: failures,
+				error: error instanceof Error ? error.message : String(error),
+			});
 			return;
 		}
 
@@ -119,12 +140,20 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 		});
 
 		if (previousStatus !== detail.status) {
-			console.log(this.logPrefix, 'Status transition', { from: previousStatus, to: detail.status });
+			console.log(this.logPrefix, 'Status transition', {
+				from: previousStatus,
+				to: detail.status,
+			});
 		}
 
-		console.debug(this.logPrefix, 'Upserting match data', { maps: detail.maps.length, status: detail.status, teams: detail.teams.map((t) => t.name) });
+		console.debug(this.logPrefix, 'Upserting match data', {
+			maps: detail.maps.length,
+			status: detail.status,
+			teams: detail.teams.map((t) => t.name),
+		});
 
 		await this.upsertMatchData(detail);
+		await this.reportToManager();
 
 		if (detail.status === 'completed') {
 			console.log(this.logPrefix, 'Match completed');
@@ -162,7 +191,11 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 	public async startTracking(match: ParsedMatchListItem): Promise<void> {
 		const isFirstCall = this.state.matchId === 0;
 
-		console.log(this.logPrefix, 'Starting to track match', { isFirstCall, slug: match.slug, status: match.status });
+		console.log(this.logPrefix, 'Starting to track match', {
+			isFirstCall,
+			slug: match.slug,
+			status: match.status,
+		});
 
 		this.setState({
 			...this.state,
@@ -183,11 +216,17 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 		if (match.status === 'live') {
 			const hasInterval = existingSchedules.some((s) => s.type === 'interval');
 			if (hasInterval) {
-				console.debug(this.logPrefix, 'Live match already has interval, skipping');
+				console.debug(
+					this.logPrefix,
+					'Live match already has interval, skipping',
+				);
 				return;
 			}
 
-			console.log(this.logPrefix, 'Live match, starting immediate scrape + interval');
+			console.log(
+				this.logPrefix,
+				'Live match, starting immediate scrape + interval',
+			);
 			await this.scrapeMatch();
 			await this.scheduleEvery(SCRAPE_INTERVAL_SECONDS, 'scrapeMatch');
 			return;

@@ -7,3 +7,4 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 export { MatchTracker } from '~/durable-objects/match-tracker';
+export { MatchTrackerManager } from '~/durable-objects/match-tracker-manager';

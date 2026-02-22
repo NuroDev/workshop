@@ -9,6 +9,7 @@ import {
 } from '~/routes/matches.route';
 import {
 	listTrackersRoute,
+	registryRoute,
 	startTrackerRoute,
 	stopTrackerRoute,
 } from '~/routes/trackers.route';
@@ -27,6 +28,7 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 
 	// Trackers
 	.route('/', listTrackersRoute)
+	.route('/', registryRoute)
 	.route('/', startTrackerRoute)
 	.route('/', stopTrackerRoute)
 

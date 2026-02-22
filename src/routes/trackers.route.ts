@@ -1,10 +1,11 @@
+import { MATCH_STATUSES } from '@valor/database';
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { getAgentByName } from 'agents';
 import { Result } from 'better-result';
 import { asc, desc, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { RouteTag } from '~/constants';
+import { RouteTag, TRACKER_MANAGER_INSTANCE_NAME } from '~/constants';
 import { db } from '~/db';
 import { matches, matchTeams } from '~/db/schema';
 import { bearerAuth } from '~/middleware/bearer-auth';
@@ -141,6 +142,73 @@ export const listTrackersRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 	},
 );
 
+export const registryRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
+	createRoute({
+		method: 'get',
+		middleware: [bearerAuth()],
+		path: '/trackers/registry',
+		responses: {
+			200: {
+				content: {
+					'application/json': {
+						schema: z.object({
+							data: z.array(
+								z.object({
+									lastReportedAt: z.number(),
+									matchId: z.number(),
+									slug: z.string(),
+									startedAt: z.number(),
+									status: z.enum(MATCH_STATUSES),
+								}),
+							),
+							error: z.null(),
+						}),
+					},
+				},
+				description: 'Manager registry of active trackers',
+			},
+			401: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Missing or invalid Authorization header',
+			},
+			403: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Invalid token',
+			},
+		},
+		tags: [RouteTag.TRACKERS],
+	}),
+	async (c) => {
+		const manager = await getAgentByName(
+			c.env.TRACKER_MANAGER,
+			TRACKER_MANAGER_INSTANCE_NAME,
+		);
+		const trackers = await manager.listTrackers();
+
+		return c.json(
+			{
+				data: trackers.map((t) => ({
+					lastReportedAt: t.lastReportedAt,
+					matchId: t.matchId,
+					slug: t.slug,
+					startedAt: t.startedAt,
+					status: t.status,
+				})),
+				error: null,
+			},
+			200,
+		);
+	},
+);
+
 export const startTrackerRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'post',
@@ -174,7 +242,7 @@ export const startTrackerRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 						schema: z.object({
 							data: z.object({
 								matchId: z.number(),
-								status: z.literal('started'),
+								status: z.enum(['started', 'already_tracking']),
 							}),
 							error: z.null(),
 						}),
@@ -214,8 +282,11 @@ export const startTrackerRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 		const { slug } = c.req.valid('json');
 
 		try {
-			const stub = await getAgentByName(c.env.MATCH_TRACKER, `match-${id}`);
-			await stub.startTracking({
+			const manager = await getAgentByName(
+				c.env.TRACKER_MANAGER,
+				TRACKER_MANAGER_INSTANCE_NAME,
+			);
+			const status = await manager.trackMatch({
 				id,
 				slug,
 				status: 'live',
@@ -228,7 +299,7 @@ export const startTrackerRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 
 			return c.json(
 				{
-					data: { matchId: id, status: 'started' as const },
+					data: { matchId: id, status },
 					error: null,
 				},
 				200,
@@ -266,7 +337,7 @@ export const stopTrackerRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 						schema: z.object({
 							data: z.object({
 								matchId: z.number(),
-								status: z.literal('stopped'),
+								status: z.enum(['stopped', 'not_found']),
 							}),
 							error: z.null(),
 						}),
@@ -305,12 +376,15 @@ export const stopTrackerRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 		const { id } = c.req.valid('param');
 
 		try {
-			const stub = await getAgentByName(c.env.MATCH_TRACKER, `match-${id}`);
-			await stub.stopTracking();
+			const manager = await getAgentByName(
+				c.env.TRACKER_MANAGER,
+				TRACKER_MANAGER_INSTANCE_NAME,
+			);
+			const status = await manager.stopMatch(id);
 
 			return c.json(
 				{
-					data: { matchId: id, status: 'stopped' as const },
+					data: { matchId: id, status },
 					error: null,
 				},
 				200,
