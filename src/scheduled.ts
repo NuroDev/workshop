@@ -1,12 +1,9 @@
-import { getLogger } from '@logtape/logtape';
 // import { scheduleMatches } from '~/utils/matches';
 
 import { defineTask, ScheduleController } from '~/utils/scheduled';
 
-const logger = getLogger(['valor', 'scheduled']);
-
 const scheduleMatchesTask = defineTask(async (_ctx) => {
-	logger.info('Scheduling matches...');
+	console.log('[scheduled] Scheduling matches...');
 	// await scheduleMatches(ctx.env);
 });
 
