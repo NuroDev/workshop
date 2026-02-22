@@ -9,7 +9,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { schema } from '~/db';
 
 const MATCH_START_RETRY_SECONDS = 300; // 5 minutes
-const MAX_LIFETIME_MS = 12 * 60 * 60 * 1_000; // 12 hours
+const MAX_LIFETIME_MS = 6 * 60 * 60 * 1_000; // 6 hours
 const SCRAPE_INTERVAL_SECONDS = 30;
 
 const logger = getLogger(['valor', 'match-tracker']);
@@ -84,7 +84,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 
 		// 12-hour max lifetime safety net
 		if (createdAt > 0 && Date.now() - createdAt > MAX_LIFETIME_MS) {
-			this.log.warn('Exceeded 12-hour lifetime, cleaning up', {
+			this.log.warn('Exceeded 6-hour lifetime, cleaning up', {
 				createdAt: new Date(createdAt).toISOString(),
 			});
 			await this.cleanup();
