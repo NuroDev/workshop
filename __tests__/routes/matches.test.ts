@@ -35,9 +35,7 @@ describe('routes', () => {
 		beforeEach(async () => {
 			await db.batch([
 				db.delete(schema.playerMatchMapStats),
-				db.delete(schema.matchMapScores),
 				db.delete(schema.matchMaps),
-				db.delete(schema.matchTeams),
 				db.delete(schema.matches),
 				db.delete(schema.events),
 				db.delete(schema.teams),
@@ -457,19 +455,9 @@ describe('routes', () => {
 				db.insert(schema.matches).values([
 					createMatch(1, {
 						eventId: 100,
+						team1Id: 10,
+						team2Id: 20,
 					}),
-				]),
-				db.insert(schema.matchTeams).values([
-					{
-						matchId: 1,
-						teamId: 10,
-						position: 1,
-					},
-					{
-						matchId: 1,
-						teamId: 20,
-						position: 2,
-					},
 				]),
 			]);
 
@@ -519,9 +507,7 @@ describe('routes', () => {
 		beforeEach(async () => {
 			await db.batch([
 				db.delete(schema.playerMatchMapStats),
-				db.delete(schema.matchMapScores),
 				db.delete(schema.matchMaps),
-				db.delete(schema.matchTeams),
 				db.delete(schema.matches),
 				db.delete(schema.events),
 				db.delete(schema.teams),
@@ -614,7 +600,7 @@ describe('routes', () => {
 
 		it('should return enriched match detail with maps and player stats', async () => {
 			// Batch 1: Base entities + maps (need map ID back)
-			const [, , , , , mapRows] = await db.batch([
+			const [, , , , mapRows] = await db.batch([
 				db.insert(schema.teams).values([
 					createTeam(20, {
 						name: 'Fnatic',
@@ -644,21 +630,11 @@ describe('routes', () => {
 					createMatch(500, {
 						bestOf: 3,
 						eventId: 100,
+						scoreTeam1: 2,
+						scoreTeam2: 1,
+						team1Id: 10,
+						team2Id: 20,
 					}),
-				]),
-				db.insert(schema.matchTeams).values([
-					{
-						matchId: 500,
-						teamId: 10,
-						position: 1,
-						score: 2,
-					},
-					{
-						matchId: 500,
-						teamId: 20,
-						position: 2,
-						score: 1,
-					},
 				]),
 				db
 					.insert(schema.matchMaps)
@@ -667,6 +643,14 @@ describe('routes', () => {
 							mapName: 'Lotus',
 							mapNumber: 1,
 							matchId: 500,
+							scoreTeam1: 13,
+							scoreTeam1Atk: 7,
+							scoreTeam1Def: 6,
+							scoreTeam1Ot: 0,
+							scoreTeam2: 9,
+							scoreTeam2Atk: 3,
+							scoreTeam2Def: 6,
+							scoreTeam2Ot: 0,
 						},
 					])
 					.returning({
@@ -676,60 +660,40 @@ describe('routes', () => {
 
 			const mapId = mapRows[0]?.id as number;
 
-			// Batch 2: Map scores + player stats (depend on map ID)
-			await db.batch([
-				db.insert(schema.matchMapScores).values([
-					{
-						attack: 7,
-						defense: 6,
-						mapId,
-						overtime: 0,
-						position: 1,
-						total: 13,
-					},
-					{
-						attack: 3,
-						defense: 6,
-						mapId,
-						overtime: 0,
-						position: 2,
-						total: 9,
-					},
-				]),
-				db.insert(schema.playerMatchMapStats).values([
-					{
-						acs: 256.3,
-						adr: 162.5,
-						agent: 'Jett',
-						assists: 4,
-						deaths: 12,
-						firstDeaths: 3,
-						firstKills: 5,
-						hsPercent: 28.5,
-						kast: 75.0,
-						kills: 22,
-						mapId,
-						playerId: 1,
-						plusMinus: 10,
-						teamId: 10,
-					},
-					{
-						acs: 180.0,
-						adr: 130.0,
-						agent: 'Sova',
-						assists: 8,
-						deaths: 18,
-						firstDeaths: 5,
-						firstKills: 2,
-						hsPercent: 22.0,
-						kast: 65.0,
-						kills: 15,
-						mapId,
-						playerId: 2,
-						plusMinus: -3,
-						teamId: 20,
-					},
-				]),
+			// Batch 2: Player stats (depend on map ID)
+			await db.insert(schema.playerMatchMapStats).values([
+				{
+					acs: 256.3,
+					adr: 162.5,
+					agent: 'Jett',
+					assists: 4,
+					deaths: 12,
+					firstDeaths: 3,
+					firstKills: 5,
+					hsPercent: 28.5,
+					kast: 75.0,
+					kills: 22,
+					mapId,
+					playerId: 1,
+					plusMinus: 10,
+					teamId: 10,
+				},
+				{
+					acs: 180.0,
+					adr: 130.0,
+					agent: 'Sova',
+					assists: 8,
+					deaths: 18,
+					firstDeaths: 5,
+					firstKills: 2,
+					hsPercent: 22.0,
+					kast: 65.0,
+					kills: 15,
+					mapId,
+					playerId: 2,
+					plusMinus: -3,
+					teamId: 20,
+				},
 			]);
 
 			const response = await client.matches[':id'].$get({
@@ -797,21 +761,11 @@ describe('routes', () => {
 					createMatch(100, {
 						bestOf: 3,
 						patch: '9.08',
+						scoreTeam1: 2,
+						scoreTeam2: 1,
+						team1Id: 1,
+						team2Id: 2,
 					}),
-				]),
-				db.insert(schema.matchTeams).values([
-					{
-						matchId: 100,
-						position: 1,
-						score: 2,
-						teamId: 1,
-					},
-					{
-						matchId: 100,
-						position: 2,
-						score: 1,
-						teamId: 2,
-					},
 				]),
 			]);
 

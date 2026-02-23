@@ -37,9 +37,7 @@ describe('routes', () => {
 		beforeEach(async () => {
 			await db.batch([
 				db.delete(schema.playerMatchMapStats),
-				db.delete(schema.matchMapScores),
 				db.delete(schema.matchMaps),
-				db.delete(schema.matchTeams),
 				db.delete(schema.matches),
 				db.delete(schema.events),
 				db.delete(schema.teams),
@@ -131,21 +129,11 @@ describe('routes', () => {
 				db.insert(schema.matches).values([
 					createMatch(1, {
 						status: 'live',
+						scoreTeam1: 5,
+						scoreTeam2: 3,
+						team1Id: 10,
+						team2Id: 20,
 					}),
-				]),
-				db.insert(schema.matchTeams).values([
-					{
-						matchId: 1,
-						position: 1,
-						score: 5,
-						teamId: 10,
-					},
-					{
-						matchId: 1,
-						position: 2,
-						score: 3,
-						teamId: 20,
-					},
 				]),
 			]);
 

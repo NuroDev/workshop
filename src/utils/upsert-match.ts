@@ -2,7 +2,7 @@ import type { ParsedMatch } from '@valor/scraper/types';
 import { db, schema } from '~/db';
 
 /**
- * Upserts all match-related data (teams, match, match_teams, maps, scores, players, stats)
+ * Upserts all match-related data (teams, match, maps, players, stats)
  * into D1 using idempotent `onConflictDoUpdate` for every table.
  *
  * @param detail - The match details to upsert
@@ -36,7 +36,7 @@ export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
 			});
 	}
 
-	// 2. Match
+	// 2. Match (with inline team IDs and scores)
 	await db
 		.insert(schema.matches)
 		.values({
@@ -45,7 +45,11 @@ export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
 			id: detail.id,
 			patch: detail.patch,
 			scheduledAt: detail.scheduledAt,
+			scoreTeam1: detail.team1.score,
+			scoreTeam2: detail.team2.score,
 			status: detail.status,
+			team1Id: detail.team1.id,
+			team2Id: detail.team2.id,
 			updatedAt: now,
 			url: detail.url,
 		})
@@ -54,35 +58,17 @@ export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
 				bestOf: detail.bestOf,
 				patch: detail.patch,
 				scheduledAt: detail.scheduledAt,
+				scoreTeam1: detail.team1.score,
+				scoreTeam2: detail.team2.score,
 				status: detail.status,
+				team1Id: detail.team1.id,
+				team2Id: detail.team2.id,
 				updatedAt: now,
 			},
 			target: schema.matches.id,
 		});
 
-	// 3. Match teams (join table)
-	for (const [idx, team] of [detail.team1, detail.team2].entries()) {
-		await db
-			.insert(schema.matchTeams)
-			.values({
-				createdAt: now,
-				matchId: detail.id,
-				position: idx + 1,
-				score: team.score,
-				teamId: team.id,
-				updatedAt: now,
-			})
-			.onConflictDoUpdate({
-				set: {
-					score: team.score,
-					teamId: team.id,
-					updatedAt: now,
-				},
-				target: [schema.matchTeams.matchId, schema.matchTeams.position],
-			});
-	}
-
-	// 4. Maps -> Map scores -> Players -> Stats
+	// 3. Maps -> Players -> Stats
 	for (const map of detail.maps) {
 		const rows = await db
 			.insert(schema.matchMaps)
@@ -92,12 +78,28 @@ export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
 				mapName: map.mapName,
 				mapNumber: map.mapNumber,
 				matchId: detail.id,
+				scoreTeam1: map.team1Score.total,
+				scoreTeam1Atk: map.team1Score.atk,
+				scoreTeam1Def: map.team1Score.def,
+				scoreTeam1Ot: map.team1Score.ot,
+				scoreTeam2: map.team2Score.total,
+				scoreTeam2Atk: map.team2Score.atk,
+				scoreTeam2Def: map.team2Score.def,
+				scoreTeam2Ot: map.team2Score.ot,
 				updatedAt: now,
 			})
 			.onConflictDoUpdate({
 				set: {
 					duration: map.duration,
 					mapName: map.mapName,
+					scoreTeam1: map.team1Score.total,
+					scoreTeam1Atk: map.team1Score.atk,
+					scoreTeam1Def: map.team1Score.def,
+					scoreTeam1Ot: map.team1Score.ot,
+					scoreTeam2: map.team2Score.total,
+					scoreTeam2Atk: map.team2Score.atk,
+					scoreTeam2Def: map.team2Score.def,
+					scoreTeam2Ot: map.team2Score.ot,
 					updatedAt: now,
 				},
 				target: [schema.matchMaps.matchId, schema.matchMaps.mapNumber],
@@ -107,32 +109,6 @@ export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
 			});
 
 		const mapId = rows[0]?.id as number;
-
-		// Map scores (join table)
-		for (const [idx, score] of [map.team1Score, map.team2Score].entries()) {
-			await db
-				.insert(schema.matchMapScores)
-				.values({
-					attack: score.atk,
-					createdAt: now,
-					defense: score.def,
-					mapId,
-					overtime: score.ot,
-					position: idx + 1,
-					total: score.total,
-					updatedAt: now,
-				})
-				.onConflictDoUpdate({
-					set: {
-						attack: score.atk,
-						defense: score.def,
-						overtime: score.ot,
-						total: score.total,
-						updatedAt: now,
-					},
-					target: [schema.matchMapScores.mapId, schema.matchMapScores.position],
-				});
-		}
 
 		for (const stat of map.playerStats) {
 			// Player

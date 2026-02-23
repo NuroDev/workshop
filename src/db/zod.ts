@@ -4,9 +4,7 @@ import { z } from 'zod';
 import {
 	events,
 	matches,
-	matchMapScores,
 	matchMaps,
-	matchTeams,
 	playerMatchMapStats,
 	players,
 	teams,
@@ -105,10 +103,30 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 			description: 'Scheduled match start time (ISO 8601 datetime)',
 			example: '2025-03-01T18:00:00Z',
 		}),
+	scoreTeam1: (s) =>
+		s.openapi({
+			description: 'Number of maps won by team 1',
+			example: 2,
+		}),
+	scoreTeam2: (s) =>
+		s.openapi({
+			description: 'Number of maps won by team 2',
+			example: 1,
+		}),
 	status: (s) =>
 		s.openapi({
 			description: 'Current match status: upcoming, live, or completed',
 			example: 'completed',
+		}),
+	team1Id: (s) =>
+		s.openapi({
+			description: 'VLR.gg team ID of team 1',
+			example: 2593,
+		}),
+	team2Id: (s) =>
+		s.openapi({
+			description: 'VLR.gg team ID of team 2',
+			example: 2593,
 		}),
 	url: (s) =>
 		s.min(1).openapi({
@@ -123,42 +141,6 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 	.openapi('Match', {
 		title: 'Match',
 		description: 'A Valorant esports match',
-	});
-
-export const SelectMatchTeamSchema = createSelectSchema(matchTeams, {
-	id: (s) =>
-		s.positive().openapi({
-			description: 'Auto-incremented match team record ID',
-			example: 1,
-		}),
-	matchId: (s) =>
-		s.positive().openapi({
-			description: 'VLR.gg match ID',
-			example: 596408,
-		}),
-	position: (s) =>
-		s.openapi({
-			description: 'Team position in the match (1 or 2)',
-			example: 1,
-		}),
-	score: (s) =>
-		s.openapi({
-			description: 'Number of maps won by this team',
-			example: 2,
-		}),
-	teamId: (s) =>
-		s.positive().openapi({
-			description: 'VLR.gg team ID',
-			example: 2593,
-		}),
-})
-	.omit({
-		createdAt: true,
-		updatedAt: true,
-	})
-	.openapi('MatchTeam', {
-		title: 'Match Team',
-		description: 'A team participating in a match',
 	});
 
 export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
@@ -188,6 +170,46 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 			description: 'VLR.gg match ID of the parent match',
 			example: 596408,
 		}),
+	scoreTeam1: (s) =>
+		s.openapi({
+			description: 'Total rounds won by team 1',
+			example: 13,
+		}),
+	scoreTeam1Atk: (s) =>
+		s.openapi({
+			description: 'Rounds won on attack by team 1',
+			example: 7,
+		}),
+	scoreTeam1Def: (s) =>
+		s.openapi({
+			description: 'Rounds won on defense by team 1',
+			example: 6,
+		}),
+	scoreTeam1Ot: (s) =>
+		s.openapi({
+			description: 'Overtime rounds won by team 1',
+			example: 0,
+		}),
+	scoreTeam2: (s) =>
+		s.openapi({
+			description: 'Total rounds won by team 2',
+			example: 9,
+		}),
+	scoreTeam2Atk: (s) =>
+		s.openapi({
+			description: 'Rounds won on attack by team 2',
+			example: 3,
+		}),
+	scoreTeam2Def: (s) =>
+		s.openapi({
+			description: 'Rounds won on defense by team 2',
+			example: 6,
+		}),
+	scoreTeam2Ot: (s) =>
+		s.openapi({
+			description: 'Overtime rounds won by team 2',
+			example: 0,
+		}),
 })
 	.omit({
 		createdAt: true,
@@ -196,52 +218,6 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 	.openapi('Match Map', {
 		title: 'Match Map',
 		description: 'A Valorant esports match map',
-	});
-
-export const SelectMatchMapScoreSchema = createSelectSchema(matchMapScores, {
-	attack: (s) =>
-		s.openapi({
-			description: 'Rounds won on attack side',
-			example: 7,
-		}),
-	defense: (s) =>
-		s.openapi({
-			description: 'Rounds won on defense side',
-			example: 6,
-		}),
-	id: (s) =>
-		s.positive().openapi({
-			description: 'Auto-incremented map score record ID',
-			example: 1,
-		}),
-	mapId: (s) =>
-		s.positive().openapi({
-			description: 'ID of the parent match map record',
-			example: 1,
-		}),
-	overtime: (s) =>
-		s.openapi({
-			description: 'Overtime rounds won',
-			example: 0,
-		}),
-	position: (s) =>
-		s.openapi({
-			description: 'Team position (1 or 2)',
-			example: 1,
-		}),
-	total: (s) =>
-		s.openapi({
-			description: 'Total rounds won',
-			example: 13,
-		}),
-})
-	.omit({
-		createdAt: true,
-		updatedAt: true,
-	})
-	.openapi('Match Map Score', {
-		title: 'Match Map Score',
-		description: 'Round scores for a team on a single map',
 	});
 
 export const SelectPlayerSchema = createSelectSchema(players, {
@@ -459,6 +435,8 @@ const MatchEventSchema = SelectEventSchema.pick({
 
 export const MatchListItemSchema = SelectMatchSchema.omit({
 	eventId: true,
+	team1Id: true,
+	team2Id: true,
 })
 	.extend({
 		event: MatchEventSchema.nullable(),
@@ -491,6 +469,14 @@ export const MatchDetailMapSchema = SelectMatchMapSchema.omit({
 	mapName: true,
 	mapNumber: true,
 	matchId: true,
+	scoreTeam1: true,
+	scoreTeam1Atk: true,
+	scoreTeam1Def: true,
+	scoreTeam1Ot: true,
+	scoreTeam2: true,
+	scoreTeam2Atk: true,
+	scoreTeam2Def: true,
+	scoreTeam2Ot: true,
 })
 	.extend({
 		name: z.string().nullable().openapi({
@@ -533,23 +519,14 @@ export const InsertMatchSchema = createInsertSchema(matches, {
 	bestOf: (s) => s.positive(),
 	eventId: (s) => s.positive(),
 	id: (s) => s.positive(),
+	team1Id: (s) => s.positive(),
+	team2Id: (s) => s.positive(),
 	url: (s) => s.min(1),
-});
-
-export const InsertMatchTeamSchema = createInsertSchema(matchTeams, {
-	matchId: (s) => s.positive(),
-	score: (s) => s.min(0),
-	teamId: (s) => s.positive(),
 });
 
 export const InsertMatchMapSchema = createInsertSchema(matchMaps, {
 	mapNumber: (s) => s.positive(),
 	matchId: (s) => s.positive(),
-});
-
-export const InsertMatchMapScoreSchema = createInsertSchema(matchMapScores, {
-	mapId: (s) => s.positive(),
-	total: (s) => s.min(0),
 });
 
 export const InsertPlayerSchema = createInsertSchema(players, {
