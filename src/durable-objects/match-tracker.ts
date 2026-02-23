@@ -1,6 +1,6 @@
 import type { MatchStatus } from '@valor/database/enums';
-import type { ParsedMatchDetail, ParsedMatchListItem } from '@valor/scraper';
-import { parseMatchDetail } from '@valor/scraper';
+import { parseMatch } from '@valor/scraper';
+import type { ParsedMatch, ParsedMatchesItem } from '@valor/scraper/types';
 import { client } from '@valor/vlr-client';
 import { Agent, callable, getAgentByName } from 'agents';
 import { drizzle } from 'drizzle-orm/d1';
@@ -97,7 +97,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 
 		console.debug(this.logPrefix, 'Scraping match detail');
 
-		let detail: ParsedMatchDetail;
+		let detail: ParsedMatch;
 		try {
 			detail = await this.retry(
 				async () => {
@@ -108,7 +108,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 						},
 					});
 					const html = await response.text();
-					const result = parseMatchDetail(html, matchId, slug);
+					const result = parseMatch(html, matchId, slug);
 					if (result.isErr()) throw result.error;
 					return result.value;
 				},
@@ -188,7 +188,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 	}
 
 	@callable()
-	public async startTracking(match: ParsedMatchListItem): Promise<void> {
+	public async startTracking(match: ParsedMatchesItem): Promise<void> {
 		const isFirstCall = this.state.matchId === 0;
 
 		console.log(this.logPrefix, 'Starting to track match', {
@@ -262,7 +262,7 @@ export class MatchTracker extends Agent<Env, MatchTrackerState> {
 		}
 	}
 
-	private async upsertMatchData(detail: ParsedMatchDetail): Promise<void> {
+	private async upsertMatchData(detail: ParsedMatch): Promise<void> {
 		const now = new Date();
 
 		// 1. Teams
