@@ -1,5 +1,5 @@
 import type { MatchStatus } from '@valor/database/enums';
-import type { ParsedMatchListItem } from '@valor/scraper';
+import type { ParsedMatchesItem } from '@valor/scraper/types';
 import { Agent, callable, getAgentByName } from 'agents';
 import { TRACKER_MANAGER_INSTANCE_NAME } from '~/constants';
 
@@ -25,7 +25,7 @@ export class MatchTrackerManager extends Agent<Env, MatchTrackerManagerState> {
 
 	@callable()
 	public async trackMatch(
-		match: ParsedMatchListItem,
+		match: ParsedMatchesItem,
 	): Promise<'started' | 'already_tracking'> {
 		const { registry } = this.state;
 		if (registry[match.id]) {
@@ -57,7 +57,7 @@ export class MatchTrackerManager extends Agent<Env, MatchTrackerManagerState> {
 
 	@callable()
 	public async trackMatches(
-		matches: Array<ParsedMatchListItem>,
+		matches: Array<ParsedMatchesItem>,
 	): Promise<{ alreadyTracking: number; failed: number; started: number }> {
 		const results = await Promise.allSettled(
 			matches.map((match) => this.trackMatch(match)),
