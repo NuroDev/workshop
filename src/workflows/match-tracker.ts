@@ -5,9 +5,7 @@ import {
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
 import type { ParsedMatchesItem } from '@valor/scraper/types';
-import { drizzle } from 'drizzle-orm/d1';
 
-import { schema } from '~/db';
 import { fetchMatchDetail } from '~/utils/fetch-match';
 import { upsertMatchData } from '~/utils/upsert-match';
 
@@ -35,14 +33,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		event: WorkflowEvent<MatchTrackerWorkflowParams>,
 		step: WorkflowStep,
 	): Promise<void> {
-		const db = drizzle(this.env.DB, { schema });
 		const { match } = event.payload;
 
 		const matchDetails = await step.do('fetch-initial', RETRY_CONFIG, () =>
 			fetchMatchDetail(match.id, match.slug),
 		);
 
-		await step.do('upsert-initial', () => upsertMatchData(db, matchDetails));
+		await step.do('upsert-initial', () => upsertMatchData(matchDetails));
 
 		if (matchDetails.status === 'upcoming' && matchDetails.scheduledAt) {
 			const sleepUntil = new Date(matchDetails.scheduledAt);
@@ -56,7 +53,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 				fetchMatchDetail(match.id, match.slug),
 			);
 
-			await step.do(`upsert-${i}`, () => upsertMatchData(db, latest));
+			await step.do(`upsert-${i}`, () => upsertMatchData(latest));
 
 			if (latest.status === 'completed') return;
 
