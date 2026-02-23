@@ -215,7 +215,7 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		createdAt: true,
 		updatedAt: true,
 	})
-	.openapi('Match Map', {
+	.openapi('MatchMap', {
 		title: 'Match Map',
 		description: 'A Valorant esports match map',
 	});
@@ -253,7 +253,7 @@ export const SelectPlayerSchema = createSelectSchema(players, {
 	})
 	.openapi('Player', {
 		title: 'Player',
-		description: `A Valorant esports player`,
+		description: 'A Valorant esports player',
 	});
 
 export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMapStats, {
@@ -338,7 +338,7 @@ export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMap
 		createdAt: true,
 		updatedAt: true,
 	})
-	.openapi('Player Match Map Stats', {
+	.openapi('PlayerMatchMapStats', {
 		title: 'Player Match Map Stats',
 		description: "A Valorant esports player's statistics",
 	});
@@ -379,131 +379,63 @@ export const SelectTeamSchema = createSelectSchema(teams, {
 		description: 'A Valorant esports team',
 	});
 
-// ─── Composite Schemas (Enriched Responses) ─────────────────────────
+// ─── Composite Schemas (Response shapes matching Drizzle output) ────
 
-const MatchTeamInfoSchema = SelectTeamSchema.pick({
+const TeamSummarySchema = SelectTeamSchema.pick({
 	id: true,
 	logo: true,
 	name: true,
-}).openapi('MatchTeamInfo', {
-	description: 'Inline team summary for match responses',
-	title: 'Match Team Info',
+}).openapi('TeamSummary', {
+	description: 'Team summary with core fields',
+	title: 'Team Summary',
 });
 
-const MatchTeamWithScoreSchema = MatchTeamInfoSchema.extend({
-	score: z.number().min(0).nullable().openapi({
-		description: 'Number of maps won by this team',
-		example: 2,
-	}),
-}).openapi('MatchTeamWithScore', {
-	description: 'Team summary with series score',
-	title: 'Match Team With Score',
-});
-
-const MapTeamScoreSchema = z
-	.object({
-		attack: z.number().nullable().openapi({
-			description: 'Rounds won on attack side',
-			example: 7,
-		}),
-		defense: z.number().nullable().openapi({
-			description: 'Rounds won on defense side',
-			example: 6,
-		}),
-		overTime: z.number().nullable().openapi({
-			description: 'Overtime rounds won',
-			example: 0,
-		}),
-		value: z.number().nullable().openapi({
-			description: 'Total rounds won',
-			example: 13,
-		}),
-	})
-	.openapi('MapTeamScore', {
-		description: 'Round scores for a team on a single map',
-		title: 'Map Team Score',
-	});
-
-const MatchEventSchema = SelectEventSchema.pick({
+const EventSummarySchema = SelectEventSchema.pick({
 	id: true,
 	logo: true,
 	title: true,
-}).openapi('MatchEvent', {
-	description: 'Inline event summary for match responses',
-	title: 'Match Event',
+}).openapi('EventSummary', {
+	description: 'Event summary with core fields',
+	title: 'Event Summary',
 });
 
-export const MatchListItemSchema = SelectMatchSchema.omit({
-	eventId: true,
-	team1Id: true,
-	team2Id: true,
-})
-	.extend({
-		event: MatchEventSchema.nullable(),
-		teams: z.tuple([
-			MatchTeamWithScoreSchema.nullable(),
-			MatchTeamWithScoreSchema.nullable(),
-		]),
-	})
-	.openapi('MatchListItem', {
-		description: 'A match with inline team and event details',
-		title: 'Match List Item',
-	});
+const PlayerSummarySchema = SelectPlayerSchema.pick({
+	id: true,
+	name: true,
+}).openapi('PlayerSummary', {
+	description: 'Player summary with core fields',
+	title: 'Player Summary',
+});
 
-export const MatchDetailPlayerStatSchema = SelectPlayerMatchMapStatsSchema.omit({
-	mapId: true,
-	playerId: true,
-})
-	.extend({
-		player: SelectPlayerSchema.pick({
-			id: true,
-			name: true,
-		}),
-	})
-	.openapi('MatchDetailPlayerStat', {
-		description: 'Player statistics for a single map with inline player info',
-		title: 'Match Detail Player Stat',
-	});
+export const MatchListItemSchema = SelectMatchSchema.extend({
+	event: EventSummarySchema.nullable(),
+	team1: TeamSummarySchema.nullable(),
+	team2: TeamSummarySchema.nullable(),
+}).openapi('MatchListItem', {
+	description: 'A match with inline team and event details',
+	title: 'Match List Item',
+});
 
-export const MatchDetailMapSchema = SelectMatchMapSchema.omit({
-	mapName: true,
-	mapNumber: true,
-	matchId: true,
-	scoreTeam1: true,
-	scoreTeam1Atk: true,
-	scoreTeam1Def: true,
-	scoreTeam1Ot: true,
-	scoreTeam2: true,
-	scoreTeam2Atk: true,
-	scoreTeam2Def: true,
-	scoreTeam2Ot: true,
-})
-	.extend({
-		name: z.string().nullable().openapi({
-			description:
-				'Name of the Valorant map played (e.g. Abyss, Ascent, Bind, Breeze, Fracture, Haven, Icebox, Lotus, Pearl, Split, Sunset)',
-			example: 'Lotus',
-		}),
-		order: z.number().positive().openapi({
-			description: 'Map number in the series (1-indexed)',
-			example: 1,
-		}),
-		playerStats: z.array(MatchDetailPlayerStatSchema),
-		teamScores: z.tuple([MapTeamScoreSchema, MapTeamScoreSchema]),
-	})
-	.openapi('MatchDetailMap', {
-		description: 'A map result with per-player stats',
-		title: 'Match Detail Map',
-	});
+const PlayerStatWithPlayerSchema = SelectPlayerMatchMapStatsSchema.extend({
+	player: PlayerSummarySchema,
+}).openapi('PlayerStatWithPlayer', {
+	description: 'Player statistics with inline player info',
+	title: 'Player Stat With Player',
+});
 
-export const MatchDetailSchema = MatchListItemSchema.omit({})
-	.extend({
-		maps: z.array(MatchDetailMapSchema),
-	})
-	.openapi('MatchDetail', {
-		description: 'Full match detail with maps and player stats',
-		title: 'Match Detail',
-	});
+const MatchMapWithStatsSchema = SelectMatchMapSchema.extend({
+	playerStats: z.array(PlayerStatWithPlayerSchema),
+}).openapi('MatchMapWithStats', {
+	description: 'A match map with player statistics',
+	title: 'Match Map With Stats',
+});
+
+export const MatchDetailSchema = MatchListItemSchema.extend({
+	maps: z.array(MatchMapWithStatsSchema),
+}).openapi('MatchDetail', {
+	description: 'Full match detail with maps and player stats',
+	title: 'Match Detail',
+});
 
 // ─── Insert Schemas ──────────────────────────────────────────────────
 

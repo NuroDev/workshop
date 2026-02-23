@@ -1,7 +1,7 @@
 {
 	"version": "6",
 	"dialect": "sqlite",
-	"id": "f08e4171-3da3-4352-b0a0-cd27a5c3c229",
+	"id": "eb9aaf02-f19e-488d-952c-8d1c1764e0ce",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"tables": {
 		"events": {
@@ -98,95 +98,6 @@
 			"uniqueConstraints": {},
 			"checkConstraints": {}
 		},
-		"match_map_scores": {
-			"name": "match_map_scores",
-			"columns": {
-				"attack": {
-					"name": "attack",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": false,
-					"autoincrement": false
-				},
-				"created_at": {
-					"name": "created_at",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"defense": {
-					"name": "defense",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": false,
-					"autoincrement": false
-				},
-				"id": {
-					"name": "id",
-					"type": "integer",
-					"primaryKey": true,
-					"notNull": true,
-					"autoincrement": true
-				},
-				"map_id": {
-					"name": "map_id",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"overtime": {
-					"name": "overtime",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": false,
-					"autoincrement": false
-				},
-				"position": {
-					"name": "position",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"total": {
-					"name": "total",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": false,
-					"autoincrement": false
-				},
-				"updated_at": {
-					"name": "updated_at",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				}
-			},
-			"indexes": {
-				"match_map_scores_map_position_unique": {
-					"name": "match_map_scores_map_position_unique",
-					"columns": ["map_id", "position"],
-					"isUnique": true
-				}
-			},
-			"foreignKeys": {
-				"match_map_scores_map_id_match_maps_id_fk": {
-					"name": "match_map_scores_map_id_match_maps_id_fk",
-					"tableFrom": "match_map_scores",
-					"tableTo": "match_maps",
-					"columnsFrom": ["map_id"],
-					"columnsTo": ["id"],
-					"onDelete": "no action",
-					"onUpdate": "no action"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"checkConstraints": {}
-		},
 		"match_maps": {
 			"name": "match_maps",
 			"columns": {
@@ -232,6 +143,62 @@
 					"notNull": true,
 					"autoincrement": false
 				},
+				"score_team1": {
+					"name": "score_team1",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team1_atk": {
+					"name": "score_team1_atk",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team1_def": {
+					"name": "score_team1_def",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team1_ot": {
+					"name": "score_team1_ot",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team2": {
+					"name": "score_team2",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team2_atk": {
+					"name": "score_team2_atk",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team2_def": {
+					"name": "score_team2_def",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team2_ot": {
+					"name": "score_team2_ot",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
 				"updated_at": {
 					"name": "updated_at",
 					"type": "integer",
@@ -253,95 +220,6 @@
 					"tableFrom": "match_maps",
 					"tableTo": "matches",
 					"columnsFrom": ["match_id"],
-					"columnsTo": ["id"],
-					"onDelete": "no action",
-					"onUpdate": "no action"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"checkConstraints": {}
-		},
-		"match_teams": {
-			"name": "match_teams",
-			"columns": {
-				"created_at": {
-					"name": "created_at",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"id": {
-					"name": "id",
-					"type": "integer",
-					"primaryKey": true,
-					"notNull": true,
-					"autoincrement": true
-				},
-				"match_id": {
-					"name": "match_id",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"position": {
-					"name": "position",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"score": {
-					"name": "score",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": false,
-					"autoincrement": false
-				},
-				"team_id": {
-					"name": "team_id",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				},
-				"updated_at": {
-					"name": "updated_at",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true,
-					"autoincrement": false
-				}
-			},
-			"indexes": {
-				"match_teams_match_position_unique": {
-					"name": "match_teams_match_position_unique",
-					"columns": ["match_id", "position"],
-					"isUnique": true
-				},
-				"match_teams_match_team_unique": {
-					"name": "match_teams_match_team_unique",
-					"columns": ["match_id", "team_id"],
-					"isUnique": true
-				}
-			},
-			"foreignKeys": {
-				"match_teams_match_id_matches_id_fk": {
-					"name": "match_teams_match_id_matches_id_fk",
-					"tableFrom": "match_teams",
-					"tableTo": "matches",
-					"columnsFrom": ["match_id"],
-					"columnsTo": ["id"],
-					"onDelete": "no action",
-					"onUpdate": "no action"
-				},
-				"match_teams_team_id_teams_id_fk": {
-					"name": "match_teams_team_id_teams_id_fk",
-					"tableFrom": "match_teams",
-					"tableTo": "teams",
-					"columnsFrom": ["team_id"],
 					"columnsTo": ["id"],
 					"onDelete": "no action",
 					"onUpdate": "no action"
@@ -396,9 +274,37 @@
 					"notNull": false,
 					"autoincrement": false
 				},
+				"score_team1": {
+					"name": "score_team1",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"score_team2": {
+					"name": "score_team2",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
 				"status": {
 					"name": "status",
 					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"team1_id": {
+					"name": "team1_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"team2_id": {
+					"name": "team2_id",
+					"type": "integer",
 					"primaryKey": false,
 					"notNull": false,
 					"autoincrement": false
@@ -425,6 +331,24 @@
 					"tableFrom": "matches",
 					"tableTo": "events",
 					"columnsFrom": ["event_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"matches_team1_id_teams_id_fk": {
+					"name": "matches_team1_id_teams_id_fk",
+					"tableFrom": "matches",
+					"tableTo": "teams",
+					"columnsFrom": ["team1_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"matches_team2_id_teams_id_fk": {
+					"name": "matches_team2_id_teams_id_fk",
+					"tableFrom": "matches",
+					"tableTo": "teams",
+					"columnsFrom": ["team2_id"],
 					"columnsTo": ["id"],
 					"onDelete": "no action",
 					"onUpdate": "no action"
