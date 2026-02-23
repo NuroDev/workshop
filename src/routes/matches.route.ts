@@ -6,13 +6,8 @@ import { z } from 'zod';
 
 import { RouteTag } from '~/constants';
 import { db } from '~/db';
+import { matches, matchMaps, playerMatchMapStats } from '~/db/schema';
 import {
-	matches,
-	matchMaps,
-	playerMatchMapStats,
-} from '~/db/schema';
-import {
-	type MatchDetailMapSchema,
 	MatchDetailSchema,
 	MatchListItemSchema,
 	SelectEventSchema,
@@ -24,9 +19,6 @@ import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
 import { scheduleMatches } from '~/utils/matches';
-
-type MatchListItem = z.infer<typeof MatchListItemSchema>;
-type MatchDetailMap = z.infer<typeof MatchDetailMapSchema>;
 
 export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
@@ -85,9 +77,6 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 			db.query.matches.findMany({
 				columns: {
 					createdAt: false,
-					eventId: false,
-					team1Id: false,
-					team2Id: false,
 					updatedAt: false,
 				},
 				limit: limit + 1,
@@ -142,25 +131,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 		return c.json(
 			{
 				cursor: nextCursor,
-				data: rows.map((row) => ({
-					bestOf: row.bestOf,
-					event: row.event,
-					id: row.id,
-					patch: row.patch,
-					scheduledAt: row.scheduledAt,
-					scoreTeam1: row.scoreTeam1,
-					scoreTeam2: row.scoreTeam2,
-					status: row.status,
-					teams: [
-						row.team1
-							? { ...row.team1, score: row.scoreTeam1 }
-							: null,
-						row.team2
-							? { ...row.team2, score: row.scoreTeam2 }
-							: null,
-					] satisfies MatchListItem['teams'],
-					url: row.url,
-				})),
+				data: rows,
 				error: null,
 			},
 			200,
@@ -216,9 +187,6 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 			db.query.matches.findFirst({
 				columns: {
 					createdAt: false,
-					eventId: false,
-					team1Id: false,
-					team2Id: false,
 					updatedAt: false,
 				},
 				where: eq(matches.id, id),
@@ -233,7 +201,6 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 					maps: {
 						columns: {
 							createdAt: false,
-							matchId: false,
 							updatedAt: false,
 						},
 						orderBy: [asc(matchMaps.mapNumber)],
@@ -241,7 +208,6 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 							playerStats: {
 								columns: {
 									createdAt: false,
-									mapId: false,
 									updatedAt: false,
 								},
 								orderBy: [desc(playerMatchMapStats.acs)],
@@ -300,61 +266,7 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 
 		return c.json(
 			{
-				data: {
-					bestOf: match.bestOf,
-					event: match.event,
-					id: match.id,
-					maps: match.maps.map((map) => ({
-						duration: map.duration,
-						id: map.id,
-						name: map.mapName,
-						order: map.mapNumber,
-						playerStats: map.playerStats.map((stat) => ({
-							acs: stat.acs,
-							adr: stat.adr,
-							agent: stat.agent,
-							assists: stat.assists,
-							deaths: stat.deaths,
-							firstDeaths: stat.firstDeaths,
-							firstKills: stat.firstKills,
-							hsPercent: stat.hsPercent,
-							id: stat.id,
-							kast: stat.kast,
-							kills: stat.kills,
-							player: stat.player,
-							plusMinus: stat.plusMinus,
-							teamId: stat.teamId,
-						})),
-						teamScores: [
-							{
-								attack: map.scoreTeam1Atk,
-								defense: map.scoreTeam1Def,
-								overTime: map.scoreTeam1Ot,
-								value: map.scoreTeam1,
-							},
-							{
-								attack: map.scoreTeam2Atk,
-								defense: map.scoreTeam2Def,
-								overTime: map.scoreTeam2Ot,
-								value: map.scoreTeam2,
-							},
-						] satisfies MatchDetailMap['teamScores'],
-					})),
-					patch: match.patch,
-					scheduledAt: match.scheduledAt,
-					scoreTeam1: match.scoreTeam1,
-					scoreTeam2: match.scoreTeam2,
-					status: match.status,
-					teams: [
-						match.team1
-							? { ...match.team1, score: match.scoreTeam1 }
-							: null,
-						match.team2
-							? { ...match.team2, score: match.scoreTeam2 }
-							: null,
-					] satisfies MatchListItem['teams'],
-					url: match.url,
-				},
+				data: match,
 				error: null,
 			},
 			200,
@@ -427,9 +339,7 @@ export const trackMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 			return c.json(
 				{
 					data: null,
-					error: {
-						message: 'Failed to schedule match tracking',
-					},
+					error: { message: 'Failed to schedule match tracking' },
 				},
 				500,
 			);
