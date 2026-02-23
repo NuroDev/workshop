@@ -13,24 +13,6 @@
 			"migrations_table": "__drizzle_migrations"
 		}
 	],
-	"durable_objects": {
-		"bindings": [
-			{
-				"name": "MATCH_TRACKER",
-				"class_name": "MatchTracker"
-			},
-			{
-				"name": "TRACKER_MANAGER",
-				"class_name": "MatchTrackerManager"
-			}
-		]
-	},
-	"migrations": [
-		{
-			"new_sqlite_classes": ["MatchTracker", "MatchTrackerManager"],
-			"tag": "v1"
-		}
-	],
 	"observability": {
 		"enabled": true,
 		"logs": {
@@ -58,5 +40,12 @@
 		"crons": [
 			"0 * * * *" // Every hour
 		]
-	}
+	},
+	"workflows": [
+		{
+			"binding": "MATCH_TRACKER",
+			"class_name": "MatchTrackerWorkflow",
+			"name": "valor-match-tracker"
+		}
+	]
 }
