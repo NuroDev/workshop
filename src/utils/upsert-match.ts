@@ -8,6 +8,9 @@ import { db, schema } from '~/db';
  * @param detail - The match details to upsert
  */
 export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
+	console.debug(
+		`[upsertMatchData] Upserting match ${detail.id} — status: ${detail.status}, maps: ${detail.maps.length}, teams: ${detail.team1.name} vs ${detail.team2.name}`,
+	);
 	const now = new Date();
 
 	// 1. Teams
