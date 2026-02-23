@@ -1,7 +1,6 @@
 import { relations } from 'drizzle-orm';
 import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-import { matchMapScores } from './match-map-scores';
 import { matches } from './matches';
 import { playerMatchMapStats } from './player-match-map-stats';
 
@@ -18,6 +17,14 @@ export const matchMaps = sqliteTable(
 		matchId: integer('match_id')
 			.notNull()
 			.references(() => matches.id),
+		scoreTeam1: integer('score_team1'),
+		scoreTeam1Atk: integer('score_team1_atk'),
+		scoreTeam1Def: integer('score_team1_def'),
+		scoreTeam1Ot: integer('score_team1_ot'),
+		scoreTeam2: integer('score_team2'),
+		scoreTeam2Atk: integer('score_team2_atk'),
+		scoreTeam2Def: integer('score_team2_def'),
+		scoreTeam2Ot: integer('score_team2_ot'),
 		updatedAt: integer('updated_at', { mode: 'timestamp' })
 			.notNull()
 			.$defaultFn(() => new Date()),
@@ -33,5 +40,4 @@ export const matchMapsRelations = relations(matchMaps, ({ many, one }) => ({
 		references: [matches.id],
 	}),
 	playerStats: many(playerMatchMapStats),
-	teamScores: many(matchMapScores),
 }));
