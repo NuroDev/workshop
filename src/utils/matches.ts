@@ -1,7 +1,5 @@
-import { parseMatchList } from '@valor/scraper';
+import { parseMatches } from '@valor/scraper';
 import { client } from '@valor/vlr-client';
-import { getAgentByName } from 'agents';
-import { TRACKER_MANAGER_INSTANCE_NAME } from '~/constants';
 
 export interface ScheduleMatchesResult {
 	failed: number;
@@ -19,14 +17,13 @@ export interface ScheduleMatchesResult {
 export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> {
 	const response = await client.matches.$get({ query: {} });
 	const html = await response.text();
-	const result = parseMatchList(html);
+	const result = parseMatches(html);
 	if (result.isErr()) throw result.error;
 
 	const matches = result.value
 		.filter((match) => {
 			// Note: Some matches have their teams marked as "TBD" and so for now we need to skip them
-			const hasValidTeams =
-				match.teams[0].name !== null && match.teams[1].name !== null;
+			const hasValidTeams = match.team1.name !== null && match.team2.name !== null;
 
 			const isLiveOrUpcoming =
 				match.status === 'live' || match.status === 'upcoming';
@@ -35,21 +32,25 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 		})
 		.slice(0, 3);
 
-	const manager = await getAgentByName(
-		env.TRACKER_MANAGER,
-		TRACKER_MANAGER_INSTANCE_NAME,
+	// TODO: Add a check to see if a workflow with the same ID already exists
+
+	await env.MATCH_TRACKER.createBatch(
+		matches.map((match) => ({
+			id: `match-${match.id}`,
+			params: { match },
+		})),
 	);
-	const { failed } = await manager.trackMatches(matches);
 
 	const summary = {
-		failed,
+		// TODO: Add error handling
+		failed: 0,
 		live: matches.filter((m) => m.status === 'live').length,
 		total: matches.length,
 		upcoming: matches.filter((m) => m.status === 'upcoming').length,
 	} satisfies ScheduleMatchesResult;
 
 	console.log(
-		`Scheduled ${summary.total} matches (${summary.live} live, ${summary.upcoming} upcoming, ${summary.failed} failed)`,
+		`Scheduled ${summary.total} matches (${summary.live} live, ${summary.upcoming} upcoming)`,
 	);
 
 	return summary;
