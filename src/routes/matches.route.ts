@@ -8,9 +8,7 @@ import { RouteTag } from '~/constants';
 import { db } from '~/db';
 import {
 	matches,
-	matchMapScores,
 	matchMaps,
-	matchTeams,
 	playerMatchMapStats,
 } from '~/db/schema';
 import {
@@ -88,6 +86,8 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 				columns: {
 					createdAt: false,
 					eventId: false,
+					team1Id: false,
+					team2Id: false,
 					updatedAt: false,
 				},
 				limit: limit + 1,
@@ -101,16 +101,18 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 							title: true,
 						},
 					},
-					teams: {
-						orderBy: [asc(matchTeams.position)],
-						with: {
-							team: {
-								columns: {
-									id: true,
-									logo: true,
-									name: true,
-								},
-							},
+					team1: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
+						},
+					},
+					team2: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
 						},
 					},
 				},
@@ -146,13 +148,15 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 					id: row.id,
 					patch: row.patch,
 					scheduledAt: row.scheduledAt,
+					scoreTeam1: row.scoreTeam1,
+					scoreTeam2: row.scoreTeam2,
 					status: row.status,
 					teams: [
-						row.teams[0]
-							? { ...row.teams[0].team, score: row.teams[0].score }
+						row.team1
+							? { ...row.team1, score: row.scoreTeam1 }
 							: null,
-						row.teams[1]
-							? { ...row.teams[1].team, score: row.teams[1].score }
+						row.team2
+							? { ...row.team2, score: row.scoreTeam2 }
 							: null,
 					] satisfies MatchListItem['teams'],
 					url: row.url,
@@ -213,6 +217,8 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 				columns: {
 					createdAt: false,
 					eventId: false,
+					team1Id: false,
+					team2Id: false,
 					updatedAt: false,
 				},
 				where: eq(matches.id, id),
@@ -248,27 +254,20 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 									},
 								},
 							},
-							teamScores: {
-								columns: {
-									createdAt: false,
-									id: false,
-									mapId: false,
-									updatedAt: false,
-								},
-								orderBy: [asc(matchMapScores.position)],
-							},
 						},
 					},
-					teams: {
-						orderBy: [asc(matchTeams.position)],
-						with: {
-							team: {
-								columns: {
-									id: true,
-									logo: true,
-									name: true,
-								},
-							},
+					team1: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
+						},
+					},
+					team2: {
+						columns: {
+							id: true,
+							logo: true,
+							name: true,
 						},
 					},
 				},
@@ -328,28 +327,30 @@ export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 						})),
 						teamScores: [
 							{
-								attack: map.teamScores[0]?.attack ?? null,
-								defense: map.teamScores[0]?.defense ?? null,
-								overTime: map.teamScores[0]?.overtime ?? null,
-								value: map.teamScores[0]?.total ?? null,
+								attack: map.scoreTeam1Atk,
+								defense: map.scoreTeam1Def,
+								overTime: map.scoreTeam1Ot,
+								value: map.scoreTeam1,
 							},
 							{
-								attack: map.teamScores[1]?.attack ?? null,
-								defense: map.teamScores[1]?.defense ?? null,
-								overTime: map.teamScores[1]?.overtime ?? null,
-								value: map.teamScores[1]?.total ?? null,
+								attack: map.scoreTeam2Atk,
+								defense: map.scoreTeam2Def,
+								overTime: map.scoreTeam2Ot,
+								value: map.scoreTeam2,
 							},
 						] satisfies MatchDetailMap['teamScores'],
 					})),
 					patch: match.patch,
 					scheduledAt: match.scheduledAt,
+					scoreTeam1: match.scoreTeam1,
+					scoreTeam2: match.scoreTeam2,
 					status: match.status,
 					teams: [
-						match.teams[0]
-							? { ...match.teams[0].team, score: match.teams[0].score }
+						match.team1
+							? { ...match.team1, score: match.scoreTeam1 }
 							: null,
-						match.teams[1]
-							? { ...match.teams[1].team, score: match.teams[1].score }
+						match.team2
+							? { ...match.team2, score: match.scoreTeam2 }
 							: null,
 					] satisfies MatchListItem['teams'],
 					url: match.url,
