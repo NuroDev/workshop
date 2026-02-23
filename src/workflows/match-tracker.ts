@@ -34,16 +34,29 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		step: WorkflowStep,
 	): Promise<void> {
 		const { match } = event.payload;
+		const tag = `[MatchTracker:${match.id}]`;
+
+		console.debug(
+			`${tag} Starting workflow for ${match.team1.name} vs ${match.team2.name} (status: ${match.status})`,
+		);
 
 		const matchDetails = await step.do('fetch-initial', RETRY_CONFIG, () =>
 			fetchMatchDetail(match.id, match.slug),
 		);
 
+		console.debug(
+			`${tag} Initial fetch complete — status: ${matchDetails.status}, maps: ${matchDetails.maps.length}`,
+		);
+
 		await step.do('upsert-initial', () => upsertMatchData(matchDetails));
+		console.debug(`${tag} Initial upsert complete`);
 
 		if (matchDetails.status === 'upcoming' && matchDetails.scheduledAt) {
 			const sleepUntil = new Date(matchDetails.scheduledAt);
 			if (sleepUntil.getTime() > Date.now()) {
+				console.debug(
+					`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
+				);
 				await step.sleepUntil('wait-for-start', sleepUntil);
 			}
 		}
@@ -53,17 +66,31 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 				fetchMatchDetail(match.id, match.slug),
 			);
 
+			console.debug(
+				`${tag} Poll ${i} — status: ${latest.status}, maps: ${latest.maps.length}`,
+			);
+
 			await step.do(`upsert-${i}`, () => upsertMatchData(latest));
 
-			if (latest.status === 'completed') return;
+			if (latest.status === 'completed') {
+				console.debug(`${tag} Match completed, ending workflow`);
+				return;
+			}
 
 			// If still upcoming (match delayed), poll less frequently
 			if (latest.status === 'upcoming') {
+				console.debug(
+					`${tag} Match still upcoming (delayed), sleeping 5 minutes`,
+				);
 				await step.sleep(`wait-delayed-${i}`, '5 minutes');
 				return;
 			}
 
 			await step.sleep(`poll-${i}`, '30 seconds');
 		}
+
+		console.debug(
+			`${tag} Reached max poll iterations (${MAX_POLL_ITERATIONS}), ending workflow`,
+		);
 	}
 }
