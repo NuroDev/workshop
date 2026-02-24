@@ -14,8 +14,7 @@
 		"dev": "astro dev",
 		"format": "biome format --write .",
 		"lint": "biome lint --write .",
-		"preview": "wrangler pages dev ./dist",
-		"start": "astro dev"
+		"preview": "wrangler pages dev ./dist"
 	},
 	"dependencies": {
 		"@astrojs/check": "beta",
