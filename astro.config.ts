@@ -23,10 +23,7 @@ function base64(): Plugin {
 			const buffer = await fs.readFile(path);
 			const base64 = buffer.toString('base64');
 
-			const mimeTypeResult = await fileTypeFromBuffer(
-				// @ts-expect-error `Buffer` types mismatch
-				buffer,
-			);
+			const mimeTypeResult = await fileTypeFromBuffer(buffer);
 			const mimeType = mimeTypeResult?.mime ?? 'application/octet-stream';
 
 			return `export default 'data:${mimeType};base64,${base64}';`;
