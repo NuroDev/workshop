@@ -286,14 +286,20 @@ describe('routes', () => {
 		});
 
 		it('should paginate filtered results', async () => {
-			await db
-				.insert(schema.matches)
-				.values([
-					createMatch(1, { status: 'completed' }),
-					createMatch(2, { status: 'live' }),
-					createMatch(3, { status: 'completed' }),
-					createMatch(4, { status: 'completed' }),
-				]);
+			await db.insert(schema.matches).values([
+				createMatch(1, {
+					status: 'completed',
+				}),
+				createMatch(2, {
+					status: 'live',
+				}),
+				createMatch(3, {
+					status: 'completed',
+				}),
+				createMatch(4, {
+					status: 'completed',
+				}),
+			]);
 
 			const firstPageResponse = await client.matches.$get({
 				query: {
@@ -432,7 +438,7 @@ describe('routes', () => {
 			expect(invalidStatusResponse.status).toBe(400);
 		});
 
-		it('should include inline team and event objects', async () => {
+		it('should include inline team and event relations', async () => {
 			await db.batch([
 				db.insert(schema.teams).values([
 					createTeam(10, {
@@ -464,42 +470,42 @@ describe('routes', () => {
 			const response = await client.matches.$get({ query: {} });
 
 			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
 
 			const json = await response.json();
 			const match = json.data?.[0];
 
-			expect(match?.teams?.[0]).toMatchObject({
+			expect(match?.team1).toMatchObject({
 				id: 10,
 				logo: 'https://example.com/sen.png',
 				name: 'Sentinels',
-				score: null,
 			});
-			expect(match?.teams?.[1]).toMatchObject({
+			expect(match?.team2).toMatchObject({
 				id: 20,
 				logo: 'https://example.com/fnc.png',
 				name: 'Fnatic',
-				score: null,
 			});
 			expect(match?.event).toMatchObject({
 				id: 100,
 				logo: 'https://example.com/masters.png',
 				title: 'Masters',
 			});
-
-			// Should not have raw FK fields
-			expect(match).not.toHaveProperty('eventId');
 		});
 
 		it('should return null for team/event when not set', async () => {
 			await db.insert(schema.matches).values([createMatch(1)]);
 
 			const response = await client.matches.$get({ query: {} });
+
+			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
+
 			const json = await response.json();
 			const match = json.data?.[0];
 
-			expect(match?.teams?.[0]).toBeNull();
-			expect(match?.teams?.[1]).toBeNull();
 			expect(match?.event).toBeNull();
+			expect(match?.team1).toBeNull();
+			expect(match?.team2).toBeNull();
 		});
 	});
 
@@ -557,7 +563,7 @@ describe('routes', () => {
 			});
 		});
 
-		it('should not include createdAt or updatedAt in response', async () => {
+		it('should not include `createdAt` or `updatedAt` in response', async () => {
 			await db.insert(schema.matches).values([createMatch(100)]);
 
 			const response = await client.matches[':id'].$get({
@@ -598,15 +604,14 @@ describe('routes', () => {
 			expect(nonNumericResponse.status).toBe(400);
 		});
 
-		it('should return enriched match detail with maps and player stats', async () => {
-			// Batch 1: Base entities + maps (need map ID back)
+		it('should return match detail with maps and player stats', async () => {
 			const [, , , , mapRows] = await db.batch([
 				db.insert(schema.teams).values([
-					createTeam(20, {
-						name: 'Fnatic',
-					}),
 					createTeam(10, {
 						name: 'Sentinels',
+					}),
+					createTeam(20, {
+						name: 'Fnatic',
 					}),
 				]),
 				db.insert(schema.events).values([
@@ -660,7 +665,6 @@ describe('routes', () => {
 
 			const mapId = mapRows[0]?.id as number;
 
-			// Batch 2: Player stats (depend on map ID)
 			await db.insert(schema.playerMatchMapStats).values([
 				{
 					acs: 256.3,
@@ -708,32 +712,34 @@ describe('routes', () => {
 			const json = await response.json();
 			const data = json.data;
 
-			// Inline team and event objects
-			expect(data?.teams?.[0]).toMatchObject({
-				id: 10,
+			// Team and event relations
+			expect(data?.team1).toMatchObject({
 				name: 'Sentinels',
-				score: 2,
+				id: 10,
 			});
-			expect(data?.teams?.[1]).toMatchObject({
-				id: 20,
+			expect(data?.team2).toMatchObject({
 				name: 'Fnatic',
-				score: 1,
+				id: 20,
 			});
+			expect(data?.scoreTeam1).toBe(2);
+			expect(data?.scoreTeam2).toBe(1);
 			expect(data?.event).toMatchObject({
-				id: 100,
 				title: 'Masters',
+				id: 100,
 			});
 
-			// Maps array
+			// Maps
 			expect(data?.maps).toHaveLength(1);
-			expect(data?.maps?.[0]).toMatchObject({
-				name: 'Lotus',
-				order: 1,
+			const map = data?.maps?.[0];
+			expect(map).toMatchObject({
+				mapName: 'Lotus',
+				mapNumber: 1,
+				scoreTeam1: 13,
+				scoreTeam2: 9,
 			});
-			expect(data?.maps?.[0]?.teamScores?.[0]?.value).toBe(13);
 
-			// Player stats within map — ordered by ACS desc
-			const stats = data?.maps?.[0]?.playerStats;
+			// Player stats ordered by ACS desc
+			const stats = map?.playerStats;
 			expect(stats).toHaveLength(2);
 			expect(stats?.[0]).toMatchObject({
 				acs: 256.3,
@@ -744,14 +750,6 @@ describe('routes', () => {
 			expect(stats?.[1]?.player).toMatchObject({
 				name: 'Boaster',
 			});
-
-			// No raw FK fields
-			expect(data).not.toHaveProperty('eventId');
-			expect(data?.maps?.[0]).not.toHaveProperty('matchId');
-			expect(data?.maps?.[0]).not.toHaveProperty('mapName');
-			expect(data?.maps?.[0]).not.toHaveProperty('mapNumber');
-			expect(stats?.[0]).not.toHaveProperty('mapId');
-			expect(stats?.[0]).not.toHaveProperty('playerId');
 		});
 
 		it('should return all expected fields in response data', async () => {
@@ -776,6 +774,7 @@ describe('routes', () => {
 			});
 
 			expect(response.ok).toBe(true);
+			expect(response.status).toBe(200);
 
 			const json = await response.json();
 			const data = json.data;
@@ -786,21 +785,24 @@ describe('routes', () => {
 			expect(data).toHaveProperty('maps');
 			expect(data).toHaveProperty('patch');
 			expect(data).toHaveProperty('scheduledAt');
+			expect(data).toHaveProperty('scoreTeam1');
+			expect(data).toHaveProperty('scoreTeam2');
 			expect(data).toHaveProperty('status');
-			expect(data).toHaveProperty('teams');
+			expect(data).toHaveProperty('team1');
+			expect(data).toHaveProperty('team2');
 			expect(data).toHaveProperty('url');
 		});
 	});
 
 	describe('POST /matches/track', () => {
-		it('should return 401 when no Authorization header is provided', async () => {
+		it('should return 401 when no `Authorization` header is provided', async () => {
 			const response = await client.matches.track.$post();
 
 			expect(response.ok).toBe(false);
 			expect(response.status).toBe(401);
 		});
 
-		it('should return 400 when Authorization header is not Bearer', async () => {
+		it('should return 400 when `Authorization` header is not `Bearer`', async () => {
 			const response = await client.matches.track.$post(
 				{},
 				{
@@ -814,7 +816,7 @@ describe('routes', () => {
 			expect(response.status).toBe(400);
 		});
 
-		it('should return 401 when Bearer token is invalid', async () => {
+		it('should return 401 when `Bearer` token is invalid', async () => {
 			const response = await client.matches.track.$post(
 				{},
 				{
@@ -828,7 +830,7 @@ describe('routes', () => {
 			expect(response.status).toBe(401);
 		});
 
-		it('should pass auth with a valid Bearer token', async () => {
+		it('should pass auth with a valid `Bearer` token', async () => {
 			fetchMock.activate();
 			fetchMock.disableNetConnect();
 			fetchMock
