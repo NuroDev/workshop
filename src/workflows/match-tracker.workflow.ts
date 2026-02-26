@@ -27,7 +27,7 @@ const RETRY_CONFIG = {
 
 type MatchTrackerWorkflowResult =
 	| { data: ParsedMatch; status: 'complete' }
-	| { data: null; status: 'upcoming' | 'max_poll_overrun' };
+	| { data: null; status: 'max_poll_overrun' };
 
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 	Env,
@@ -87,17 +87,27 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 				};
 			}
 
-			// If still upcoming (match delayed), poll less frequently
+			// If still upcoming (match delayed), wait for scheduled start or poll less frequently
 			const isUpcoming = latest.status === 'upcoming';
 			if (isUpcoming) {
-				console.debug(
-					`${tag} Match still upcoming (delayed), sleeping 5 minutes`,
-				);
-				await step.sleep(`wait-delayed-${i}`, '5 minutes');
-				return {
-					data: null,
-					status: 'upcoming',
-				};
+				const hasScheduledStart = !!latest.scheduledAt;
+				if (hasScheduledStart) {
+					const sleepUntil = new Date(latest.scheduledAt as string);
+					const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
+					if (shouldSleepUntilStart) {
+						console.debug(
+							`${tag} Match still upcoming, sleeping until ${sleepUntil.toISOString()}`,
+						);
+						await step.sleepUntil(`wait-for-start-${i}`, sleepUntil);
+					}
+				} else {
+					console.debug(
+						`${tag} Match still upcoming (no scheduled time), sleeping 5 minutes`,
+					);
+					await step.sleep(`wait-delayed-${i}`, '5 minutes');
+				}
+				// Continue polling instead of returning early
+				continue;
 			}
 
 			await step.sleep(`poll-${i}`, '30 seconds');
