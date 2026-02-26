@@ -37,7 +37,7 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 
 			return isLiveOrUpcoming && hasValidTeams;
 		})
-		.slice(0, 3);
+		.slice(0, 5);
 
 	// TODO: Add a check to see if a workflow with the same ID already exists
 
