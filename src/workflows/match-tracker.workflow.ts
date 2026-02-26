@@ -202,6 +202,8 @@ export class MatchTrackerWorkflow
 		_step: WorkflowStep,
 	): Promise<void> {
 		this.log.info(tag, 'Match starting, beginning poll loop');
+
+		// TODO: Send webhook notification that match is about to start
 	}
 
 	async onMatchPoll(
@@ -234,6 +236,8 @@ export class MatchTrackerWorkflow
 		tag: string,
 	): Promise<MatchTrackerWorkflowResult> {
 		this.log.debug(tag, 'Match completed, ending workflow');
+
+		// TODO: Send webhook notification that match has completed with the scores
 
 		return {
 			data: match,
