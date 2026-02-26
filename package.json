@@ -1,7 +1,10 @@
 {
 	"name": "@valor/database",
-	"private": true,
 	"version": "0.0.0",
+	"private": true,
+	"files": [
+		"dist"
+	],
 	"type": "module",
 	"exports": {
 		".": {
@@ -25,9 +28,6 @@
 			"require": "./dist/types.cjs"
 		}
 	},
-	"files": [
-		"dist"
-	],
 	"scripts": {
 		"build": "tsdown",
 		"dev": "tsdown --watch"
