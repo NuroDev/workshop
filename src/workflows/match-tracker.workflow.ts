@@ -156,13 +156,17 @@ export class MatchTrackerWorkflow
 		tag: string,
 		step: WorkflowStep,
 	): Promise<ParsedMatch> {
+		// Extract values to avoid closure capture issues during workflow replay
+		const matchId = match.id;
+		const matchSlug = match.slug;
+
 		const matchDetails = await step.do(
 			'fetch-initial',
 			{
 				retries: this.config.retries,
 				timeout: this.config.timeout,
 			},
-			() => fetchMatchDetail(match.id, match.slug),
+			() => fetchMatchDetail(matchId, matchSlug),
 		);
 
 		this.log.debug(
@@ -212,13 +216,17 @@ export class MatchTrackerWorkflow
 		step: WorkflowStep,
 		iteration: number,
 	): Promise<ParsedMatch> {
+		// Extract values to avoid closure capture issues during workflow replay
+		const matchId = match.id;
+		const matchSlug = match.slug;
+
 		const latest = await step.do(
 			`fetch-${iteration}`,
 			{
 				retries: this.config.retries,
 				timeout: this.config.timeout,
 			},
-			() => fetchMatchDetail(match.id, match.slug),
+			() => fetchMatchDetail(matchId, matchSlug),
 		);
 
 		this.log.debug(
