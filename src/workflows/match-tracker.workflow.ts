@@ -55,6 +55,14 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		await step.do('upsert-initial', () => upsertMatchData(matchDetails));
 		console.debug(`${tag} Initial upsert complete`);
 
+		if (matchDetails.status === 'completed') {
+			console.debug(`${tag} Match already completed, ending workflow`);
+			return {
+				data: matchDetails,
+				status: 'complete',
+			};
+		}
+
 		const isUpcoming = matchDetails.status === 'upcoming';
 		const hasScheduledStart = !!matchDetails.scheduledAt;
 		if (isUpcoming && hasScheduledStart) {
@@ -106,6 +114,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 					);
 					await step.sleep(`wait-delayed-${i}`, '5 minutes');
 				}
+
 				// Continue polling instead of returning early
 				continue;
 			}
