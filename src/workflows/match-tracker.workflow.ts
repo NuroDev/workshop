@@ -63,16 +63,29 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 			};
 		}
 
-		const isUpcoming = matchDetails.status === 'upcoming';
-		const hasScheduledStart = !!matchDetails.scheduledAt;
-		if (isUpcoming && hasScheduledStart) {
-			const sleepUntil = new Date(matchDetails.scheduledAt as string);
-			const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
-			if (shouldSleepUntilStart) {
+		// If upcoming, wait for scheduled start time before polling
+		if (matchDetails.status === 'upcoming') {
+			const hasScheduledStart = !!matchDetails.scheduledAt;
+			if (hasScheduledStart) {
+				const sleepUntil = new Date(matchDetails.scheduledAt as string);
+				const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
+				if (shouldSleepUntilStart) {
+					console.debug(
+						`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
+					);
+					await step.sleepUntil('wait-for-start', sleepUntil);
+				} else {
+					// Scheduled time has passed but match hasn't started (delayed)
+					console.debug(
+						`${tag} Match delayed past scheduled time, sleeping 5 minutes`,
+					);
+					await step.sleep('wait-delayed-initial', '5 minutes');
+				}
+			} else {
 				console.debug(
-					`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
+					`${tag} Match is upcoming (no scheduled time), sleeping 5 minutes`,
 				);
-				await step.sleepUntil('wait-for-start', sleepUntil);
+				await step.sleep('wait-delayed-initial', '5 minutes');
 			}
 		}
 
@@ -107,6 +120,12 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 							`${tag} Match still upcoming, sleeping until ${sleepUntil.toISOString()}`,
 						);
 						await step.sleepUntil(`wait-for-start-${i}`, sleepUntil);
+					} else {
+						// Scheduled time has passed but match hasn't started (delayed)
+						console.debug(
+							`${tag} Match delayed past scheduled time, sleeping 5 minutes`,
+						);
+						await step.sleep(`wait-delayed-${i}`, '5 minutes');
 					}
 				} else {
 					console.debug(
