@@ -1,7 +1,6 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { RouteTag } from '~/constants';
-
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
 

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
 import { app } from '~/router';
 
 describe('fetch', () => {

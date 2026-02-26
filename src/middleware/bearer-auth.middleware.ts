@@ -1,6 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
 import { bearerAuth as honoBearerAuth } from 'hono/bearer-auth';
-
 import type { Context } from '~/types';
 
 /**
