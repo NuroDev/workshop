@@ -6,4 +6,4 @@ export default {
 	scheduled: scheduled.process,
 } satisfies ExportedHandler<Env>;
 
-export { MatchTrackerWorkflow } from '~/workflows/match-tracker';
+export { MatchTrackerWorkflow } from '~/workflows/match-tracker.workflow';
