@@ -13,18 +13,6 @@ interface MatchTrackerWorkflowParams {
 	match: ParsedMatchesItem;
 }
 
-const MAX_LIFETIME_HOURS = 6;
-const POLL_INTERVAL_SECONDS = 30;
-const MAX_POLL_ITERATIONS = (MAX_LIFETIME_HOURS * 60 * 60) / POLL_INTERVAL_SECONDS;
-
-const RETRY_CONFIG = {
-	retries: {
-		backoff: 'exponential' as const,
-		delay: '5 seconds' as const,
-		limit: 3,
-	},
-} satisfies WorkflowStepConfig;
-
 type MatchTrackerWorkflowResult =
 	| { data: ParsedMatch; status: 'complete' }
 	| { data: null; status: 'upcoming' | 'max_poll_overrun' };
@@ -120,10 +108,27 @@ interface MatchTrackerWorkflowHandlers {
 	onMaxPollOverrun(tag: string): Promise<MatchTrackerWorkflowResult>;
 }
 
+interface MatchTrackerWorkflowConfig extends WorkflowStepConfig {
+	maxLifetimeHours: number;
+	pollIntervalSeconds: number;
+}
+
 export class MatchTrackerWorkflow
 	extends WorkflowEntrypoint<Env, MatchTrackerWorkflowParams>
 	implements MatchTrackerWorkflowHandlers
 {
+	private config: MatchTrackerWorkflowConfig = {
+		maxLifetimeHours: 6,
+		pollIntervalSeconds: 30,
+		retries: {
+			backoff: 'exponential' as const,
+			delay: '5 seconds' as const,
+			limit: 3,
+		},
+	};
+	private maxPollIterations =
+		(this.config.maxLifetimeHours * 60 * 60) / this.config.pollIntervalSeconds;
+
 	private get log() {
 		return {
 			debug: (tag: string, message: string) => console.debug(`${tag} ${message}`),
@@ -138,8 +143,13 @@ export class MatchTrackerWorkflow
 		tag: string,
 		step: WorkflowStep,
 	): Promise<ParsedMatch> {
-		const matchDetails = await step.do('fetch-initial', RETRY_CONFIG, () =>
-			fetchMatchDetail(match.id, match.slug),
+		const matchDetails = await step.do(
+			'fetch-initial',
+			{
+				retries: this.config.retries,
+				timeout: this.config.timeout,
+			},
+			() => fetchMatchDetail(match.id, match.slug),
 		);
 
 		this.log.debug(
@@ -179,8 +189,13 @@ export class MatchTrackerWorkflow
 		step: WorkflowStep,
 		iteration: number,
 	): Promise<ParsedMatch> {
-		const latest = await step.do(`fetch-${iteration}`, RETRY_CONFIG, () =>
-			fetchMatchDetail(match.id, match.slug),
+		const latest = await step.do(
+			`fetch-${iteration}`,
+			{
+				retries: this.config.retries,
+				timeout: this.config.timeout,
+			},
+			() => fetchMatchDetail(match.id, match.slug),
 		);
 
 		this.log.debug(
@@ -217,7 +232,7 @@ export class MatchTrackerWorkflow
 	async onMaxPollOverrun(tag: string): Promise<MatchTrackerWorkflowResult> {
 		this.log.warn(
 			tag,
-			`Reached max poll iterations (${MAX_POLL_ITERATIONS}), ending workflow`,
+			`Reached max poll iterations (${this.maxPollIterations}), ending workflow`,
 		);
 
 		return {
@@ -242,7 +257,7 @@ export class MatchTrackerWorkflow
 
 		await this.onMatchScheduled(initialMatch, tag, step);
 
-		for (let i = 0; i < MAX_POLL_ITERATIONS; i++) {
+		for (let i = 0; i < this.maxPollIterations; i++) {
 			const latest = await this.onMatchLive(match, tag, step, i);
 
 			if (latest.status === 'completed') {
