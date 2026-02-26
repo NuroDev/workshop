@@ -13,8 +13,8 @@ import {
 	SelectEventSchema,
 	SelectMatchSchema,
 } from '~/db/zod';
-import { bearerAuth } from '~/middleware/bearer-auth';
-import { rateLimit } from '~/middleware/rate-limit';
+import { bearerAuth } from '~/middleware/bearer-auth.middleware';
+import { rateLimit } from '~/middleware/rate-limit.middleware';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
