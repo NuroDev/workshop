@@ -55,37 +55,42 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		await step.do('upsert-initial', () => upsertMatchData(matchDetails));
 		console.debug(`${tag} Initial upsert complete`);
 
-		if (matchDetails.status === 'completed') {
-			console.debug(`${tag} Match already completed, ending workflow`);
-			return {
-				data: matchDetails,
-				status: 'complete',
-			};
-		}
-
-		// If upcoming, wait for scheduled start time before polling
-		if (matchDetails.status === 'upcoming') {
-			const hasScheduledStart = !!matchDetails.scheduledAt;
-			if (hasScheduledStart) {
-				const sleepUntil = new Date(matchDetails.scheduledAt as string);
-				const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
-				if (shouldSleepUntilStart) {
-					console.debug(
-						`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
-					);
-					await step.sleepUntil('wait-for-start', sleepUntil);
+		switch (matchDetails.status) {
+			case 'upcoming': {
+				const hasScheduledStart = !!matchDetails.scheduledAt;
+				if (hasScheduledStart) {
+					const sleepUntil = new Date(matchDetails.scheduledAt as string);
+					const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
+					if (shouldSleepUntilStart) {
+						console.debug(
+							`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
+						);
+						await step.sleepUntil('wait-for-start', sleepUntil);
+					} else {
+						// Scheduled time has passed but match hasn't started (delayed)
+						console.debug(
+							`${tag} Match delayed past scheduled time, sleeping 5 minutes`,
+						);
+						await step.sleep('wait-delayed-initial', '5 minutes');
+					}
 				} else {
-					// Scheduled time has passed but match hasn't started (delayed)
 					console.debug(
-						`${tag} Match delayed past scheduled time, sleeping 5 minutes`,
+						`${tag} Match is upcoming (no scheduled time), sleeping 5 minutes`,
 					);
 					await step.sleep('wait-delayed-initial', '5 minutes');
 				}
-			} else {
-				console.debug(
-					`${tag} Match is upcoming (no scheduled time), sleeping 5 minutes`,
-				);
-				await step.sleep('wait-delayed-initial', '5 minutes');
+				break;
+			}
+			case 'live': {
+				console.debug(`${tag} Match is already live, starting polling...`);
+				break;
+			}
+			case 'completed': {
+				console.debug(`${tag} Match already completed, ending workflow`);
+				return {
+					data: matchDetails,
+					status: 'complete',
+				};
 			}
 		}
 
@@ -100,7 +105,8 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 
 			await step.do(`upsert-${i}`, () => upsertMatchData(latest));
 
-			if (latest.status === 'completed') {
+			const isCompleted = latest.status === 'completed';
+			if (isCompleted) {
 				console.debug(`${tag} Match completed, ending workflow`);
 				return {
 					data: latest,
