@@ -41,6 +41,10 @@
 			"0 * * * *" // Every hour
 		]
 	},
+	"vars": {
+		// TODO: This is a testing token & should be replaced once the project is made public
+		"API_TOKEN": "REMOVED_TEST_TOKEN"
+	},
 	"workflows": [
 		{
 			"binding": "MATCH_TRACKER",
