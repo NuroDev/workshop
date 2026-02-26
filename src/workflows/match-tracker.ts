@@ -51,9 +51,12 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		await step.do('upsert-initial', () => upsertMatchData(matchDetails));
 		console.debug(`${tag} Initial upsert complete`);
 
-		if (matchDetails.status === 'upcoming' && matchDetails.scheduledAt) {
-			const sleepUntil = new Date(matchDetails.scheduledAt);
-			if (sleepUntil.getTime() > Date.now()) {
+		const isUpcoming = matchDetails.status === 'upcoming';
+		const hasScheduledStart = !!matchDetails.scheduledAt;
+		if (isUpcoming && hasScheduledStart) {
+			const sleepUntil = new Date(matchDetails.scheduledAt as string);
+			const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
+			if (shouldSleepUntilStart) {
 				console.debug(
 					`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
 				);
@@ -78,7 +81,8 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 			}
 
 			// If still upcoming (match delayed), poll less frequently
-			if (latest.status === 'upcoming') {
+			const isUpcoming = latest.status === 'upcoming';
+			if (isUpcoming) {
 				console.debug(
 					`${tag} Match still upcoming (delayed), sleeping 5 minutes`,
 				);
