@@ -260,11 +260,13 @@ export class MatchTrackerWorkflow
 		for (let i = 0; i < this.maxPollIterations; i++) {
 			const latest = await this.onMatchLive(match, tag, step, i);
 
-			if (latest.status === 'completed') {
+			const isCompleted = latest.status === 'completed';
+			if (isCompleted) {
 				return await this.onMatchComplete(latest, tag);
 			}
 
-			if (latest.status === 'upcoming') {
+			const isUpcoming = latest.status === 'upcoming';
+			if (isUpcoming) {
 				await step.sleep(`wait-delayed-${i}`, '5 minutes');
 				return await this.onMatchDelayed(tag);
 			}
