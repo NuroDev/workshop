@@ -4,7 +4,7 @@ import {
 	type WorkflowStep,
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
-import type { ParsedMatchesItem } from '@valor/scraper/types';
+import type { ParsedMatch, ParsedMatchesItem } from '@valor/scraper/types';
 
 import { fetchMatchDetail } from '~/utils/fetch-match';
 import { upsertMatchData } from '~/utils/upsert-match';
@@ -25,6 +25,10 @@ const RETRY_CONFIG = {
 	},
 } satisfies WorkflowStepConfig;
 
+type MatchTrackerWorkflowResult =
+	| { data: ParsedMatch; status: 'complete' }
+	| { data: null; status: 'upcoming' | 'max_poll_overrun' };
+
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 	Env,
 	MatchTrackerWorkflowParams
@@ -32,7 +36,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 	async run(
 		event: WorkflowEvent<MatchTrackerWorkflowParams>,
 		step: WorkflowStep,
-	): Promise<void> {
+	): Promise<MatchTrackerWorkflowResult> {
 		const { match } = event.payload;
 		const tag = `[MatchTracker:${match.id}]`;
 
@@ -77,7 +81,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 
 			if (latest.status === 'completed') {
 				console.debug(`${tag} Match completed, ending workflow`);
-				return;
+				return {
+					data: latest,
+					status: 'complete',
+				};
 			}
 
 			// If still upcoming (match delayed), poll less frequently
@@ -87,7 +94,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 					`${tag} Match still upcoming (delayed), sleeping 5 minutes`,
 				);
 				await step.sleep(`wait-delayed-${i}`, '5 minutes');
-				return;
+				return {
+					data: null,
+					status: 'upcoming',
+				};
 			}
 
 			await step.sleep(`poll-${i}`, '30 seconds');
@@ -96,5 +106,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		console.debug(
 			`${tag} Reached max poll iterations (${MAX_POLL_ITERATIONS}), ending workflow`,
 		);
+
+		return {
+			data: null,
+			status: 'max_poll_overrun',
+		};
 	}
 }
