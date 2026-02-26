@@ -1,7 +1,6 @@
 import { env } from 'cloudflare:test';
 import { testClient } from 'hono/testing';
 import { describe, expect, it } from 'vitest';
-
 import { app } from '~/router';
 
 const client = testClient(app, env);

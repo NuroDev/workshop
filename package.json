@@ -1,7 +1,7 @@
 {
-	"private": true,
 	"name": "@workers/api",
 	"version": "0.0.0",
+	"private": true,
 	"type": "module",
 	"scripts": {
 		"cf-typegen": "wrangler types",

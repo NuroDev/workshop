@@ -1,6 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
-
 import { healthRoute } from '~/routes/health.route';
 import {
 	getMatchRoute,
