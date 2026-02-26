@@ -50,6 +50,19 @@ interface MatchTrackerWorkflowHandlers {
 	onMatchScheduled(match: ParsedMatch, tag: string, step: WorkflowStep): Promise<void>;
 
 	/**
+	 * Called just before the polling loop begins.
+	 *
+	 * This is the ideal place to send notifications (e.g., webhooks) that a match
+	 * is about to start or has just gone live. Called after `onMatchScheduled` has
+	 * waited for the scheduled start time (if applicable).
+	 *
+	 * @param match - The parsed match details at the start of polling
+	 * @param tag - The logging tag for this workflow instance
+	 * @param step - The Cloudflare Workflow step context for durable execution
+	 */
+	onMatchStart(match: ParsedMatch, tag: string, step: WorkflowStep): Promise<void>;
+
+	/**
 	 * Called during live match polling to perform a single poll iteration.
 	 *
 	 * Fetches the latest match state from VLR.gg and persists any updates to the
@@ -62,7 +75,7 @@ interface MatchTrackerWorkflowHandlers {
 	 *
 	 * @returns The latest parsed match details
 	 */
-	onMatchLive(
+	onMatchPoll(
 		match: ParsedMatchesItem,
 		tag: string,
 		step: WorkflowStep,
@@ -183,7 +196,15 @@ export class MatchTrackerWorkflow
 		await step.sleepUntil('wait-for-start', sleepUntil);
 	}
 
-	async onMatchLive(
+	async onMatchStart(
+		_match: ParsedMatch,
+		tag: string,
+		_step: WorkflowStep,
+	): Promise<void> {
+		this.log.info(tag, 'Match starting, beginning poll loop');
+	}
+
+	async onMatchPoll(
 		match: ParsedMatchesItem,
 		tag: string,
 		step: WorkflowStep,
@@ -257,8 +278,10 @@ export class MatchTrackerWorkflow
 
 		await this.onMatchScheduled(initialMatch, tag, step);
 
+		await this.onMatchStart(initialMatch, tag, step);
+
 		for (let i = 0; i < this.maxPollIterations; i++) {
-			const latest = await this.onMatchLive(match, tag, step, i);
+			const latest = await this.onMatchPoll(match, tag, step, i);
 
 			const isCompleted = latest.status === 'completed';
 			if (isCompleted) {
