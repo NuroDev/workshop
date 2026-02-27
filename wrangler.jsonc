@@ -13,6 +13,9 @@
 			"migrations_table": "__drizzle_migrations"
 		}
 	],
+	"dev": {
+		"generate_types": true
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {
