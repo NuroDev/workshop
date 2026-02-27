@@ -4,7 +4,7 @@ import {
 	type WorkflowStep,
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
-import type { ParsedMatch, ParsedMatchesItem } from '@valor/scraper/types';
+import type { ParsedMatch, ParsedMatchesItem } from '@valor/parser/types';
 
 import { fetchMatchDetail } from '~/utils/fetch-match';
 import { upsertMatchData } from '~/utils/upsert-match';

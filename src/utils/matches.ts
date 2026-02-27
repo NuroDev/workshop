@@ -1,4 +1,4 @@
-import { parseMatches } from '@valor/scraper';
+import { parseMatches } from '@valor/parser';
 import { client } from '@valor/vlr-client';
 
 export interface ScheduleMatchesResult {
