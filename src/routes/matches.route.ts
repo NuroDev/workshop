@@ -13,6 +13,7 @@ import {
 	SelectMatchSchema,
 } from '~/db/zod';
 import { bearerAuth } from '~/middleware/bearer-auth.middleware';
+import { cacheByMatchStatus, cacheByStatusQuery } from '~/middleware/cache.middleware';
 import { rateLimit } from '~/middleware/rate-limit.middleware';
 import { CursorErrorResponseSchema, ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
@@ -22,7 +23,7 @@ import { scheduleMatches } from '~/utils/matches';
 export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [rateLimit()],
+		middleware: [rateLimit(), cacheByStatusQuery()],
 		path: '/matches',
 		request: {
 			query: z.object({
@@ -141,7 +142,7 @@ export const listMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).openap
 export const getMatchRoute = new OpenAPIHono<Context>({ defaultHook }).openapi(
 	createRoute({
 		method: 'get',
-		middleware: [rateLimit()],
+		middleware: [rateLimit(), cacheByMatchStatus()],
 		path: '/matches/{id}',
 		request: {
 			params: z.object({
