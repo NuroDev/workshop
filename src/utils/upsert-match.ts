@@ -1,4 +1,4 @@
-import type { ParsedMatch } from '@valor/scraper/types';
+import type { ParsedMatch } from '@valor/parser/types';
 import { db, schema } from '~/db';
 
 /**

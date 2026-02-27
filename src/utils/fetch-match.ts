@@ -1,5 +1,5 @@
-import { parseMatch } from '@valor/scraper';
-import type { ParsedMatch } from '@valor/scraper/types';
+import { parseMatch } from '@valor/parser';
+import type { ParsedMatch } from '@valor/parser/types';
 import { client } from '@valor/vlr-client';
 
 /**
