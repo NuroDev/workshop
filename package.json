@@ -1,0 +1,37 @@
+{
+	"name": "@valor/parser",
+	"version": "0.0.0",
+	"private": true,
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"import": "./dist/index.mjs"
+		},
+		"./types": {
+			"types": "./dist/types/index.d.mts",
+			"import": "./dist/types/index.mjs"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"test": "vitest run",
+		"test:watch": "vitest"
+	},
+	"dependencies": {
+		"@valor/vlr-client": "workspace:*",
+		"better-result": "catalog:",
+		"domhandler": "^5.0.3",
+		"htmlparser2": "^10.0.0"
+	},
+	"devDependencies": {
+		"@valor/database": "workspace:*",
+		"@valor/vlr-client": "workspace:*",
+		"tsdown": "catalog:",
+		"vitest": "catalog:"
+	}
+}

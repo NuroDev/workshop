@@ -1,0 +1,417 @@
+import { Result } from 'better-result';
+import type { Element } from 'domhandler';
+import type {
+	ParsedMatch,
+	ParsedMatchMap,
+	ParsedPlayerMapStats,
+	TeamMapScore,
+} from '~/types/match';
+import type { ParsedTeam } from '~/types/team';
+import {
+	extractIdFromUrl,
+	getAttribute,
+	getText,
+	parseHtml,
+	parseIntSafe,
+	parseNumber,
+	querySelector,
+	querySelectorAll,
+} from '~/utils/dom';
+import { normalizeText, normalizeUrl, parseDuration } from '~/utils/shared';
+
+/**
+ * Parses a VLR.gg match detail page HTML into a {@link ParsedMatch}.
+ *
+ * Extracts header info (teams, scores, status, patch, schedule),
+ * per-map results (scores, half-side breakdowns, overtime), and
+ * individual player stats for each map.
+ *
+ * @param html - The raw HTML string of the match detail page.
+ * @param matchId - The VLR.gg match ID (used for URL construction).
+ * @param slug - The URL slug (e.g. `'mibr-vs-furia'`).
+ *
+ * @returns A {@link Result} containing the parsed match detail, or an error.
+ */
+export function parseMatch(
+	html: string,
+	matchId: number,
+	slug: string,
+): Result<ParsedMatch, Error> {
+	try {
+		const doc = parseHtml(html);
+
+		// Header
+		const header = querySelector(doc, 'div.match-header');
+		if (!header) {
+			return Result.err(new Error('Match header not found'));
+		}
+
+		// Patch
+		const headerDate = querySelector(header, 'div.match-header-date');
+		let patch: string | undefined;
+		if (headerDate) {
+			const dateText = getText(headerDate);
+			const patchMatch = dateText.match(/Patch\s+([\d.]+)/);
+			if (patchMatch?.[1]) patch = patchMatch[1];
+		}
+
+		// Scheduled date
+		const dateEl = querySelector(header, 'div.moment-tz-convert');
+		const rawScheduledAt = dateEl ? getAttribute(dateEl, 'data-utc-ts') : undefined;
+		const scheduledAt = rawScheduledAt?.replace(' ', 'T').concat('Z');
+
+		// Teams
+		const team1Link = querySelector(header, 'a.match-header-link.mod-1');
+		const team2Link = querySelector(header, 'a.match-header-link.mod-2');
+		const team1 = parseTeamFromHeader(team1Link);
+		const team2 = parseTeamFromHeader(team2Link);
+		if (!team1 || !team2) {
+			return Result.err(new Error('Could not parse teams from match header'));
+		}
+
+		// Match score - completed matches use winner/loser classes, live matches use plain <span>
+		// elements in team1:team2 order.
+		const scoreWinnerEl = querySelector(header, 'span.match-header-vs-score-winner');
+		const scoreLoserEl = querySelector(header, 'span.match-header-vs-score-loser');
+		const scoreWinner = parseIntSafe(getText(scoreWinnerEl));
+		const scoreLoser = parseIntSafe(getText(scoreLoserEl));
+
+		// For live matches, scores are plain spans inside the inner score div
+		const vsScore = querySelector(header, 'div.match-header-vs-score');
+		let liveScore1: number | undefined;
+		let liveScore2: number | undefined;
+		if (scoreWinner === undefined && vsScore) {
+			const innerScoreDiv = querySelector(vsScore, 'div.match-header-vs-score');
+			const spoilerDiv = innerScoreDiv
+				? querySelector(innerScoreDiv, 'div.js-spoiler')
+				: null;
+			if (spoilerDiv) {
+				const spans = querySelectorAll(spoilerDiv, 'span');
+				// Spans are: [score1, colon, score2]
+				const nonColonSpans = spans.filter(
+					(s) =>
+						!getAttribute(s, 'class')?.includes(
+							'match-header-vs-score-colon',
+						),
+				);
+				if (nonColonSpans.length >= 2) {
+					liveScore1 = parseIntSafe(getText(nonColonSpans[0]));
+					liveScore2 = parseIntSafe(getText(nonColonSpans[1]));
+				}
+			}
+		}
+
+		// Determine status from the note
+		const noteElement = querySelector(header, 'div.match-header-vs-note');
+		const noteText = getText(noteElement).toLowerCase().trim();
+		let status: 'upcoming' | 'live' | 'completed' = 'upcoming';
+		if (noteText === 'final' || noteText === 'completed') {
+			status = 'completed';
+		} else if (noteText === 'live') {
+			status = 'live';
+		} else if (scoreWinner !== undefined) {
+			status = 'completed';
+		}
+
+		let scoreTeam1 = liveScore1;
+		let scoreTeam2 = liveScore2;
+
+		// Maps
+		const _mapNavItems = querySelectorAll(doc, 'div.vm-stats-gamesnav-item');
+		const gameElements = querySelectorAll(doc, 'div.vm-stats-game');
+
+		const maps = new Array<ParsedMatchMap>();
+		let team1MapWins = 0;
+		let team2MapWins = 0;
+
+		// Filter out "all" and only get individual map game elements
+		const perMapGames = gameElements.filter((el) => {
+			const gameId = getAttribute(el, 'data-game-id');
+			return gameId && gameId !== 'all';
+		});
+
+		for (let i = 0; i < perMapGames.length; i++) {
+			const gameEl = perMapGames[i];
+			if (!gameEl) continue;
+
+			const mapData = parseMapGame(gameEl, i + 1, team1, team2);
+			if (!mapData) continue;
+
+			maps.push(mapData);
+
+			// Count map wins
+			if (
+				mapData.team1Score.total !== undefined &&
+				mapData.team2Score.total !== undefined
+			) {
+				if (mapData.team1Score.total > mapData.team2Score.total) {
+					team1MapWins++;
+				} else if (mapData.team2Score.total > mapData.team1Score.total) {
+					team2MapWins++;
+				}
+			}
+		}
+
+		// Now fix the overall score assignment
+		if (scoreWinner !== undefined && scoreLoser !== undefined) {
+			if (team1MapWins >= team2MapWins) {
+				scoreTeam1 = scoreWinner;
+				scoreTeam2 = scoreLoser;
+			} else {
+				scoreTeam1 = scoreLoser;
+				scoreTeam2 = scoreWinner;
+			}
+		}
+
+		// Best of — parse from "bo3"/"bo5" note in header
+		let bestOf: number | undefined;
+		if (vsScore) {
+			const noteEls = querySelectorAll(vsScore, 'div.match-header-vs-note');
+			for (const noteEl of noteEls) {
+				const text = getText(noteEl).trim();
+				const boMatch = text.match(/^bo(\d+)$/i);
+				if (boMatch?.[1]) {
+					bestOf = Number.parseInt(boMatch[1], 10);
+					break;
+				}
+			}
+		}
+
+		return Result.ok({
+			bestOf,
+			id: matchId,
+			maps,
+			patch,
+			scheduledAt,
+			status,
+			team1: {
+				...team1,
+				score: scoreTeam1,
+			},
+			team2: {
+				...team2,
+				score: scoreTeam2,
+			},
+			url: normalizeUrl(`/${matchId}/${slug}`) ?? `/${matchId}/${slug}`,
+		});
+	} catch (error) {
+		return Result.err(
+			error instanceof Error ? error : new Error('Failed to parse match detail'),
+		);
+	}
+}
+
+/**
+ * Parses team info (ID, name, logo, URL) from a match header link element.
+ *
+ * @param linkEl - The `a.match-header-link` element, or `null`.
+ *
+ * @returns The parsed {@link ParsedTeam}, or `null` if the element is missing or invalid.
+ */
+export function parseTeamFromHeader(linkEl: Element | null): ParsedTeam | null {
+	if (!linkEl) return null;
+
+	const href = getAttribute(linkEl, 'href') ?? '';
+	const id = extractIdFromUrl(href);
+	if (!id) return null;
+
+	const nameEl = querySelector(linkEl, 'div.wf-title-med');
+	const name = normalizeText(getText(nameEl));
+
+	const imgEl = querySelector(linkEl, 'img');
+	const logo = getAttribute(imgEl, 'src');
+
+	return {
+		id,
+		logo: normalizeUrl(logo),
+		name,
+		url: normalizeUrl(href),
+	};
+}
+
+/**
+ * Parses a single map's data from a `div.vm-stats-game` element.
+ *
+ * Extracts map name, duration, team scores (including half-side and
+ * overtime breakdowns), and per-player stats from the overview tables.
+ *
+ * @param gameEl - The `div.vm-stats-game` element for this map.
+ * @param mapNumber - The 1-based map number in the series.
+ * @param team1 - The first team's parsed info.
+ * @param team2 - The second team's parsed info.
+ *
+ * @returns The parsed {@link ParsedMatchMap}, or `null` if the header is missing.
+ */
+export function parseMapGame(
+	gameEl: Element,
+	mapNumber: number,
+	team1: ParsedTeam,
+	team2: ParsedTeam,
+): ParsedMatchMap | null {
+	const headerEl = querySelector(gameEl, 'div.vm-stats-game-header');
+	if (!headerEl) return null;
+
+	// Map name and duration
+	const mapEl = querySelector(headerEl, 'div.map');
+	const rawMapName = mapEl
+		? normalizeText(getText(querySelector(mapEl, 'span')))
+		: undefined;
+	const mapName = rawMapName?.replace(/ PICK$/i, '').trim() || undefined;
+
+	const durationEl = querySelector(headerEl, 'div.map-duration');
+	const duration = parseDuration(
+		durationEl ? normalizeText(getText(durationEl)) : undefined,
+	);
+
+	// Team scores from header
+	const teamDivs = querySelectorAll(headerEl, 'div.team');
+	const team1Header = teamDivs[0]; // left team
+	const team2Header =
+		teamDivs.find((el) => getAttribute(el, 'class')?.includes('mod-right')) ??
+		teamDivs[1];
+
+	const team1Score: TeamMapScore = {};
+	const team2Score: TeamMapScore = {};
+
+	if (team1Header) {
+		const scoreEl = querySelector(team1Header, 'div.score');
+		team1Score.total = parseIntSafe(getText(scoreEl));
+
+		// Half scores: mod-t = attack side (T), mod-ct = defense side (CT)
+		const tEl = querySelector(team1Header, 'span.mod-t');
+		const ctEl = querySelector(team1Header, 'span.mod-ct');
+		team1Score.atk = parseIntSafe(getText(tEl));
+		team1Score.def = parseIntSafe(getText(ctEl));
+	}
+
+	if (team2Header) {
+		const scoreEl = querySelector(team2Header, 'div.score');
+		team2Score.total = parseIntSafe(getText(scoreEl));
+
+		const tEl = querySelector(team2Header, 'span.mod-t');
+		const ctEl = querySelector(team2Header, 'span.mod-ct');
+		team2Score.atk = parseIntSafe(getText(tEl));
+		team2Score.def = parseIntSafe(getText(ctEl));
+	}
+
+	// Calculate OT scores if total > sum of halves
+	if (
+		team1Score.total !== undefined &&
+		team1Score.atk !== undefined &&
+		team1Score.def !== undefined
+	) {
+		const halfSum = team1Score.atk + team1Score.def;
+		if (team1Score.total > halfSum) {
+			team1Score.ot = team1Score.total - halfSum;
+		}
+	}
+	if (
+		team2Score.total !== undefined &&
+		team2Score.atk !== undefined &&
+		team2Score.def !== undefined
+	) {
+		const halfSum = team2Score.atk + team2Score.def;
+		if (team2Score.total > halfSum) {
+			team2Score.ot = team2Score.total - halfSum;
+		}
+	}
+
+	// Player stats — two tables per map (one per team)
+	const tables = querySelectorAll(gameEl, 'table.mod-overview');
+	const playerStats = new Array<ParsedPlayerMapStats>();
+
+	for (let tableIdx = 0; tableIdx < tables.length; tableIdx++) {
+		const table = tables[tableIdx];
+		if (!table) continue;
+
+		const teamForTable = tableIdx === 0 ? team1 : team2;
+		const rows = querySelectorAll(table, 'tr');
+
+		// Skip header row (first tr is in thead)
+		for (const row of rows) {
+			const playerTd = querySelector(row, 'td.mod-player');
+			if (!playerTd) continue;
+
+			const stat = parsePlayerStatRow(row, teamForTable);
+			if (stat) playerStats.push(stat);
+		}
+	}
+
+	return {
+		duration,
+		mapName,
+		mapNumber,
+		playerStats,
+		team1Score,
+		team2Score,
+	};
+}
+
+/**
+ * Parses a single player's stats from a table row in a map overview.
+ *
+ * Reads player ID, name, agent, and stat values (ACS, K, D, A, +/-,
+ * KAST, ADR, HS%, FK, FD) from the `mod-both` spans.
+ *
+ * @param row - The `<tr>` element containing the player's stats.
+ * @param team - The team this player belongs to.
+ *
+ * @returns The parsed {@link ParsedPlayerMapStats}, or `null` if the row is invalid.
+ */
+export function parsePlayerStatRow(
+	row: Element,
+	team: ParsedTeam,
+): ParsedPlayerMapStats | null {
+	// Player name and ID
+	const playerLink = querySelector(row, 'a');
+	if (!playerLink) return null;
+
+	const playerHref = getAttribute(playerLink, 'href') ?? '';
+	const playerId = extractIdFromUrl(playerHref);
+	if (!playerId) return null;
+
+	const nameEl =
+		querySelector(playerLink, 'div.text-of') ?? querySelector(playerLink, 'div');
+	const playerName = normalizeText(getText(nameEl));
+
+	// Agent
+	const agentTd = querySelector(row, 'td.mod-agents');
+	const agentImg = agentTd ? querySelector(agentTd, 'img') : null;
+	const agent = agentImg
+		? (getAttribute(agentImg, 'title') ?? getAttribute(agentImg, 'alt'))
+		: undefined;
+
+	// Stats - get all stat cells
+	const statCells = querySelectorAll(row, 'td.mod-stat');
+
+	// Order: Rating, ACS, K, D, A, +/-, KAST, ADR, HS%, FK, FD, FK+/-
+	// We want: ACS (index 1), K (2), D (3), A (4), +/- (5), KAST (6), ADR (7), HS% (8), FK (9), FD (10)
+	const getStatValue = (index: number): number | undefined => {
+		const cell = statCells[index];
+		if (!cell) return undefined;
+		// Get the "mod-both" value (total, not per-side)
+		const bothEl = querySelector(cell, 'span.mod-both');
+		if (bothEl) return parseNumber(getText(bothEl));
+		// Fallback: just get text from the stat square
+		const sqEl = querySelector(cell, 'span.stats-sq');
+		return sqEl ? parseNumber(getText(sqEl)) : undefined;
+	};
+
+	return {
+		acs: getStatValue(1),
+		adr: getStatValue(7),
+		agent,
+		assists: getStatValue(4),
+		deaths: getStatValue(3),
+		firstDeaths: getStatValue(10),
+		firstKills: getStatValue(9),
+		hsPercent: getStatValue(8),
+		kast: getStatValue(6),
+		kills: getStatValue(2),
+		playerId,
+		playerName,
+		playerUrl: normalizeUrl(playerHref),
+		plusMinus: getStatValue(5),
+		teamId: team.id,
+	};
+}

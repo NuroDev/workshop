@@ -1,0 +1,45 @@
+import type { MatchStatus } from '@valor/database/enums';
+
+/**
+ * Abbreviated team info as it appears in a match list entry
+ */
+export interface ParsedMatchesTeam {
+	/**
+	 * Team display name, or `null` if TBD
+	 */
+	name: string | null;
+	/**
+	 * Team's match score, or `null` if the match hasn't started
+	 */
+	score: number | null;
+}
+
+/**
+ * A single match entry scraped from the VLR.gg match list page
+ */
+export interface ParsedMatchesItem {
+	/**
+	 * VLR.gg match ID
+	 */
+	id: number;
+	/**
+	 * URL slug identifying the match (e.g. `"team-a-vs-team-b"`)
+	 */
+	slug: string;
+	/**
+	 * Current match status (upcoming, live, or completed)
+	 */
+	status: MatchStatus;
+	/**
+	 * First team in the matchup
+	 */
+	team1: ParsedMatchesTeam;
+	/**
+	 * Second team in the matchup
+	 */
+	team2: ParsedMatchesTeam;
+	/**
+	 * Absolute URL path to the match detail page on VLR.gg
+	 */
+	url: string;
+}
