@@ -14,7 +14,7 @@
 		},
 	],
 	"dev": {
-		"generate_types": true
+		"generate_types": true,
 	},
 	"observability": {
 		"enabled": true,
@@ -46,7 +46,7 @@
 	},
 	"vars": {
 		// TODO: This is a testing token & should be replaced once the project is made public
-		"API_TOKEN": "8cfc5243da58fe370c18619230579001"
+		"API_TOKEN": "8cfc5243da58fe370c18619230579001",
 	},
 	"workflows": [
 		{
