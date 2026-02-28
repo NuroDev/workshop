@@ -43,10 +43,10 @@ export function Music({ initial }: MusicProps): JSX.Element {
 					/>
 
 					<div class='flex grow flex-col truncate'>
-						<h1 class='line-clamp-1 font-bold text-gray-600 text-lg dark:text-white'>
+						<h1 class='line-clamp-1 text-lg font-bold text-gray-600 dark:text-white'>
 							{data.spotify.album}
 						</h1>
-						<h2 class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'>
+						<h2 class='line-clamp-1 text-sm font-normal text-gray-400 dark:text-gray-600'>
 							{data.spotify.artist}
 						</h2>
 					</div>

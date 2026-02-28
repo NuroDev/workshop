@@ -34,15 +34,15 @@ To do this, click on the "OAuth2" tab in the left sidebar. This will take you to
 
 For this example, we only need 2 scopes:
 
- - `applications.commands` - This allows the bot to create slash commands
- - `bot` - This allows the bot to join servers & respond to commands
+- `applications.commands` - This allows the bot to create slash commands
+- `bot` - This allows the bot to join servers & respond to commands
 
- ![A screenshot of the OAuth scopes for a Discord application. Showing the `applications.commands` & `bot` scopes selected](oauth_scopes.png)
+![A screenshot of the OAuth scopes for a Discord application. Showing the `applications.commands` & `bot` scopes selected](oauth_scopes.png)
 
 Below that you can then select the permissions for the bot itself:
 
- - `Send Messages` - This allows the bot to send messages to the server
- - `Use Slash Commands` - This allows the bot to use slash commands
+- `Send Messages` - This allows the bot to send messages to the server
+- `Use Slash Commands` - This allows the bot to use slash commands
 
 ## Install the bot
 
@@ -76,8 +76,8 @@ bun init -y
 
 Most of these files you can ignore but there is 2 key ones here:
 
- - `index.ts`: This is the entry point of the application & where we will actually write our code.
- - `package.json`: This is the configuration file for the project, including dependencies, scripts, etc.
+- `index.ts`: This is the entry point of the application & where we will actually write our code.
+- `package.json`: This is the configuration file for the project, including dependencies, scripts, etc.
 
 ## Configure secrets
 
@@ -85,11 +85,11 @@ Now, we have some values that we need to keep secret. These are the client ID & 
 
 So in order to get around this we'll create a `.env` file to store them all & will not be committed to the repository.
 
- - `DISCORD_CLIENT_ID`: The client ID of the Discord application.
-	 - This can be found under the "Client Information" section on the "OAuth2" page in the Discord developer dashboard.
- - `DISCORD_TOKEN`: This is the secret token to control the bot.
-	- You can find this under the "Bot" page in the Discord developer dashboard.
-	- Since you only just created the bot, you will need to click the "Reset Token" button to generate a new token to copy.
+- `DISCORD_CLIENT_ID`: The client ID of the Discord application.
+    - This can be found under the "Client Information" section on the "OAuth2" page in the Discord developer dashboard.
+- `DISCORD_TOKEN`: This is the secret token to control the bot.
+    - You can find this under the "Bot" page in the Discord developer dashboard.
+    - Since you only just created the bot, you will need to click the "Reset Token" button to generate a new token to copy.
 
 Paste these values into the `.env` file & it should look something like this, where `000` is the placeholder for the actual values:
 
@@ -119,22 +119,13 @@ Open the `index.ts` file in any editor of your choice. For me I will be using Vi
 Let's start by importing the necessary modules:
 
 ```typescript title="index.ts"
-import {
-	Client,
-	GatewayIntentBits,
-	REST,
-	Routes,
-	SlashCommandBuilder
-} from 'discord.js';
+import { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder } from 'discord.js';
 ```
 
 And then to follow up let's get the client ID & token from the environment variables:
 
 ```typescript title="index.ts"
-const {
-	DISCORD_CLIENT_ID,
-	DISCORD_TOKEN,
-} = process.env as Record<string, string>;
+const { DISCORD_CLIENT_ID, DISCORD_TOKEN } = process.env as Record<string, string>;
 ```
 
 Note the `as Record<string, string>`. This is just to tell TypeScript that we know that whatever we get out of this object we know exists and is a string.
@@ -144,9 +135,7 @@ Note the `as Record<string, string>`. This is just to tell TypeScript that we kn
 Next up we will create a new slash command with the name `ping` & description `Ping pong!`:
 
 ```typescript title="index.ts"
-const command = new SlashCommandBuilder()
-	.setName('ping')
-	.setDescription('Ping pong!');
+const command = new SlashCommandBuilder().setName('ping').setDescription('Ping pong!');
 ```
 
 If you wanted you could of course change this from `ping` or `Ping pong!` to whatever you want. Go nuts!

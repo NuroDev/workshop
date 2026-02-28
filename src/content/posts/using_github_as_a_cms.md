@@ -60,7 +60,7 @@ To get this working there are 2 key things we're going to need: [Next.js](https:
 Starting off we will set up a base `getServerSideProps` function that will allow us to fetch the repository data on the server & pass the data to the client.
 
 ```jsx title="portfolio.jsx"
-export async function getServerSideProps () {
+export async function getServerSideProps() {
 	const response = await fetch('https://api.github.com/users/GITHUB_USERNAME/repos');
 
 	const json = await response.json();
@@ -68,7 +68,7 @@ export async function getServerSideProps () {
 	return {
 		props: {},
 	};
-};
+}
 ```
 
 ### Repository filtering
@@ -76,24 +76,25 @@ export async function getServerSideProps () {
 Here is where we can add our own custom logic to curate the data based on the data returned from GitHub. In this example we'll be filtering out all the repositories that both don't have the `portfolio` topic & are not archived.
 
 ```jsx title="portfolio.jsx"
-export async function getServerSideProps () {
+export async function getServerSideProps() {
 	// ...
 
-	const repositories = json.map((repo) => {
-		if (!repo.topics.includes('portfolio')) return null;
+	const repositories = json
+		.map((repo) => {
+			if (!repo.topics.includes('portfolio')) return null;
 
-		if (repo.archived) return null;
+			if (repo.archived) return null;
 
-		return repo;
-	})
-	.filter((project) => project !== null);
+			return repo;
+		})
+		.filter((project) => project !== null);
 
 	return {
 		props: {
 			repositories,
-		}
-	}
-};
+		},
+	};
+}
 ```
 
 #### GitHub Authentication
@@ -111,7 +112,7 @@ GITHUB_PAT=abc123
 With it added you can update your fetch request to add the token to your request headers.
 
 ```jsx title="portfolio.jsx"
-export async function getServerSideProps () {
+export async function getServerSideProps() {
 	const response = await fetch('https://api.github.com/users/GITHUB_USERNAME/repos', {
 		headers: {
 			authorization: `token ${process.env.GITHUB_PAT}`,
@@ -119,7 +120,7 @@ export async function getServerSideProps () {
 	});
 
 	// ...
-};
+}
 ```
 
 #### Caching
@@ -150,11 +151,11 @@ yarn add -D ioredis
 With it now installed we can create a new client instance to connect to our database.
 
 ```jsx title="portfolio.jsx"
-export async function getServerSideProps () {
+export async function getServerSideProps() {
 	const redis = new Redis(process.env.REDIS_URL);
 
 	// ...
-};
+}
 ```
 
 Finally we can add the actual logic to check whether the cache already has the data we need & if not we can fetch the data fresh from GitHub & store it in the cache before we finally return it.
@@ -190,7 +191,7 @@ export async function getServerSideProps () {
 And that's it, with all of that we have a very simple but resilient system that allows us to use GitHub to manage what content is displayed on our site, but also is not entirely reliant on GitHub so if there is any downtime for whatever reason on GitHub's end we still have the data cached.
 
 ```jsx title="portfolio.jsx"
-export async function getServerSideProps () {
+export async function getServerSideProps() {
 	const redis = new Redis(process.env.REDIS_URL);
 
 	const cache = await redis.get('repositories');
@@ -198,8 +199,8 @@ export async function getServerSideProps () {
 		return {
 			props: {
 				repositories: cache,
-			}
-		}
+			},
+		};
 
 	const response = await fetch('https://api.github.com/users/GITHUB_USERNAME/repos', {
 		headers: {
@@ -209,29 +210,26 @@ export async function getServerSideProps () {
 
 	const json = await response.json();
 
-	const repositories = json.map((repo) => {
-		if (!repo.topics.includes('portfolio')) return null;
+	const repositories = json
+		.map((repo) => {
+			if (!repo.topics.includes('portfolio')) return null;
 
-		if (repo.archived) return null;
+			if (repo.archived) return null;
 
-		return repo;
-	})
-	.filter((project) => project !== null);
+			return repo;
+		})
+		.filter((project) => project !== null);
 
 	redis.set('repositories', JSON.stringify(repositories));
 
 	return {
 		props: {
 			repositories,
-		}
-	}
-};
+		},
+	};
+}
 
 export default function Page({ repositories }) {
-	return (
-		<pre>
-			{JSON.stringify(repositories, null, 4)}
-		</pre>
-	);
+	return <pre>{JSON.stringify(repositories, null, 4)}</pre>;
 }
 ```

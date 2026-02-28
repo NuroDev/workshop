@@ -6,19 +6,19 @@
 	"compatibility_flags": ["nodejs_compat"],
 	"assets": {
 		"binding": "ASSETS",
-		"directory": "./dist"
+		"directory": "./dist",
 	},
 	"observability": {
 		"enabled": true,
 		"logs": {
-			"enabled": true
+			"enabled": true,
 		},
 		"traces": {
-			"enabled": true
-		}
+			"enabled": true,
+		},
 	},
 	"route": {
 		"custom_domain": true,
-		"pattern": "nuro.dev"
-	}
+		"pattern": "nuro.dev",
+	},
 }

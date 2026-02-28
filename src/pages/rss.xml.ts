@@ -1,7 +1,7 @@
-import { getCollection } from 'astro:content';
 import type { RSSFeedItem } from '@astrojs/rss';
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 import { filterPosts } from '~/utils/content';
 

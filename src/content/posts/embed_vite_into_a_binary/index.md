@@ -31,9 +31,11 @@ To do this I would recommend following the official ["Getting Started" documenta
 ```bash title="Windows PowerShell"
 irm https://deno.land/install.ps1 | iex
 ```
+
 ```bash title="macOS"
 brew install deno
 ```
+
 ```bash title="Linux"
 curl -fsSL https://deno.land/install.sh | sh
 ```
@@ -78,10 +80,10 @@ To fix this we will need to add `"deno.ns"` to the `compilerOptions.lib` array i
 
 ```json title="deno.json"
 {
-  "compilerOptions": {
-	"lib": ["dom", "dom.iterable", "esnext", "deno.ns"],
-	// ...
-  }
+	"compilerOptions": {
+		"lib": ["dom", "dom.iterable", "esnext", "deno.ns"]
+		// ...
+	}
 }
 ```
 
@@ -162,11 +164,11 @@ deno compile \
 
 Let's break this down a bit:
 
- - `--allow-net` - This flag allows the binary to make network requests.
- - `--allow-read` - This flag allows the binary to read files from the filesystem.
- - `--include index.html` - This flag tells Deno to embed the `index.html` file in the binary.
- - `--include dist/` - This flag tells Deno to embed the `dist` directory in the binary.
- - `--output main` - This flag tells Deno to name the output binary `main`.
+- `--allow-net` - This flag allows the binary to make network requests.
+- `--allow-read` - This flag allows the binary to read files from the filesystem.
+- `--include index.html` - This flag tells Deno to embed the `index.html` file in the binary.
+- `--include dist/` - This flag tells Deno to embed the `dist` directory in the binary.
+- `--output main` - This flag tells Deno to name the output binary `main`.
 
 Now that you know a bit more of what is being run, let's run it!
 

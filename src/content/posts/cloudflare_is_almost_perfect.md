@@ -14,7 +14,7 @@ So, since we're close to the end of the year I thought I may as well make a litt
 
 ## Containers
 
-Starting off with my biggest ask: ***Containers, containers and more containers!***
+Starting off with my biggest ask: **_Containers, containers and more containers!_**
 
 I used to be a big fan of serverless computing or lambdas, and I still think they have their place. But I have seen too many horror stories of insane bills & issues myself of having to work around their limitations that if I was to build a product today I would not even bother with serverless lambdas at all and instead containerize everything.
 
@@ -26,11 +26,11 @@ Now, Cloudflare did already [announce earlier this year](https://blog.cloudflare
 
 But with that said, I want to emphasize a few key features I really hope Cloudflare considers:
 
- - **Global deployments**: Workers are already deployed globally to multiple regions, let containers do the same. Let me just check a box to add a region & leave Cloudflare to handle the networking and geo-routing.
- - **Minimum scale count**: 🖕 cold starts. Let me just set a minimum container / pod count so I can have at least 1 container always running.
- - **Sidecar containers**: Google Cloud Run has a cool feature where [you can run multiple containers next to each other](https://cloud.google.com/blog/products/serverless/cloud-run-now-supports-multi-container-deployments). So for example, if you want to run [Caddy](https://caddyserver.com/) or [Traefik](https://traefik.io/) as a reverse proxy for your ingress container and then have both your web frontend container & backend api container co-located in the same service, you can do that & have everything be super low latency.
- - **Image registry**: Offer a 1st party image registry & make it easy to use. If not, make supporting the GitHub Container Registry the go-to. For me I don't want to bother with Docker Hub when GitHub Container Registry does everything I need.
- - **S3 volume mounts**: Another cool feature Google Cloud Run offers is you can access a Google Cloud Storage (S3) bucket via file-system rather than over the network.
+- **Global deployments**: Workers are already deployed globally to multiple regions, let containers do the same. Let me just check a box to add a region & leave Cloudflare to handle the networking and geo-routing.
+- **Minimum scale count**: 🖕 cold starts. Let me just set a minimum container / pod count so I can have at least 1 container always running.
+- **Sidecar containers**: Google Cloud Run has a cool feature where [you can run multiple containers next to each other](https://cloud.google.com/blog/products/serverless/cloud-run-now-supports-multi-container-deployments). So for example, if you want to run [Caddy](https://caddyserver.com/) or [Traefik](https://traefik.io/) as a reverse proxy for your ingress container and then have both your web frontend container & backend api container co-located in the same service, you can do that & have everything be super low latency.
+- **Image registry**: Offer a 1st party image registry & make it easy to use. If not, make supporting the GitHub Container Registry the go-to. For me I don't want to bother with Docker Hub when GitHub Container Registry does everything I need.
+- **S3 volume mounts**: Another cool feature Google Cloud Run offers is you can access a Google Cloud Storage (S3) bucket via file-system rather than over the network.
 
 ## Workers HTTP imports
 
@@ -57,13 +57,13 @@ R2 is amazing! Plain and simple object storage. You just give it data to store a
 
 But that being said, there is a few small missing features that I really hope get added:
 
- - **Encryption**: For the rare use case it would be handy to be able to securely store data at rest, kind of like how Google Cloud Storage does it.
- - **Revision history**: Being able to see the history of a file and restore it to a previous version. This would be super helpful for infrastructure as code files like Terraform state files.
- - **S3 client**: `@aws-sdk/client-s3` sucks, both in terms of DX & package size. I wish Cloudflare would make [their R2 worker API](https://developers.cloudflare.com/r2/examples/demo-worker/) a general purpose package for anyone to use. The closest I have found that is good in the meantime is [`@bradenmacdonald/s3-lite-client`](https://github.com/bradenmacdonald/s3-lite-client).
+- **Encryption**: For the rare use case it would be handy to be able to securely store data at rest, kind of like how Google Cloud Storage does it.
+- **Revision history**: Being able to see the history of a file and restore it to a previous version. This would be super helpful for infrastructure as code files like Terraform state files.
+- **S3 client**: `@aws-sdk/client-s3` sucks, both in terms of DX & package size. I wish Cloudflare would make [their R2 worker API](https://developers.cloudflare.com/r2/examples/demo-worker/) a general purpose package for anyone to use. The closest I have found that is good in the meantime is [`@bradenmacdonald/s3-lite-client`](https://github.com/bradenmacdonald/s3-lite-client).
 
 ## The dashboard sucks
 
-I'm sorry but I will put it blunt, ***it does suck.***
+I'm sorry but I will put it blunt, **_it does suck._**
 
 It's slow, confusing UX where products are placed sparatically, fast page loads but data loads in slowly filling the page with loading spinners & often giant red banners at the bottom telling me about some internal error when trying to load the page.
 
