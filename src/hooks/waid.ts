@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-
 import {
 	ListenerDispatchType,
 	ListenerOpCodes,

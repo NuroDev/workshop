@@ -1,7 +1,6 @@
-import { DISCORD_USER_ID } from 'astro:env/client';
 import type { JSX } from 'astro/jsx-runtime';
+import { DISCORD_USER_ID } from 'astro:env/client';
 import { Hammer } from 'lucide-preact';
-
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
 import { useWaid } from '~/hooks/waid';
@@ -42,12 +41,12 @@ export function Building({ initial }: BuildingProps): JSX.Element {
 
 					<div class='flex grow flex-col truncate'>
 						<h1
-							class='line-clamp-1 font-bold text-gray-600 text-md dark:text-white'
+							class='text-md line-clamp-1 font-bold text-gray-600 dark:text-white'
 							title={`Editing ${data.vscode.file}`}>
 							Editing {data.vscode.file}
 						</h1>
 						<h2
-							class='line-clamp-1 font-normal text-gray-400 text-sm dark:text-gray-600'
+							class='line-clamp-1 text-sm font-normal text-gray-400 dark:text-gray-600'
 							title={`Workspace: ${data.vscode.workspace}`}>
 							in {data.vscode.workspace}
 						</h2>

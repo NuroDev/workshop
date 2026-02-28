@@ -45,10 +45,13 @@ This will create the `/etc/komodo/` directory on your server.
 With that complete we need to enable Docker Swarm to allow use of the `docker stack` commands.
 
 You can do this by running:
+
 ```bash
 docker swarm init
 ```
+
 If this fails, it may be you need to provide a `--advertise-addr` flag to the command. This is usually the IP address of your server.
+
 ```bash
 docker swarm init --advertise-addr YOUR_IP_ADDRESS
 ```
@@ -71,9 +74,9 @@ docker stack deploy -c path/to/sqlite.compose.yaml komodo
 
 Starting with the first key issue you'll run into, the interval strings. There are three environment variables where you provide a string defining an interval of some kind, such as `1-sec`, `5-sec`, `15-sec`, etc. These are:
 
- - `KOMODO_MONITORING_INTERVAL`
- - `KOMODO_RESOURCE_POLL_INTERVAL`
- - `KOMODO_JWT_TTL`
+- `KOMODO_MONITORING_INTERVAL`
+- `KOMODO_RESOURCE_POLL_INTERVAL`
+- `KOMODO_JWT_TTL`
 
 If you check the logs of the stack you just deployed you will see an error message along the lines of:
 
@@ -96,12 +99,12 @@ To get around this, simply move the three environment variables above from your 
 
 ```yaml
 services:
-  core:	
-    environment:
-      KOMODO_MONITORING_INTERVAL: 15-sec
-      KOMODO_RESOURCE_POLL_INTERVAL: 5-min
-      KOMODO_JWT_TTL: 1-day
-	# ...
+    core:
+        environment:
+            KOMODO_MONITORING_INTERVAL: 15-sec
+            KOMODO_RESOURCE_POLL_INTERVAL: 5-min
+            KOMODO_JWT_TTL: 1-day
+    # ...
 ```
 
 I have gone ahead and opened [an issue](https://github.com/moghtech/komodo/issues/390) with Komodo for this, though if I get time I may look into making a pull request myself to fix it. Though I'll need to remind myself how to use Rust since it's been a while.
@@ -152,27 +155,27 @@ As an added bonus, if you want to configure Komodo to with some extra options, y
 
 ```yaml
 services:
-  core:
-    deploy:
-      # Prevent Komodo from stopping with StopAllContainers
-      labels:
-        komodo.skip:
+    core:
+        deploy:
+            # Prevent Komodo from stopping with StopAllContainers
+            labels:
+                komodo.skip:
 
-      # Only run 1 instance of the container at a time
-      replicas: 1
+            # Only run 1 instance of the container at a time
+            replicas: 1
 
-      # Restart the container if it fails
-      restart_policy:
-        condition: on-failure
+            # Restart the container if it fails
+            restart_policy:
+                condition: on-failure
 
-      # Enable rolling updates so the new container
-	  # is started before the old one is stopped
-      update_config:
-        order: start-first
-        parallelism: 1
-        delay: 2s
-    image: ghcr.io/moghtech/komodo-core:${COMPOSE_KOMODO_IMAGE_TAG:-latest}
-    # ...
+            # Enable rolling updates so the new container
+            # is started before the old one is stopped
+            update_config:
+                order: start-first
+                parallelism: 1
+                delay: 2s
+        image: ghcr.io/moghtech/komodo-core:${COMPOSE_KOMODO_IMAGE_TAG:-latest}
+        # ...
 ```
 
 ## Conclusion

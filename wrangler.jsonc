@@ -7,14 +7,14 @@
 	"observability": {
 		"enabled": true,
 		"logs": {
-			"enabled": true
+			"enabled": true,
 		},
 		"traces": {
-			"enabled": true
-		}
+			"enabled": true,
+		},
 	},
 	"route": {
 		"custom_domain": true,
-		"pattern": "nuro.dev"
-	}
+		"pattern": "nuro.dev",
+	},
 }
