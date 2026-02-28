@@ -27,16 +27,16 @@ So, having been a few years since my last portfolio website launch I decided to 
 
 The [project](https://github.com/nurodev/nuro.dev) built using the following tools & frameworks:
 
--   ⚛️ [React](https://reactjs.org/) / [Preact](https://preactjs.com/) (For Production)
--   💪 [Next.js](https://nextjs.org/)
-    -   🔍 [next-seo](https://github.com/garmeeh/next-seo)
-    -   🌙 [next-themes](https://github.com/pacocoursey/next-themes)
--   👩‍🎤 [EmotionCSS](https://emotion.sh)
--   💄 [Twin.macro](https://github.com/ben-rogerson/twin.macro) (For [Tailwind CSS](https://tailwindcss.com/))
--   🗼 [Tailwind UI](https://tailwindui.com/)
--   🪶 [Feather Icons](https://feathericons.com/)
--   🗄️ [Hookstate](https://hookstate.js.org/)
--   👍 [react-use](https://github.com/streamich/react-use)
+- ⚛️ [React](https://reactjs.org/) / [Preact](https://preactjs.com/) (For Production)
+- 💪 [Next.js](https://nextjs.org/)
+    - 🔍 [next-seo](https://github.com/garmeeh/next-seo)
+    - 🌙 [next-themes](https://github.com/pacocoursey/next-themes)
+- 👩‍🎤 [EmotionCSS](https://emotion.sh)
+- 💄 [Twin.macro](https://github.com/ben-rogerson/twin.macro) (For [Tailwind CSS](https://tailwindcss.com/))
+- 🗼 [Tailwind UI](https://tailwindui.com/)
+- 🪶 [Feather Icons](https://feathericons.com/)
+- 🗄️ [Hookstate](https://hookstate.js.org/)
+- 👍 [react-use](https://github.com/streamich/react-use)
 
 ## 🤏 Vite
 
@@ -97,8 +97,8 @@ Every request made for the page (That isn't already cached) will return a newly 
 When performing the render, the server will go out and fetch all of my available GitHub repositories & then filter down all of them based on a number of filters.
 These include the following:
 
--   The repository isn't archived
--   Contains the `portfolio` topic in the repository meta data
+- The repository isn't archived
+- Contains the `portfolio` topic in the repository meta data
 
 From there we then strip out the emoji suffix used in the repository description (This is a common practice I do to add a touch of color :rainbow:) so it can then be used as the project icon, with the description then being returned with that stripped out emoji.
 The rest of the data returned is pretty standard (Homepage URL, GitHub repository URL, etc).
@@ -117,14 +117,14 @@ When planning out my re-design I explored hundreds of portfolio websites. Some f
 
 To quickly name a few that helped me a lot:
 
--   [jmswrnr.com](https://jmswrnr.com)
--   [leerob.io](https://leerob.io)
--   [maximeheckel.com](https://maximeheckel.com)
--   [phineas.io](https://phineas.io)
--   [wojtek.im](https://wojtek.im)
--   [www.joshwcomeau.com](https://www.joshwcomeau.com)
--   [www.stuart.re](https://www.stuart.re)
--   [www.twanmulder.com](https://www.twanmulder.com)
+- [jmswrnr.com](https://jmswrnr.com)
+- [leerob.io](https://leerob.io)
+- [maximeheckel.com](https://maximeheckel.com)
+- [phineas.io](https://phineas.io)
+- [wojtek.im](https://wojtek.im)
+- [www.joshwcomeau.com](https://www.joshwcomeau.com)
+- [www.stuart.re](https://www.stuart.re)
+- [www.twanmulder.com](https://www.twanmulder.com)
 
 That last one in particular I wanted to thank for this feature as I found it as a really nice way to track & record big events without having to do a blog post every time.
 With a bit of technical planning & building I was able to put together a simple JSON structure that would allow me to simply add a new object with simple data about the event to add it to my timeline page. Most of the heavy lifting of which is done by [Next.js's static site generation (SSG)](https://nextjs.org/blog/next-9-3#next-gen-static-site-generation-ssg-support).
@@ -229,10 +229,10 @@ While I have tried to put in a good amount of time trying to add accessibility o
 
 Here are some ways I still want to eventually improve the accessibilty even further:
 
--   Reduced motion event listener updates settings `animations` state
--   Improve animated background performance by using `GPGPU` from [`ogl`](https://oframe.github.io/ogl/examples/)
--   Set theme back to using system theme instead of user override
--   Many more to come
+- Reduced motion event listener updates settings `animations` state
+- Improve animated background performance by using `GPGPU` from [`ogl`](https://oframe.github.io/ogl/examples/)
+- Set theme back to using system theme instead of user override
+- Many more to come
 
 I will always try to improve accessibility where possible. If you feel I am missing a key feature of accessibility, please reach out, let me know & educate me on its importance so I can try enforce its use in future & in other projects.
 

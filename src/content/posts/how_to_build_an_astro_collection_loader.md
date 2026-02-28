@@ -34,7 +34,7 @@ Next, you will need to make one slight tweak to the Astro configuration file to 
 
 To do this, open the `astro.config.mjs` file and add a `experimental` object with a `contentLayer` key set to `true` like so:
 
-```javascript {5-7} title="astro.config.mjs" 
+```javascript {5-7} title="astro.config.mjs"
 import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
@@ -64,9 +64,9 @@ export const jokesLoader: Loader = {
 
 At its most basic premise a loader is an object with a 2 required properties & one optional property:
 
- - `name` (**Required**): This will be the name of the loader and how it will show up in logs and such.
- - `load` (**Required**): Here is the actual "loader logic" function where you actually fetch the data from whatever source you need. This function exposes a loader context parameter which can be used to access things like the `store` where the data will actually get stored, `logger` for logging, etc.
- - `schema` (**Optional**): If you want to provide a Zod schema to validate the data after it's been fetched you can do so here.
+- `name` (**Required**): This will be the name of the loader and how it will show up in logs and such.
+- `load` (**Required**): Here is the actual "loader logic" function where you actually fetch the data from whatever source you need. This function exposes a loader context parameter which can be used to access things like the `store` where the data will actually get stored, `logger` for logging, etc.
+- `schema` (**Optional**): If you want to provide a Zod schema to validate the data after it's been fetched you can do so here.
 
 ## Fetch some data
 
@@ -146,9 +146,9 @@ export const jokesLoader: Loader = {
 				Accept: 'application/json',
 			},
 		});
-		
+
 		const json = await response.json();
-		
+
 		context.store.set({
 			id: json.id,
 			data: json,
@@ -175,6 +175,7 @@ console.log('jokes', jokes);
 ```
 
 Running `npm run build` with the above added you should see something along the lines of:
+
 ```bash
  generating static routes
 22:05:09 ▶ src/pages/index.astro

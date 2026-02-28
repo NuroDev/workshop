@@ -3,10 +3,11 @@ import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
-import { defineConfig } from 'astro/config';
 import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
+import { defineConfig } from 'astro/config';
 import { base64 } from 'vite-plugin-base64';
+
 import { SITE_URL } from './src/constants.ts';
 import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
 

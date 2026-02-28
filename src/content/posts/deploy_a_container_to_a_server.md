@@ -16,10 +16,10 @@ With this setup you're likely to have a server with a `docker-compose.yml` file 
 
 For the most basic setups this is fine, but there is a few key flaws with this approach:
 
- - **Remote connection:** If you want to deploy the application, then you will need to SSH into the server. A simple task for many but it's not always convenient or practical.
- - **Temporary downtime:** Once you run `docker compose up -d` it will tear down your current containers in order to spin up the new ones. This can cause downtime for your application.
- - **Failure rollbacks:** Following from the above, if when your new containers are spun up they fail to start, Docker does not automatically rollback to the previous containers to keep your application running.
- - **Updating the config:** In order to make any changes to the service configuration, whether that be adding another application or changing a current one, like updating a container image version, you need to copy the file from your local machine to the server.
+- **Remote connection:** If you want to deploy the application, then you will need to SSH into the server. A simple task for many but it's not always convenient or practical.
+- **Temporary downtime:** Once you run `docker compose up -d` it will tear down your current containers in order to spin up the new ones. This can cause downtime for your application.
+- **Failure rollbacks:** Following from the above, if when your new containers are spun up they fail to start, Docker does not automatically rollback to the previous containers to keep your application running.
+- **Updating the config:** In order to make any changes to the service configuration, whether that be adding another application or changing a current one, like updating a container image version, you need to copy the file from your local machine to the server.
 
 ## The solution(s)
 
@@ -47,9 +47,9 @@ docker context create my_server --docker "host=ssh://user@server_ip_address"
 
 Let's break down the key parts here that you may want to change:
 
- - `my_server` - This is the name of the actual Docker context named locally.
- - `user` - This is the name of the user you use to connect to your server with via SSH.
- - `server_ip_address` - This is the domain name or IP address of the server you want to connect to.
+- `my_server` - This is the name of the actual Docker context named locally.
+- `user` - This is the name of the user you use to connect to your server with via SSH.
+- `server_ip_address` - This is the domain name or IP address of the server you want to connect to.
 
 ## Using the context
 
@@ -119,7 +119,7 @@ After you've set initialized Docker Swarm on your server, you can now deploy a s
 
 To get started we'll deploy a basic stack that spins up an Nginx container listening on port 80.
 
-```yaml title="docker-compose.yml" 
+```yaml title="docker-compose.yml"
 services:
 	web:
 	image: nginx:latest
@@ -199,7 +199,7 @@ docker service update --force my_stack_web
 
 ## Conclusion
 
-Docker Compose is great for deploy a basic stack of services or applications. But if you want to step it up a notch and deploy changes with zero downtime & remotely without needing to log in to a server, then Docker Context & Docker Stack are *the* way to go!
+Docker Compose is great for deploy a basic stack of services or applications. But if you want to step it up a notch and deploy changes with zero downtime & remotely without needing to log in to a server, then Docker Context & Docker Stack are _the_ way to go!
 
 Oh, and don't forget to switch your context back to your local Docker daemon when you're done 😉.
 

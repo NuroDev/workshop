@@ -27,11 +27,11 @@ export function Inactive({
 					</div>
 
 					<div class='flex grow flex-col'>
-						<h3 class='font-semibold text-gray-400 text-md dark:text-gray-200'>
+						<h3 class='text-md font-semibold text-gray-400 dark:text-gray-200'>
 							{heading}
 						</h3>
 
-						<p class='text-gray-400 text-sm dark:text-gray-600'>
+						<p class='text-sm text-gray-400 dark:text-gray-600'>
 							{subHeading}
 						</p>
 					</div>
