@@ -5,8 +5,8 @@ import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
-import { defineConfig, envField } from 'astro/config';
 import robotsTxt from 'astro-robots-txt';
+import { defineConfig, envField } from 'astro/config';
 import { fileTypeFromBuffer } from 'file-type';
 import type { Plugin } from 'vite';
 

@@ -20,25 +20,25 @@ As the title implies, this post is going to focus specifically on how to improve
 
 In general I feel like there should be more options added to the config file. Looking at the [shared options in Vite](https://vitejs.dev/config/#root), here are just a few that would make a lot of sense to add:
 
--   [`build`](https://vitejs.dev/config/#build-target): Customize the build output
+- [`build`](https://vitejs.dev/config/#build-target): Customize the build output
 
     Offer more customization for the build configuration of your project. In the case of Next.js I feel a lot of existing build options could be moved here. EG: `swcMinify`, `webpack`, etc.
 
--   [`define`](https://vitejs.dev/config/#define): Define global constant replacements
+- [`define`](https://vitejs.dev/config/#define): Define global constant replacements
 
     As a good alternative to having to add `NEXT_PUBLIC_` environment variables all the time you can use this to define public constant variables.
 
--   [`logLevel`](https://vitejs.dev/config/#logLevel): Adjust console output verbosity
+- [`logLevel`](https://vitejs.dev/config/#logLevel): Adjust console output verbosity
 
--   [`plugins`](https://vitejs.dev/config/#plugins): Array of plugins to use
+- [`plugins`](https://vitejs.dev/config/#plugins): Array of plugins to use
 
     Plugins are a big feature that I'm going to [dive into more later](#-plugins).
 
--   [`root`](https://vitejs.dev/config/#root): Project root directory
+- [`root`](https://vitejs.dev/config/#root): Project root directory
 
     Re-learning Next.js over the past few months I have been researching a number of open source projects, many of which like to point to a custom root directory. Most commonly a `src/` directory.
 
--   [`server`](https://vitejs.dev/config/#server-host): Server options
+- [`server`](https://vitejs.dev/config/#server-host): Server options
 
     Customize the server configuration with options like `cors`, `port`, etc.
 
@@ -61,13 +61,13 @@ For comparison: This, to me, is ugly:
  */
 module.exports = {
 	// ...
-}
+};
 ```
 
 This however, looks much cleaner:
 
 ```ts title="next.config.ts"
-import type { NextConfig } from "next"
+import type { NextConfig } from 'next';
 
 export default {
 	// ...
@@ -106,20 +106,18 @@ yarn add -D next-plugin-tailwindcss
  * @type {import('next').NextConfig}
  */
 module.exports = {
-	plugins: [
-		require("next-plugin-tailwindcss")(),
-	]
-}
+	plugins: [require('next-plugin-tailwindcss')()],
+};
 ```
 
 That's basically how Vite's plugin system works & how nice & easy it is to work with. It has a [`plugins`](https://vitejs.dev/config/#plugins) property that allows you to simply provide an array of plugin methods that you call with your desired options.
 
 This system has become so popular that there are a huge number of plugins to let you to almost anything and everything you could need. Here is a few examples of my favourites:
 
--   [`vite-plugin-icons`](https://www.npmjs.com/package/vite-plugin-icons): Access thousands of icons via [Iconify](https://iconify.design/).
--   [`vite-plugin-markdown`](https://www.npmjs.com/package/vite-plugin-markdown): Import markdown files content, frontmatter, etc.
--   [`vite-plugin-pwa`](https://www.npmjs.com/package/vite-plugin-pwa): Generate all assets needed to make your app PWA ready.
--   [`vite-plugin-windicss`](https://windicss.org/integrations/vite.html): Quickly add WindiCSS (TailwindCSS + some cool extras).
+- [`vite-plugin-icons`](https://www.npmjs.com/package/vite-plugin-icons): Access thousands of icons via [Iconify](https://iconify.design/).
+- [`vite-plugin-markdown`](https://www.npmjs.com/package/vite-plugin-markdown): Import markdown files content, frontmatter, etc.
+- [`vite-plugin-pwa`](https://www.npmjs.com/package/vite-plugin-pwa): Generate all assets needed to make your app PWA ready.
+- [`vite-plugin-windicss`](https://windicss.org/integrations/vite.html): Quickly add WindiCSS (TailwindCSS + some cool extras).
 
 ### 😎 Merged
 
@@ -130,7 +128,7 @@ With all of those features all put together you end up with something that looks
 ```ts title="next.config.ts"
 import TailwindCSS from 'next-plugin-windicss';
 
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 export default {
 	build: {
@@ -147,10 +145,8 @@ export default {
 	images: {
 		// ...
 	},
-	plugins: [
-		TailwindCSS(),
-	],
-	root: "./src/",
+	plugins: [TailwindCSS()],
+	root: './src/',
 	server: {
 		headers: [
 			// ...

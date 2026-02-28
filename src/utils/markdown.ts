@@ -1,4 +1,5 @@
 import { statSync } from 'node:fs';
+
 import type { RehypePlugins, RemarkPlugins } from 'astro';
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 import type { Options as RehypeAutolinkHeadingsOptions } from 'rehype-autolink-headings';

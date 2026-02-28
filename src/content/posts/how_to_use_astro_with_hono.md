@@ -59,16 +59,14 @@ Now, last up to finish setting up Hono we'll add a basic endpoint to retrieve so
 ```typescript title="src/pages/api/[...path].ts"
 import { Hono } from 'hono';
 
-const app = new Hono()
-	.basePath('/api/')
-	.get('/posts', async (c) => {
-		return c.json({
-			posts: [
-				{ id: 1, title: 'Hello World' },
-				{ id: 2, title: 'Goodbye World' },
-			],
-		});
+const app = new Hono().basePath('/api/').get('/posts', async (c) => {
+	return c.json({
+		posts: [
+			{ id: 1, title: 'Hello World' },
+			{ id: 2, title: 'Goodbye World' },
+		],
 	});
+});
 ```
 
 ## Binding Hono to Astro
