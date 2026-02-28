@@ -1,0 +1,40 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "react", "jsx-a11y"],
+	"globals": {
+		"Astro": "readonly"
+	},
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn"
+	},
+	"rules": {
+		"@typescript-eslint/array-type": ["warn", { "default": "generic" }],
+		"@typescript-eslint/consistent-generic-constructors": "off",
+		"@typescript-eslint/consistent-type-definitions": "off",
+		"@typescript-eslint/no-inferrable-types": "error",
+		"@typescript-eslint/prefer-as-const": "error",
+		"@typescript-eslint/prefer-enum-initializers": "error",
+		"@typescript-eslint/triple-slash-reference": "off",
+		"arrow-body-style": "off",
+		"curly": "off",
+		"default-param-last": "error",
+		"func-style": "off",
+		"id-length": "off",
+		"max-statements": "off",
+		"no-array-index-key": "off",
+		"no-default-export": "off",
+		"no-else-return": "error",
+		"no-magic-numbers": "off",
+		"no-param-reassign": "error",
+		"no-shadow": "off",
+		"no-ternary": "off",
+		"prefer-object-spread": "off",
+		"prefer-template": "off",
+		"react/no-array-index-key": "off",
+		"react/react-in-jsx-scope": "off",
+		"sort-imports": "off",
+		"sort-keys": "off"
+	},
+	"ignorePatterns": [".astro/**/*", ".wrangler/**/*", "dist/**/*", "node_modules/**/*"]
+}
