@@ -122,7 +122,7 @@ export function useWaid<T extends object = object>(
 		});
 
 		socket.addEventListener('message', (event) => {
-			// biome-ignore lint/suspicious/noExplicitAny: Basic JSON validation needed
+			// oxlint-disable-next-line typescript/no-explicit-any -- Basic JSON validation needed
 			const data = JSON.parse(event.data) as any;
 
 			switch (data.op) {

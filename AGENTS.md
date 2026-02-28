@@ -13,7 +13,7 @@ This is a personal portfolio website built with Astro 5, using Preact for intera
 - Content: MDX with Content Collections
 - Deployment: Cloudflare Pages (via Wrangler)
 - Package Manager: Bun 1.3.5
-- Code Quality: Biome (linting & formatting)
+- Code Quality: Oxc (Oxlint for linting, Oxfmt for formatting)
 
 ## Development Commands
 
@@ -33,13 +33,14 @@ bun run build
 bun run preview
 
 # Type checking & linting
-bun run check              # Run both Astro and Biome checks
+bun run check              # Run Astro, Oxlint, and Oxfmt checks
 bun run check:astro        # Astro type checking only
-bun run check:biome        # Biome linting only
+bun run check:lint         # Oxlint linting only
+bun run check:fmt          # Oxfmt format check only
 
 # Code formatting & linting
-bun run format             # Format with Biome
-bun run lint               # Lint and auto-fix with Biome
+bun run format             # Format with Oxfmt
+bun run lint               # Lint and auto-fix with Oxlint
 
 # Cloudflare deployment
 bun run deploy             # Deploy to Cloudflare Pages
@@ -137,24 +138,25 @@ The `ImageResponse()` function is a custom implementation of Vercel's `@vercel/o
 - Compatibility flags: `nodejs_compat`
 - Observability enabled (logs + traces)
 
-### Biome Configuration
+### Oxc Configuration
 
-Code style is enforced via Biome with these key rules:
+Code quality is enforced via Oxlint (linting) and Oxfmt (formatting):
 
-**Formatting:**
+**Formatting (`.oxfmtrc.jsonc`):**
+
 - Indent: Tabs (width: 4)
-- Line width: 90 characters
-- Quotes: Single quotes for JS/TS
+- Print width: 90 characters
+- Quotes: Single quotes for JS/TS/JSX
 - Semicolons: Always
-- JSX: Single quotes, bracket same line
+- Bracket same line, single attribute per line
+- Import sorting and Tailwind class sorting enabled
 
-**Notable Linting Rules:**
-- `noDefaultExport`: OFF (Astro requires default exports)
-- `noInferrableTypes`: ERROR
-- `noParameterAssign`: ERROR
-- `useAsConstAssertion`: ERROR
-- `useSortedClasses`: WARN (Tailwind class sorting)
-- `noArrayIndexKey`: OFF
+**Linting (`.oxlintrc.json`):**
+
+- Plugins: `typescript`, `react`, `jsx-a11y`
+- Categories: `correctness` (error), `suspicious` (warn)
+- Notable rules: `no-inferrable-types`, `no-param-reassign`, `prefer-as-const`, `prefer-enum-initializers`
+- `react/no-array-index-key`: OFF
 
 Files excluded: `.astro/**/*`, `dist/**/*`, `worker-configuration.d.ts`
 
