@@ -15,6 +15,7 @@ interface MatchTrackerWorkflowParams {
 const MAX_LIFETIME_HOURS = 6;
 const POLL_INTERVAL_SECONDS = 30;
 const MAX_POLL_ITERATIONS = (MAX_LIFETIME_HOURS * 60 * 60) / POLL_INTERVAL_SECONDS;
+const STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 1 day
 
 const RETRY_CONFIG = {
 	retries: {
@@ -26,7 +27,18 @@ const RETRY_CONFIG = {
 
 type MatchTrackerWorkflowResult =
 	| { data: ParsedMatch; status: 'complete' }
-	| { data: null; status: 'max_poll_overrun' };
+	| { data: null; status: 'max_poll_overrun' }
+	| { data: null; status: 'stale' };
+
+/**
+ * Returns `true` if the match is still marked as "live" but its scheduled
+ * start time is more than 1 day in the past, indicating stale/unreliable data.
+ */
+function isMatchStale(match: ParsedMatch): boolean {
+	if (match.status !== 'live' || !match.scheduledAt) return false;
+	const scheduledTime = new Date(match.scheduledAt).getTime();
+	return Date.now() - scheduledTime > STALE_THRESHOLD_MS;
+}
 
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 	Env,
@@ -53,6 +65,16 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 
 		await step.do('upsert-initial', () => upsertMatchData(matchDetails));
 		console.debug(`${tag} Initial upsert complete`);
+
+		if (isMatchStale(matchDetails)) {
+			console.debug(
+				`${tag} Match is stale (live but scheduled >1 day ago), cancelling workflow`,
+			);
+			return {
+				data: null,
+				status: 'stale',
+			};
+		}
 
 		switch (matchDetails.status) {
 			case 'upcoming': {
@@ -103,6 +125,16 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 			);
 
 			await step.do(`upsert-${i}`, () => upsertMatchData(latest));
+
+			if (isMatchStale(latest)) {
+				console.debug(
+					`${tag} Poll ${i} — match is stale (live but scheduled >1 day ago), cancelling workflow`,
+				);
+				return {
+					data: null,
+					status: 'stale',
+				};
+			}
 
 			const isCompleted = latest.status === 'completed';
 			if (isCompleted) {

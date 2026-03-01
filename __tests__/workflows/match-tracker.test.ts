@@ -257,6 +257,95 @@ describe('MatchTrackerWorkflow', () => {
 		});
 	});
 
+	it('should cancel workflow when live match is stale (scheduled >1 day ago)', async () => {
+		const instanceId = 'test-stale-live-match';
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			instanceId,
+		);
+
+		const staleDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(); // 2 days ago
+		const staleLiveDetail = createMockDetail({
+			scheduledAt: staleDate,
+			status: 'live',
+		});
+
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.mockStepResult({ name: 'fetch-initial' }, staleLiveDetail);
+			await m.mockStepResult({ name: 'upsert-initial' }, null);
+		});
+
+		await env.MATCH_TRACKER.create({
+			id: instanceId,
+			params: {
+				match: createMockInput({
+					status: 'live',
+				}),
+			},
+		});
+
+		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
+
+		const output = await instance.getOutput();
+		expect(output).toEqual({
+			data: null,
+			status: 'stale',
+		});
+	});
+
+	it('should cancel workflow when match becomes stale during polling', async () => {
+		const instanceId = 'test-stale-during-poll';
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			instanceId,
+		);
+
+		const recentDate = new Date(Date.now() - 60 * 60 * 1000).toISOString(); // 1 hour ago
+		const staleDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(); // 2 days ago
+		const liveDetail = createMockDetail({
+			scheduledAt: recentDate,
+			status: 'live',
+		});
+		const staleLiveDetail = createMockDetail({
+			scheduledAt: staleDate,
+			status: 'live',
+		});
+
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
+			await m.mockStepResult({ name: 'upsert-initial' }, null);
+
+			// First poll is fine
+			await m.mockStepResult({ name: 'fetch-0' }, liveDetail);
+			await m.mockStepResult({ name: 'upsert-0' }, null);
+
+			// Second poll returns stale data
+			await m.mockStepResult({ name: 'fetch-1' }, staleLiveDetail);
+			await m.mockStepResult({ name: 'upsert-1' }, null);
+		});
+
+		await env.MATCH_TRACKER.create({
+			id: instanceId,
+			params: {
+				match: createMockInput({
+					status: 'live',
+				}),
+			},
+		});
+
+		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
+
+		const output = await instance.getOutput();
+		expect(output).toEqual({
+			data: null,
+			status: 'stale',
+		});
+	});
+
 	it('should continue polling when match returns upcoming during poll loop', async () => {
 		const instanceId = 'test-upcoming-during-poll';
 
