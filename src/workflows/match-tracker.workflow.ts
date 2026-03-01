@@ -16,6 +16,7 @@ const MAX_LIFETIME_HOURS = 6;
 const POLL_INTERVAL_SECONDS = 30;
 const MAX_POLL_ITERATIONS = (MAX_LIFETIME_HOURS * 60 * 60) / POLL_INTERVAL_SECONDS;
 const STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 1 day
+const RECENTLY_PASSED_THRESHOLD_MS = 30 * 60 * 1000; // 30 minutes
 
 const RETRY_CONFIG = {
 	retries: {
@@ -39,6 +40,50 @@ function isMatchStale(match: ParsedMatch): boolean {
 	if (match.status !== 'live' || !match.scheduledAt) return false;
 	const scheduledTime = new Date(match.scheduledAt).getTime();
 	return Date.now() - scheduledTime > STALE_THRESHOLD_MS;
+}
+
+/**
+ * Handles sleep logic for upcoming matches based on their scheduled time.
+ * - Future: sleeps until the scheduled start time
+ * - Recently passed (<= 30 min ago): skips sleep, polls immediately
+ * - Long past or no scheduled time: sleeps 5 minutes (slow poll)
+ *
+ * @param step - The workflow step instance used to schedule sleeps
+ * @param stepName - Unique suffix for step names (e.g. `'initial'` or poll index)
+ * @param scheduledAt - ISO 8601 timestamp of the match's scheduled start, if known
+ * @param tag - Log prefix for debug messages (e.g. `[MatchTracker:12345]`)
+ */
+async function handleUpcomingMatch(
+	step: WorkflowStep,
+	stepName: string,
+	scheduledAt: string | undefined,
+	tag: string,
+): Promise<void> {
+	if (!scheduledAt) {
+		console.debug(`${tag} No scheduled time, sleeping 5 minutes`);
+		await step.sleep(`wait-delayed-${stepName}`, '5 minutes');
+		return;
+	}
+
+	const scheduledTime = new Date(scheduledAt).getTime();
+	const timeDiff = scheduledTime - Date.now();
+
+	// Future: Sleep until start
+	if (timeDiff > 0) {
+		console.debug(`${tag} Sleeping until ${new Date(scheduledTime).toISOString()}`);
+		await step.sleepUntil(`wait-for-start-${stepName}`, new Date(scheduledTime));
+		return;
+	}
+
+	// Recently passed (<= 30 min ago): skip sleep, poll immediately
+	if (-timeDiff <= RECENTLY_PASSED_THRESHOLD_MS) {
+		console.debug(`${tag} Start time recently passed, polling immediately`);
+		return;
+	}
+
+	// Long past: truly delayed, slow poll
+	console.debug(`${tag} Match delayed past scheduled time, sleeping 5 minutes`);
+	await step.sleep(`wait-delayed-${stepName}`, '5 minutes');
 }
 
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<
@@ -90,28 +135,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 
 		switch (matchDetails.status) {
 			case 'upcoming': {
-				const hasScheduledStart = !!matchDetails.scheduledAt;
-				if (hasScheduledStart) {
-					const sleepUntil = new Date(matchDetails.scheduledAt as string);
-					const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
-					if (shouldSleepUntilStart) {
-						console.debug(
-							`${tag} Match is upcoming, sleeping until ${sleepUntil.toISOString()}`,
-						);
-						await step.sleepUntil('wait-for-start', sleepUntil);
-					} else {
-						// Scheduled time has passed but match hasn't started (delayed)
-						console.debug(
-							`${tag} Match delayed past scheduled time, sleeping 5 minutes`,
-						);
-						await step.sleep('wait-delayed-initial', '5 minutes');
-					}
-				} else {
-					console.debug(
-						`${tag} Match is upcoming (no scheduled time), sleeping 5 minutes`,
-					);
-					await step.sleep('wait-delayed-initial', '5 minutes');
-				}
+				await handleUpcomingMatch(step, 'initial', matchDetails.scheduledAt, tag);
 				break;
 			}
 			case 'live': {
@@ -160,30 +184,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 			// If still upcoming (match delayed), wait for scheduled start or poll less frequently
 			const isUpcoming = latest.status === 'upcoming';
 			if (isUpcoming) {
-				const hasScheduledStart = !!latest.scheduledAt;
-				if (hasScheduledStart) {
-					const sleepUntil = new Date(latest.scheduledAt as string);
-					const shouldSleepUntilStart = sleepUntil.getTime() > Date.now();
-					if (shouldSleepUntilStart) {
-						console.debug(
-							`${tag} Match still upcoming, sleeping until ${sleepUntil.toISOString()}`,
-						);
-						await step.sleepUntil(`wait-for-start-${i}`, sleepUntil);
-					} else {
-						// Scheduled time has passed but match hasn't started (delayed)
-						console.debug(
-							`${tag} Match delayed past scheduled time, sleeping 5 minutes`,
-						);
-						await step.sleep(`wait-delayed-${i}`, '5 minutes');
-					}
-				} else {
-					console.debug(
-						`${tag} Match still upcoming (no scheduled time), sleeping 5 minutes`,
-					);
-					await step.sleep(`wait-delayed-${i}`, '5 minutes');
-				}
-
-				// Continue polling instead of returning early
+				await handleUpcomingMatch(step, String(i), latest.scheduledAt, tag);
 				continue;
 			}
 
