@@ -168,7 +168,46 @@ describe('MatchTrackerWorkflow', () => {
 		});
 	});
 
-	it('should sleep 5 minutes for delayed match (past scheduled time)', async () => {
+	it('should poll immediately for recently-passed scheduled time (<= 30 min ago)', async () => {
+		const instanceId = 'test-recently-passed-scheduled';
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			instanceId,
+		);
+
+		const recentPastDate = new Date(Date.now() - 5 * 60 * 1000).toISOString(); // 5 min ago
+		const recentlyPassedDetail = createMockDetail({
+			scheduledAt: recentPastDate,
+			status: 'upcoming',
+		});
+		const completedDetail = createMockDetail({ status: 'completed' });
+
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.mockStepResult({ name: 'fetch-initial' }, recentlyPassedDetail);
+			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
+			await m.mockStepResult({ name: 'upsert-0' }, null);
+		});
+
+		await env.MATCH_TRACKER.create({
+			id: instanceId,
+			params: {
+				match: createMockInput(),
+			},
+		});
+
+		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
+
+		const output = await instance.getOutput();
+		expect(output).toEqual({
+			data: completedDetail,
+			status: 'complete',
+		});
+	});
+
+	it('should sleep 5 minutes for delayed match (past scheduled time > 30 min)', async () => {
 		const instanceId = 'test-delayed-past-scheduled';
 
 		await using instance = await introspectWorkflowInstance(
@@ -176,7 +215,7 @@ describe('MatchTrackerWorkflow', () => {
 			instanceId,
 		);
 
-		const pastDate = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+		const pastDate = new Date(Date.now() - 45 * 60 * 1000).toISOString(); // 45 min ago
 		const delayedDetail = createMockDetail({
 			scheduledAt: pastDate,
 			status: 'upcoming',
