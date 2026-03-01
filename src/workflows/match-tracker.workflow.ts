@@ -28,6 +28,7 @@ const RETRY_CONFIG = {
 type MatchTrackerWorkflowResult =
 	| { data: ParsedMatch; status: 'complete' }
 	| { data: null; status: 'max_poll_overrun' }
+	| { data: null; status: 'skipped' }
 	| { data: null; status: 'stale' };
 
 /**
@@ -54,6 +55,17 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<
 		console.debug(
 			`${tag} Starting workflow for ${match.team1.name} vs ${match.team2.name} (status: ${match.status})`,
 		);
+
+		const hasTbdTeams =
+			match.team1.name?.toLowerCase() === 'tbd' ||
+			match.team2.name?.toLowerCase() === 'tbd';
+		if (hasTbdTeams) {
+			console.debug(`${tag} Match has TBD teams, skipping`);
+			return {
+				data: null,
+				status: 'skipped',
+			};
+		}
 
 		const matchDetails = await step.do('fetch-initial', RETRY_CONFIG, () =>
 			fetchMatchDetail(match.id, match.slug),

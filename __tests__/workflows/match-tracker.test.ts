@@ -27,6 +27,37 @@ function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
 }
 
 describe('MatchTrackerWorkflow', () => {
+	it('should skip workflow when match has TBD teams', async () => {
+		const instanceId = 'test-tbd-teams';
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			instanceId,
+		);
+
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+		});
+
+		await env.MATCH_TRACKER.create({
+			id: instanceId,
+			params: {
+				match: createMockInput({
+					team1: { name: 'TBD', score: null },
+					team2: { name: 'Team B', score: null },
+				}),
+			},
+		});
+
+		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
+
+		const output = await instance.getOutput();
+		expect(output).toEqual({
+			data: null,
+			status: 'skipped',
+		});
+	});
+
 	it('should complete immediately when initial fetch returns completed', async () => {
 		const instanceId = 'test-already-completed';
 
