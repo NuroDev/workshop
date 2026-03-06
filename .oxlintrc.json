@@ -8,7 +8,7 @@
 	"globals": {
 		"Astro": "readonly"
 	},
-	"plugins": ["import", "jsx-a11y", "react", "typescript", "unicorn"],
+	"plugins": ["import", "jsx-a11y", "react", "typescript"],
 	"rules": {
 		"array-type": ["warn", { "default": "generic" }],
 		"arrow-body-style": [
@@ -25,6 +25,7 @@
 		"eqeqeq": "warn",
 		"func-style": ["error", "declaration", { "allowArrowFunctions": true }],
 		"id-length": "off",
+		"import/no-named-export": "off",
 		"max-statements": "off",
 		"no-default-export": "off",
 		"no-else-return": "error",
@@ -41,7 +42,12 @@
 		"react/no-array-index-key": "warn",
 		"react/react-in-jsx-scope": "off",
 		"react/self-closing-comp": "error",
-		"sort-imports": "warn",
+		"sort-imports": [
+			"warn",
+			{
+				"memberSyntaxSortOrder": ["none", "all", "multiple"]
+			}
+		],
 		"sort-keys": "warn",
 		"triple-slash-reference": "off",
 		"unicorn/filename-case": ["error", { "case": "kebabCase" }],
