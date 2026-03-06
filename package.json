@@ -14,7 +14,7 @@
 		"dev": "astro dev",
 		"format": "oxfmt .",
 		"lint": "oxlint --fix .",
-		"preview": "wrangler pages dev ./dist"
+		"preview": "wrangler dev ./dist"
 	},
 	"dependencies": {
 		"@astrojs/check": "beta",
