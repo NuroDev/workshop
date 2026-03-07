@@ -1,16 +1,20 @@
 import { ParsedMatch as Match } from '@valor/parser/types';
 import type { WorkflowStepConfig } from 'cloudflare:workers';
 
-export interface OnStart {
-	onStart(match: Match): void | Promise<void>;
+export interface OnInit {
+	onInit(match: Match): void | Promise<void>;
 }
 
-export interface OnUpdate {
-	onUpdate(match: Match): void | Promise<void>;
+export interface OnMatchStart {
+	onMatchStart(match: Match): void | Promise<void>;
 }
 
-export interface OnComplete {
-	onComplete(match: Match): void | Promise<void>;
+export interface OnMatchUpdate {
+	onMatchUpdate(match: Match): void | Promise<void>;
+}
+
+export interface OnMatchComplete {
+	onMatchComplete(match: Match): void | Promise<void>;
 }
 
 export type MatchTrackerResult =

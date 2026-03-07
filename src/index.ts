@@ -62,10 +62,10 @@ export abstract class MatchTrackerEntrypoint<
 
 	/**
 	 * Returns `true` if the subclass needs the poll loop
-	 * (i.e. it overrides `onUpdate` or `onComplete`).
+	 * (i.e. it overrides `onMatchUpdate` or `onMatchComplete`).
 	 */
 	private get _needsPolling(): boolean {
-		return this.onUpdate !== undefined || this.onComplete !== undefined;
+		return this.onMatchUpdate !== undefined || this.onMatchComplete !== undefined;
 	}
 
 	/**
@@ -94,14 +94,17 @@ export abstract class MatchTrackerEntrypoint<
 	// Lifecycle hooks (override in subclass)
 	// -----------------------------------------------------------------------
 
+	/** Called once after the initial match data is fetched. */
+	public onInit?(match: Match): void | Promise<void>;
+
 	/** Called once when the match transitions to live. */
-	public onStart?(match: Match): void | Promise<void>;
+	public onMatchStart?(match: Match): void | Promise<void>;
 
 	/** Called on each poll tick while the match is live. */
-	public onUpdate?(match: Match): void | Promise<void>;
+	public onMatchUpdate?(match: Match): void | Promise<void>;
 
 	/** Called once when the match transitions to completed. */
-	public onComplete?(match: Match): void | Promise<void>;
+	public onMatchComplete?(match: Match): void | Promise<void>;
 
 	/**
 	 * @deprecated Do NOT override the workflow's `run` method. Please use the provided hooks instead.
@@ -113,10 +116,11 @@ export abstract class MatchTrackerEntrypoint<
 		const config = this._fullConfig;
 		this.matchId = event.payload.matchId;
 
-		const hasOnStart = this.onStart !== undefined;
-		const hasOnUpdate = this.onUpdate !== undefined;
-		const hasOnComplete = this.onComplete !== undefined;
-		if (!hasOnStart && !hasOnUpdate && !hasOnComplete) {
+		const hasOnInit = this.onInit !== undefined;
+		const hasOnMatchStart = this.onMatchStart !== undefined;
+		const hasOnMatchUpdate = this.onMatchUpdate !== undefined;
+		const hasOnMatchComplete = this.onMatchComplete !== undefined;
+		if (!hasOnInit && !hasOnMatchStart && !hasOnMatchUpdate && !hasOnMatchComplete) {
 			console.warn(`${this._tag} No lifecycle hooks overridden`);
 		}
 
@@ -129,6 +133,11 @@ export abstract class MatchTrackerEntrypoint<
 		console.debug(
 			`${this._tag} Initial fetch complete — status: ${match.status}, maps: ${match.maps.length}`,
 		);
+		if (hasOnInit) {
+			await step.do('hook-on-init', this._retryConfig, async () => {
+				await this.onInit!(match);
+			});
+		}
 
 		// ----- Staleness check -----
 		if (isMatchStale(match, config.staleThresholdMs)) {
@@ -145,9 +154,9 @@ export abstract class MatchTrackerEntrypoint<
 		if (match.status === 'completed') {
 			console.debug(`${this._tag} Match already completed`);
 
-			if (hasOnComplete) {
-				await step.do('hook-on-complete', this._retryConfig, async () => {
-					await this.onComplete!(match);
+			if (hasOnMatchComplete) {
+				await step.do('hook-on-match-complete', this._retryConfig, async () => {
+					await this.onMatchComplete!(match);
 				});
 			}
 
@@ -157,12 +166,14 @@ export abstract class MatchTrackerEntrypoint<
 			};
 		}
 
-		// ----- Already live + only `onStart` hooked → early exit -----
-		if (match.status === 'live' && hasOnStart && !this._needsPolling) {
-			console.debug(`${this._tag} Match already live, calling onStart and exiting`);
+		// ----- Already live + only `onMatchStart` hooked → early exit -----
+		if (match.status === 'live' && hasOnMatchStart && !this._needsPolling) {
+			console.debug(
+				`${this._tag} Match already live, calling onMatchStart and exiting`,
+			);
 
-			await step.do('hook-on-start', this._retryConfig, async () => {
-				await this.onStart!(match);
+			await step.do('hook-on-match-start', this._retryConfig, async () => {
+				await this.onMatchStart!(match);
 			});
 
 			return {
@@ -188,10 +199,10 @@ export abstract class MatchTrackerEntrypoint<
 		let previousStatus = match.status;
 		let startCalled = false;
 
-		// If already live and `onStart` is hooked, call it now
-		if (match.status === 'live' && hasOnStart) {
-			await step.do('hook-on-start', this._retryConfig, async () => {
-				await this.onStart!(match);
+		// If already live and `onMatchStart` is hooked, call it now
+		if (match.status === 'live' && hasOnMatchStart) {
+			await step.do('hook-on-match-start', this._retryConfig, async () => {
+				await this.onMatchStart!(match);
 			});
 
 			startCalled = true;
@@ -220,11 +231,11 @@ export abstract class MatchTrackerEntrypoint<
 			if (
 				previousStatus === 'upcoming' &&
 				latest.status === 'live' &&
-				hasOnStart &&
+				hasOnMatchStart &&
 				!startCalled
 			) {
-				await step.do(`hook-on-start-${i}`, this._retryConfig, async () => {
-					await this.onStart!(latest);
+				await step.do(`hook-on-match-start-${i}`, this._retryConfig, async () => {
+					await this.onMatchStart!(latest);
 				});
 
 				startCalled = true;
@@ -232,12 +243,12 @@ export abstract class MatchTrackerEntrypoint<
 
 			if (latest.status === 'completed') {
 				console.debug(`${this._tag} Match completed`);
-				if (hasOnComplete) {
+				if (hasOnMatchComplete) {
 					await step.do(
-						`hook-on-complete-${i}`,
+						`hook-on-match-complete-${i}`,
 						this._retryConfig,
 						async () => {
-							await this.onComplete!(latest);
+							await this.onMatchComplete!(latest);
 						},
 					);
 				}
@@ -261,17 +272,21 @@ export abstract class MatchTrackerEntrypoint<
 				continue;
 			}
 
-			// Live — call `onUpdate` if hooked
-			if (hasOnUpdate) {
-				await step.do(`hook-on-update-${i}`, this._retryConfig, async () => {
-					await this.onUpdate!(latest);
-				});
+			// Live — call `onMatchUpdate` if hooked
+			if (hasOnMatchUpdate) {
+				await step.do(
+					`hook-on-match-update-${i}`,
+					this._retryConfig,
+					async () => {
+						await this.onMatchUpdate!(latest);
+					},
+				);
 			}
 
-			// Early exit: only `onStart` was hooked and it's been called
-			if (hasOnStart && !this._needsPolling && startCalled) {
+			// Early exit: only `onMatchStart` was hooked and it's been called
+			if (hasOnMatchStart && !this._needsPolling && startCalled) {
 				console.debug(
-					`${this._tag} onStart called, no other hooks — exiting early`,
+					`${this._tag} onMatchStart called, no other hooks — exiting early`,
 				);
 
 				return {
