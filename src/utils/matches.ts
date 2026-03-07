@@ -51,7 +51,7 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 
 			return true;
 		})
-		.slice(0, 10);
+		.slice(0, 2);
 
 	// TODO: Add a check to see if a workflow with the same ID already exists
 
