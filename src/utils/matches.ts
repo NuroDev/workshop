@@ -16,17 +16,17 @@ export interface ScheduleMatchesResult {
  * Used by both the hourly cron job and the manual `POST /matches/track` endpoint.
  */
 export async function scheduleMatches(): Promise<ScheduleMatchesResult> {
-	console.debug('[scheduleMatches] Fetching match list from VLR.gg');
+	console.debug('[scheduled] Fetching match list from VLR.gg');
 
 	const response = await client.matches.$get({ query: {} });
 	const html = await response.text();
 	const result = parseMatches(html);
 	if (result.isErr()) {
-		console.error(`[scheduleMatches] Failed to parse match list: ${result.error}`);
+		console.error(`[scheduled] Failed to parse match list: ${result.error}`);
 		throw result.error;
 	}
 
-	console.debug(`[scheduleMatches] Parsed ${result.value.length} total matches`);
+	console.debug(`[scheduled] Parsed ${result.value.length} total matches`);
 
 	const matches = result.value
 		.filter((match) => {
@@ -47,10 +47,8 @@ export async function scheduleMatches(): Promise<ScheduleMatchesResult> {
 		})
 		.slice(0, 2);
 
-	// TODO: Add a check to see if a workflow with the same ID already exists
-
 	console.debug(
-		`[scheduleMatches] Dispatching ${matches.length} workflows: ${matches.map((m) => `${m.id} (${m.status})`).join(', ')}`,
+		`[scheduled] Dispatching ${matches.length} workflows: ${matches.map((m) => `${m.id} (${m.status})`).join(', ')}`,
 	);
 
 	await env.MATCH_TRACKER.createBatch(
