@@ -1,13 +1,6 @@
 import { parseMatches } from '@valor/parser';
 import { client } from '@valor/vlr-client';
 
-function slugify(name: string): string {
-	return name
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '');
-}
-
 export interface ScheduleMatchesResult {
 	failed: number;
 	live: number;
@@ -61,7 +54,7 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 
 	await env.MATCH_TRACKER.createBatch(
 		matches.map((match) => ({
-			id: `match-${match.id}-${slugify(match.team1.name as string)}-vs-${slugify(match.team2.name as string)}`,
+			id: `match-${match.id}`,
 			params: { matchId: match.id },
 		})),
 	);
