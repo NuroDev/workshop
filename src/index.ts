@@ -114,6 +114,21 @@ export abstract class MatchTrackerEntrypoint<
 		).length;
 	}
 
+	/**
+	 * Attempts to fetch match data, returning null if it fails (used in poll loop).
+	 * Does not throw — allows graceful degradation during transient outages.
+	 */
+	private async _fetchMatchDataSoft(matchId: number): Promise<Match | null> {
+		try {
+			return await this._fetchMatchData(matchId);
+		} catch (err) {
+			console.warn(
+				`${this._tag} Fetch failed (will retry next poll): ${err instanceof Error ? err.message : String(err)}`,
+			);
+			return null;
+		}
+	}
+
 	// -----------------------------------------------------------------------
 	// Lifecycle hooks (override in subclass)
 	// -----------------------------------------------------------------------
@@ -268,10 +283,35 @@ export abstract class MatchTrackerEntrypoint<
 		}
 
 		// ----- Poll loop -----
+		let consecutiveFailures = 0;
+		const MAX_CONSECUTIVE_FAILURES = 5;
+
 		for (let i = 0; i < this._maxPollIterations; i++) {
-			const latest = await step.do(`fetch-${i}`, this._retryConfig, async () =>
-				this._fetchMatchData(event.payload.matchId),
+			const latest = await step.do(`fetch-${i}`, {}, async () =>
+				this._fetchMatchDataSoft(event.payload.matchId),
 			);
+
+			if (latest === null) {
+				consecutiveFailures++;
+				console.warn(
+					`${this._tag} Poll ${i} — fetch returned null (consecutive failures: ${consecutiveFailures}/${MAX_CONSECUTIVE_FAILURES})`,
+				);
+
+				if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+					console.warn(
+						`${this._tag} Reached ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures, ending workflow`,
+					);
+					return {
+						data: null,
+						status: 'max_poll_overrun',
+					};
+				}
+
+				await step.sleep(`poll-${i}`, `${config.pollInterval} seconds`);
+				continue;
+			}
+
+			consecutiveFailures = 0;
 
 			console.debug(
 				`${this._tag} Poll ${i} — status: ${latest.status}, maps: ${latest.maps.length}`,
