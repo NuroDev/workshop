@@ -325,7 +325,7 @@ export const trackMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 	}),
 	async (c) => {
 		try {
-			const result = await scheduleMatches(c.env);
+			const result = await scheduleMatches();
 
 			return c.json(
 				{
