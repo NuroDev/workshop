@@ -1,4 +1,4 @@
-import type { ParsedMatch } from '@valor/parser/types';
+import type { Match } from '@valor/workflows';
 import { db, schema } from '~/db';
 
 /**
@@ -7,7 +7,7 @@ import { db, schema } from '~/db';
  *
  * @param detail - The match details to upsert
  */
-export async function upsertMatchData(detail: ParsedMatch): Promise<void> {
+export async function upsertMatchData(detail: Match): Promise<void> {
 	console.debug(
 		`[upsertMatchData] Upserting match ${detail.id} — status: ${detail.status}, maps: ${detail.maps.length}, teams: ${detail.team1.name} vs ${detail.team2.name}`,
 	);

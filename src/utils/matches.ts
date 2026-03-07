@@ -39,13 +39,17 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 			// Note: Some matches have their teams marked as "TBD" and so for now we need to skip them
 			const hasValidTeam1 =
 				match.team1.name !== null && match.team1.name.toLowerCase() !== 'tbd';
+			if (!hasValidTeam1) return false;
+
 			const hasValidTeam2 =
 				match.team2.name !== null && match.team2.name.toLowerCase() !== 'tbd';
+			if (!hasValidTeam2) return false;
 
 			const isLiveOrUpcoming =
 				match.status === 'live' || match.status === 'upcoming';
+			if (!isLiveOrUpcoming) return false;
 
-			return isLiveOrUpcoming && hasValidTeam1 && hasValidTeam2;
+			return true;
 		})
 		.slice(0, 10);
 
@@ -58,7 +62,7 @@ export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> 
 	await env.MATCH_TRACKER.createBatch(
 		matches.map((match) => ({
 			id: `match-${match.id}-${slugify(match.team1.name as string)}-vs-${slugify(match.team2.name as string)}`,
-			params: { match },
+			params: { matchId: match.id },
 		})),
 	);
 
