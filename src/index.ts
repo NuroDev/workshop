@@ -8,7 +8,7 @@ import {
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
 import { DEFAULT_MATCH_TRACKER_CONFIG } from '~/constants';
-import { MatchTrackerConfig, MatchTrackerResult } from '~/types';
+import { MatchTrackerConfig, MatchTrackerContext, MatchTrackerResult } from '~/types';
 import { handleUpcomingMatch, isMatchStale } from '~/utils';
 
 interface MatchTrackerEntrypointParams {
@@ -99,16 +99,16 @@ export abstract class MatchTrackerEntrypoint<
 	// -----------------------------------------------------------------------
 
 	/** Called once after the initial match data is fetched. */
-	public onInit?(match: Match): void | Promise<void>;
+	public onInit?(ctx: MatchTrackerContext): void | Promise<void>;
 
 	/** Called once when the match transitions to live. */
-	public onMatchStart?(match: Match): void | Promise<void>;
+	public onMatchStart?(ctx: MatchTrackerContext): void | Promise<void>;
 
 	/** Called on each poll tick while the match is live. */
-	public onMatchUpdate?(match: Match): void | Promise<void>;
+	public onMatchUpdate?(ctx: MatchTrackerContext): void | Promise<void>;
 
 	/** Called once when the match transitions to completed. */
-	public onMatchComplete?(match: Match): void | Promise<void>;
+	public onMatchComplete?(ctx: MatchTrackerContext): void | Promise<void>;
 
 	/**
 	 * @deprecated Do NOT override the workflow's `run` method. Please use the provided hooks instead.
@@ -138,8 +138,9 @@ export abstract class MatchTrackerEntrypoint<
 			`${this._tag} Initial fetch complete — status: ${match.status}, maps: ${match.maps.length}`,
 		);
 		if (hasOnInit) {
-			await step.do('hook-on-init', this._retryConfig, async () => {
-				await this.onInit!(match);
+			await this.onInit!({
+				match,
+				step,
 			});
 		}
 
@@ -159,8 +160,9 @@ export abstract class MatchTrackerEntrypoint<
 			console.debug(`${this._tag} Match already completed`);
 
 			if (hasOnMatchComplete) {
-				await step.do('hook-on-match-complete', this._retryConfig, async () => {
-					await this.onMatchComplete!(match);
+				await this.onMatchComplete!({
+					match,
+					step,
 				});
 			}
 
@@ -176,8 +178,9 @@ export abstract class MatchTrackerEntrypoint<
 				`${this._tag} Match already live, calling onMatchStart and exiting`,
 			);
 
-			await step.do('hook-on-match-start', this._retryConfig, async () => {
-				await this.onMatchStart!(match);
+			await this.onMatchStart!({
+				match,
+				step,
 			});
 
 			return {
@@ -205,8 +208,9 @@ export abstract class MatchTrackerEntrypoint<
 
 		// If already live and `onMatchStart` is hooked, call it now
 		if (match.status === 'live' && hasOnMatchStart) {
-			await step.do('hook-on-match-start', this._retryConfig, async () => {
-				await this.onMatchStart!(match);
+			await this.onMatchStart!({
+				match,
+				step,
 			});
 
 			startCalled = true;
@@ -238,9 +242,7 @@ export abstract class MatchTrackerEntrypoint<
 				hasOnMatchStart &&
 				!startCalled
 			) {
-				await step.do(`hook-on-match-start-${i}`, this._retryConfig, async () => {
-					await this.onMatchStart!(latest);
-				});
+				await this.onMatchStart!({ match: latest, step });
 
 				startCalled = true;
 			}
@@ -248,13 +250,7 @@ export abstract class MatchTrackerEntrypoint<
 			if (latest.status === 'completed') {
 				console.debug(`${this._tag} Match completed`);
 				if (hasOnMatchComplete) {
-					await step.do(
-						`hook-on-match-complete-${i}`,
-						this._retryConfig,
-						async () => {
-							await this.onMatchComplete!(latest);
-						},
-					);
+					await this.onMatchComplete!({ match: latest, step });
 				}
 
 				return {
@@ -278,13 +274,7 @@ export abstract class MatchTrackerEntrypoint<
 
 			// Live — call `onMatchUpdate` if hooked
 			if (hasOnMatchUpdate) {
-				await step.do(
-					`hook-on-match-update-${i}`,
-					this._retryConfig,
-					async () => {
-						await this.onMatchUpdate!(latest);
-					},
-				);
+				await this.onMatchUpdate!({ match: latest, step });
 			}
 
 			// Early exit: only `onMatchStart` was hooked and it's been called
@@ -314,4 +304,4 @@ export abstract class MatchTrackerEntrypoint<
 	}
 }
 
-export type { Match };
+export type { Match, MatchTrackerContext };
