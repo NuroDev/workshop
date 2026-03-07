@@ -87,6 +87,16 @@ export abstract class MatchTrackerEntrypoint<
 	/**
 	 * TODO: Add documentation
 	 */
+	private get _retryConfig(): WorkflowStepConfig {
+		return {
+			retries: this._fullConfig.retries,
+			timeout: this._fullConfig.timeout,
+		};
+	}
+
+	/**
+	 * TODO: Add documentation
+	 */
 	private get _tag(): string {
 		return `[MatchTracker:${this.matchId}]`;
 	}
@@ -132,13 +142,17 @@ export abstract class MatchTrackerEntrypoint<
 
 		console.debug(`${this._tag} Starting workflow for match: ${this.matchId}`);
 
-		const match = await step.do('fetch-initial-match-data', async () =>
-			this._fetchMatchData(event.payload.matchId),
+		const match = await step.do(
+			'fetch-initial-match-data',
+			this._retryConfig,
+			async () => this._fetchMatchData(event.payload.matchId),
 		);
 
 		console.debug(
-			`${this._tag} Retrieved current match data: ${match.team1.name} vs ${match.team2.name} (status: ${match.status})`,
+			`${this._tag} Initial fetch complete: | Status: ${match.status} | Maps: ${match.maps.length}`,
 		);
+
+		// TODO: Add hook to handle initial fetch data
 
 		await this.onStart(match);
 		await this.onUpdate(match);
@@ -146,7 +160,7 @@ export abstract class MatchTrackerEntrypoint<
 
 		await step.sleep('wait on something', '4 seconds');
 
-		console.log('Completed workflow', event.instanceId);
+		console.log(`${this._tag} Completed workflow ${event.instanceId}`);
 	}
 }
 
