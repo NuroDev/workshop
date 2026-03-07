@@ -29,7 +29,7 @@ export abstract class MatchTrackerEntrypoint<
 	private async _fetchMatchData(matchId: number): Promise<Match> {
 		console.debug(`${this._tag} Fetching match data: ${matchId}`);
 
-		const response = await vlr[':id'][':slug'].$get({
+		const response = await vlr[':id'].$get({
 			param: {
 				id: String(matchId),
 			},
