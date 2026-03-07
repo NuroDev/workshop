@@ -53,6 +53,9 @@
 			"binding": "MATCH_TRACKER",
 			"class_name": "MatchTrackerWorkflow",
 			"name": "valor-match-tracker",
+			"limits": {
+				"steps": 25000,
+			},
 		},
 	],
 }
