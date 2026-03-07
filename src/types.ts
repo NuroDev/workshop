@@ -48,9 +48,9 @@ export interface MatchTrackerConfig extends WorkflowStepConfig {
 	maxLifetime: number;
 
 	/**
-	 * Seconds between poll iterations while a match is live.
+	 * Milliseconds between poll iterations while a match is live.
 	 */
-	pollInterval: number;
+	pollIntervalMs: number;
 
 	/**
 	 * Milliseconds after which a recently-passed scheduled start time

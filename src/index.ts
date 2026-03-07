@@ -66,7 +66,7 @@ export abstract class MatchTrackerEntrypoint<
 	 * TODO: Add documentation
 	 */
 	private get _maxPollIterations(): number {
-		return (this._fullConfig.maxLifetime * 60 * 60) / this._fullConfig.pollInterval;
+		return (this._fullConfig.maxLifetime * 60 * 60 * 1000) / this._fullConfig.pollIntervalMs;
 	}
 
 	/**
@@ -307,7 +307,7 @@ export abstract class MatchTrackerEntrypoint<
 					};
 				}
 
-				await step.sleep(`poll-${i}`, `${config.pollInterval} seconds`);
+				await step.sleep(`poll-${i}`, config.pollIntervalMs);
 				continue;
 			}
 
@@ -409,7 +409,7 @@ export abstract class MatchTrackerEntrypoint<
 				};
 			}
 
-			await step.sleep(`poll-${i}`, `${config.pollInterval} seconds`);
+			await step.sleep(`poll-${i}`, config.pollIntervalMs);
 			previousStatus = latest.status;
 		}
 
