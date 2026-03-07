@@ -1,3 +1,6 @@
+import { parseMatch } from '@valor/parser';
+import { ParsedMatch as Match } from '@valor/parser/types';
+import { client as vlr } from '@valor/vlr-client';
 import {
 	WorkflowEntrypoint,
 	type WorkflowStepConfig,
@@ -35,6 +38,37 @@ export abstract class MatchTrackerEntrypoint<
 	Env = Cloudflare.Env,
 > extends WorkflowEntrypoint<Env, MatchTrackerEntrypointParams> {
 	public config: Partial<MatchTrackerConfig> = {};
+	public matchId: number | null = null;
+
+	/**
+	 * TODO: Convert to use `better-result`
+	 *
+	 * Fetches and parses a match detail page from VLR.gg.
+	 *
+	 * Throws on fetch or parse failure (workflow step retries handle errors).
+	 *
+	 * @param matchId - The ID of the match to query
+	 *
+	 * @returns A parsed match object
+	 */
+	private async _fetchMatchData(matchId: number): Promise<Match> {
+		console.debug(`${this._tag} Fetching match data: ${matchId}`);
+
+		const response = await vlr[':id'][':slug'].$get({
+			param: {
+				id: String(matchId),
+			},
+		});
+
+		const html = await response.text();
+
+		console.debug(`${this._tag} Received ${html.length} bytes for match ${matchId}`);
+
+		const result = parseMatch(html, matchId);
+		if (result.isErr()) throw result.error;
+
+		return result.value;
+	}
 
 	/**
 	 * TODO: Add documentation
@@ -53,21 +87,37 @@ export abstract class MatchTrackerEntrypoint<
 	/**
 	 * TODO: Add documentation
 	 */
-	public onStart(): void | Promise<void> {
+	private get _tag(): string {
+		return `[MatchTracker:${this.matchId}]`;
+	}
+
+	/**
+	 * TODO: Add documentation
+	 */
+	public onStart(
+		// oxlint-disable-next-line no-unused-vars
+		match: Match,
+	): void | Promise<void> {
 		return;
 	}
 
 	/**
 	 * TODO: Add documentation
 	 */
-	public onUpdate(): void | Promise<void> {
+	public onUpdate(
+		// oxlint-disable-next-line no-unused-vars
+		match: Match,
+	): void | Promise<void> {
 		return;
 	}
 
 	/**
 	 * TODO: Add documentation
 	 */
-	public onComplete(): void | Promise<void> {
+	public onComplete(
+		// oxlint-disable-next-line no-unused-vars
+		match: Match,
+	): void | Promise<void> {
 		return;
 	}
 
@@ -78,12 +128,26 @@ export abstract class MatchTrackerEntrypoint<
 		event: WorkflowEvent<MatchTrackerEntrypointParams>,
 		step: WorkflowStep,
 	): Promise<void> {
-		await this.onStart();
-		await this.onUpdate();
-		await this.onComplete();
+		this.matchId = event.payload.matchId;
+
+		console.debug(`${this._tag} Starting workflow for match: ${this.matchId}`);
+
+		const match = await step.do('fetch-initial-match-data', async () =>
+			this._fetchMatchData(event.payload.matchId),
+		);
+
+		console.debug(
+			`${this._tag} Retrieved current match data: ${match.team1.name} vs ${match.team2.name} (status: ${match.status})`,
+		);
+
+		await this.onStart(match);
+		await this.onUpdate(match);
+		await this.onComplete(match);
 
 		await step.sleep('wait on something', '4 seconds');
 
 		console.log('Completed workflow', event.instanceId);
 	}
 }
+
+export type { Match };

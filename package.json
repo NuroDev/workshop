@@ -16,7 +16,10 @@
 		"build": "tsdown",
 		"dev": "tsdown --watch"
 	},
-	"dependencies": {},
+	"dependencies": {
+		"@valor/parser": "workspace:*",
+		"@valor/vlr-client": "workspace:*"
+	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260306.1",
 		"@types/node": "catalog:",
