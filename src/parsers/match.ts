@@ -28,14 +28,14 @@ import { normalizeText, normalizeUrl, parseDuration } from '~/utils/shared';
  *
  * @param html - The raw HTML string of the match detail page.
  * @param matchId - The VLR.gg match ID (used for URL construction).
- * @param slug - The URL slug (e.g. `'mibr-vs-furia'`).
+ * @param [slug] - The URL slug (e.g. `'mibr-vs-furia'`).
  *
  * @returns A {@link Result} containing the parsed match detail, or an error.
  */
 export function parseMatch(
 	html: string,
 	matchId: number,
-	slug: string,
+	slug?: string,
 ): Result<ParsedMatch, Error> {
 	try {
 		const doc = parseHtml(html);
@@ -192,7 +192,7 @@ export function parseMatch(
 				...team2,
 				score: scoreTeam2,
 			},
-			url: normalizeUrl(`/${matchId}/${slug}`) ?? `/${matchId}/${slug}`,
+			url: normalizeUrl(`/${matchId}/${slug ?? ''}`) ?? `/${matchId}/${slug ?? ''}`,
 		});
 	} catch (error) {
 		return Result.err(
