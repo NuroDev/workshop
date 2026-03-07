@@ -321,6 +321,13 @@ export function parseMapGame(
 		}
 	}
 
+	// Normalize OT symmetry: if one team has OT, the other should default to 0
+	if (team1Score.ot !== undefined && team2Score.ot === undefined) {
+		team2Score.ot = 0;
+	} else if (team2Score.ot !== undefined && team1Score.ot === undefined) {
+		team1Score.ot = 0;
+	}
+
 	// Player stats — two tables per map (one per team)
 	const tables = querySelectorAll(gameEl, 'table.mod-overview');
 	const playerStats = new Array<ParsedPlayerMapStats>();

@@ -177,4 +177,87 @@ describe('parseMatchDetail', () => {
 		const result = parseMatch('<div>Empty</div>', 123, 'team-a-vs-team-b');
 		expect(result.isErr()).toBe(true);
 	});
+
+	it('should normalize OT score symmetry when one team has OT and the other does not', () => {
+		// Test case: team1 has OT (14 total = 6 atk + 6 def + 2 ot), team2 no OT (12 total = 6 atk + 6 def)
+		// After normalization, team2.ot should default to 0
+		const otHtml = `
+			<div class="match-header">
+				<div class="match-header-vs">
+					<a class="match-header-link wf-link-hover mod-1" href="/team/100/team-a">
+						<div class="match-header-link-name mod-1">
+							<div class="wf-title-med">Team A</div>
+						</div>
+						<img src="//example.com/a.png" alt="Team A">
+					</a>
+					<div class="match-header-vs-score">
+						<div class="match-header-vs-note">live</div>
+						<div class="js-spoiler">
+							<span class="">1</span>
+							<span class="match-header-vs-score-colon">:</span>
+							<span class="">0</span>
+						</div>
+					</div>
+					<a class="match-header-link wf-link-hover mod-2" href="/team/200/team-b">
+						<div class="match-header-link-name mod-2">
+							<div class="wf-title-med">Team B</div>
+						</div>
+						<img src="//example.com/b.png" alt="Team B">
+					</a>
+				</div>
+			</div>
+			<div class="vm-stats-game" data-game-id="1">
+				<div class="vm-stats-game-header">
+					<div class="team">
+						<div class="score">14</div>
+						<div>
+							<div class="team-name">Team A</div>
+							<span class="mod-ct">6</span> /
+							<span class="mod-t">6</span>
+						</div>
+					</div>
+					<div class="map">
+						<div style="font-weight: 700">Split</div>
+						<div class="map-duration">42:30</div>
+					</div>
+					<div class="team mod-right">
+						<div>
+							<div class="team-name">Team B</div>
+							<span class="mod-t">6</span> /
+							<span class="mod-ct">6</span>
+						</div>
+						<div class="score">12</div>
+					</div>
+				</div>
+				<table class="wf-table-inset mod-overview">
+					<tbody>
+						<tr><td class="mod-player">Player1</td></tr>
+					</tbody>
+				</table>
+				<table class="wf-table-inset mod-overview">
+					<tbody>
+						<tr><td class="mod-player">Player2</td></tr>
+					</tbody>
+				</table>
+			</div>
+		`;
+		const result = parseMatch(otHtml, 999, 'team-a-vs-team-b');
+		expect(result.isOk()).toBe(true);
+
+		const match = result.unwrap();
+		expect(match.maps).toHaveLength(1);
+
+		const [map1] = match.maps as [ParsedMatchMap];
+		// Team1: 14 = 6 + 6 + 2 → ot should be 2
+		expect(map1.team1Score.total).toBe(14);
+		expect(map1.team1Score.atk).toBe(6);
+		expect(map1.team1Score.def).toBe(6);
+		expect(map1.team1Score.ot).toBe(2);
+
+		// Team2: 12 = 6 + 6 + 0 → after normalization, ot should be 0 (not undefined)
+		expect(map1.team2Score.total).toBe(12);
+		expect(map1.team2Score.atk).toBe(6);
+		expect(map1.team2Score.def).toBe(6);
+		expect(map1.team2Score.ot).toBe(0);
+	});
 });
