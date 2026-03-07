@@ -2,7 +2,7 @@ import { MatchTrackerConfig } from '~/types';
 
 export const DEFAULT_MATCH_TRACKER_CONFIG = {
 	maxLifetime: 6,
-	pollIntervalMs: 30 * 1000, // 30 seconds
+	pollIntervalMs: 15 * 1000, // 15 seconds
 	recentlyPassedThresholdMs: 30 * 60 * 1000, // 30 minutes
 	retries: {
 		backoff: 'exponential',
