@@ -1,18 +1,6 @@
-import type { ParsedMatch, ParsedMatchesItem } from '@valor/parser/types';
+import type { ParsedMatch } from '@valor/parser/types';
 import { env, introspectWorkflowInstance } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-
-function createMockInput(overrides?: Partial<ParsedMatchesItem>): ParsedMatchesItem {
-	return {
-		id: 12345,
-		slug: 'team-a-vs-team-b',
-		status: 'upcoming',
-		team1: { name: 'Team A', score: null },
-		team2: { name: 'Team B', score: null },
-		url: '/12345/team-a-vs-team-b',
-		...overrides,
-	};
-}
 
 function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
 	return {
@@ -27,37 +15,6 @@ function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
 }
 
 describe('MatchTrackerWorkflow', () => {
-	it('should skip workflow when match has TBD teams', async () => {
-		const instanceId = 'test-tbd-teams';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: {
-				match: createMockInput({
-					team1: { name: 'TBD', score: null },
-					team2: { name: 'Team B', score: null },
-				}),
-			},
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: null,
-			status: 'skipped',
-		});
-	});
-
 	it('should complete immediately when initial fetch returns completed', async () => {
 		const instanceId = 'test-already-completed';
 
@@ -71,16 +28,13 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput({
-					status: 'completed',
-				}),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -106,18 +60,14 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput({
-					status: 'live',
-				}),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -147,16 +97,14 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, upcomingDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput(),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -186,16 +134,14 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, recentlyPassedDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput(),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -225,16 +171,14 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, delayedDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput(),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -260,16 +204,14 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, upcomingDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput(),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -296,26 +238,22 @@ describe('MatchTrackerWorkflow', () => {
 			await m.disableSleeps();
 
 			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 
 			// Three polls that stay live
 			for (let i = 0; i < 3; i++) {
 				await m.mockStepResult({ name: `fetch-${i}` }, liveDetail);
-				await m.mockStepResult({ name: `upsert-${i}` }, null);
+				await m.mockStepResult({ name: `hook-on-match-update-${i}` }, null);
 			}
 
 			// Fourth poll completes
 			await m.mockStepResult({ name: 'fetch-3' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-3' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-3' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput({
-					status: 'live',
-				}),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -344,16 +282,12 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, staleLiveDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput({
-					status: 'live',
-				}),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -387,24 +321,19 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 
 			// First poll is fine
 			await m.mockStepResult({ name: 'fetch-0' }, liveDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-update-0' }, null);
 
 			// Second poll returns stale data
 			await m.mockStepResult({ name: 'fetch-1' }, staleLiveDetail);
-			await m.mockStepResult({ name: 'upsert-1' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput({
-					status: 'live',
-				}),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
@@ -431,28 +360,23 @@ describe('MatchTrackerWorkflow', () => {
 		await instance.modify(async (m) => {
 			await m.disableSleeps();
 			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'upsert-initial' }, null);
+			await m.mockStepResult({ name: 'hook-on-init' }, null);
 
 			// First poll returns live
 			await m.mockStepResult({ name: 'fetch-0' }, liveDetail);
-			await m.mockStepResult({ name: 'upsert-0' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-update-0' }, null);
 
 			// Second poll returns upcoming (match reverted)
 			await m.mockStepResult({ name: 'fetch-1' }, upcomingDetail);
-			await m.mockStepResult({ name: 'upsert-1' }, null);
 
 			// Third poll completes
 			await m.mockStepResult({ name: 'fetch-2' }, completedDetail);
-			await m.mockStepResult({ name: 'upsert-2' }, null);
+			await m.mockStepResult({ name: 'hook-on-match-complete-2' }, null);
 		});
 
 		await env.MATCH_TRACKER.create({
 			id: instanceId,
-			params: {
-				match: createMockInput({
-					status: 'live',
-				}),
-			},
+			params: { matchId: 12345 },
 		});
 
 		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
