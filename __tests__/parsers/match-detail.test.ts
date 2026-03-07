@@ -18,7 +18,7 @@ describe('parseMatchDetail', () => {
 			bestOf: 3,
 			id: 608883,
 			patch: '12.02',
-			scheduledAt: '2026-02-11T15:00:00Z',
+			scheduledAt: '2026-02-11T20:00:00.000Z',
 			status: 'completed',
 		});
 	});
