@@ -29,7 +29,7 @@ const router = new Hono()
 			'param',
 			z.object({
 				id: z.string(),
-				slug: z.string(),
+				slug: z.string().optional(),
 			}),
 		),
 	);
