@@ -62,6 +62,43 @@ export function normalizeText(text: string): string {
 }
 
 /**
+ * Converts a VLR.gg `data-utc-ts` timestamp to a UTC ISO 8601 string.
+ *
+ * Despite the attribute name, VLR.gg stores timestamps in US Eastern time
+ * (`America/New_York`). This function determines the correct UTC offset
+ * (EST = UTC-5, EDT = UTC-4) and returns the true UTC time.
+ *
+ * @param raw - The raw timestamp string (e.g. `"2026-03-07 12:00:00"`).
+ *
+ * @returns An ISO 8601 UTC string, or `undefined` if the input is empty.
+ */
+export function parseVlrTimestamp(raw: string | undefined): string | undefined {
+	if (!raw) return undefined;
+
+	// Try EST (UTC-5) first
+	const isoEST = `${raw.replace(' ', 'T')}-05:00`;
+	const dateEST = new Date(isoEST);
+	if (Number.isNaN(dateEST.getTime())) return undefined;
+
+	// Verify the hour in `America/New_York` matches the original
+	const formatter = new Intl.DateTimeFormat('en-US', {
+		hour: 'numeric',
+		hour12: false,
+		timeZone: 'America/New_York',
+	});
+
+	const hourInEastern = Number.parseInt(formatter.format(dateEST), 10);
+	const originalHour = Number.parseInt(raw.split(' ')[1]!, 10);
+	if (hourInEastern !== originalHour) {
+		// EDT (UTC-4) applies instead
+		const isoEDT = `${raw.replace(' ', 'T')}-04:00`;
+		return new Date(isoEDT).toISOString();
+	}
+
+	return dateEST.toISOString();
+}
+
+/**
  * Parses a VLR.gg match status string into a normalized status value.
  *
  * @param text - The raw status text (e.g. `'live'`, `'final'`).

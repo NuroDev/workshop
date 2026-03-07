@@ -4,6 +4,7 @@ import {
 	normalizeUrl,
 	parseDuration,
 	parseMatchStatus,
+	parseVlrTimestamp,
 } from '~/utils/shared';
 
 describe('normalizeUrl', () => {
@@ -118,5 +119,53 @@ describe('parseMatchStatus', () => {
 
 	it('should trim whitespace', () => {
 		expect(parseMatchStatus('  live  ')).toBe('live');
+	});
+});
+
+describe('parseVlrTimestamp', () => {
+	it('should convert EST (winter) timestamps to UTC (+5 hours)', () => {
+		// January is always EST (UTC-5)
+		expect(parseVlrTimestamp('2026-01-15 12:00:00')).toBe(
+			'2026-01-15T17:00:00.000Z',
+		);
+	});
+
+	it('should convert EDT (summer) timestamps to UTC (+4 hours)', () => {
+		// July is always EDT (UTC-4)
+		expect(parseVlrTimestamp('2026-07-15 12:00:00')).toBe(
+			'2026-07-15T16:00:00.000Z',
+		);
+	});
+
+	it('should handle the real VLR.gg match timestamp', () => {
+		// March 7 is before DST (2nd Sunday of March), so EST applies
+		expect(parseVlrTimestamp('2026-03-07 12:00:00')).toBe(
+			'2026-03-07T17:00:00.000Z',
+		);
+	});
+
+	it('should handle midnight Eastern time', () => {
+		expect(parseVlrTimestamp('2026-01-15 00:00:00')).toBe(
+			'2026-01-15T05:00:00.000Z',
+		);
+	});
+
+	it('should handle late evening Eastern time rolling to next UTC day', () => {
+		// 20:00 EST = 01:00 UTC next day
+		expect(parseVlrTimestamp('2026-01-15 20:00:00')).toBe(
+			'2026-01-16T01:00:00.000Z',
+		);
+	});
+
+	it('should return undefined for undefined input', () => {
+		expect(parseVlrTimestamp(undefined)).toBeUndefined();
+	});
+
+	it('should return undefined for empty string', () => {
+		expect(parseVlrTimestamp('')).toBeUndefined();
+	});
+
+	it('should return undefined for invalid date string', () => {
+		expect(parseVlrTimestamp('not-a-date')).toBeUndefined();
 	});
 });

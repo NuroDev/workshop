@@ -17,7 +17,12 @@ import {
 	querySelector,
 	querySelectorAll,
 } from '~/utils/dom';
-import { normalizeText, normalizeUrl, parseDuration } from '~/utils/shared';
+import {
+	normalizeText,
+	normalizeUrl,
+	parseDuration,
+	parseVlrTimestamp,
+} from '~/utils/shared';
 
 /**
  * Parses a VLR.gg match detail page HTML into a {@link ParsedMatch}.
@@ -58,7 +63,7 @@ export function parseMatch(
 		// Scheduled date
 		const dateEl = querySelector(header, 'div.moment-tz-convert');
 		const rawScheduledAt = dateEl ? getAttribute(dateEl, 'data-utc-ts') : undefined;
-		const scheduledAt = rawScheduledAt?.replace(' ', 'T').concat('Z');
+		const scheduledAt = parseVlrTimestamp(rawScheduledAt);
 
 		// Teams
 		const team1Link = querySelector(header, 'a.match-header-link.mod-1');
