@@ -34,6 +34,7 @@ export abstract class MatchTrackerEntrypoint<
 				id: String(matchId),
 			},
 		});
+		if (!response.ok) throw response;
 
 		const html = await response.text();
 
