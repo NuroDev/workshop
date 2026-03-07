@@ -72,10 +72,15 @@ export abstract class MatchTrackerEntrypoint<
 	 * TODO: Add documentation
 	 */
 	private get _retryConfig(): WorkflowStepConfig {
-		return {
+		const config: WorkflowStepConfig = {
 			retries: this._fullConfig.retries,
-			timeout: this._fullConfig.timeout,
 		};
+
+		if (this._fullConfig.timeout) {
+			config.timeout = this._fullConfig.timeout;
+		}
+
+		return config;
 	}
 
 	/**
