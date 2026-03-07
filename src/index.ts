@@ -34,7 +34,9 @@ export abstract class MatchTrackerEntrypoint<
 				id: String(matchId),
 			},
 		});
-		if (!response.ok) throw response;
+		if (!response.ok) {
+			throw new Error(`VLR.gg API error: ${response.status} ${response.statusText}`);
+		}
 
 		const html = await response.text();
 
