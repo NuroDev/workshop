@@ -128,6 +128,50 @@ describe('client', () => {
 		});
 	});
 
+	describe('GET /:id', () => {
+		it('should fetch a match by id without slug', async () => {
+			const mockData = { id: 12345 };
+
+			server.use(
+				http.get(`${BASE_URL}/:id`, ({ params }) => {
+					expect(params.id).toBe('12345');
+					return HttpResponse.json(mockData);
+				}),
+			);
+
+			const response = await client[':id'].$get({
+				param: {
+					id: '12345',
+				},
+			});
+			expect(response.status).toBe(200);
+
+			const data = await response.json();
+			expect(data).toEqual(mockData);
+		});
+
+		it('should handle not found responses for id-only route', async () => {
+			server.use(
+				http.get(`${BASE_URL}/:id`, () => {
+					return HttpResponse.json(
+						{ data: null, error: 'Match not found' },
+						{ status: 404 },
+					);
+				}),
+			);
+
+			const response = await client[':id'].$get({
+				param: {
+					id: '99999',
+				},
+			});
+			expect(response.status).toBe(404);
+
+			const data = await response.json();
+			expect(data).toEqual({ data: null, error: 'Match not found' });
+		});
+	});
+
 	describe('error handling', () => {
 		it('should handle server error responses', async () => {
 			server.use(

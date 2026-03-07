@@ -24,12 +24,21 @@ const router = new Hono()
 		),
 	)
 	.get(
+		'/:id',
+		zValidator(
+			'param',
+			z.object({
+				id: z.string(),
+			}),
+		),
+	)
+	.get(
 		'/:id/:slug',
 		zValidator(
 			'param',
 			z.object({
 				id: z.string(),
-				slug: z.string().optional(),
+				slug: z.string(),
 			}),
 		),
 	);
