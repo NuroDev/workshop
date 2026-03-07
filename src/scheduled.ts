@@ -1,10 +1,8 @@
 import { scheduleMatches } from '~/utils/matches';
-import { defineTask, ScheduleController } from '~/utils/scheduled';
-
-const scheduleMatchesTask = defineTask(async (ctx) => {
-	await scheduleMatches(ctx.env);
-});
+import { ScheduleController } from '~/utils/scheduled';
 
 export const scheduled = new ScheduleController()
 	//
-	.handler('0 * * * *', scheduleMatchesTask);
+	.handler('0 * * * *', async () => {
+		await scheduleMatches();
+	});

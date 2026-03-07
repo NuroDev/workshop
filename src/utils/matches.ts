@@ -1,5 +1,6 @@
 import { parseMatches } from '@valor/parser';
 import { client } from '@valor/vlr-client';
+import { env } from 'cloudflare:workers';
 
 export interface ScheduleMatchesResult {
 	failed: number;
@@ -14,7 +15,7 @@ export interface ScheduleMatchesResult {
  *
  * Used by both the hourly cron job and the manual `POST /matches/track` endpoint.
  */
-export async function scheduleMatches(env: Env): Promise<ScheduleMatchesResult> {
+export async function scheduleMatches(): Promise<ScheduleMatchesResult> {
 	console.debug('[scheduleMatches] Fetching match list from VLR.gg');
 
 	const response = await client.matches.$get({ query: {} });
