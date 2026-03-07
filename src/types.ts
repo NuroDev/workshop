@@ -6,6 +6,11 @@ export interface MatchTrackerContext {
 	step: WorkflowStep;
 }
 
+export interface MapChangeContext extends MatchTrackerContext {
+	previousMapNumber: number;
+	currentMapNumber: number;
+}
+
 export interface OnInit {
 	onInit(ctx: MatchTrackerContext): void | Promise<void>;
 }
@@ -20,6 +25,14 @@ export interface OnMatchUpdate {
 
 export interface OnMatchComplete {
 	onMatchComplete(ctx: MatchTrackerContext): void | Promise<void>;
+}
+
+export interface OnMatchDelayed {
+	onMatchDelayed(ctx: MatchTrackerContext): void | Promise<void>;
+}
+
+export interface OnMapChange {
+	onMapChange(ctx: MapChangeContext): void | Promise<void>;
 }
 
 export type MatchTrackerResult =

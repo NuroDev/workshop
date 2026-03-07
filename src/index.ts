@@ -8,7 +8,12 @@ import {
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
 import { DEFAULT_MATCH_TRACKER_CONFIG } from '~/constants';
-import { MatchTrackerConfig, MatchTrackerContext, MatchTrackerResult } from '~/types';
+import {
+	MapChangeContext,
+	MatchTrackerConfig,
+	MatchTrackerContext,
+	MatchTrackerResult,
+} from '~/types';
 import { handleUpcomingMatch, isMatchStale } from '~/utils';
 
 interface MatchTrackerEntrypointParams {
@@ -66,10 +71,15 @@ export abstract class MatchTrackerEntrypoint<
 
 	/**
 	 * Returns `true` if the subclass needs the poll loop
-	 * (i.e. it overrides `onMatchUpdate` or `onMatchComplete`).
+	 * (i.e. it overrides `onMatchUpdate`, `onMatchComplete`, `onMatchDelayed`, or `onMapChange`).
 	 */
 	private get _needsPolling(): boolean {
-		return this.onMatchUpdate !== undefined || this.onMatchComplete !== undefined;
+		return (
+			this.onMatchUpdate !== undefined ||
+			this.onMatchComplete !== undefined ||
+			this.onMatchDelayed !== undefined ||
+			this.onMapChange !== undefined
+		);
 	}
 
 	/**
@@ -94,6 +104,16 @@ export abstract class MatchTrackerEntrypoint<
 		return `[MatchTracker:${this.matchId}]`;
 	}
 
+	/**
+	 * Returns the number of maps that have started (have score data).
+	 * A map is considered started if either team has a non-null score.
+	 */
+	private _getActiveMapNumber(match: Match): number {
+		return match.maps.filter(
+			(m) => m.team1Score.total != null || m.team2Score.total != null,
+		).length;
+	}
+
 	// -----------------------------------------------------------------------
 	// Lifecycle hooks (override in subclass)
 	// -----------------------------------------------------------------------
@@ -110,6 +130,12 @@ export abstract class MatchTrackerEntrypoint<
 	/** Called once when the match transitions to completed. */
 	public onMatchComplete?(ctx: MatchTrackerContext): void | Promise<void>;
 
+	/** Called once when the match is confirmed delayed (still upcoming past its scheduled time). */
+	public onMatchDelayed?(ctx: MatchTrackerContext): void | Promise<void>;
+
+	/** Called each time the active map changes (e.g. map 1 → map 2). */
+	public onMapChange?(ctx: MapChangeContext): void | Promise<void>;
+
 	/**
 	 * @deprecated Do NOT override the workflow's `run` method. Please use the provided hooks instead.
 	 */
@@ -124,7 +150,16 @@ export abstract class MatchTrackerEntrypoint<
 		const hasOnMatchStart = this.onMatchStart !== undefined;
 		const hasOnMatchUpdate = this.onMatchUpdate !== undefined;
 		const hasOnMatchComplete = this.onMatchComplete !== undefined;
-		if (!hasOnInit && !hasOnMatchStart && !hasOnMatchUpdate && !hasOnMatchComplete) {
+		const hasOnMatchDelayed = this.onMatchDelayed !== undefined;
+		const hasOnMapChange = this.onMapChange !== undefined;
+		if (
+			!hasOnInit &&
+			!hasOnMatchStart &&
+			!hasOnMatchUpdate &&
+			!hasOnMatchComplete &&
+			!hasOnMatchDelayed &&
+			!hasOnMapChange
+		) {
 			console.warn(`${this._tag} No lifecycle hooks overridden`);
 		}
 
@@ -190,7 +225,22 @@ export abstract class MatchTrackerEntrypoint<
 		}
 
 		// ----- Upcoming handling -----
+		let delayedCalled = false;
 		if (match.status === 'upcoming') {
+			// Check if match is delayed (scheduled time passed)
+			if (
+				hasOnMatchDelayed &&
+				match.scheduledAt &&
+				Date.now() - new Date(match.scheduledAt).getTime() >
+					config.recentlyPassedThresholdMs
+			) {
+				await this.onMatchDelayed!({
+					match,
+					step,
+				});
+				delayedCalled = true;
+			}
+
 			await handleUpcomingMatch(
 				step,
 				'initial',
@@ -202,9 +252,10 @@ export abstract class MatchTrackerEntrypoint<
 			console.debug(`${this._tag} Match is already live, starting polling...`);
 		}
 
-		// ----- Track status transitions -----
+		// ----- Track status transitions and hook calls -----
 		let previousStatus = match.status;
 		let startCalled = false;
+		let previousMapNumber = this._getActiveMapNumber(match);
 
 		// If already live and `onMatchStart` is hooked, call it now
 		if (match.status === 'live' && hasOnMatchStart) {
@@ -261,6 +312,21 @@ export abstract class MatchTrackerEntrypoint<
 
 			// Still upcoming (match delayed)
 			if (latest.status === 'upcoming') {
+				// Call `onMatchDelayed` once if match is confirmed delayed
+				if (
+					hasOnMatchDelayed &&
+					!delayedCalled &&
+					latest.scheduledAt &&
+					Date.now() - new Date(latest.scheduledAt).getTime() >
+						config.recentlyPassedThresholdMs
+				) {
+					await this.onMatchDelayed!({
+						match: latest,
+						step,
+					});
+					delayedCalled = true;
+				}
+
 				await handleUpcomingMatch(
 					step,
 					String(i),
@@ -275,6 +341,20 @@ export abstract class MatchTrackerEntrypoint<
 			// Live — call `onMatchUpdate` if hooked
 			if (hasOnMatchUpdate) {
 				await this.onMatchUpdate!({ match: latest, step });
+			}
+
+			// Check for map changes
+			if (latest.status === 'live' && hasOnMapChange) {
+				const currentMapNumber = this._getActiveMapNumber(latest);
+				if (currentMapNumber > previousMapNumber) {
+					await this.onMapChange!({
+						match: latest,
+						step,
+						previousMapNumber,
+						currentMapNumber,
+					});
+					previousMapNumber = currentMapNumber;
+				}
 			}
 
 			// Early exit: only `onMatchStart` was hooked and it's been called
@@ -304,4 +384,4 @@ export abstract class MatchTrackerEntrypoint<
 	}
 }
 
-export type { Match, MatchTrackerContext };
+export type { MapChangeContext, Match, MatchTrackerContext };
