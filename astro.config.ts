@@ -33,7 +33,9 @@ function base64(): Plugin {
 
 // https://astro.build/config
 export default defineConfig({
-	adapter: cloudflare(),
+	adapter: cloudflare({
+		imageService: 'cloudflare',
+	}),
 	build: {
 		concurrency: 4,
 	},
