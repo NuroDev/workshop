@@ -25,6 +25,7 @@
 		"func-style": ["error", "declaration", { "allowArrowFunctions": true }],
 		"id-length": "off",
 		"import/no-named-export": "off",
+		"import/no-unassigned-import": "off",
 		"max-statements": "off",
 		"no-default-export": "off",
 		"no-else-return": "error",
