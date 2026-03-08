@@ -3,7 +3,7 @@ import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
 const events = defineCollection({
-	loader: glob({ pattern: '**/[^_]*.json', base: './src/content/events' }),
+	loader: glob({ base: './src/content/events', pattern: '**/[^_]*.json' }),
 	schema: z
 		.object({
 			$schema: z.string().optional(),
@@ -17,7 +17,7 @@ const events = defineCollection({
 });
 
 const posts = defineCollection({
-	loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/posts' }),
+	loader: glob({ base: './src/content/posts', pattern: '**/[^_]*.{md,mdx}' }),
 	schema: z
 		.object({
 			archived: z.boolean().optional().default(false),
@@ -32,7 +32,7 @@ const posts = defineCollection({
 });
 
 const socialLinks = defineCollection({
-	loader: glob({ pattern: '**/[^_]*.json', base: './src/content/social-links' }),
+	loader: glob({ base: './src/content/social-links', pattern: '**/[^_]*.json' }),
 	schema: z
 		.object({
 			$schema: z.string().optional(),

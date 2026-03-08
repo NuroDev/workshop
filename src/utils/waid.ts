@@ -2,6 +2,7 @@
  * TODO(@nurodev): Replace this with an import from the `waid` package once it's published.
  */
 
+// oxlint-disable-next-line sort-keys
 export const ListenerOpCodes = {
 	Dispatch: 0,
 	Hello: 1,

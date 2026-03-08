@@ -2,7 +2,7 @@
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"categories": {
 		"correctness": "error",
-		"style": "warn",
+		// "style": "warn",
 		"suspicious": "warn"
 	},
 	"globals": {
@@ -15,7 +15,7 @@
 			"warn",
 			"as-needed",
 			{
-				"requireReturnForObjectLiteral": true
+				"requireReturnForObjectLiteral": false
 			}
 		],
 		"consistent-generic-constructors": "warn",
@@ -42,12 +42,7 @@
 		"react/no-array-index-key": "warn",
 		"react/react-in-jsx-scope": "off",
 		"react/self-closing-comp": "error",
-		"sort-imports": [
-			"warn",
-			{
-				"memberSyntaxSortOrder": ["none", "all", "multiple"]
-			}
-		],
+		"sort-imports": "off",
 		"sort-keys": "warn",
 		"triple-slash-reference": "off",
 		"unicorn/filename-case": ["error", { "case": "kebabCase" }],
