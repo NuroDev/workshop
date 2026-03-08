@@ -2,7 +2,6 @@
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"categories": {
 		"correctness": "error",
-		// "style": "warn",
 		"suspicious": "warn"
 	},
 	"globals": {
