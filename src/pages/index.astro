@@ -12,14 +12,14 @@ import List from '~/components/Widgets/List.astro';
 import Timeline from '~/components/Widgets/Timeline.astro';
 
 const [events, posts] = await Promise.all([
-	getCollection('events').then((events) =>
-		events
+	getCollection('events').then((e) =>
+		e
 			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 			.map(({ data }) => data)
 			.filter((event) => event.hidden === false),
 	),
-	getCollection('posts', filterPosts({ archived: false })).then((posts) =>
-		posts
+	getCollection('posts', filterPosts({ archived: false })).then((p) =>
+		p
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
