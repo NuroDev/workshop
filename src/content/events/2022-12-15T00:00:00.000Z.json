@@ -1,6 +1,7 @@
 {
 	"$schema": "../../../.astro/collections/events.schema.json",
 	"date": "2022-12-15T00:00:00.000Z",
+	"hidden": false,
 	"icon": "Database",
 	"title": "Joined @ RONIN",
 	"url": "https://ronin.co/"
