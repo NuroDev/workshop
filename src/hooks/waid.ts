@@ -170,6 +170,7 @@ export function useWaid<T extends object = object>(
 			console.error('WebSocket error:', error);
 			setStatus('error');
 		});
+		// oxlint-disable-next-line react-hooks/exhaustive-deps -- Individual hook properties used intentionally
 	}, [
 		hooks?.afterConnect,
 		hooks?.afterDisconnect,
@@ -193,6 +194,7 @@ export function useWaid<T extends object = object>(
 			clearInterval(heartbeatIntervalRef.current);
 			heartbeatIntervalRef.current = null;
 		}
+		// oxlint-disable-next-line react-hooks/exhaustive-deps -- Individual hook properties used intentionally
 	}, [hooks?.beforeDisconnect, setUrl]);
 
 	useEffect(() => {
