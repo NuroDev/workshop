@@ -14,20 +14,20 @@ import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
 
 function base64(): Plugin {
 	return {
-		name: 'base64',
 		enforce: 'pre',
 		load: async (id) => {
 			const [path, query] = id.split('?');
 			if (!path || query !== 'base64') return null;
 
 			const buffer = await fs.readFile(path);
-			const base64 = buffer.toString('base64');
+			const bufferBase64 = buffer.toString('base64');
 
 			const mimeTypeResult = await fileTypeFromBuffer(buffer);
 			const mimeType = mimeTypeResult?.mime ?? 'application/octet-stream';
 
-			return `export default 'data:${mimeType};base64,${base64}';`;
+			return `export default 'data:${mimeType};base64,${bufferBase64}';`;
 		},
+		name: 'base64',
 	};
 }
 
