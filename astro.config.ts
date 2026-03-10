@@ -35,6 +35,7 @@ function base64(): Plugin {
 export default defineConfig({
 	adapter: cloudflare({
 		imageService: import.meta.env.PROD ? 'cloudflare' : 'passthrough',
+		prerenderEnvironment: 'node',
 	}),
 	build: {
 		concurrency: 4,
