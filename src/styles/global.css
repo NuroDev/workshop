@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /* @see https://github.com/tailwindlabs/tailwindcss/issues/15794 */
-@source "../components/";
+@source '../components/';
 
-@plugin "@tailwindcss/typography";
+@plugin '@tailwindcss/typography';
 
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
@@ -72,7 +72,7 @@
 }
 
 @utility default-focus {
-	@apply focus:outline-hidden focus:ring-3 focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+	@apply focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring-3 focus:ring-offset-2 focus:outline-hidden dark:focus:ring-offset-gray-900;
 }
 
 @utility default-transition {
