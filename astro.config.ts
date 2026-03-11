@@ -71,6 +71,9 @@ export default defineConfig({
 		syntaxHighlight: false,
 	},
 	output: 'static',
+	security: {
+		csp: true,
+	},
 	server: {
 		allowedHosts: ['astro.dev.local'],
 	},
