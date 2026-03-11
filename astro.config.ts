@@ -38,7 +38,7 @@ export default defineConfig({
 		prerenderEnvironment: 'node',
 	}),
 	build: {
-		concurrency: 4,
+		concurrency: 15,
 	},
 	env: {
 		schema: {
