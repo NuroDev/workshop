@@ -18,7 +18,7 @@
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.9.7",
-		"@astrojs/cloudflare": "https://pkg.pr.new/@astrojs/cloudflare@15711",
+		"@astrojs/cloudflare": "https://pkg.pr.new/@astrojs/cloudflare@76f3a50",
 		"@astrojs/mdx": "^5.0.0",
 		"@astrojs/preact": "^5.0.0",
 		"@astrojs/rss": "^4.0.16",
@@ -28,7 +28,7 @@
 		"@resvg/resvg-js": "^2.6.2",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.2.1",
-		"astro": "https://pkg.pr.new/astro@15711",
+		"astro": "https://pkg.pr.new/astro@76f3a50",
 		"astro-robots-txt": "^1.0.0",
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
