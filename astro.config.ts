@@ -37,9 +37,6 @@ export default defineConfig({
 		imageService: import.meta.env.PROD ? 'cloudflare' : 'passthrough',
 		prerenderEnvironment: 'node',
 	}),
-	build: {
-		concurrency: 15,
-	},
 	env: {
 		schema: {
 			DISCORD_USER_ID: envField.string({
