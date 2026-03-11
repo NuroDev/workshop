@@ -31,11 +31,10 @@ export async function getStaticPaths() {
 type Post = CollectionEntry<'posts'>;
 
 export const GET: APIRoute<Post> = async (context) => {
+	if (!context.params.slug) return new Response('Post not found', { status: 404 });
+
 	const post = await getEntry('posts', context.params.slug);
-	if (!post)
-		return new Response('Post not found', {
-			status: 404,
-		});
+	if (!post) return new Response('Post not found', { status: 404 });
 
 	return await ImageResponse(
 		OGPost({
