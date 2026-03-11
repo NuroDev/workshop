@@ -34,10 +34,6 @@
 	--color-primary-900: theme(color.blue.900);
 	--color-primary-950: theme(color.blue.950);
 
-	--font-sans:
-		Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-
 	@keyframes meteor {
 		0% {
 			transform: rotate(215deg) translateX(0);
@@ -51,6 +47,10 @@
 			opacity: 0;
 		}
 	}
+}
+
+@theme inline {
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 /*

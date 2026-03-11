@@ -37,6 +37,7 @@ export const GET: APIRoute<Post> = async (context) => {
 	if (!post) return new Response('Post not found', { status: 404 });
 
 	return await ImageResponse(
+		context,
 		OGPost({
 			context,
 			post,
