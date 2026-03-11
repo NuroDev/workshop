@@ -56,14 +56,7 @@ export default defineConfig({
 			weights: [400, 500, 600, 700],
 		},
 	],
-	integrations: [
-		mdx(),
-		preact(),
-		robotsTxt({
-			sitemap: new URL('/sitemap-index.xml', import.meta.url).href,
-		}),
-		sitemap(),
-	],
+	integrations: [mdx(), preact(), robotsTxt(), sitemap()],
 	markdown: {
 		rehypePlugins,
 		remarkPlugins,
