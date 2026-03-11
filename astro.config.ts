@@ -6,7 +6,7 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
 import robotsTxt from 'astro-robots-txt';
-import { defineConfig, envField } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import { fileTypeFromBuffer } from 'file-type';
 import type { Plugin } from 'vite';
 
@@ -45,6 +45,17 @@ export default defineConfig({
 			}),
 		},
 	},
+	fonts: [
+		{
+			cssVariable: '--font-inter',
+			formats: ['woff', 'woff2'],
+			name: 'Inter',
+			provider: fontProviders.fontsource(),
+			styles: ['normal', 'italic'],
+			subsets: ['latin'],
+			weights: [400, 500, 600, 700],
+		},
+	],
 	integrations: [
 		mdx(),
 		preact(),
