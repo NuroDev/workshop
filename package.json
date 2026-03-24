@@ -14,8 +14,8 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "^1.2.2",
-		"@scalar/hono-api-reference": "^0.10.0",
+		"@hono/zod-openapi": "^1.2.3",
+		"@scalar/hono-api-reference": "^0.10.4",
 		"@valor/database": "workspace:*",
 		"@valor/parser": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
@@ -29,7 +29,7 @@
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.12.13",
 		"@types/node": "catalog:",
-		"drizzle-kit": "^0.31.9",
+		"drizzle-kit": "^0.31.10",
 		"typescript": "catalog:",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
