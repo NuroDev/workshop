@@ -66,7 +66,10 @@ export abstract class MatchTrackerEntrypoint<
 	 * TODO: Add documentation
 	 */
 	private get _maxPollIterations(): number {
-		return (this._fullConfig.maxLifetime * 60 * 60 * 1000) / this._fullConfig.pollIntervalMs;
+		return (
+			(this._fullConfig.maxLifetime * 60 * 60 * 1000) /
+			this._fullConfig.pollIntervalMs
+		);
 	}
 
 	/**
