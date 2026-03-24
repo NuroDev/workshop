@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseMatch } from '~/parsers/match';
-import type { ParsedMatchMap } from '~/types/matches';
+import type { ParsedMatchMap } from '~/types';
 
 import MATCH_DETAIL_HTML from '../fixtures/html/match-detail.html?raw';
 

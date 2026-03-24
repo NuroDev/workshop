@@ -3,7 +3,8 @@
 	"compilerOptions": {
 		"paths": {
 			"~/*": ["./src/*"]
-		}
+		},
+		"types": ["@types/node"]
 	},
 	"include": ["src", "__tests__"]
 }
