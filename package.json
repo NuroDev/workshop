@@ -20,7 +20,8 @@
 		"build": "tsdown",
 		"dev": "tsdown --watch",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@valor/vlr-client": "workspace:*",
@@ -32,6 +33,7 @@
 		"@valor/database": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
 		"tsdown": "catalog:",
+		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}
 }
