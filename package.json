@@ -19,7 +19,8 @@
 	"scripts": {
 		"build": "tsdown",
 		"dev": "tsdown --watch",
-		"test": "vitest run"
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@hono/zod-validator": "^0.7.6",
@@ -30,6 +31,7 @@
 	"devDependencies": {
 		"msw": "^2.12.14",
 		"tsdown": "catalog:",
+		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}
 }
