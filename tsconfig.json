@@ -1,11 +1,11 @@
 {
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
-		"types": ["@cloudflare/vitest-pool-workers"],
+		"types": ["@types/node"],
 		"paths": {
 			"~/*": ["./src/*"]
 		}
 	},
-	"include": ["src", "__tests__", "worker-configuration.d.ts"],
+	"include": ["src", "worker-configuration.d.ts"],
 	"exclude": ["node_modules"]
 }

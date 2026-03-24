@@ -1,5 +1,6 @@
 import type { ParsedMatch } from '@valor/parser/types';
-import { env, introspectWorkflowInstance } from 'cloudflare:test';
+import { introspectWorkflowInstance } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
 function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
