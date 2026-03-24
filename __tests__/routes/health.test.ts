@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
 import { testClient } from 'hono/testing';
 import { describe, expect, it } from 'vitest';
 import { app } from '~/router';
