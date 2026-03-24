@@ -21,7 +21,7 @@
 		"@valor/vlr-client": "workspace:*"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260306.1",
+		"@cloudflare/workers-types": "^4.20260317.1",
 		"@types/node": "catalog:",
 		"tsdown": "catalog:",
 		"vitest": "catalog:"
