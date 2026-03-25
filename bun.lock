@@ -22,7 +22,7 @@
         "clsx": "^2.1.1",
         "date-fns": "^4.1.0",
         "file-type": "^21.3.4",
-        "lucide-preact": "^1.6.0",
+        "lucide-preact": "^1.7.0",
         "preact": "^10.29.0",
         "rehype-accessible-emojis": "^0.3.2",
         "rehype-autolink-headings": "^7.1.0",
@@ -935,7 +935,7 @@
 
     "lru-cache": ["lru-cache@11.2.6", "", {}, "sha512-ESL2CrkS/2wTPfuend7Zhkzo2u0daGJ/A2VucJOgQ/C48S/zB8MMeMHSGKYpXhIjbPxfuezITkaBH1wqv00DDQ=="],
 
-    "lucide-preact": ["lucide-preact@1.6.0", "", { "peerDependencies": { "preact": "^10.27.2" } }, "sha512-smN4DHFIa2MoD5/Fe96+IytLURY85y6i94Sra0zeV+6SIe9mmD0k1C+UnZcRijlQfZIkl7q9ui8PuXt9+es4hA=="],
+    "lucide-preact": ["lucide-preact@1.7.0", "", { "peerDependencies": { "preact": "^10.27.2" } }, "sha512-gv743hfkCH2MeUmZQ9g4+Yd+/zZyAOLuXvxWo6CUY6kMrnnoDZnnwpSZqWsEveCC9LNp+NgHkeTfztObIue+SA=="],
 
     "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
