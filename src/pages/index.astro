@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { DISCORD_USER_ID } from 'astro:env/client';
 
 import { Building } from '~/components/Widgets/Building';
 import { filterPosts } from '~/utils/content';
@@ -10,19 +11,23 @@ import Head from '~/components/Head.astro';
 import Hero from '~/components/Hero.astro';
 import List from '~/components/Widgets/List.astro';
 import Timeline from '~/components/Widgets/Timeline.astro';
+import { fetchWaidData } from '~/utils/waid';
 
-const [events, posts] = await Promise.all([
-	getCollection('events').then((events) =>
-		events
+export const prerender = false;
+
+const [events, posts, presenceData] = await Promise.all([
+	getCollection('events').then((e) =>
+		e
 			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 			.map(({ data }) => data)
 			.filter((event) => event.hidden === false),
 	),
-	getCollection('posts', filterPosts({ archived: false })).then((posts) =>
-		posts
+	getCollection('posts', filterPosts({ archived: false })).then((p) =>
+		p
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
+	fetchWaidData(DISCORD_USER_ID),
 ]);
 ---
 
@@ -35,10 +40,8 @@ const [events, posts] = await Promise.all([
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6 z-10">
 			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" href="/posts" />
 			<Timeline class="md:col-span-4 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="events" events={events} title="Events" />
-			<!-- TODO(@nurodev): Re-add server islands to add initial data -->
-			<Building client:load />
-			<!-- TODO(@nurodev): Re-add server islands to add initial data -->
-			<Music client:load />
+			<Building initial={presenceData} client:load />
+			<Music initial={presenceData} client:load />
 		</div>
 	</main>
 

@@ -1,41 +1,62 @@
+import fs from 'node:fs/promises';
+
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
-import icon from 'astro-icon';
 import robotsTxt from 'astro-robots-txt';
-import { defineConfig } from 'astro/config';
-import { base64 } from 'vite-plugin-base64';
+import { defineConfig, envField, fontProviders } from 'astro/config';
+import { fileTypeFromBuffer } from 'file-type';
+import type { Plugin } from 'vite';
 
-import { SITE_URL } from './src/constants.ts';
 import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
 
-function getSite(): string {
-	if (process.env.CF_PAGES_URL && process.env.CF_PAGES_BRANCH !== 'main')
-		return process.env.CF_PAGES_URL;
-	if (import.meta.env.SITE) return import.meta.env.SITE;
-	if (import.meta.env.DEV) return 'http://localhost:4321';
-	return SITE_URL;
+function base64(): Plugin {
+	return {
+		enforce: 'pre',
+		load: async (id) => {
+			const [path, query] = id.split('?');
+			if (!path || query !== 'base64') return null;
+
+			const buffer = await fs.readFile(path);
+			const bufferBase64 = buffer.toString('base64');
+
+			const mimeTypeResult = await fileTypeFromBuffer(buffer);
+			const mimeType = mimeTypeResult?.mime ?? 'application/octet-stream';
+
+			return `export default 'data:${mimeType};base64,${bufferBase64}';`;
+		},
+		name: 'base64',
+	};
 }
 
 // https://astro.build/config
 export default defineConfig({
 	adapter: cloudflare({
-		imageService: 'passthrough',
+		imageService: import.meta.env.PROD ? 'cloudflare-binding' : 'passthrough',
+		prerenderEnvironment: 'node',
 	}),
-	build: {
-		concurrency: 4,
+	env: {
+		schema: {
+			DISCORD_USER_ID: envField.string({
+				access: 'public',
+				context: 'client',
+			}),
+		},
 	},
-	integrations: [
-		icon(),
-		mdx(),
-		preact(),
-		robotsTxt({
-			sitemap: new URL('/sitemap-index.xml', getSite()).href,
-		}),
-		sitemap(),
+	fonts: [
+		{
+			cssVariable: '--font-inter',
+			formats: ['woff', 'woff2'],
+			name: 'Inter',
+			provider: fontProviders.fontsource(),
+			styles: ['normal', 'italic'],
+			subsets: ['latin'],
+			weights: [400, 500, 600, 700],
+		},
 	],
+	integrations: [mdx(), preact(), robotsTxt(), sitemap()],
 	markdown: {
 		rehypePlugins,
 		remarkPlugins,
@@ -43,17 +64,14 @@ export default defineConfig({
 		syntaxHighlight: false,
 	},
 	output: 'static',
+	security: {
+		csp: true,
+	},
 	server: {
 		allowedHosts: ['astro.dev.local'],
 	},
-	site: getSite(),
+	site: 'https://nuro.dev',
 	vite: {
-		optimizeDeps: {
-			exclude: ['@resvg/resvg-js'],
-		},
 		plugins: [base64(), tailwind()],
-		ssr: {
-			external: ['@resvg/resvg-js'],
-		},
 	},
 });

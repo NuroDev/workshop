@@ -2,6 +2,23 @@
  * TODO(@nurodev): Replace this with an import from the `waid` package once it's published.
  */
 
+import type { WaidData, WaidResponse } from '~/types/waid';
+
+const WAID_BASE_URL = 'https://waid.nuro.dev';
+
+export async function fetchWaidData(userId: string): Promise<WaidData | null> {
+	try {
+		const response = await fetch(`${WAID_BASE_URL}/${userId}`);
+		if (!response.ok) return null;
+
+		const json = await response.json<WaidResponse<WaidData>>();
+		return json.data ?? null;
+	} catch {
+		return null;
+	}
+}
+
+// oxlint-disable-next-line sort-keys
 export const ListenerOpCodes = {
 	Dispatch: 0,
 	Hello: 1,

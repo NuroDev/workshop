@@ -1,13 +1,23 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "site",
-	"main": "./dist/_worker.js/index.js",
-	"compatibility_date": "2025-09-26",
+	"main": "./src/worker.ts",
+	"compatibility_date": "2025-12-17",
 	"compatibility_flags": ["nodejs_compat"],
-	"assets": {
-		"binding": "ASSETS",
-		"directory": "./dist",
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "UNIVERSE",
+				"class_name": "Universe",
+			},
+		],
 	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_classes": ["Universe"],
+		},
+	],
 	"observability": {
 		"enabled": true,
 		"logs": {

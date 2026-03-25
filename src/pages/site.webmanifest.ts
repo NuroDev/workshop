@@ -7,9 +7,8 @@ export const prerender = true;
 // Note: We cannot currently load the colors from the Tailwind CSS config
 // because it the `tailwindcss/loadConfig` relies entirely on Node.js which
 // is not compatible with the Cloudflare environment.
-export const GET: APIRoute = () => {
-	return Response.json({
-		// TODO(@nurodev): Load dynamically from Tailwind CSS config
+export const GET: APIRoute = () =>
+	Response.json({
 		background_color: '#ffffff',
 		description: SITE_DESCRIPTION,
 		display: 'standalone',
@@ -17,7 +16,5 @@ export const GET: APIRoute = () => {
 		name: `${SITE_TITLE} ─ engineer`,
 		short_name: SITE_TITLE,
 		start_url: '/',
-		// TODO(@nurodev): Load dynamically from Tailwind CSS config
 		theme_color: '#ffffff',
 	} satisfies Webmanifest);
-};
