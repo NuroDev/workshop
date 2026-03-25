@@ -1,40 +1,53 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": ["typescript", "react", "jsx-a11y"],
-	"globals": {
-		"Astro": "readonly"
-	},
 	"categories": {
 		"correctness": "error",
 		"suspicious": "warn"
 	},
+	"globals": {
+		"Astro": "readonly"
+	},
+	"plugins": ["import", "jsx-a11y", "react", "typescript"],
 	"rules": {
-		"@typescript-eslint/array-type": ["warn", { "default": "generic" }],
-		"@typescript-eslint/consistent-generic-constructors": "off",
-		"@typescript-eslint/consistent-type-definitions": "off",
-		"@typescript-eslint/no-inferrable-types": "error",
-		"@typescript-eslint/prefer-as-const": "error",
-		"@typescript-eslint/prefer-enum-initializers": "error",
-		"@typescript-eslint/triple-slash-reference": "off",
-		"arrow-body-style": "off",
+		"array-type": ["warn", { "default": "generic" }],
+		"arrow-body-style": [
+			"warn",
+			"as-needed",
+			{
+				"requireReturnForObjectLiteral": false
+			}
+		],
+		"consistent-generic-constructors": "warn",
+		"consistent-type-definitions": ["warn", "interface"],
 		"curly": "off",
 		"default-param-last": "error",
-		"func-style": "off",
+		"eqeqeq": "warn",
+		"func-style": ["error", "declaration", { "allowArrowFunctions": true }],
 		"id-length": "off",
+		"import/no-named-export": "off",
+		"import/no-unassigned-import": "off",
 		"max-statements": "off",
-		"no-array-index-key": "off",
 		"no-default-export": "off",
 		"no-else-return": "error",
+		"no-inferrable-types": "error",
 		"no-magic-numbers": "off",
 		"no-param-reassign": "error",
-		"no-shadow": "off",
+		"no-shadow": "error",
 		"no-ternary": "off",
+		"no-unnecessary-template-expression": "error",
+		"prefer-as-const": "error",
+		"prefer-enum-initializers": "error",
 		"prefer-object-spread": "off",
-		"prefer-template": "off",
-		"react/no-array-index-key": "off",
+		"prefer-template": "warn",
+		"react/no-array-index-key": "warn",
 		"react/react-in-jsx-scope": "off",
+		"react/self-closing-comp": "error",
 		"sort-imports": "off",
-		"sort-keys": "off"
-	},
-	"ignorePatterns": [".astro/**/*", ".wrangler/**/*", "dist/**/*", "node_modules/**/*"]
+		"sort-keys": "warn",
+		"triple-slash-reference": "off",
+		"unicorn/filename-case": ["error", { "case": "kebabCase" }],
+		"unicorn/no-lonely-if": "error",
+		"unicorn/no-nested-ternary": "error",
+		"unicorn/switch-case-braces": "error"
+	}
 }

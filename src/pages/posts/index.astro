@@ -11,16 +11,16 @@ import Document from '~/layouts/Document.astro';
 import { filterPosts } from '~/utils/content';
 
 const [posts, archivedPosts] = await Promise.all([
-	getCollection('posts', filterPosts({ archived: false })).then((posts) =>
-		posts
+	getCollection('posts', filterPosts({ archived: false })).then((p) =>
+		p
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 
-	getCollection('posts', (post) => post.data.archived).then((posts) =>
-		posts
+	getCollection('posts', (post) => post.data.archived).then((p) =>
+		p
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, slug }) => ({ ...data, href: `/posts/${slug}` })),
+			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 ]);
 ---

@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /* @see https://github.com/tailwindlabs/tailwindcss/issues/15794 */
-@source "../components/";
+@source '../components/';
 
-@plugin "@tailwindcss/typography";
+@plugin '@tailwindcss/typography';
 
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
@@ -34,10 +34,6 @@
 	--color-primary-900: theme(color.blue.900);
 	--color-primary-950: theme(color.blue.950);
 
-	--font-sans:
-		Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-
 	@keyframes meteor {
 		0% {
 			transform: rotate(215deg) translateX(0);
@@ -51,6 +47,10 @@
 			opacity: 0;
 		}
 	}
+}
+
+@theme inline {
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
@@ -72,7 +72,7 @@
 }
 
 @utility default-focus {
-	@apply focus:outline-hidden focus:ring-3 focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+	@apply focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring-3 focus:ring-offset-2 focus:outline-hidden dark:focus:ring-offset-gray-900;
 }
 
 @utility default-transition {

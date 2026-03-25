@@ -9,5 +9,3 @@ export const SLOGAN: string | Array<string> = [
 	'Crafting unique & beautiful experiences,',
 	' one line of code at a time.',
 ];
-
-export const DISCORD_ACCOUNT_ID = '84300695947218944';

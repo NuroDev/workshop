@@ -13,7 +13,7 @@
 	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"editor.formatOnSave": true,
 
-	"oxc.fmt.configPath": ".oxfmtrc.json",
+	"oxc.fmt.configPath": ".oxfmtrc.jsonc",
 
 	"javascript.updateImportsOnFileMove.enabled": "always",
 	"javascript.preferences.importModuleSpecifier": "non-relative",

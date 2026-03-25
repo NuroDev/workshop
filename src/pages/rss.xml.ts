@@ -1,7 +1,7 @@
 import type { RSSFeedItem } from '@astrojs/rss';
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
 import { filterPosts } from '~/utils/content';
 
@@ -18,11 +18,8 @@ export const GET: APIRoute = async (context) => {
 	const lastModifiedAtMap = new Map<string, string | null>();
 	await Promise.all(
 		posts.map(async (post) => {
-			const { remarkPluginFrontmatter } = await post.render();
-			lastModifiedAtMap.set(
-				post.slug,
-				remarkPluginFrontmatter.lastModified ?? null,
-			);
+			const { remarkPluginFrontmatter } = await render(post);
+			lastModifiedAtMap.set(post.id, remarkPluginFrontmatter.lastModified ?? null);
 		}),
 	);
 
@@ -31,7 +28,7 @@ export const GET: APIRoute = async (context) => {
 		items: posts
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map((post): RSSFeedItem => {
-				const lastModifiedAt = lastModifiedAtMap.get(post.slug);
+				const lastModifiedAt = lastModifiedAtMap.get(post.id);
 
 				return {
 					// TODO(@nurodev): Remove once `@astrojs/rss` supports `lastBuildDate`
@@ -39,7 +36,7 @@ export const GET: APIRoute = async (context) => {
 						? `<lastBuildDate>${lastModifiedAt}</lastBuildDate>`
 						: undefined,
 					description: post.data.description,
-					link: new URL(`/posts/${post.slug}`, context.site).href,
+					link: new URL(`/posts/${post.id}`, context.site).href,
 					pubDate: post.data.publishedAt,
 					title: post.data.title,
 				};

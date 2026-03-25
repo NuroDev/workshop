@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { format } from 'date-fns';
+import { render } from 'astro:content';
 import { ArrowLeft } from 'lucide-preact';
 
 import Avatar from '~/components/Avatar.astro';
@@ -33,7 +34,7 @@ export async function getStaticPaths() {
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			// Map to paths
 			.map((props) => ({
-				params: { slug: props.slug },
+				params: { slug: props.id },
 				props,
 			}))
 	);
@@ -41,8 +42,8 @@ export async function getStaticPaths() {
 
 export type Props = CollectionEntry<'posts'>;
 
-const { render: renderPost, data: post, slug } = Astro.props;
-const { Content } = await renderPost();
+const { data: post, id } = Astro.props;
+const { Content } = await render(Astro.props);
 
 const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as LucideIcon;
 ---
@@ -51,7 +52,7 @@ const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as Lu
 	title={`${post.title} ─ ${SITE_TITLE}`}
 	description={post.description}
 	publishedAt={post.publishedAt.toISOString()}
-	image={new URL(`/posts/${slug}/og.png`, Astro.site).href}
+	image={new URL(`/posts/${id}/og.png`, Astro.site).href}
 	type='article'
 />
 
@@ -74,7 +75,7 @@ const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as Lu
 					
 					<hr class="border-2 border-gray-100 dark:border-gray-900 rounded-full grow" />
 
-					<a class="h-12 w-12 rounded-full default-transition default-focus" href="/">
+					<a class="h-12 w-12 rounded-full default-transition default-focus" href="/" transition:name='avatar'>
 						<Avatar className="h-12 w-12" />
 					</a>
 				</div>
@@ -106,7 +107,6 @@ const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as Lu
 			<a
 				class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md px-3 py-1 text-sm font-semibold text-gray-400 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 hover:text-gray-500 dark:hover:text-gray-400'
 				href='/'
-				data-astro-reload
 			>
 				<ArrowLeft
 					class='w-4 h-4 default-transition transform group-hover:-translate-x-1 group-hover:text-gray-500 dark:group-hover:text-gray-400'

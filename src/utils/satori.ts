@@ -1,12 +1,13 @@
-import type { ResvgRenderOptions } from '@resvg/resvg-js';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { Resvg } from '@resvg/resvg-js';
+import { fontData } from 'astro:assets';
 import type { JSX } from 'preact/jsx-runtime';
-import type { SatoriOptions } from 'satori';
+import type { FontStyle, FontWeight, SatoriOptions } from 'satori';
 import satori from 'satori';
 
-// TODO(@nurodev): Replace with local Inter font url
-const DEFAULT_FONT_DOWNLOAD_URL =
-	'https://og-playground.vercel.app/inter-latin-ext-700-normal.woff';
+type FontOptions = SatoriOptions['fonts'][number];
 
 interface ImageResponseOptions {
 	/**
@@ -21,7 +22,7 @@ interface ImageResponseOptions {
 	 *
 	 * @default Noto Sans Latin Regular.
 	 */
-	fonts?: SatoriOptions['fonts'];
+	fonts?: Array<FontOptions>;
 
 	/**
 	 * The height of the image.
@@ -36,6 +37,47 @@ interface ImageResponseOptions {
 	 * @default 1200
 	 */
 	width?: number;
+}
+
+async function loadAstroFontsToSatori(): Promise<Array<FontOptions>> {
+	const distClientDir = join(process.cwd(), 'dist', 'client');
+
+	return await Promise.all(
+		Object.entries(fontData)
+			.map(([fontVarName, fonts]) => {
+				const lowercaseFontName = fontVarName
+					.split('--font-')
+					.filter(Boolean)[0] as string;
+				const fontName =
+					lowercaseFontName.charAt(0).toUpperCase() +
+					lowercaseFontName.slice(1);
+
+				return fonts.map(async ({ src, style, weight }) => {
+					const parsedWeight = weight ? Number.parseInt(weight) : undefined;
+
+					const woffSrc = src.find((s) => s.format === 'woff');
+					if (!woffSrc)
+						throw new Error(
+							`No \`woff\` formatted font found \`${fontVarName}\`. Make sure to add it to your Astro font's required \`formats\` array.`,
+						);
+
+					// TODO(@nurodev): Switch to using `getFontBuffer` when it's re-added
+					const relativePath = woffSrc.url.startsWith('/')
+						? woffSrc.url.slice(1)
+						: woffSrc.url;
+					const filePath = join(distClientDir, relativePath);
+					const data = await readFile(filePath);
+
+					return {
+						data: data.buffer,
+						name: fontName,
+						style: style as FontStyle,
+						weight: parsedWeight as FontWeight,
+					};
+				});
+			})
+			.flat(),
+	);
 }
 
 /**
@@ -55,7 +97,7 @@ interface ImageResponseOptions {
  *
  * @example
  * ```ts
- * export const GET = async (context) => {
+ * export const GET = async () => {
  * 	return await ImageResponse(<div><h1>Hello World</h1></div>, {
  * 		height: 630,
  * 		width: 1200,
@@ -69,35 +111,23 @@ export async function ImageResponse(
 	element: JSX.Element,
 	options: ImageResponseOptions = {},
 ): Promise<Response> {
-	const {
-		fonts = [
-			{
-				data: await fetch(DEFAULT_FONT_DOWNLOAD_URL).then((res) =>
-					res.arrayBuffer(),
-				),
-				name: 'Inter',
-				style: 'normal',
-			},
-		],
-		height = 630,
-		width = 1200,
-		...rest
-	} = options;
+	const { fonts, height = 630, width = 1200, ...rest } = options;
 
 	const svg = await satori(element, {
-		fonts,
+		fonts: fonts ?? (await loadAstroFontsToSatori()),
 		height,
 		width,
 		...rest,
 	});
 
-	const resvgOptions = {
+	const image = new Resvg(svg, {
 		fitTo: {
 			mode: 'width',
 			value: width,
 		},
-	} satisfies ResvgRenderOptions;
-	const image = new Resvg(svg, resvgOptions).render().asPng() as unknown as ArrayBuffer;
+	})
+		.render()
+		.asPng() as unknown as ArrayBuffer;
 
 	const cacheControl = import.meta.env.DEV
 		? 'no-cache, no-store'
