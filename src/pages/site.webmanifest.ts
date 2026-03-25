@@ -9,7 +9,6 @@ export const prerender = true;
 // is not compatible with the Cloudflare environment.
 export const GET: APIRoute = () =>
 	Response.json({
-		// TODO(@nurodev): Load dynamically from Tailwind CSS config
 		background_color: '#ffffff',
 		description: SITE_DESCRIPTION,
 		display: 'standalone',
@@ -17,6 +16,5 @@ export const GET: APIRoute = () =>
 		name: `${SITE_TITLE} ─ engineer`,
 		short_name: SITE_TITLE,
 		start_url: '/',
-		// TODO(@nurodev): Load dynamically from Tailwind CSS config
 		theme_color: '#ffffff',
 	} satisfies Webmanifest);
