@@ -54,8 +54,8 @@ export const SelectEventSchema = createSelectSchema(events, {
 		}),
 	tier: (s) =>
 		s.openapi({
-			description: 'Event tier (S, A, B, C, D)',
-			example: 'S',
+			description: 'Event tier: vct, vcl, t3, game_changers, collegiate, offseason',
+			example: 'vct',
 		}),
 	title: (s) =>
 		s.min(1).openapi({

@@ -42,6 +42,7 @@ export async function upsertMatchData(detail: Match): Promise<void> {
 		.values({
 			bestOf: detail.bestOf,
 			createdAt: now,
+			eventId: detail.eventId,
 			id: detail.id,
 			patch: detail.patch,
 			scheduledAt: detail.scheduledAt,
@@ -56,6 +57,7 @@ export async function upsertMatchData(detail: Match): Promise<void> {
 		.onConflictDoUpdate({
 			set: {
 				bestOf: detail.bestOf,
+				eventId: detail.eventId,
 				patch: detail.patch,
 				scheduledAt: detail.scheduledAt,
 				scoreTeam1: detail.team1.score,
