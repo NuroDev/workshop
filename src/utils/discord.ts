@@ -1,3 +1,4 @@
+import { MatchStatus } from '@valor/database';
 import type { Match } from '@valor/workflows';
 
 interface DiscordEmbedField {
@@ -30,6 +31,12 @@ interface DiscordEmbed {
 	url?: string;
 }
 
+const READABLE_EVENT_STATUS = {
+	completed: 'Match Complete',
+	live: 'Match Started',
+	upcoming: 'Upcoming Match',
+} satisfies Record<MatchStatus, string>;
+
 export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 	const fields = new Array<DiscordEmbedField>();
 
@@ -39,29 +46,75 @@ export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 			value: String(match.bestOf),
 		});
 
-	// TODO: Add more event details
-	// TODO: Add a ling to the dynamically generated OpenGraoh image
+	if (match.scheduledAt) {
+		const unix = Math.floor(new Date(match.scheduledAt).getTime() / 1000);
+		fields.push({
+			name: 'Scheduled',
+			value: `<t:${unix}:F>`,
+		});
+	}
 
-	return {
+	if (match.patch)
+		fields.push({
+			inline: true,
+			name: 'Patch',
+			value: match.patch,
+		});
+
+	if (match.team1.score !== undefined || match.team2.score !== undefined) {
+		fields.push(
+			{
+				inline: true,
+				name: match.team1.name,
+				value: String(match.team1.score ?? 0),
+			},
+			{
+				inline: true,
+				name: match.team2.name,
+				value: String(match.team2.score ?? 0),
+			},
+			{
+				inline: true,
+				name: '',
+				value: '',
+			},
+		);
+	}
+
+	for (const map of match.maps) {
+		fields.push({
+			inline: true,
+			name: map.mapName ?? `Map ${map.mapNumber}`,
+			value: formatMapScore(map.team1Score, map.team2Score),
+		});
+	}
+
+	const embed: DiscordEmbed = {
 		author: {
-			// TODO: Add `icon_url` with event icon
-			name: 'VLR.gg',
+			icon_url: match.eventLogo,
+			name: match.eventName ?? 'VLR.gg',
 		},
 		color: 0xfe5360,
 		fields,
 		footer: {
-			text: 'Match Started',
+			text: READABLE_EVENT_STATUS[match.status],
 		},
 		timestamp: new Date().toISOString(),
 		title: `${match.team1.name} vs ${match.team2.name}`,
 		url: match.url,
 	};
+
+	return embed;
+}
+
+/** Formats a map's final score, e.g. `13-2` */
+function formatMapScore(t1: { total?: number }, t2: { total?: number }): string {
+	return `${t1.total ?? '?'}-${t2.total ?? '?'}`;
 }
 
 export function buildMatchCompleteEmbed(match: Match): DiscordEmbed {
 	const t1Score = match.team1.score ?? 0;
 	const t2Score = match.team2.score ?? 0;
-	const _winner = t1Score > t2Score ? match.team1.name : match.team2.name;
 
 	const fields = new Array<DiscordEmbedField>(
 		{
@@ -81,32 +134,26 @@ export function buildMatchCompleteEmbed(match: Match): DiscordEmbed {
 		},
 	);
 
-	// Map results as inline fields for compact layout
-	if (match.maps.length > 0) {
-		for (const map of match.maps) {
-			fields.push({
-				inline: true,
-				name: map.mapName ?? `Map ${map.mapNumber}`,
-				value: `${map.team1Score.total ?? '?'} - ${map.team2Score.total ?? '?'}`,
-			});
-		}
+	for (const map of match.maps) {
+		fields.push({
+			inline: true,
+			name: map.mapName ?? `Map ${map.mapNumber}`,
+			value: formatMapScore(map.team1Score, map.team2Score),
+		});
 	}
-
-	// TODO: Add more event details
-	// TODO: Add a ling to the dynamically generated OpenGraoh image
 
 	return {
 		author: {
-			// TODO: Add `icon_url` with event icon
-			name: 'VLR.gg',
+			icon_url: match.eventLogo,
+			name: match.eventName ?? 'VLR.gg',
 		},
 		color: 0xfe5360,
+		fields,
 		footer: {
 			text: 'Match Complete',
 		},
-		fields,
-		title: `${match.team1.name} vs ${match.team2.name}`,
 		timestamp: new Date().toISOString(),
+		title: `${match.team1.name} vs ${match.team2.name}`,
 		url: match.url,
 	};
 }
