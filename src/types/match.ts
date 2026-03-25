@@ -20,6 +20,10 @@ export interface ParsedMatch {
 	 */
 	bestOf?: number;
 	/**
+	 * VLR.gg event ID parsed from the match header event link
+	 */
+	eventId?: number;
+	/**
 	 * VLR.gg match ID
 	 */
 	id: number;

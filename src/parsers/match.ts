@@ -51,6 +51,13 @@ export function parseMatch(
 			return Result.err(new Error('Match header not found'));
 		}
 
+		// Event ID
+		const eventLink = querySelector(doc, 'a.match-header-event');
+		const eventHref = eventLink ? getAttribute(eventLink, 'href') : undefined;
+		const eventId = eventHref
+			? (extractIdFromUrl(eventHref) ?? undefined)
+			: undefined;
+
 		// Patch
 		const headerDate = querySelector(header, 'div.match-header-date');
 		let patch: string | undefined;
@@ -184,6 +191,7 @@ export function parseMatch(
 
 		return Result.ok({
 			bestOf,
+			eventId,
 			id: matchId,
 			maps,
 			patch,

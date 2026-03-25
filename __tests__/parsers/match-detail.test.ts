@@ -16,6 +16,7 @@ describe('parseMatchDetail', () => {
 		const match = result.unwrap();
 		expect(match).toMatchObject({
 			bestOf: 3,
+			eventId: 2787,
 			id: 608883,
 			patch: '12.02',
 			scheduledAt: '2026-02-11T20:00:00.000Z',
