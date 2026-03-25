@@ -58,6 +58,34 @@ export function parseMatch(
 			? (extractIdFromUrl(eventHref) ?? undefined)
 			: undefined;
 
+		// Event metadata
+		let eventLogo: string | undefined;
+		let eventName: string | undefined;
+		let eventSeries: string | undefined;
+		if (eventLink) {
+			const eventImg = querySelector(eventLink, 'img');
+			eventLogo = normalizeUrl(getAttribute(eventImg, 'src')) ?? undefined;
+
+			// Event series is in a specifically-classed div — extract it first
+			const seriesDiv = querySelector(eventLink, 'div.match-header-event-series');
+			eventSeries = normalizeText(getText(seriesDiv)) || undefined;
+
+			// Event name is in the first non-series div inside the container div
+			// Structure: <a><img/><div><div style="font-weight:700">Name</div><div class="...series">Series</div></div></a>
+			const allDivs = querySelectorAll(eventLink, 'div');
+			for (const div of allDivs) {
+				const cls = getAttribute(div, 'class') ?? '';
+				if (cls.includes('match-header-event-series')) continue;
+
+				// Skip the container div whose text includes the series text
+				const text = normalizeText(getText(div));
+				if (text && (!eventSeries || !text.includes(eventSeries))) {
+					eventName = text;
+					break;
+				}
+			}
+		}
+
 		// Patch
 		const headerDate = querySelector(header, 'div.match-header-date');
 		let patch: string | undefined;
@@ -192,6 +220,9 @@ export function parseMatch(
 		return Result.ok({
 			bestOf,
 			eventId,
+			eventLogo,
+			eventName,
+			eventSeries,
 			id: matchId,
 			maps,
 			patch,

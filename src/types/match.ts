@@ -24,6 +24,18 @@ export interface ParsedMatch {
 	 */
 	eventId?: number;
 	/**
+	 * Event logo URL parsed from the match header event link
+	 */
+	eventLogo?: string;
+	/**
+	 * Event name parsed from the match header event link
+	 */
+	eventName?: string;
+	/**
+	 * Event series/phase parsed from the match header event link (e.g. "Regular Phase: Week 3")
+	 */
+	eventSeries?: string;
+	/**
 	 * VLR.gg match ID
 	 */
 	id: number;

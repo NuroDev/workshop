@@ -17,6 +17,9 @@ describe('parseMatchDetail', () => {
 		expect(match).toMatchObject({
 			bestOf: 3,
 			eventId: 2787,
+			eventLogo: 'https://owcdn.net/img/66203e302897c.png',
+			eventName: 'Challengers 2026: Brazil Gamers Club Stage 1',
+			eventSeries: 'Regular Phase: Week 3',
 			id: 608883,
 			patch: '12.02',
 			scheduledAt: '2026-02-11T20:00:00.000Z',
