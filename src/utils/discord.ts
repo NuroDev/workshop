@@ -97,7 +97,7 @@ export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 		color: 0xfe5360,
 		fields,
 		footer: {
-			text: READABLE_EVENT_STATUS[match.status],
+			text: READABLE_EVENT_STATUS.live,
 		},
 		timestamp: new Date().toISOString(),
 		title: `${match.team1.name} vs ${match.team2.name}`,
@@ -150,7 +150,7 @@ export function buildMatchCompleteEmbed(match: Match): DiscordEmbed {
 		color: 0xfe5360,
 		fields,
 		footer: {
-			text: 'Match Complete',
+			text: READABLE_EVENT_STATUS.completed,
 		},
 		timestamp: new Date().toISOString(),
 		title: `${match.team1.name} vs ${match.team2.name}`,
