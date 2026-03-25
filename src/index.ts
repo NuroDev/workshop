@@ -32,7 +32,7 @@ export abstract class MatchTrackerEntrypoint<
 	 * Throws on fetch or parse failure (workflow step retries handle errors).
 	 */
 	private async _fetchMatchData(matchId: number): Promise<Match> {
-		console.debug(`${this._tag} Fetching match data: ${matchId}`);
+		console.debug(`${this._tag} Fetching match`);
 
 		const response = await vlr[':id'].$get({
 			param: {
@@ -47,7 +47,7 @@ export abstract class MatchTrackerEntrypoint<
 
 		const html = await response.text();
 
-		console.debug(`${this._tag} Received ${html.length} bytes for match ${matchId}`);
+		console.debug(`${this._tag} Received ${html.length} bytes`);
 
 		const result = parseMatch(html, matchId);
 		if (result.isErr()) throw result.error;
@@ -181,7 +181,7 @@ export abstract class MatchTrackerEntrypoint<
 			console.warn(`${this._tag} No lifecycle hooks overridden`);
 		}
 
-		console.debug(`${this._tag} Starting workflow for match: ${this.matchId}`);
+		console.debug(`${this._tag} Starting workflow`);
 
 		// ----- Initial fetch -----
 		const match = await step.do('fetch-initial', this._retryConfig, async () =>
