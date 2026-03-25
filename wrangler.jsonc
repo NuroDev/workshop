@@ -17,6 +17,7 @@
 			"enabled": true,
 		},
 	},
+	"preview_urls": true,
 	"route": {
 		"custom_domain": true,
 		"pattern": "nuro.dev",
