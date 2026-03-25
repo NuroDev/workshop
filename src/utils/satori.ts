@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { Resvg } from '@resvg/resvg-js';
-import type { APIContext } from 'astro';
 import { fontData } from 'astro:assets';
 import type { JSX } from 'preact/jsx-runtime';
 import type { FontStyle, FontWeight, SatoriOptions } from 'satori';
@@ -37,7 +39,9 @@ interface ImageResponseOptions {
 	width?: number;
 }
 
-async function loadAstroFontsToSatori(context: APIContext): Promise<Array<FontOptions>> {
+async function loadAstroFontsToSatori(): Promise<Array<FontOptions>> {
+	const distClientDir = join(process.cwd(), 'dist', 'client');
+
 	return await Promise.all(
 		Object.entries(fontData)
 			.map(([fontVarName, fonts]) => {
@@ -57,24 +61,19 @@ async function loadAstroFontsToSatori(context: APIContext): Promise<Array<FontOp
 							`No \`woff\` formatted font found \`${fontVarName}\`. Make sure to add it to your Astro font's required \`formats\` array.`,
 						);
 
-					try {
-						const url = new URL(woffSrc.url, context.url.origin);
-						const response = await fetch(url);
-						const arrayBuffer = await response.arrayBuffer();
+					// TODO(@nurodev): Switch to using `getFontBuffer` when it's re-added
+					const relativePath = woffSrc.url.startsWith('/')
+						? woffSrc.url.slice(1)
+						: woffSrc.url;
+					const filePath = join(distClientDir, relativePath);
+					const data = await readFile(filePath);
 
-						return {
-							data: arrayBuffer,
-							name: fontName,
-							style: style as FontStyle,
-							weight: parsedWeight as FontWeight,
-						};
-					} catch (error) {
-						if (error instanceof Error) throw error;
-
-						throw new Error('Unknown error when trying to fetch font data', {
-							cause: error,
-						});
-					}
+					return {
+						data: data.buffer,
+						name: fontName,
+						style: style as FontStyle,
+						weight: parsedWeight as FontWeight,
+					};
 				});
 			})
 			.flat(),
@@ -93,13 +92,12 @@ async function loadAstroFontsToSatori(context: APIContext): Promise<Array<FontOp
  * @see https://www.knaap.dev/posts/dynamic-og-images-with-any-static-site-generator/
  * @see https://blog.otterlord.dev/posts/dynamic-opengraph/
  *
- * @param context - The Astro request handler context.
  * @param element - The JSX element to render.
  * @param options - The options to use when rendering the image.
  *
  * @example
  * ```ts
- * export const GET = async (context) => {
+ * export const GET = async () => {
  * 	return await ImageResponse(<div><h1>Hello World</h1></div>, {
  * 		height: 630,
  * 		width: 1200,
@@ -110,14 +108,13 @@ async function loadAstroFontsToSatori(context: APIContext): Promise<Array<FontOp
  * @returns A `Response` containing the rendered image.
  */
 export async function ImageResponse(
-	context: APIContext,
 	element: JSX.Element,
 	options: ImageResponseOptions = {},
 ): Promise<Response> {
 	const { fonts, height = 630, width = 1200, ...rest } = options;
 
 	const svg = await satori(element, {
-		fonts: fonts ?? (await loadAstroFontsToSatori(context)),
+		fonts: fonts ?? (await loadAstroFontsToSatori()),
 		height,
 		width,
 		...rest,
