@@ -1,7 +1,7 @@
 import { relations } from 'drizzle-orm';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-import { EVENT_STATUSES } from '../enums';
+import { EVENT_STATUSES, EVENT_TIERS } from '../enums';
 import { matches } from './matches';
 
 export const events = sqliteTable('events', {
@@ -15,7 +15,7 @@ export const events = sqliteTable('events', {
 	prize: text('prize'),
 	region: text('region'),
 	status: text('status', { enum: EVENT_STATUSES }),
-	tier: text('tier'),
+	tier: text('tier', { enum: EVENT_TIERS }),
 	title: text('title').notNull(),
 	updatedAt: integer('updated_at', { mode: 'timestamp' })
 		.notNull()
