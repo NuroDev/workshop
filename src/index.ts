@@ -6,12 +6,12 @@ import {
 	buildMatchStartEmbed,
 	sendDiscordEmbed,
 } from '~/utils/discord';
-import { upsertMatchData } from '~/utils/upsert-match';
+// import { upsertMatchData } from '~/utils/upsert-match';
 
 export class MatchTrackerWorkflow extends MatchTrackerEntrypoint {
-	async onInit(ctx: MatchTrackerContext): Promise<void> {
-		await upsertMatchData(ctx.match);
-	}
+	// async onInit(ctx: MatchTrackerContext): Promise<void> {
+	// 	await upsertMatchData(ctx.match);
+	// }
 
 	async onMatchStart(ctx: MatchTrackerContext): Promise<void> {
 		await sendDiscordEmbed(
@@ -20,18 +20,17 @@ export class MatchTrackerWorkflow extends MatchTrackerEntrypoint {
 		);
 	}
 
-	async onMatchUpdate(ctx: MatchTrackerContext): Promise<void> {
-		await upsertMatchData(ctx.match);
-	}
+	// async onMatchUpdate(ctx: MatchTrackerContext): Promise<void> {
+	// 	await upsertMatchData(ctx.match);
+	// }
 
 	async onMatchComplete(ctx: MatchTrackerContext): Promise<void> {
-		await Promise.all([
-			upsertMatchData(ctx.match),
-			sendDiscordEmbed(
-				this.env.DISCORD_WEBHOOK_URL,
-				buildMatchCompleteEmbed(ctx.match),
-			),
-		]);
+		// await upsertMatchData(ctx.match);
+
+		await sendDiscordEmbed(
+			this.env.DISCORD_WEBHOOK_URL,
+			buildMatchCompleteEmbed(ctx.match),
+		);
 	}
 }
 
