@@ -8,11 +8,6 @@ import {
 } from '~/utils/discord';
 import { upsertMatchData } from '~/utils/upsert-match';
 
-export default {
-	fetch: app.fetch,
-	scheduled: scheduled.process,
-} satisfies ExportedHandler<Env>;
-
 export class MatchTrackerWorkflow extends MatchTrackerEntrypoint {
 	async onInit(ctx: MatchTrackerContext): Promise<void> {
 		await upsertMatchData(ctx.match);
@@ -39,3 +34,8 @@ export class MatchTrackerWorkflow extends MatchTrackerEntrypoint {
 		]);
 	}
 }
+
+export default {
+	fetch: app.fetch,
+	scheduled: scheduled.process,
+} satisfies ExportedHandler<Env>;
