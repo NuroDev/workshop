@@ -1,0 +1,51 @@
+# Workshop
+
+Bun + Turborepo monorepo for Cloudflare Workers and shared packages.
+
+## Setup
+
+```bash
+# Install dependencies
+bun install
+```
+
+Requires [Bun](https://bun.sh/) v1.3.10+.
+
+## Project Structure
+
+```
+workshop/
+├── packages/
+│   ├── @nurodev/          # Shared libraries
+│   └── @valor/            # Valor-specific packages
+│       ├── database/
+│       ├── parser/
+│       ├── vlr-client/
+│       └── workflows/
+└── workers/
+    ├── site/              # Site worker
+    └── valor/             # Valor worker
+```
+
+## Commands
+
+| Command              | Description                                  |
+| -------------------- | -------------------------------------------- |
+| `bun run build`      | Build all packages via Turborepo             |
+| `bun run cf-typegen` | Generate Cloudflare Worker type definitions  |
+| `bun run check`      | Run format check (oxfmt) + lint (oxlint)     |
+| `bun run dev`        | Run dev servers for all packages             |
+| `bun run format`     | Auto-format with oxfmt                       |
+| `bun run lint`       | Auto-fix lint issues with oxlint             |
+| `bun run test`       | Run tests with Vitest                        |
+| `bun run typecheck`  | TypeScript type checking across all packages |
+
+## Toolchain
+
+- **Package manager** — [Bun](https://bun.sh/)
+- **Monorepo** — [Turborepo](https://turbo.build/)
+- **Language** — [TypeScript](https://www.typescriptlang.org/) (strict mode)
+- **Formatter** — [oxfmt](https://oxc.rs/)
+- **Linter** — [oxlint](https://oxc.rs/)
+- **Build (libraries)** — [tsdown](https://github.com/nicepkg/tsdown)
+- **Workers** — [Wrangler](https://developers.cloudflare.com/workers/wrangler/)
