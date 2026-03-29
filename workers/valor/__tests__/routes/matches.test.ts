@@ -12,8 +12,8 @@ function createMatch(
 ) {
 	return {
 		id,
-		url: `/match/${id}/team-a-vs-team-b`,
 		status: 'completed' as const,
+		url: `/match/${id}/team-a-vs-team-b`,
 		...overrides,
 	};
 }
@@ -230,16 +230,16 @@ describe('routes', () => {
 				]),
 				db.insert(schema.matches).values([
 					createMatch(1, {
-						status: 'completed',
 						eventId: 100,
+						status: 'completed',
 					}),
 					createMatch(2, {
-						status: 'live',
 						eventId: 100,
+						status: 'live',
 					}),
 					createMatch(3, {
-						status: 'completed',
 						eventId: 200,
+						status: 'completed',
 					}),
 				]),
 			]);
@@ -441,12 +441,12 @@ describe('routes', () => {
 			await db.batch([
 				db.insert(schema.teams).values([
 					createTeam(10, {
-						name: 'Sentinels',
 						logo: 'https://example.com/sen.png',
+						name: 'Sentinels',
 					}),
 					createTeam(20, {
-						name: 'Fnatic',
 						logo: 'https://example.com/fnc.png',
+						name: 'Fnatic',
 					}),
 				]),
 				db.insert(schema.events).values([
@@ -713,18 +713,18 @@ describe('routes', () => {
 
 			// Team and event relations
 			expect(data?.team1).toMatchObject({
-				name: 'Sentinels',
 				id: 10,
+				name: 'Sentinels',
 			});
 			expect(data?.team2).toMatchObject({
-				name: 'Fnatic',
 				id: 20,
+				name: 'Fnatic',
 			});
 			expect(data?.scoreTeam1).toBe(2);
 			expect(data?.scoreTeam2).toBe(1);
 			expect(data?.event).toMatchObject({
-				title: 'Masters',
 				id: 100,
+				title: 'Masters',
 			});
 
 			// Maps

@@ -9,7 +9,7 @@ export default defineConfig({
 		},
 	},
 	test: {
-		name: '@valor/parser',
 		include: ['__tests__/**/*.test.ts'],
+		name: '@valor/parser',
 	},
 });

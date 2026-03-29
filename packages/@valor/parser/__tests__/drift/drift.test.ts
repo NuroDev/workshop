@@ -41,8 +41,5 @@ describe.skipIf(!online)('HTML drift detection', () => {
 
 function formatFailures(failures: Array<{ selector: string; reason: string }>): string {
 	if (failures.length === 0) return '';
-	return (
-		'Selector failures:\n' +
-		failures.map((f) => `  - "${f.selector}": ${f.reason}`).join('\n')
-	);
+	return `Selector failures:\n${failures.map((f) => `  - "${f.selector}": ${f.reason}`).join('\n')}`;
 }

@@ -280,22 +280,6 @@ export const trackMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 		middleware: [bearerAuth()],
 		path: '/matches/track',
 		responses: {
-			401: {
-				content: {
-					'application/json': {
-						schema: ErrorResponseSchema,
-					},
-				},
-				description: 'Missing or invalid Authorization header',
-			},
-			403: {
-				content: {
-					'application/json': {
-						schema: ErrorResponseSchema,
-					},
-				},
-				description: 'Invalid token',
-			},
 			200: {
 				content: {
 					'application/json': {
@@ -311,6 +295,22 @@ export const trackMatchesRoute = new OpenAPIHono<Context>({ defaultHook }).opena
 					},
 				},
 				description: 'Successful Response',
+			},
+			401: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Missing or invalid Authorization header',
+			},
+			403: {
+				content: {
+					'application/json': {
+						schema: ErrorResponseSchema,
+					},
+				},
+				description: 'Invalid token',
 			},
 			500: {
 				content: {

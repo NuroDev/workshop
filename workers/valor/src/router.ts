@@ -37,12 +37,12 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 			version: '1.0.0',
 		},
 		openapi: '3.1.0',
+		security: [],
 		servers: [
 			{
 				url: new URL(c.req.url).origin,
 			},
 		],
-		security: [],
 	}))
 	.get(
 		'/',
