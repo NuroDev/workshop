@@ -28,6 +28,10 @@
 		"lint": {
 			"outputs": []
 		},
+		"test": {
+			"dependsOn": ["build"],
+			"cache": false
+		},
 		"typecheck": {
 			"dependsOn": ["^build"],
 			"outputs": []
