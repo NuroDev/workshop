@@ -1,0 +1,157 @@
+@reference "./global.css";
+
+code[data-theme*=' '],
+code[data-theme*=' '] span {
+	/* Note: We don't apply the background color CSS var here as we are using our own custom color palette */
+	/* https://rehype-pretty.pages.dev/#multiple-themes-dark-and-light-mode */
+	@apply !bg-transparent;
+	color: var(--shiki-light);
+	/* background-color: var(--shiki-light-bg); */
+}
+
+figcaption + pre {
+	@apply !rounded-t-none border border-gray-100/25;
+}
+
+.prose pre,
+[data-rehype-pretty-code-figure] pre {
+	@apply !bg-gray-100/25;
+	@apply border border-gray-100;
+}
+
+[data-rehype-pretty-code-title] {
+	@apply inline-flex w-full items-center rounded-t-md border border-b-0 p-3 text-sm font-medium tracking-wide;
+	@apply border-gray-100 bg-gray-100/25 text-gray-400;
+}
+
+.prose h1 > a,
+.prose h2 > a,
+.prose h3 > a,
+.prose h4 > a,
+.prose h5 > a,
+.prose h6 > a {
+	@apply float-left -ml-5 rounded-md border-none no-underline opacity-0 hover:opacity-100;
+
+	@apply transition duration-300 ease-in-out;
+
+	@apply !text-gray-900;
+
+	.icon-link:before {
+		content: '#';
+	}
+}
+
+.prose a {
+	/* default-transition */
+	@apply transition duration-300 ease-in-out;
+	/* default-focus */
+	@apply focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-900;
+}
+
+@media (prefers-color-scheme: dark) {
+	code[data-theme*=' '],
+	code[data-theme*=' '] span {
+		color: var(--shiki-dark);
+		/* background-color: var(--shiki-dark-bg); */
+	}
+
+	.prose pre,
+	[data-rehype-pretty-code-figure] pre {
+		@apply border-gray-800 !bg-gray-900;
+	}
+
+	[data-rehype-pretty-code-title] {
+		@apply border-gray-800 bg-gray-900 text-gray-400;
+	}
+
+	.prose h1 > a,
+	.prose h2 > a,
+	.prose h3 > a,
+	.prose h4 > a,
+	.prose h5 > a,
+	.prose h6 > a {
+		@apply !text-white;
+	}
+
+	figcaption[data-language='astro'] {
+		&::before {
+			content: url('/logos/astro-dark.svg') !important;
+		}
+	}
+
+	figcaption[data-language='rs'],
+	figcaption[data-language='rust'] {
+		&::before {
+			@apply invert;
+		}
+	}
+
+	figure pre[data-language='sh'],
+	figure pre[data-language='bash'],
+	figure pre[data-language='zsh'] {
+		&::before {
+			@apply text-white;
+		}
+	}
+}
+
+/** ------------------------------------------------------------------------------ */
+
+figcaption[data-language='js'],
+figcaption[data-language='javascript'] {
+	&::before {
+		@apply mr-2 h-4 w-4;
+		content: url('/logos/javascript.svg');
+	}
+}
+
+figcaption[data-language='ts'],
+figcaption[data-language='typescript'] {
+	&::before {
+		@apply mr-2 h-4 w-4;
+		content: url('/logos/typescript.svg');
+	}
+}
+
+figcaption[data-language='jsx'],
+figcaption[data-language='tsx'] {
+	&::before {
+		@apply mr-2 h-4 w-4;
+		content: url('/logos/react.svg');
+	}
+}
+
+figcaption[data-language='rs'],
+figcaption[data-language='rust'] {
+	&::before {
+		@apply mr-2 h-4 w-4;
+		content: url('/logos/rust.svg');
+	}
+}
+
+figcaption[data-language='astro'] {
+	&::before {
+		@apply mr-2 h-4 w-4;
+		content: url('/logos/astro-light.svg');
+	}
+}
+
+figcaption[data-language='go'] {
+	&::before {
+		@apply mr-2 h-4 w-4;
+		content: url('/logos/go.svg');
+	}
+}
+
+figure pre[data-language='sh'],
+figure pre[data-language='bash'],
+figure pre[data-language='zsh'] {
+	& {
+		@apply flex;
+	}
+
+	&::before {
+		@apply mr-2 inline-flex items-start justify-center font-bold text-gray-300;
+		content: '$';
+	}
+}
