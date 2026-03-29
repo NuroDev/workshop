@@ -391,10 +391,10 @@ export abstract class MatchTrackerEntrypoint<
 				const currentMapNumber = this._getActiveMapNumber(latest);
 				if (currentMapNumber > previousMapNumber) {
 					await this.onMapChange!({
-						match: latest,
-						step,
-						previousMapNumber,
 						currentMapNumber,
+						match: latest,
+						previousMapNumber,
+						step,
 					});
 					previousMapNumber = currentMapNumber;
 				}

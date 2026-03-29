@@ -4,9 +4,9 @@ import { CacheTTL } from '~/constants';
 import type { Context } from '~/types';
 
 const MAPPED_CACHE_CONTROL_HEADER = {
-	upcoming: `public, max-age=${CacheTTL.UPCOMING}, s-maxage=${CacheTTL.UPCOMING}, stale-while-revalidate=${CacheTTL.UPCOMING_SWR}`,
-	live: 'no-store, no-cache, must-revalidate',
 	completed: `public, max-age=${CacheTTL.COMPLETED}, s-maxage=${CacheTTL.COMPLETED}, stale-while-revalidate=${CacheTTL.COMPLETED_SWR}`,
+	live: 'no-store, no-cache, must-revalidate',
+	upcoming: `public, max-age=${CacheTTL.UPCOMING}, s-maxage=${CacheTTL.UPCOMING}, stale-while-revalidate=${CacheTTL.UPCOMING_SWR}`,
 } satisfies Record<MatchStatus, string>;
 
 /**

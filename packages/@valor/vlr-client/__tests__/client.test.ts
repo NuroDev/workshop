@@ -66,9 +66,9 @@ describe('client', () => {
 			const mockData = [{ id: 1, name: 'Result 1' }];
 
 			server.use(
-				http.get(`${BASE_URL}/matches/results`, () => {
-					return HttpResponse.json(mockData);
-				}),
+				http.get(`${BASE_URL}/matches/results`, () =>
+					HttpResponse.json(mockData),
+				),
 			);
 
 			const response = await client.matches.results.$get({
@@ -152,12 +152,12 @@ describe('client', () => {
 
 		it('should handle not found responses for id-only route', async () => {
 			server.use(
-				http.get(`${BASE_URL}/:id`, () => {
-					return HttpResponse.json(
+				http.get(`${BASE_URL}/:id`, () =>
+					HttpResponse.json(
 						{ data: null, error: 'Match not found' },
 						{ status: 404 },
-					);
-				}),
+					),
+				),
 			);
 
 			const response = await client[':id'].$get({
@@ -175,12 +175,12 @@ describe('client', () => {
 	describe('error handling', () => {
 		it('should handle server error responses', async () => {
 			server.use(
-				http.get(`${BASE_URL}/matches`, () => {
-					return HttpResponse.json(
+				http.get(`${BASE_URL}/matches`, () =>
+					HttpResponse.json(
 						{ error: 'Internal Server Error' },
 						{ status: 500 },
-					);
-				}),
+					),
+				),
 			);
 
 			const response = await client.matches.$get({
@@ -195,12 +195,12 @@ describe('client', () => {
 
 		it('should handle not found responses', async () => {
 			server.use(
-				http.get(`${BASE_URL}/:id/:slug`, () => {
-					return HttpResponse.json(
+				http.get(`${BASE_URL}/:id/:slug`, () =>
+					HttpResponse.json(
 						{ data: null, error: 'Match not found' },
 						{ status: 404 },
-					);
-				}),
+					),
+				),
 			);
 
 			const response = await client[':id'][':slug'].$get({
@@ -216,11 +216,7 @@ describe('client', () => {
 		});
 
 		it('should handle network errors', async () => {
-			server.use(
-				http.get(`${BASE_URL}/matches`, () => {
-					return HttpResponse.error();
-				}),
-			);
+			server.use(http.get(`${BASE_URL}/matches`, () => HttpResponse.error()));
 
 			await expect(
 				client.matches.$get({

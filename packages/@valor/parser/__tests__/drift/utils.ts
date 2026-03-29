@@ -18,8 +18,8 @@ export interface SelectorFailure {
 export async function isOnline(): Promise<boolean> {
 	try {
 		const res = await fetch(BASE_URL, {
-			method: 'HEAD',
 			headers: DEFAULT_HEADERS,
+			method: 'HEAD',
 			signal: AbortSignal.timeout(5_000),
 		});
 		return res.ok;

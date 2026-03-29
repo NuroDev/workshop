@@ -8,8 +8,8 @@ function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
 		id: 12345,
 		maps: [],
 		status: 'upcoming',
-		team1: { id: 1, logo: null, name: 'Team A', url: '/team/1', score: 0 },
-		team2: { id: 2, logo: null, name: 'Team B', url: '/team/2', score: 0 },
+		team1: { id: 1, logo: null, name: 'Team A', score: 0, url: '/team/1' },
+		team2: { id: 2, logo: null, name: 'Team B', score: 0, url: '/team/2' },
 		url: '/12345/team-a-vs-team-b',
 		...overrides,
 	};

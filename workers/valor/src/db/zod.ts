@@ -73,8 +73,8 @@ export const SelectEventSchema = createSelectSchema(events, {
 		updatedAt: true,
 	})
 	.openapi('Event', {
-		title: 'Event',
 		description: 'A Valorant esports event',
+		title: 'Event',
 	});
 
 export const SelectMatchSchema = createSelectSchema(matches, {
@@ -139,8 +139,8 @@ export const SelectMatchSchema = createSelectSchema(matches, {
 		updatedAt: true,
 	})
 	.openapi('Match', {
-		title: 'Match',
 		description: 'A Valorant esports match',
+		title: 'Match',
 	});
 
 export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
@@ -216,8 +216,8 @@ export const SelectMatchMapSchema = createSelectSchema(matchMaps, {
 		updatedAt: true,
 	})
 	.openapi('MatchMap', {
-		title: 'Match Map',
 		description: 'A Valorant esports match map',
+		title: 'Match Map',
 	});
 
 export const SelectPlayerSchema = createSelectSchema(players, {
@@ -252,8 +252,8 @@ export const SelectPlayerSchema = createSelectSchema(players, {
 		updatedAt: true,
 	})
 	.openapi('Player', {
-		title: 'Player',
 		description: 'A Valorant esports player',
+		title: 'Player',
 	});
 
 export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMapStats, {
@@ -339,8 +339,8 @@ export const SelectPlayerMatchMapStatsSchema = createSelectSchema(playerMatchMap
 		updatedAt: true,
 	})
 	.openapi('PlayerMatchMapStats', {
-		title: 'Player Match Map Stats',
 		description: "A Valorant esports player's statistics",
+		title: 'Player Match Map Stats',
 	});
 
 export const SelectTeamSchema = createSelectSchema(teams, {
@@ -375,8 +375,8 @@ export const SelectTeamSchema = createSelectSchema(teams, {
 		updatedAt: true,
 	})
 	.openapi('Team', {
-		title: 'Team',
 		description: 'A Valorant esports team',
+		title: 'Team',
 	});
 
 // ─── Composite Schemas (Response shapes matching Drizzle output) ────

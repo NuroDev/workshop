@@ -74,9 +74,9 @@ describe('parseMatchDetail', () => {
 
 		const [map1] = match.maps;
 		expect(map1).toMatchObject({
-			mapNumber: 1,
-			mapName: 'Breeze',
 			duration: 2978,
+			mapName: 'Breeze',
+			mapNumber: 1,
 			team1Score: {
 				total: 10,
 			},
