@@ -22,7 +22,7 @@
 		"build:worker": "turbo run --filter '@dora/worker' build",
 		"cf-typegen": "turbo run cf-typegen",
 		"check": "oxfmt --check && oxlint",
-		"deploy": "wrangler deploy --cwd ./worker/",
+		"deploy:site": "wrangler deploy --cwd ./workers/site/",
 		"dev": "turbo run dev",
 		"format": "oxfmt",
 		"lint": "oxlint --fix",
