@@ -9,6 +9,10 @@ export default defineConfig({
 		},
 	},
 	test: {
+		coverage: {
+			include: ['src/**/*.ts'],
+			provider: 'v8',
+		},
 		include: ['__tests__/**/*.test.ts'],
 		name: '@valor/parser',
 	},

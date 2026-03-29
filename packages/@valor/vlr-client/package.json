@@ -20,6 +20,7 @@
 		"build": "tsdown",
 		"dev": "tsdown --watch",
 		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
@@ -29,6 +30,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@vitest/coverage-v8": "catalog:",
 		"msw": "^2.12.14",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
