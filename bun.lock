@@ -128,7 +128,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@cloudflare/vitest-pool-workers": "^0.13.4",
+        "@cloudflare/vitest-pool-workers": "catalog:",
         "@types/node": "catalog:",
         "drizzle-kit": "^0.31.10",
         "typescript": "catalog:",
@@ -138,6 +138,7 @@
     },
   },
   "catalog": {
+    "@cloudflare/vitest-pool-workers": "^0.13.4",
     "@cloudflare/workers-types": "^4.20260317.1",
     "@types/node": "^25.5.0",
     "better-result": "^2.7.0",
