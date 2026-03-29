@@ -1,18 +1,17 @@
+import type { DoraPresenceData } from '@nurodev/dora';
 import type { JSX } from 'astro/jsx-runtime';
 import { Hammer } from 'lucide-preact';
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
-import { useWaid } from '~/hooks/waid';
-import type { WaidData } from '~/types/waid';
+import { useDora } from '~/hooks/dora';
 
 interface BuildingProps {
-	initial?: WaidData | null;
+	initial?: DoraPresenceData | null;
 	userId: string;
 }
 
 export function Building({ initial, userId }: BuildingProps): JSX.Element {
-	// TODO(@nurodev): Replace this with types from the `waid` package once it's published.
-	const { data } = useWaid<WaidData>(userId, { initial });
+	const { data } = useDora<DoraPresenceData>(userId, { initial });
 
 	if (data?.status.code === 'offline' || !data?.vscode)
 		return (

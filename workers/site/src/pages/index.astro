@@ -11,7 +11,7 @@ import Head from '~/components/Head.astro';
 import Hero from '~/components/Hero.astro';
 import List from '~/components/Widgets/List.astro';
 import Timeline from '~/components/Widgets/Timeline.astro';
-import { fetchWaidData } from '~/utils/waid';
+import { fetchPresenceData } from '~/utils/dora';
 
 export const prerender = false;
 
@@ -27,7 +27,7 @@ const [events, posts, presenceData] = await Promise.all([
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
-	fetchWaidData(env.DISCORD_USER_ID),
+	fetchPresenceData(env.DISCORD_USER_ID),
 ]);
 ---
 

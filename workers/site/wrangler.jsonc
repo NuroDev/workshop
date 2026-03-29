@@ -7,6 +7,10 @@
 	"durable_objects": {
 		"bindings": [
 			{
+				"name": "DORA",
+				"class_name": "Dora",
+			},
+			{
 				"name": "UNIVERSE",
 				"class_name": "Universe",
 			},
@@ -15,7 +19,7 @@
 	"migrations": [
 		{
 			"tag": "v1",
-			"new_classes": ["Universe"],
+			"new_sqlite_classes": ["Dora", "Universe"],
 		},
 	],
 	"observability": {
@@ -31,6 +35,9 @@
 	"route": {
 		"custom_domain": true,
 		"pattern": "nuro.dev",
+	},
+	"secrets": {
+		"required": ["DORA_DISCORD_BOT_TOKEN"],
 	},
 	"vars": {
 		"DISCORD_USER_ID": "84300695947218944",
