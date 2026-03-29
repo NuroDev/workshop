@@ -4,6 +4,9 @@
 		"correctness": "error",
 		"suspicious": "warn"
 	},
+	"globals": {
+		"Astro": "readonly"
+	},
 	"plugins": ["import", "jsx-a11y", "react", "typescript"],
 	"rules": {
 		"array-type": [
