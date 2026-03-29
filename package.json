@@ -4,16 +4,21 @@
 	"workspaces": {
 		"catalog": {
 			"@cloudflare/workers-types": "^4.20260317.1",
+			"@types/node": "^25.5.0",
 			"better-result": "^2.7.0",
 			"bumpp": "^11.0.1",
+			"drizzle-orm": "^0.45.1",
+			"hono": "^4.12.9",
 			"tsdown": "^0.21.5",
 			"typescript": "^6.0.2",
+			"vitest": "^4.1.1",
 			"wrangler": "^4.77.0",
 			"zod": "^4.3.6"
 		},
 		"packages": [
 			"./packages/*",
 			"./packages/@nurodev/*",
+			"./packages/@valor/*",
 			"./workers/*"
 		]
 	},
