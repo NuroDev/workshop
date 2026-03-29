@@ -14,8 +14,8 @@
 			"msw": "^2.12.14",
 			"tsdown": "^0.21.5",
 			"typescript": "^6.0.2",
-			"vitest": "^4.1.1",
-			"wrangler": "^4.77.0",
+			"vitest": "^4.1.2",
+			"wrangler": "^4.78.0",
 			"zod": "^4.3.6"
 		},
 		"packages": [
@@ -40,8 +40,8 @@
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
 		"oxfmt": "^0.42.0",
-		"oxlint": "^1.50.0",
-		"turbo": "^2.8.12",
+		"oxlint": "^1.57.0",
+		"turbo": "^2.8.21",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	},
