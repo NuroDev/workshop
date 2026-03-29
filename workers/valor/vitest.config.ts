@@ -14,6 +14,7 @@ export default defineConfig(async () => {
 				miniflare: {
 					bindings: {
 						API_TOKEN: 'test-token',
+						DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/test/test',
 						TEST_MIGRATIONS: migrations,
 					},
 					d1Databases: ['DB'],

@@ -1,7 +1,10 @@
 import type { ParsedMatch } from '@valor/parser/types';
 import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { server } from '../mocks/server';
 
 function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
 	return {
@@ -16,6 +19,15 @@ function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
 }
 
 describe('MatchTrackerWorkflow', () => {
+	beforeAll(() => {
+		server.use(
+			http.post(
+				'https://discord.com/api/webhooks/*',
+				() => new HttpResponse(null, { status: 204 }),
+			),
+		);
+	});
+
 	it('should complete immediately when initial fetch returns completed', async () => {
 		const instanceId = 'test-already-completed';
 
