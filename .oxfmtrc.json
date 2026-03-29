@@ -5,6 +5,7 @@
 	"bracketSpacing": true,
 	"endOfLine": "lf",
 	"ignorePatterns": [
+		".astro/**/*",
 		".wrangler/",
 		"bun.lock",
 		"dist/**/*",
@@ -19,7 +20,9 @@
 	"sortImports": {
 		"internalPattern": ["~/*"]
 	},
-	"sortTailwindcss": {},
+	"sortTailwindcss": {
+		"functions": ["clsx", "cn", "cva"]
+	},
 	"tabWidth": 4,
 	"trailingComma": "all",
 	"useTabs": true

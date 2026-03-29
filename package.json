@@ -29,6 +29,7 @@
 		"typecheck": "turbo run typecheck"
 	},
 	"devDependencies": {
+		"@total-typescript/ts-reset": "^0.6.1",
 		"oxfmt": "^0.42.0",
 		"oxlint": "^1.50.0",
 		"turbo": "^2.8.12",
