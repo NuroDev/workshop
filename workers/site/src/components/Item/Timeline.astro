@@ -1,0 +1,63 @@
+---
+import { format } from 'date-fns';
+
+import { cn } from '~/utils/cn';
+
+import type { LucideIcon } from 'lucide-preact';
+
+export interface Props {
+	connector: boolean;
+	href: string | undefined;
+	icon: LucideIcon;
+	timestamp: Date;
+	title: string;
+}
+
+const { connector, icon: Icon, href, timestamp, title } = Astro.props;
+
+const hasUrl = !!href;
+const Component = hasUrl ? 'a' : 'div';
+
+const anchorProps = hasUrl
+	? {
+			href,
+			rel: 'noopener noreferrer',
+			target: '_blank',
+		}
+	: {};
+---
+
+<li class="group relative pb-3">
+	{connector ? <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-900 z-0" /> : null}
+	
+	<Component
+		class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
+		{...anchorProps}
+	>
+		<div class={cn(
+			"text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-950 border-2 border-gray-100 dark:border-gray-900 bg-white dark:bg-gray-950 z-20 default-transition",
+			{ 'group-hover:border-gray-200 dark:group-hover:border-gray-800': hasUrl }
+		)}>
+			<Icon class="h-4 w-4" />
+		</div>
+		
+		<div class={cn(
+			"text-gray-400 dark:text-gray-300 flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition",
+			{ 'group-hover:text-gray-500 dark:group-hover:text-white': hasUrl }
+		)}>
+			<div>
+				<p class="font-semibold text-xs line-clamp-1" title={title}>{title}</p>
+			</div>
+
+			<div class="whitespace-nowrap text-right text-sm">
+				<time
+					class="font-normal"
+					datetime={timestamp.toISOString()}
+					title={format(timestamp, 'PPP')}
+				>
+					{format(timestamp, 'dd-MM-yyyy')}
+				</time>
+			</div>
+		</div>
+	</Component>
+</li>
