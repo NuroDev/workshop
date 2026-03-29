@@ -1,0 +1,36 @@
+{
+	"$schema": "https://v2-8-12.turborepo.dev/schema.json",
+	"ui": "stream",
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["build/**", "dist/**"]
+		},
+		"cf-typegen": {
+			"cache": false,
+			"outputs": ["worker-configuration.d.ts"]
+		},
+		"check": {
+			"outputs": []
+		},
+		"deploy": {
+			"dependsOn": ["build", "typecheck"],
+			"cache": false
+		},
+		"dev": {
+			"dependsOn": ["^build"],
+			"cache": false,
+			"persistent": true
+		},
+		"format": {
+			"outputs": []
+		},
+		"lint": {
+			"outputs": []
+		},
+		"typecheck": {
+			"dependsOn": ["^build"],
+			"outputs": []
+		}
+	}
+}

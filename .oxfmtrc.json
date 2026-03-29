@@ -1,0 +1,26 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"arrowParens": "always",
+	"bracketSameLine": true,
+	"bracketSpacing": true,
+	"endOfLine": "lf",
+	"ignorePatterns": [
+		".wrangler/",
+		"bun.lock",
+		"dist/**/*",
+		"node_modules/**/*",
+		"worker-configuration.d.ts"
+	],
+	"jsxSingleQuote": true,
+	"printWidth": 90,
+	"semi": true,
+	"singleAttributePerLine": true,
+	"singleQuote": true,
+	"sortImports": {
+		"internalPattern": ["~/*"]
+	},
+	"sortTailwindcss": {},
+	"tabWidth": 4,
+	"trailingComma": "all",
+	"useTabs": true
+}
