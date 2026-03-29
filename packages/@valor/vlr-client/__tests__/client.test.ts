@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { BASE_URL } from '~/constants';
+import { BASE_URL, EVENT_REGION_CODES, EVENT_TIER_CODES } from '~/constants';
 import { client } from '~/index';
 
 const server = setupServer();
@@ -17,6 +17,120 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe('client', () => {
+	describe('GET /events', () => {
+		it('should fetch events without query params', async () => {
+			const mockData = [
+				{
+					id: 1,
+					title: 'Event 1',
+				},
+			];
+
+			server.use(
+				http.get(`${BASE_URL}/events`, ({ request }) => {
+					const url = new URL(request.url);
+					expect(url.searchParams.has('region')).toBe(false);
+					expect(url.searchParams.has('tier')).toBe(false);
+					return HttpResponse.json(mockData);
+				}),
+			);
+
+			const response = await client.events.$get({
+				query: {},
+			});
+			expect(response.status).toBe(200);
+
+			const data = await response.json();
+			expect(data).toEqual(mockData);
+		});
+
+		it('should fetch events with `tier` and `region` query params', async () => {
+			const mockData = [
+				{
+					id: 2,
+					title: 'Event 2',
+				},
+			];
+
+			server.use(
+				http.get(`${BASE_URL}/events`, ({ request }) => {
+					const url = new URL(request.url);
+					expect(url.searchParams.get('region')).toBe(EVENT_REGION_CODES.EMEA);
+					expect(url.searchParams.get('tier')).toBe(EVENT_TIER_CODES.VCT);
+					return HttpResponse.json(mockData);
+				}),
+			);
+
+			const response = await client.events.$get({
+				query: {
+					region: EVENT_REGION_CODES.EMEA,
+					tier: EVENT_TIER_CODES.VCT,
+				},
+			});
+			expect(response.status).toBe(200);
+
+			const data = await response.json();
+			expect(data).toEqual(mockData);
+		});
+
+		it('should fetch events with "all" `tier` and `region`', async () => {
+			const mockData = [
+				{
+					id: 3,
+					title: 'Event 3',
+				},
+			];
+
+			server.use(
+				http.get(`${BASE_URL}/events`, ({ request }) => {
+					const url = new URL(request.url);
+					expect(url.searchParams.get('region')).toBe(EVENT_REGION_CODES.ALL);
+					expect(url.searchParams.get('tier')).toBe(EVENT_TIER_CODES.ALL);
+					return HttpResponse.json(mockData);
+				}),
+			);
+
+			const response = await client.events.$get({
+				query: {
+					region: EVENT_REGION_CODES.ALL,
+					tier: EVENT_TIER_CODES.ALL,
+				},
+			});
+			expect(response.status).toBe(200);
+
+			const data = await response.json();
+			expect(data).toEqual(mockData);
+		});
+	});
+
+	describe('GET /event/:id/:slug', () => {
+		it('should fetch an event by `id` and `slug`', async () => {
+			const mockData = {
+				id: 2787,
+				title: 'VCT Stage 1',
+			};
+
+			server.use(
+				http.get(`${BASE_URL}/event/:id/:slug`, ({ params }) => {
+					expect(params.id).toBe('2787');
+					expect(params.slug).toBe('vct-stage-1');
+					return HttpResponse.json(mockData);
+				}),
+			);
+
+			const response = await client.event[':id'][':slug'].$get({
+				param: {
+					id: '2787',
+					slug: 'vct-stage-1',
+				},
+			});
+			expect(response.status).toBe(200);
+
+			const data = await response.json();
+			expect(data).toEqual(mockData);
+		});
+	});
+
 	describe('GET /matches', () => {
 		it('should fetch matches without query params', async () => {
 			const mockData = [{ id: 1, name: 'Match 1' }];
