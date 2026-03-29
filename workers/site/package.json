@@ -29,7 +29,7 @@
 		"astro-webmanifest": "^1.0.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
-		"file-type": "^21.3.4",
+		"file-type": "^22.0.0",
 		"lucide-preact": "^1.7.0",
 		"preact": "^10.29.0",
 		"rehype-accessible-emojis": "^0.3.2",
