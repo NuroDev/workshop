@@ -6,7 +6,7 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
 import robotsTxt from 'astro-robots-txt';
-import { defineConfig, envField, fontProviders } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import { fileTypeFromBuffer } from 'file-type';
 import type { Plugin } from 'vite';
 
@@ -37,14 +37,6 @@ export default defineConfig({
 		imageService: import.meta.env.PROD ? 'cloudflare-binding' : 'passthrough',
 		prerenderEnvironment: 'node',
 	}),
-	env: {
-		schema: {
-			DISCORD_USER_ID: envField.string({
-				access: 'public',
-				context: 'client',
-			}),
-		},
-	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',

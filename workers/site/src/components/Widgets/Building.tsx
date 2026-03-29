@@ -1,5 +1,4 @@
 import type { JSX } from 'astro/jsx-runtime';
-import { DISCORD_USER_ID } from 'astro:env/client';
 import { Hammer } from 'lucide-preact';
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
@@ -8,11 +7,12 @@ import type { WaidData } from '~/types/waid';
 
 interface BuildingProps {
 	initial?: WaidData | null;
+	userId: string;
 }
 
-export function Building({ initial }: BuildingProps): JSX.Element {
+export function Building({ initial, userId }: BuildingProps): JSX.Element {
 	// TODO(@nurodev): Replace this with types from the `waid` package once it's published.
-	const { data } = useWaid<WaidData>(DISCORD_USER_ID, { initial });
+	const { data } = useWaid<WaidData>(userId, { initial });
 
 	if (data?.status.code === 'offline' || !data?.vscode)
 		return (

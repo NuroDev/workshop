@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { DISCORD_USER_ID } from 'astro:env/client';
+import { env } from 'cloudflare:workers';
 
 import { Building } from '~/components/Widgets/Building';
 import { filterPosts } from '~/utils/content';
@@ -27,7 +27,7 @@ const [events, posts, presenceData] = await Promise.all([
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
-	fetchWaidData(DISCORD_USER_ID),
+	fetchWaidData(env.DISCORD_USER_ID),
 ]);
 ---
 
@@ -40,8 +40,8 @@ const [events, posts, presenceData] = await Promise.all([
 		<div class="grid grid-cols-1 md:grid-cols-10 gap-6 z-10">
 			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" href="/posts" />
 			<Timeline class="md:col-span-4 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="events" events={events} title="Events" />
-			<Building initial={presenceData} client:load />
-			<Music initial={presenceData} client:load />
+			<Building client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
+			<Music client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
 		</div>
 	</main>
 
