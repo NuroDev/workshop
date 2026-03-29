@@ -113,7 +113,7 @@ export abstract class MatchTrackerEntrypoint<
 	 */
 	private _getActiveMapNumber(match: Match): number {
 		return match.maps.filter(
-			(m) => m.team1Score.total != null || m.team2Score.total != null,
+			(m) => m.team1Score.total !== undefined || m.team2Score.total !== undefined,
 		).length;
 	}
 
