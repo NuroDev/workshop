@@ -1,0 +1,170 @@
+import type {
+	GatewayGuildMemberUpdateDispatchData,
+	GatewayPresenceUpdate,
+} from 'discord-api-types/v10';
+import type { DoraUser } from '~/schemas/dora';
+import type { DoraPresenceData } from '~/schemas/dora';
+import { ReadableStatusEnum, type Status } from '~/schemas/utils';
+import { getImageMetadata } from '~/utils/spotify';
+
+/**
+ * TODO(@nurodev): Add documentation
+ *
+ * @param data - The Discord `PRESENCE_UPDATE` payload data.
+ *
+ * @returns A Dora presence data object.
+ */
+export async function transformPresenceUpdateToDora(
+	data: GatewayPresenceUpdate,
+	user?: DoraUser,
+): Promise<DoraPresenceData> {
+	const statusCode = data.status as Status;
+
+	let customStatus: DoraPresenceData['customStatus'] = null;
+	let spotify: DoraPresenceData['spotify'] = null;
+	let vscode: DoraPresenceData['vscode'] | null = null;
+
+	const activities = new Array<DoraPresenceData['activities'][number]>();
+	for (const activity of data.activities ?? []) {
+		switch (activity.type) {
+			// Spotify
+			case 2: {
+				const artworkId = activity.assets?.large_image?.replace('spotify:', '');
+				const artworkUrl = `https://i.scdn.co/image/${artworkId}`;
+				const dimensions = await getImageMetadata(artworkUrl);
+
+				const startedAt = activity.timestamps?.start ?? Date.now();
+				const endsAt = activity.timestamps?.end ?? Date.now();
+
+				spotify = {
+					album: activity.assets?.large_text as string,
+					artist: activity.state as string,
+					artwork: {
+						height: dimensions.height,
+						mimeType: dimensions.mimeType,
+						url: artworkUrl,
+						width: dimensions.width,
+					},
+					song: activity.details as string,
+					timestamps: {
+						end: new Date(endsAt).toISOString(),
+						start: new Date(startedAt).toISOString(),
+					},
+					trackId: activity.sync_id as string,
+				};
+				break;
+			}
+			// Custom Status
+			case 4: {
+				const emojiId = activity.emoji?.id as string;
+				const assetUrl = new URL(
+					`https://cdn.discordapp.com/emojis/${emojiId}.webp`,
+				);
+
+				const isEmojiAnimated = activity.emoji?.animated as boolean;
+				if (isEmojiAnimated) assetUrl.searchParams.set('animated', 'true');
+
+				customStatus = {
+					animated: isEmojiAnimated,
+					asset: {
+						height: 128,
+						mimeType: 'image/webp',
+						url: assetUrl.href,
+						width: 128,
+					},
+					id: emojiId,
+					name: activity.emoji?.name as string,
+				};
+				break;
+			}
+			// Misc (VSCode, games, etc)
+			default: {
+				// Visual Studio Code
+				if (activity.application_id === '383226320970055681') {
+					vscode = {
+						file: activity.details?.replace('Editing ', '') ?? null,
+						logo: {
+							height: 128,
+							mimeType: 'image/webp',
+							url: `https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets?.large_image}.webp`,
+							width: 128,
+						},
+						workspace: activity.state?.replace('Workspace: ', '') ?? null,
+					};
+					break;
+				}
+
+				// Any other unknown activities get passed through as normal
+				activities.push({
+					application_id: activity.application_id,
+					assets: {
+						large_image: activity.assets?.large_image,
+						large_text: activity.assets?.large_text,
+						large_url: activity.assets?.large_url,
+						small_image: activity.assets?.small_image,
+						small_text: activity.assets?.small_text,
+						small_url: activity.assets?.small_url,
+					},
+					created_at: activity.created_at,
+					details: activity.details,
+					id: activity.id,
+					name: activity.name,
+					platform: activity.platform,
+					session_id: activity.session_id,
+					state: activity.state,
+					timestamps: {
+						end: activity.timestamps?.end,
+						start: activity.timestamps?.start,
+					},
+					type: activity.type as 0 | 1 | 5 | 3,
+				});
+				break;
+			}
+		}
+	}
+
+	return {
+		activeOn: {
+			desktop: 'desktop' in (data.client_status ?? {}),
+			mobile: 'mobile' in (data.client_status ?? {}),
+			web: 'web' in (data.client_status ?? {}),
+		},
+		activities,
+		customStatus,
+		spotify,
+		status: {
+			code: statusCode,
+			message: ReadableStatusEnum[statusCode],
+		},
+		user: {
+			avatar: user?.avatar ?? null,
+			id: data.user.id,
+			name: user?.name ?? null,
+			username: user?.username ?? null,
+		},
+		vscode,
+	};
+}
+
+/**
+ * TODO(@nurodev): Add documentation
+ *
+ * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
+ *
+ * @returns A Dora user data object.
+ */
+export function transformGuildMemberUpdateToDoraUser(
+	data: GatewayGuildMemberUpdateDispatchData,
+): DoraUser {
+	return {
+		avatar: {
+			height: 128,
+			mimeType: 'image/webp',
+			url: `https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.webp`,
+			width: 128,
+		},
+		id: data.user.id,
+		name: data.user.global_name ?? null,
+		username: data.user.username,
+	};
+}
