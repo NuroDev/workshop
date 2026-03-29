@@ -1,48 +1,40 @@
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import {
 	ListenerDispatchType,
 	ListenerOpCodes,
 	type ListenerPayload,
-} from '~/utils/waid';
+} from '@nurodev/dora/websockets';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface HookContext {
 	/**
-	 * Set the URL of the waid websocket instance to connect to.
+	 * Set the URL of the dora websocket instance to connect to.
 	 *
 	 * @param url - The URL you want to set it to.
 	 */
 	setUrl: (url: string) => void;
 }
 
-interface UseWaidOptions<T extends object = object> {
+interface UseDoraOptions<T extends object = object> {
 	hooks?: {
 		/**
 		 * Called after the WebSocket connection is successfully established.
-		 *
-		 * @param setUrl - Function to update the WebSocket URL
 		 */
 		afterConnect?: (context: HookContext) => void;
 
 		/**
 		 * Called after the WebSocket connection has been closed.
-		 *
-		 * @param setUrl - Function to update the WebSocket URL
 		 */
 		afterDisconnect?: (context: HookContext) => void;
 
 		/**
 		 * Called before the WebSocket connection is initiated.
-		 *
-		 * @param setUrl - Function to update the WebSocket URL
 		 */
 		beforeConnect?: (context: HookContext) => void;
 
 		/**
 		 * Called before the WebSocket connection is closed.
-		 *
-		 * @param setUrl - Function to update the WebSocket URL
 		 */
 		beforeDisconnect?: (context: HookContext) => void;
 	};
@@ -53,44 +45,30 @@ interface UseWaidOptions<T extends object = object> {
 	initial?: T | null | undefined;
 
 	/**
-	 * The URL of the Waid websocket instance to connect to.
+	 * The URL of the Dora websocket instance to connect to.
 	 *
-	 * @default 'wss://waid.nuro.dev/socket'
+	 * @default '/presence'
 	 */
 	url?: string;
 }
 
 /**
- * Connect to a Waid instance & listen for presence data changes.
+ * Connect to a Dora instance & listen for presence data changes.
  *
  * @param userId - The Discord user ID to monitor
  * @param [options] - Any additional options
- * @param [options.url="wss://waid.nuro.dev/socket"] - The URL of the Waid websocket instance to connect to.
- *
- * @example
- * ```tsx
- * function App() {
- *  const { data, status } = useWaid('12345678901234567890');
- *
- *  return (
- *    <div>
- *      <p>Connection Status: {status}</p>
- *      <p>User Status: {data ? data.status : 'No data'}</p>
- *    </div>
- *  );
- * }
- * ```
+ * @param [options.url="/presence"] - The URL of the Dora websocket instance to connect to.
  */
-export function useWaid<T extends object = object>(
+export function useDora<T extends object = object>(
 	userId: string,
-	options?: UseWaidOptions<T>,
+	options?: UseDoraOptions<T>,
 ): {
 	connect: () => void;
 	data: T | null;
 	disconnect: () => void;
 	status: ConnectionStatus;
 } {
-	const { hooks, url: initialUrl = 'wss://waid.nuro.dev/socket' } = options ?? {};
+	const { hooks, url: initialUrl = '/presence' } = options ?? {};
 
 	const [url, setUrl] = useState<string>(initialUrl);
 	const [status, setStatus] = useState<ConnectionStatus>('disconnected');
@@ -104,7 +82,11 @@ export function useWaid<T extends object = object>(
 
 		setStatus('connecting');
 
-		const socket = new WebSocket(url);
+		const wsUrl = url.startsWith('/')
+			? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}${url}`
+			: url;
+
+		const socket = new WebSocket(wsUrl);
 		socketRef.current = socket;
 
 		socket.addEventListener('open', () => {

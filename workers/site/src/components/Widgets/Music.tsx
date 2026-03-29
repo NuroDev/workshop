@@ -1,18 +1,17 @@
+import type { DoraPresenceData } from '@nurodev/dora';
 import type { JSX } from 'astro/jsx-runtime';
 import { Music as MusicIcon } from 'lucide-preact';
 import { Card } from '~/components/Card';
 import { Inactive } from '~/components/Inactive';
-import { useWaid } from '~/hooks/waid';
-import type { WaidData } from '~/types/waid';
+import { useDora } from '~/hooks/dora';
 
 interface MusicProps {
-	initial?: WaidData | null;
+	initial?: DoraPresenceData | null;
 	userId: string;
 }
 
 export function Music({ initial, userId }: MusicProps): JSX.Element {
-	// TODO(@nurodev): Replace this with types from the `waid` package once it's published.
-	const { data } = useWaid<WaidData>(userId, { initial });
+	const { data } = useDora<DoraPresenceData>(userId, { initial });
 
 	if (!data || data?.status.code === 'offline' || !data?.spotify)
 		return (
@@ -32,10 +31,10 @@ export function Music({ initial, userId }: MusicProps): JSX.Element {
 			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
 				<a
 					class='default-transition default-focus flex w-full items-center justify-between space-x-3 rounded-md'
-					href={`https://open.spotify.com/track/${data.spotify.sync_id}`}
+					href={`https://open.spotify.com/track/${data.spotify.trackId}`}
 					rel='noreferrer'
 					target='_blank'
-					title={`${data.spotify.album} - ${data.spotify.artist}`}>
+					title={`${data.spotify.song} - ${data.spotify.artist}`}>
 					<img
 						alt={`${data.spotify.album} album artwork`}
 						class='h-16 w-16 rounded-md'
@@ -44,7 +43,7 @@ export function Music({ initial, userId }: MusicProps): JSX.Element {
 
 					<div class='flex grow flex-col truncate'>
 						<h1 class='line-clamp-1 text-lg font-bold text-gray-600 dark:text-white'>
-							{data.spotify.album}
+							{data.spotify.song}
 						</h1>
 						<h2 class='line-clamp-1 text-sm font-normal text-gray-400 dark:text-gray-600'>
 							{data.spotify.artist}
