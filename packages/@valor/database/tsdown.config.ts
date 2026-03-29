@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
-export default defineConfig({
-	clean: true,
+export default defineConfig(({ watch = false }) => ({
+	clean: !watch,
 	dts: true,
 	entry: {
 		enums: 'src/enums.ts',
@@ -14,4 +14,4 @@ export default defineConfig({
 		// Note: CommonJS is required for `drizzle-kit` to import schemas
 		'cjs',
 	],
-});
+}));
