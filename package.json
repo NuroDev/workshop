@@ -43,7 +43,7 @@
 		"@total-typescript/ts-reset": "^0.6.1",
 		"oxfmt": "^0.42.0",
 		"oxlint": "^1.57.0",
-		"turbo": "^2.8.21",
+		"turbo": "^2.9.1",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	},
