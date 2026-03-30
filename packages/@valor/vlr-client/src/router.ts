@@ -1,5 +1,7 @@
 import { initUntypeable } from 'untypeable';
 
+import type { EventRegion, EventTier } from '~/constants';
+
 const u = initUntypeable();
 
 export const router = u.router({
@@ -26,8 +28,8 @@ export const router = u.router({
 	'/events': u
 		.input<{
 			page?: string;
-			region?: string;
-			tier?: string;
+			region?: EventRegion;
+			tier?: EventTier;
 		}>()
 		.output<Response>(),
 

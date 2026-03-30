@@ -1,7 +1,17 @@
 import { createTypeLevelClient } from 'untypeable';
 
-import { BASE_URL, DEFAULT_HEADERS } from './constants';
+import {
+	BASE_URL,
+	DEFAULT_HEADERS,
+	EVENT_REGION_CODES,
+	EVENT_TIER_CODES,
+} from './constants';
 import type { Router } from './router';
+
+const PARAM_CODE_MAP: Record<string, Record<string, string>> = {
+	region: EVENT_REGION_CODES,
+	tier: EVENT_TIER_CODES,
+};
 
 export const client = createTypeLevelClient<Router>(
 	(path, input: Record<string, string>) => {
@@ -21,7 +31,8 @@ export const client = createTypeLevelClient<Router>(
 
 				if (value === undefined) continue;
 
-				searchParams.set(key, value);
+				const resolved = PARAM_CODE_MAP[key]?.[value] ?? value;
+				searchParams.set(key, resolved);
 			}
 		}
 
