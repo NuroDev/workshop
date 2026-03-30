@@ -185,9 +185,7 @@ export function parseEventDateRange(raw: string): EventDateRange {
  *
  * @returns An object with `currency` and `value`, or `null` if unrecognizable.
  */
-function parseCurrencyAmount(
-	str: string,
-): { currency: string; value: number } | null {
+function parseCurrencyAmount(str: string): { currency: string; value: number } | null {
 	const trimmed = str.trim();
 	const match = trimmed.match(/^\$?([\d,]+)\s*([A-Z]{3})?$/);
 	if (!match?.[1]) return null;
