@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { parseEvents } from '~/parsers/events';
+import type { ParsedEventsItem } from '~/types/events';
+
+import EVENT_LIST_HTML from '../fixtures/html/event-list.html?raw';
+
+describe('parseEvents', () => {
+	it('should parse event list items', () => {
+		const result = parseEvents(EVENT_LIST_HTML);
+		expect(result.isOk()).toBe(true);
+
+		const items = result.unwrap();
+		expect(items).toHaveLength(3);
+
+		const [first, second, third] = items as [
+			ParsedEventsItem,
+			ParsedEventsItem,
+			ParsedEventsItem,
+		];
+
+		expect(first).toMatchObject({
+			dates: 'Jan 28—Mar 30',
+			id: 2787,
+			prize: '$67,091',
+			region: 'br',
+			slug: 'challengers-2026-brazil-gamers-club-stage-1',
+			status: 'ongoing',
+			title: 'Challengers 2026: Brazil Gamers Club Stage 1',
+		});
+		expect(first.logo).toContain('owcdn.net');
+		expect(first.url).toContain('/event/2787/');
+
+		expect(second).toMatchObject({
+			dates: 'Jan 26—Apr 26',
+			id: 2844,
+			region: 'dk',
+			status: 'upcoming',
+			title: 'Denmark National League Spring 2026',
+		});
+
+		expect(third).toMatchObject({
+			id: 2700,
+			prize: '$500,000',
+			region: 'th',
+			status: 'completed',
+			title: 'Champions Tour 2025: Masters Bangkok',
+		});
+	});
+
+	it('should return empty array for HTML with no events', () => {
+		const result = parseEvents('<div>No events</div>');
+		expect(result.isOk()).toBe(true);
+		expect(result.unwrap()).toHaveLength(0);
+	});
+});
