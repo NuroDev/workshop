@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { parseEvent } from '~/parsers/event';
+
+import EVENT_DETAIL_HTML from '../fixtures/html/event-detail.html?raw';
+
+describe('parseEvent', () => {
+	it('should parse event detail page', () => {
+		const result = parseEvent(EVENT_DETAIL_HTML, 2787);
+		expect(result.isOk()).toBe(true);
+
+		const event = result.unwrap();
+
+		expect(event).toMatchObject({
+			dateEnd: 'Mar 30, 2026',
+			dateStart: 'Jan 28, 2026',
+			id: 2787,
+			prize: '405,000 BRL ~ $67,091 USD',
+			region: 'br',
+			title: 'Challengers 2026: Brazil Gamers Club Stage 1',
+		});
+
+		expect(event.logo).toContain('owcdn.net');
+		expect(event.subtitle).toContain('Valorant Champions Tour');
+		expect(event.url).toBe('https://www.vlr.gg/event/2787');
+	});
+
+	it('should parse series info', () => {
+		const result = parseEvent(EVENT_DETAIL_HTML, 2787);
+		const event = result.unwrap();
+
+		expect(event.series).toMatchObject({
+			name: 'Valorant Challengers League 2026',
+		});
+		expect(event.series?.url).toContain('/series/85/');
+	});
+
+	it('should parse stages', () => {
+		const result = parseEvent(EVENT_DETAIL_HTML, 2787);
+		const event = result.unwrap();
+
+		expect(event.stages).toHaveLength(3);
+		expect(event.stages[0]).toMatchObject({
+			name: 'Playoffs',
+		});
+		expect(event.stages[0]?.url).toContain('/playoffs');
+
+		expect(event.stages[1]).toMatchObject({
+			name: 'Play-in',
+		});
+		expect(event.stages[2]).toMatchObject({
+			name: 'Regular Phase',
+		});
+	});
+
+	it('should handle empty HTML gracefully', () => {
+		const result = parseEvent('<div></div>', 1234);
+		expect(result.isOk()).toBe(true);
+
+		const event = result.unwrap();
+		expect(event.id).toBe(1234);
+		expect(event.title).toBe('');
+		expect(event.stages).toHaveLength(0);
+		expect(event.series).toBeNull();
+	});
+});

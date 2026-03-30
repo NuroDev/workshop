@@ -87,7 +87,71 @@ const MATCH_RESULTS_SELECTORS = [
 	},
 ] satisfies Array<SelectorExpectation>;
 
+/**
+ * Selectors used by `parseEvents` in `src/parsers/events.ts`.
+ */
+const EVENT_LIST_SELECTORS = [
+	{
+		children: [
+			'div.event-item-inner',
+			'div.event-item-title',
+			'div.event-item-thumb',
+		],
+		minCount: 5,
+		selector: 'a.event-item',
+	},
+	{
+		minCount: 5,
+		selector: 'span.event-item-desc-item-status',
+	},
+	{
+		minCount: 5,
+		selector: 'div.event-item-desc-item.mod-prize',
+	},
+	{
+		minCount: 5,
+		selector: 'div.event-item-desc-item.mod-dates',
+	},
+] satisfies Array<SelectorExpectation>;
+
+/**
+ * Selectors used by `parseEvent` in `src/parsers/event.ts`.
+ */
+const EVENT_DETAIL_SELECTORS = [
+	{
+		selector: 'div.event-header',
+	},
+	{
+		children: ['img'],
+		selector: 'div.event-header-thumb',
+	},
+	{
+		selector: 'h1.wf-title',
+	},
+	{
+		children: ['div.event-desc-item-label', 'div.event-desc-item-value'],
+		minCount: 2,
+		selector: 'div.event-desc-item',
+	},
+	{
+		minCount: 1,
+		selector: 'a.wf-subnav-item',
+	},
+] satisfies Array<SelectorExpectation>;
+
 export const PAGE_MANIFESTS = [
+	{
+		name: 'Event detail',
+		selectors: EVENT_DETAIL_SELECTORS,
+		snapshotFile: 'event-detail-2787.html',
+		urlPath: '/event/2787/challengers-2026-brazil-gamers-club-stage-1',
+	},
+	{
+		name: 'Event list',
+		selectors: EVENT_LIST_SELECTORS,
+		snapshotFile: 'event-list.html',
+		urlPath: '/events',
+	},
 	{
 		name: 'Match detail',
 		selectors: MATCH_DETAIL_SELECTORS,

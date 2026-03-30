@@ -1,3 +1,4 @@
+import type { EventStatus } from '@valor/database/enums';
 import { BASE_URL } from '@valor/vlr-client/constants';
 import type { Element } from 'domhandler';
 import { extractIdFromUrl, getAttribute } from '~/utils/dom';
@@ -96,6 +97,37 @@ export function parseVlrTimestamp(raw: string | undefined): string | undefined {
 	}
 
 	return dateEST.toISOString();
+}
+
+/**
+ * Parses a VLR.gg event status string into a normalized status value.
+ *
+ * @param text - The raw status text (e.g. `'ongoing'`, `'completed'`).
+ *
+ * @returns One of `'upcoming'`, `'ongoing'`, or `'completed'`.
+ */
+export function parseEventStatus(text: string): EventStatus {
+	const lower = text.toLowerCase().trim();
+	if (lower === 'ongoing') return 'ongoing';
+	if (lower === 'completed') return 'completed';
+	return 'upcoming';
+}
+
+/**
+ * Extracts a region code from a VLR.gg flag element.
+ *
+ * Flag elements use the pattern `<i class="flag mod-{code}">` where
+ * `{code}` is a two-letter region/country code (e.g. `"br"`, `"us"`).
+ *
+ * @param el - The flag element, or `null`.
+ *
+ * @returns The extracted region code, or `null` if not found.
+ */
+export function extractRegionFromFlag(el: Element | null): string | null {
+	if (!el) return null;
+	const className = getAttribute(el, 'class') ?? '';
+	const match = className.match(/\bmod-([\w]+)\b/);
+	return match?.[1] ?? null;
 }
 
 /**
