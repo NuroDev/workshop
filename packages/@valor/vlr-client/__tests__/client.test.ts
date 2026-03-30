@@ -35,9 +35,7 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.events.$get({
-				query: {},
-			});
+			const response = await client('/events', {});
 			expect(response.status).toBe(200);
 
 			const data = await response.json();
@@ -61,11 +59,9 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.events.$get({
-				query: {
-					region: EVENT_REGION_CODES.EMEA,
-					tier: EVENT_TIER_CODES.VCT,
-				},
+			const response = await client('/events', {
+				region: EVENT_REGION_CODES.EMEA,
+				tier: EVENT_TIER_CODES.VCT,
 			});
 			expect(response.status).toBe(200);
 
@@ -90,11 +86,9 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.events.$get({
-				query: {
-					region: EVENT_REGION_CODES.ALL,
-					tier: EVENT_TIER_CODES.ALL,
-				},
+			const response = await client('/events', {
+				region: EVENT_REGION_CODES.ALL,
+				tier: EVENT_TIER_CODES.ALL,
 			});
 			expect(response.status).toBe(200);
 
@@ -118,11 +112,9 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.event[':id'][':slug'].$get({
-				param: {
-					id: '2787',
-					slug: 'vct-stage-1',
-				},
+			const response = await client('/event/:id/:slug', {
+				id: '2787',
+				slug: 'vct-stage-1',
 			});
 			expect(response.status).toBe(200);
 
@@ -133,7 +125,12 @@ describe('client', () => {
 
 	describe('GET /matches', () => {
 		it('should fetch matches without query params', async () => {
-			const mockData = [{ id: 1, name: 'Match 1' }];
+			const mockData = [
+				{
+					id: 1,
+					name: 'Match 1',
+				},
+			];
 
 			server.use(
 				http.get(`${BASE_URL}/matches`, ({ request }) => {
@@ -143,9 +140,7 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.matches.$get({
-				query: {},
-			});
+			const response = await client('/matches', {});
 			expect(response.status).toBe(200);
 
 			const data = await response.json();
@@ -153,7 +148,12 @@ describe('client', () => {
 		});
 
 		it('should fetch matches with page query param', async () => {
-			const mockData = [{ id: 2, name: 'Match 2' }];
+			const mockData = [
+				{
+					id: 2,
+					name: 'Match 2',
+				},
+			];
 
 			server.use(
 				http.get(`${BASE_URL}/matches`, ({ request }) => {
@@ -163,10 +163,8 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.matches.$get({
-				query: {
-					page: '2',
-				},
+			const response = await client('/matches', {
+				page: '2',
 			});
 			expect(response.status).toBe(200);
 
@@ -177,7 +175,12 @@ describe('client', () => {
 
 	describe('GET /matches/results', () => {
 		it('should fetch match results without query params', async () => {
-			const mockData = [{ id: 1, name: 'Result 1' }];
+			const mockData = [
+				{
+					id: 1,
+					name: 'Result 1',
+				},
+			];
 
 			server.use(
 				http.get(`${BASE_URL}/matches/results`, () =>
@@ -185,9 +188,7 @@ describe('client', () => {
 				),
 			);
 
-			const response = await client.matches.results.$get({
-				query: {},
-			});
+			const response = await client('/matches/results', {});
 			expect(response.status).toBe(200);
 
 			const data = await response.json();
@@ -195,7 +196,12 @@ describe('client', () => {
 		});
 
 		it('should fetch match results with page query param', async () => {
-			const mockData = [{ id: 2, name: 'Result 2' }];
+			const mockData = [
+				{
+					id: 2,
+					name: 'Result 2',
+				},
+			];
 
 			server.use(
 				http.get(`${BASE_URL}/matches/results`, ({ request }) => {
@@ -205,10 +211,8 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client.matches.results.$get({
-				query: {
-					page: '3',
-				},
+			const response = await client('/matches/results', {
+				page: '3',
 			});
 			expect(response.status).toBe(200);
 
@@ -219,7 +223,10 @@ describe('client', () => {
 
 	describe('GET /:id/:slug', () => {
 		it('should fetch a match by id and slug', async () => {
-			const mockData = { id: 12345, slug: 'team-a-vs-team-b' };
+			const mockData = {
+				id: 12345,
+				slug: 'team-a-vs-team-b',
+			};
 
 			server.use(
 				http.get(`${BASE_URL}/:id/:slug`, ({ params }) => {
@@ -229,11 +236,9 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client[':id'][':slug'].$get({
-				param: {
-					id: '12345',
-					slug: 'team-a-vs-team-b',
-				},
+			const response = await client('/:id/:slug', {
+				id: '12345',
+				slug: 'team-a-vs-team-b',
 			});
 			expect(response.status).toBe(200);
 
@@ -244,7 +249,9 @@ describe('client', () => {
 
 	describe('GET /:id', () => {
 		it('should fetch a match by id without slug', async () => {
-			const mockData = { id: 12345 };
+			const mockData = {
+				id: 12345,
+			};
 
 			server.use(
 				http.get(`${BASE_URL}/:id`, ({ params }) => {
@@ -253,10 +260,8 @@ describe('client', () => {
 				}),
 			);
 
-			const response = await client[':id'].$get({
-				param: {
-					id: '12345',
-				},
+			const response = await client('/:id', {
+				id: '12345',
 			});
 			expect(response.status).toBe(200);
 
@@ -274,10 +279,8 @@ describe('client', () => {
 				),
 			);
 
-			const response = await client[':id'].$get({
-				param: {
-					id: '99999',
-				},
+			const response = await client('/:id', {
+				id: '99999',
 			});
 			expect(response.status).toBe(404);
 
@@ -297,9 +300,7 @@ describe('client', () => {
 				),
 			);
 
-			const response = await client.matches.$get({
-				query: {},
-			});
+			const response = await client('/matches', {});
 			expect(response.status).toBe(500);
 			expect(response.ok).toBe(false);
 
@@ -317,11 +318,9 @@ describe('client', () => {
 				),
 			);
 
-			const response = await client[':id'][':slug'].$get({
-				param: {
-					id: '99999',
-					slug: 'nonexistent',
-				},
+			const response = await client('/:id/:slug', {
+				id: '99999',
+				slug: 'nonexistent',
 			});
 			expect(response.status).toBe(404);
 
@@ -332,11 +331,7 @@ describe('client', () => {
 		it('should handle network errors', async () => {
 			server.use(http.get(`${BASE_URL}/matches`, () => HttpResponse.error()));
 
-			await expect(
-				client.matches.$get({
-					query: {},
-				}),
-			).rejects.toThrow();
+			await expect(client('/matches', {})).rejects.toThrow();
 		});
 	});
 });

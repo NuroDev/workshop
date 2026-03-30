@@ -24,10 +24,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@hono/zod-validator": "^0.7.6",
-		"better-result": "catalog:",
-		"hono": "catalog:",
-		"zod": "catalog:"
+		"untypeable": "^0.2.1"
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
