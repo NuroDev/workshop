@@ -1,7 +1,7 @@
 import type { EventStatus } from '@valor/database/enums';
 import { BASE_URL } from '@valor/vlr-client/constants';
 import type { Element } from 'domhandler';
-import type { EventDateRange } from '~/types/events';
+import type { EventDateRange, EventPrize } from '~/types/events';
 import { extractIdFromUrl, getAttribute } from '~/utils/dom';
 
 /**
@@ -178,6 +178,84 @@ export function parseEventDateRange(raw: string): EventDateRange {
 	}
 
 	return { raw };
+}
+
+/**
+ * Parses a single currency amount string like `"$67,091"` or `"405,000 BRL"`.
+ *
+ * @returns An object with `currency` and `value`, or `null` if unrecognizable.
+ */
+function parseCurrencyAmount(
+	str: string,
+): { currency: string; value: number } | null {
+	const trimmed = str.trim();
+	const match = trimmed.match(/^\$?([\d,]+)\s*([A-Z]{3})?$/);
+	if (!match?.[1]) return null;
+
+	const hasDollarSign = trimmed.startsWith('$');
+	const value = Number(match[1].replace(/,/g, ''));
+	const currency = match[2] ?? (hasDollarSign ? 'USD' : null);
+
+	if (currency === null || Number.isNaN(value)) return null;
+
+	return { currency, value };
+}
+
+/**
+ * Parses a raw prize string into a structured {@link EventPrize}.
+ *
+ * Handles formats:
+ * - `"TBD"` → `'TBD'`
+ * - `"$67,091"` → `{ currency: 'USD', value: 67091 }`
+ * - `"405,000 BRL ~ $67,091 USD"` → `{ currency: 'USD', value: 67091, local: { currency: 'BRL', value: 405000 } }`
+ * - Unrecognizable → `{ raw: "..." }`
+ *
+ * @param raw - The raw prize text.
+ *
+ * @returns A parsed {@link EventPrize}.
+ */
+export function parseEventPrize(raw: string): EventPrize {
+	const trimmed = raw.trim();
+
+	if (trimmed.toLowerCase() === 'tbd') return 'TBD';
+
+	// Dual-currency format: "405,000 BRL ~ $67,091 USD"
+	if (trimmed.includes(' ~ ')) {
+		const parts = trimmed.split(' ~ ');
+		if (parts.length === 2 && parts[0] && parts[1]) {
+			const left = parseCurrencyAmount(parts[0]);
+			const right = parseCurrencyAmount(parts[1]);
+
+			if (left && right) {
+				// The side with USD becomes the primary
+				const leftIsUsd =
+					parts[0].trim().startsWith('$') || left.currency === 'USD';
+				const rightIsUsd =
+					parts[1].trim().startsWith('$') || right.currency === 'USD';
+
+				if (rightIsUsd) {
+					return { currency: right.currency, local: left, value: right.value };
+				}
+				if (leftIsUsd) {
+					return { currency: left.currency, local: right, value: left.value };
+				}
+				// Neither is USD — first is primary
+				return { currency: left.currency, local: right, value: left.value };
+			}
+
+			// Only one side parsed
+			if (left) return { currency: left.currency, value: left.value };
+			if (right) return { currency: right.currency, value: right.value };
+
+			return { raw: trimmed };
+		}
+	}
+
+	// Single currency format
+	const parsed = parseCurrencyAmount(trimmed);
+	if (parsed) return { currency: parsed.currency, value: parsed.value };
+
+	return { raw: trimmed };
 }
 
 /**

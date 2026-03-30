@@ -7,6 +7,19 @@ import type { EventStatus } from '@valor/database/enums';
 export type EventDateRange = { end: Date; start: Date } | { raw: string };
 
 /**
+ * A parsed prize value with currency and numeric amount,
+ * `'TBD'` for undetermined prizes, or `{ raw }` for unrecognizable formats.
+ */
+export type EventPrize =
+	| {
+			currency: string;
+			local?: { currency: string; value: number };
+			value: number;
+	  }
+	| { raw: string }
+	| 'TBD';
+
+/**
  * A single event entry scraped from the VLR.gg events list page
  */
 export interface ParsedEventsItem {
@@ -26,9 +39,9 @@ export interface ParsedEventsItem {
 	logo: string | null;
 
 	/**
-	 * Raw prize text (e.g. `"$67,091"`)
+	 * Parsed prize info, or `null` if no prize is listed
 	 */
-	prize: string | null;
+	prize: EventPrize | null;
 
 	/**
 	 * Region flag code (e.g. `"br"`, `"us"`)

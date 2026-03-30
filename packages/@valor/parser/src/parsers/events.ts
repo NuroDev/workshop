@@ -15,6 +15,7 @@ import {
 	normalizeText,
 	normalizeUrl,
 	parseEventDateRange,
+	parseEventPrize,
 	parseEventStatus,
 } from '~/utils/shared';
 
@@ -72,7 +73,7 @@ export function parseEvents(html: string): Result<Array<ParsedEventsItem>, Error
 				dates: dates ? parseEventDateRange(dates) : null,
 				id,
 				logo,
-				prize: prize || null,
+				prize: prize ? parseEventPrize(prize) : null,
 				region,
 				slug,
 				status,
@@ -97,5 +98,5 @@ export function parseEvents(html: string): Result<Array<ParsedEventsItem>, Error
  * nodes, we need to remove the label portion.
  */
 function stripLabel(text: string): string {
-	return text.replace(/\s*(Status|Prize|Dates|Location)\s*$/i, '').trim();
+	return text.replace(/\s*(Status|Prize Pool|Prize|Dates|Location)\s*$/i, '').trim();
 }
