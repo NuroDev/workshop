@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`@valor/vlr-client` is a type-safe HTTP client for the VLR.gg Valorant esports API. It uses Hono's `hc` client with Zod-validated route definitions to provide fully typed request/response handling.
+`@valor/vlr-client` is a type-safe HTTP client for the VLR.gg Valorant esports API. It uses `untypeable` to provide a zero-bundle-overhead typed client that returns raw `Response` objects.
 
 ## Commands
 
@@ -21,9 +21,9 @@ Run a single test file: `bunx vitest run __tests__/client.test.ts`
 
 ```
 src/
-├── index.ts       # Exports typed Hono client instance via hc<Router>()
+├── index.ts       # Exports typed client via createTypeLevelClient<Router>()
 ├── constants.ts   # BASE_URL and DEFAULT_HEADERS for vlr.gg
-└── router.ts      # Hono route definitions with Zod validators (defines the API schema)
+└── router.ts      # untypeable route definitions (defines the API schema)
 ```
 
 **Two package exports:**
@@ -31,10 +31,21 @@ src/
 - Default (`@valor/vlr-client`): The typed client instance
 - Constants (`@valor/vlr-client/constants`): `BASE_URL` and `DEFAULT_HEADERS`
 
-**Key pattern:** `router.ts` defines Hono routes purely as a type schema — it's never used as an actual server. The `Router` type is extracted and passed to `hc<Router>()` in `index.ts` to create a typed client.
+**Key pattern:** `router.ts` defines routes using `initUntypeable()` — purely type-level, zero runtime. The `Router` type is passed to `createTypeLevelClient<Router>()` in `index.ts` which handles path param interpolation and query string construction.
+
+**Client usage:**
+
+```typescript
+const response = await client('/matches', { page: '2' });
+const response = await client('/:id/:slug', { id: '123', slug: 'foo' });
+```
+
+Path params (`:id`, `:slug`) are interpolated into the URL; remaining params become query string parameters. All routes return a raw `Response`.
 
 ## API Routes
 
+- `GET /events` — list events (optional `page`, `region`, `tier` query)
+- `GET /event/:id/:slug` — single event by ID and slug
 - `GET /matches` — list matches (optional `page` query)
 - `GET /matches/results` — list match results (optional `page` query)
 - `GET /:id` — single match by ID
@@ -56,10 +67,8 @@ vlr-client (fetches raw data) → parser (parses HTML) → database (stores stru
 
 ## Key Dependencies
 
-- **better-result**: Result type for error handling
-- **hono** + **@hono/zod-validator**: Route typing and validation
+- **untypeable**: Type-level client with zero bundle overhead
 - **msw** (dev): Mock HTTP layer in tests
-- **zod**: Schema definitions for route params/queries
 
 ## Path Alias
 

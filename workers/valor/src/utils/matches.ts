@@ -18,7 +18,7 @@ export interface ScheduleMatchesResult {
 export async function scheduleMatches(): Promise<ScheduleMatchesResult> {
 	console.debug('[scheduled] Fetching match list from VLR.gg');
 
-	const response = await client.matches.$get({ query: {} });
+	const response = await client('/matches', {});
 	const html = await response.text();
 	const result = parseMatches(html);
 	if (result.isErr()) {
