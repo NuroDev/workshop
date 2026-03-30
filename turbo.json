@@ -1,6 +1,6 @@
 {
 	"$schema": "https://turborepo.dev/schema.json",
-	"ui": "stream",
+	"cacheMaxAge": "7d",
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
@@ -36,5 +36,6 @@
 			"dependsOn": ["^build"],
 			"outputs": []
 		}
-	}
+	},
+	"ui": "stream"
 }
