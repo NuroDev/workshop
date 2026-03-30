@@ -1,5 +1,6 @@
 import { Result } from 'better-result';
 import type { ParsedEvent, ParsedEventSeries, ParsedEventStage } from '~/types/event';
+import type { EventDateRange } from '~/types/events';
 import {
 	getAttribute,
 	getText,
@@ -7,7 +8,12 @@ import {
 	querySelector,
 	querySelectorAll,
 } from '~/utils/dom';
-import { extractRegionFromFlag, normalizeText, normalizeUrl } from '~/utils/shared';
+import {
+	extractRegionFromFlag,
+	normalizeText,
+	normalizeUrl,
+	parseEventDateRange,
+} from '~/utils/shared';
 
 /**
  * Parses a VLR.gg event detail page HTML into a structured event object.
@@ -40,8 +46,7 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 
 		// Desc items (Dates, Prize, Region)
 		const descItems = querySelectorAll(doc, 'div.event-desc-item');
-		let dateStart: string | null = null;
-		let dateEnd: string | null = null;
+		let dates: EventDateRange | null = null;
 		let prize: string | null = null;
 		let region: string | null = null;
 
@@ -52,9 +57,7 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 
 			if (label === 'dates') {
 				const datesText = normalizeText(getText(valueEl));
-				const parts = datesText.split(' - ');
-				dateStart = parts[0]?.trim() || null;
-				dateEnd = parts[1]?.trim() || null;
+				dates = datesText ? parseEventDateRange(datesText) : null;
 				continue;
 			}
 
@@ -96,8 +99,7 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 		const url = `https://www.vlr.gg/event/${eventId}`;
 
 		return Result.ok({
-			dateEnd,
-			dateStart,
+			dates,
 			id: eventId,
 			logo,
 			prize,

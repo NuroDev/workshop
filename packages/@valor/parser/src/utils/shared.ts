@@ -1,6 +1,7 @@
 import type { EventStatus } from '@valor/database/enums';
 import { BASE_URL } from '@valor/vlr-client/constants';
 import type { Element } from 'domhandler';
+import type { EventDateRange } from '~/types/events';
 import { extractIdFromUrl, getAttribute } from '~/utils/dom';
 
 /**
@@ -128,6 +129,55 @@ export function extractRegionFromFlag(el: Element | null): string | null {
 	const className = getAttribute(el, 'class') ?? '';
 	const match = className.match(/\bmod-([\w]+)\b/);
 	return match?.[1] ?? null;
+}
+
+/**
+ * Parses a raw date range string into an {@link EventDateRange}.
+ *
+ * Handles two formats:
+ * - Detail format: `"Jan 28, 2026 - Mar 30, 2026"` (space-dash-space separator)
+ * - List format: `"Jan 28—Mar 30"` (em-dash separator, year inferred from current date)
+ *
+ * Falls back to `{ raw }` when the format is unrecognizable.
+ *
+ * @param raw - The raw date range string.
+ *
+ * @returns A parsed {@link EventDateRange}.
+ */
+export function parseEventDateRange(raw: string): EventDateRange {
+	// Detail format: "Jan 28, 2026 - Mar 30, 2026"
+	if (raw.includes(' - ')) {
+		const parts = raw.split(' - ');
+		if (parts.length === 2 && parts[0] && parts[1]) {
+			const start = new Date(parts[0].trim());
+			const end = new Date(parts[1].trim());
+			if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+				return { end, start };
+			}
+		}
+		return { raw };
+	}
+
+	// List format: "Jan 28—Mar 30" (em-dash, no year)
+	if (raw.includes('\u2014')) {
+		const parts = raw.split('\u2014');
+		if (parts.length === 2 && parts[0] && parts[1]) {
+			const currentYear = new Date().getFullYear();
+			const start = new Date(`${parts[0].trim()}, ${currentYear}`);
+			const end = new Date(`${parts[1].trim()}, ${currentYear}`);
+
+			if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+				// Handle year boundary: if end month < start month, end is next year
+				if (end.getMonth() < start.getMonth()) {
+					end.setFullYear(currentYear + 1);
+				}
+				return { end, start };
+			}
+		}
+		return { raw };
+	}
+
+	return { raw };
 }
 
 /**

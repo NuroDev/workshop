@@ -14,6 +14,7 @@ import {
 	extractRegionFromFlag,
 	normalizeText,
 	normalizeUrl,
+	parseEventDateRange,
 	parseEventStatus,
 } from '~/utils/shared';
 
@@ -68,7 +69,7 @@ export function parseEvents(html: string): Result<Array<ParsedEventsItem>, Error
 			const logo = normalizeUrl(logoSrc);
 
 			items.push({
-				dates: dates || null,
+				dates: dates ? parseEventDateRange(dates) : null,
 				id,
 				logo,
 				prize: prize || null,

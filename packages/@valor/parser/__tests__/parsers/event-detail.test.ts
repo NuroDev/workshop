@@ -11,13 +11,19 @@ describe('parseEvent', () => {
 		const event = result.unwrap();
 
 		expect(event).toMatchObject({
-			dateEnd: 'Mar 30, 2026',
-			dateStart: 'Jan 28, 2026',
 			id: 2787,
 			prize: '405,000 BRL ~ $67,091 USD',
 			region: 'br',
 			title: 'Challengers 2026: Brazil Gamers Club Stage 1',
 		});
+		expect(event.dates).not.toBeNull();
+		expect('start' in event.dates!).toBe(true);
+		if ('start' in event.dates!) {
+			expect(event.dates.start).toBeInstanceOf(Date);
+			expect(event.dates.end).toBeInstanceOf(Date);
+			expect(event.dates.start).toEqual(new Date('Jan 28, 2026'));
+			expect(event.dates.end).toEqual(new Date('Mar 30, 2026'));
+		}
 
 		expect(event.logo).toContain('owcdn.net');
 		expect(event.subtitle).toContain('Valorant Champions Tour');

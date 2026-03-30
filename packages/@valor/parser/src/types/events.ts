@@ -1,13 +1,19 @@
 import type { EventStatus } from '@valor/database/enums';
 
 /**
+ * A parsed date range with start and end `Date` objects,
+ * or a raw string fallback when the format is unrecognizable.
+ */
+export type EventDateRange = { end: Date; start: Date } | { raw: string };
+
+/**
  * A single event entry scraped from the VLR.gg events list page
  */
 export interface ParsedEventsItem {
 	/**
-	 * Raw date range text (e.g. `"Jan 28—Mar 30"`)
+	 * Parsed date range, or `null` if no dates are present
 	 */
-	dates: string | null;
+	dates: EventDateRange | null;
 
 	/**
 	 * VLR.gg event ID

@@ -3,6 +3,7 @@ import {
 	normalizeText,
 	normalizeUrl,
 	parseDuration,
+	parseEventDateRange,
 	parseMatchStatus,
 	parseVlrTimestamp,
 } from '~/utils/shared';
@@ -119,6 +120,66 @@ describe('parseMatchStatus', () => {
 
 	it('should trim whitespace', () => {
 		expect(parseMatchStatus('  live  ')).toBe('live');
+	});
+});
+
+describe('parseEventDateRange', () => {
+	it('should parse detail format with full dates', () => {
+		const result = parseEventDateRange('Jan 28, 2026 - Mar 30, 2026');
+		expect('start' in result).toBe(true);
+		if ('start' in result) {
+			expect(result.start).toEqual(new Date('Jan 28, 2026'));
+			expect(result.end).toEqual(new Date('Mar 30, 2026'));
+		}
+	});
+
+	it('should parse list format with em-dash and no year', () => {
+		const result = parseEventDateRange('Jan 28\u2014Mar 30');
+		expect('start' in result).toBe(true);
+		if ('start' in result) {
+			expect(result.start).toBeInstanceOf(Date);
+			expect(result.end).toBeInstanceOf(Date);
+			expect(result.start.getMonth()).toBe(0); // Jan
+			expect(result.start.getDate()).toBe(28);
+			expect(result.end.getMonth()).toBe(2); // Mar
+			expect(result.end.getDate()).toBe(30);
+		}
+	});
+
+	it('should handle year boundary (end month < start month)', () => {
+		const result = parseEventDateRange('Dec 15\u2014Jan 10');
+		expect('start' in result).toBe(true);
+		if ('start' in result) {
+			const currentYear = new Date().getFullYear();
+			expect(result.start.getFullYear()).toBe(currentYear);
+			expect(result.end.getFullYear()).toBe(currentYear + 1);
+			expect(result.start.getMonth()).toBe(11); // Dec
+			expect(result.end.getMonth()).toBe(0); // Jan
+		}
+	});
+
+	it('should fall back to raw for invalid detail format', () => {
+		const result = parseEventDateRange('garbage - nonsense');
+		expect('raw' in result).toBe(true);
+		if ('raw' in result) {
+			expect(result.raw).toBe('garbage - nonsense');
+		}
+	});
+
+	it('should fall back to raw for single date with no separator', () => {
+		const result = parseEventDateRange('Jan 28, 2026');
+		expect('raw' in result).toBe(true);
+		if ('raw' in result) {
+			expect(result.raw).toBe('Jan 28, 2026');
+		}
+	});
+
+	it('should fall back to raw for unrecognizable format', () => {
+		const result = parseEventDateRange('TBD');
+		expect('raw' in result).toBe(true);
+		if ('raw' in result) {
+			expect(result.raw).toBe('TBD');
+		}
 	});
 });
 

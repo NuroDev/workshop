@@ -19,7 +19,6 @@ describe('parseEvents', () => {
 		];
 
 		expect(first).toMatchObject({
-			dates: 'Jan 28—Mar 30',
 			id: 2787,
 			prize: '$67,091',
 			region: 'br',
@@ -27,16 +26,31 @@ describe('parseEvents', () => {
 			status: 'ongoing',
 			title: 'Challengers 2026: Brazil Gamers Club Stage 1',
 		});
+		expect(first.dates).not.toBeNull();
+		expect('start' in first.dates!).toBe(true);
+		if ('start' in first.dates!) {
+			expect(first.dates.start).toBeInstanceOf(Date);
+			expect(first.dates.end).toBeInstanceOf(Date);
+			expect(first.dates.start.getMonth()).toBe(0); // Jan
+			expect(first.dates.start.getDate()).toBe(28);
+			expect(first.dates.end.getMonth()).toBe(2); // Mar
+			expect(first.dates.end.getDate()).toBe(30);
+		}
 		expect(first.logo).toContain('owcdn.net');
 		expect(first.url).toContain('/event/2787/');
 
 		expect(second).toMatchObject({
-			dates: 'Jan 26—Apr 26',
 			id: 2844,
 			region: 'dk',
 			status: 'upcoming',
 			title: 'Denmark National League Spring 2026',
 		});
+		expect(second.dates).not.toBeNull();
+		expect('start' in second.dates!).toBe(true);
+		if ('start' in second.dates!) {
+			expect(second.dates.start.getMonth()).toBe(0); // Jan
+			expect(second.dates.end.getMonth()).toBe(3); // Apr
+		}
 
 		expect(third).toMatchObject({
 			id: 2700,
