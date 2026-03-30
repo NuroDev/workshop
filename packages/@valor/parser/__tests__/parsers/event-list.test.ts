@@ -20,7 +20,7 @@ describe('parseEvents', () => {
 
 		expect(first).toMatchObject({
 			id: 2787,
-			prize: '$67,091',
+			prize: { currency: 'USD', value: 67091 },
 			region: 'br',
 			slug: 'challengers-2026-brazil-gamers-club-stage-1',
 			status: 'ongoing',
@@ -54,7 +54,7 @@ describe('parseEvents', () => {
 
 		expect(third).toMatchObject({
 			id: 2700,
-			prize: '$500,000',
+			prize: { currency: 'USD', value: 500000 },
 			region: 'th',
 			status: 'completed',
 			title: 'Champions Tour 2025: Masters Bangkok',

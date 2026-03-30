@@ -4,6 +4,7 @@ import {
 	normalizeUrl,
 	parseDuration,
 	parseEventDateRange,
+	parseEventPrize,
 	parseMatchStatus,
 	parseVlrTimestamp,
 } from '~/utils/shared';
@@ -180,6 +181,54 @@ describe('parseEventDateRange', () => {
 		if ('raw' in result) {
 			expect(result.raw).toBe('TBD');
 		}
+	});
+});
+
+describe('parseEventPrize', () => {
+	it('should parse USD amount with dollar sign', () => {
+		expect(parseEventPrize('$67,091')).toEqual({
+			currency: 'USD',
+			value: 67091,
+		});
+	});
+
+	it('should parse USD amount with explicit code', () => {
+		expect(parseEventPrize('$67,091 USD')).toEqual({
+			currency: 'USD',
+			value: 67091,
+		});
+	});
+
+	it('should parse non-USD currency', () => {
+		expect(parseEventPrize('405,000 BRL')).toEqual({
+			currency: 'BRL',
+			value: 405000,
+		});
+	});
+
+	it('should parse dual-currency detail format', () => {
+		expect(parseEventPrize('405,000 BRL ~ $67,091 USD')).toEqual({
+			currency: 'USD',
+			local: { currency: 'BRL', value: 405000 },
+			value: 67091,
+		});
+	});
+
+	it('should return TBD for case-insensitive TBD', () => {
+		expect(parseEventPrize('TBD')).toBe('TBD');
+		expect(parseEventPrize('tbd')).toBe('TBD');
+		expect(parseEventPrize('  Tbd  ')).toBe('TBD');
+	});
+
+	it('should parse zero prize', () => {
+		expect(parseEventPrize('$0')).toEqual({
+			currency: 'USD',
+			value: 0,
+		});
+	});
+
+	it('should return raw for unrecognizable format', () => {
+		expect(parseEventPrize('Free entry')).toEqual({ raw: 'Free entry' });
 	});
 });
 

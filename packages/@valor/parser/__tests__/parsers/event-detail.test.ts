@@ -12,7 +12,11 @@ describe('parseEvent', () => {
 
 		expect(event).toMatchObject({
 			id: 2787,
-			prize: '405,000 BRL ~ $67,091 USD',
+			prize: {
+				currency: 'USD',
+				local: { currency: 'BRL', value: 405000 },
+				value: 67091,
+			},
 			region: 'br',
 			title: 'Challengers 2026: Brazil Gamers Club Stage 1',
 		});

@@ -13,6 +13,7 @@ import {
 	normalizeText,
 	normalizeUrl,
 	parseEventDateRange,
+	parseEventPrize,
 } from '~/utils/shared';
 
 /**
@@ -47,7 +48,7 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 		// Desc items (Dates, Prize, Region)
 		const descItems = querySelectorAll(doc, 'div.event-desc-item');
 		let dates: EventDateRange | null = null;
-		let prize: string | null = null;
+		let prize: ParsedEvent['prize'] = null;
 		let region: string | null = null;
 
 		for (const item of descItems) {
@@ -62,7 +63,8 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 			}
 
 			if (label === 'prize') {
-				prize = normalizeText(getText(valueEl)) || null;
+				const prizeText = normalizeText(getText(valueEl));
+				prize = prizeText ? parseEventPrize(prizeText) : null;
 				continue;
 			}
 

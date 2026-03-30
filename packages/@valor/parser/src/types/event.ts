@@ -28,7 +28,7 @@ export interface ParsedEventStage {
 	url: string;
 }
 
-import type { EventDateRange } from '~/types/events';
+import type { EventDateRange, EventPrize } from '~/types/events';
 
 /**
  * A fully parsed event detail page from VLR.gg
@@ -50,9 +50,9 @@ export interface ParsedEvent {
 	logo: string | null;
 
 	/**
-	 * Raw prize text (e.g. `"405,000 BRL ~ $67,091 USD"`)
+	 * Parsed prize info, or `null` if no prize is listed
 	 */
-	prize: string | null;
+	prize: EventPrize | null;
 
 	/**
 	 * Region flag code (e.g. `"br"`)
