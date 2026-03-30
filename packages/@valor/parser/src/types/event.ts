@@ -28,19 +28,16 @@ export interface ParsedEventStage {
 	url: string;
 }
 
+import type { EventDateRange } from '~/types/events';
+
 /**
  * A fully parsed event detail page from VLR.gg
  */
 export interface ParsedEvent {
 	/**
-	 * End date as raw text (e.g. `"Mar 30, 2026"`)
+	 * Parsed date range, or `null` if no dates are present
 	 */
-	dateEnd: string | null;
-
-	/**
-	 * Start date as raw text (e.g. `"Jan 28, 2026"`)
-	 */
-	dateStart: string | null;
+	dates: EventDateRange | null;
 
 	/**
 	 * VLR.gg event ID
