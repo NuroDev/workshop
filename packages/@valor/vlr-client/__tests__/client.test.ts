@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { BASE_URL, EVENT_REGION_CODES, EVENT_TIER_CODES } from '~/constants';
+import { BASE_URL } from '~/constants';
 import { client } from '~/index';
 
 const server = setupServer();
@@ -53,15 +53,15 @@ describe('client', () => {
 			server.use(
 				http.get(`${BASE_URL}/events`, ({ request }) => {
 					const url = new URL(request.url);
-					expect(url.searchParams.get('region')).toBe(EVENT_REGION_CODES.EMEA);
-					expect(url.searchParams.get('tier')).toBe(EVENT_TIER_CODES.VCT);
+					expect(url.searchParams.get('region')).toBe('27');
+					expect(url.searchParams.get('tier')).toBe('60');
 					return HttpResponse.json(mockData);
 				}),
 			);
 
 			const response = await client('/events', {
-				region: EVENT_REGION_CODES.EMEA,
-				tier: EVENT_TIER_CODES.VCT,
+				region: 'emea',
+				tier: 'vct',
 			});
 			expect(response.status).toBe(200);
 
@@ -80,15 +80,15 @@ describe('client', () => {
 			server.use(
 				http.get(`${BASE_URL}/events`, ({ request }) => {
 					const url = new URL(request.url);
-					expect(url.searchParams.get('region')).toBe(EVENT_REGION_CODES.ALL);
-					expect(url.searchParams.get('tier')).toBe(EVENT_TIER_CODES.ALL);
+					expect(url.searchParams.get('region')).toBe('all');
+					expect(url.searchParams.get('tier')).toBe('all');
 					return HttpResponse.json(mockData);
 				}),
 			);
 
 			const response = await client('/events', {
-				region: EVENT_REGION_CODES.ALL,
-				tier: EVENT_TIER_CODES.ALL,
+				region: 'all',
+				tier: 'all',
 			});
 			expect(response.status).toBe(200);
 
