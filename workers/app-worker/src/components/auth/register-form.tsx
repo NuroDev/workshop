@@ -3,7 +3,7 @@ import { type JSX, type SubmitEvent, useState } from 'react';
 import { z } from 'zod';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
-import { signUp } from '~/lib/auth-client';
+import { signUp } from '~/lib/auth/client';
 
 const RegisterSchema = z
 	.object({

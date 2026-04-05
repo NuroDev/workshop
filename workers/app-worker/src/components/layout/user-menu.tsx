@@ -1,7 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import { useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { signOut } from '~/lib/auth-client';
+import { signOut } from '~/lib/auth/client';
 
 interface UserMenuProps {
 	user: {

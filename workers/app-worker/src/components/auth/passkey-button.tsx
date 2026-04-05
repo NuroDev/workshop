@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { KeyRoundIcon, PlusIcon } from 'lucide-react';
 import { type JSX, useState } from 'react';
 import { Button } from '~/components/ui/button';
-import { passkeyActions, signIn } from '~/lib/auth-client';
+import { passkeyActions, signIn } from '~/lib/auth/client';
 
 interface PasskeyButtonProps {
 	mode: 'register' | 'signin';

@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { LogOutIcon, MonitorIcon } from 'lucide-react';
 import { type JSX, useState } from 'react';
 import { Button } from '~/components/ui/button';
-import { authClient, signOut } from '~/lib/auth-client';
+import { authClient, signOut } from '~/lib/auth/client';
 
 interface Session {
 	createdAt: Date;

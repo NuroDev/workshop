@@ -2,7 +2,7 @@ import { Link, useRouteContext } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { UserMenu } from '~/components/layout/user-menu';
 import { Button } from '~/components/ui/button';
-import { useSession } from '~/lib/auth-client';
+import { useSession } from '~/lib/auth/client';
 
 export function NavBar(): JSX.Element {
 	const { session: serverSession } = useRouteContext({ from: '__root__' });

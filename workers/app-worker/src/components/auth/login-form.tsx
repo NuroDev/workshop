@@ -3,7 +3,7 @@ import { type JSX, type SubmitEvent, useState } from 'react';
 import { PasskeyButton } from '~/components/auth/passkey-button';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
-import { signIn } from '~/lib/auth-client';
+import { signIn } from '~/lib/auth/client';
 
 export function LoginForm(): JSX.Element {
 	const navigate = useNavigate();

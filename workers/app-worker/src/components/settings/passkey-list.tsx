@@ -1,7 +1,7 @@
 import { EditIcon, KeyRoundIcon, Trash2Icon } from 'lucide-react';
 import { type JSX, type SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
-import { passkeyActions, useListPasskeys } from '~/lib/auth-client';
+import { passkeyActions, useListPasskeys } from '~/lib/auth/client';
 
 interface Passkey {
 	createdAt: Date;
