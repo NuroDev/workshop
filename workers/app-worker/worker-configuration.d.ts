@@ -8,6 +8,7 @@ declare namespace Cloudflare {
 	interface Env {
 		R2_BUCKET: R2Bucket;
 		DB: D1Database;
+		METADATA: WorkerVersionMetadata;
 		BETTER_AUTH_SECRET: string;
 		BETTER_AUTH_URL: string;
 	}
