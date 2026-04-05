@@ -49,6 +49,7 @@
 	"secrets": {
 		"required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL"],
 	},
+	"services": [],
 	"worker_loaders": [],
 	"workflows": [],
 }
