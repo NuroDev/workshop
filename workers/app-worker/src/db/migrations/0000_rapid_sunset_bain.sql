@@ -44,6 +44,14 @@ CREATE TABLE `session` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);--> statement-breakpoint
+CREATE TABLE `two_factor` (
+	`backup_codes` text NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`secret` text NOT NULL,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
 CREATE TABLE `user` (
 	`created_at` integer NOT NULL,
 	`email` text NOT NULL,
@@ -51,6 +59,7 @@ CREATE TABLE `user` (
 	`id` text PRIMARY KEY NOT NULL,
 	`image` text,
 	`name` text NOT NULL,
+	`two_factor_enabled` integer DEFAULT false,
 	`updated_at` integer NOT NULL
 );
 --> statement-breakpoint

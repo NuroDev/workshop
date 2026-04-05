@@ -13,6 +13,7 @@ export const user = sqliteTable('user', {
 	id: text('id').primaryKey(),
 	image: text('image'),
 	name: text('name').notNull(),
+	twoFactorEnabled: integer('two_factor_enabled', { mode: 'boolean' }).default(false),
 	updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 });
 
@@ -71,6 +72,19 @@ export const passkey = sqliteTable('passkey', {
 	name: text('name'),
 	publicKey: text('public_key').notNull(),
 	transports: text('transports'),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+});
+
+// ──────────────────────────────────────────
+// Two-factor authentication table
+// ──────────────────────────────────────────
+
+export const twoFactor = sqliteTable('two_factor', {
+	backupCodes: text('backup_codes').notNull(),
+	id: text('id').primaryKey(),
+	secret: text('secret').notNull(),
 	userId: text('user_id')
 		.notNull()
 		.references(() => user.id, { onDelete: 'cascade' }),

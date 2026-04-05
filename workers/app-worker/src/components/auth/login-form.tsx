@@ -30,6 +30,11 @@ export function LoginForm(): JSX.Element {
 			return;
 		}
 
+		if (result.data?.twoFactorRedirect) {
+			navigate({ to: '/two-factor' });
+			return;
+		}
+
 		navigate({
 			to: '/dashboard',
 		});

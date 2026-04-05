@@ -15,6 +15,11 @@ import { PasskeyList } from '~/components/settings/passkey-list';
 import { ProfileEditor } from '~/components/settings/profile-editor';
 import { SessionList } from '~/components/settings/session-list';
 import { ThemeSwitcher } from '~/components/settings/theme-switcher';
+import {
+	TwoFactorActions,
+	TwoFactorDescription,
+	TwoFactorSettings,
+} from '~/components/settings/two-factor-settings';
 import { cn } from '~/utils/cn';
 
 export const Route = createFileRoute('/_protected/settings')({
@@ -34,6 +39,7 @@ export const Route = createFileRoute('/_protected/settings')({
 
 function SettingsPage(): JSX.Element {
 	const { passkeys, sessionsData } = Route.useLoaderData();
+	const { session } = Route.useRouteContext();
 
 	return (
 		<div className='space-y-10'>
@@ -83,25 +89,37 @@ function SettingsPage(): JSX.Element {
 			</SettingsGroup>
 
 			<SettingsGroup
-				description='Manage passkeys and active sessions'
+				description='Manage 2FA, passkeys, and active sessions'
 				icon={<LockIcon className='h-5 w-5' />}
 				title='Security'>
-				<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
-					<SettingsSection
-						action={<PasskeyButton mode='register' />}
-						description='Manage your passkeys for passwordless sign-in'
-						title='Passkeys'>
-						<PasskeyList initialPasskeys={passkeys} />
-					</SettingsSection>
+				<div className='space-y-6'>
+					<TwoFactorSettings
+						initialEnabled={session.user.twoFactorEnabled ?? false}>
+						<SettingsSection
+							action={<TwoFactorActions />}
+							description='Require an authenticator app code when signing in'
+							title='Two-Factor Authentication'>
+							<TwoFactorDescription />
+						</SettingsSection>
+					</TwoFactorSettings>
 
-					<SettingsSection
-						description="Active sessions for your account. Revoke any you don't recognize."
-						title='Sessions'>
-						<SessionList
-							currentToken={sessionsData.currentToken}
-							initialSessions={sessionsData.sessions}
-						/>
-					</SettingsSection>
+					<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+						<SettingsSection
+							action={<PasskeyButton mode='register' />}
+							description='Manage your passkeys for passwordless sign-in'
+							title='Passkeys'>
+							<PasskeyList initialPasskeys={passkeys} />
+						</SettingsSection>
+
+						<SettingsSection
+							description="Active sessions for your account. Revoke any you don't recognize."
+							title='Sessions'>
+							<SessionList
+								currentToken={sessionsData.currentToken}
+								initialSessions={sessionsData.sessions}
+							/>
+						</SettingsSection>
+					</div>
 				</div>
 			</SettingsGroup>
 		</div>
@@ -156,14 +174,16 @@ function SettingsSection({
 				'border-border flex flex-col rounded-lg border p-6',
 				className,
 			)}>
-			<div className='flex items-start justify-between gap-3'>
+			<div className='flex items-center justify-between gap-3'>
 				<div>
 					<h3 className='text-text-primary text-sm font-medium'>{title}</h3>
 					<p className='text-text-muted mt-0.5 text-xs'>{description}</p>
 				</div>
 				{action}
 			</div>
-			<div className='mt-4 flex flex-1 flex-col justify-center'>{children}</div>
+			<div className='mt-4 flex flex-1 flex-col justify-center empty:hidden'>
+				{children}
+			</div>
 		</section>
 	);
 }

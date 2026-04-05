@@ -1,6 +1,7 @@
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { twoFactor } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from 'cloudflare:workers';
 import { db } from '~/db';
@@ -19,6 +20,9 @@ export function getAuth() {
 				rpID: hostname,
 			}),
 			tanstackStartCookies(),
+			twoFactor({
+				issuer: 'App Worker',
+			}),
 		],
 		secret: env.BETTER_AUTH_SECRET,
 		trustedOrigins: hostname === 'localhost' ? ['http://localhost:*'] : [baseURL],
