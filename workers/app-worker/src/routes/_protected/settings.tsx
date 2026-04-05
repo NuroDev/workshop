@@ -105,7 +105,12 @@ function SettingsPage(): JSX.Element {
 
 					<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
 						<SettingsSection
-							action={<PasskeyButton mode='register' size='sm' />}
+							action={
+								<PasskeyButton
+									mode='register'
+									size='sm'
+								/>
+							}
 							description='Manage your passkeys for passwordless sign-in'
 							title='Passkeys'>
 							<PasskeyList initialPasskeys={passkeys} />
@@ -181,7 +186,7 @@ function SettingsSection({
 				</div>
 				{action}
 			</div>
-			<div className='mt-4 flex flex-1 flex-col justify-center empty:hidden'>
+			<div className='mt-4 flex flex-1 flex-col justify-start empty:hidden'>
 				{children}
 			</div>
 		</section>
