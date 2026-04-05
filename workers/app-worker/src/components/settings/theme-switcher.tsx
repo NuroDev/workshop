@@ -1,25 +1,27 @@
 import { useRouteContext } from '@tanstack/react-router';
-import { Monitor, Moon, Sun } from 'lucide-react';
 import { type JSX, type ReactNode, useState } from 'react';
 import { type Theme, setThemePreference } from '~/actions/theme.action';
+import MonitorIcon from '~/assets/icons/monitor.svg?react';
+import MoonIcon from '~/assets/icons/moon.svg?react';
+import SunIcon from '~/assets/icons/sun.svg?react';
 import { cn } from '~/utils/cn';
 
 const THEME_OPTIONS = [
 	{
 		description: 'Follow your system preference',
-		icon: <Monitor size={18} />,
+		icon: <MonitorIcon className='h-4.5 w-4.5' />,
 		label: 'System',
 		value: 'system',
 	},
 	{
 		description: 'Always use light mode',
-		icon: <Sun size={18} />,
+		icon: <SunIcon className='h-4.5 w-4.5' />,
 		label: 'Light',
 		value: 'light',
 	},
 	{
 		description: 'Always use dark mode',
-		icon: <Moon size={18} />,
+		icon: <MoonIcon className='h-4.5 w-4.5' />,
 		label: 'Dark',
 		value: 'dark',
 	},

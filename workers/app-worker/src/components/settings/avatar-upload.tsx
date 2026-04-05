@@ -1,7 +1,8 @@
 import { useRouteContext } from '@tanstack/react-router';
-import { Trash2Icon, UploadIcon } from 'lucide-react';
 import { type ChangeEvent, type JSX, useState } from 'react';
 import { removeAvatar, uploadAvatar } from '~/actions/storage.action';
+import TrashIcon from '~/assets/icons/trash.svg?react';
+import UploadIcon from '~/assets/icons/upload.svg?react';
 import { Button } from '~/components/ui/button';
 import { toast } from '~/components/ui/toast';
 import { authClient, useSession } from '~/lib/auth/client';
@@ -76,7 +77,7 @@ export function AvatarUpload(): JSX.Element {
 					onClick={() => document.getElementById('avatar-input')?.click()}
 					size='sm'
 					variant='secondary'>
-					<UploadIcon size={12} />
+					<UploadIcon className='h-3 w-3' />
 					<span>{loading ? 'Uploading...' : 'Upload'}</span>
 				</Button>
 
@@ -87,7 +88,7 @@ export function AvatarUpload(): JSX.Element {
 						onClick={handleRemove}
 						size='sm'
 						variant='danger'>
-						<Trash2Icon size={12} />
+						<TrashIcon className='h-3 w-3' />
 						<span>{removing ? 'Removing...' : 'Remove'}</span>
 					</Button>
 				)}

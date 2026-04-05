@@ -1,6 +1,6 @@
 import { Toast } from '@base-ui/react/toast';
-import { X } from 'lucide-react';
 import type { JSX } from 'react';
+import XIcon from '~/assets/icons/x.svg?react';
 
 export const toastManager = Toast.createToastManager();
 
@@ -63,7 +63,7 @@ function ToastList(): Array<JSX.Element> {
 					<Toast.Close
 						aria-label='Close'
 						className='focus-ring text-text-muted hover:bg-surface-secondary hover:text-text-primary flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm'>
-						<X size={14} />
+						<XIcon className='h-3.5 w-3.5' />
 					</Toast.Close>
 				</div>
 			</Toast.Content>

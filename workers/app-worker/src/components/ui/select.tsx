@@ -1,6 +1,6 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
-import { ChevronDownIcon } from 'lucide-react';
 import type { JSX } from 'react';
+import ChevronDownIcon from '~/assets/icons/monitor.svg?react';
 
 interface SelectOption {
 	label: string;

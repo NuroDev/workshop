@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
-import { KeyRoundIcon, PlusIcon } from 'lucide-react';
 import { type JSX, useState } from 'react';
+import KeyIcon from '~/assets/icons/key.svg?react';
+import PlusIcon from '~/assets/icons/plus.svg?react';
 import { Button } from '~/components/ui/button';
 import { passkeyActions, signIn } from '~/lib/auth/client';
 
@@ -54,7 +55,11 @@ export function PasskeyButton({ mode }: PasskeyButtonProps): JSX.Element {
 				disabled={loading}
 				onClick={handlePasskey}
 				variant='secondary'>
-				{mode === 'signin' ? <KeyRoundIcon size={12} /> : <PlusIcon size={12} />}
+				{mode === 'signin' ? (
+					<KeyIcon className='h-3 w-3' />
+				) : (
+					<PlusIcon className='h-3 w-3' />
+				)}
 				<span>
 					{mode === 'signin'
 						? loading

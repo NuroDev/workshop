@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
-import { LogOutIcon, MonitorIcon } from 'lucide-react';
 import { type JSX, useState } from 'react';
+import LogOutIcon from '~/assets/icons/logout.svg?react';
+import MonitorIcon from '~/assets/icons/monitor.svg?react';
 import { Button } from '~/components/ui/button';
 import { authClient, signOut } from '~/lib/auth/client';
 
@@ -96,7 +97,7 @@ export function SessionList({
 									onClick={() => handleRevoke(session.token)}
 									size='sm'
 									variant={isCurrent ? 'danger' : 'ghost'}>
-									<LogOutIcon size={12} />
+									<LogOutIcon className='h-3 w-3' />
 									<span>
 										{revoking === session.token
 											? 'Revoking...'

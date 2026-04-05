@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<title>compose-4</title>
+	<g fill="currentColor" stroke-linecap="round" stroke-linejoin="round">
+		<path d="m10,4h-5c-1.105,0-2,.895-2,2v13c0,1.105.895,2,2,2h13c1.105,0,2-.895,2-2v-5"
+			fill="none" stroke="currentColor" stroke-width="2"></path>
+		<path d="m12,15l-4,1,1-4L18,3c.828-.828,2.172-.828,3,0h0c.828.828.828,2.172,0,3l-9,9Z"
+			fill="none" stroke="currentColor" stroke-width="2"></path>
+	</g>
+</svg>

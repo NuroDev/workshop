@@ -1,5 +1,7 @@
-import { EditIcon, KeyRoundIcon, Trash2Icon } from 'lucide-react';
 import { type JSX, type SubmitEvent, useState } from 'react';
+import EditIcon from '~/assets/icons/edit.svg?react';
+import KeyIcon from '~/assets/icons/key.svg?react';
+import TrashIcon from '~/assets/icons/trash.svg?react';
 import { Button } from '~/components/ui/button';
 import { passkeyActions, useListPasskeys } from '~/lib/auth/client';
 
@@ -99,7 +101,7 @@ export function PasskeyList({ initialPasskeys }: PasskeyListProps): JSX.Element 
 						) : (
 							<div className='flex items-center justify-between'>
 								<div className='flex items-center gap-3'>
-									<KeyRoundIcon />
+									<KeyIcon />
 									<div>
 										<p className='text-text-primary text-sm font-medium'>
 											{pk.name || 'Unnamed passkey'}
@@ -116,7 +118,7 @@ export function PasskeyList({ initialPasskeys }: PasskeyListProps): JSX.Element 
 										onClick={() => startEditing(pk.id, pk.name ?? '')}
 										size='sm'
 										variant='ghost'>
-										<EditIcon size={12} />
+										<EditIcon className='h-3 w-3' />
 										<span>Edit</span>
 									</Button>
 									<Button
@@ -125,7 +127,7 @@ export function PasskeyList({ initialPasskeys }: PasskeyListProps): JSX.Element 
 										onClick={() => handleDelete(pk.id)}
 										size='sm'
 										variant='danger'>
-										<Trash2Icon size={12} />
+										<TrashIcon className='h-3 w-3' />
 										<span>
 											{deleting === pk.id
 												? 'Removing...'
