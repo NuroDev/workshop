@@ -1,5 +1,6 @@
 import { type JSX, type ReactNode, createContext, useContext, useState } from 'react';
 import DownloadIcon from '~/assets/icons/download.svg?react';
+import UnlockIcon from '~/assets/icons/unlock.svg?react';
 import { Button } from '~/components/ui/button';
 
 import { TwoFactorBackupCodesDialog } from './two-factor-backup-codes-dialog';
@@ -81,10 +82,12 @@ export function TwoFactorActions(): JSX.Element {
 				<span>Backup codes</span>
 			</Button>
 			<Button
+				className='flex items-center gap-2'
 				onClick={() => setDisableOpen(true)}
 				size='sm'
 				variant='danger'>
-				Disable 2FA
+				<UnlockIcon className='h-3 w-3' />
+				<span>Disable 2FA</span>
 			</Button>
 		</div>
 	);
