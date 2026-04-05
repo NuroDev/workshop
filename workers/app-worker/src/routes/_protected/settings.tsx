@@ -179,7 +179,7 @@ function SettingsSection({
 				'border-border flex flex-col rounded-lg border p-6',
 				className,
 			)}>
-			<div className='flex items-center justify-between gap-3'>
+			<div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
 				<div>
 					<h3 className='text-text-primary text-sm font-medium'>{title}</h3>
 					<p className='text-text-muted mt-0.5 text-xs'>{description}</p>
