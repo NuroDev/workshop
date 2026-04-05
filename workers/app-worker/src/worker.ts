@@ -4,33 +4,48 @@ import handler from '@tanstack/react-start/server-entry';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { z } from 'zod';
 
-const app = new OpenAPIHono().basePath('/api/v1/').openapi(
-	createRoute({
-		method: 'get',
-		path: '/',
-		responses: {
-			200: {
-				content: {
-					'application/json': {
-						schema: z.object({
-							data: z.null(),
-							error: z.null(),
-						}),
+const app = new OpenAPIHono()
+	.basePath('/api/v1/')
+	.openapi(
+		createRoute({
+			method: 'get',
+			path: '/',
+			responses: {
+				200: {
+					content: {
+						'application/json': {
+							schema: z.object({
+								data: z.null(),
+								error: z.null(),
+							}),
+						},
 					},
+					description: 'Successful Response',
 				},
-				description: 'Successful Response',
 			},
+		}),
+		(c) =>
+			c.json(
+				{
+					data: null,
+					error: null,
+				},
+				200,
+			),
+	)
+	.doc('/spec.json', (c) => ({
+		info: {
+			title: 'App Worker | Example Project',
+			version: '1.0.0',
 		},
-	}),
-	(c) =>
-		c.json(
+		openapi: '3.2.0',
+		security: [],
+		servers: [
 			{
-				data: null,
-				error: null,
+				url: new URL(c.req.url).origin,
 			},
-			200,
-		),
-);
+		],
+	}));
 
 export class ApiWorker extends WorkerEntrypoint {
 	async fetch(request: Request): Promise<Response> {
