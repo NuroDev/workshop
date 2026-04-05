@@ -58,7 +58,7 @@ export function AccentColorPicker(): JSX.Element {
 	}
 
 	return (
-		<div className='flex flex-wrap justify-between gap-3'>
+		<div className='flex flex-wrap gap-3 lg:justify-between'>
 			{ACCENT_COLORS.map((option) => (
 				<button
 					aria-label={option.label}
