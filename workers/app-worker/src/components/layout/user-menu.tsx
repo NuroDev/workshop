@@ -1,7 +1,6 @@
 import { Menu } from '@base-ui/react/menu';
 import { useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
-
 import LogOutIcon from '~/assets/icons/logout.svg?react';
 import SettingsIcon from '~/assets/icons/settings.svg?react';
 import { signOut } from '~/lib/auth/client';
