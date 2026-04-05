@@ -1,6 +1,9 @@
 import { Menu } from '@base-ui/react/menu';
 import { useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
+
+import LogOutIcon from '~/assets/icons/logout.svg?react';
+import SettingsIcon from '~/assets/icons/settings.svg?react';
 import { signOut } from '~/lib/auth/client';
 
 interface UserMenuProps {
@@ -48,14 +51,16 @@ export function UserMenu({ user }: UserMenuProps): JSX.Element {
 						</div>
 
 						<Menu.Item
-							className='focus-ring text-text-primary hover:bg-surface-secondary cursor-pointer rounded-md px-3 py-2 text-sm'
+							className='focus-ring text-text-primary hover:bg-surface-secondary flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm'
 							onClick={() => navigate({ to: '/settings' })}>
+							<SettingsIcon className='h-4 w-4' />
 							Settings
 						</Menu.Item>
 
 						<Menu.Item
-							className='focus-ring text-danger hover:bg-surface-secondary cursor-pointer rounded-md px-3 py-2 text-sm'
+							className='focus-ring text-danger hover:bg-surface-secondary flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm'
 							onClick={handleSignOut}>
+							<LogOutIcon className='h-4 w-4' />
 							Log out
 						</Menu.Item>
 					</Menu.Popup>
