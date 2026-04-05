@@ -1,5 +1,5 @@
 import { useRouteContext } from '@tanstack/react-router';
-import { type FormEvent, type JSX, useState } from 'react';
+import { type JSX, SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
 import { toast } from '~/components/ui/toast';
@@ -18,7 +18,7 @@ export function ProfileEditor(): JSX.Element {
 
 	const hasChanges = name !== currentName || email !== currentEmail;
 
-	async function handleSubmit(e: FormEvent): Promise<void> {
+	async function handleSubmit(e: SubmitEvent<HTMLFormElement>): Promise<void> {
 		e.preventDefault();
 
 		const trimmedName = name.trim();
