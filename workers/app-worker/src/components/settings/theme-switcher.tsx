@@ -8,25 +8,21 @@ import { cn } from '~/utils/cn';
 
 const THEME_OPTIONS = [
 	{
-		description: 'Follow your system preference',
 		icon: <MonitorIcon className='h-4.5 w-4.5' />,
 		label: 'System',
 		value: 'system',
 	},
 	{
-		description: 'Always use light mode',
 		icon: <SunIcon className='h-4.5 w-4.5' />,
 		label: 'Light',
 		value: 'light',
 	},
 	{
-		description: 'Always use dark mode',
 		icon: <MoonIcon className='h-4.5 w-4.5' />,
 		label: 'Dark',
 		value: 'dark',
 	},
 ] satisfies Array<{
-	description: string;
 	icon: ReactNode;
 	label: string;
 	value: Theme;
@@ -66,9 +62,6 @@ export function ThemeSwitcher(): JSX.Element {
 					<div className='flex items-center gap-2 text-sm font-medium'>
 						{option.icon}
 						{option.label}
-					</div>
-					<div className='text-text-muted mt-1 text-[11px]'>
-						{option.description}
 					</div>
 				</button>
 			))}

@@ -71,16 +71,16 @@ function SettingsPage(): JSX.Element {
 				description='Customize the look and feel'
 				icon={<ColorPaletteIcon className='h-5 w-5' />}
 				title='Appearance'>
-				<div className='grid grid-cols-1 gap-6 lg:grid-cols-6'>
+				<div className='grid grid-cols-1 gap-6 lg:grid-cols-8'>
 					<SettingsSection
-						className='lg:col-span-4'
+						className='lg:col-span-5'
 						description='Choose your preferred appearance'
 						title='Theme'>
 						<ThemeSwitcher />
 					</SettingsSection>
 
 					<SettingsSection
-						className='lg:col-span-2'
+						className='lg:col-span-3'
 						description='Pick a primary accent color'
 						title='Accent Color'>
 						<AccentColorPicker />
