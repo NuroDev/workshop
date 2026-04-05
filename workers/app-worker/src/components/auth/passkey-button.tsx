@@ -7,9 +7,10 @@ import { passkeyActions, signIn } from '~/lib/auth/client';
 
 interface PasskeyButtonProps {
 	mode: 'register' | 'signin';
+	size?: 'lg' | 'md' | 'sm';
 }
 
-export function PasskeyButton({ mode }: PasskeyButtonProps): JSX.Element {
+export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.Element {
 	const navigate = useNavigate();
 
 	const [error, setError] = useState<string>('');
@@ -54,7 +55,7 @@ export function PasskeyButton({ mode }: PasskeyButtonProps): JSX.Element {
 				className='flex w-full items-center gap-1'
 				disabled={loading}
 				onClick={handlePasskey}
-				size='sm'
+				size={size}
 				variant='secondary'>
 				{mode === 'signin' ? (
 					<KeyIcon className='h-3 w-3' />
