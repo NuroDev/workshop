@@ -31,10 +31,12 @@
 	},
 	"scripts": {
 		"build": "turbo run build",
+		"build:app-worker": "turbo run --filter '@workers/app-worker' build",
 		"build:site": "turbo run --filter '@workers/site' build",
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
 		"check": "oxfmt --check && oxlint",
+		"deploy:app-worker": "wrangler deploy --cwd ./workers/app-worker/",
 		"deploy:site": "wrangler deploy --cwd ./workers/site/",
 		"deploy:valor": "wrangler deploy --cwd ./workers/valor/",
 		"dev": "turbo run dev",
