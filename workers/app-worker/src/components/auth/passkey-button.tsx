@@ -26,8 +26,9 @@ export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.El
 
 			if (result?.error) {
 				setError(
-					(result.error.message as string | undefined) ??
-						'Passkey login failed',
+					typeof result.error.message === 'string'
+						? result.error.message
+						: 'Passkey login failed',
 				);
 				return;
 			}
@@ -43,8 +44,9 @@ export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.El
 
 		if (result?.error) {
 			setError(
-				(result.error.message as string | undefined) ??
-					'Failed to register passkey',
+				typeof result.error.message === 'string'
+					? result.error.message
+					: 'Failed to register passkey',
 			);
 		}
 	}
@@ -72,7 +74,7 @@ export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.El
 							: 'Add passkey'}
 				</span>
 			</Button>
-			{error && <p className='text-danger mt-2 text-sm'>{error}</p>}
+			{error && <p className='text-danger mt-2 text-center text-sm'>{error}</p>}
 		</div>
 	);
 }
