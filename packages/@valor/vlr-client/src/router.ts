@@ -1,5 +1,4 @@
 import { initUntypeable } from 'untypeable';
-
 import type { EventRegion, EventTier } from '~/constants';
 
 const u = initUntypeable();
