@@ -1,10 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
 import { listPasskeys, listSessions } from '~/actions/auth.action';
+import ColorPaletteIcon from '~/assets/icons/color-palette.svg?react';
+import LockIcon from '~/assets/icons/lock.svg?react';
+import UserIcon from '~/assets/icons/user.svg?react';
 import { PasskeyButton } from '~/components/auth/passkey-button';
 import { AccentColorPicker } from '~/components/settings/accent-color-picker';
-import { AvatarUpload } from '~/components/settings/avatar-upload';
+import {
+	AvatarButtons,
+	AvatarImage,
+	AvatarUpload,
+} from '~/components/settings/avatar-upload';
 import { PasskeyList } from '~/components/settings/passkey-list';
+import { ProfileEditor } from '~/components/settings/profile-editor';
 import { SessionList } from '~/components/settings/session-list';
 import { ThemeSwitcher } from '~/components/settings/theme-switcher';
 import { cn } from '~/utils/cn';
@@ -29,22 +37,34 @@ function SettingsPage(): JSX.Element {
 
 	return (
 		<div className='space-y-10'>
-			<div>
-				<h1 className='text-text-primary text-2xl font-bold'>Settings</h1>
-				<p className='text-text-secondary mt-1 text-sm'>
-					Manage your account preferences.
-				</p>
-			</div>
+			<SettingsGroup
+				description='Manage your profile and avatar'
+				icon={<UserIcon className='h-5 w-5' />}
+				title='Account'>
+				<div className='grid grid-cols-1 gap-6 lg:grid-cols-6'>
+					<AvatarUpload>
+						<SettingsSection
+							action={<AvatarButtons />}
+							className='lg:col-span-2'
+							description='Upload a profile picture'
+							title='Avatar'>
+							<AvatarImage />
+						</SettingsSection>
+					</AvatarUpload>
 
-			<SettingsGroup title='Account'>
-				<SettingsSection
-					description='Upload a profile picture'
-					title='Avatar'>
-					<AvatarUpload />
-				</SettingsSection>
+					<SettingsSection
+						className='lg:col-span-4'
+						description='Update your name and email address'
+						title='Profile'>
+						<ProfileEditor />
+					</SettingsSection>
+				</div>
 			</SettingsGroup>
 
-			<SettingsGroup title='Customisation'>
+			<SettingsGroup
+				description='Customize the look and feel'
+				icon={<ColorPaletteIcon className='h-5 w-5' />}
+				title='Appearance'>
 				<div className='grid grid-cols-1 gap-6 lg:grid-cols-6'>
 					<SettingsSection
 						className='lg:col-span-4'
@@ -55,14 +75,17 @@ function SettingsPage(): JSX.Element {
 
 					<SettingsSection
 						className='lg:col-span-2'
-						description='Pick a primary color for buttons, links, and accents'
+						description='Pick a primary accent color'
 						title='Accent Color'>
 						<AccentColorPicker />
 					</SettingsSection>
 				</div>
 			</SettingsGroup>
 
-			<SettingsGroup title='Security'>
+			<SettingsGroup
+				description='Manage passkeys and active sessions'
+				icon={<LockIcon className='h-5 w-5' />}
+				title='Security'>
 				<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
 					<SettingsSection
 						action={<PasskeyButton mode='register' />}
@@ -87,14 +110,27 @@ function SettingsPage(): JSX.Element {
 
 interface SettingsGroupProps {
 	children: ReactNode;
+	description?: string;
+	icon?: ReactNode;
 	title: string;
 }
 
-function SettingsGroup({ children, title }: SettingsGroupProps): JSX.Element {
+function SettingsGroup({
+	children,
+	description,
+	icon,
+	title,
+}: SettingsGroupProps): JSX.Element {
 	return (
 		<div>
-			<h2 className='text-text-primary mb-4 text-lg font-semibold'>{title}</h2>
-			{children}
+			<div className='flex items-center gap-2'>
+				{icon && <span className='text-text-secondary'>{icon}</span>}
+				<h2 className='text-text-primary text-lg font-semibold'>{title}</h2>
+			</div>
+			{description && (
+				<p className='text-text-muted mt-0.5 text-sm'>{description}</p>
+			)}
+			<div className='mt-4'>{children}</div>
 		</div>
 	);
 }
@@ -120,14 +156,14 @@ function SettingsSection({
 				'border-border flex flex-col rounded-lg border p-6',
 				className,
 			)}>
-			<div className='flex flex-col items-start justify-between gap-3 sm:flex-row'>
+			<div className='flex items-start justify-between gap-3'>
 				<div>
 					<h3 className='text-text-primary text-sm font-medium'>{title}</h3>
 					<p className='text-text-muted mt-0.5 text-xs'>{description}</p>
 				</div>
 				{action}
 			</div>
-			<div className='mt-4 flex flex-1 flex-col'>{children}</div>
+			<div className='mt-4 flex flex-1 flex-col justify-center'>{children}</div>
 		</section>
 	);
 }

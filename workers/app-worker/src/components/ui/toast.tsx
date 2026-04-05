@@ -1,5 +1,6 @@
 import { Toast } from '@base-ui/react/toast';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
+import CheckIcon from '~/assets/icons/check.svg?react';
 import XIcon from '~/assets/icons/x.svg?react';
 
 export const toastManager = Toast.createToastManager();
@@ -27,6 +28,11 @@ function ToastList(): Array<JSX.Element> {
 				'mr-0 h-(--height) w-full origin-bottom',
 				'transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]',
 				'bg-surface border-border rounded-lg border bg-clip-padding p-4 shadow-lg select-none',
+				item.type === 'error' ? 'border-danger border-l-2' : '',
+				item.type === 'warning' ? 'border-orange-500 border-l-2' : '',
+				item.type === 'success' || !item.type
+					? 'border-green-500 border-l-2'
+					: '',
 				'[--gap:0.75rem]',
 				'[--height:var(--toast-frontmost-height,var(--toast-height))]',
 				'[--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))]',
@@ -54,6 +60,7 @@ function ToastList(): Array<JSX.Element> {
 			toast={item}>
 			<Toast.Content className='overflow-hidden transition-opacity duration-250 data-behind:pointer-events-none data-behind:opacity-0 data-expanded:pointer-events-auto data-expanded:opacity-100'>
 				<div className='flex items-start gap-3'>
+					<ToastIcon type={item.type as string | undefined} />
 					<div className='flex-1'>
 						{item.title && (
 							<Toast.Title className='text-text-primary text-sm leading-5 font-medium' />
@@ -69,6 +76,66 @@ function ToastList(): Array<JSX.Element> {
 			</Toast.Content>
 		</Toast.Root>
 	));
+}
+
+const TOAST_ICON_CLASSES: Record<string, string> = {
+	error: 'text-danger',
+	success: 'text-green-500',
+	warning: 'text-orange-500',
+};
+
+function ToastIcon({ type }: { type?: string }): ReactNode {
+	if (!type || type === 'success') {
+		return (
+			<div
+				className={`flex h-5 w-5 shrink-0 items-center justify-center ${TOAST_ICON_CLASSES.success}`}>
+				<CheckIcon className='h-4 w-4' />
+			</div>
+		);
+	}
+
+	if (type === 'error') {
+		return (
+			<div
+				className={`flex h-5 w-5 shrink-0 items-center justify-center ${TOAST_ICON_CLASSES.error}`}>
+				<svg
+					className='h-4 w-4'
+					fill='none'
+					stroke='currentColor'
+					strokeLinecap='round'
+					strokeLinejoin='round'
+					strokeWidth={2}
+					viewBox='0 0 24 24'>
+					<circle
+						cx={12}
+						cy={12}
+						r={10}
+					/>
+					<path d='m15 9-6 6M9 9l6 6' />
+				</svg>
+			</div>
+		);
+	}
+
+	if (type === 'warning') {
+		return (
+			<div
+				className={`flex h-5 w-5 shrink-0 items-center justify-center ${TOAST_ICON_CLASSES.warning}`}>
+				<svg
+					className='h-4 w-4'
+					fill='none'
+					stroke='currentColor'
+					strokeLinecap='round'
+					strokeLinejoin='round'
+					strokeWidth={2}
+					viewBox='0 0 24 24'>
+					<path d='M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01' />
+				</svg>
+			</div>
+		);
+	}
+
+	return null;
 }
 
 export function toast(

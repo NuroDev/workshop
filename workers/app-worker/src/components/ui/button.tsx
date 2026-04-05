@@ -6,11 +6,11 @@ type Variant = 'danger' | 'ghost' | 'primary' | 'secondary';
 type Size = 'lg' | 'md' | 'sm';
 
 const VARIANT_CLASSES = {
-	danger: 'bg-danger text-danger-foreground hover:bg-danger/75',
-	ghost: 'hover:bg-surface-secondary text-text-secondary hover:text-text-primary',
-	primary: 'bg-accent text-accent-foreground hover:bg-accent-hover',
+	danger: 'bg-danger text-danger-foreground not-disabled:hover:bg-danger/75',
+	ghost: 'not-disabled:hover:bg-surface-secondary text-text-secondary not-disabled:hover:text-text-primary',
+	primary: 'bg-accent text-accent-foreground not-disabled:hover:bg-accent-hover',
 	secondary:
-		'border border-border bg-surface text-text-primary hover:bg-surface-secondary',
+		'border border-border bg-surface text-text-primary not-disabled:hover:bg-surface-secondary',
 } satisfies Record<Variant, string>;
 
 const SIZE_CLASSES = {

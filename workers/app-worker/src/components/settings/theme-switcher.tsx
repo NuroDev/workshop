@@ -55,7 +55,7 @@ export function ThemeSwitcher(): JSX.Element {
 			{THEME_OPTIONS.map((option) => (
 				<button
 					className={cn(
-						'focus-ring flex flex-1 cursor-pointer flex-col rounded-lg border px-4 py-3 text-left',
+						'focus-ring flex flex-1 cursor-pointer flex-col justify-center rounded-lg border px-4 py-3 text-left',
 						theme === option.value
 							? 'border-accent bg-accent/10 text-accent hover:bg-accent/20'
 							: 'border-border bg-surface text-text-primary hover:bg-surface-secondary',

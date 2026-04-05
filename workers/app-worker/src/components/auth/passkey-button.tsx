@@ -51,9 +51,10 @@ export function PasskeyButton({ mode }: PasskeyButtonProps): JSX.Element {
 	return (
 		<div className='w-full sm:w-auto'>
 			<Button
-				className='flex w-full items-center gap-2'
+				className='flex w-full items-center gap-1'
 				disabled={loading}
 				onClick={handlePasskey}
+				size='sm'
 				variant='secondary'>
 				{mode === 'signin' ? (
 					<KeyIcon className='h-3 w-3' />
