@@ -1,7 +1,7 @@
 {
 	"version": "6",
 	"dialect": "sqlite",
-	"id": "94282c2a-56b1-4e68-8107-bbed47b8a75a",
+	"id": "e1b3eef3-1f0b-45f4-b1ca-c9ec32cf4367",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"tables": {
 		"account": {
@@ -371,6 +371,14 @@
 		"user_settings": {
 			"name": "user_settings",
 			"columns": {
+				"accent_color": {
+					"name": "accent_color",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "'blue'"
+				},
 				"created_at": {
 					"name": "created_at",
 					"type": "integer",

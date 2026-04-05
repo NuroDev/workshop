@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
 import { listPasskeys, listSessions } from '~/actions/auth.action';
 import { PasskeyButton } from '~/components/auth/passkey-button';
+import { AccentColorPicker } from '~/components/settings/accent-color-picker';
 import { AvatarUpload } from '~/components/settings/avatar-upload';
 import { PasskeyList } from '~/components/settings/passkey-list';
 import { SessionList } from '~/components/settings/session-list';
@@ -27,45 +28,73 @@ function SettingsPage(): JSX.Element {
 	const { passkeys, sessionsData } = Route.useLoaderData();
 
 	return (
-		<div>
-			<h1 className='text-text-primary text-2xl font-bold'>Settings</h1>
-			<p className='text-text-secondary mt-1 text-sm'>
-				Manage your account preferences.
-			</p>
+		<div className='space-y-10'>
+			<div>
+				<h1 className='text-text-primary text-2xl font-bold'>Settings</h1>
+				<p className='text-text-secondary mt-1 text-sm'>
+					Manage your account preferences.
+				</p>
+			</div>
 
-			<div className='mt-8 grid grid-cols-1 gap-6 lg:grid-cols-6'>
+			<SettingsGroup title='Account'>
 				<SettingsSection
-					className='lg:col-span-4'
-					description='Choose your preferred appearance'
-					title='Theme'>
-					<ThemeSwitcher />
-				</SettingsSection>
-
-				<SettingsSection
-					className='lg:col-span-2'
 					description='Upload a profile picture'
 					title='Avatar'>
 					<AvatarUpload />
 				</SettingsSection>
+			</SettingsGroup>
 
-				<SettingsSection
-					action={<PasskeyButton mode='register' />}
-					className='lg:col-span-3'
-					description='Manage your passkeys for passwordless sign-in'
-					title='Passkeys'>
-					<PasskeyList initialPasskeys={passkeys} />
-				</SettingsSection>
+			<SettingsGroup title='Customisation'>
+				<div className='grid grid-cols-1 gap-6 lg:grid-cols-6'>
+					<SettingsSection
+						className='lg:col-span-4'
+						description='Choose your preferred appearance'
+						title='Theme'>
+						<ThemeSwitcher />
+					</SettingsSection>
 
-				<SettingsSection
-					className='lg:col-span-3'
-					description="Active sessions for your account. Revoke any you don't recognize."
-					title='Sessions'>
-					<SessionList
-						currentToken={sessionsData.currentToken}
-						initialSessions={sessionsData.sessions}
-					/>
-				</SettingsSection>
-			</div>
+					<SettingsSection
+						className='lg:col-span-2'
+						description='Pick a primary color for buttons, links, and accents'
+						title='Accent Color'>
+						<AccentColorPicker />
+					</SettingsSection>
+				</div>
+			</SettingsGroup>
+
+			<SettingsGroup title='Security'>
+				<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+					<SettingsSection
+						action={<PasskeyButton mode='register' />}
+						description='Manage your passkeys for passwordless sign-in'
+						title='Passkeys'>
+						<PasskeyList initialPasskeys={passkeys} />
+					</SettingsSection>
+
+					<SettingsSection
+						description="Active sessions for your account. Revoke any you don't recognize."
+						title='Sessions'>
+						<SessionList
+							currentToken={sessionsData.currentToken}
+							initialSessions={sessionsData.sessions}
+						/>
+					</SettingsSection>
+				</div>
+			</SettingsGroup>
+		</div>
+	);
+}
+
+interface SettingsGroupProps {
+	children: ReactNode;
+	title: string;
+}
+
+function SettingsGroup({ children, title }: SettingsGroupProps): JSX.Element {
+	return (
+		<div>
+			<h2 className='text-text-primary mb-4 text-lg font-semibold'>{title}</h2>
+			{children}
 		</div>
 	);
 }

@@ -83,6 +83,11 @@ export const passkey = sqliteTable('passkey', {
 export const userSettings = sqliteTable(
 	'user_settings',
 	{
+		accentColor: text('accent_color', {
+			enum: ['blue', 'green', 'orange', 'pink', 'purple', 'red', 'teal'],
+		})
+			.notNull()
+			.default('blue'),
 		createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 		id: text('id').primaryKey(),
 		theme: text('theme', { enum: ['system', 'light', 'dark'] })

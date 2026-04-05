@@ -5,7 +5,19 @@ import { z } from 'zod';
 import { getSession } from '~/actions/auth.action';
 import { db } from '~/db';
 
+const ACCENT_COLOR_COOKIE = 'accent-color';
 const THEME_COOKIE = 'theme';
+
+const AccentColorSchema = z.enum([
+	'blue',
+	'green',
+	'orange',
+	'pink',
+	'purple',
+	'red',
+	'teal',
+]);
+export type AccentColor = z.infer<typeof AccentColorSchema>;
 
 const ThemeSchema = z.enum(['system', 'light', 'dark']);
 export type Theme = z.infer<typeof ThemeSchema>;
@@ -55,4 +67,53 @@ export const setThemePreference = createServerFn({ method: 'POST' })
 		}
 
 		return { theme };
+	});
+
+export const getAccentColor = createServerFn({ method: 'GET' }).handler(
+	async (): Promise<AccentColor> => {
+		const cookie = getCookie(ACCENT_COLOR_COOKIE);
+		const parsed = AccentColorSchema.safeParse(cookie);
+		return parsed.success ? parsed.data : 'blue';
+	},
+);
+
+export const setAccentColor = createServerFn({ method: 'POST' })
+	.inputValidator((data: unknown) => AccentColorSchema.parse(data))
+	.handler(async ({ data: accentColor }) => {
+		setCookie(ACCENT_COLOR_COOKIE, accentColor, {
+			httpOnly: false,
+			maxAge: 60 * 60 * 24 * 365,
+			path: '/',
+			sameSite: 'lax',
+		});
+
+		const session = await getSession();
+		if (session?.user) {
+			const now = new Date();
+			const existing = await db.client
+				.select()
+				.from(db.schema.userSettings)
+				.where(eq(db.schema.userSettings.userId, session.user.id))
+				.get();
+
+			if (existing) {
+				await db.client
+					.update(db.schema.userSettings)
+					.set({ accentColor, updatedAt: now })
+					.where(eq(db.schema.userSettings.userId, session.user.id));
+				return;
+			}
+
+			await db.client.insert(db.schema.userSettings).values({
+				accentColor,
+				createdAt: now,
+				id: crypto.randomUUID(),
+				updatedAt: now,
+				userId: session.user.id,
+			});
+		}
+
+		return {
+			accentColor,
+		};
 	});

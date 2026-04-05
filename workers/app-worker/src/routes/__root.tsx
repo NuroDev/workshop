@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { getSession } from '~/actions/auth.action';
-import { getThemePreference } from '~/actions/theme.action';
+import { getAccentColor, getThemePreference } from '~/actions/theme.action';
 import { NavBar } from '~/components/layout/nav-bar';
 import { ToastProvider } from '~/components/ui/toast';
 import { THEME_SCRIPT } from '~/lib/theme';
@@ -16,6 +16,7 @@ import { THEME_SCRIPT } from '~/lib/theme';
 import appCss from '~/app.css?url';
 
 interface RootContext {
+	accentColor: string;
 	queryClient: QueryClient;
 	session: Awaited<ReturnType<typeof getSession>> | null;
 	theme: string;
@@ -23,9 +24,14 @@ interface RootContext {
 
 export const Route = createRootRouteWithContext<RootContext>()({
 	beforeLoad: async () => {
-		const [session, theme] = await Promise.all([getSession(), getThemePreference()]);
+		const [session, theme, accentColor] = await Promise.all([
+			getSession(),
+			getThemePreference(),
+			getAccentColor(),
+		]);
 
 		return {
+			accentColor,
 			session,
 			theme,
 		};

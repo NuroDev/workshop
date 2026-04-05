@@ -56,6 +56,7 @@ CREATE TABLE `user` (
 --> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
 CREATE TABLE `user_settings` (
+	`accent_color` text DEFAULT 'blue' NOT NULL,
 	`created_at` integer NOT NULL,
 	`id` text PRIMARY KEY NOT NULL,
 	`theme` text DEFAULT 'system' NOT NULL,
