@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { getCookie, setCookie } from '@tanstack/react-start/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { getSession } from '~/actions/auth';
+import { getSession } from '~/actions/auth.action';
 import { db } from '~/db';
 
 const THEME_COOKIE = 'theme';

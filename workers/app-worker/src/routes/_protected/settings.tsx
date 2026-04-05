@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
-import { listPasskeys, listSessions } from '~/actions/auth';
+import { listPasskeys, listSessions } from '~/actions/auth.action';
 import { PasskeyButton } from '~/components/auth/passkey-button';
 import { AvatarUpload } from '~/components/settings/avatar-upload';
 import { PasskeyList } from '~/components/settings/passkey-list';

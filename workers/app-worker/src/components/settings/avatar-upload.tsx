@@ -1,7 +1,7 @@
 import { useRouteContext } from '@tanstack/react-router';
 import { Trash2Icon, UploadIcon } from 'lucide-react';
 import { type ChangeEvent, type JSX, useState } from 'react';
-import { removeAvatar, uploadAvatar } from '~/actions/storage';
+import { removeAvatar, uploadAvatar } from '~/actions/storage.action';
 import { Button } from '~/components/ui/button';
 import { toast } from '~/components/ui/toast';
 import { authClient, useSession } from '~/lib/auth-client';

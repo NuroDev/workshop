@@ -1,7 +1,7 @@
 import { useRouteContext } from '@tanstack/react-router';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { type JSX, type ReactNode, useState } from 'react';
-import { type Theme, setThemePreference } from '~/actions/theme';
+import { type Theme, setThemePreference } from '~/actions/theme.action';
 import { cn } from '~/utils/cn';
 
 const THEME_OPTIONS = [

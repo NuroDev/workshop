@@ -7,8 +7,8 @@ import {
 	createRootRouteWithContext,
 } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { getSession } from '~/actions/auth';
-import { getThemePreference } from '~/actions/theme';
+import { getSession } from '~/actions/auth.action';
+import { getThemePreference } from '~/actions/theme.action';
 import { NavBar } from '~/components/layout/nav-bar';
 import { ToastProvider } from '~/components/ui/toast';
 import { THEME_SCRIPT } from '~/lib/theme';
