@@ -37,6 +37,7 @@
 		"id-length": "off",
 		"import/no-named-export": "off",
 		"import/no-unassigned-import": "off",
+		"jsx-a11y/no-autofocus": "off",
 		"max-statements": "off",
 		"no-default-export": "off",
 		"no-else-return": "error",
