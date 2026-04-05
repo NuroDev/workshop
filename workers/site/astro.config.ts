@@ -37,6 +37,16 @@ export default defineConfig({
 		imageService: import.meta.env.PROD ? 'cloudflare-binding' : 'passthrough',
 		prerenderEnvironment: 'node',
 	}),
+	devToolbar: {
+		enabled: false,
+	},
+	experimental: {
+		queuedRendering: {
+			contentCache: true,
+			enabled: true,
+		},
+		rustCompiler: true,
+	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',
@@ -61,6 +71,9 @@ export default defineConfig({
 	},
 	site: 'https://nuro.dev',
 	vite: {
+		css: {
+			transformer: 'lightningcss',
+		},
 		plugins: [base64(), tailwind()],
 	},
 });
