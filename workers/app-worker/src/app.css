@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	/* Light mode semantic tokens — mapped to Tailwind zinc palette */
+	--color-surface: var(--color-white);
+	--color-surface-secondary: var(--color-zinc-50);
+	--color-surface-tertiary: var(--color-zinc-100);
+	--color-text-primary: var(--color-zinc-950);
+	--color-text-secondary: var(--color-zinc-600);
+	--color-text-muted: var(--color-zinc-500);
+	--color-border: var(--color-zinc-200);
+	--color-border-strong: var(--color-zinc-400);
+	--color-accent: var(--color-blue-600);
+	--color-accent-hover: var(--color-blue-700);
+	--color-accent-foreground: var(--color-white);
+	--color-danger: var(--color-red-600);
+	--color-danger-foreground: var(--color-white);
+}
+
+/*
+ * Dark mode overrides using zinc palette.
+ * Applied via the `.dark` class on <html>.
+ */
+.dark {
+	--color-surface: var(--color-zinc-950);
+	--color-surface-secondary: var(--color-zinc-900);
+	--color-surface-tertiary: var(--color-zinc-800);
+	--color-text-primary: var(--color-zinc-50);
+	--color-text-secondary: var(--color-zinc-400);
+	--color-text-muted: var(--color-zinc-500);
+	--color-border: var(--color-zinc-800);
+	--color-border-strong: var(--color-zinc-600);
+	--color-accent: var(--color-blue-500);
+	--color-accent-hover: var(--color-blue-400);
+	--color-accent-foreground: var(--color-white);
+	--color-danger: var(--color-red-500);
+	--color-danger-foreground: var(--color-white);
+}
+
+/* Focus ring utility */
+@utility focus-ring {
+	outline: none;
+	box-shadow:
+		0 0 0 0px transparent,
+		0 0 0 0px transparent;
+	transition-property: box-shadow, color, background-color, border-color, opacity;
+	transition-duration: 150ms;
+	transition-timing-function: ease-in-out;
+	&:focus-visible {
+		box-shadow:
+			0 0 0 2px var(--color-surface),
+			0 0 0 5px var(--color-accent);
+		border-radius: var(--radius-lg);
+	}
+}
+
+/* Base styles */
+body {
+	font-family:
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		sans-serif;
+	background-color: var(--color-surface);
+	color: var(--color-text-primary);
+}
