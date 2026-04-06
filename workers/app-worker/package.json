@@ -25,6 +25,7 @@
 		"better-auth": "^1.2.0",
 		"clsx": "^2.1.1",
 		"drizzle-orm": "catalog:",
+		"passkey-authenticator-aaguids": "^1.0.3",
 		"qrcode": "^1.5.4",
 		"react": "^19.1.0",
 		"react-dom": "^19.1.0",

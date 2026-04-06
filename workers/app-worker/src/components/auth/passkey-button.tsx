@@ -1,4 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
+import { findAuthenticatorById } from 'passkey-authenticator-aaguids';
 import { type JSX, useState } from 'react';
 import KeyIcon from '~/assets/icons/key.svg?react';
 import PlusIcon from '~/assets/icons/plus.svg?react';
@@ -48,6 +49,20 @@ export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.El
 					? result.error.message
 					: 'Failed to register passkey',
 			);
+			return;
+		}
+
+		const passkey = result?.data;
+		if (passkey?.aaguid && !passkey.name) {
+			const authenticator = findAuthenticatorById({
+				authenticatorId: passkey.aaguid,
+			});
+			if (!authenticator) return;
+
+			await passkeyActions.updatePasskey({
+				id: passkey.id,
+				name: authenticator.name,
+			});
 		}
 	}
 
