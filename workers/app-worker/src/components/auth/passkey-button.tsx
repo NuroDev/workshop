@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
-import { findAuthenticatorById } from 'passkey-authenticator-aaguids';
 import { type JSX, useState } from 'react';
+import { getAuthenticatorName } from '~/actions/auth.action';
 import KeyIcon from '~/assets/icons/key.svg?react';
 import PlusIcon from '~/assets/icons/plus.svg?react';
 import { Button } from '~/components/ui/button';
@@ -54,14 +54,12 @@ export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.El
 
 		const passkey = result?.data;
 		if (passkey?.aaguid && !passkey.name) {
-			const authenticator = findAuthenticatorById({
-				authenticatorId: passkey.aaguid,
-			});
-			if (!authenticator) return;
+			const name = await getAuthenticatorName({ data: passkey.aaguid });
+			if (!name) return;
 
 			await passkeyActions.updatePasskey({
 				id: passkey.id,
-				name: authenticator.name,
+				name,
 			});
 		}
 	}
