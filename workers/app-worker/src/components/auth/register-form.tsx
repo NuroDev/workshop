@@ -125,7 +125,9 @@ export function RegisterForm(): JSX.Element {
 				value={form.confirmPassword}
 			/>
 
-			{errors.form && <p className='text-danger text-sm'>{errors.form}</p>}
+			{errors.form && (
+				<p className='text-danger text-center text-sm'>{errors.form}</p>
+			)}
 
 			<Button
 				className='w-full'
