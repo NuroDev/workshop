@@ -1,0 +1,21 @@
+{
+	"name": "@workers/nolan",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"cf-typegen": "wrangler types",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@cloudflare/worker-bundler": "^0.0.4"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "catalog:",
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"wrangler": "catalog:"
+	}
+}

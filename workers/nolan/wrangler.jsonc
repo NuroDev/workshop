@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "nolan",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-04-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"dev": {
+		"generate_types": true,
+	},
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+	},
+	"worker_loaders": [
+		{
+			"binding": "LOADER",
+		},
+	],
+}
