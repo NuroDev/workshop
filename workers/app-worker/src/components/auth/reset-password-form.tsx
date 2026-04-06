@@ -1,0 +1,103 @@
+import { useNavigate } from '@tanstack/react-router';
+import { type JSX, type SubmitEvent, useState } from 'react';
+import { z } from 'zod';
+import { Button } from '~/components/ui/button';
+import { InputField } from '~/components/ui/input';
+import { authClient } from '~/lib/auth/client';
+
+const ResetPasswordSchema = z
+	.object({
+		confirmPassword: z.string(),
+		password: z.string().min(8, 'Password must be at least 8 characters'),
+	})
+	.refine((data) => data.password === data.confirmPassword, {
+		message: 'Passwords do not match',
+		path: ['confirmPassword'],
+	});
+
+interface ResetPasswordFormProps {
+	token: string;
+}
+
+export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Element {
+	const navigate = useNavigate();
+
+	const [confirmPassword, setConfirmPassword] = useState<string>('');
+	const [errors, setErrors] = useState<Record<string, string>>({});
+	const [loading, setLoading] = useState<boolean>(false);
+	const [password, setPassword] = useState<string>('');
+
+	async function handleSubmit(e: SubmitEvent<HTMLFormElement>): Promise<void> {
+		e.preventDefault();
+		setErrors({});
+
+		const parsed = ResetPasswordSchema.safeParse({ confirmPassword, password });
+		if (!parsed.success) {
+			const fieldErrors: Record<string, string> = {};
+			for (const issue of parsed.error.issues) {
+				const key = issue.path[0];
+				if (typeof key === 'string') {
+					fieldErrors[key] = issue.message;
+				}
+			}
+			setErrors(fieldErrors);
+			return;
+		}
+
+		setLoading(true);
+
+		const result = await authClient.resetPassword({
+			newPassword: password,
+			token,
+		});
+
+		setLoading(false);
+
+		if (result.error) {
+			setErrors({
+				form: result.error.message ?? 'Failed to reset password',
+			});
+			return;
+		}
+
+		navigate({ to: '/login' });
+	}
+
+	return (
+		<form
+			className='space-y-4'
+			onSubmit={handleSubmit}>
+			<InputField
+				autoComplete='new-password'
+				error={errors.password}
+				label='New password'
+				name='password'
+				onChange={(e) => setPassword(e.target.value)}
+				placeholder='At least 8 characters'
+				required
+				type='password'
+				value={password}
+			/>
+			<InputField
+				autoComplete='new-password'
+				error={errors.confirmPassword}
+				label='Confirm password'
+				name='confirmPassword'
+				onChange={(e) => setConfirmPassword(e.target.value)}
+				placeholder='Repeat your password'
+				required
+				type='password'
+				value={confirmPassword}
+			/>
+
+			{errors.form && <p className='text-danger text-sm'>{errors.form}</p>}
+
+			<Button
+				className='w-full'
+				disabled={loading}
+				type='submit'>
+				{loading ? 'Resetting...' : 'Reset password'}
+			</Button>
+		</form>
+	);
+}

@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { type JSX, type SubmitEvent, useState } from 'react';
 import { PasskeyButton } from '~/components/auth/passkey-button';
 import { Button } from '~/components/ui/button';
@@ -55,16 +55,25 @@ export function LoginForm(): JSX.Element {
 					type='email'
 					value={email}
 				/>
-				<InputField
-					autoComplete='current-password'
-					label='Password'
-					name='password'
-					onChange={(e) => setPassword(e.target.value)}
-					placeholder='Your password'
-					required
-					type='password'
-					value={password}
-				/>
+				<div>
+					<InputField
+						autoComplete='current-password'
+						label='Password'
+						name='password'
+						onChange={(e) => setPassword(e.target.value)}
+						placeholder='Your password'
+						required
+						type='password'
+						value={password}
+					/>
+					<div className='mt-1 text-right'>
+						<Link
+							className='focus-ring text-accent rounded-sm text-sm hover:underline'
+							to='/forgot-password'>
+							Forgot password?
+						</Link>
+					</div>
+				</div>
 
 				{error && <p className='text-danger text-sm'>{error}</p>}
 

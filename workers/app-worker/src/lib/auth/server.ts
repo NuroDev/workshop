@@ -13,7 +13,13 @@ export function getAuth() {
 	return betterAuth({
 		baseURL,
 		database: drizzleAdapter(db.client, { provider: 'sqlite' }),
-		emailAndPassword: { enabled: true },
+		emailAndPassword: {
+			enabled: true,
+			sendResetPassword: async ({ url, user }) => {
+				// TODO: Replace with email binding from `env`
+				console.log(`[Password Reset] User: ${user.email}, URL: ${url}`);
+			},
+		},
 		plugins: [
 			passkey({
 				origin: null,
