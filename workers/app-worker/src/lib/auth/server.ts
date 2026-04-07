@@ -14,7 +14,7 @@ export function getAuth() {
 		baseURL,
 		database: drizzleAdapter(db.client, { provider: 'sqlite' }),
 		emailAndPassword: {
-			disableSignUp: true,
+			// disableSignUp: true,
 			enabled: true,
 			sendResetPassword: async ({ url, user }) => {
 				// TODO: Replace with email binding from `env`
