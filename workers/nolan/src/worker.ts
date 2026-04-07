@@ -6,6 +6,7 @@ import { DYNAMIC_WORKER_SOURCE } from '~/dynamic-worker-source';
 interface FrameResult {
 	durationMs: number;
 	frameIndex: number;
+	hue: number;
 	key: string;
 	sizeBytes: number;
 }
@@ -60,7 +61,7 @@ export default {
 					return worker
 						.getEntrypoint()
 						.fetch('http://dynamic-worker/', {
-							body: JSON.stringify({ frameIndex, workerId: i }),
+							body: JSON.stringify({ frameIndex, totalFrames: TOTAL_FRAMES, workerId: i }),
 							headers: { 'Content-Type': 'application/json' },
 							method: 'POST',
 						})
@@ -77,6 +78,9 @@ export default {
 							const durationMs = parseFloat(
 								res.headers.get('X-Duration-Ms') ?? '0',
 							);
+							const hue = parseFloat(
+								res.headers.get('X-Hue') ?? '0',
+							);
 
 							// Upload to R2 immediately
 							const key = `frames/frame-${String(frameIdx).padStart(4, '0')}.png`;
@@ -87,6 +91,7 @@ export default {
 							return {
 								durationMs,
 								frameIndex: frameIdx,
+								hue,
 								key,
 								sizeBytes,
 							} satisfies FrameResult;
