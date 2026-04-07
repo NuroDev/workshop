@@ -2,32 +2,40 @@
  * The TypeScript source code for the dynamic worker, passed to
  * `@cloudflare/worker-bundler`'s `createWorker` for transpilation.
  *
- * The `./compute.wasm` import is marked as external during bundling
+ * The `./nolan.wasm` import is marked as external during bundling
  * and injected separately as a WASM module in the host worker.
  *
  * See `./dynamic-worker/index.ts` for the canonical version with
  * proper types and IDE support.
  */
 export const DYNAMIC_WORKER_SOURCE = `
-import computeWasm from './compute.wasm';
+import nolanWasm from './nolan.wasm';
 
-const instance = new WebAssembly.Instance(computeWasm);
-const fib = instance.exports.fib as (n: number) => number;
+const instance = new WebAssembly.Instance(nolanWasm);
+const generateFrame = instance.exports.generate_frame as () => number;
+const getResultPtr = instance.exports.get_result_ptr as () => number;
+const memory = instance.exports.memory as WebAssembly.Memory;
 
 export default {
 	async fetch(request: Request): Promise<Response> {
-		const { n, workerId } = await request.json();
+		const { frameIndex, workerId } = await request.json();
 		const start = performance.now();
 
-		const result = fib(n);
+		// Generate the frame via WASM
+		const len = generateFrame();
+		const ptr = getResultPtr();
+		const frameBytes = new Uint8Array(memory.buffer, ptr, len).slice();
 
 		const durationMs = Math.round((performance.now() - start) * 100) / 100;
 
-		return Response.json({
-			durationMs,
-			input: n,
-			result,
-			workerId,
+		return new Response(frameBytes, {
+			headers: {
+				'Content-Type': 'image/png',
+				'X-Duration-Ms': String(durationMs),
+				'X-Frame-Index': String(frameIndex),
+				'X-Size-Bytes': String(len),
+				'X-Worker-Id': String(workerId),
+			},
 		});
 	},
 };
