@@ -8,28 +8,16 @@ interface FrameResult {
 	frameIndex: number;
 	key: string;
 	sizeBytes: number;
-	workerId: number;
 }
 
+const BATCH_SIZE = 20;
 const COMPATIBILITY_DATE = '2026-04-03';
-const DEFAULT_FRAME_COUNT = 10;
-const MAX_FRAME_COUNT = 20;
+const FPS = 30;
+const VIDEO_DURATION_SECONDS = 15;
+const TOTAL_FRAMES = FPS * VIDEO_DURATION_SECONDS; // 450
 
 export default {
 	async fetch(request, env, _ctx): Promise<Response> {
-		const url = new URL(request.url);
-
-		const frameCount = Math.min(
-			Math.max(
-				parseInt(
-					url.searchParams.get('frames') ?? `${DEFAULT_FRAME_COUNT}`,
-					10,
-				),
-				1,
-			),
-			MAX_FRAME_COUNT,
-		);
-
 		const totalStart = performance.now();
 
 		// Bundle the dynamic worker TS source once
@@ -40,7 +28,6 @@ export default {
 			},
 		});
 
-		// Inject the WASM module alongside the bundled JS
 		const workerCode: WorkerLoaderWorkerCode = {
 			compatibilityDate: COMPATIBILITY_DATE,
 			globalOutbound: null,
@@ -51,77 +38,79 @@ export default {
 			},
 		};
 
-		// Fan out: spawn N dynamic workers in parallel to generate frames
-		const generatePromises = Array.from({ length: frameCount }, (_, i) => {
-			const worker = env.LOADER.load(workerCode);
+		const results: Array<FrameResult> = [];
 
-			return worker
-				.getEntrypoint()
-				.fetch('http://dynamic-worker/', {
-					body: JSON.stringify({ frameIndex: i, workerId: i }),
-					headers: { 'Content-Type': 'application/json' },
-					method: 'POST',
-				})
-				.then(async (res) => {
-					const frameBytes = await res.arrayBuffer();
-					return {
-						durationMs: parseFloat(
-							res.headers.get('X-Duration-Ms') ?? '0',
-						),
-						frameBytes,
-						frameIndex: parseInt(
-							res.headers.get('X-Frame-Index') ?? '0',
-							10,
-						),
-						sizeBytes: parseInt(
-							res.headers.get('X-Size-Bytes') ?? '0',
-							10,
-						),
-						workerId: parseInt(
-							res.headers.get('X-Worker-Id') ?? '0',
-							10,
-						),
-					};
-				});
-		});
+		// Process frames in batches — generate and upload each batch
+		// before starting the next to keep memory usage bounded
+		for (let batchStart = 0; batchStart < TOTAL_FRAMES; batchStart += BATCH_SIZE) {
+			const batchEnd = Math.min(batchStart + BATCH_SIZE, TOTAL_FRAMES);
+			const batchSize = batchEnd - batchStart;
 
-		const generated = await Promise.all(generatePromises);
+			console.log(
+				`Batch ${Math.floor(batchStart / BATCH_SIZE) + 1}/${Math.ceil(TOTAL_FRAMES / BATCH_SIZE)}: frames ${batchStart}–${batchEnd - 1}`,
+			);
 
-		// Upload all frames to R2 in parallel
-		const uploadPromises = generated.map(async (frame) => {
-			const key = `frames/frame-${String(frame.frameIndex).padStart(4, '0')}.png`;
+			// Fan out: generate frames in parallel
+			const batchPromises = Array.from(
+				{ length: batchSize },
+				(_, i) => {
+					const frameIndex = batchStart + i;
+					const worker = env.LOADER.load(workerCode);
 
-			await env.FRAMES_BUCKET.put(key, frame.frameBytes, {
-				httpMetadata: { contentType: 'image/png' },
-			});
+					return worker
+						.getEntrypoint()
+						.fetch('http://dynamic-worker/', {
+							body: JSON.stringify({ frameIndex, workerId: i }),
+							headers: { 'Content-Type': 'application/json' },
+							method: 'POST',
+						})
+						.then(async (res) => {
+							const frameBytes = await res.arrayBuffer();
+							const frameIdx = parseInt(
+								res.headers.get('X-Frame-Index') ?? '0',
+								10,
+							);
+							const sizeBytes = parseInt(
+								res.headers.get('X-Size-Bytes') ?? '0',
+								10,
+							);
+							const durationMs = parseFloat(
+								res.headers.get('X-Duration-Ms') ?? '0',
+							);
 
-			return {
-				durationMs: frame.durationMs,
-				frameIndex: frame.frameIndex,
-				key,
-				sizeBytes: frame.sizeBytes,
-				workerId: frame.workerId,
-			} satisfies FrameResult;
-		});
+							// Upload to R2 immediately
+							const key = `frames/frame-${String(frameIdx).padStart(4, '0')}.png`;
+							await env.FRAMES_BUCKET.put(key, frameBytes, {
+								httpMetadata: { contentType: 'image/png' },
+							});
 
-		const results = await Promise.all(uploadPromises);
+							return {
+								durationMs,
+								frameIndex: frameIdx,
+								key,
+								sizeBytes,
+							} satisfies FrameResult;
+						});
+				},
+			);
+
+			const batchResults = await Promise.all(batchPromises);
+			results.push(...batchResults);
+		}
+
 		const totalDurationMs =
 			Math.round((performance.now() - totalStart) * 100) / 100;
 
-		// Log results
 		console.log(
-			`Frame generation complete: ${frameCount} frames, ${totalDurationMs}ms total`,
+			`Complete: ${TOTAL_FRAMES} frames (${VIDEO_DURATION_SECONDS}s @ ${FPS}fps), ${totalDurationMs}ms total`,
 		);
-		for (const r of results) {
-			console.log(
-				`  Worker ${r.workerId}: ${r.key} (${r.sizeBytes} bytes, ${r.durationMs}ms)`,
-			);
-		}
 
 		return Response.json({
-			frameCount,
+			fps: FPS,
+			frameCount: TOTAL_FRAMES,
 			results: results.sort((a, b) => a.frameIndex - b.frameIndex),
 			totalDurationMs,
+			videoDurationSeconds: VIDEO_DURATION_SECONDS,
 		});
 	},
 } satisfies ExportedHandler<Env>;
