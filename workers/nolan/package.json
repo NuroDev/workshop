@@ -10,7 +10,8 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@cloudflare/worker-bundler": "^0.0.4"
+		"@cloudflare/worker-bundler": "^0.0.4",
+		"@nolan/wasm": "workspace:*"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "catalog:",

@@ -1,7 +1,6 @@
 import { createWorker } from '@cloudflare/worker-bundler';
-
+import { wasmBytes } from '@nolan/wasm';
 import { DYNAMIC_WORKER_SOURCE } from '~/dynamic-worker-source';
-import { wasmBytes } from '~/wasm-bytes';
 
 interface FanoutResult {
 	durationMs: number;

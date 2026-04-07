@@ -1,0 +1,23 @@
+{
+	"name": "@nolan/wasm",
+	"version": "0.0.0",
+	"private": true,
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"exports": {
+		".": "./dist/index.mjs",
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "bun run build:wasm && tsdown",
+		"build:wasm": "bun run scripts/build-wasm.ts",
+		"dev": "tsdown --watch",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"tsdown": "catalog:",
+		"typescript": "catalog:"
+	}
+}
