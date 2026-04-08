@@ -4,6 +4,7 @@ import { listPasskeys, listSessions } from '~/actions/auth.action';
 import ColorPaletteIcon from '~/assets/icons/color-palette.svg?react';
 import LockIcon from '~/assets/icons/lock.svg?react';
 import UserIcon from '~/assets/icons/user.svg?react';
+import WrenchIcon from '~/assets/icons/wrench.svg?react';
 import { PasskeyButton } from '~/components/auth/passkey-button';
 import { AccentColorPicker } from '~/components/settings/accent-color-picker';
 import {
@@ -11,6 +12,7 @@ import {
 	AvatarImage,
 	AvatarUpload,
 } from '~/components/settings/avatar-upload';
+import { DeleteAccountButton } from '~/components/settings/delete-account-button';
 import { PasskeyList } from '~/components/settings/passkey-list';
 import { ProfileEditor } from '~/components/settings/profile-editor';
 import { SessionList } from '~/components/settings/session-list';
@@ -127,6 +129,17 @@ function SettingsPage(): JSX.Element {
 					</div>
 				</div>
 			</SettingsGroup>
+
+			<SettingsGroup
+				description='Account management and other advanced options'
+				icon={<WrenchIcon className='h-5 w-5' />}
+				title='Advanced'>
+				<SettingsSection
+					action={<DeleteAccountButton />}
+					description='Permanently delete your account and all associated data. This cannot be undone.'
+					title='Delete account'
+				/>
+			</SettingsGroup>
 		</div>
 	);
 }
@@ -160,7 +173,7 @@ function SettingsGroup({
 
 interface SettingsSectionProps {
 	action?: ReactNode;
-	children: ReactNode;
+	children?: ReactNode;
 	className?: string;
 	description: string;
 	title: string;

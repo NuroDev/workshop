@@ -12,6 +12,7 @@ export const authClient = createAuthClient({
 });
 
 export const {
+	deleteUser,
 	passkey: passkeyActions,
 	signIn,
 	signOut,

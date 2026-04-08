@@ -6,6 +6,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from 'cloudflare:workers';
 import { nanoid } from 'nanoid';
 import { db } from '~/db';
+import { deleteUserAvatars } from '~/lib/storage';
 
 const MODEL_ID_PREFIX_MAP = {
 	account: 'acc',
@@ -56,5 +57,13 @@ export function getAuth() {
 		],
 		secret: env.BETTER_AUTH_SECRET,
 		trustedOrigins: hostname === 'localhost' ? ['http://localhost:*'] : [baseURL],
+		user: {
+			deleteUser: {
+				beforeDelete: async (user) => {
+					await deleteUserAvatars(user.id);
+				},
+				enabled: true,
+			},
+		},
 	});
 }
