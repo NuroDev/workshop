@@ -12,7 +12,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
 	plugins: [
-		cloudflare({ viteEnvironment: { name: 'ssr' } }),
+		cloudflare({
+			viteEnvironment: {
+				name: 'ssr',
+			},
+		}),
 		tanstackStart(),
 		react(),
 		svgr(),

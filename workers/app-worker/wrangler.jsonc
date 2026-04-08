@@ -50,6 +50,9 @@
 		"required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL"],
 	},
 	"services": [],
+	"triggers": {
+		"crons": [],
+	},
 	"version_metadata": {
 		"binding": "METADATA",
 	},
