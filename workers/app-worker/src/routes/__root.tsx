@@ -11,6 +11,7 @@ import { getSession } from '~/actions/auth.action';
 import { getAccentColor, getThemePreference } from '~/actions/theme.action';
 import { NavBar } from '~/components/layout/nav-bar';
 import { ToastProvider } from '~/components/ui/toast';
+import { useGlobalKeybindings } from '~/hooks/use-global-keybindings';
 import { THEME_SCRIPT } from '~/lib/theme';
 
 import appCss from '~/app.css?url';
@@ -66,7 +67,9 @@ export const Route = createRootRouteWithContext<RootContext>()({
 });
 
 function RootComponent(): JSX.Element {
-	const { queryClient } = Route.useRouteContext();
+	const { queryClient, session } = Route.useRouteContext();
+
+	useGlobalKeybindings({ enabled: session !== null });
 
 	return (
 		<QueryClientProvider client={queryClient}>
