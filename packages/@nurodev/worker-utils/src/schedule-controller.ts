@@ -1,16 +1,22 @@
-export interface ScheduledExecutionContext<E> extends ExecutionContext {
+export interface ScheduleHandlerContext<E = Cloudflare.Env> {
 	/**
-	 * The scheduled controller that triggered this execution.
+	 * The scheduled event controller providing details about the cron trigger.
 	 */
 	controller: ScheduledController;
+
 	/**
 	 * The environment bindings available to the worker.
 	 */
 	env: E;
+
+	/**
+	 * The execution context for managing the lifetime of asynchronous tasks.
+	 */
+	executionCtx: ExecutionContext;
 }
 
-export type ScheduleHandler<Env = Cloudflare.Env> = (
-	context: ScheduledExecutionContext<Env>,
+export type ScheduleHandler<E = Cloudflare.Env> = (
+	context: ScheduleHandlerContext<E>,
 ) => void | Promise<void>;
 
 /**
@@ -21,18 +27,20 @@ export type ScheduleHandler<Env = Cloudflare.Env> = (
  * handler unchanged but with explicit type information.
  *
  * @template E - The environment bindings type (defaults to Env)
+ *
  * @param handler - The scheduled task handler function to wrap
+ *
  * @returns The same handler with explicit ScheduleHandler type
  *
  * @example
  * ```ts
- * const handler = defineTask(async (c) => {
+ * const handler = createTask(async (c) => {
  *   console.info(`Running cron: ${c.controller.cron}`);
  *   // ...
  * });
  *
  * // Register with schedule controller
- * scheduleController.handler('* /30 * * * *', handler);
+ * app.task('* /30 * * * *', handler);
  * ```
  *
  * @example
@@ -42,15 +50,15 @@ export type ScheduleHandler<Env = Cloudflare.Env> = (
  *   MY_KV: KVNamespace;
  * }
  *
- * const customHandler = defineTask<CustomEnv>(async (context) => {
+ * const customHandler = createTask<CustomEnv>(async (context) => {
  *   const value = await context.env.MY_KV.get('key');
  *   console.info(`Got value: ${value}`);
  * });
  * ```
  */
-export const defineTask = <Env = Cloudflare.Env>(
-	handler: ScheduleHandler<Env>,
-): ScheduleHandler<Env> => handler;
+export const createTask = <E = Cloudflare.Env>(
+	handler: ScheduleHandler<E>,
+): ScheduleHandler<E> => handler;
 
 /**
  * Controller for managing and executing scheduled tasks in Cloudflare Workers.
@@ -59,41 +67,38 @@ export const defineTask = <Env = Cloudflare.Env>(
  * matches them to the appropriate cron schedule at runtime. Multiple handlers can be
  * registered for the same schedule and will be executed in parallel.
  *
- * @template Env - The environment bindings type (defaults to Env)
+ * @template E - The environment bindings type (defaults to Env)
  *
  * @example
  * ```ts
  * // Create a schedule controller
- * const scheduleController = new ScheduleController<Env>();
+ * const app = new ScheduleController<Env>();
  *
  * // Register handlers for different schedules
- * scheduleController
- * 	.handler('* /30 * * * *', async (context) => {
- * 		console.info('Running every 30 minutes');
- * 		// ...
- * 	})
+ * app.task('* /30 * * * *', createTask(async (context) => {
+ * 	console.info('Running every 30 minutes');
+ * 	// ...
+ * }));
+ * app.task('0 0 * * *', createTask(async (context) => {
+ * 	console.info('Running daily at midnight');
+ * 	// ...
+ * }));
  *
- * 	.handler('0 0 * * *', async (context) => {
- * 		console.info('Running daily at midnight');
- * 		// ...
- * 	});
- *
- * // Export the processor in your worker
  * export default {
- *   scheduled: scheduleController.process
+ *   scheduled: app.scheduled
  * };
  * ```
  *
  * @example
  * ```ts
  * // Multiple handlers for the same schedule run in parallel
- * scheduleController
- *   .handler('* /30 * * * *', sendAnalyticsHandler)
- *   .handler('* /30 * * * *', pruneCacheHandler);
+ * app
+ *   .task('* /30 * * * *', sendAnalyticsHandler)
+ *   .task('* /30 * * * *', pruneCacheHandler);
  * ```
  */
-export class ScheduleController<Env = Cloudflare.Env> {
-	private _jobs = new Map<string, Array<ScheduleHandler<Env>>>();
+export class ScheduleController<E = Cloudflare.Env> {
+	private _jobs = new Map<string, Array<ScheduleHandler<E>>>();
 
 	/**
 	 * Registers a scheduled task handler for a specific cron schedule.
@@ -103,18 +108,23 @@ export class ScheduleController<Env = Cloudflare.Env> {
 	 *
 	 * @param schedule - Cron expression (e.g., '* /30 * * * *' for every 30 minutes)
 	 * @param handler - The handler function to execute when the cron triggers
+	 *
 	 * @returns The ScheduleController instance for method chaining
 	 *
 	 * @example
 	 * ```ts
-	 * scheduleController.handler('0 * * * *', () => { ... });
+	 * app.task('0 * * * *', createTask(async (context) => {
+	 *   const { env, controller } = context;
+	 *   console.info(`Hourly task triggered at ${controller.scheduledTime}`);
+	 *   await env.WORKFLOWS.create({ id: 'hourly-workflow' });
+	 * }));
 	 * ```
 	 */
-	handler = (schedule: string, handler: ScheduleHandler<Env>): this => {
+	task(schedule: string, handler: ScheduleHandler<E>): this {
 		const existingHandlers = this._jobs.get(schedule) ?? [];
 		this._jobs.set(schedule, existingHandlers.concat(handler));
 		return this;
-	};
+	}
 
 	/**
 	 * Gets the Cloudflare Workers scheduled event handler.
@@ -130,38 +140,32 @@ export class ScheduleController<Env = Cloudflare.Env> {
 	 *
 	 * @example
 	 * ```ts
-	 * // In your worker's main file (src/index.ts)
-	 * const scheduleController = new ScheduleController();
+	 * const app = new ScheduleController();
 	 *
-	 * // Register handlers...
-	 * scheduleController.handler('* /30 * * * *', () => { ... });
+	 * app.task('* /30 * * * *', () => {
+	 * 	console.info('Running every 30 minutes');
+	 * });
 	 *
-	 * // Export for Cloudflare Workers
 	 * export default {
-	 *   scheduled: scheduleController.process
-	 * };
+	 *   scheduled: app.scheduled
+	 * } satisfies ExportedHandler;
 	 * ```
 	 */
-	get process(): ExportedHandlerScheduledHandler<Env> {
-		return async (controller, env, ctx): Promise<void> => {
+	get scheduled(): ExportedHandlerScheduledHandler<E> {
+		return async (controller, env, executionCtx): Promise<void> => {
 			const jobs = this._jobs.get(controller.cron) ?? [];
 			if (!jobs.length)
 				return console.warn(
 					`No cron job found for schedule "${controller.cron}"`,
 				);
 
-			const handlerContext = Object.assign(
-				{},
-				{
-					controller,
-					env,
-				},
-				ctx,
-			) satisfies ScheduledExecutionContext<Env>;
-
 			await Promise.all(
 				jobs.map((handler) =>
-					handler(handlerContext as ScheduledExecutionContext<Env>),
+					handler({
+						controller,
+						env,
+						executionCtx,
+					}),
 				),
 			);
 		};

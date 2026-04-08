@@ -28,6 +28,17 @@
         "vitest": "catalog:",
       },
     },
+    "packages/@nurodev/worker-utils": {
+      "name": "@nurodev/worker-utils",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@cloudflare/workers-types": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
     "packages/@valor/database": {
       "name": "@valor/database",
       "version": "0.0.0",
@@ -172,6 +183,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@hono/zod-openapi": "^1.2.3",
+        "@nurodev/worker-utils": "workspace:*",
         "@scalar/hono-api-reference": "^0.10.4",
         "@valor/database": "workspace:*",
         "@valor/parser": "workspace:*",
@@ -552,6 +564,8 @@
     "@noble/hashes": ["@noble/hashes@2.0.1", "", {}, "sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw=="],
 
     "@nurodev/dora": ["@nurodev/dora@workspace:packages/@nurodev/dora"],
+
+    "@nurodev/worker-utils": ["@nurodev/worker-utils@workspace:packages/@nurodev/worker-utils"],
 
     "@oozcitak/dom": ["@oozcitak/dom@2.0.2", "", { "dependencies": { "@oozcitak/infra": "^2.0.2", "@oozcitak/url": "^3.0.0", "@oozcitak/util": "^10.0.0" } }, "sha512-GjpKhkSYC3Mj4+lfwEyI1dqnsKTgwGy48ytZEhm4A/xnH/8z9M3ZVXKr/YGQi3uCLs1AEBS+x5T2JPiueEDW8w=="],
 
