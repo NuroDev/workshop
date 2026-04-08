@@ -40,7 +40,9 @@ export function UserMenu({ user }: UserMenuProps): JSX.Element {
 				<span>{user.name}</span>
 			</Menu.Trigger>
 			<Menu.Portal>
-				<Menu.Positioner align='end'>
+				<Menu.Positioner
+					className='mt-1'
+					align='end'>
 					<Menu.Popup className='border-border bg-surface min-w-44 space-y-1 rounded-lg border p-1 shadow-lg'>
 						<div className='border-border border-b px-3 py-2'>
 							<p className='text-text-primary text-sm font-medium'>
