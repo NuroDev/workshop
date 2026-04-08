@@ -58,16 +58,17 @@ export function AccentColorPicker(): JSX.Element {
 	}
 
 	return (
-		<div className='flex h-full flex-wrap gap-3'>
+		<div className='flex h-full flex-wrap items-center gap-3'>
 			{ACCENT_COLORS.map((option) => (
 				<button
 					aria-label={option.label}
 					className={cn(
-						'focus-ring relative h-full w-8 flex-1 cursor-pointer rounded-md transition-transform',
+						'focus-ring relative h-8 w-8 flex-1 cursor-pointer rounded-md transition-transform lg:rounded-full',
 						SWATCH_CLASSES[option.value],
-						selected === option.value
-							? 'ring-accent ring-offset-surface scale-110 ring-2 ring-offset-2'
-							: 'hover:scale-110',
+						{
+							'ring-accent ring-offset-surface scale-110 ring-2 ring-offset-2':
+								selected === option.value,
+						},
 					)}
 					key={option.value}
 					onClick={() => handleChange(option.value)}

@@ -72,7 +72,7 @@ export function TwoFactorActions(): JSX.Element {
 	}
 
 	return (
-		<div className='flex gap-2 *:flex-1 sm:*:flex-initial'>
+		<div className='flex flex-col gap-2 *:flex-1 sm:flex-row sm:*:flex-initial'>
 			<Button
 				className='flex items-center gap-2'
 				onClick={() => setBackupOpen(true)}
