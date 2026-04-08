@@ -5,7 +5,7 @@ import { Dialog, DialogClose } from '~/components/ui/dialog';
 import { HoldButton } from '~/components/ui/hold-button';
 import { InputField } from '~/components/ui/input';
 import { toast } from '~/components/ui/toast';
-import { deleteUser } from '~/lib/auth/client';
+import { authClient, deleteUser } from '~/lib/auth/client';
 
 const CONFIRM_PHRASE = 'DELETE';
 
@@ -74,6 +74,12 @@ export function DeleteAccountDialog({
 			setError(result.error.message ?? 'Failed to delete account');
 			return;
 		}
+
+		// Better Auth's passkey plugin refetches its cached list on /sign-out
+		// but not on /delete-user, so the next user to sign in on this page
+		// would briefly see the deleted user's passkeys.
+		// Notify the signal atom so the stale client cache is invalidated.
+		authClient.$store.notify('$listPasskeys');
 
 		toast('Your account has been deleted.', {
 			title: 'Account deleted',
