@@ -36,5 +36,5 @@ export class MatchTrackerWorkflow extends MatchTrackerEntrypoint {
 
 export default {
 	fetch: app.fetch,
-	scheduled: scheduled.process,
+	scheduled: scheduled.scheduled,
 } satisfies ExportedHandler<Env>;
