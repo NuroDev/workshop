@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { type JSX, type SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
+import { toast } from '~/components/ui/toast';
 import { twoFactorActions } from '~/lib/auth/client';
 
 type Mode = 'backup' | 'totp';
@@ -32,7 +33,9 @@ export function TwoFactorForm(): JSX.Element {
 		setLoading(false);
 
 		if (result.error) {
-			setError(result.error.message ?? 'Verification failed');
+			const message = result.error.message ?? 'Verification failed';
+			setError(message);
+			toast(message, { type: 'error' });
 			return;
 		}
 
@@ -49,24 +52,24 @@ export function TwoFactorForm(): JSX.Element {
 				{mode === 'totp' ? (
 					<InputField
 						autoComplete='one-time-code'
-						autoFocus
+						autoFocus={true}
 						inputMode='numeric'
 						label='Authentication code'
 						maxLength={6}
 						name='code'
 						onChange={(e) => setCode(e.target.value)}
 						placeholder='000000'
-						required
+						required={true}
 						value={code}
 					/>
 				) : (
 					<InputField
-						autoFocus
+						autoFocus={true}
 						label='Backup code'
 						name='code'
 						onChange={(e) => setCode(e.target.value)}
 						placeholder='Enter a backup code'
-						required
+						required={true}
 						value={code}
 					/>
 				)}

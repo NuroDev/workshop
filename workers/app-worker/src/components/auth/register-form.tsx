@@ -1,8 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
-import { type JSX, type SubmitEvent, useState } from 'react';
+import { type JSX, useState } from 'react';
 import { z } from 'zod';
 import { Button } from '~/components/ui/button';
-import { InputField } from '~/components/ui/input';
+import { useAppForm } from '~/components/ui/form';
+import { toast } from '~/components/ui/toast';
 import { signUp } from '~/lib/auth/client';
 
 const RegisterSchema = z
@@ -17,124 +18,117 @@ const RegisterSchema = z
 		path: ['confirmPassword'],
 	});
 
-type RegisterFormData = z.infer<typeof RegisterSchema>;
-
 export function RegisterForm(): JSX.Element {
 	const navigate = useNavigate();
 
-	const [errors, setErrors] = useState<Record<string, string>>({});
-	const [form, setForm] = useState<RegisterFormData>({
-		confirmPassword: '',
-		email: '',
-		name: '',
-		password: '',
-	});
-	const [loading, setLoading] = useState<boolean>(false);
+	const [formError, setFormError] = useState<string>('');
 
-	function updateField(field: string, value: string): void {
-		setForm((prev) => ({
-			...prev,
-			[field]: value,
-		}));
-	}
+	const form = useAppForm({
+		defaultValues: {
+			confirmPassword: '',
+			email: '',
+			name: '',
+			password: '',
+		},
+		onSubmit: async ({ value }) => {
+			setFormError('');
 
-	async function handleSubmit(e: SubmitEvent<HTMLFormElement>): Promise<void> {
-		e.preventDefault();
-		setErrors({});
-
-		const parsed = RegisterSchema.safeParse(form);
-		if (!parsed.success) {
-			const fieldErrors: Record<string, string> = {};
-			for (const issue of parsed.error.issues) {
-				const key = issue.path[0];
-				if (typeof key === 'string') {
-					fieldErrors[key] = issue.message;
-				}
-			}
-			setErrors(fieldErrors);
-			return;
-		}
-
-		setLoading(true);
-
-		const result = await signUp.email({
-			email: form.email,
-			name: form.name,
-			password: form.password,
-		});
-
-		setLoading(false);
-
-		if (result.error) {
-			setErrors({
-				form: result.error.message ?? 'Registration failed',
+			const result = await signUp.email({
+				email: value.email,
+				name: value.name,
+				password: value.password,
 			});
-			return;
-		}
 
-		navigate({
-			to: '/dashboard',
-		});
-	}
+			if (result.error) {
+				const message = result.error.message ?? 'Registration failed';
+				setFormError(message);
+				toast(message, { type: 'error' });
+				return;
+			}
+
+			navigate({ to: '/dashboard' });
+		},
+		validators: {
+			onSubmit: RegisterSchema,
+		},
+	});
 
 	return (
 		<form
 			className='space-y-4'
-			onSubmit={handleSubmit}>
-			<InputField
-				autoComplete='name'
-				error={errors.name}
-				label='Name'
+			onSubmit={(e) => {
+				e.preventDefault();
+				form.handleSubmit();
+			}}>
+			<form.AppField
 				name='name'
-				onChange={(e) => updateField('name', e.target.value)}
-				placeholder='Your name'
-				required
-				value={form.name}
-			/>
-			<InputField
-				autoComplete='email'
-				error={errors.email}
-				label='Email'
+				validators={{
+					onBlur: z.string().min(1, 'Name is required'),
+				}}>
+				{(field) => (
+					<field.FormInputField
+						autoComplete='name'
+						label='Name'
+						placeholder='Your name'
+						required
+					/>
+				)}
+			</form.AppField>
+			<form.AppField
 				name='email'
-				onChange={(e) => updateField('email', e.target.value)}
-				placeholder='you@example.com'
-				required
-				type='email'
-				value={form.email}
-			/>
-			<InputField
-				autoComplete='new-password'
-				error={errors.password}
-				label='Password'
+				validators={{
+					onBlur: z.email('Invalid email address'),
+				}}>
+				{(field) => (
+					<field.FormInputField
+						autoComplete='email'
+						label='Email'
+						placeholder='you@example.com'
+						required
+						type='email'
+					/>
+				)}
+			</form.AppField>
+			<form.AppField
 				name='password'
-				onChange={(e) => updateField('password', e.target.value)}
-				placeholder='At least 8 characters'
-				required
-				type='password'
-				value={form.password}
-			/>
-			<InputField
-				autoComplete='new-password'
-				error={errors.confirmPassword}
-				label='Confirm password'
-				name='confirmPassword'
-				onChange={(e) => updateField('confirmPassword', e.target.value)}
-				placeholder='Repeat your password'
-				required
-				type='password'
-				value={form.confirmPassword}
-			/>
+				validators={{
+					onBlur: z.string().min(8, 'Password must be at least 8 characters'),
+				}}>
+				{(field) => (
+					<field.FormInputField
+						autoComplete='new-password'
+						label='Password'
+						placeholder='At least 8 characters'
+						required
+						type='password'
+					/>
+				)}
+			</form.AppField>
+			<form.AppField name='confirmPassword'>
+				{(field) => (
+					<field.FormInputField
+						autoComplete='new-password'
+						label='Confirm password'
+						placeholder='Repeat your password'
+						required
+						type='password'
+					/>
+				)}
+			</form.AppField>
 
-			{errors.form && (
-				<p className='text-danger text-center text-sm'>{errors.form}</p>
-			)}
+			{formError && <p className='text-danger text-center text-sm'>{formError}</p>}
 
-			<Button
-				className='w-full'
-				disabled={loading}
-				type='submit'>
-				{loading ? 'Creating account...' : 'Create account'}
-			</Button>
+			<form.Subscribe
+				selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
+				{([canSubmit, isSubmitting]) => (
+					<Button
+						className='w-full'
+						disabled={!canSubmit || isSubmitting}
+						type='submit'>
+						{isSubmitting ? 'Creating account...' : 'Create account'}
+					</Button>
+				)}
+			</form.Subscribe>
 		</form>
 	);
 }

@@ -1,6 +1,7 @@
 import { type JSX, type SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
+import { toast } from '~/components/ui/toast';
 import { authClient } from '~/lib/auth/client';
 
 export function ForgotPasswordForm(): JSX.Element {
@@ -22,7 +23,9 @@ export function ForgotPasswordForm(): JSX.Element {
 		setLoading(false);
 
 		if (result.error) {
-			setError(result.error.message ?? 'Failed to send reset email');
+			const message = result.error.message ?? 'Failed to send reset email';
+			setError(message);
+			toast(message, { type: 'error' });
 			return;
 		}
 

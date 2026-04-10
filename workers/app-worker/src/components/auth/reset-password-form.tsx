@@ -3,6 +3,7 @@ import { type JSX, type SubmitEvent, useState } from 'react';
 import { z } from 'zod';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
+import { toast } from '~/components/ui/toast';
 import { authClient } from '~/lib/auth/client';
 
 const ResetPasswordSchema = z
@@ -27,6 +28,14 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Elemen
 	const [loading, setLoading] = useState<boolean>(false);
 	const [password, setPassword] = useState<string>('');
 
+	function clearError(field: string): void {
+		setErrors((prev) => {
+			if (!prev[field]) return prev;
+			const { [field]: _, ...rest } = prev;
+			return rest;
+		});
+	}
+
 	async function handleSubmit(e: SubmitEvent<HTMLFormElement>): Promise<void> {
 		e.preventDefault();
 		setErrors({});
@@ -41,6 +50,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Elemen
 				}
 			}
 			setErrors(fieldErrors);
+			toast('Please fix the highlighted errors', {
+				title: 'Validation error',
+				type: 'error',
+			});
 			return;
 		}
 
@@ -54,9 +67,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Elemen
 		setLoading(false);
 
 		if (result.error) {
-			setErrors({
-				form: result.error.message ?? 'Failed to reset password',
-			});
+			const message = result.error.message ?? 'Failed to reset password';
+			setErrors({ form: message });
+			toast(message, { type: 'error' });
 			return;
 		}
 
@@ -72,7 +85,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Elemen
 				error={errors.password}
 				label='New password'
 				name='password'
-				onChange={(e) => setPassword(e.target.value)}
+				onChange={(e) => {
+					setPassword(e.target.value);
+					clearError('password');
+				}}
 				placeholder='At least 8 characters'
 				required
 				type='password'
@@ -83,7 +99,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Elemen
 				error={errors.confirmPassword}
 				label='Confirm password'
 				name='confirmPassword'
-				onChange={(e) => setConfirmPassword(e.target.value)}
+				onChange={(e) => {
+					setConfirmPassword(e.target.value);
+					clearError('confirmPassword');
+				}}
 				placeholder='Repeat your password'
 				required
 				type='password'

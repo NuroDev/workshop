@@ -1,71 +1,92 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { type JSX, type SubmitEvent, useState } from 'react';
+import { type JSX, useState } from 'react';
+import { z } from 'zod/mini';
 import { PasskeyButton } from '~/components/auth/passkey-button';
 import { Button } from '~/components/ui/button';
-import { InputField } from '~/components/ui/input';
+import { useAppForm } from '~/components/ui/form';
+import { toast } from '~/components/ui/toast';
 import { signIn } from '~/lib/auth/client';
+
+const PasswordSchema = z.string().check(z.minLength(1, 'Password is required'));
+
+const LoginSchema = z.object({
+	email: z.email('Invalid email address'),
+	password: PasswordSchema,
+});
 
 export function LoginForm(): JSX.Element {
 	const navigate = useNavigate();
+	const [formError, setFormError] = useState<string>('');
 
-	const [email, setEmail] = useState<string>('');
-	const [error, setError] = useState<string>('');
-	const [loading, setLoading] = useState<boolean>(false);
-	const [password, setPassword] = useState<string>('');
+	const form = useAppForm({
+		defaultValues: {
+			email: '',
+			password: '',
+		},
+		onSubmit: async ({ value }) => {
+			setFormError('');
 
-	async function handleSubmit(e: SubmitEvent<HTMLFormElement>): Promise<void> {
-		e.preventDefault();
-		setError('');
-		setLoading(true);
+			const result = await signIn.email({
+				email: value.email,
+				password: value.password,
+			});
 
-		const result = await signIn.email({
-			email,
-			password,
-		});
+			if (result.error) {
+				const message = result.error.message ?? 'Login failed';
+				setFormError(message);
+				toast(message, { type: 'error' });
+				return;
+			}
 
-		setLoading(false);
+			if (result.data?.twoFactorRedirect) {
+				navigate({ to: '/two-factor' });
+				return;
+			}
 
-		if (result.error) {
-			setError(result.error.message ?? 'Login failed');
-			return;
-		}
-
-		if (result.data?.twoFactorRedirect) {
-			navigate({ to: '/two-factor' });
-			return;
-		}
-
-		navigate({
-			to: '/dashboard',
-		});
-	}
+			navigate({ to: '/dashboard' });
+		},
+		validators: {
+			onSubmit: LoginSchema,
+		},
+	});
 
 	return (
 		<div className='space-y-6'>
 			<form
 				className='space-y-4'
-				onSubmit={handleSubmit}>
-				<InputField
-					autoComplete='email'
-					label='Email'
+				onSubmit={(e) => {
+					e.preventDefault();
+					form.handleSubmit();
+				}}>
+				<form.AppField
 					name='email'
-					onChange={(e) => setEmail(e.target.value)}
-					placeholder='you@example.com'
-					required
-					type='email'
-					value={email}
-				/>
+					validators={{
+						onBlur: z.email('Invalid email address'),
+					}}>
+					{(field) => (
+						<field.FormInputField
+							autoComplete='email'
+							label='Email'
+							placeholder='you@example.com'
+							required
+							type='email'
+						/>
+					)}
+				</form.AppField>
 				<div>
-					<InputField
-						autoComplete='current-password'
-						label='Password'
+					<form.AppField
 						name='password'
-						onChange={(e) => setPassword(e.target.value)}
-						placeholder='Your password'
-						required
-						type='password'
-						value={password}
-					/>
+						validators={{ onBlur: PasswordSchema }}>
+						{(field) => (
+							<field.FormInputField
+								autoComplete='current-password'
+								label='Password'
+								placeholder='Your password'
+								required
+								type='password'
+							/>
+						)}
+					</form.AppField>
 					<div className='mt-1 text-right'>
 						<Link
 							className='focus-ring text-accent rounded-sm text-sm hover:underline'
@@ -75,14 +96,21 @@ export function LoginForm(): JSX.Element {
 					</div>
 				</div>
 
-				{error && <p className='text-danger text-sm'>{error}</p>}
+				{formError && (
+					<p className='text-danger text-center text-sm'>{formError}</p>
+				)}
 
-				<Button
-					className='w-full'
-					disabled={loading}
-					type='submit'>
-					{loading ? 'Logging in...' : 'Log in'}
-				</Button>
+				<form.Subscribe
+					selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
+					{([canSubmit, isSubmitting]) => (
+						<Button
+							className='w-full'
+							disabled={!canSubmit || isSubmitting}
+							type='submit'>
+							{isSubmitting ? 'Logging in...' : 'Log in'}
+						</Button>
+					)}
+				</form.Subscribe>
 			</form>
 
 			<div className='relative'>
