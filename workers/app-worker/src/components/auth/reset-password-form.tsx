@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, type SubmitEvent, useState } from 'react';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
 import { toast } from '~/components/ui/toast';
@@ -9,12 +9,21 @@ import { authClient } from '~/lib/auth/client';
 const ResetPasswordSchema = z
 	.object({
 		confirmPassword: z.string(),
-		password: z.string().min(8, 'Password must be at least 8 characters'),
+		password: z.string().check(
+			z.minLength(8, 'Password must be at least 8 characters'),
+		),
 	})
-	.refine((data) => data.password === data.confirmPassword, {
-		message: 'Passwords do not match',
-		path: ['confirmPassword'],
-	});
+	.check(
+		z.superRefine((data, ctx) => {
+			if (data.password !== data.confirmPassword) {
+				ctx.addIssue({
+					code: 'custom',
+					message: 'Passwords do not match',
+					path: ['confirmPassword'],
+				});
+			}
+		}),
+	);
 
 interface ResetPasswordFormProps {
 	token: string;

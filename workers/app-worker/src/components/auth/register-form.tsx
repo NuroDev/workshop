@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { Button } from '~/components/ui/button';
 import { useAppForm } from '~/components/ui/form';
 import { toast } from '~/components/ui/toast';
@@ -10,13 +10,22 @@ const RegisterSchema = z
 	.object({
 		confirmPassword: z.string(),
 		email: z.email('Invalid email address'),
-		name: z.string().min(1, 'Name is required'),
-		password: z.string().min(8, 'Password must be at least 8 characters'),
+		name: z.string().check(z.minLength(1, 'Name is required')),
+		password: z
+			.string()
+			.check(z.minLength(8, 'Password must be at least 8 characters')),
 	})
-	.refine((data) => data.password === data.confirmPassword, {
-		message: 'Passwords do not match',
-		path: ['confirmPassword'],
-	});
+	.check(
+		z.superRefine((data, ctx) => {
+			if (data.password !== data.confirmPassword) {
+				ctx.addIssue({
+					code: 'custom',
+					message: 'Passwords do not match',
+					path: ['confirmPassword'],
+				});
+			}
+		}),
+	);
 
 export function RegisterForm(): JSX.Element {
 	const navigate = useNavigate();
@@ -62,9 +71,7 @@ export function RegisterForm(): JSX.Element {
 			}}>
 			<form.AppField
 				name='name'
-				validators={{
-					onBlur: z.string().min(1, 'Name is required'),
-				}}>
+				validators={{ onBlur: RegisterSchema.shape.name }}>
 				{(field) => (
 					<field.FormInputField
 						autoComplete='name'
@@ -91,9 +98,7 @@ export function RegisterForm(): JSX.Element {
 			</form.AppField>
 			<form.AppField
 				name='password'
-				validators={{
-					onBlur: z.string().min(8, 'Password must be at least 8 characters'),
-				}}>
+				validators={{ onBlur: RegisterSchema.shape.password }}>
 				{(field) => (
 					<field.FormInputField
 						autoComplete='new-password'
