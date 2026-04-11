@@ -26,7 +26,31 @@ export const getThemePreference = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<Theme> => {
 		const cookie = getCookie(THEME_COOKIE);
 		const parsed = ThemeSchema.safeParse(cookie);
-		return parsed.success ? parsed.data : 'system';
+		if (parsed.success) return parsed.data;
+
+		const session = await getSession();
+		if (session?.user) {
+			const settings = await db.client
+				.select({ theme: db.schema.userSettings.theme })
+				.from(db.schema.userSettings)
+				.where(eq(db.schema.userSettings.userId, session.user.id))
+				.get();
+
+			if (settings?.theme) {
+				const dbParsed = ThemeSchema.safeParse(settings.theme);
+				if (dbParsed.success) {
+					setCookie(THEME_COOKIE, dbParsed.data, {
+						httpOnly: false,
+						maxAge: 60 * 60 * 24 * 365,
+						path: '/',
+						sameSite: 'lax',
+					});
+					return dbParsed.data;
+				}
+			}
+		}
+
+		return 'system';
 	},
 );
 
@@ -73,7 +97,31 @@ export const getAccentColor = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<AccentColor> => {
 		const cookie = getCookie(ACCENT_COLOR_COOKIE);
 		const parsed = AccentColorSchema.safeParse(cookie);
-		return parsed.success ? parsed.data : 'blue';
+		if (parsed.success) return parsed.data;
+
+		const session = await getSession();
+		if (session?.user) {
+			const settings = await db.client
+				.select({ accentColor: db.schema.userSettings.accentColor })
+				.from(db.schema.userSettings)
+				.where(eq(db.schema.userSettings.userId, session.user.id))
+				.get();
+
+			if (settings?.accentColor) {
+				const dbParsed = AccentColorSchema.safeParse(settings.accentColor);
+				if (dbParsed.success) {
+					setCookie(ACCENT_COLOR_COOKIE, dbParsed.data, {
+						httpOnly: false,
+						maxAge: 60 * 60 * 24 * 365,
+						path: '/',
+						sameSite: 'lax',
+					});
+					return dbParsed.data;
+				}
+			}
+		}
+
+		return 'blue';
 	},
 );
 

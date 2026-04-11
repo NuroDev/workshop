@@ -1,7 +1,7 @@
 {
 	"version": "6",
 	"dialect": "sqlite",
-	"id": "55e82562-f1a8-4b89-b680-6265f35cc289",
+	"id": "b27f610b-3479-41b3-a79c-49f2c67e55da",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"tables": {
 		"account": {
@@ -332,6 +332,14 @@
 					"primaryKey": false,
 					"notNull": true,
 					"autoincrement": false
+				},
+				"verified": {
+					"name": "verified",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false,
+					"default": true
 				}
 			},
 			"indexes": {},
