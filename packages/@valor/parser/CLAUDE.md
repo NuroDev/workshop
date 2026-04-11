@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `bun run build`                                         | Build with tsdown (outputs to `dist/`) |
 | `bun run test`                                          | Run all tests once via Vitest          |
 | `bun run test:watch`                                    | Run tests in watch mode                |
+| `bun run test:coverage`                                 | Run tests with coverage report         |
 | `bun run typecheck`                                     | TypeScript type checking               |
 | `bun vitest run __tests__/parsers/match-detail.test.ts` | Run a single test file                 |
 
@@ -37,11 +38,17 @@ Instead of a full CSS selector engine, this package implements its own `querySel
 
 - **`parseMatch(html, matchId, slug?)`** — Parses a match detail page: header (teams, scores, status, event info, patch, schedule), per-map results (scores, half-side breakdowns, overtime), and per-player stats (ACS, K/D/A, KAST, ADR, etc.)
 - **`parseMatches(html)`** — Parses the match list/results page into an array of match summaries
+- **`parseEvent(html, eventId, slug?)`** — Parses an event detail page: title, status, dates, prize pool, region, series/stages, and logo
+- **`parseEvents(html)`** — Parses the event list page into an array of event summaries
 
 ### Shared utilities (`src/utils/shared.ts`)
 
 - `normalizeUrl` — Resolves protocol-relative and site-relative URLs using `BASE_URL` from `@valor/vlr-client`
 - `parseVlrTimestamp` — Converts VLR's `data-utc-ts` values (actually US Eastern time, not UTC) to true UTC ISO strings, handling EST/EDT correctly
+- `parseEventStatus` / `parseMatchStatus` — Parse status text into typed enums
+- `parseEventDateRange` — Handles two date formats (detail page with full years vs list page with em-dash and inferred year)
+- `parseEventPrize` — Parses prize amounts including TBD, single currency, and dual currency with local conversion
+- `extractRegionFromFlag` — Extracts region code from flag element CSS class
 
 ### Workspace dependencies
 
