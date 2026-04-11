@@ -36,7 +36,4 @@
 			"optional": true
 		}
 	},
-	"inlinedDependencies": {
-		"@standard-schema/spec": "1.1.0"
-	}
 }
