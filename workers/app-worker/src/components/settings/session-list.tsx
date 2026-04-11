@@ -96,14 +96,12 @@ export function SessionList({
 									disabled={revoking === session.token}
 									onClick={() => handleRevoke(session.token)}
 									size='sm'
-									variant={isCurrent ? 'danger' : 'ghost'}>
+									variant='ghost'>
 									<LogOutIcon className='h-3 w-3' />
 									<span>
 										{revoking === session.token
 											? 'Revoking...'
-											: isCurrent
-												? 'Log out'
-												: 'Revoke'}
+											: 'Revoke'}
 									</span>
 								</Button>
 							</div>
