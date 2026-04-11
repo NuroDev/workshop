@@ -1,0 +1,13 @@
+{
+	// This wrangler config is used only for vitest D1 bindings during testing.
+	// It is NOT used for deployment.
+	"name": "paykitjs-workers-test",
+	"compatibility_date": "2025-04-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "local",
+			"database_name": "paykitjs-test",
+		},
+	],
+}

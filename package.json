@@ -25,6 +25,7 @@
 		"packages": [
 			"./packages/*",
 			"./packages/@nurodev/*",
+			"./packages/@paykitjs/*",
 			"./packages/@valor/*",
 			"./workers/*"
 		]

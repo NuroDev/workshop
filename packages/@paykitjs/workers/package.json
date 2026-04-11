@@ -1,0 +1,43 @@
+{
+	"name": "@paykitjs/workers",
+	"version": "0.0.1",
+	"private": true,
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"exports": {
+		".": "./dist/index.mjs",
+		"./client": "./dist/client.mjs",
+		"./handlers-hono": "./dist/handlers-hono.mjs",
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"db:generate": "drizzle-kit generate",
+		"dev": "tsdown --watch",
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"drizzle-orm": "catalog:",
+		"stripe": "^19.1.0",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "catalog:",
+		"@cloudflare/workers-types": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"better-result": "catalog:",
+		"drizzle-kit": "catalog:",
+		"hono": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:",
+		"wrangler": "catalog:"
+	},
+	"peerDependencies": {
+		"hono": ">=4.0.0"
+	}
+}
