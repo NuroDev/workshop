@@ -44,7 +44,7 @@ export function route<
  * @example
  * ```ts
  * import { env } from 'cloudflare:workers';
- * import { createUploadHandler, route } from '@nurodev/better-r2-upload/server';
+ * import { createUploadHandler, route } from '@better-upload/workers/server';
  *
  * export const upload = createUploadHandler(env.R2_BUCKET, {
  *     routes: {

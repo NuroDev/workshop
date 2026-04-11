@@ -13,8 +13,8 @@
         "wrangler": "catalog:",
       },
     },
-    "packages/@nurodev/better-r2-upload": {
-      "name": "@nurodev/better-r2-upload",
+    "packages/@better-upload/workers": {
+      "name": "@better-upload/workers",
       "version": "0.0.1",
       "devDependencies": {
         "@standard-schema/spec": "^1.1.0",
@@ -122,8 +122,8 @@
       "dependencies": {
         "@base-ui/react": "^1.3.0",
         "@better-auth/passkey": "^1.6.2",
+        "@better-upload/workers": "workspace:*",
         "@hono/zod-openapi": "catalog:",
-        "@nurodev/better-r2-upload": "workspace:*",
         "@nurodev/worker-utils": "workspace:*",
         "@tanstack/react-form": "^1.29.0",
         "@tanstack/react-query": "^5.97.0",
@@ -375,6 +375,8 @@
 
     "@better-fetch/fetch": ["@better-fetch/fetch@1.1.21", "", {}, "sha512-/ImESw0sskqlVR94jB+5+Pxjf+xBwDZF/N5+y2/q4EqD7IARUTSpPfIo8uf39SYpCxyOCtbyYpUrZ3F/k0zT4A=="],
 
+    "@better-upload/workers": ["@better-upload/workers@workspace:packages/@better-upload/workers"],
+
     "@borewit/text-codec": ["@borewit/text-codec@0.2.2", "", {}, "sha512-DDaRehssg1aNrH4+2hnj1B7vnUGEjU6OIlyRdkMd0aUdIUvKXrJfXsy8LVtXAy7DRvYVluWbMspsRhz2lcW0mQ=="],
 
     "@capsizecss/unpack": ["@capsizecss/unpack@4.0.0", "", { "dependencies": { "fontkitten": "^1.0.0" } }, "sha512-VERIM64vtTP1C4mxQ5thVT9fK0apjPFobqybMtA1UdUujWka24ERHbRHFGmpbbhp73MhV+KSsHQH9C6uOTdEQA=="],
@@ -584,8 +586,6 @@
     "@noble/ciphers": ["@noble/ciphers@2.1.1", "", {}, "sha512-bysYuiVfhxNJuldNXlFEitTVdNnYUc+XNJZd7Qm2a5j1vZHgY+fazadNFWFaMK/2vye0JVlxV3gHmC0WDfAOQw=="],
 
     "@noble/hashes": ["@noble/hashes@2.0.1", "", {}, "sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw=="],
-
-    "@nurodev/better-r2-upload": ["@nurodev/better-r2-upload@workspace:packages/@nurodev/better-r2-upload"],
 
     "@nurodev/dora": ["@nurodev/dora@workspace:packages/@nurodev/dora"],
 

@@ -2,7 +2,7 @@ import {
 	createUploadHandler,
 	RejectUpload,
 	route,
-} from '@nurodev/better-r2-upload/server';
+} from '@better-upload/workers/server';
 import { env, waitUntil } from 'cloudflare:workers';
 import { getAuth } from '~/lib/auth/server';
 import { deleteUserAvatars } from '~/lib/storage';

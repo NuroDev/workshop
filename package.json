@@ -24,6 +24,7 @@
 		},
 		"packages": [
 			"./packages/*",
+			"./packages/@better-upload/*",
 			"./packages/@nurodev/*",
 			"./packages/@valor/*",
 			"./workers/*"

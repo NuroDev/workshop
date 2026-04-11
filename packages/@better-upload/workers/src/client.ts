@@ -318,7 +318,7 @@ export function useUploadFiles<Route extends string = string>(
  *
  * @example
  * ```ts
- * import { createUploadHooks } from '@nurodev/better-r2-upload/client';
+ * import { createUploadHooks } from '@better-upload/workers/client';
  * import type { upload } from '../server/upload-handler';
  *
  * const { useUploadFile, useUploadFiles } = createUploadHooks<typeof upload>();

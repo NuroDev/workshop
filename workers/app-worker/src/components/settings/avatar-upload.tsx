@@ -1,4 +1,4 @@
-import { uploadFile } from '@nurodev/better-r2-upload/client';
+import { uploadFile } from '@better-upload/workers/client';
 import { useRouteContext } from '@tanstack/react-router';
 import { type ChangeEvent, type JSX, createContext, useContext, useState } from 'react';
 import { removeAvatar } from '~/actions/storage.action';

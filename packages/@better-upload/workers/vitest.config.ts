@@ -10,6 +10,6 @@ export default defineConfig({
 	},
 	test: {
 		include: ['__tests__/**/*.test.ts'],
-		name: '@nurodev/better-r2-upload',
+		name: '@better-upload/workers',
 	},
 });

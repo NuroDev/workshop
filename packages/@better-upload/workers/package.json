@@ -1,5 +1,5 @@
 {
-	"name": "@nurodev/better-r2-upload",
+	"name": "@better-upload/workers",
 	"version": "0.0.1",
 	"private": true,
 	"files": [
