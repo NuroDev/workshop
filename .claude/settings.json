@@ -1,0 +1,17 @@
+{
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Write|Edit",
+				"hooks": [
+					{
+						"command": "bun run format 2>/dev/null || true",
+						"statusMessage": "Formatting...",
+						"timeout": 30,
+						"type": "command"
+					}
+				]
+			}
+		]
+	}
+}
