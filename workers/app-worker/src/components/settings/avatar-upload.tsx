@@ -1,6 +1,7 @@
+import { uploadFile } from '@nurodev/better-r2-upload/client';
 import { useRouteContext } from '@tanstack/react-router';
 import { type ChangeEvent, type JSX, createContext, useContext, useState } from 'react';
-import { removeAvatar, uploadAvatar } from '~/actions/storage.action';
+import { removeAvatar } from '~/actions/storage.action';
 import UploadIcon from '~/assets/icons/upload.svg?react';
 import { Button } from '~/components/ui/button';
 import { toast } from '~/components/ui/toast';
@@ -45,11 +46,13 @@ export function AvatarUpload({
 		setLocalPreview(URL.createObjectURL(file));
 		setLoading(true);
 
-		const formData = new FormData();
-		formData.append('file', file);
-
 		try {
-			const { url } = await uploadAvatar({ data: formData });
+			const result = await uploadFile({
+				api: '/api/upload',
+				file,
+				route: 'avatar',
+			});
+			const url = result.metadata.url as string;
 			await authClient.updateUser({ image: url });
 			setLocalPreview(null);
 			toast('Avatar uploaded successfully');

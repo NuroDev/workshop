@@ -123,6 +123,7 @@
         "@base-ui/react": "^1.3.0",
         "@better-auth/passkey": "^1.6.0",
         "@hono/zod-openapi": "catalog:",
+        "@nurodev/better-r2-upload": "workspace:*",
         "@nurodev/worker-utils": "workspace:*",
         "@tanstack/react-form": "^1.28.6",
         "@tanstack/react-query": "^5.96.2",
