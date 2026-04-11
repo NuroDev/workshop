@@ -14,13 +14,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `bun run dev`       | Watch mode build         |
 | `bun run typecheck` | TypeScript type checking |
 
-No tests exist in this package currently.
-
 ## Architecture
 
 ### Export Structure
 
-The package exposes four entry points (configured in `tsdown.config.ts` and `package.json` exports):
+The package exposes four entry points:
 
 - `.` — re-exports everything (enums, schema, types)
 - `./enums` — const arrays and their derived union types (`EventStatus`, `EventTier`, `MatchStatus`)
@@ -38,9 +36,9 @@ All tables use `drizzle-orm/sqlite-core`. The data model tracks VALORANT competi
 - **players** → belongs to team, has many stats
 - **teams** → has many players, has many matches (as team1 or team2)
 
-### Key Conventions
+### Conventions
 
 - Table primary keys use externally-provided IDs (`integer().primaryKey()`) except `match_maps` and `player_match_map_stats` which auto-increment.
-- All tables have `createdAt`/`updatedAt` timestamp columns using `integer` mode with `$defaultFn(() => new Date())`.
-- Enums are defined as `const` arrays in `src/enums.ts` with derived union types, then referenced in schema via Drizzle's `text({ enum: ... })`.
+- All tables have `createdAt`/`updatedAt` timestamp columns.
+- Enums are defined as `const` arrays in `src/enums.ts` with derived union types.
 - CJS output is required alongside ESM because `drizzle-kit` needs CommonJS to import schemas.

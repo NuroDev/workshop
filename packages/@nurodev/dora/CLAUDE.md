@@ -18,6 +18,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Run a single test file: `bunx vitest run __tests__/foo.test.ts`
 
+## Testing
+
+Tests use Vitest and live in `__tests__/**/*.test.ts`. No tests exist yet — when adding tests, co-locate related test utilities in `__tests__/` and use the `~/` path alias for imports from `src/`.
+
 ## Architecture
 
 ### Two-layer class hierarchy

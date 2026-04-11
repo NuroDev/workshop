@@ -78,6 +78,10 @@ Tests use **Vitest** with `@cloudflare/vitest-pool-workers` (Miniflare). D1 migr
 - Route tests use `testClient` from `hono/testing`
 - Workflow tests use `introspectWorkflowInstance` for step inspection
 
+## Environment Setup
+
+Copy `.example.env` to `.env` and fill in values for `API_TOKEN` and `DISCORD_WEBHOOK_URL` before running locally.
+
 ## Cloudflare Bindings
 
 Defined in `wrangler.jsonc` and typed in `worker-configuration.d.ts` (auto-generated):
@@ -90,4 +94,4 @@ Defined in `wrangler.jsonc` and typed in `worker-configuration.d.ts` (auto-gener
 
 ## Path Alias
 
-`~/*` maps to `./src/*` (configured in `tsconfig.json`).
+`~/*` maps to `./src/*` (configured in `tsconfig.json`). In test files, `@/*` maps to `__tests__/*`.

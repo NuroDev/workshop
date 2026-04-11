@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`@valor/workflows` is a Cloudflare Workers Durable Objects Workflow package that provides an abstract `MatchTrackerEntrypoint` class for monitoring Valorant esports match lifecycle (upcoming → live → completed). Consumers subclass it and override lifecycle hooks (`onMatchStart`, `onMatchUpdate`, `onMatchComplete`, `onMatchDelayed`, `onMapChange`) to react to state transitions.
+`@valor/workflows` is a Cloudflare Workers Durable Objects Workflow package that provides an abstract `MatchTrackerEntrypoint` class for monitoring Valorant esports match lifecycle (upcoming → live → completed). Consumers subclass it and override lifecycle hooks (`onInit`, `onMatchStart`, `onMatchUpdate`, `onMatchComplete`, `onMatchDelayed`, `onMapChange`) to react to state transitions.
 
 ## Commands
 
@@ -38,7 +38,7 @@ No tests exist yet. `vitest` is installed as a dev dependency.
 
 ### Internal Dependencies
 
-- `@valor/parser` — Parses raw HTML into structured `Match` objects
+- `@valor/parser` — Parses raw HTML into structured `Match` objects (returns `Result` type via `better-result` — use `.isErr()`/`.value`, not try/catch)
 - `@valor/vlr-client` — Hono RPC client for fetching match HTML from VLR.gg
 
 ### Design Details
@@ -46,6 +46,8 @@ No tests exist yet. `vitest` is installed as a dev dependency.
 - **Soft fetch** (`_fetchMatchDataSoft`) allows graceful degradation during transient VLR.gg outages — returns `null` instead of throwing
 - **Early exit optimization** — If only `onMatchStart` is hooked (no `onMatchUpdate`/`onMatchComplete`/`onMapChange`), skips the entire poll loop
 - **Smart sleep for upcoming matches** — Sleeps until scheduled time if future, polls immediately if recently passed, slow-polls (5m) if long past
+- **Consecutive failure limit** — Poll loop exits after 5 consecutive fetch failures to avoid infinite retries
+- **Map change detection** — Counts "active maps" by checking if either team has a non-null score; this is a heuristic
 - Hooks are guarded with flags (`startCalled`, `delayedCalled`) to prevent double-invocation
 - `cloudflare:workers` is the only external (non-bundled) dependency in the build
 
