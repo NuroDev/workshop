@@ -190,15 +190,7 @@ export function useUploadFile<Route extends string = string>(
 				throw error;
 			}
 		},
-		[
-			options.api,
-			options.credentials,
-			options.headers,
-			options.metadata,
-			options.route,
-			options.onSuccess,
-			options.onError,
-		],
+		[options],
 	);
 
 	const upload = useCallback(
@@ -294,15 +286,7 @@ export function useUploadFiles<Route extends string = string>(
 				throw error;
 			}
 		},
-		[
-			options.api,
-			options.credentials,
-			options.headers,
-			options.metadata,
-			options.route,
-			options.onSuccess,
-			options.onError,
-		],
+		[options],
 	);
 
 	const upload = useCallback(

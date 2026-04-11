@@ -59,7 +59,7 @@ type ClientMetadata<T> = T extends StandardSchemaV1
 	: Record<string, unknown> | undefined;
 
 interface BeforeUploadData<
-	Multiple extends boolean,
+	_Multiple extends boolean,
 	Schema extends StandardSchemaV1 | undefined,
 > {
 	clientMetadata: ClientMetadata<Schema>;
@@ -79,7 +79,7 @@ interface BeforeUploadDataMultiple<
 }
 
 interface AfterUploadData<
-	Multiple extends boolean,
+	_Multiple extends boolean,
 	InterMetadata extends Record<string, unknown>,
 	Schema extends StandardSchemaV1 | undefined,
 > {
@@ -116,7 +116,7 @@ interface AfterUploadResult {
 }
 
 interface RouteConfigBase<
-	InterMetadata extends Record<string, unknown>,
+	_InterMetadata extends Record<string, unknown>,
 	Schema extends StandardSchemaV1 | undefined,
 > {
 	/** Zod or Standard Schema for validating client-sent metadata */
