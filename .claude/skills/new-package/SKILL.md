@@ -115,7 +115,7 @@ Create a new shared library package following the monorepo conventions.
     export {};
     ```
 
-8. ****tests**/index.test.ts** — placeholder:
+8. \***\*tests**/index.test.ts\*\* — placeholder:
 
     ```typescript
     import { describe, expect, it } from 'vitest';
