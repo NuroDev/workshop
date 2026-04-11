@@ -9,9 +9,9 @@ import { authClient } from '~/lib/auth/client';
 const ResetPasswordSchema = z
 	.object({
 		confirmPassword: z.string(),
-		password: z.string().check(
-			z.minLength(8, 'Password must be at least 8 characters'),
-		),
+		password: z
+			.string()
+			.check(z.minLength(8, 'Password must be at least 8 characters')),
 	})
 	.check(
 		z.superRefine((data, ctx) => {
