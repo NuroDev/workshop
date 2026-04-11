@@ -6,13 +6,14 @@ import {
 	Scripts,
 	createRootRouteWithContext,
 } from '@tanstack/react-router';
-import type { JSX } from 'react';
+import { type JSX, useEffect, useState } from 'react';
 import { getSession } from '~/actions/auth.action';
 import { getAccentColor, getThemePreference } from '~/actions/theme.action';
 import { NavBar } from '~/components/layout/nav-bar';
 import { ToastProvider } from '~/components/ui/toast';
 import { useGlobalKeybindings } from '~/hooks/use-global-keybindings';
 import { THEME_SCRIPT } from '~/lib/theme';
+import { cn } from '~/utils/cn';
 
 import appCss from '~/app.css?url';
 
@@ -67,13 +68,41 @@ export const Route = createRootRouteWithContext<RootContext>()({
 });
 
 function RootComponent(): JSX.Element {
-	const { queryClient, session } = Route.useRouteContext();
+	const { accentColor, queryClient, session, theme } = Route.useRouteContext();
 
 	useGlobalKeybindings({ enabled: session !== null });
+
+	const [isDark, setIsDark] = useState<boolean>(() => theme === 'dark');
+
+	useEffect(() => {
+		switch (theme) {
+			case 'light': {
+				setIsDark(false);
+				return;
+			}
+			case 'dark': {
+				setIsDark(true);
+				return;
+			}
+			case 'system': {
+				const mq = window.matchMedia('(prefers-color-scheme: dark)');
+				setIsDark(mq.matches);
+
+				const handler = (e: MediaQueryListEvent) => setIsDark(e.matches);
+				mq.addEventListener('change', handler);
+
+				return () => mq.removeEventListener('change', handler);
+			}
+		}
+	}, [theme]);
 
 	return (
 		<QueryClientProvider client={queryClient}>
 			<html
+				className={cn({
+					dark: isDark,
+					[`theme-${accentColor}`]: accentColor !== 'blue',
+				})}
 				lang='en'
 				suppressHydrationWarning>
 				<head>
