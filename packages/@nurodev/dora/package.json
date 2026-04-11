@@ -20,7 +20,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"discord-api-types": "0.38.42",
+		"discord-api-types": "0.38.45",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
