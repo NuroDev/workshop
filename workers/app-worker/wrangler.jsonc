@@ -7,8 +7,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "app-worker-db",
-			"database_id": "a5944697-d100-450d-aaf8-2d4f0b170bb0",
+			"database_name": "app-worker-data",
+			"database_id": "a2f551e3-e056-4d63-9274-223a7bce425b",
 			"migrations_dir": "src/db/migrations",
 		},
 	],
