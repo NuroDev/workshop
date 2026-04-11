@@ -3,20 +3,25 @@ import {
 	RejectUpload,
 	route,
 } from '@nurodev/better-r2-upload/server';
-import { env } from 'cloudflare:workers';
+import { env, waitUntil } from 'cloudflare:workers';
 import { getAuth } from '~/lib/auth/server';
+import { deleteUserAvatars } from '~/lib/storage';
 
 export const upload = createUploadHandler(env.R2_BUCKET, {
 	keyPrefix: 'uploads/',
 	routes: {
-		avatar: route({
+		avatar: route<{ userId: string }>({
 			fileTypes: ['image/*'],
 			maxFileSize: 1024 * 1024 * 2, // 2MB
-			onAfterUpload: async ({ file }) => ({
-				metadata: {
-					url: `/api/avatar/${file.key}`,
-				},
-			}),
+			onAfterUpload: async ({ file, metadata }) => {
+				waitUntil(deleteUserAvatars(metadata.userId, file.key));
+
+				return {
+					metadata: {
+						url: `/api/avatar/${file.key}`,
+					},
+				};
+			},
 			onBeforeUpload: async ({ req }) => {
 				const auth = getAuth();
 
