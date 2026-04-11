@@ -8,7 +8,8 @@ export default defineConfig(({ watch = false }) => ({
 	dts: true,
 	entry: {
 		client: 'src/client.ts',
-		server: 'src/server.ts',
+		index: 'src/index.ts',
+		react: 'src/react.ts',
 	},
 	exports: true,
 	format: 'esm',

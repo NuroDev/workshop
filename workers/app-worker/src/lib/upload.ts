@@ -1,8 +1,4 @@
-import {
-	createUploadHandler,
-	RejectUpload,
-	route,
-} from '@better-upload/workers/server';
+import { createUploadHandler, RejectUpload, route } from '@better-upload/workers';
 import { env, waitUntil } from 'cloudflare:workers';
 import { getAuth } from '~/lib/auth/server';
 import { deleteUserAvatars } from '~/lib/storage';

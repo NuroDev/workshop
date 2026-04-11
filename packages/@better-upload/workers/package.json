@@ -7,8 +7,9 @@
 	],
 	"type": "module",
 	"exports": {
+		".": "./dist/index.mjs",
 		"./client": "./dist/client.mjs",
-		"./server": "./dist/server.mjs",
+		"./react": "./dist/react.mjs",
 		"./package.json": "./package.json"
 	},
 	"scripts": {

@@ -312,18 +312,6 @@ export function createUploadHandler<Routes extends Record<string, ExecRoute>>(
 	} as UploadHandler<Routes>;
 }
 
-// ─── Re-exports ──────────────────────────────────────────────────────────────
-
-export type {
-	Bucket,
-	ExecRoute,
-	FileInfo,
-	MultipleRouteConfig,
-	RouteConfig,
-	SingleRouteConfig,
-	UploadHandler,
-} from '~/types';
-
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function errorResponse(status: number, type: UploadErrorType, message: string): Response {
