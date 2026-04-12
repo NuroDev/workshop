@@ -32,32 +32,21 @@ Implemented in commit `530c366`:
 
 ---
 
-## Phase B: Wire Frontend to Live API
+## ~~Phase B: Wire Frontend to Live API~~ ✅ COMPLETE
 
-### B1. Server functions for API calls
+Implemented in commit `ca32d82`:
 
-- Create `src/actions/clients.action.ts` — `listClients`, `getClient`, `createClient`, `updateClient`, `archiveClient`
-- Create `src/actions/exercises.action.ts` — `listExercises`, `getExercise`, `createExercise`
-- Create `src/actions/workouts.action.ts` — `listWorkouts`, `getWorkout`, `createWorkout`, `duplicateWorkout`
-- Create `src/actions/sessions.action.ts` — `listSessions`, `getSession`, `createSession`, `updateSession`
-- All server functions call `apiClient()` from `src/lib/api.ts` with the tenant's API base URL
+- Server functions: `clients.action.ts`, `exercises.action.ts`, `workouts.action.ts`, `sessions.action.ts`
+- All call `apiClient()` with automatic `X-Tenant-Slug` header
+- Client list/detail pages wired to live API via route loaders
+- New pages: exercise library (grid + category filter + search), workout list (template/assigned filter), session list (status filter + date/time formatting)
+- Sidebar updated with Workouts + Sessions nav items
 
-### B2. Replace mock data in pages
+### Remaining pages (to be added incrementally)
 
-- `_protected/clients/index.tsx` — use `listClients` server function in route loader
-- `_protected/clients/$clientId.tsx` — use `getClient` in route loader
-- `_protected/dashboard.tsx` — aggregate stats from multiple API calls
-- Add loading states (but NOT skeleton loaders)
-- Add error boundaries for failed API calls
-
-### B3. Add remaining frontend pages
-
-- `_protected/exercises/index.tsx` — exercise library with category/muscle group filters and search
 - `_protected/exercises/$exerciseId.tsx` — exercise detail with video player
-- `_protected/workouts/index.tsx` — workout list with template filter
 - `_protected/workouts/builder.tsx` — drag-and-drop workout builder with sections
 - `_protected/workouts/$workoutId.tsx` — workout detail with nested sections/exercises
-- `_protected/sessions/index.tsx` — session calendar/list view with date range filter
 - `_protected/sessions/calendar.tsx` — calendar view (week/month) for sessions
 - `_protected/nutrition/index.tsx` — client macro targets + daily log view
 - `_protected/nutrition/$mealPlanId.tsx` — meal plan detail with nested meals/items
@@ -66,6 +55,7 @@ Implemented in commit `530c366`:
 - `_protected/payments.tsx` — payment plans, invoices, session credit tracking
 - `_protected/messages.tsx` — conversation list + message thread view
 - `_protected/settings.tsx` — tenant branding (logo, colors), timezone, currency, cancellation policy
+- `_protected/dashboard.tsx` — wire to aggregated stats from API (currently static)
 
 ---
 
