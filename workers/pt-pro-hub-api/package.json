@@ -6,6 +6,7 @@
 	"scripts": {
 		"cf-typegen": "wrangler types",
 		"db:generate": "drizzle-kit generate",
+		"db:generate:tenant": "drizzle-kit generate --config drizzle-tenant.config.ts",
 		"db:migrate:local": "wrangler d1 migrations apply CONTROL_PLANE_DB",
 		"db:migrate:prod": "wrangler d1 migrations apply CONTROL_PLANE_DB --remote",
 		"deploy": "wrangler deploy",
