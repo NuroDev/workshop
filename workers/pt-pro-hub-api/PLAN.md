@@ -142,39 +142,23 @@ Implemented in commit `27ba44d`:
 
 ---
 
-## Phase G: Production Infrastructure
+## ~~Phase G: Production Infrastructure~~ ✅ FOUNDATIONS COMPLETE
 
-### G1. Drizzle migrations
+Implemented in commit `a6f8e2e`:
 
-- Generate migration files from the Drizzle schemas for both control-plane and tenant D1s
-- Create a tenant provisioning script that:
-    1. Calls CF API to create D1 database
-    2. Calls CF API to create R2 bucket
-    3. Applies tenant migrations to the new D1
-    4. Inserts tenant record into control plane
-    5. Creates initial owner user in tenant D1
+- Drizzle migrations for control-plane (2 tables) and tenant (32 tables)
+- `drizzle.config.ts` + `drizzle-tenant.config.ts` with separate output dirs
+- `db:generate` and `db:generate:tenant` scripts
+- Tenant provisioning script (`scripts/provision-tenant.ts`) — creates D1 + R2 via CF API, applies migrations, outputs control plane insert SQL
+- CLAUDE.md documentation for both API and app workers
+- Deploy scripts in root package.json: `deploy:pt-pro-hub-api`, `deploy:pt-pro-hub-app`
 
-### G2. D1 dynamic access in production
+### Remaining
 
-- Replace the local dev workaround (shared D1) with CF D1 HTTP API for tenant databases
-- Cache tenant DB connections to avoid repeated lookups
-- Consider migrating to Workers for Platforms (WfP) when tenant count exceeds ~100
-
-### G3. Custom domains (SSL for SaaS)
-
-- Implement `POST /admin/tenants/{id}/custom-domain` — calls CF SSL for SaaS API
-- Poll for certificate validation status
-- Update `custom_domains` table with CF hostname ID and status
-
-### G4. CI/CD
-
-- Add GitHub Actions workflow for:
-    - Lint + format check (`oxfmt --check && oxlint`)
-    - Typecheck (`turbo run typecheck`)
-    - Tests (`turbo run test`)
-    - Deploy API worker (`wrangler deploy --cwd workers/pt-pro-hub-api`)
-    - Deploy app worker (`wrangler deploy --cwd workers/pt-pro-hub-app`)
-- Add deploy scripts to root `package.json`
+- D1 dynamic access in production (replace shared D1 with CF D1 HTTP API per tenant)
+- Custom domains (SSL for SaaS) — `POST /admin/tenants/{id}/custom-domain`
+- GitHub Actions CI/CD workflow
+- Create initial owner user in tenant D1 during provisioning
 
 ---
 
