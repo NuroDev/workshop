@@ -1,22 +1,22 @@
+import type { Client } from '@pt-pro-hub/database/types';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft, Mail, Phone } from 'lucide-react';
+import { getClient } from '~/actions/clients.action';
 
 export const Route = createFileRoute('/_protected/clients/$clientId')({
+	loader: ({ params }) => getClient({ data: params.clientId }),
 	component: ClientDetailPage,
 });
 
 function ClientDetailPage() {
-	const { clientId } = Route.useParams();
+	const result = Route.useLoaderData();
+	const client = result.data as Client | null;
 
-	// TODO: Replace with real API call via server function
-	const client = {
-		email: 'john@example.com',
-		firstName: 'John',
-		id: clientId,
-		lastName: 'Smith',
-		phone: '07123456789',
-		status: 'active',
-	};
+	if (!client) {
+		return (
+			<div className='text-text-tertiary py-12 text-center'>Client not found.</div>
+		);
+	}
 
 	return (
 		<div>
@@ -47,6 +47,11 @@ function ClientDetailPage() {
 								</span>
 							)}
 						</div>
+						{client.notes && (
+							<p className='text-text-secondary mt-3 text-sm'>
+								{client.notes}
+							</p>
+						)}
 					</div>
 					<span className='inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'>
 						{client.status}
@@ -54,7 +59,6 @@ function ClientDetailPage() {
 				</div>
 			</div>
 
-			{/* Tabs */}
 			<div className='grid grid-cols-2 gap-4 lg:grid-cols-4'>
 				{['Workouts', 'Sessions', 'Progress', 'Nutrition'].map((tab) => (
 					<div

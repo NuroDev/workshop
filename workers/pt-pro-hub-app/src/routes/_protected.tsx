@@ -6,6 +6,8 @@ import {
 	useLocation,
 } from '@tanstack/react-router';
 import {
+	Calendar,
+	ClipboardList,
 	Dumbbell,
 	Home,
 	LogOut,
@@ -36,6 +38,8 @@ const NAV_ITEMS = [
 	{ href: '/dashboard', icon: Home, label: 'Dashboard' },
 	{ href: '/clients', icon: Users, label: 'Clients' },
 	{ href: '/exercises', icon: Dumbbell, label: 'Exercises' },
+	{ href: '/workouts', icon: ClipboardList, label: 'Workouts' },
+	{ href: '/sessions', icon: Calendar, label: 'Sessions' },
 	{ href: '/nutrition', icon: Utensils, label: 'Nutrition' },
 	{ href: '/payments', icon: Wallet, label: 'Payments' },
 	{ href: '/messages', icon: MessageSquare, label: 'Messages' },

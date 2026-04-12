@@ -14,7 +14,7 @@ interface ApiClientOptions {
 
 /**
  * Server-side API client for calling the pt-pro-hub-api worker.
- * Uses the API_BASE_URL env var (or service binding in production).
+ * Automatically includes the tenant slug header for local dev.
  */
 export async function apiClient<T>(
 	path: string,
@@ -27,6 +27,8 @@ export async function apiClient<T>(
 		body: options.body ? JSON.stringify(options.body) : undefined,
 		headers: {
 			'Content-Type': 'application/json',
+			// TODO: Resolve tenant slug from subdomain in production
+			'X-Tenant-Slug': 'default',
 			...options.headers,
 		},
 		method: options.method ?? 'GET',
@@ -34,3 +36,5 @@ export async function apiClient<T>(
 
 	return res.json() as Promise<ApiResponse<T>>;
 }
+
+export type { ApiResponse };
