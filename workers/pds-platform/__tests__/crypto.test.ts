@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
 import { generateAuthToken, generateJwtSecret } from '~/lib/crypto';
 
 /**

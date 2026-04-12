@@ -3,7 +3,6 @@ import { type JSX, useState } from 'react';
 import { z } from 'zod/mini';
 import { createPds } from '~/actions/pds.action';
 import { Button } from '~/components/ui/button';
-import { useAppForm } from '~/components/ui/form';
 import { InputField } from '~/components/ui/input';
 import { Select } from '~/components/ui/select';
 import { toast } from '~/components/ui/toast';
@@ -86,7 +85,7 @@ export function ProvisioningWizard(): JSX.Element {
 		setFormError('');
 
 		try {
-			const result = await createPds({
+			await createPds({
 				data: {
 					dataLocation: values.dataLocation as 'auto',
 					handle: values.handle,

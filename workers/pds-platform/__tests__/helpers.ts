@@ -1,8 +1,6 @@
 import { env } from 'cloudflare:workers';
-import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { nanoid } from 'nanoid';
-
 import * as schema from '~/db/schema';
 
 /**

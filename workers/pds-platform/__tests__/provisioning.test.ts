@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { describe, expect, it } from 'vitest';
-
 import * as schema from '~/db/schema';
 
 import { getTestDb, seedTestPds, seedTestUser } from './helpers';
@@ -191,9 +190,7 @@ describe('PDS deletion', () => {
 		expect(before).toHaveLength(1);
 
 		// Delete the PDS
-		await db
-			.delete(schema.pdsInstance)
-			.where(eq(schema.pdsInstance.id, pds.pdsId));
+		await db.delete(schema.pdsInstance).where(eq(schema.pdsInstance.id, pds.pdsId));
 
 		// Instance gone
 		const afterInstance = await db
@@ -228,9 +225,7 @@ describe('PDS deletion', () => {
 		});
 
 		// Delete PDS
-		await db
-			.delete(schema.pdsInstance)
-			.where(eq(schema.pdsInstance.id, pds.pdsId));
+		await db.delete(schema.pdsInstance).where(eq(schema.pdsInstance.id, pds.pdsId));
 
 		// Usage cascade-deleted
 		const afterUsage = await db

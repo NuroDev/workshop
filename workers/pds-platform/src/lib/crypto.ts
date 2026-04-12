@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { Secp256k1Keypair } from '@atproto/crypto';
-import bcrypt from 'bcryptjs';
+import { hash } from 'bcryptjs';
 
 interface SigningKeypair {
 	/** Hex-encoded private key (64 chars, 32 bytes) */
@@ -41,5 +41,5 @@ export function generateJwtSecret(): string {
  * Matches the format expected by `@getcirrus/pds`.
  */
 export async function hashPassword(password: string): Promise<string> {
-	return bcrypt.hash(password, 10);
+	return hash(password, 10);
 }

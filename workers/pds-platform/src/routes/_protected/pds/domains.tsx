@@ -34,7 +34,7 @@ const VERIFICATION_BADGE: Record<string, { className: string; label: string }> =
 };
 
 function PdsDomainsPage(): JSX.Element {
-	const { domains, pds } = Route.useLoaderData();
+	const { domains } = Route.useLoaderData();
 	const router = useRouter();
 
 	const [newDomain, setNewDomain] = useState('');

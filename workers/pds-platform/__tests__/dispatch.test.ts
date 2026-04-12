@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { describe, expect, it } from 'vitest';
-
 import * as schema from '~/db/schema';
 
 import { getTestDb, seedTestPds, seedTestUser } from './helpers';
@@ -86,9 +85,7 @@ describe('dispatch hostname resolution', () => {
 		const pds = await seedTestPds(db, user.id);
 
 		// Delete the PDS (cascades to domains)
-		await db
-			.delete(schema.pdsInstance)
-			.where(eq(schema.pdsInstance.id, pds.pdsId));
+		await db.delete(schema.pdsInstance).where(eq(schema.pdsInstance.id, pds.pdsId));
 
 		const resolved = await resolveHostname(db, pds.pdsHostname);
 		expect(resolved).toBeNull();

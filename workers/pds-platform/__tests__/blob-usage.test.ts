@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { describe, expect, it } from 'vitest';
-
 import * as schema from '~/db/schema';
 
 import { getTestDb, seedTestPds, seedTestUser } from './helpers';
@@ -125,9 +124,7 @@ describe('blob usage tracking', () => {
 		});
 
 		// Delete PDS
-		await db
-			.delete(schema.pdsInstance)
-			.where(eq(schema.pdsInstance.id, pdsId));
+		await db.delete(schema.pdsInstance).where(eq(schema.pdsInstance.id, pdsId));
 
 		const rows = await db
 			.select()
