@@ -2,6 +2,17 @@
 	"enabledPlugins": {
 		"cloudflare@cloudflare": true
 	},
+	"permissions": {
+		"allow": [
+			"Bash(bun run build*)",
+			"Bash(bun run cf-typegen*)",
+			"Bash(bun run check*)",
+			"Bash(bun run format*)",
+			"Bash(bun run lint*)",
+			"Bash(bun run test*)",
+			"Bash(bun run typecheck*)"
+		]
+	},
 	"hooks": {
 		"PostToolUse": [
 			{
