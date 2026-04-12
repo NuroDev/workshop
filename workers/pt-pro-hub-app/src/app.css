@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--color-surface: var(--color-white);
+	--color-surface-secondary: var(--color-zinc-50);
+	--color-surface-tertiary: var(--color-zinc-100);
+	--color-border: var(--color-zinc-200);
+	--color-border-strong: var(--color-zinc-300);
+	--color-text-primary: var(--color-zinc-950);
+	--color-text-secondary: var(--color-zinc-600);
+	--color-text-tertiary: var(--color-zinc-400);
+	--color-accent: var(--color-blue-600);
+	--color-accent-hover: var(--color-blue-700);
+	--color-accent-light: var(--color-blue-50);
+	--color-success: var(--color-emerald-600);
+	--color-warning: var(--color-amber-500);
+	--color-danger: var(--color-red-600);
+}
+
+.dark {
+	--color-surface: var(--color-zinc-950);
+	--color-surface-secondary: var(--color-zinc-900);
+	--color-surface-tertiary: var(--color-zinc-800);
+	--color-border: var(--color-zinc-800);
+	--color-border-strong: var(--color-zinc-700);
+	--color-text-primary: var(--color-zinc-50);
+	--color-text-secondary: var(--color-zinc-400);
+	--color-text-tertiary: var(--color-zinc-500);
+	--color-accent: var(--color-blue-500);
+	--color-accent-hover: var(--color-blue-400);
+	--color-accent-light: var(--color-blue-950);
+	--color-success: var(--color-emerald-500);
+	--color-warning: var(--color-amber-400);
+	--color-danger: var(--color-red-500);
+}

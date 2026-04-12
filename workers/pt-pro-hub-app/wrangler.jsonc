@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "pt-pro-hub-app",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-04-12",
+	"compatibility_flags": ["nodejs_compat"],
+	"dev": {
+		"generate_types": true,
+	},
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+	},
+	"vars": {
+		"API_BASE_URL": "http://localhost:8787",
+	},
+	"secrets": {
+		"required": [],
+	},
+}
