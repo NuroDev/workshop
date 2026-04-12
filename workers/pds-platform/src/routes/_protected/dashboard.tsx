@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import type { JSX } from 'react';
-
 import { getUserPds } from '~/actions/pds.action';
 import { PdsDashboard } from '~/components/pds/pds-dashboard';
 import { Button } from '~/components/ui/button';
@@ -33,8 +32,8 @@ function DashboardPage(): JSX.Element {
 							No PDS yet
 						</h2>
 						<p className='text-text-secondary mx-auto mt-2 max-w-md text-sm'>
-							Create your own personal data server to take control
-							of your Bluesky identity and data.
+							Create your own personal data server to take control of your
+							Bluesky identity and data.
 						</p>
 						<Link to='/pds/new'>
 							<Button className='mt-4'>Create Your PDS</Button>

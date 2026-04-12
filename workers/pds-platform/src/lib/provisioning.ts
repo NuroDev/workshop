@@ -4,6 +4,8 @@ import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 
+import { db } from '~/db';
+import { pdsDomain, pdsInstance } from '~/db/schema';
 import {
 	createR2Bucket,
 	deleteDispatchWorker,
@@ -16,9 +18,7 @@ import {
 	generateSigningKeypair,
 	hashPassword,
 } from '~/lib/crypto';
-
-import { db } from '~/db';
-import { pdsDomain, pdsInstance } from '~/db/schema';
+import { isLocalDev } from '~/lib/dispatch';
 
 // TODO(@nuro): Replace with actual platform hostname once decided
 const PLATFORM_HOSTNAME = 'pds.example.com';
@@ -42,7 +42,6 @@ interface ProvisionPdsResult {
 
 /**
  * Read the pre-bundled PDS worker script.
- * In production this is embedded at build time; during dev it reads from disk.
  */
 async function getPdsWorkerScript(): Promise<string> {
 	const scriptPath = path.resolve(
@@ -59,9 +58,12 @@ async function getPdsWorkerScript(): Promise<string> {
  * 1. Validate hostname availability
  * 2. Generate cryptographic material
  * 3. Create D1 records
- * 4. Create per-tenant R2 bucket
- * 5. Deploy worker to dispatch namespace
+ * 4. Create per-tenant R2 bucket (production only)
+ * 5. Deploy worker to dispatch namespace (production only)
  * 6. Activate instance
+ *
+ * In local dev, steps 4 and 5 are skipped — the Dynamic Worker Loader
+ * handles loading the PDS worker on-demand from the bundled script.
  */
 export async function provisionPds(
 	userId: string,
@@ -74,6 +76,7 @@ export async function provisionPds(
 	const pdsId = `pds_${nanoid()}`;
 	const domainId = `dom_${nanoid()}`;
 	const now = new Date();
+	const local = isLocalDev();
 
 	// Step 1: Check hostname is not taken
 	const existing = await db.client.query.pdsInstance.findFirst({
@@ -120,47 +123,59 @@ export async function provisionPds(
 	]);
 
 	try {
-		// Step 4: Create per-tenant R2 bucket
-		const bucketResult = await createR2Bucket(r2BucketName, input.dataLocation);
-		if (bucketResult.isErr()) {
-			throw bucketResult.error;
-		}
+		if (local) {
+			// Local dev: skip Cloudflare API calls.
+			// The Dynamic Worker Loader will load the PDS worker on-demand
+			// when a request comes in for this hostname.
+			console.log(
+				`[local] Provisioned PDS "${scriptName}" — skipping R2 bucket and dispatch worker deployment.`,
+			);
+		} else {
+			// Step 4: Create per-tenant R2 bucket
+			const bucketResult = await createR2Bucket(
+				r2BucketName,
+				input.dataLocation,
+			);
+			if (bucketResult.isErr()) {
+				throw bucketResult.error;
+			}
 
-		// Step 5: Deploy worker to dispatch namespace
-		const script = await getPdsWorkerScript();
-		const deployResult = await deployDispatchWorker({
-			bindings: [
-				{
-					class_name: 'AccountDurableObject',
-					name: 'ACCOUNT',
-					type: 'durable_object_namespace',
+			// Step 5: Deploy worker to dispatch namespace
+			const script = await getPdsWorkerScript();
+			const deployResult = await deployDispatchWorker({
+				bindings: [
+					{
+						class_name: 'AccountDurableObject',
+						name: 'ACCOUNT',
+						type: 'durable_object_namespace',
+					},
+					{
+						bucket_name: r2BucketName,
+						name: 'BLOBS',
+						type: 'r2_bucket',
+					},
+				],
+				envVars: {
+					DATA_LOCATION: input.dataLocation,
+					DID: did,
+					HANDLE: input.handle,
+					INITIAL_ACTIVE: 'true',
+					PDS_HOSTNAME: pdsHostname,
+					SIGNING_KEY_PUBLIC: keypair.publicKey,
 				},
-				{
-					bucket_name: r2BucketName,
-					name: 'BLOBS',
-					type: 'r2_bucket',
+				script,
+				scriptName,
+				secrets: {
+					AUTH_TOKEN: authToken,
+					JWT_SECRET: jwtSecret,
+					PASSWORD_HASH: passwordHash,
+					SIGNING_KEY: keypair.privateKey,
 				},
-			],
-			envVars: {
-				DATA_LOCATION: input.dataLocation,
-				DID: did,
-				HANDLE: input.handle,
-				INITIAL_ACTIVE: 'true',
-				PDS_HOSTNAME: pdsHostname,
-				SIGNING_KEY_PUBLIC: keypair.publicKey,
-			},
-			script,
-			scriptName,
-			secrets: {
-				AUTH_TOKEN: authToken,
-				JWT_SECRET: jwtSecret,
-				PASSWORD_HASH: passwordHash,
-				SIGNING_KEY: keypair.privateKey,
-			},
-		});
+			});
 
-		if (deployResult.isErr()) {
-			throw deployResult.error;
+			if (deployResult.isErr()) {
+				throw deployResult.error;
+			}
 		}
 
 		// Step 6: Activate
@@ -172,7 +187,10 @@ export async function provisionPds(
 		return { did, pdsHostname, pdsId };
 	} catch (error) {
 		// Mark as errored in D1
-		const message = error instanceof Error ? error.message : 'Unknown provisioning error';
+		const message =
+			error instanceof Error
+				? error.message
+				: 'Unknown provisioning error';
 		await db.client
 			.update(pdsInstance)
 			.set({
@@ -198,11 +216,17 @@ export async function deletePds(pdsId: string): Promise<void> {
 		throw new Error(`PDS instance "${pdsId}" not found.`);
 	}
 
-	// Delete dispatch worker (best-effort)
-	await deleteDispatchWorker(instance.dispatchScriptName);
+	if (!isLocalDev()) {
+		// Delete dispatch worker (best-effort)
+		await deleteDispatchWorker(instance.dispatchScriptName);
 
-	// Delete R2 bucket (best-effort)
-	await deleteR2Bucket(instance.r2BucketName);
+		// Delete R2 bucket (best-effort)
+		await deleteR2Bucket(instance.r2BucketName);
+	} else {
+		console.log(
+			`[local] Deleting PDS "${instance.dispatchScriptName}" — skipping Cloudflare API cleanup.`,
+		);
+	}
 
 	// Delete D1 records (cascade deletes domains + blob_usage)
 	await db.client.delete(pdsInstance).where(eq(pdsInstance.id, pdsId));

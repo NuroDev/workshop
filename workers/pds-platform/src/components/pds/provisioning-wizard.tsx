@@ -1,7 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
 import { z } from 'zod/mini';
-
 import { createPds } from '~/actions/pds.action';
 import { Button } from '~/components/ui/button';
 import { useAppForm } from '~/components/ui/form';
@@ -36,9 +35,7 @@ const HostnameSchema = z
 		),
 	);
 
-const PasswordSchema = z
-	.string()
-	.check(z.minLength(8, 'Must be at least 8 characters'));
+const PasswordSchema = z.string().check(z.minLength(8, 'Must be at least 8 characters'));
 
 interface WizardValues {
 	confirmPassword: string;
@@ -62,10 +59,7 @@ export function ProvisioningWizard(): JSX.Element {
 		password: '',
 	});
 
-	function updateValue<K extends keyof WizardValues>(
-		key: K,
-		value: WizardValues[K],
-	) {
+	function updateValue<K extends keyof WizardValues>(key: K, value: WizardValues[K]) {
 		setValues((prev) => ({ ...prev, [key]: value }));
 	}
 
@@ -148,8 +142,8 @@ export function ProvisioningWizard(): JSX.Element {
 			{step === 0 && (
 				<div className='space-y-4'>
 					<p className='text-text-secondary text-sm'>
-						Choose a subdomain for your PDS. This is where your data
-						will live.
+						Choose a subdomain for your PDS. This is where your data will
+						live.
 					</p>
 					<div>
 						<InputField
@@ -181,23 +175,20 @@ export function ProvisioningWizard(): JSX.Element {
 			{step === 1 && (
 				<div className='space-y-4'>
 					<p className='text-text-secondary text-sm'>
-						Your AT Protocol handle is your identity on Bluesky and
-						the wider network.
+						Your AT Protocol handle is your identity on Bluesky and the wider
+						network.
 					</p>
 					<InputField
 						label='Handle'
 						onChange={(e) =>
-							updateValue(
-								'handle',
-								(e.target as HTMLInputElement).value,
-							)
+							updateValue('handle', (e.target as HTMLInputElement).value)
 						}
 						placeholder={`${values.hostname}.pds.example.com`}
 						value={values.handle}
 					/>
 					<p className='text-text-muted text-xs'>
-						You can use your subdomain as your handle, or set a
-						custom domain handle later.
+						You can use your subdomain as your handle, or set a custom domain
+						handle later.
 					</p>
 					{!values.handle && values.hostname && (
 						<Button
@@ -219,17 +210,14 @@ export function ProvisioningWizard(): JSX.Element {
 			{step === 2 && (
 				<div className='space-y-4'>
 					<p className='text-text-secondary text-sm'>
-						This is the password you'll use to sign in to your PDS
-						from Bluesky apps.
+						This is the password you'll use to sign in to your PDS from
+						Bluesky apps.
 					</p>
 					<InputField
 						autoComplete='new-password'
 						label='Password'
 						onChange={(e) =>
-							updateValue(
-								'password',
-								(e.target as HTMLInputElement).value,
-							)
+							updateValue('password', (e.target as HTMLInputElement).value)
 						}
 						placeholder='At least 8 characters'
 						type='password'
@@ -261,8 +249,8 @@ export function ProvisioningWizard(): JSX.Element {
 			{step === 3 && (
 				<div className='space-y-4'>
 					<p className='text-text-secondary text-sm'>
-						Choose where your data is stored. The EU option
-						guarantees data stays within the European Union.
+						Choose where your data is stored. The EU option guarantees data
+						stays within the European Union.
 					</p>
 					<Select
 						label='Data region'
@@ -288,9 +276,7 @@ export function ProvisioningWizard(): JSX.Element {
 					</p>
 					<dl className='border-border divide-border divide-y rounded-lg border'>
 						<div className='flex justify-between px-4 py-3'>
-							<dt className='text-text-muted text-sm'>
-								Hostname
-							</dt>
+							<dt className='text-text-muted text-sm'>Hostname</dt>
 							<dd className='text-text-primary font-mono text-sm'>
 								{values.hostname}.pds.example.com
 							</dd>
@@ -318,9 +304,7 @@ export function ProvisioningWizard(): JSX.Element {
 					</dl>
 
 					{formError && (
-						<p className='text-danger text-center text-sm'>
-							{formError}
-						</p>
+						<p className='text-danger text-center text-sm'>{formError}</p>
 					)}
 				</div>
 			)}

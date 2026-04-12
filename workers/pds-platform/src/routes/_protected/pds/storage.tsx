@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
-
 import { getUserPds } from '~/actions/pds.action';
 
 const FREE_TIER_LIMIT_BYTES = 1_073_741_824; // 1 GB
@@ -48,8 +47,7 @@ function PdsStoragePage(): JSX.Element {
 								{formatBytes(usage.storageBytesUsed)}
 							</span>
 							<span className='text-text-muted text-sm'>
-								of {formatBytes(FREE_TIER_LIMIT_BYTES)} free
-								tier
+								of {formatBytes(FREE_TIER_LIMIT_BYTES)} free tier
 							</span>
 						</div>
 						{/* Progress bar */}
@@ -85,12 +83,10 @@ function PdsStoragePage(): JSX.Element {
 
 				{/* Billing info */}
 				<div className='border-border rounded-lg border p-5'>
-					<h2 className='text-text-primary text-base font-semibold'>
-						Billing
-					</h2>
+					<h2 className='text-text-primary text-base font-semibold'>Billing</h2>
 					<p className='text-text-secondary mt-2 text-sm'>
-						The free tier includes 1 GB of blob storage. Beyond
-						that, you'll only pay for the storage you use.
+						The free tier includes 1 GB of blob storage. Beyond that, you'll
+						only pay for the storage you use.
 					</p>
 				</div>
 			</div>

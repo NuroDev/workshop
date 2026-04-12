@@ -68,6 +68,10 @@
 	"version_metadata": {
 		"binding": "METADATA",
 	},
-	"worker_loaders": [],
+	"worker_loaders": [
+		{
+			"binding": "PDS_LOADER",
+		},
+	],
 	"workflows": [],
 }

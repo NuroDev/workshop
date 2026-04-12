@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
-
 import { getUserPds } from '~/actions/pds.action';
 
 export const Route = createFileRoute('/_protected/pds/domains')({
@@ -42,9 +41,8 @@ function PdsDomainsPage(): JSX.Element {
 						Custom Domain
 					</h2>
 					<p className='text-text-secondary mt-2 text-sm'>
-						Custom domain support is coming soon. You'll be able to
-						use your own domain as your PDS address and AT Protocol
-						handle.
+						Custom domain support is coming soon. You'll be able to use your
+						own domain as your PDS address and AT Protocol handle.
 					</p>
 				</div>
 			</div>

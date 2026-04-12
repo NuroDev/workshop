@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import type { JSX } from 'react';
-
 import { Button } from '~/components/ui/button';
 
 export const Route = createFileRoute('/')({
@@ -15,9 +14,8 @@ function HomePage(): JSX.Element {
 			</h1>
 
 			<p className='text-text-secondary mt-4 max-w-lg text-lg'>
-				Take control of your Bluesky identity and data. Get your own
-				personal data server deployed in minutes — no technical
-				knowledge required.
+				Take control of your Bluesky identity and data. Get your own personal data
+				server deployed in minutes — no technical knowledge required.
 			</p>
 
 			<div className='mt-8 flex gap-4'>

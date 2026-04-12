@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { JSX } from 'react';
-
-import type { pdsInstance } from '~/db/schema';
 import { Button } from '~/components/ui/button';
+import type { pdsInstance } from '~/db/schema';
 
 type PdsInstance = typeof pdsInstance.$inferSelect;
 
@@ -53,9 +52,7 @@ export function PdsDashboard({ pds }: PdsDashboardProps): JSX.Element {
 
 				{pds.status === 'error' && pds.provisioningError && (
 					<div className='bg-danger/10 mt-4 rounded-md p-3'>
-						<p className='text-danger text-sm'>
-							{pds.provisioningError}
-						</p>
+						<p className='text-danger text-sm'>{pds.provisioningError}</p>
 					</div>
 				)}
 			</div>
@@ -63,9 +60,7 @@ export function PdsDashboard({ pds }: PdsDashboardProps): JSX.Element {
 			{/* Info grid */}
 			<div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
 				<div className='border-border rounded-lg border p-5'>
-					<h3 className='text-text-muted text-sm font-medium'>
-						Identity
-					</h3>
+					<h3 className='text-text-muted text-sm font-medium'>Identity</h3>
 					<dl className='mt-3 space-y-2'>
 						<div>
 							<dt className='text-text-muted text-xs'>Handle</dt>
@@ -83,14 +78,10 @@ export function PdsDashboard({ pds }: PdsDashboardProps): JSX.Element {
 				</div>
 
 				<div className='border-border rounded-lg border p-5'>
-					<h3 className='text-text-muted text-sm font-medium'>
-						Configuration
-					</h3>
+					<h3 className='text-text-muted text-sm font-medium'>Configuration</h3>
 					<dl className='mt-3 space-y-2'>
 						<div>
-							<dt className='text-text-muted text-xs'>
-								Data Region
-							</dt>
+							<dt className='text-text-muted text-xs'>Data Region</dt>
 							<dd className='text-text-primary text-sm'>
 								{pds.dataLocation === 'auto'
 									? 'Automatic'

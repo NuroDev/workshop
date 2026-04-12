@@ -2,7 +2,6 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod/mini';
-
 import { db } from '~/db';
 import { pdsInstance } from '~/db/schema';
 import { getAuth } from '~/lib/auth/server';
@@ -33,28 +32,24 @@ const ProvisionInput = z.object({
 				'Hostname must be lowercase alphanumeric with optional hyphens',
 			),
 		),
-	password: z
-		.string()
-		.check(z.minLength(8, 'Password must be at least 8 characters')),
+	password: z.string().check(z.minLength(8, 'Password must be at least 8 characters')),
 });
 
 /**
  * Get the current user's PDS instance (if any).
  */
-export const getUserPds = createServerFn({ method: 'GET' }).handler(
-	async () => {
-		const headers = getRequestHeaders();
-		const auth = getAuth();
-		const session = await auth.api.getSession({ headers });
-		if (!session) return null;
+export const getUserPds = createServerFn({ method: 'GET' }).handler(async () => {
+	const headers = getRequestHeaders();
+	const auth = getAuth();
+	const session = await auth.api.getSession({ headers });
+	if (!session) return null;
 
-		const instance = await db.client.query.pdsInstance.findFirst({
-			where: eq(pdsInstance.userId, session.user.id),
-		});
+	const instance = await db.client.query.pdsInstance.findFirst({
+		where: eq(pdsInstance.userId, session.user.id),
+	});
 
-		return instance ?? null;
-	},
-);
+	return instance ?? null;
+});
 
 /**
  * Check if a hostname is available.
@@ -99,19 +94,17 @@ export const createPds = createServerFn({ method: 'POST' })
 /**
  * Delete the current user's PDS instance.
  */
-export const destroyPds = createServerFn({ method: 'POST' }).handler(
-	async () => {
-		const headers = getRequestHeaders();
-		const auth = getAuth();
-		const session = await auth.api.getSession({ headers });
-		if (!session) throw new Error('Unauthorized');
+export const destroyPds = createServerFn({ method: 'POST' }).handler(async () => {
+	const headers = getRequestHeaders();
+	const auth = getAuth();
+	const session = await auth.api.getSession({ headers });
+	if (!session) throw new Error('Unauthorized');
 
-		const instance = await db.client.query.pdsInstance.findFirst({
-			where: eq(pdsInstance.userId, session.user.id),
-		});
-		if (!instance) throw new Error('No PDS instance found.');
+	const instance = await db.client.query.pdsInstance.findFirst({
+		where: eq(pdsInstance.userId, session.user.id),
+	});
+	if (!instance) throw new Error('No PDS instance found.');
 
-		await deletePds(instance.id);
-		return { success: true };
-	},
-);
+	await deletePds(instance.id);
+	return { success: true };
+});

@@ -1,6 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
-
 import { destroyPds, getUserPds } from '~/actions/pds.action';
 import { Button } from '~/components/ui/button';
 import { toast } from '~/components/ui/toast';
@@ -43,9 +42,7 @@ function PdsSettingsPage(): JSX.Element {
 
 	return (
 		<div>
-			<h1 className='text-text-primary text-2xl font-bold'>
-				PDS Settings
-			</h1>
+			<h1 className='text-text-primary text-2xl font-bold'>PDS Settings</h1>
 			<p className='text-text-secondary mt-1 text-sm'>
 				Manage your personal data server configuration.
 			</p>
@@ -58,9 +55,7 @@ function PdsSettingsPage(): JSX.Element {
 					</h2>
 					<dl className='mt-4 space-y-3'>
 						<div>
-							<dt className='text-text-muted text-xs'>
-								Hostname
-							</dt>
+							<dt className='text-text-muted text-xs'>Hostname</dt>
 							<dd className='text-text-primary font-mono text-sm'>
 								{pds.pdsHostname}
 							</dd>
@@ -90,13 +85,10 @@ function PdsSettingsPage(): JSX.Element {
 
 				{/* Danger Zone */}
 				<section className='border-danger/30 rounded-lg border p-5'>
-					<h2 className='text-danger text-base font-semibold'>
-						Danger Zone
-					</h2>
+					<h2 className='text-danger text-base font-semibold'>Danger Zone</h2>
 					<p className='text-text-secondary mt-2 text-sm'>
-						Deleting your PDS will permanently remove your worker,
-						storage bucket, and all associated data. This action
-						cannot be undone.
+						Deleting your PDS will permanently remove your worker, storage
+						bucket, and all associated data. This action cannot be undone.
 					</p>
 					<div className='mt-4'>
 						<Button
