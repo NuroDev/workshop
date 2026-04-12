@@ -1,0 +1,73 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "pds-platform",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-04-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "pds-platform-data",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "src/db/migrations",
+		},
+	],
+	"dev": {
+		"generate_types": true,
+	},
+	"dispatch_namespaces": [
+		{
+			"binding": "PDS_DISPATCH",
+			"namespace": "pds-workers",
+		},
+	],
+	"durable_objects": {
+		"bindings": [],
+	},
+	"kv_namespaces": [],
+	"migrations": [],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"preview_urls": true,
+	"queues": {
+		"consumers": [],
+		"producers": [],
+	},
+	"r2_buckets": [
+		{
+			"binding": "R2_BUCKET",
+			"bucket_name": "pds-platform-assets",
+		},
+	],
+	"routes": [
+		{
+			"custom_domain": true,
+			"pattern": "pds-platform.example.com",
+		},
+	],
+	"secrets": {
+		"required": [
+			"BETTER_AUTH_SECRET",
+			"BETTER_AUTH_URL",
+			"CLOUDFLARE_ACCOUNT_ID",
+			"CLOUDFLARE_API_TOKEN",
+			"PLATFORM_ENCRYPTION_KEY",
+		],
+	},
+	"services": [],
+	"triggers": {
+		"crons": ["0 * * * *"],
+	},
+	"version_metadata": {
+		"binding": "METADATA",
+	},
+	"worker_loaders": [],
+	"workflows": [],
+}

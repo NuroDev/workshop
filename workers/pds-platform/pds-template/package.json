@@ -1,0 +1,16 @@
+{
+	"name": "@workers/pds-template",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "bun run build.ts"
+	},
+	"dependencies": {
+		"@getcirrus/pds": "^0.13.0"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^4.20260411.1",
+		"esbuild": "^0.25.0",
+		"typescript": "^6.0.2"
+	}
+}
