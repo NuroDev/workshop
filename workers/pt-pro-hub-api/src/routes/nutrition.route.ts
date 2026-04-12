@@ -1,6 +1,6 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import {
-	ClientIdParamSchema,
+	NutritionClientParamSchema,
 	CreateDailyMacroLogSchema,
 	CreateMacroTargetSchema,
 	CreateMealPlanSchema,
@@ -30,7 +30,7 @@ export const nutritionRoute = new OpenAPIHono<Context>({ defaultHook })
 		createRoute({
 			method: 'get',
 			path: '/nutrition/macro-targets/{clientId}',
-			request: { params: ClientIdParamSchema },
+			request: { params: NutritionClientParamSchema },
 			responses: {
 				200: {
 					content: {
@@ -62,7 +62,7 @@ export const nutritionRoute = new OpenAPIHono<Context>({ defaultHook })
 				body: {
 					content: { 'application/json': { schema: CreateMacroTargetSchema } },
 				},
-				params: ClientIdParamSchema,
+				params: NutritionClientParamSchema,
 			},
 			responses: {
 				201: {
@@ -117,7 +117,7 @@ export const nutritionRoute = new OpenAPIHono<Context>({ defaultHook })
 		createRoute({
 			method: 'get',
 			path: '/nutrition/daily-log/{clientId}',
-			request: { params: ClientIdParamSchema },
+			request: { params: NutritionClientParamSchema },
 			responses: {
 				200: {
 					content: {
@@ -151,7 +151,7 @@ export const nutritionRoute = new OpenAPIHono<Context>({ defaultHook })
 						'application/json': { schema: CreateDailyMacroLogSchema },
 					},
 				},
-				params: ClientIdParamSchema,
+				params: NutritionClientParamSchema,
 			},
 			responses: {
 				201: {
@@ -311,7 +311,7 @@ export const nutritionRoute = new OpenAPIHono<Context>({ defaultHook })
 		createRoute({
 			method: 'get',
 			path: '/nutrition/supplements/{clientId}',
-			request: { params: ClientIdParamSchema },
+			request: { params: NutritionClientParamSchema },
 			responses: {
 				200: {
 					content: {
@@ -343,7 +343,7 @@ export const nutritionRoute = new OpenAPIHono<Context>({ defaultHook })
 				body: {
 					content: { 'application/json': { schema: CreateSupplementSchema } },
 				},
-				params: ClientIdParamSchema,
+				params: NutritionClientParamSchema,
 			},
 			responses: {
 				201: {

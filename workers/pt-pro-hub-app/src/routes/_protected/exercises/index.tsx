@@ -6,8 +6,8 @@ import { listExercises } from '~/actions/exercises.action';
 import { cn } from '~/lib/cn';
 
 export const Route = createFileRoute('/_protected/exercises/')({
-	loader: () => listExercises({ data: {} }),
 	component: ExercisesPage,
+	loader: () => listExercises({ data: {} }),
 });
 
 const CATEGORY_LABELS: Record<string, string> = {

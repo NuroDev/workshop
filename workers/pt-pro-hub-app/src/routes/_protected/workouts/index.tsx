@@ -6,8 +6,8 @@ import { listWorkouts } from '~/actions/workouts.action';
 import { cn } from '~/lib/cn';
 
 export const Route = createFileRoute('/_protected/workouts/')({
-	loader: () => listWorkouts({ data: {} }),
 	component: WorkoutsPage,
+	loader: () => listWorkouts({ data: {} }),
 });
 
 function WorkoutsPage() {

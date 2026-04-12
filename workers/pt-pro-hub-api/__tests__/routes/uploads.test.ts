@@ -1,6 +1,5 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-
 import { app } from '~/router';
 
 const ADMIN_HEADERS = {
@@ -17,11 +16,7 @@ function tenantHeaders(contentType = 'application/json') {
 	};
 }
 
-function createTestFile(
-	name: string,
-	type: string,
-	sizeBytes = 100,
-): File {
+function createTestFile(name: string, type: string, sizeBytes = 100): File {
 	const buffer = new Uint8Array(sizeBytes);
 	return new File([buffer], name, { type });
 }
@@ -79,9 +74,7 @@ describe('Upload Routes', () => {
 			'tenant_settings',
 			'tenants',
 		]) {
-			await env.CONTROL_PLANE_DB.prepare(
-				`DELETE FROM ${table}`,
-			).run();
+			await env.CONTROL_PLANE_DB.prepare(`DELETE FROM ${table}`).run();
 		}
 		await setupTenant();
 	});

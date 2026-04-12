@@ -4,8 +4,8 @@ import { ArrowLeft, Mail, Phone } from 'lucide-react';
 import { getClient } from '~/actions/clients.action';
 
 export const Route = createFileRoute('/_protected/clients/$clientId')({
-	loader: ({ params }) => getClient({ data: params.clientId }),
 	component: ClientDetailPage,
+	loader: ({ params }) => getClient({ data: params.clientId }),
 });
 
 function ClientDetailPage() {

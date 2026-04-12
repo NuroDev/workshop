@@ -1,7 +1,6 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-
 import { RouteTag } from '~/constants';
 import { exercises } from '~/db/schema';
 import { tenantSettings } from '~/db/schema';
@@ -92,10 +91,7 @@ export const uploadsRoute = new OpenAPIHono<Context>({ defaultHook })
 
 			const validationError = validateVideo(file);
 			if (validationError) {
-				return c.json(
-					{ data: null, error: { message: validationError } },
-					400,
-				);
+				return c.json({ data: null, error: { message: validationError } }, 400);
 			}
 
 			const data = await file.arrayBuffer();
@@ -193,10 +189,7 @@ export const uploadsRoute = new OpenAPIHono<Context>({ defaultHook })
 
 			const validationError = validateImage(file);
 			if (validationError) {
-				return c.json(
-					{ data: null, error: { message: validationError } },
-					400,
-				);
+				return c.json({ data: null, error: { message: validationError } }, 400);
 			}
 
 			const data = await file.arrayBuffer();
@@ -275,10 +268,7 @@ export const uploadsRoute = new OpenAPIHono<Context>({ defaultHook })
 
 			const validationError = validateImage(file);
 			if (validationError) {
-				return c.json(
-					{ data: null, error: { message: validationError } },
-					400,
-				);
+				return c.json({ data: null, error: { message: validationError } }, 400);
 			}
 
 			const photoId = generateId('photo');
@@ -367,10 +357,7 @@ export const uploadsRoute = new OpenAPIHono<Context>({ defaultHook })
 
 			const validationError = validateImage(file);
 			if (validationError) {
-				return c.json(
-					{ data: null, error: { message: validationError } },
-					400,
-				);
+				return c.json({ data: null, error: { message: validationError } }, 400);
 			}
 
 			const data = await file.arrayBuffer();

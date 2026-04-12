@@ -7,11 +7,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
 	'image/webp',
 ]);
 
-const ALLOWED_VIDEO_TYPES = new Set([
-	'video/mp4',
-	'video/quicktime',
-	'video/webm',
-]);
+const ALLOWED_VIDEO_TYPES = new Set(['video/mp4', 'video/quicktime', 'video/webm']);
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
 const MAX_VIDEO_SIZE = 500 * 1024 * 1024; // 500 MB
@@ -96,10 +92,7 @@ export function validateVideo(file: File): string | null {
 /**
  * Delete a file from R2 by key.
  */
-export async function deleteFile(
-	bucket: R2Bucket,
-	key: string,
-): Promise<void> {
+export async function deleteFile(bucket: R2Bucket, key: string): Promise<void> {
 	await bucket.delete(key);
 }
 

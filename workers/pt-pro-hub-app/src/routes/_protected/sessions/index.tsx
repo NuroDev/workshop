@@ -6,8 +6,8 @@ import { listSessions } from '~/actions/sessions.action';
 import { cn } from '~/lib/cn';
 
 export const Route = createFileRoute('/_protected/sessions/')({
-	loader: () => listSessions({ data: {} }),
 	component: SessionsPage,
+	loader: () => listSessions({ data: {} }),
 });
 
 const STATUS_COLORS: Record<string, string> = {

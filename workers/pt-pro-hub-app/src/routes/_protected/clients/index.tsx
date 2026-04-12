@@ -6,8 +6,8 @@ import { listClients } from '~/actions/clients.action';
 import { cn } from '~/lib/cn';
 
 export const Route = createFileRoute('/_protected/clients/')({
-	loader: () => listClients({ data: {} }),
 	component: ClientsListPage,
+	loader: () => listClients({ data: {} }),
 });
 
 function ClientsListPage() {

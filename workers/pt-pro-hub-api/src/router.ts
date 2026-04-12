@@ -32,6 +32,7 @@ import {
 	updateSessionRoute,
 } from '~/routes/sessions.route';
 import { settingsRoute } from '~/routes/settings.route';
+import { uploadsRoute } from '~/routes/uploads.route';
 import {
 	createWorkoutRoute,
 	deleteWorkoutRoute,
@@ -40,7 +41,6 @@ import {
 	listWorkoutsRoute,
 	updateWorkoutRoute,
 } from '~/routes/workouts.route';
-import { uploadsRoute } from '~/routes/uploads.route';
 import type { Context, ErrorResponse } from '~/types';
 import { defaultHook } from '~/utils/hono';
 

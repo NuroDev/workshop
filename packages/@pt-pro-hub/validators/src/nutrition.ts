@@ -73,6 +73,6 @@ export const UpdateSupplementSchema = CreateSupplementSchema.partial();
 
 // ── Shared params ──
 
-export const ClientIdParamSchema = z.object({
+export const NutritionClientParamSchema = z.object({
 	clientId: z.string().min(1),
 });
