@@ -278,6 +278,58 @@ beforeAll(async () => {
 			date TEXT NOT NULL,
 			completed INTEGER NOT NULL DEFAULT 0
 		)`,
+		// Phase 4: Payments
+		`CREATE TABLE IF NOT EXISTS payment_plans (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			name TEXT NOT NULL,
+			type TEXT NOT NULL,
+			amount INTEGER NOT NULL,
+			currency TEXT NOT NULL DEFAULT 'gbp',
+			sessions_included INTEGER,
+			sessions_remaining INTEGER,
+			stripe_payment_intent_id TEXT,
+			stripe_subscription_id TEXT,
+			status TEXT NOT NULL DEFAULT 'active',
+			starts_at INTEGER,
+			ends_at INTEGER,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS invoices (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			payment_plan_id TEXT,
+			amount INTEGER NOT NULL,
+			currency TEXT NOT NULL DEFAULT 'gbp',
+			status TEXT NOT NULL DEFAULT 'draft',
+			stripe_invoice_id TEXT,
+			due_at INTEGER,
+			paid_at INTEGER,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		)`,
+		// Phase 4: Messaging
+		`CREATE TABLE IF NOT EXISTS conversations (
+			id TEXT PRIMARY KEY,
+			type TEXT NOT NULL,
+			name TEXT,
+			created_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS conversation_participants (
+			id TEXT PRIMARY KEY,
+			conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+			user_id TEXT NOT NULL,
+			joined_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS messages (
+			id TEXT PRIMARY KEY,
+			conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+			sender_id TEXT NOT NULL,
+			content TEXT NOT NULL,
+			sent_at INTEGER NOT NULL,
+			read_at INTEGER
+		)`,
 	];
 
 	for (const sql of statements) {

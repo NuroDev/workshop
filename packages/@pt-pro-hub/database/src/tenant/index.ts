@@ -5,6 +5,15 @@ export { exercises } from './exercises';
 export { habitLogs, habitLogsRelations, habits, habitsRelations } from './habits';
 
 export {
+	conversationParticipants,
+	conversationParticipantsRelations,
+	conversations,
+	conversationsRelations,
+	messages,
+	messagesRelations,
+} from './messages';
+
+export {
 	dailyMacroLogs,
 	macroTargets,
 	macroTargetsRelations,
@@ -16,6 +25,13 @@ export {
 	mealsRelations,
 	supplements,
 } from './nutrition';
+
+export {
+	invoices,
+	invoicesRelations,
+	paymentPlans,
+	paymentPlansRelations,
+} from './payments';
 
 export {
 	bodyMeasurements,

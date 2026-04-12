@@ -37,6 +37,11 @@ import type { clients } from './tenant/clients';
 import type { exercises } from './tenant/exercises';
 import type { habitLogs, habits } from './tenant/habits';
 import type {
+	conversationParticipants,
+	conversations,
+	messages,
+} from './tenant/messages';
+import type {
 	dailyMacroLogs,
 	macroTargets,
 	mealItems,
@@ -44,6 +49,7 @@ import type {
 	meals,
 	supplements,
 } from './tenant/nutrition';
+import type { invoices, paymentPlans } from './tenant/payments';
 import type {
 	bodyMeasurements,
 	exerciseLogs,
@@ -113,3 +119,18 @@ export type InsertHabit = typeof habits.$inferInsert;
 
 export type HabitLog = typeof habitLogs.$inferSelect;
 export type InsertHabitLog = typeof habitLogs.$inferInsert;
+
+export type PaymentPlan = typeof paymentPlans.$inferSelect;
+export type InsertPaymentPlan = typeof paymentPlans.$inferInsert;
+
+export type Invoice = typeof invoices.$inferSelect;
+export type InsertInvoice = typeof invoices.$inferInsert;
+
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = typeof conversations.$inferInsert;
+
+export type ConversationParticipant = typeof conversationParticipants.$inferSelect;
+export type InsertConversationParticipant = typeof conversationParticipants.$inferInsert;
+
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = typeof messages.$inferInsert;

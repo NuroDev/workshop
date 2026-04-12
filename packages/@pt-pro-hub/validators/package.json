@@ -27,10 +27,20 @@
 			"import": "./dist/habit.mjs",
 			"require": "./dist/habit.cjs"
 		},
+		"./message": {
+			"types": "./dist/message.d.mts",
+			"import": "./dist/message.mjs",
+			"require": "./dist/message.cjs"
+		},
 		"./nutrition": {
 			"types": "./dist/nutrition.d.mts",
 			"import": "./dist/nutrition.mjs",
 			"require": "./dist/nutrition.cjs"
+		},
+		"./payment": {
+			"types": "./dist/payment.d.mts",
+			"import": "./dist/payment.mjs",
+			"require": "./dist/payment.cjs"
 		},
 		"./progress": {
 			"types": "./dist/progress.d.mts",
