@@ -17,10 +17,25 @@
 			"import": "./dist/client.mjs",
 			"require": "./dist/client.cjs"
 		},
+		"./exercise": {
+			"types": "./dist/exercise.d.mts",
+			"import": "./dist/exercise.mjs",
+			"require": "./dist/exercise.cjs"
+		},
+		"./session": {
+			"types": "./dist/session.d.mts",
+			"import": "./dist/session.mjs",
+			"require": "./dist/session.cjs"
+		},
 		"./settings": {
 			"types": "./dist/settings.d.mts",
 			"import": "./dist/settings.mjs",
 			"require": "./dist/settings.cjs"
+		},
+		"./workout": {
+			"types": "./dist/workout.d.mts",
+			"import": "./dist/workout.mjs",
+			"require": "./dist/workout.cjs"
 		}
 	},
 	"scripts": {

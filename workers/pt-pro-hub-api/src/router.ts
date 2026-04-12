@@ -11,8 +11,29 @@ import {
 	listClientsRoute,
 	updateClientRoute,
 } from '~/routes/clients.route';
+import {
+	createExerciseRoute,
+	deleteExerciseRoute,
+	getExerciseRoute,
+	listExercisesRoute,
+	updateExerciseRoute,
+} from '~/routes/exercises.route';
 import { healthRoute } from '~/routes/health.route';
+import {
+	createSessionRoute,
+	getSessionRoute,
+	listSessionsRoute,
+	updateSessionRoute,
+} from '~/routes/sessions.route';
 import { settingsRoute } from '~/routes/settings.route';
+import {
+	createWorkoutRoute,
+	deleteWorkoutRoute,
+	duplicateWorkoutRoute,
+	getWorkoutRoute,
+	listWorkoutsRoute,
+	updateWorkoutRoute,
+} from '~/routes/workouts.route';
 import type { Context, ErrorResponse } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -35,11 +56,36 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 
 	// Tenant API v1
 	.use('/v1/*', tenantMiddleware())
+
+	// Clients
 	.route('/v1', listClientsRoute)
 	.route('/v1', getClientRoute)
 	.route('/v1', createClientRoute)
 	.route('/v1', updateClientRoute)
 	.route('/v1', deleteClientRoute)
+
+	// Exercises
+	.route('/v1', listExercisesRoute)
+	.route('/v1', getExerciseRoute)
+	.route('/v1', createExerciseRoute)
+	.route('/v1', updateExerciseRoute)
+	.route('/v1', deleteExerciseRoute)
+
+	// Workouts
+	.route('/v1', listWorkoutsRoute)
+	.route('/v1', getWorkoutRoute)
+	.route('/v1', createWorkoutRoute)
+	.route('/v1', updateWorkoutRoute)
+	.route('/v1', deleteWorkoutRoute)
+	.route('/v1', duplicateWorkoutRoute)
+
+	// Sessions
+	.route('/v1', listSessionsRoute)
+	.route('/v1', getSessionRoute)
+	.route('/v1', createSessionRoute)
+	.route('/v1', updateSessionRoute)
+
+	// Settings
 	.route('/v1', settingsRoute)
 
 	// OpenAPI
