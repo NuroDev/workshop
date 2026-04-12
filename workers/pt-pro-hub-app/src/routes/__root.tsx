@@ -33,6 +33,10 @@ export const Route = createRootRouteWithContext<RootContext>()({
 	head: () => ({
 		links: [
 			{
+				href: '/manifest.json',
+				rel: 'manifest',
+			},
+			{
 				href: appCss,
 				rel: 'stylesheet',
 			},

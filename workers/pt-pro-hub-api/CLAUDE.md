@@ -15,18 +15,18 @@ This file provides guidance to Claude Code when working with code in this worker
 
 ## Commands
 
-| Command                       | Description                                  |
-| ----------------------------- | -------------------------------------------- |
-| `bun run cf-typegen`          | Regenerate `worker-configuration.d.ts`       |
-| `bun run db:generate`         | Generate control-plane Drizzle migration     |
-| `bun run db:generate:tenant`  | Generate tenant Drizzle migration            |
-| `bun run db:migrate:local`    | Apply control-plane migrations to local D1   |
-| `bun run db:migrate:prod`     | Apply control-plane migrations to remote D1  |
-| `bun run deploy`              | Deploy to Cloudflare Workers                 |
-| `bun run dev`                 | Local dev server with `wrangler dev`         |
-| `bun run test`                | Run vitest once                              |
-| `bun run test:watch`          | Run vitest in watch mode                     |
-| `bun run typecheck`           | TypeScript type checking                     |
+| Command                      | Description                                 |
+| ---------------------------- | ------------------------------------------- |
+| `bun run cf-typegen`         | Regenerate `worker-configuration.d.ts`      |
+| `bun run db:generate`        | Generate control-plane Drizzle migration    |
+| `bun run db:generate:tenant` | Generate tenant Drizzle migration           |
+| `bun run db:migrate:local`   | Apply control-plane migrations to local D1  |
+| `bun run db:migrate:prod`    | Apply control-plane migrations to remote D1 |
+| `bun run deploy`             | Deploy to Cloudflare Workers                |
+| `bun run dev`                | Local dev server with `wrangler dev`        |
+| `bun run test`               | Run vitest once                             |
+| `bun run test:watch`         | Run vitest in watch mode                    |
+| `bun run typecheck`          | TypeScript type checking                    |
 
 Run `bun run check`, `bun run format`, and `bun run lint` from the **monorepo root**.
 

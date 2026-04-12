@@ -19,6 +19,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { nanoid } from 'nanoid';
 
 // ──────────────────────────────────────────
@@ -73,9 +74,7 @@ async function cfApi(
 	const apiToken = process.env.CF_API_TOKEN;
 
 	if (!accountId || !apiToken) {
-		console.error(
-			'Error: CF_ACCOUNT_ID and CF_API_TOKEN env vars are required',
-		);
+		console.error('Error: CF_ACCOUNT_ID and CF_API_TOKEN env vars are required');
 		process.exit(1);
 	}
 
@@ -106,9 +105,7 @@ async function cfApi(
 // Provisioning steps
 // ──────────────────────────────────────────
 
-async function createD1Database(
-	name: string,
-): Promise<{ id: string; name: string }> {
+async function createD1Database(name: string): Promise<{ id: string; name: string }> {
 	console.log(`  Creating D1 database: ${name}`);
 	const result = (await cfApi('/d1/database', {
 		body: { name },
@@ -126,9 +123,7 @@ async function createR2Bucket(name: string): Promise<void> {
 	});
 }
 
-async function applyMigrations(
-	databaseId: string,
-): Promise<void> {
+async function applyMigrations(databaseId: string): Promise<void> {
 	console.log('  Applying tenant migrations...');
 
 	const migrationPath = join(

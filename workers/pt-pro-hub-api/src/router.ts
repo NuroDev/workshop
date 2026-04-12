@@ -21,6 +21,7 @@ import {
 } from '~/routes/exercises.route';
 import { habitsRoute } from '~/routes/habits.route';
 import { healthRoute } from '~/routes/health.route';
+import { importRoute } from '~/routes/import.route';
 import { messagesRoute } from '~/routes/messages.route';
 import { notificationsRoute } from '~/routes/notifications.route';
 import { nutritionRoute } from '~/routes/nutrition.route';
@@ -72,6 +73,7 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 	.route('/v1', createClientRoute)
 	.route('/v1', updateClientRoute)
 	.route('/v1', deleteClientRoute)
+	.route('/v1', importRoute)
 
 	// Exercises
 	.route('/v1', listExercisesRoute)

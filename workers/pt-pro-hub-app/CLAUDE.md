@@ -14,13 +14,13 @@ This file provides guidance to Claude Code when working with code in this worker
 
 ## Commands
 
-| Command              | Description                                |
-| -------------------- | ------------------------------------------ |
-| `bun run build`      | Production build via Vite                  |
-| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts`     |
-| `bun run deploy`     | Deploy to Cloudflare Workers               |
-| `bun run dev`        | Start dev server                           |
-| `bun run typecheck`  | TypeScript type checking                   |
+| Command              | Description                            |
+| -------------------- | -------------------------------------- |
+| `bun run build`      | Production build via Vite              |
+| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts` |
+| `bun run deploy`     | Deploy to Cloudflare Workers           |
+| `bun run dev`        | Start dev server                       |
+| `bun run typecheck`  | TypeScript type checking               |
 
 Run `bun run check`, `bun run format`, and `bun run lint` from the **monorepo root**.
 
@@ -47,6 +47,7 @@ Run `bun run check`, `bun run format`, and `bun run lint` from the **monorepo ro
 ### Server Functions
 
 In `src/actions/`, each file exports server functions that call the API worker:
+
 - `auth.action.ts` — `getSession`, `ensureSession`
 - `clients.action.ts` — `listClients`, `getClient`, `createClient`, `updateClient`, `archiveClient`
 - `exercises.action.ts` — `listExercises`, `getExercise`, `createExercise`
