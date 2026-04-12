@@ -4,19 +4,15 @@ import path from 'node:path';
 import { env } from 'cloudflare:workers';
 
 /**
- * Detect if we're running in local development (no dispatch namespace available).
- * In local dev, `PDS_DISPATCH` will be undefined or throw when used,
- * while `PDS_LOADER` is available via worker_loaders.
+ * Detect if we're running in local development.
+ *
+ * Checks whether real Cloudflare credentials are configured. The dispatch
+ * namespace binding exists in both environments (wrangler defines it), but
+ * it doesn't actually function locally — so we can't rely on its presence.
  */
 export function isLocalDev(): boolean {
-	try {
-		// In production, PDS_DISPATCH is a DispatchNamespace binding.
-		// In local dev with wrangler, dispatch_namespaces aren't available,
-		// so we fall back to the worker loader.
-		return !env.PDS_DISPATCH;
-	} catch {
-		return true;
-	}
+	const token = env.CLOUDFLARE_API_TOKEN;
+	return !token || token === 'your-cloudflare-api-token' || token.startsWith('your-');
 }
 
 /**
