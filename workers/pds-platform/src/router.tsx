@@ -28,7 +28,10 @@ export function getRouter() {
 
 	return createTanStackRouter({
 		context: {
+			accentColor: 'blue',
 			queryClient,
+			session: null,
+			theme: 'system',
 		},
 		defaultNotFoundComponent: DefaultNotFound,
 		defaultPreload: 'intent',
