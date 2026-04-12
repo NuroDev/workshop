@@ -87,24 +87,25 @@ Implemented in commit `ca32d82`:
 
 ---
 
-## Phase D: Stripe Integration
+## ~~Phase D: Stripe Integration~~ ✅ COMPLETE
 
-### D1. Platform billing (PTs paying us)
+Implemented in commit `74e821d`:
 
-- Add Stripe Checkout for PT subscription signup (trial → starter → pro)
-- `POST /admin/billing/checkout` — create Stripe Checkout session for PT plan
-- `POST /admin/billing/webhook` — handle `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated/deleted`
-- Update tenant `plan` and `stripeSubscriptionId` on webhook events
-- Add billing management page in frontend settings
+- **Platform billing** (admin routes):
+    - `POST /admin/billing/checkout` — Stripe Checkout for PT plan subscription (starter/pro)
+    - `POST /admin/billing/webhook` — handles `checkout.session.completed` (upgrades plan) and `customer.subscription.deleted` (downgrades to trial)
+    - Auto-creates Stripe customer for tenant, stores `stripeCustomerId` and `stripeSubscriptionId`
+- **Stripe Connect** (tenant routes):
+    - `GET /v1/payments/stripe/connect` — generates Connect onboarding link or dashboard login for existing accounts
+    - `POST /v1/payments/stripe/checkout` — creates checkout session on PT's connected account for client payments
+    - Stores `stripeAccountId` in `tenant_settings`
+- Stripe SDK v18, validator for checkout schemas, platform plan config
 
-### D2. PT-to-client billing (Stripe Connect)
+### Remaining
 
-- Each PT connects their own Stripe account via Stripe Connect (Standard or Express)
-- `GET /v1/payments/stripe/connect` — generates Stripe Connect onboarding link
-- `GET /v1/payments/stripe/callback` — stores `stripe_account_id` in `tenant_settings`
-- `POST /v1/payments/checkout` — creates Stripe Checkout session on the PT's connected account
-- `POST /v1/payments/webhook` — handles payment events for the PT's connected account
-- Wire invoice status updates to Stripe events (invoice paid → mark as paid in our system)
+- Frontend billing management page
+- Connect webhook for payment completion → auto-update invoice status
+- Subscription management (cancel, change plan) UI
 
 ---
 
