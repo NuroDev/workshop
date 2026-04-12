@@ -60,7 +60,7 @@ export function SessionList({
 			<ul className='space-y-2'>
 				{sessions.map((session) => {
 					const isCurrent = session.token === currentToken;
-					const browser = parseBrowser(session.userAgent);
+					const browser = parseBrowser(session.userAgent ?? null);
 
 					return (
 						<li

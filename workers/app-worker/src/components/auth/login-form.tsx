@@ -38,7 +38,7 @@ export function LoginForm(): JSX.Element {
 				return;
 			}
 
-			if (result.data?.twoFactorRedirect) {
+			if ((result.data as Record<string, unknown>)?.twoFactorRedirect) {
 				navigate({ to: '/two-factor' });
 				return;
 			}
