@@ -10,12 +10,12 @@ import { InputField } from '~/components/ui/input';
 import { toast } from '~/components/ui/toast';
 
 export const Route = createFileRoute('/_protected/pds/domains')({
+	component: PdsDomainsPage,
 	loader: async () => {
 		const data = await getPdsWithDomains();
 		if (!data) throw redirect({ to: '/pds/new' });
 		return data;
 	},
-	component: PdsDomainsPage,
 });
 
 const VERIFICATION_BADGE: Record<string, { className: string; label: string }> = {

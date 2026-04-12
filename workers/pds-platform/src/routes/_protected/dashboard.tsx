@@ -5,11 +5,11 @@ import { PdsDashboard } from '~/components/pds/pds-dashboard';
 import { Button } from '~/components/ui/button';
 
 export const Route = createFileRoute('/_protected/dashboard')({
+	component: DashboardPage,
 	loader: async () => {
 		const pds = await getUserPds();
 		return { pds };
 	},
-	component: DashboardPage,
 });
 
 function DashboardPage(): JSX.Element {

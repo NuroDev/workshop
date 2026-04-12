@@ -21,6 +21,9 @@ export default defineConfig(async () => {
 					bindings: {
 						BETTER_AUTH_SECRET: 'test-secret-at-least-32-characters-long',
 						BETTER_AUTH_URL: 'http://localhost:3000',
+						CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
+						CLOUDFLARE_API_TOKEN: 'your-test-token',
+						PLATFORM_ENCRYPTION_KEY: 'test-encryption-key-32-chars-long',
 						TEST_MIGRATIONS: migrations,
 					},
 					d1Databases: ['DB'],
@@ -40,11 +43,15 @@ export default defineConfig(async () => {
 			alias: {
 				'#tanstack-router-entry': path.resolve(
 					TssClientCoreDistPath,
-					'fake-start-entry.js',
+					'fake-entries/router.js',
 				),
 				'#tanstack-start-entry': path.resolve(
 					TssClientCoreDistPath,
-					'fake-start-entry.js',
+					'fake-entries/start.js',
+				),
+				'#tanstack-start-plugin-adapters': path.resolve(
+					TssClientCoreDistPath,
+					'fake-entries/plugin-adapters.js',
 				),
 				'~': path.resolve(__dirname, 'src'),
 			},

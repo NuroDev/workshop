@@ -5,12 +5,12 @@ import { Button } from '~/components/ui/button';
 import { toast } from '~/components/ui/toast';
 
 export const Route = createFileRoute('/_protected/pds/settings')({
+	component: PdsSettingsPage,
 	loader: async () => {
 		const pds = await getUserPds();
 		if (!pds) throw redirect({ to: '/pds/new' });
 		return { pds };
 	},
-	component: PdsSettingsPage,
 });
 
 function PdsSettingsPage(): JSX.Element {

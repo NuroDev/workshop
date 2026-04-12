@@ -12,13 +12,13 @@ function formatBytes(bytes: number): string {
 }
 
 export const Route = createFileRoute('/_protected/pds/storage')({
+	component: PdsStoragePage,
 	loader: async () => {
 		const pds = await getUserPds();
 		if (!pds) throw redirect({ to: '/pds/new' });
 		// TODO(@nuro): Load blob_usage data for the PDS
 		return { pds, usage: { objectCount: 0, storageBytesUsed: 0 } };
 	},
-	component: PdsStoragePage,
 });
 
 function PdsStoragePage(): JSX.Element {
