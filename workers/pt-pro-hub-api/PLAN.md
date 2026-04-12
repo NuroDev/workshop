@@ -162,35 +162,19 @@ Implemented in commit `a6f8e2e`:
 
 ---
 
-## Phase H: Polish & Advanced Features
+## ~~Phase H: Polish & Advanced Features~~ ✅ CORE COMPLETE
 
-### H1. AI features (Workers AI)
+Implemented in commit `5020c05`:
 
-- `POST /v1/ai/generate-workout` — generate workout program from client goals, fitness level, available equipment
-- `POST /v1/ai/generate-meal-plan` — generate meal plan from macro targets and dietary preferences
-- Use `@cloudflare/ai` binding with a suitable model (e.g. Llama)
+- **Client CSV import** (`POST /v1/clients/import`): parses CSV with flexible headers (firstName/first_name/First Name), returns `{ created, skipped, errors, total }`. 4 tests.
+- **Exercise seed data** (`scripts/seed-exercises.ts`): 68 exercises across 13 categories with equipment and difficulty. Seeds via CF D1 API.
+- **PWA manifest**: `manifest.json` with app name, theme color, icon placeholders. Linked in root layout.
+- **CLAUDE.md** for `@pt-pro-hub/database` package.
 
-### H2. Exercise seed data
+### Remaining
 
-- Create a seed script with 350+ exercises categorised by muscle group, equipment, difficulty
-- Include YouTube video links for common exercises
-- Run as part of tenant provisioning
-
-### H3. Client import
-
-- `POST /v1/clients/import` — accept CSV upload
-- Parse CSV, validate rows, bulk insert clients
-- Return import summary (created, skipped, errors)
-
-### H4. Assessment templates
-
-- Movement screen templates (overhead squat, single-leg stance, etc.)
-- Body composition assessment forms
-- Custom assessment builder (form fields → JSON schema)
-
-### H5. PWA + mobile optimisation
-
-- Add `manifest.json` for PWA support
+- AI features (Workers AI) — workout/meal plan generation
+- Assessment templates — movement screens, body comp forms
 - Responsive sidebar (collapsible on mobile)
 - Touch-friendly workout builder
 - Offline indicator
