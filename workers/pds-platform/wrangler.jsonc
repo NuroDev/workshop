@@ -49,7 +49,7 @@
 	"routes": [
 		{
 			"custom_domain": true,
-			"pattern": "pds-platform.example.com",
+			"pattern": "atmosphere.build",
 		},
 	],
 	"secrets": {

@@ -57,7 +57,7 @@ export const getUserPds = createServerFn({ method: 'GET' }).handler(async () => 
 export const checkHostnameAvailability = createServerFn({ method: 'GET' })
 	.inputValidator((hostname: string) => hostname)
 	.handler(async ({ data: hostname }) => {
-		const pdsHostname = `${hostname}.pds.example.com`;
+		const pdsHostname = `${hostname}.pds.atmosphere.build`;
 		const existing = await db.client.query.pdsInstance.findFirst({
 			where: eq(pdsInstance.pdsHostname, pdsHostname),
 		});

@@ -162,7 +162,7 @@ export function ProvisioningWizard(): JSX.Element {
 							<p className='text-text-muted mt-1 text-xs'>
 								Your PDS will be at{' '}
 								<span className='text-text-primary font-mono'>
-									{values.hostname}.pds.example.com
+									{values.hostname}.pds.atmosphere.build
 								</span>
 							</p>
 						)}
@@ -182,7 +182,7 @@ export function ProvisioningWizard(): JSX.Element {
 						onChange={(e) =>
 							updateValue('handle', (e.target as HTMLInputElement).value)
 						}
-						placeholder={`${values.hostname}.pds.example.com`}
+						placeholder={`${values.hostname}.pds.atmosphere.build`}
 						value={values.handle}
 					/>
 					<p className='text-text-muted text-xs'>
@@ -194,12 +194,12 @@ export function ProvisioningWizard(): JSX.Element {
 							onClick={() =>
 								updateValue(
 									'handle',
-									`${values.hostname}.pds.example.com`,
+									`${values.hostname}.pds.atmosphere.build`,
 								)
 							}
 							size='sm'
 							variant='secondary'>
-							Use {values.hostname}.pds.example.com
+							Use {values.hostname}.pds.atmosphere.build
 						</Button>
 					)}
 				</div>
@@ -277,7 +277,7 @@ export function ProvisioningWizard(): JSX.Element {
 						<div className='flex justify-between px-4 py-3'>
 							<dt className='text-text-muted text-sm'>Hostname</dt>
 							<dd className='text-text-primary font-mono text-sm'>
-								{values.hostname}.pds.example.com
+								{values.hostname}.pds.atmosphere.build
 							</dd>
 						</div>
 						<div className='flex justify-between px-4 py-3'>
@@ -289,7 +289,7 @@ export function ProvisioningWizard(): JSX.Element {
 						<div className='flex justify-between px-4 py-3'>
 							<dt className='text-text-muted text-sm'>DID</dt>
 							<dd className='text-text-primary font-mono text-sm'>
-								did:web:{values.hostname}.pds.example.com
+								did:web:{values.hostname}.pds.atmosphere.build
 							</dd>
 						</div>
 						<div className='flex justify-between px-4 py-3'>

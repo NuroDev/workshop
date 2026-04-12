@@ -74,7 +74,7 @@ describe('dispatch hostname resolution', () => {
 
 	it('should return null for an unknown hostname', async () => {
 		const db = getTestDb();
-		const resolved = await resolveHostname(db, 'nonexistent.pds.example.com');
+		const resolved = await resolveHostname(db, 'nonexistent.pds.atmosphere.build');
 		expect(resolved).toBeNull();
 	});
 

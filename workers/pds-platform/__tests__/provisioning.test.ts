@@ -68,7 +68,7 @@ describe('PDS provisioning (D1 layer)', () => {
 		const user2 = await seedTestUser(db);
 
 		const hostname = `dup-${crypto.randomUUID().slice(0, 8)}`;
-		const pdsHostname = `${hostname}.pds.example.com`;
+		const pdsHostname = `${hostname}.pds.atmosphere.build`;
 		const now = new Date();
 
 		await db.insert(schema.pdsInstance).values({
@@ -115,11 +115,11 @@ describe('PDS provisioning (D1 layer)', () => {
 		await expect(
 			db.insert(schema.pdsInstance).values({
 				createdAt: now,
-				did: `did:web:${hostname2}.pds.example.com`,
+				did: `did:web:${hostname2}.pds.atmosphere.build`,
 				dispatchScriptName: `pds-${hostname2}`,
-				handle: `${hostname2}.pds.example.com`,
+				handle: `${hostname2}.pds.atmosphere.build`,
 				id: `pds_${nanoid()}`,
-				pdsHostname: `${hostname2}.pds.example.com`,
+				pdsHostname: `${hostname2}.pds.atmosphere.build`,
 				r2BucketName: `pds-blobs-${hostname2}`,
 				signingKeyPublic: 'zTestKey3',
 				status: 'active',

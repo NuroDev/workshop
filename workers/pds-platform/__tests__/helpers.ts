@@ -46,7 +46,7 @@ export async function seedTestPds(
 	overrides?: Partial<typeof schema.pdsInstance.$inferInsert>,
 ) {
 	const hostname = `test-${crypto.randomUUID().slice(0, 8)}`;
-	const pdsHostname = `${hostname}.pds.example.com`;
+	const pdsHostname = `${hostname}.pds.atmosphere.build`;
 	const pdsId = `pds_${nanoid()}`;
 	const domainId = `dom_${nanoid()}`;
 	const now = new Date();

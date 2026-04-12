@@ -80,17 +80,12 @@
 
 The only remaining work is configuration and infrastructure — no new code needed.
 
-### 1. Choose a domain
+### ~~1. Choose a domain~~ Done
 
-Replace all `pds.example.com` / `pds-platform.example.com` placeholders:
+Domain: `atmosphere.build`
 
-| File                                         | Constant               |
-| -------------------------------------------- | ---------------------- |
-| `src/worker.ts`                              | `PLATFORM_HOSTNAME`    |
-| `src/lib/provisioning.ts`                    | `PLATFORM_HOSTNAME`    |
-| `src/components/pds/provisioning-wizard.tsx` | subdomain suffix in UI |
-| `src/routes/_protected/pds/migrate.tsx`      | subdomain suffix in UI |
-| `wrangler.jsonc`                             | `routes` pattern       |
+- Platform dashboard: `atmosphere.build`
+- User PDS subdomains: `<name>.pds.atmosphere.build`
 
 ### 2. Create Cloudflare resources
 

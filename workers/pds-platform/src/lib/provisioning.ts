@@ -19,8 +19,7 @@ import {
 } from '~/lib/crypto';
 import { isLocalDev } from '~/lib/dispatch';
 
-// TODO(@nuro): Replace with actual platform hostname once decided
-const PLATFORM_HOSTNAME = 'pds.example.com';
+const PLATFORM_HOSTNAME = 'pds.atmosphere.build';
 
 interface ProvisionPdsInput {
 	/** Data location for Durable Object placement */

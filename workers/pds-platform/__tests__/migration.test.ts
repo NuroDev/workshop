@@ -12,7 +12,7 @@ describe('migration (D1 layer)', () => {
 		const now = new Date();
 		const pdsId = `pds_${nanoid()}`;
 		const hostname = `migrate-${crypto.randomUUID().slice(0, 8)}`;
-		const pdsHostname = `${hostname}.pds.example.com`;
+		const pdsHostname = `${hostname}.pds.atmosphere.build`;
 		const existingDid = `did:plc:${nanoid(24)}`;
 
 		await db.insert(schema.pdsInstance).values({
@@ -56,7 +56,7 @@ describe('migration (D1 layer)', () => {
 			dispatchScriptName: `pds-${hostname}`,
 			handle: 'bob.bsky.social',
 			id: pdsId,
-			pdsHostname: `${hostname}.pds.example.com`,
+			pdsHostname: `${hostname}.pds.atmosphere.build`,
 			r2BucketName: `pds-blobs-${hostname}`,
 			signingKeyPublic: `zTestKey${nanoid(8)}`,
 			status: 'active',
@@ -72,7 +72,7 @@ describe('migration (D1 layer)', () => {
 
 		// Handle is the original Bluesky handle, not the PDS hostname
 		expect(instance?.handle).toBe('bob.bsky.social');
-		expect(instance?.pdsHostname).toBe(`${hostname}.pds.example.com`);
+		expect(instance?.pdsHostname).toBe(`${hostname}.pds.atmosphere.build`);
 	});
 
 	it('should track provisioning -> active status for migrated PDS', async () => {
@@ -88,7 +88,7 @@ describe('migration (D1 layer)', () => {
 			dispatchScriptName: `pds-${hostname}`,
 			handle: 'carol.bsky.social',
 			id: pdsId,
-			pdsHostname: `${hostname}.pds.example.com`,
+			pdsHostname: `${hostname}.pds.atmosphere.build`,
 			r2BucketName: `pds-blobs-${hostname}`,
 			signingKeyPublic: `zTestKey${nanoid(8)}`,
 			status: 'provisioning',
@@ -124,7 +124,7 @@ describe('migration (D1 layer)', () => {
 			dispatchScriptName: `pds-${hostname}`,
 			handle: 'dave.bsky.social',
 			id: pdsId,
-			pdsHostname: `${hostname}.pds.example.com`,
+			pdsHostname: `${hostname}.pds.atmosphere.build`,
 			r2BucketName: `pds-blobs-${hostname}`,
 			signingKeyPublic: `zTestKey${nanoid(8)}`,
 			status: 'provisioning',
@@ -158,7 +158,7 @@ describe('migration (D1 layer)', () => {
 		const now = new Date();
 		const pdsId = `pds_${nanoid()}`;
 		const hostname = `lookup-${crypto.randomUUID().slice(0, 8)}`;
-		const pdsHostname = `${hostname}.pds.example.com`;
+		const pdsHostname = `${hostname}.pds.atmosphere.build`;
 		const did = `did:plc:${nanoid(24)}`;
 
 		await db.batch([

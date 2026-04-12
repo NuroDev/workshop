@@ -8,8 +8,7 @@ import { scheduledHandler } from '~/scheduled';
 
 export { ApiWorker } from '~/api';
 
-// TODO(@nuro): Replace with actual platform hostname once decided
-const PLATFORM_HOSTNAME = 'pds-platform.example.com';
+const PLATFORM_HOSTNAME = 'atmosphere.build';
 
 interface HostnameLookupResult {
 	dispatchScriptName: string;

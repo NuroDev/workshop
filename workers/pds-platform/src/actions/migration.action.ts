@@ -31,8 +31,7 @@ import {
 	transferPreferences,
 } from '~/lib/migration';
 
-// TODO(@nuro): Replace with actual platform hostname once decided
-const PLATFORM_HOSTNAME = 'pds.example.com';
+const PLATFORM_HOSTNAME = 'pds.atmosphere.build';
 
 const ResolveInput = z.object({
 	handle: z.string().check(z.minLength(1, 'Handle is required')),

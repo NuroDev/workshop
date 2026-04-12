@@ -247,7 +247,7 @@ function MigratePage(): JSX.Element {
 							<p className='text-text-muted -mt-3 text-xs'>
 								Your PDS will be at{' '}
 								<span className='font-mono'>
-									{hostname}.pds.example.com
+									{hostname}.pds.atmosphere.build
 								</span>
 							</p>
 						)}
