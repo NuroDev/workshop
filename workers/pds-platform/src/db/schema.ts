@@ -12,6 +12,7 @@ export const user = sqliteTable('user', {
 		.default(false),
 	id: text('id').primaryKey(),
 	image: text('image'),
+	isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
 	name: text('name').notNull(),
 	twoFactorEnabled: integer('two_factor_enabled', { mode: 'boolean' }).default(false),
 	updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),

@@ -8,6 +8,13 @@
 			"when": 1776014599300,
 			"tag": "0000_greedy_loners",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "6",
+			"when": 1776030170020,
+			"tag": "0001_sticky_johnny_storm",
+			"breakpoints": true
 		}
 	]
 }
