@@ -6,28 +6,29 @@
 - **Frontend worker** (`pt-pro-hub-app`): TanStack Start + React, dashboard, client management, sidebar nav, dark mode
 - **Database schemas** (`@pt-pro-hub/database`): 26 tables across control-plane + tenant
 - **Validators** (`@pt-pro-hub/validators`): 10 entry points covering all domain models
+- **Auth** (Phase A complete): Better Auth with email/password, passkeys, 2FA integrated into frontend
 
 ---
 
-## Phase A: Auth Integration
+## ~~Phase A: Auth Integration~~ ✅ COMPLETE
 
-### A1. Better Auth on the frontend
+Implemented in commit `530c366`:
 
-- Add `better-auth` + `@better-auth/passkey` to `pt-pro-hub-app` dependencies
-- Create `src/lib/auth/server.ts` — `getAuth()` factory matching `app-worker` pattern, using tenant D1
-- Create `src/lib/auth/client.ts` — `createAuthClient` with passkey + 2FA plugins
-- Create `src/actions/auth.action.ts` — `getSession`, `ensureSession` server functions
-- Add auth route handler at `src/routes/api/auth/$.ts` — catch-all for Better Auth
-- Wire login form (`src/routes/login.tsx`) to `authClient.signIn.email()`
-- Add registration page at `src/routes/register.tsx`
-- Update `__root.tsx` `beforeLoad` to call `getSession()` and pass to context
-- Update `_protected.tsx` to redirect to `/login` when no session
+- `src/lib/auth/server.ts` — `getAuth()` factory with D1 adapter, passkeys, 2FA, prefixed IDs
+- `src/lib/auth/client.ts` — `signIn`, `signOut`, `signUp`, `useSession` exports
+- `src/actions/auth.action.ts` — `getSession`, `ensureSession` server functions
+- `src/routes/api/auth/$.ts` — catch-all auth route handler
+- `src/routes/login.tsx` — wired to `signIn.email()` with error handling + loading state
+- `src/routes/register.tsx` — wired to `signUp.email()` with name/email/password
+- `__root.tsx` — `beforeLoad` calls `getSession()`, passes session to context
+- `_protected.tsx` — redirects to `/login` when no session, shows user name + sign out in sidebar
+- D1 binding added to `wrangler.jsonc` for tenant auth tables
 
-### A2. Per-tenant auth isolation
+### Remaining: Per-tenant auth isolation
 
-- Each tenant D1 has its own `user` table — auth is fully isolated
-- The `getAuth()` factory needs the tenant's D1 binding (resolved via tenant middleware on the app worker side)
-- Add `X-Tenant-Slug` header or resolve from subdomain in the app worker's auth setup
+- Currently uses a single D1 binding — needs per-tenant D1 resolution in the app worker
+- The `getAuth()` factory needs the tenant's D1 binding (resolved from subdomain or `X-Tenant-Slug` header)
+- This will be addressed alongside Phase G (production infrastructure)
 
 ---
 
