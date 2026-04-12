@@ -1,200 +1,152 @@
-# PDS Platform — Remaining Work
+# PDS Platform — Status & Remaining Work
 
-## What's Done
+## Implemented
 
-- Scaffold + auth (Better Auth: email/password, passkeys, 2FA)
-- Database schema (pds_instance, pds_domain, blob_usage) + migrations
-- Crypto utilities (secp256k1 keys, bcrypt, JWT secrets, auth tokens)
-- Cloudflare API client (dispatch workers, R2 buckets, custom hostnames)
-- PDS worker template bundler (1MB pre-built @getcirrus/pds bundle)
-- Provisioning pipeline (local dev + production paths)
-- Dispatch routing (dual-mode: dashboard + PDS dispatch via hostname)
-- Dynamic Worker Loaders for local dev
+### Core Platform
+
+- Scaffold from app-worker (TanStack Start + Vite 8 + Cloudflare Workers)
+- Auth: Better Auth with email/password, passkeys, 2FA
+- Database: D1 via Drizzle ORM — `pds_instance`, `pds_domain`, `blob_usage`, `user.isAdmin`
+- Crypto: secp256k1 key generation, bcrypt hashing, JWT/auth token generation (matching Cirrus format)
+- Cloudflare API client: dispatch worker CRUD, per-tenant R2 bucket CRUD, custom hostname management
+- PDS worker template: pre-bundled `@getcirrus/pds` (1MB ES module via esbuild)
+
+### Provisioning
+
+- Full pipeline: validate -> generate secrets -> create D1 records -> create R2 bucket -> deploy dispatch worker -> health check -> activate
+- Environment-aware: skips Cloudflare API calls in local dev, uses Dynamic Worker Loaders instead
+- Dual-mode dispatch routing: dashboard traffic to TanStack Start, PDS traffic to user workers
+
+### Account Migration
+
+- Identity resolution: handle -> DID -> PDS endpoint via `@atcute/identity-resolver`
+- Source PDS authentication via `createSession`
+- Repository export (CAR file via `getRepo`) and import (`importRepo`)
+- Blob transfer: `listMissingBlobs` -> `getBlob` -> `uploadBlob` loop (resumable)
+- Preference migration: `getPreferences` -> `putPreferences`
+- PLC identity update: `requestPlcOperationSignature` -> `signPlcOperation` -> submit to `plc.directory`
+- Migration wizard UI: 5-step flow (resolve handle, configure, migrating, identity update, complete)
+
+### Billing & Quotas
+
+- Tier limits: free (1 GB), pro (10 GB) in `src/lib/billing.ts`
+- Hourly metering cron: queries R2 bucket usage API per tenant, upserts daily snapshots
+- Quota enforcement: suspends PDS instances exceeding tier limit after metering
+- Reactivation: auto-reactivates suspended instances after tier upgrade if under new limit
+- Dispatch routing blocks traffic to suspended PDS with 503 + descriptive error
+- Storage page: usage bar, warning banner at >80%, suspension alert, tier-aware limits
+
+### Custom Domains
+
+- Add/remove custom domains with DNS TXT verification tokens
+- Hourly cron polls `_atproto.<domain>` TXT records via Cloudflare DNS-over-HTTPS
+- Domains page: subdomain display, custom domain list with verification badges, add form, DNS instructions
+
+### Admin Dashboard
+
+- `isAdmin` flag on user table (migration included)
+- `requireAdmin` guard on all admin actions
+- Overview page: user count, instance count, status breakdown (active/provisioning/suspended/error)
+- Instances page: searchable table with status badges, inline suspend/activate/delete actions
+- Server actions: `getAdminOverview`, `listInstances`, `getInstanceDetail`, `suspendInstance`, `activateInstance`, `deleteInstance`
+
+### Scheduled Jobs
+
+- DNS verification: polls pending custom domains hourly
+- Blob metering + quota enforcement: meters R2 usage then suspends over-limit instances
+- Cleanup: deletes PDS instances stuck in error state for >1 hour
+
+### UI
+
+- Landing page with PDS platform branding and feature cards
 - Provisioning wizard (5-step: hostname, handle, password, region, review)
-- PDS dashboard, settings, storage, domains pages
-- Custom domain management with DNS TXT verification
-- Scheduled jobs (DNS polling, blob metering, stale cleanup)
-- E2E tests (50 tests across 10 files, all passing)
-- Full lint + typecheck + test suite passing
+- Migration wizard (5-step: resolve, configure, migrating, identity, complete)
+- PDS dashboard with status badge, identity info, quick actions
+- Settings page with PDS info and danger zone (delete)
+- Domains page with add/remove/verification flow
+- Storage page with usage bar, alerts, billing info
+- Admin overview and instance management
+
+### Tests
+
+- 61 tests across 12 files, all passing
+- Coverage: crypto, provisioning, dispatch resolution, domains, blob usage, billing, migration
+- Uses `seedTestPds` helper to bypass `@atproto/crypto` Miniflare limitation
+- Vitest with `@cloudflare/vitest-pool-workers` (runs in Workers runtime)
 
 ---
 
-## Phase 2: Account Migration
+## Remaining: Production Deployment
 
-Import existing Bluesky accounts from another PDS. This is the most complex remaining feature.
+The only remaining work is configuration and infrastructure — no new code needed.
 
-### Overview
+### 1. Choose a domain
 
-A user with an existing `@handle.bsky.social` account should be able to migrate their identity and data to their new PDS without losing followers, posts, or their DID.
+Replace all `pds.example.com` / `pds-platform.example.com` placeholders:
 
-### Implementation Steps
+| File                                         | Constant               |
+| -------------------------------------------- | ---------------------- |
+| `src/worker.ts`                              | `PLATFORM_HOSTNAME`    |
+| `src/lib/provisioning.ts`                    | `PLATFORM_HOSTNAME`    |
+| `src/components/pds/provisioning-wizard.tsx` | subdomain suffix in UI |
+| `src/routes/_protected/pds/migrate.tsx`      | subdomain suffix in UI |
+| `wrangler.jsonc`                             | `routes` pattern       |
 
-1. **Migration wizard UI** (`src/routes/_protected/pds/migrate.tsx`)
-    - User enters their existing Bluesky handle (e.g., `alice.bsky.social`)
-    - Platform resolves the handle to a DID and current PDS endpoint using AT Protocol identity resolution (`@atcute/identity-resolver`)
-    - Show the user what will happen: their data moves, followers stay, DID stays the same
+### 2. Create Cloudflare resources
 
-2. **Resolve source PDS** (`src/lib/migration.ts`)
-    - Resolve handle -> DID via `com.atproto.identity.resolveHandle`
-    - Resolve DID -> DID document -> PDS endpoint (the `#atproto_pds` service entry)
-    - Verify the source PDS is reachable
+```bash
+# D1 database
+npx wrangler d1 create pds-platform-data
+# Update database_id in wrangler.jsonc
 
-3. **Provision new PDS with `did:plc`**
-    - Unlike new accounts (which use `did:web`), migrated accounts keep their existing `did:plc`
-    - Provision the PDS with `INITIAL_ACTIVE: "false"` so it starts deactivated (no writes until migration completes)
-    - The `DID` env var is set to the user's existing `did:plc:...` instead of a generated `did:web:...`
+# Dispatch namespace
+npx wrangler dispatch-namespace create pds-workers
 
-4. **Export repo from source PDS**
-    - Authenticate to the source PDS (user provides their current password or an app password)
-    - Call `com.atproto.sync.getRepo` to export the full repository as a CAR file
-    - Stream the CAR file to the new PDS via `com.atproto.repo.importRepo`
+# R2 bucket for platform assets (avatars, etc.)
+npx wrangler r2 bucket create pds-platform-assets
 
-5. **Export and import blobs**
-    - Call `com.atproto.sync.listBlobs` on the source PDS
-    - For each blob, fetch via `com.atproto.sync.getBlob` and upload to the new PDS via `com.atproto.repo.uploadBlob`
-    - Track progress (blob count can be large for media-heavy accounts)
+# API token (Dashboard -> My Profile -> API Tokens)
+# Permissions needed: Workers Scripts (Edit), R2 Storage (Edit), Account Settings (Read)
+```
 
-6. **Update DID document**
-    - For `did:plc`: call `com.atproto.identity.signPlcOperation` on the source PDS to get a signed PLC operation pointing the DID to the new PDS endpoint
-    - Submit the operation to the PLC directory
-    - For `did:web`: update the `/.well-known/did.json` on the new PDS
+### 3. Set secrets
 
-7. **Activate the new PDS**
-    - Call `com.atproto.server.activateAccount` on the new PDS
-    - Update `pds_instance.status` to `active` in D1
-    - Deactivate the old account on the source PDS (optional, happens automatically when the DID moves)
+```bash
+npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put BETTER_AUTH_URL
+npx wrangler secret put CLOUDFLARE_ACCOUNT_ID
+npx wrangler secret put CLOUDFLARE_API_TOKEN
+npx wrangler secret put PLATFORM_ENCRYPTION_KEY
+```
 
-8. **Handle verification**
-    - If the user wants to keep their handle (e.g., `alice.bsky.social`), the handle continues to resolve via the source PDS's hosted domains — they may need to switch to a custom handle or the platform subdomain
-    - If using a custom domain handle, the `_atproto` TXT record needs to point to the new DID
+### 4. DNS configuration
 
-### Dependencies
+- Add the platform domain to Cloudflare
+- Configure wildcard route for `*.pds.yourdomain.com`
+- Set up Cloudflare for SaaS for custom hostname support (allows user custom domains)
 
-- `@atcute/client` — AT Protocol HTTP client for XRPC calls
-- `@atcute/identity-resolver` — DID and handle resolution
-- Existing Cirrus CLI migration code (`packages/pds/src/cli/commands/migrate.ts`) as reference
+### 5. Deploy
 
-### Test Plan
+```bash
+bun run build:pds-template   # Build the PDS worker bundle
+bun run db:migrate:remote    # Apply D1 migrations
+bun run deploy               # Build + deploy to Cloudflare
+```
 
-- Unit test: DID resolution and PDS endpoint extraction
-- Unit test: Migration state machine transitions
-- Integration test: Mock source PDS with MSW, test full export/import flow
-- Manual E2E: Migrate a test account from bsky.social to local PDS
+### 6. Smoke test
 
----
-
-## Phase 3: Billing Enforcement
-
-The storage page shows usage and the metering cron collects data, but nothing blocks uploads past the free tier.
-
-### Implementation Steps
-
-1. **Define tier limits**
-    - Free: 1 GB blob storage
-    - Pro: 10 GB (or unlimited, TBD)
-    - Store limits in a config constant, not in the database
-
-2. **Quota check middleware** (`src/lib/quota.ts`)
-    - Before the PDS worker handles a blob upload (`com.atproto.repo.uploadBlob`), check the user's current usage against their tier limit
-    - Two approaches:
-        - **Option A (dispatch layer):** Intercept blob upload requests in `worker.ts` before dispatching, check D1 usage, reject with 413 if over quota. Adds latency to every upload.
-        - **Option B (periodic enforcement):** When the metering cron detects a user is over quota, update `pds_instance.status` to `suspended` and stop dispatching requests. Simpler but allows temporary overages between cron runs.
-    - Recommended: **Option B** for simplicity, with a warning email/notification at 80% usage
-
-3. **Usage alerts**
-    - At 80% usage: show a warning banner on the dashboard
-    - At 100% usage: show an error banner, prompt to upgrade
-    - Consider email notifications (requires email infrastructure, could use Cloudflare Email Workers or a transactional email service)
-
-4. **Upgrade flow**
-    - Payment integration (Stripe or similar)
-    - On successful payment, update `pds_instance.tier` to `pro`
-    - On subscription cancellation, keep data but enforce free tier limits again
-
-### Test Plan
-
-- Unit test: Quota calculation from blob_usage data
-- Unit test: Status transitions (active -> suspended when over quota)
-- Integration test: Verify suspended PDS returns appropriate error
+- Register an account on the platform
+- Walk through the provisioning wizard
+- Verify the PDS responds at the subdomain (`https://<name>.pds.yourdomain.com/xrpc/_health`)
+- Test login with the Bluesky app using the PDS hostname as the service URL
+- Test account migration from bsky.social
 
 ---
 
-## Phase 4: Admin Dashboard
+## Future Enhancements (not planned)
 
-Platform-level view for managing all PDS instances.
-
-### Implementation Steps
-
-1. **Admin role** — Add an `isAdmin` boolean to the user table (or use a separate admin_users table). Protect admin routes with a role check.
-
-2. **Admin routes** (`src/routes/_protected/admin/`)
-    - `index.tsx` — Overview: total users, total PDS instances, aggregate storage usage, instances by status
-    - `instances.tsx` — Paginated list of all PDS instances with search/filter by status, hostname, user email
-    - `$instanceId.tsx` — Detail view of a specific PDS: full config, domains, blob usage history, ability to suspend/activate/delete
-
-3. **Admin actions** (`src/actions/admin.action.ts`)
-    - `listInstances(filters)` — Query pds_instance with pagination and filters
-    - `getInstanceDetail(id)` — Full instance info including domains and usage
-    - `suspendInstance(id)` / `activateInstance(id)` — Admin overrides
-    - `deleteInstance(id)` — Nuclear option with confirmation
-
-4. **Platform metrics**
-    - Total blob storage across all tenants
-    - PDS instances by status (active, provisioning, error, suspended)
-    - Provisioning success/failure rate (from status transitions over time)
-    - Could use Cloudflare Analytics Engine for time-series data
-
-### Test Plan
-
-- Unit test: Admin role authorization
-- Unit test: Instance listing with pagination and filters
-- Integration test: Admin suspend/activate flow
-
----
-
-## Phase 5: Production Deployment
-
-Configuration and infrastructure for going live.
-
-### Steps
-
-1. **Choose a domain** — Replace all `pds.example.com` / `pds-platform.example.com` placeholders:
-    - `src/worker.ts` — `PLATFORM_HOSTNAME`
-    - `src/lib/provisioning.ts` — `PLATFORM_HOSTNAME`
-    - `src/components/pds/provisioning-wizard.tsx` — subdomain suffix display
-    - `wrangler.jsonc` — `routes` pattern
-
-2. **Create Cloudflare resources**
-    - D1 database: `npx wrangler d1 create pds-platform-data` → update `database_id` in `wrangler.jsonc`
-    - Dispatch namespace: `npx wrangler dispatch-namespace create pds-workers`
-    - R2 bucket for platform assets: `npx wrangler r2 bucket create pds-platform-assets`
-    - API token with permissions: Workers Scripts (Edit), R2 Storage (Edit), Account Settings (Read)
-
-3. **Set secrets**
-
-    ```bash
-    npx wrangler secret put BETTER_AUTH_SECRET
-    npx wrangler secret put BETTER_AUTH_URL
-    npx wrangler secret put CLOUDFLARE_ACCOUNT_ID
-    npx wrangler secret put CLOUDFLARE_API_TOKEN
-    npx wrangler secret put PLATFORM_ENCRYPTION_KEY
-    ```
-
-4. **DNS configuration**
-    - Add the platform domain to Cloudflare
-    - Configure wildcard route for `*.pds.yourdomain.com`
-    - Set up Cloudflare for SaaS for custom hostname support
-
-5. **Deploy**
-
-    ```bash
-    bun run build:pds-template   # Build the PDS worker bundle
-    bun run db:migrate:remote    # Apply D1 migrations
-    bun run deploy               # Build + deploy to Cloudflare
-    ```
-
-6. **Smoke test**
-    - Register an account
-    - Walk through the provisioning wizard
-    - Verify the PDS responds at the subdomain
-    - Test login with the Bluesky app using the PDS hostname as the service URL
+- **Payment integration** — Stripe for pro tier upgrades (billing enforcement is in place, just no payment flow)
+- **Email notifications** — Usage alerts, migration confirmations (requires email infrastructure)
+- **Admin instance detail page** — `/admin/$instanceId` with full config, domains, usage history
+- **Platform metrics** — Cloudflare Analytics Engine for time-series data (provisioning rates, storage trends)
+- **Rate limiting** — On provisioning and Cloudflare API calls to prevent abuse
