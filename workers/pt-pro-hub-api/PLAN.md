@@ -122,26 +122,23 @@ Implemented in commit `83294ce`:
 
 ---
 
-## Phase F: Notifications
+## ~~Phase F: Notifications~~ ✅ IN-APP COMPLETE
 
-### F1. Email reminders
+Implemented in commit `27ba44d`:
 
-- Use Cloudflare Email Workers or a third-party service (Resend, Postmark)
-- Scheduled worker runs hourly, queries sessions scheduled in next 24h that haven't been reminded
-- Send appointment reminder emails to clients
-- Track reminder sent status to avoid duplicates
+- `notifications` table with 8 types: session_booked/cancelled/reminder/updated, message_received, payment_received, check_in_due, habit_reminder
+- `GET /v1/notifications` — list with unread count and `unreadOnly` filter
+- `POST /v1/notifications` — create notification (internal use)
+- `PATCH /v1/notifications/{id}/read` — mark single as read
+- `POST /v1/notifications/read-all` — mark all as read with count
+- 5 new tests
 
-### F2. SMS reminders (optional)
+### Remaining
 
-- Integrate with Twilio or similar SMS API
-- Same scheduled worker pattern as email
-- Only send if client has phone number and PT has SMS enabled
-
-### F3. In-app notifications
-
-- Add `notifications` table to tenant schema (userId, type, title, body, readAt, createdAt)
-- Push notifications on: session booked/cancelled, new message, payment received, check-in due
-- API endpoints: `GET /v1/notifications`, `PATCH /v1/notifications/{id}/read`
+- Email reminders via Cloudflare Email Workers or Resend/Postmark
+- SMS reminders via Twilio (optional)
+- Scheduled worker for session reminder emails (hourly cron)
+- Auto-create notifications on session/message/payment events (hook into existing routes)
 
 ---
 
