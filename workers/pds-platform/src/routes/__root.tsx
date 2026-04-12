@@ -55,7 +55,8 @@ export const Route = createRootRouteWithContext<RootContext>()({
 				name: 'viewport',
 			},
 			{
-				content: 'TanStack Start + Cloudflare Workers example project',
+				content:
+					'Host your own Bluesky personal data server — no technical knowledge required.',
 				name: 'description',
 			},
 		],
