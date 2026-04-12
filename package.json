@@ -25,6 +25,7 @@
 		"packages": [
 			"./packages/*",
 			"./packages/@nurodev/*",
+			"./packages/@pt-pro-hub/*",
 			"./packages/@valor/*",
 			"./workers/*"
 		]
@@ -33,6 +34,7 @@
 		"build": "turbo run build",
 		"build:app-worker": "turbo run --filter '@workers/app-worker' build",
 		"build:site": "turbo run --filter '@workers/site' build",
+		"build:pt-pro-hub-api": "turbo run --filter '@workers/pt-pro-hub-api' build",
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
 		"check": "oxfmt --check && oxlint",

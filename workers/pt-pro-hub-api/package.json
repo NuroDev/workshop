@@ -1,0 +1,37 @@
+{
+	"name": "@workers/pt-pro-hub-api",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"cf-typegen": "wrangler types",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate:local": "wrangler d1 migrations apply CONTROL_PLANE_DB",
+		"db:migrate:prod": "wrangler d1 migrations apply CONTROL_PLANE_DB --remote",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
+	},
+	"dependencies": {
+		"@hono/zod-openapi": "catalog:",
+		"@pt-pro-hub/database": "workspace:*",
+		"@pt-pro-hub/validators": "workspace:*",
+		"@scalar/hono-api-reference": "^0.10.7",
+		"better-result": "catalog:",
+		"drizzle-orm": "catalog:",
+		"hono": "catalog:",
+		"nanoid": "^5.1.5",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "catalog:",
+		"@cloudflare/workers-types": "catalog:",
+		"@types/node": "catalog:",
+		"drizzle-kit": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:",
+		"wrangler": "catalog:"
+	}
+}

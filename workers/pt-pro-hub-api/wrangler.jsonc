@@ -1,0 +1,52 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "pt-pro-hub-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-04-12",
+	"compatibility_flags": ["nodejs_compat"],
+	"d1_databases": [
+		{
+			"binding": "CONTROL_PLANE_DB",
+			"database_name": "pt-pro-hub-control-plane",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "./src/db/migrations",
+			"migrations_table": "__drizzle_migrations",
+		},
+	],
+	"dev": {
+		"generate_types": true,
+	},
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			"namespace_id": "9394",
+			"simple": {
+				"limit": 500,
+				"period": 60,
+			},
+		},
+	],
+	"routes": [
+		{
+			"pattern": "api.ptprohub.com",
+			"custom_domain": true,
+		},
+	],
+	"secrets": {
+		"required": [
+			"ADMIN_API_KEY",
+			"BETTER_AUTH_SECRET",
+			"CF_ACCOUNT_ID",
+			"CF_API_TOKEN",
+		],
+	},
+}
