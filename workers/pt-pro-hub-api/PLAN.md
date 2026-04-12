@@ -109,26 +109,16 @@ Implemented in commit `74e821d`:
 
 ---
 
-## Phase E: File Uploads (R2)
+## ~~Phase E: File Uploads (R2)~~ ✅ COMPLETE
 
-### E1. Exercise video upload
+Implemented in commit `83294ce`:
 
-- `POST /v1/exercises/{id}/video` — accepts multipart form data
-- Upload to tenant's R2 bucket at `exercises/{exerciseId}/video.{ext}`
-- Generate thumbnail (or accept separate thumbnail upload)
-- Update exercise record with `videoUrl` and `videoType: 'upload'`
-- Serve videos via R2 public bucket or signed URLs
-
-### E2. Progress photo upload
-
-- `POST /v1/progress/{clientId}/photos` — accepts multipart form data
-- Upload to tenant's R2 bucket at `clients/{clientId}/progress/{photoId}.{ext}`
-- Store R2 URL in `progress_photos` table
-
-### E3. Tenant branding assets
-
-- `POST /v1/settings/logo` — upload tenant logo to R2
-- Store URL in `tenant_settings.logoUrl`
+- `POST /v1/exercises/{id}/video` — video upload (MP4/WebM/MOV, max 500MB), auto-updates exercise record
+- `POST /v1/exercises/{id}/thumbnail` — thumbnail upload (JPEG/PNG/WebP/GIF, max 10MB)
+- `POST /v1/progress/{clientId}/photos/upload` — progress photo with angle tag, creates `progress_photos` record
+- `POST /v1/settings/logo` — tenant logo upload, updates `tenant_settings.logoUrl`
+- Storage utility (`src/lib/storage.ts`): file validation, tenant-prefixed R2 keys, extension mapping
+- 6 new tests with Miniflare R2 (file type rejection, 404 handling, upload verification)
 
 ---
 
