@@ -1,13 +1,36 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { signIn } from '~/lib/auth/client';
 
 export const Route = createFileRoute('/login')({
 	component: LoginPage,
 });
 
 function LoginPage() {
+	const navigate = useNavigate();
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
+	const [error, setError] = useState<string | null>(null);
+	const [loading, setLoading] = useState(false);
+
+	async function handleSubmit(e: React.FormEvent) {
+		e.preventDefault();
+		setError(null);
+		setLoading(true);
+
+		const result = await signIn.email({
+			email,
+			password,
+		});
+
+		if (result.error) {
+			setError(result.error.message ?? 'Sign in failed');
+			setLoading(false);
+			return;
+		}
+
+		navigate({ to: '/dashboard' });
+	}
 
 	return (
 		<div className='flex min-h-screen items-center justify-center px-4'>
@@ -19,12 +42,15 @@ function LoginPage() {
 					</p>
 				</div>
 
+				{error && (
+					<div className='mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-400'>
+						{error}
+					</div>
+				)}
+
 				<form
 					className='space-y-4'
-					onSubmit={(e) => {
-						e.preventDefault();
-						// TODO: Integrate with Better Auth
-					}}>
+					onSubmit={handleSubmit}>
 					<div>
 						<label
 							className='text-text-secondary mb-1 block text-sm font-medium'
@@ -62,9 +88,10 @@ function LoginPage() {
 					</div>
 
 					<button
-						className='bg-accent hover:bg-accent-hover w-full rounded-lg px-4 py-2.5 font-semibold text-white transition-colors'
+						className='bg-accent hover:bg-accent-hover w-full rounded-lg px-4 py-2.5 font-semibold text-white transition-colors disabled:opacity-50'
+						disabled={loading}
 						type='submit'>
-						Sign In
+						{loading ? 'Signing in...' : 'Sign In'}
 					</button>
 				</form>
 
@@ -72,8 +99,8 @@ function LoginPage() {
 					Don&apos;t have an account?{' '}
 					<Link
 						className='text-accent font-medium'
-						to='/'>
-						Get started
+						to='/register'>
+						Create account
 					</Link>
 				</p>
 			</div>

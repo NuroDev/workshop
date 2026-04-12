@@ -6,6 +6,7 @@ import {
 	ScrollRestoration,
 	createRootRouteWithContext,
 } from '@tanstack/react-router';
+import { getSession } from '~/actions/auth.action';
 
 import appCss from '~/app.css?url';
 
@@ -20,9 +21,14 @@ const THEME_SCRIPT = `
 
 interface RootContext {
 	queryClient: QueryClient;
+	session: Awaited<ReturnType<typeof getSession>> | null;
 }
 
 export const Route = createRootRouteWithContext<RootContext>()({
+	beforeLoad: async () => {
+		const session = await getSession();
+		return { session };
+	},
 	component: RootComponent,
 	head: () => ({
 		links: [
