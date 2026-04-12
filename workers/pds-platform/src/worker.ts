@@ -14,10 +14,11 @@ const PLATFORM_HOSTNAME = 'pds-platform.example.com';
 interface HostnameLookupResult {
 	dispatchScriptName: string;
 	envVars: Record<string, string>;
+	status: string;
 }
 
 /**
- * Look up the dispatch script name and env vars for a given hostname.
+ * Look up the dispatch script name, status, and env vars for a given hostname.
  * Queries the pds_domain table joined with pds_instance.
  */
 async function resolveHostname(hostname: string): Promise<HostnameLookupResult | null> {
@@ -29,6 +30,7 @@ async function resolveHostname(hostname: string): Promise<HostnameLookupResult |
 			handle: pdsInstance.handle,
 			pdsHostname: pdsInstance.pdsHostname,
 			signingKeyPublic: pdsInstance.signingKeyPublic,
+			status: pdsInstance.status,
 		})
 		.from(pdsDomain)
 		.innerJoin(pdsInstance, eq(pdsDomain.pdsInstanceId, pdsInstance.id))
@@ -48,6 +50,7 @@ async function resolveHostname(hostname: string): Promise<HostnameLookupResult |
 			PDS_HOSTNAME: row.pdsHostname,
 			SIGNING_KEY_PUBLIC: row.signingKeyPublic,
 		},
+		status: row.status,
 	};
 }
 
@@ -68,6 +71,22 @@ export default {
 				headers: { 'Content-Type': 'application/json' },
 				status: 404,
 			});
+		}
+
+		// Block traffic to suspended or non-active PDS instances
+		if (resolved.status !== 'active') {
+			return new Response(
+				JSON.stringify({
+					error:
+						resolved.status === 'suspended'
+							? 'This PDS has been suspended due to exceeding its storage quota.'
+							: `This PDS is currently ${resolved.status}.`,
+				}),
+				{
+					headers: { 'Content-Type': 'application/json' },
+					status: 503,
+				},
+			);
 		}
 
 		const fetcher = await getPdsWorkerFetcher(

@@ -1,8 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
+import { getUsage } from '~/actions/billing.action';
 import { getUserPds } from '~/actions/pds.action';
-
-const FREE_TIER_LIMIT_BYTES = 1_073_741_824; // 1 GB
 
 function formatBytes(bytes: number): string {
 	if (bytes === 0) return '0 B';
@@ -16,17 +15,14 @@ export const Route = createFileRoute('/_protected/pds/storage')({
 	loader: async () => {
 		const pds = await getUserPds();
 		if (!pds) throw redirect({ to: '/pds/new' });
-		// TODO(@nuro): Load blob_usage data for the PDS
-		return { pds, usage: { objectCount: 0, storageBytesUsed: 0 } };
+		const usage = await getUsage();
+		return { pds, usage };
 	},
 });
 
 function PdsStoragePage(): JSX.Element {
 	const { pds, usage } = Route.useLoaderData();
-	const usagePercent = Math.min(
-		(usage.storageBytesUsed / FREE_TIER_LIMIT_BYTES) * 100,
-		100,
-	);
+	const usagePercent = usage ? usage.usagePercent * 100 : 0;
 
 	return (
 		<div>
@@ -36,6 +32,32 @@ function PdsStoragePage(): JSX.Element {
 			</p>
 
 			<div className='mt-8 space-y-6'>
+				{/* Suspension alert */}
+				{pds.status === 'suspended' && (
+					<div className='border-danger/30 bg-danger/5 rounded-lg border p-4'>
+						<p className='text-danger text-sm font-medium'>
+							Your PDS is suspended
+						</p>
+						<p className='text-text-secondary mt-1 text-sm'>
+							You've exceeded your storage quota. Upgrade your plan to
+							reactivate your PDS.
+						</p>
+					</div>
+				)}
+
+				{/* Usage warning */}
+				{usage?.warning && !usage.overLimit && (
+					<div className='rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-4'>
+						<p className='text-sm font-medium text-yellow-500'>
+							Approaching storage limit
+						</p>
+						<p className='text-text-secondary mt-1 text-sm'>
+							You're using over 80% of your free tier storage. Consider
+							upgrading soon.
+						</p>
+					</div>
+				)}
+
 				{/* Usage overview */}
 				<div className='border-border rounded-lg border p-5'>
 					<h2 className='text-text-primary text-base font-semibold'>
@@ -44,10 +66,11 @@ function PdsStoragePage(): JSX.Element {
 					<div className='mt-4'>
 						<div className='flex items-baseline justify-between'>
 							<span className='text-text-primary text-2xl font-bold'>
-								{formatBytes(usage.storageBytesUsed)}
+								{usage ? formatBytes(usage.storageBytesUsed) : '—'}
 							</span>
 							<span className='text-text-muted text-sm'>
-								of {formatBytes(FREE_TIER_LIMIT_BYTES)} free tier
+								of {usage ? formatBytes(usage.limitBytes) : '1.0 GB'}{' '}
+								{usage?.tier ?? 'free'} tier
 							</span>
 						</div>
 						{/* Progress bar */}
@@ -69,13 +92,13 @@ function PdsStoragePage(): JSX.Element {
 						<div>
 							<dt className='text-text-muted text-xs'>Objects</dt>
 							<dd className='text-text-primary text-lg font-semibold'>
-								{usage.objectCount.toLocaleString()}
+								{usage?.objectCount.toLocaleString() ?? '0'}
 							</dd>
 						</div>
 						<div>
 							<dt className='text-text-muted text-xs'>Tier</dt>
 							<dd className='text-text-primary text-lg font-semibold capitalize'>
-								{pds.tier}
+								{usage?.tier ?? pds.tier}
 							</dd>
 						</div>
 					</dl>
@@ -85,8 +108,9 @@ function PdsStoragePage(): JSX.Element {
 				<div className='border-border rounded-lg border p-5'>
 					<h2 className='text-text-primary text-base font-semibold'>Billing</h2>
 					<p className='text-text-secondary mt-2 text-sm'>
-						The free tier includes 1 GB of blob storage. Beyond that, you'll
-						only pay for the storage you use.
+						The free tier includes 1 GB of blob storage. The pro tier extends
+						this to 10 GB. Beyond that, you'll only pay for the storage you
+						use.
 					</p>
 				</div>
 			</div>

@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { db } from '~/db';
 import { blobUsage, pdsInstance } from '~/db/schema';
+import { enforceQuotas } from '~/lib/billing';
 
 interface R2BucketUsageResponse {
 	errors: Array<{ message: string }>;
@@ -14,11 +15,20 @@ interface R2BucketUsageResponse {
 }
 
 /**
+ * Meter blob storage usage for all active PDS instances,
+ * then enforce storage quotas (suspend any over-limit instances).
+ */
+export async function meterBlobUsageAndEnforceQuotas(): Promise<void> {
+	await meterBlobUsage();
+	await enforceQuotas();
+}
+
+/**
  * Meter blob storage usage for all active PDS instances.
  * Queries the Cloudflare R2 API for each tenant's bucket usage,
  * then upserts a daily snapshot into the blob_usage table.
  */
-export async function meterBlobUsage(): Promise<void> {
+async function meterBlobUsage(): Promise<void> {
 	const instances = await db.client
 		.select({
 			id: pdsInstance.id,
