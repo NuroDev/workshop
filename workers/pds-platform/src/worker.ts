@@ -1,8 +1,6 @@
 import 'reflect-metadata';
-
 import fetchHandler from '@tanstack/react-start/server-entry';
 import { eq } from 'drizzle-orm';
-
 import { db } from '~/db';
 import { pdsDomain, pdsInstance } from '~/db/schema';
 import { getPdsWorkerFetcher } from '~/lib/dispatch';
@@ -22,9 +20,7 @@ interface HostnameLookupResult {
  * Look up the dispatch script name and env vars for a given hostname.
  * Queries the pds_domain table joined with pds_instance.
  */
-async function resolveHostname(
-	hostname: string,
-): Promise<HostnameLookupResult | null> {
+async function resolveHostname(hostname: string): Promise<HostnameLookupResult | null> {
 	const result = await db.client
 		.select({
 			dataLocation: pdsInstance.dataLocation,

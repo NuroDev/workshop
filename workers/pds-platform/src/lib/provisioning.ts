@@ -3,7 +3,6 @@ import path from 'node:path';
 
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
-
 import { db } from '~/db';
 import { pdsDomain, pdsInstance } from '~/db/schema';
 import {
@@ -132,10 +131,7 @@ export async function provisionPds(
 			);
 		} else {
 			// Step 4: Create per-tenant R2 bucket
-			const bucketResult = await createR2Bucket(
-				r2BucketName,
-				input.dataLocation,
-			);
+			const bucketResult = await createR2Bucket(r2BucketName, input.dataLocation);
 			if (bucketResult.isErr()) {
 				throw bucketResult.error;
 			}
@@ -188,9 +184,7 @@ export async function provisionPds(
 	} catch (error) {
 		// Mark as errored in D1
 		const message =
-			error instanceof Error
-				? error.message
-				: 'Unknown provisioning error';
+			error instanceof Error ? error.message : 'Unknown provisioning error';
 		await db.client
 			.update(pdsInstance)
 			.set({
