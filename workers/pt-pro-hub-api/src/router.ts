@@ -4,10 +4,7 @@ import { cors } from 'hono/cors';
 import { controlPlaneMiddleware } from '~/middleware/control-plane.middleware';
 import { tenantMiddleware } from '~/middleware/tenant.middleware';
 import { adminRoute } from '~/routes/admin.route';
-import {
-	connectBillingRoute,
-	platformBillingRoute,
-} from '~/routes/billing.route';
+import { connectBillingRoute, platformBillingRoute } from '~/routes/billing.route';
 import {
 	createClientRoute,
 	deleteClientRoute,
@@ -43,6 +40,7 @@ import {
 	listWorkoutsRoute,
 	updateWorkoutRoute,
 } from '~/routes/workouts.route';
+import { uploadsRoute } from '~/routes/uploads.route';
 import type { Context, ErrorResponse } from '~/types';
 import { defaultHook } from '~/utils/hono';
 
@@ -113,6 +111,9 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 
 	// Settings
 	.route('/v1', settingsRoute)
+
+	// Uploads (file uploads to R2)
+	.route('/v1', uploadsRoute)
 
 	// OpenAPI
 	.doc('/spec.json', (c) => ({

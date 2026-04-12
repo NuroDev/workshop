@@ -12,5 +12,6 @@ export const RouteTag = {
 	SERVICE: 'Service',
 	SESSIONS: 'Sessions',
 	SETTINGS: 'Settings',
+	UPLOADS: 'Uploads',
 	WORKOUTS: 'Workouts',
 } as const;

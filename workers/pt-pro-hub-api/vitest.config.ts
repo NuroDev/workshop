@@ -16,6 +16,7 @@ export default defineConfig(() => ({
 					STRIPE_WEBHOOK_SECRET: 'whsec_test_fake',
 				},
 				d1Databases: ['CONTROL_PLANE_DB'],
+				r2Buckets: ['R2_BUCKET'],
 			},
 			wrangler: {
 				configPath: './wrangler.jsonc',

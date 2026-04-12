@@ -5,12 +5,11 @@ import {
 } from '@pt-pro-hub/validators/billing';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-
 import { RouteTag } from '~/constants';
 import { tenants } from '~/db/control-plane-schema';
 import { tenantSettings } from '~/db/schema';
-import { adminAuth } from '~/middleware/admin-auth.middleware';
 import { getStripe, PLATFORM_PLANS } from '~/lib/stripe';
+import { adminAuth } from '~/middleware/admin-auth.middleware';
 import { ErrorResponseSchema } from '~/schemas';
 import type { Context } from '~/types';
 import { defaultHook } from '~/utils/hono';
@@ -69,8 +68,7 @@ export const platformBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 			const { tenantId } = c.req.valid('query');
 			const stripe = getStripe(c.env.STRIPE_SECRET_KEY);
 
-			const planConfig =
-				PLATFORM_PLANS[plan as keyof typeof PLATFORM_PLANS];
+			const planConfig = PLATFORM_PLANS[plan as keyof typeof PLATFORM_PLANS];
 			if (!planConfig?.priceId) {
 				return c.json(
 					{
@@ -118,22 +116,15 @@ export const platformBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 			}
 
 			const session = await stripe.checkout.sessions.create({
-				cancel_url:
-					cancelUrl ?? 'https://ptprohub.com/billing?cancelled=true',
+				cancel_url: cancelUrl ?? 'https://ptprohub.com/billing?cancelled=true',
 				customer: customerId,
-				line_items: [
-					{ price: planConfig.priceId, quantity: 1 },
-				],
+				line_items: [{ price: planConfig.priceId, quantity: 1 }],
 				metadata: { plan, tenantId },
 				mode: 'subscription',
-				success_url:
-					successUrl ?? 'https://ptprohub.com/billing?success=true',
+				success_url: successUrl ?? 'https://ptprohub.com/billing?success=true',
 			});
 
-			return c.json(
-				{ data: { url: session.url ?? '' }, error: null },
-				200,
-			);
+			return c.json({ data: { url: session.url ?? '' }, error: null }, 200);
 		},
 	)
 
@@ -187,12 +178,11 @@ export const platformBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 
 			switch (event.type) {
 				case 'checkout.session.completed': {
-					const session = event.data
-						.object as unknown as Record<string, unknown>;
-					const metadata = session.metadata as Record<
+					const session = event.data.object as unknown as Record<
 						string,
-						string
+						unknown
 					>;
+					const metadata = session.metadata as Record<string, string>;
 					const tenantId = metadata?.tenantId;
 					const plan = metadata?.plan;
 
@@ -216,12 +206,12 @@ export const platformBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 				}
 
 				case 'customer.subscription.deleted': {
-					const subscription = event.data
-						.object as unknown as Record<string, unknown>;
+					const subscription = event.data.object as unknown as Record<
+						string,
+						unknown
+					>;
 					const subscriptionId =
-						typeof subscription.id === 'string'
-							? subscription.id
-							: null;
+						typeof subscription.id === 'string' ? subscription.id : null;
 
 					if (subscriptionId) {
 						// Downgrade to trial when subscription is cancelled
@@ -232,22 +222,14 @@ export const platformBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 								stripeSubscriptionId: null,
 								updatedAt: new Date(),
 							})
-							.where(
-								eq(
-									tenants.stripeSubscriptionId,
-									subscriptionId,
-								),
-							)
+							.where(eq(tenants.stripeSubscriptionId, subscriptionId))
 							.run();
 					}
 					break;
 				}
 			}
 
-			return c.json(
-				{ data: { received: true }, error: null },
-				200,
-			);
+			return c.json({ data: { received: true }, error: null }, 200);
 		},
 	);
 
@@ -287,20 +269,14 @@ export const connectBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 			const tenant = c.var.tenant;
 
 			// Check if already connected
-			const settings = await c.var.tenantDb
-				.select()
-				.from(tenantSettings)
-				.get();
+			const settings = await c.var.tenantDb.select().from(tenantSettings).get();
 
 			if (settings?.stripeAccountId) {
 				// Generate login link for existing account
 				const loginLink = await stripe.accounts.createLoginLink(
 					settings.stripeAccountId,
 				);
-				return c.json(
-					{ data: { url: loginLink.url }, error: null },
-					200,
-				);
+				return c.json({ data: { url: loginLink.url }, error: null }, 200);
 			}
 
 			// Create new Connect account
@@ -333,10 +309,7 @@ export const connectBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 				type: 'account_onboarding',
 			});
 
-			return c.json(
-				{ data: { url: accountLink.url }, error: null },
-				200,
-			);
+			return c.json({ data: { url: accountLink.url }, error: null }, 200);
 		},
 	)
 
@@ -387,10 +360,7 @@ export const connectBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 			const tenant = c.var.tenant;
 
 			// Get connected account ID
-			const settings = await c.var.tenantDb
-				.select()
-				.from(tenantSettings)
-				.get();
+			const settings = await c.var.tenantDb.select().from(tenantSettings).get();
 
 			if (!settings?.stripeAccountId) {
 				return c.json(
@@ -408,16 +378,13 @@ export const connectBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 			const session = await stripe.checkout.sessions.create(
 				{
 					cancel_url:
-						body.cancelUrl ??
-						`https://${tenant.slug}.ptprohub.com/payments`,
+						body.cancelUrl ?? `https://${tenant.slug}.ptprohub.com/payments`,
 					line_items: [
 						{
 							price_data: {
 								currency: body.currency,
 								product_data: {
-									name:
-										body.description ??
-										'PT Session Payment',
+									name: body.description ?? 'PT Session Payment',
 								},
 								unit_amount: body.amount,
 							},
@@ -439,9 +406,6 @@ export const connectBillingRoute = new OpenAPIHono<Context>({ defaultHook })
 				},
 			);
 
-			return c.json(
-				{ data: { url: session.url ?? '' }, error: null },
-				200,
-			);
+			return c.json({ data: { url: session.url ?? '' }, error: null }, 200);
 		},
 	);
