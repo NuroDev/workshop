@@ -8,6 +8,9 @@ import {
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
 import { toast } from '~/components/ui/toast';
+import type { pdsDomain } from '~/db/schema';
+
+type PdsDomainRecord = typeof pdsDomain.$inferSelect;
 
 export const Route = createFileRoute('/_protected/pds/domains')({
 	component: PdsDomainsPage,
@@ -34,7 +37,7 @@ const VERIFICATION_BADGE: Record<string, { className: string; label: string }> =
 };
 
 function PdsDomainsPage(): JSX.Element {
-	const { domains } = Route.useLoaderData();
+	const { domains } = Route.useLoaderData() as { domains: Array<PdsDomainRecord> };
 	const router = useRouter();
 
 	const [newDomain, setNewDomain] = useState('');

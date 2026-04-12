@@ -35,9 +35,16 @@ function DashboardPage(): JSX.Element {
 							Create your own personal data server to take control of your
 							Bluesky identity and data.
 						</p>
-						<Link to='/pds/new'>
-							<Button className='mt-4'>Create Your PDS</Button>
-						</Link>
+						<div className='mt-4 flex justify-center gap-3'>
+							<Link to='/pds/new'>
+								<Button>Create New PDS</Button>
+							</Link>
+							<Link to='/pds/migrate'>
+								<Button variant='secondary'>
+									Migrate Existing Account
+								</Button>
+							</Link>
+						</div>
 					</div>
 				)}
 			</div>
