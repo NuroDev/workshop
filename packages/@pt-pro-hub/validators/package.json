@@ -37,6 +37,11 @@
 			"import": "./dist/message.mjs",
 			"require": "./dist/message.cjs"
 		},
+		"./notification": {
+			"types": "./dist/notification.d.mts",
+			"import": "./dist/notification.mjs",
+			"require": "./dist/notification.cjs"
+		},
 		"./nutrition": {
 			"types": "./dist/nutrition.d.mts",
 			"import": "./dist/nutrition.mjs",

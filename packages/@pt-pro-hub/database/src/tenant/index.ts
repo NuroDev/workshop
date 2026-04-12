@@ -14,6 +14,12 @@ export {
 } from './messages';
 
 export {
+	NOTIFICATION_TYPES,
+	notifications,
+	notificationsRelations,
+} from './notifications';
+
+export {
 	dailyMacroLogs,
 	macroTargets,
 	macroTargetsRelations,

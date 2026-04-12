@@ -41,6 +41,7 @@ import type {
 	conversations,
 	messages,
 } from './tenant/messages';
+import type { notifications } from './tenant/notifications';
 import type {
 	dailyMacroLogs,
 	macroTargets,
@@ -134,3 +135,6 @@ export type InsertConversationParticipant = typeof conversationParticipants.$inf
 
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = typeof messages.$inferInsert;
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;

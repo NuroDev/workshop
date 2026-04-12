@@ -3,6 +3,7 @@ export * from './client';
 export * from './exercise';
 export * from './habit';
 export * from './message';
+export * from './notification';
 export * from './nutrition';
 export * from './payment';
 export * from './progress';

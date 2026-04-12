@@ -6,6 +6,7 @@ export const RouteTag = {
 	EXERCISES: 'Exercises',
 	HABITS: 'Habits',
 	MESSAGES: 'Messages',
+	NOTIFICATIONS: 'Notifications',
 	NUTRITION: 'Nutrition',
 	PAYMENTS: 'Payments',
 	PROGRESS: 'Progress',
