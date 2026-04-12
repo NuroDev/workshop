@@ -12,6 +12,8 @@ export default defineConfig(() => ({
 					BETTER_AUTH_SECRET: 'test-secret',
 					CF_ACCOUNT_ID: 'test-account',
 					CF_API_TOKEN: 'test-token',
+					STRIPE_SECRET_KEY: 'sk_test_fake',
+					STRIPE_WEBHOOK_SECRET: 'whsec_test_fake',
 				},
 				d1Databases: ['CONTROL_PLANE_DB'],
 			},

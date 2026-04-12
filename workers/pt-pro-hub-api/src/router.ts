@@ -5,6 +5,10 @@ import { controlPlaneMiddleware } from '~/middleware/control-plane.middleware';
 import { tenantMiddleware } from '~/middleware/tenant.middleware';
 import { adminRoute } from '~/routes/admin.route';
 import {
+	connectBillingRoute,
+	platformBillingRoute,
+} from '~/routes/billing.route';
+import {
 	createClientRoute,
 	deleteClientRoute,
 	getClientRoute,
@@ -58,6 +62,7 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 
 	// Admin (no tenant middleware — uses admin API key)
 	.route('/admin', adminRoute)
+	.route('/admin', platformBillingRoute)
 
 	// Tenant API v1
 	.use('/v1/*', tenantMiddleware())
@@ -101,6 +106,7 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 
 	// Payments
 	.route('/v1', paymentsRoute)
+	.route('/v1', connectBillingRoute)
 
 	// Messages
 	.route('/v1', messagesRoute)

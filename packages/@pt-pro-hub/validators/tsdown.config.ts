@@ -4,6 +4,7 @@ export default defineConfig(({ watch = false }) => ({
 	clean: !watch,
 	dts: true,
 	entry: {
+		billing: 'src/billing.ts',
 		client: 'src/client.ts',
 		exercise: 'src/exercise.ts',
 		habit: 'src/habit.ts',

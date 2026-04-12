@@ -1,6 +1,7 @@
 export const RouteTag = {
 	ADMIN: 'Admin',
 	AUTH: 'Auth',
+	BILLING: 'Billing',
 	CLIENTS: 'Clients',
 	EXERCISES: 'Exercises',
 	HABITS: 'Habits',

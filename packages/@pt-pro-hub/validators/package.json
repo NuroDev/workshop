@@ -12,6 +12,11 @@
 			"import": "./dist/index.mjs",
 			"require": "./dist/index.cjs"
 		},
+		"./billing": {
+			"types": "./dist/billing.d.mts",
+			"import": "./dist/billing.mjs",
+			"require": "./dist/billing.cjs"
+		},
 		"./client": {
 			"types": "./dist/client.d.mts",
 			"import": "./dist/client.mjs",
