@@ -2,6 +2,32 @@ export { clients, clientsRelations } from './clients';
 
 export { exercises } from './exercises';
 
+export { habitLogs, habitLogsRelations, habits, habitsRelations } from './habits';
+
+export {
+	dailyMacroLogs,
+	macroTargets,
+	macroTargetsRelations,
+	mealItems,
+	mealItemsRelations,
+	mealPlans,
+	mealPlansRelations,
+	meals,
+	mealsRelations,
+	supplements,
+} from './nutrition';
+
+export {
+	bodyMeasurements,
+	bodyMeasurementsRelations,
+	exerciseLogs,
+	exerciseLogsRelations,
+	personalRecords,
+	personalRecordsRelations,
+	progressPhotos,
+	progressPhotosRelations,
+} from './progress';
+
 export {
 	sessionAttendees,
 	sessionAttendeesRelations,

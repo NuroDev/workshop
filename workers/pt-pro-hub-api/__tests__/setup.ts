@@ -144,6 +144,140 @@ beforeAll(async () => {
 			client_id TEXT NOT NULL,
 			status TEXT NOT NULL DEFAULT 'invited'
 		)`,
+		// Phase 3: Nutrition
+		`CREATE TABLE IF NOT EXISTS macro_targets (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			type TEXT NOT NULL DEFAULT 'training',
+			calories INTEGER,
+			protein INTEGER,
+			carbs INTEGER,
+			fat INTEGER,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS daily_macro_logs (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			date TEXT NOT NULL,
+			calories INTEGER,
+			protein INTEGER,
+			carbs INTEGER,
+			fat INTEGER,
+			notes TEXT,
+			created_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS meal_plans (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			name TEXT NOT NULL,
+			description TEXT,
+			target_calories INTEGER,
+			target_protein INTEGER,
+			target_carbs INTEGER,
+			target_fat INTEGER,
+			start_date TEXT,
+			end_date TEXT,
+			status TEXT NOT NULL DEFAULT 'draft',
+			created_by TEXT,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS meals (
+			id TEXT PRIMARY KEY,
+			meal_plan_id TEXT NOT NULL REFERENCES meal_plans(id) ON DELETE CASCADE,
+			name TEXT NOT NULL,
+			day_of_week INTEGER,
+			sort_order INTEGER NOT NULL,
+			notes TEXT
+		)`,
+		`CREATE TABLE IF NOT EXISTS meal_items (
+			id TEXT PRIMARY KEY,
+			meal_id TEXT NOT NULL REFERENCES meals(id) ON DELETE CASCADE,
+			name TEXT NOT NULL,
+			quantity TEXT,
+			unit TEXT,
+			calories INTEGER,
+			protein INTEGER,
+			carbs INTEGER,
+			fat INTEGER,
+			sort_order INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS supplements (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			name TEXT NOT NULL,
+			dosage TEXT,
+			frequency TEXT,
+			reminder_time TEXT,
+			notes TEXT,
+			created_at INTEGER NOT NULL
+		)`,
+		// Phase 3: Progress
+		`CREATE TABLE IF NOT EXISTS body_measurements (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			measured_at INTEGER NOT NULL,
+			weight INTEGER,
+			body_fat_pct INTEGER,
+			chest INTEGER,
+			waist INTEGER,
+			hips INTEGER,
+			bicep_left INTEGER,
+			bicep_right INTEGER,
+			thigh_left INTEGER,
+			thigh_right INTEGER,
+			calf_left INTEGER,
+			calf_right INTEGER,
+			notes TEXT,
+			created_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS progress_photos (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			photo_url TEXT NOT NULL,
+			angle TEXT,
+			taken_at INTEGER NOT NULL,
+			created_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS exercise_logs (
+			id TEXT PRIMARY KEY,
+			session_id TEXT,
+			client_id TEXT NOT NULL,
+			exercise_id TEXT NOT NULL,
+			performed_at INTEGER NOT NULL,
+			sets TEXT,
+			notes TEXT,
+			created_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS personal_records (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			exercise_id TEXT NOT NULL,
+			exercise_log_id TEXT,
+			type TEXT NOT NULL,
+			weight INTEGER,
+			reps INTEGER,
+			achieved_at INTEGER NOT NULL,
+			created_at INTEGER NOT NULL
+		)`,
+		// Phase 3: Habits
+		`CREATE TABLE IF NOT EXISTS habits (
+			id TEXT PRIMARY KEY,
+			client_id TEXT NOT NULL,
+			name TEXT NOT NULL,
+			description TEXT,
+			days_of_week TEXT,
+			is_active INTEGER NOT NULL DEFAULT 1,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		)`,
+		`CREATE TABLE IF NOT EXISTS habit_logs (
+			id TEXT PRIMARY KEY,
+			habit_id TEXT NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+			date TEXT NOT NULL,
+			completed INTEGER NOT NULL DEFAULT 0
+		)`,
 	];
 
 	for (const sql of statements) {

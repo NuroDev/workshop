@@ -22,6 +22,21 @@
 			"import": "./dist/exercise.mjs",
 			"require": "./dist/exercise.cjs"
 		},
+		"./habit": {
+			"types": "./dist/habit.d.mts",
+			"import": "./dist/habit.mjs",
+			"require": "./dist/habit.cjs"
+		},
+		"./nutrition": {
+			"types": "./dist/nutrition.d.mts",
+			"import": "./dist/nutrition.mjs",
+			"require": "./dist/nutrition.cjs"
+		},
+		"./progress": {
+			"types": "./dist/progress.d.mts",
+			"import": "./dist/progress.mjs",
+			"require": "./dist/progress.cjs"
+		},
 		"./session": {
 			"types": "./dist/session.d.mts",
 			"import": "./dist/session.mjs",

@@ -35,6 +35,21 @@ export type InsertPasskey = typeof passkey.$inferInsert;
 
 import type { clients } from './tenant/clients';
 import type { exercises } from './tenant/exercises';
+import type { habitLogs, habits } from './tenant/habits';
+import type {
+	dailyMacroLogs,
+	macroTargets,
+	mealItems,
+	mealPlans,
+	meals,
+	supplements,
+} from './tenant/nutrition';
+import type {
+	bodyMeasurements,
+	exerciseLogs,
+	personalRecords,
+	progressPhotos,
+} from './tenant/progress';
 import type { sessionAttendees, sessions } from './tenant/sessions';
 import type { tenantSettings } from './tenant/settings';
 import type { workoutExercises, workoutSections, workouts } from './tenant/workouts';
@@ -62,3 +77,39 @@ export type InsertSessionAttendee = typeof sessionAttendees.$inferInsert;
 
 export type TenantSettings = typeof tenantSettings.$inferSelect;
 export type InsertTenantSettings = typeof tenantSettings.$inferInsert;
+
+export type MacroTarget = typeof macroTargets.$inferSelect;
+export type InsertMacroTarget = typeof macroTargets.$inferInsert;
+
+export type DailyMacroLog = typeof dailyMacroLogs.$inferSelect;
+export type InsertDailyMacroLog = typeof dailyMacroLogs.$inferInsert;
+
+export type MealPlan = typeof mealPlans.$inferSelect;
+export type InsertMealPlan = typeof mealPlans.$inferInsert;
+
+export type Meal = typeof meals.$inferSelect;
+export type InsertMeal = typeof meals.$inferInsert;
+
+export type MealItem = typeof mealItems.$inferSelect;
+export type InsertMealItem = typeof mealItems.$inferInsert;
+
+export type Supplement = typeof supplements.$inferSelect;
+export type InsertSupplement = typeof supplements.$inferInsert;
+
+export type BodyMeasurement = typeof bodyMeasurements.$inferSelect;
+export type InsertBodyMeasurement = typeof bodyMeasurements.$inferInsert;
+
+export type ProgressPhoto = typeof progressPhotos.$inferSelect;
+export type InsertProgressPhoto = typeof progressPhotos.$inferInsert;
+
+export type ExerciseLog = typeof exerciseLogs.$inferSelect;
+export type InsertExerciseLog = typeof exerciseLogs.$inferInsert;
+
+export type PersonalRecord = typeof personalRecords.$inferSelect;
+export type InsertPersonalRecord = typeof personalRecords.$inferInsert;
+
+export type Habit = typeof habits.$inferSelect;
+export type InsertHabit = typeof habits.$inferInsert;
+
+export type HabitLog = typeof habitLogs.$inferSelect;
+export type InsertHabitLog = typeof habitLogs.$inferInsert;

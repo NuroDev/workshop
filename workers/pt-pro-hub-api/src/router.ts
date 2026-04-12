@@ -18,7 +18,10 @@ import {
 	listExercisesRoute,
 	updateExerciseRoute,
 } from '~/routes/exercises.route';
+import { habitsRoute } from '~/routes/habits.route';
 import { healthRoute } from '~/routes/health.route';
+import { nutritionRoute } from '~/routes/nutrition.route';
+import { progressRoute } from '~/routes/progress.route';
 import {
 	createSessionRoute,
 	getSessionRoute,
@@ -84,6 +87,15 @@ export const app = new OpenAPIHono<Context>({ defaultHook })
 	.route('/v1', getSessionRoute)
 	.route('/v1', createSessionRoute)
 	.route('/v1', updateSessionRoute)
+
+	// Nutrition
+	.route('/v1', nutritionRoute)
+
+	// Progress
+	.route('/v1', progressRoute)
+
+	// Habits
+	.route('/v1', habitsRoute)
 
 	// Settings
 	.route('/v1', settingsRoute)
