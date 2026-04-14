@@ -3,6 +3,7 @@ import { type JSX, type SubmitEvent, useEffect, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogClose } from '~/components/ui/dialog';
 import { InputField } from '~/components/ui/input';
+import { OtpFieldInput } from '~/components/ui/otp-field';
 import { toast } from '~/components/ui/toast';
 import { twoFactorActions } from '~/lib/auth/client';
 
@@ -31,16 +32,16 @@ export function TwoFactorEnableDialog({
 	const [totpUri, setTotpUri] = useState<string>('');
 
 	useEffect(() => {
-		if (!open) {
-			setStep('password');
-			setPassword('');
-			setTotpUri('');
-			setQrDataUrl('');
-			setCode('');
-			setBackupCodes([]);
-			setError('');
-			setLoading(false);
-		}
+		if (open) return;
+
+		setStep('password');
+		setPassword('');
+		setTotpUri('');
+		setQrDataUrl('');
+		setCode('');
+		setBackupCodes([]);
+		setError('');
+		setLoading(false);
 	}, [open]);
 
 	async function handleEnable(e: SubmitEvent<HTMLFormElement>): Promise<void> {
@@ -221,18 +222,13 @@ export function TwoFactorEnableDialog({
 				<form
 					className='space-y-4'
 					onSubmit={handleVerify}>
-					<InputField
-						autoComplete='one-time-code'
+					<OtpFieldInput
 						autoFocus
-						inputMode='numeric'
+						error={error}
 						label='Authentication code'
-						maxLength={6}
-						onChange={(e) => setCode(e.target.value)}
-						placeholder='000000'
-						required
+						onChange={setCode}
 						value={code}
 					/>
-					{error && <p className='text-danger text-sm'>{error}</p>}
 					<div className='flex justify-end gap-2'>
 						<Button
 							onClick={() => {

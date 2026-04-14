@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { type JSX, type SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { InputField } from '~/components/ui/input';
+import { OtpFieldInput } from '~/components/ui/otp-field';
 import { toast } from '~/components/ui/toast';
 import { twoFactorActions } from '~/lib/auth/client';
 
@@ -10,9 +11,9 @@ type Mode = 'backup' | 'totp';
 export function TwoFactorForm(): JSX.Element {
 	const navigate = useNavigate();
 
-	const [code, setCode] = useState('');
-	const [error, setError] = useState('');
-	const [loading, setLoading] = useState(false);
+	const [code, setCode] = useState<string>('');
+	const [error, setError] = useState<string>('');
+	const [loading, setLoading] = useState<boolean>(false);
 	const [mode, setMode] = useState<Mode>('totp');
 
 	async function handleSubmit(e: SubmitEvent<HTMLFormElement>): Promise<void> {
@@ -39,9 +40,7 @@ export function TwoFactorForm(): JSX.Element {
 			return;
 		}
 
-		navigate({
-			to: '/dashboard',
-		});
+		navigate({ to: '/dashboard' });
 	}
 
 	return (
@@ -50,16 +49,10 @@ export function TwoFactorForm(): JSX.Element {
 				className='space-y-4'
 				onSubmit={handleSubmit}>
 				{mode === 'totp' ? (
-					<InputField
-						autoComplete='one-time-code'
+					<OtpFieldInput
 						autoFocus={true}
-						inputMode='numeric'
 						label='Authentication code'
-						maxLength={6}
-						name='code'
-						onChange={(e) => setCode(e.target.value)}
-						placeholder='000000'
-						required={true}
+						onChange={setCode}
 						value={code}
 					/>
 				) : (
