@@ -113,7 +113,7 @@ export function SessionList({
 	);
 }
 
-function parseBrowser(userAgent: string | null): string {
+function parseBrowser(userAgent: string | null | undefined): string {
 	if (!userAgent) return 'Unknown browser';
 
 	if (userAgent.includes('Firefox')) return 'Firefox';
