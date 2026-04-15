@@ -11,7 +11,10 @@
 			"Bash(bun run format*)",
 			"Bash(bun run lint*)",
 			"Bash(bun run test*)",
-			"Bash(bun run typecheck*)"
+			"Bash(bun run typecheck*)",
+			"WebFetch(domain:github.com)",
+			"WebFetch(domain:raw.githubusercontent.com)",
+			"WebSearch"
 		]
 	},
 	"hooks": {
