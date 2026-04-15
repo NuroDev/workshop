@@ -12,6 +12,7 @@
 			"Bash(bun run lint*)",
 			"Bash(bun run test*)",
 			"Bash(bun run typecheck*)",
+			"WebFetch(domain:developers.cloudflare.com)",
 			"WebFetch(domain:github.com)",
 			"WebFetch(domain:raw.githubusercontent.com)",
 			"WebSearch"
