@@ -140,6 +140,28 @@
         "wrangler": "catalog:",
       },
     },
+    "workers/assistant-buyer": {
+      "name": "@workers/assistant-buyer",
+      "version": "0.0.0",
+      "dependencies": {
+        "@hono/zod-openapi": "catalog:",
+        "@nurodev/worker-utils": "workspace:*",
+        "better-result": "catalog:",
+        "drizzle-orm": "catalog:",
+        "drizzle-zod": "^0.8.3",
+        "hono": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@cloudflare/vitest-pool-workers": "catalog:",
+        "@types/node": "catalog:",
+        "drizzle-kit": "catalog:",
+        "msw": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+        "wrangler": "catalog:",
+      },
+    },
     "workers/site": {
       "name": "@workers/site",
       "version": "0.0.1",
@@ -1071,6 +1093,8 @@
     "@vscode/l10n": ["@vscode/l10n@0.0.18", "", {}, "sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ=="],
 
     "@workers/app-worker": ["@workers/app-worker@workspace:workers/app-worker"],
+
+    "@workers/assistant-buyer": ["@workers/assistant-buyer@workspace:workers/assistant-buyer"],
 
     "@workers/site": ["@workers/site@workspace:workers/site"],
 
