@@ -17,7 +17,7 @@
 	"dependencies": {
 		"@hono/zod-openapi": "^1.2.3",
 		"@nurodev/worker-utils": "workspace:*",
-		"@scalar/hono-api-reference": "^0.10.7",
+		"@scalar/hono-api-reference": "^0.10.8",
 		"@valor/database": "workspace:*",
 		"@valor/parser": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
