@@ -28,7 +28,7 @@
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
-		"msw": "^2.12.14",
+		"msw": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
