@@ -22,7 +22,7 @@
 		"@valor/vlr-client": "workspace:*"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "catalog:",
 		"@types/node": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
