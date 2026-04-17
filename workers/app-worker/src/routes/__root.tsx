@@ -5,13 +5,16 @@ import {
 	Outlet,
 	Scripts,
 	createRootRouteWithContext,
+	redirect,
 } from '@tanstack/react-router';
 import { type JSX, useEffect, useState } from 'react';
 import { getSession } from '~/actions/auth.action';
 import { getAccentColor, getThemePreference } from '~/actions/theme.action';
 import { NavBar } from '~/components/layout/nav-bar';
+import { OfflineToastListener } from '~/components/offline-toast-listener';
 import { ToastProvider } from '~/components/ui/toast';
 import { useGlobalKeybindings } from '~/hooks/use-global-keybindings';
+import { useServiceWorker } from '~/hooks/use-service-worker';
 import { THEME_SCRIPT } from '~/lib/theme';
 import { cn } from '~/utils/cn';
 
@@ -25,18 +28,36 @@ interface RootContext {
 }
 
 export const Route = createRootRouteWithContext<RootContext>()({
-	beforeLoad: async () => {
-		const [session, theme, accentColor] = await Promise.all([
-			getSession(),
-			getThemePreference(),
-			getAccentColor(),
-		]);
+	beforeLoad: async ({ location }) => {
+		const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
 
-		return {
-			accentColor,
-			session,
-			theme,
-		};
+		if (isOffline && location.pathname !== '/offline')
+			throw redirect({
+				to: '/offline',
+			});
+
+		try {
+			const [session, theme, accentColor] = await Promise.all([
+				getSession(),
+				getThemePreference(),
+				getAccentColor(),
+			]);
+
+			return {
+				accentColor,
+				session,
+				theme,
+			};
+		} catch (error) {
+			if (isOffline)
+				return {
+					accentColor: 'blue',
+					session: null,
+					theme: 'system',
+				};
+
+			throw error;
+		}
 	},
 	component: RootComponent,
 	head: () => ({
@@ -71,6 +92,7 @@ function RootComponent(): JSX.Element {
 	const { accentColor, queryClient, session, theme } = Route.useRouteContext();
 
 	useGlobalKeybindings({ enabled: session !== null });
+	useServiceWorker();
 
 	const [isDark, setIsDark] = useState<boolean>(() => theme === 'dark');
 
@@ -110,6 +132,7 @@ function RootComponent(): JSX.Element {
 				</head>
 				<body className='bg-surface text-text-primary min-h-screen antialiased'>
 					<ToastProvider>
+						<OfflineToastListener />
 						<NavBar />
 						<main className='mx-auto max-w-5xl px-4 py-8'>
 							<Outlet />
