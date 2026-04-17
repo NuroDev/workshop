@@ -55,7 +55,7 @@ export function RegisterForm(): JSX.Element {
 				return;
 			}
 
-			navigate({ to: '/dashboard' });
+			navigate({ to: '/verify-email-sent' });
 		},
 		validators: {
 			onSubmit: RegisterSchema,

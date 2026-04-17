@@ -38,6 +38,12 @@ Access via `import { env } from 'cloudflare:workers'`. The `db` export in `src/d
 
 `getAuth()` in `src/lib/auth.ts` creates a Better Auth instance per-request. Auth routes are at `/api/auth/*` via `src/routes/api/auth/$.ts`.
 
+### Email
+
+Transactional email uses the Cloudflare Email Service binding (`env.EMAIL`) declared as `send_email` in `wrangler.jsonc`. Templates are React components under `src/emails/`; `src/lib/email.ts` renders them via `@react-email/render` and calls `env.EMAIL.send()`. Better Auth `sendResetPassword`, `sendVerificationEmail`, and `sendChangeEmailVerification` all route through this helper. Sender is `noreply@mail.nuro.dev`.
+
+Before deploying, the sending domain must be onboarded in the Cloudflare dashboard (**Compute & AI → Email Service → Onboard domain**) so SPF/DKIM/DMARC records exist. The binding uses `remote: true`, so `wrangler dev` sends real email once the domain is set up.
+
 ### Server Functions
 
 Use `createServerFn` from `@tanstack/react-start`. Validators use `.inputValidator()` (not `.validator()`).

@@ -6,6 +6,10 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from 'cloudflare:workers';
 import { nanoid } from 'nanoid';
 import { db } from '~/db';
+import { ChangeEmail } from '~/emails/change-email';
+import { PasswordResetEmail } from '~/emails/password-reset';
+import { VerifyEmail } from '~/emails/verify-email';
+import { sendEmail } from '~/lib/email';
 import { deleteUserAvatars } from '~/lib/storage';
 
 const MODEL_ID_PREFIX_MAP = {
@@ -38,11 +42,25 @@ export function getAuth() {
 		baseURL,
 		database: drizzleAdapter(db.client, { provider: 'sqlite' }),
 		emailAndPassword: {
-			// disableSignUp: true,
 			enabled: true,
+			requireEmailVerification: true,
 			sendResetPassword: async ({ url, user }) => {
-				// TODO: Replace with email binding from `env`
-				console.log(`[Password Reset] User: ${user.email}, URL: ${url}`);
+				await sendEmail({
+					subject: 'Reset your App Worker password',
+					template: PasswordResetEmail({ email: user.email, url }),
+					to: user.email,
+				});
+			},
+		},
+		emailVerification: {
+			autoSignInAfterVerification: true,
+			sendOnSignUp: true,
+			sendVerificationEmail: async ({ url, user }) => {
+				await sendEmail({
+					subject: 'Verify your email address',
+					template: VerifyEmail({ name: user.name, url }),
+					to: user.email,
+				});
 			},
 		},
 		plugins: [
@@ -58,6 +76,20 @@ export function getAuth() {
 		secret: env.BETTER_AUTH_SECRET,
 		trustedOrigins: hostname === 'localhost' ? ['http://localhost:*'] : [baseURL],
 		user: {
+			changeEmail: {
+				enabled: true,
+				sendChangeEmailConfirmation: async ({ newEmail, url, user }) => {
+					await sendEmail({
+						subject: 'Confirm your new email address',
+						template: ChangeEmail({
+							newEmail,
+							oldEmail: user.email,
+							url,
+						}),
+						to: newEmail,
+					});
+				},
+			},
 			deleteUser: {
 				beforeDelete: async (user) => {
 					await deleteUserAvatars(user.id);

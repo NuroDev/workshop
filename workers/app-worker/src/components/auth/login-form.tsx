@@ -32,6 +32,11 @@ export function LoginForm(): JSX.Element {
 			});
 
 			if (result.error) {
+				if (result.error.code === 'EMAIL_NOT_VERIFIED') {
+					navigate({ to: '/verify-email-sent' });
+					return;
+				}
+
 				const message = result.error.message ?? 'Login failed';
 				setFormError(message);
 				toast(message, { type: 'error' });
