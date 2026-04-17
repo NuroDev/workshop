@@ -53,6 +53,9 @@
 		"custom_domain": true,
 		"pattern": "buy.nuro.gg",
 	},
+	"secrets": {
+		"required": ["DISCORD_WEBHOOK_URL", "ENCRYPTION_KEY"],
+	},
 	"triggers": {
 		"crons": [
 			"* * * * *", // Every minute — reconciler + slow-tier polling
@@ -60,10 +63,8 @@
 	},
 	"vars": {
 		// Placeholders — real values are injected as Secrets via `wrangler secret put`.
-		"CF_ACCESS_AUD": "",
-		"CF_ACCESS_TEAM_DOMAIN": "",
-		"DISCORD_WEBHOOK_URL": "",
+		"CF_ACCESS_AUD": "f33e98d01494166b8dc6e631b0339384d207a9f47788561b47dab5985e5a1a9f",
+		"CF_ACCESS_TEAM_DOMAIN": "nurodev.cloudflareaccess.com",
 		"DRY_RUN": "1",
-		"ENCRYPTION_KEY": "",
 	},
 }
