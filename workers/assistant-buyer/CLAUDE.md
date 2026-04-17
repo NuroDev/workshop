@@ -107,7 +107,7 @@ Run from **this worker's directory** unless otherwise noted.
 
 1. `bun install` (from the repo root).
 2. From root: `bun run typecheck && bun run test && bun run check` — all three must be green.
-3. `wrangler d1 create assistant-buyer` → copy the returned `database_id` into `wrangler.jsonc`.
+3. `wrangler d1 create assistant-buyer-data` → copy the returned `database_id` into `wrangler.jsonc`.
 4. `bun run db:migrate:prod` — apply migrations to production D1.
 5. Set secrets:
     - `wrangler secret put ENCRYPTION_KEY` — value from `openssl rand -base64 32`, store a backup somewhere safe. **Rotating this key requires re-entering every checkout profile.**

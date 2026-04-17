@@ -8,7 +8,7 @@
 		{
 			"binding": "DB",
 			"database_id": "00000000-0000-0000-0000-000000000000",
-			"database_name": "assistant-buyer",
+			"database_name": "assistant-buyer-data",
 			"migrations_dir": "./src/db/migrations",
 			"migrations_table": "__drizzle_migrations",
 		},
