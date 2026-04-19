@@ -154,3 +154,7 @@ routeTree.gen.ts
 
 # macOS
 .DS_Store
+
+# Rust
+target/
+*.rs.bk

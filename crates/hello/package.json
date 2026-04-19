@@ -1,0 +1,12 @@
+{
+	"name": "@crates/hello",
+	"private": true,
+	"scripts": {
+		"build": "cargo build --release -p hello",
+		"check": "cargo fmt --check -p hello && cargo clippy -p hello -- -D warnings",
+		"format": "cargo fmt -p hello",
+		"lint": "cargo clippy --fix --allow-dirty -p hello",
+		"test": "cargo test -p hello",
+		"typecheck": "cargo check -p hello"
+	}
+}
