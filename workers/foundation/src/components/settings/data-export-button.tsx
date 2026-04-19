@@ -62,7 +62,7 @@ export function DataExportButton({ exports }: DataExportButtonProps): JSX.Elemen
 					aria-hidden
 					className='border-text-muted/40 border-t-accent h-3 w-3 animate-spin rounded-full border-2'
 				/>
-				<span>Preparing export\u2026</span>
+				<span>Preparing export</span>
 			</div>
 		);
 
