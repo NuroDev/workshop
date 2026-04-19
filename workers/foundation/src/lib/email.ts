@@ -31,29 +31,25 @@ interface SendEmailOptions {
  *
  * @param options - Subject, template, and recipient for the outgoing message; see {@link SendEmailOptions}.
  *
- * @returns A `Result` resolving to the email's `messageId` on success, or the underlying `Error` on failure.
+ * @returns A `Result` that is `Ok` on success, or carries the underlying `Error` on failure.
  */
 export async function sendEmail({
 	subject,
 	template,
 	to,
-}: SendEmailOptions): Promise<Result<{ messageId: string }, Error>> {
+}: SendEmailOptions): Promise<Result<void, Error>> {
 	return Result.tryPromise(async () => {
 		const [html, text] = await Promise.all([
 			render(template),
 			render(template, { plainText: true }),
 		]);
 
-		const { messageId } = await env.EMAIL.send({
+		await env.EMAIL.send({
 			from: FROM_ADDRESS,
 			html,
 			subject,
 			text,
 			to,
 		});
-
-		return {
-			messageId,
-		};
 	});
 }
