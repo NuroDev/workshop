@@ -62,5 +62,11 @@
 		"binding": "METADATA",
 	},
 	"worker_loaders": [],
-	"workflows": [],
+	"workflows": [
+		{
+			"binding": "DATA_EXPORT_WORKFLOW",
+			"class_name": "DataExportWorkflow",
+			"name": "data-export",
+		},
+	],
 }

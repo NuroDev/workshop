@@ -1,5 +1,5 @@
 import { passkey } from '@better-auth/passkey';
-import { betterAuth, type ModelNames } from 'better-auth';
+import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { twoFactor } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
@@ -10,17 +10,8 @@ import { ChangeEmail } from '~/emails/change-email';
 import { PasswordResetEmail } from '~/emails/password-reset';
 import { VerifyEmail } from '~/emails/verify-email';
 import { sendEmail } from '~/lib/email';
-import { deleteUserAvatars } from '~/lib/storage';
-
-const MODEL_ID_PREFIX_MAP = {
-	account: 'acc',
-	passkey: 'pk',
-	'rate-limit': 'rl',
-	session: 'ses',
-	twoFactor: 'tf',
-	user: 'usr',
-	verification: 'ver',
-} satisfies Partial<Record<ModelNames, string>>;
+import { ID_PREFIXES } from '~/lib/id-prefixes';
+import { deleteUserAvatars, deleteUserDataExports } from '~/lib/storage';
 
 export function getAuth() {
 	const baseURL = env.BETTER_AUTH_URL;
@@ -30,11 +21,9 @@ export function getAuth() {
 		advanced: {
 			database: {
 				generateId: ({ model }) => {
-					const id = nanoid();
-					if (!(model in MODEL_ID_PREFIX_MAP)) return id;
+					if (!(model in ID_PREFIXES)) return nanoid();
 
-					const prefix =
-						MODEL_ID_PREFIX_MAP[model as keyof typeof MODEL_ID_PREFIX_MAP];
+					const prefix = ID_PREFIXES[model as keyof typeof ID_PREFIXES];
 					return `${prefix}_${nanoid()}`;
 				},
 			},
@@ -92,7 +81,10 @@ export function getAuth() {
 			},
 			deleteUser: {
 				beforeDelete: async (user) => {
-					await deleteUserAvatars(user.id);
+					await Promise.all([
+						deleteUserAvatars(user.id),
+						deleteUserDataExports(user.id),
+					]);
 				},
 				enabled: true,
 			},

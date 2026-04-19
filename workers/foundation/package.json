@@ -29,6 +29,7 @@
 		"better-result": "catalog:",
 		"clsx": "^2.1.1",
 		"drizzle-orm": "catalog:",
+		"fflate": "^0.8.2",
 		"nanoid": "^5.1.9",
 		"passkey-authenticator-aaguids": "^1.0.3",
 		"qrcode": "^1.5.4",

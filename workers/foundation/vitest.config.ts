@@ -46,6 +46,10 @@ export default defineConfig(async () => {
 					TssClientCoreDistPath,
 					'fake-start-entry.js',
 				),
+				'#tanstack-start-plugin-adapters': path.resolve(
+					TssClientCoreDistPath,
+					'fake-entries/plugin-adapters.js',
+				),
 				'~': path.resolve(__dirname, 'src'),
 			},
 		},

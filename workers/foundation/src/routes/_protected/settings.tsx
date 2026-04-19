@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
 import { listPasskeys, listSessions } from '~/actions/auth.action';
+import { listRecentExports } from '~/actions/data-export.action';
 import ColorPaletteIcon from '~/assets/icons/color-palette.svg?react';
 import LockIcon from '~/assets/icons/lock.svg?react';
 import UserIcon from '~/assets/icons/user.svg?react';
@@ -12,6 +13,7 @@ import {
 	AvatarImage,
 	AvatarUpload,
 } from '~/components/settings/avatar-upload';
+import { DataExportButton } from '~/components/settings/data-export-button';
 import { DeleteAccountButton } from '~/components/settings/delete-account-button';
 import { PasskeyList } from '~/components/settings/passkey-list';
 import { ProfileEditor } from '~/components/settings/profile-editor';
@@ -27,12 +29,14 @@ import { cn } from '~/utils/cn';
 export const Route = createFileRoute('/_protected/settings')({
 	component: SettingsPage,
 	loader: async () => {
-		const [passkeys, sessionsData] = await Promise.all([
+		const [passkeys, sessionsData, exports] = await Promise.all([
 			listPasskeys(),
 			listSessions(),
+			listRecentExports(),
 		]);
 
 		return {
+			exports,
 			passkeys,
 			sessionsData,
 		};
@@ -40,7 +44,7 @@ export const Route = createFileRoute('/_protected/settings')({
 });
 
 function SettingsPage(): JSX.Element {
-	const { passkeys, sessionsData } = Route.useLoaderData();
+	const { exports, passkeys, sessionsData } = Route.useLoaderData();
 	const { session } = Route.useRouteContext();
 
 	return (
@@ -134,11 +138,19 @@ function SettingsPage(): JSX.Element {
 				description='Account management and other advanced options'
 				icon={<WrenchIcon className='h-5 w-5' />}
 				title='Advanced'>
-				<SettingsSection
-					action={<DeleteAccountButton />}
-					description='Permanently delete your account and all associated data. This cannot be undone.'
-					title='Delete account'
-				/>
+				<div className='space-y-6'>
+					<SettingsSection
+						action={<DataExportButton exports={exports} />}
+						description='Download a zip of all personal data we hold about your account. Links are emailed to you and expire after 7 days.'
+						title='Export your data'
+					/>
+
+					<SettingsSection
+						action={<DeleteAccountButton />}
+						description='Permanently delete your account and all associated data. This cannot be undone.'
+						title='Delete account'
+					/>
+				</div>
 			</SettingsGroup>
 		</div>
 	);

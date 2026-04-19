@@ -15,6 +15,24 @@ CREATE TABLE `account` (
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
+CREATE TABLE `data_export` (
+	`completed_at` integer,
+	`created_at` integer NOT NULL,
+	`download_token` text,
+	`error_message` text,
+	`expires_at` integer NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`r2_key` text,
+	`size_bytes` integer,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`user_id` text NOT NULL,
+	`workflow_instance_id` text,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `data_export_download_token_unique` ON `data_export` (`download_token`);--> statement-breakpoint
+CREATE INDEX `data_export_user_created_idx` ON `data_export` (`user_id`,`created_at`);--> statement-breakpoint
+CREATE UNIQUE INDEX `data_export_user_active_idx` ON `data_export` (`user_id`) WHERE "data_export"."status" IN ('pending', 'running');--> statement-breakpoint
 CREATE TABLE `passkey` (
 	`aaguid` text,
 	`backed_up` integer DEFAULT false NOT NULL,

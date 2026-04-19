@@ -12,3 +12,17 @@ export async function deleteUserAvatars(userId: string): Promise<void> {
 	if (list.objects.length === 0) return;
 	await env.BLOB_ASSETS.delete(list.objects.map((object) => object.key));
 }
+
+/**
+ * Delete every data-export zip stored for the given user.
+ *
+ * Called during account deletion so that R2 isn't left holding a full bundle
+ * of the deleted user's personal data — the DB cascade drops the rows but not
+ * the objects they point at.
+ */
+export async function deleteUserDataExports(userId: string): Promise<void> {
+	const prefix = `exports/${userId}/`;
+	const list = await env.BLOB_ASSETS.list({ prefix });
+	if (list.objects.length === 0) return;
+	await env.BLOB_ASSETS.delete(list.objects.map((object) => object.key));
+}
