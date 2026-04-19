@@ -120,7 +120,7 @@ export class DataExportWorkflow extends WorkflowEntrypoint<
 				async () => {
 					const url = `${this.env.BETTER_AUTH_URL}/api/export/${token}`;
 					const result = await sendEmail({
-						subject: 'Your App Worker data export is ready',
+						subject: 'Your data export is ready',
 						template: DataExportReadyEmail({
 							expiresAt: new Date(expiresAtMs),
 							name: userName,

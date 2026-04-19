@@ -11,7 +11,7 @@ export interface PasswordResetEmailProps {
 export function PasswordResetEmail({ email, url }: PasswordResetEmailProps): JSX.Element {
 	return (
 		<EmailLayout
-			preview='Reset your App Worker password'
+			preview='Reset your password'
 			title='Reset your password'>
 			<Heading className='mt-0 mb-4 text-xl font-semibold text-gray-900'>
 				Reset your password

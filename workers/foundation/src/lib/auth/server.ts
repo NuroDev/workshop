@@ -35,7 +35,7 @@ export function getAuth() {
 			requireEmailVerification: true,
 			sendResetPassword: async ({ url, user }) => {
 				await sendEmail({
-					subject: 'Reset your App Worker password',
+					subject: 'Reset your password',
 					template: PasswordResetEmail({ email: user.email, url }),
 					to: user.email,
 				});
@@ -59,7 +59,7 @@ export function getAuth() {
 			}),
 			tanstackStartCookies(),
 			twoFactor({
-				issuer: 'App Worker',
+				issuer: 'Foundation',
 			}),
 		],
 		secret: env.BETTER_AUTH_SECRET,

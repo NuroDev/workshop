@@ -22,7 +22,7 @@ export function DataExportReadyEmail({
 
 	return (
 		<EmailLayout
-			preview='Your App Worker data export is ready to download'
+			preview='Your data export is ready to download'
 			title='Your data export is ready'>
 			<Heading className='mt-0 mb-4 text-xl font-semibold text-gray-900'>
 				Your data export is ready

@@ -17,8 +17,8 @@ export function VerifyEmail({ name, url }: VerifyEmailProps): JSX.Element {
 				Welcome, {name}
 			</Heading>
 			<Text className='mt-0 mb-4 text-sm leading-5.5 text-gray-700'>
-				Thanks for signing up for App Worker. Confirm your email address to finish
-				setting up your account.
+				Thanks for signing up! Confirm your email address to finish setting up
+				your account.
 			</Text>
 			<Button
 				className='inline-block rounded-md bg-gray-900 px-5 py-2.5 text-sm font-medium text-white no-underline'

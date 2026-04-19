@@ -33,7 +33,7 @@ const app = new OpenAPIHono()
 	)
 	.doc('/spec.json', (c) => ({
 		info: {
-			title: 'App Worker | Example Project',
+			title: 'Foundation | Example Project',
 			version: '1.0.0',
 		},
 		openapi: '3.2.0',

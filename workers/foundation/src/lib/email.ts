@@ -3,7 +3,7 @@ import { Result } from 'better-result';
 import { env } from 'cloudflare:workers';
 import type { ReactElement } from 'react';
 
-const FROM_ADDRESS = 'App Worker <noreply@mail.nuro.dev>';
+const FROM_ADDRESS = 'Foundation <noreply@mail.nuro.dev>';
 
 interface SendEmailOptions {
 	/**

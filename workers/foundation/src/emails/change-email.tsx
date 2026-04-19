@@ -18,7 +18,7 @@ export function ChangeEmail({ newEmail, oldEmail, url }: ChangeEmailProps): JSX.
 				Confirm your new email
 			</Heading>
 			<Text className='mt-0 mb-4 text-sm leading-5.5 text-gray-700'>
-				We received a request to change the email on your App Worker account from{' '}
+				We received a request to change the email on your account from{' '}
 				<strong>{oldEmail}</strong> to <strong>{newEmail}</strong>. Confirm the
 				change by clicking below.
 			</Text>

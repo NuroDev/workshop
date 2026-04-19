@@ -29,7 +29,7 @@ export function EmailLayout({ children, preview, title }: EmailLayoutProps): JSX
 					<Container className='mx-auto max-w-140 rounded-lg bg-white p-8'>
 						<Section>
 							<Text className='m-0 text-lg font-semibold text-gray-900'>
-								App Worker
+								Foundation
 							</Text>
 						</Section>
 						<Hr className='my-6 border-gray-200' />
