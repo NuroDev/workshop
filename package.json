@@ -24,6 +24,7 @@
 			"zod": "^4.3.6"
 		},
 		"packages": [
+			"./crates/*",
 			"./packages/*",
 			"./packages/@nurodev/*",
 			"./packages/@valor/*",
@@ -33,6 +34,7 @@
 	"scripts": {
 		"build": "turbo run build",
 		"build:foundation": "turbo run --filter '@workers/foundation' build",
+		"build:rust": "turbo run --filter '@crates/*' build",
 		"build:site": "turbo run --filter '@workers/site' build",
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
@@ -44,6 +46,7 @@
 		"format": "oxfmt",
 		"lint": "oxlint --fix",
 		"test": "vitest run",
+		"test:rust": "turbo run --filter '@crates/*' test",
 		"typecheck": "turbo run typecheck"
 	},
 	"devDependencies": {
