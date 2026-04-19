@@ -26,6 +26,7 @@
       "devDependencies": {
         "@cloudflare/workers-types": "catalog:",
         "@vitest/coverage-v8": "catalog:",
+        "msw": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
@@ -35,6 +36,7 @@
       "name": "@nurodev/worker-utils",
       "version": "0.0.1",
       "devDependencies": {
+        "@cloudflare/vitest-pool-workers": "catalog:",
         "@cloudflare/workers-types": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "tsdown": "catalog:",
@@ -49,8 +51,10 @@
         "drizzle-orm": "catalog:",
       },
       "devDependencies": {
+        "@vitest/coverage-v8": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
     "packages/@valor/parser": {
@@ -183,7 +187,9 @@
         "typescript": "catalog:",
       },
       "devDependencies": {
+        "@vitest/coverage-v8": "catalog:",
         "vite": "^7.3.2",
+        "vitest": "catalog:",
         "wrangler": "catalog:",
       },
     },
