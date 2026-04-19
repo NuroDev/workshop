@@ -29,6 +29,8 @@ interface SendEmailOptions {
  * dispatches the message via `env.EMAIL.send()`. Errors from rendering or
  * sending are captured in the returned `Result` rather than thrown.
  *
+ * @param options - Subject, template, and recipient for the outgoing message; see {@link SendEmailOptions}.
+ *
  * @returns A `Result` resolving to the email's `messageId` on success, or the underlying `Error` on failure.
  */
 export async function sendEmail({

@@ -37,6 +37,12 @@ interface R2ListBucket {
  *
  * Uses explicit column selection — never a bare `select()` — so that a future
  * schema change adding a sensitive column cannot accidentally leak into an export.
+ *
+ * @param database - Drizzle client used to read the user's rows from D1.
+ * @param bucket - R2 bucket used to list avatar object keys under `avatars/{userId}/`.
+ * @param userId - ID of the user whose data is being exported.
+ *
+ * @returns Sanitised snapshot of the user's portable data, ready to be zipped.
  */
 export async function gatherUserData(
 	database: typeof DbClient,
@@ -178,6 +184,11 @@ const MANIFEST_ENTRIES = [
  * We use fflate's async `zip` with compression level 0 — most of the payload
  * is JSON (tiny) or already-compressed image bytes (avatars), so deflate just
  * burns CPU for marginal savings.
+ *
+ * @param data - Gathered user data to serialise into the zip's JSON entries.
+ * @param avatarBytes - Map of R2 avatar object key → raw bytes, keyed to `data.avatarKeys`.
+ * @param meta - Export identity stamped into the zip's `manifest.json`.
+ * @returns The fully-formed zip archive as a single `Uint8Array`.
  */
 export async function buildExportZip(
 	data: GatheredUserData,
@@ -235,7 +246,7 @@ function buildReadme(generatedAt: Date): string {
 		(entry) => `  - ${entry.path} — ${entry.description}`,
 	).join('\n');
 
-	return `Your App Worker data export
+	return `Your Foundation data export
 ==========================
 
 Generated: ${generatedAt.toISOString()}
@@ -294,6 +305,11 @@ async function hmacKey(secret: string): Promise<CryptoKey> {
  * Storing the whole string in `data_export.download_token` lets the download
  * route look up by the unique index. The HMAC is re-verified before streaming,
  * so a forged or tampered token can't ride on a lucky DB match.
+ *
+ * @param secret - Server-side signing secret; must match the one used for verification.
+ * @param exportId - ID of the export row this token authorises.
+ * @param expiresAtMs - Absolute expiry as a Unix epoch in milliseconds.
+ * @returns The fully-formed `v1.<...>` token string.
  */
 export async function signDownloadToken(
 	secret: string,
@@ -327,6 +343,11 @@ export interface VerifiedToken {
  * Verify a token's HMAC and expiry. Returns the decoded claim on success,
  * or `null` on any parse / signature / expiry failure. Constant-time compare
  * via `crypto.subtle.verify`.
+ *
+ * @param secret - Signing secret; must match the one passed to `signDownloadToken`.
+ * @param token - The full `v1.<...>` token string to verify.
+ * @param now - Current time in ms used for the expiry check; defaults to `Date.now()` — override in tests.
+ * @returns The decoded `{ exportId, expiresAtMs }` claim, or `null` if the token is invalid or expired.
  */
 export async function verifyDownloadToken(
 	secret: string,
