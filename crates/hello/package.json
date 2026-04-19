@@ -2,11 +2,11 @@
 	"name": "@crates/hello",
 	"private": true,
 	"scripts": {
-		"build": "cargo build --release -p hello",
-		"check": "cargo fmt --check -p hello && cargo clippy -p hello -- -D warnings",
+		"build": "cargo build --release --target-dir ./target -p hello",
+		"check": "cargo fmt --check -p hello && cargo clippy --target-dir ./target -p hello -- -D warnings",
 		"format": "cargo fmt -p hello",
-		"lint": "cargo clippy --fix --allow-dirty -p hello",
-		"test": "cargo test -p hello",
-		"typecheck": "cargo check -p hello"
+		"lint": "cargo clippy --fix --allow-dirty --target-dir ./target -p hello",
+		"test": "cargo test --target-dir ./target -p hello",
+		"typecheck": "cargo check --target-dir ./target -p hello"
 	}
 }
