@@ -37,5 +37,3 @@ export function PasswordResetEmail({ email, url }: PasswordResetEmailProps): JSX
 		</EmailLayout>
 	);
 }
-
-export default PasswordResetEmail;

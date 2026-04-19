@@ -36,5 +36,3 @@ export function VerifyEmail({ name, url }: VerifyEmailProps): JSX.Element {
 		</EmailLayout>
 	);
 }
-
-export default VerifyEmail;

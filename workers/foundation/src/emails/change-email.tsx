@@ -38,5 +38,3 @@ export function ChangeEmail({ newEmail, oldEmail, url }: ChangeEmailProps): JSX.
 		</EmailLayout>
 	);
 }
-
-export default ChangeEmail;

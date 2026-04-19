@@ -54,5 +54,3 @@ export function DataExportReadyEmail({
 		</EmailLayout>
 	);
 }
-
-export default DataExportReadyEmail;
