@@ -2,7 +2,7 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { z } from 'zod';
 
-const app = new OpenAPIHono()
+const app = new OpenAPIHono<{ Bindings: Env }>()
 	.basePath('/api/v1/')
 	.openapi(
 		createRoute({
@@ -47,6 +47,6 @@ const app = new OpenAPIHono()
 
 export class ApiWorker extends WorkerEntrypoint {
 	async fetch(request: Request): Promise<Response> {
-		return await app.fetch(request);
+		return await app.fetch(request, this.env, this.ctx);
 	}
 }
