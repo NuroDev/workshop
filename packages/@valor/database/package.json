@@ -31,13 +31,18 @@
 	"scripts": {
 		"build": "tsdown",
 		"dev": "tsdown --watch",
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"test:watch": "vitest",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"drizzle-orm": "catalog:"
 	},
 	"devDependencies": {
+		"@vitest/coverage-v8": "catalog:",
 		"tsdown": "catalog:",
-		"typescript": "catalog:"
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }
