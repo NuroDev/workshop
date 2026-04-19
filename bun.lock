@@ -98,8 +98,8 @@
         "vitest": "catalog:",
       },
     },
-    "workers/app-worker": {
-      "name": "@workers/app-worker",
+    "workers/foundation": {
+      "name": "@workers/foundation",
       "dependencies": {
         "@base-ui/react": "^1.4.0",
         "@better-auth/passkey": "^1.6.5",
@@ -1083,7 +1083,7 @@
 
     "@vscode/l10n": ["@vscode/l10n@0.0.18", "", {}, "sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ=="],
 
-    "@workers/app-worker": ["@workers/app-worker@workspace:workers/app-worker"],
+    "@workers/foundation": ["@workers/foundation@workspace:workers/foundation"],
 
     "@workers/site": ["@workers/site@workspace:workers/site"],
 

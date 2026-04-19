@@ -12,7 +12,7 @@ export const uploadAvatar = createServerFn({ method: 'POST' })
 
 		const key = `avatars/${session.user.id}/${Date.now()}-${file.name}`;
 
-		await env.R2_BUCKET.put(key, file.stream(), {
+		await env.BLOB_ASSETS.put(key, file.stream(), {
 			httpMetadata: {
 				contentType: file.type,
 			},
@@ -29,6 +29,6 @@ export const removeAvatar = createServerFn({ method: 'POST' }).handler(async () 
 
 	if (image && image.startsWith('/api/avatar/')) {
 		const key = image.replace('/api/avatar/', '');
-		await env.R2_BUCKET.delete(key);
+		await env.BLOB_ASSETS.delete(key);
 	}
 });

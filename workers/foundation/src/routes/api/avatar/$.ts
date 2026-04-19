@@ -13,7 +13,7 @@ export const Route = createFileRoute('/api/avatar/$')({
 						status: 404,
 					});
 
-				const object = await env.R2_BUCKET.get(key);
+				const object = await env.BLOB_ASSETS.get(key);
 				if (!object)
 					return new Response('Not found', {
 						status: 404,

@@ -29,7 +29,7 @@ export default defineConfig(async () => {
 							path: 'src/db/migrations',
 						},
 					},
-					r2Buckets: ['R2_BUCKET'],
+					r2Buckets: ['BLOB_ASSETS'],
 				},
 				wrangler: {
 					configPath: './wrangler.jsonc',

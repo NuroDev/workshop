@@ -8,7 +8,7 @@ import { env } from 'cloudflare:workers';
  */
 export async function deleteUserAvatars(userId: string): Promise<void> {
 	const prefix = `avatars/${userId}/`;
-	const list = await env.R2_BUCKET.list({ prefix });
+	const list = await env.BLOB_ASSETS.list({ prefix });
 	if (list.objects.length === 0) return;
-	await env.R2_BUCKET.delete(list.objects.map((object) => object.key));
+	await env.BLOB_ASSETS.delete(list.objects.map((object) => object.key));
 }

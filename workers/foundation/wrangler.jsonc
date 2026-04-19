@@ -1,14 +1,14 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "app-worker",
+	"name": "foundation",
 	"main": "src/worker.ts",
 	"compatibility_date": "2026-04-03",
 	"compatibility_flags": ["nodejs_compat"],
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "app-worker-data",
-			"database_id": "a2f551e3-e056-4d63-9274-223a7bce425b",
+			"database_name": "foundation-data",
+			"database_id": "65f20388-f5c2-49dc-b5dc-6d48e282958c",
 			"migrations_dir": "src/db/migrations",
 		},
 	],
@@ -36,8 +36,8 @@
 	},
 	"r2_buckets": [
 		{
-			"binding": "R2_BUCKET",
-			"bucket_name": "app-worker-assets",
+			"binding": "BLOB_ASSETS",
+			"bucket_name": "foundation-assets",
 		},
 	],
 	"send_email": [
@@ -48,7 +48,7 @@
 	"routes": [
 		{
 			"custom_domain": true,
-			"pattern": "app-worker.nuro.dev",
+			"pattern": "foundation.nuro.dev",
 		},
 	],
 	"secrets": {

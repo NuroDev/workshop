@@ -1,5 +1,5 @@
 {
-	"name": "@workers/app-worker",
+	"name": "@workers/foundation",
 	"private": true,
 	"type": "module",
 	"scripts": {
