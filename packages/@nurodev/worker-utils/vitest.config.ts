@@ -9,7 +9,15 @@ export default defineConfig({
 			main: path.resolve(__dirname, './__tests__/test-worker.ts'),
 			miniflare: {
 				compatibilityDate: '2026-04-01',
-				compatibilityFlags: ['nodejs_compat'],
+				compatibilityFlags: [
+					'enable_nodejs_fs_module',
+					'enable_nodejs_http_modules',
+					'enable_nodejs_perf_hooks_module',
+					'enable_nodejs_process_v2',
+					'enable_nodejs_tty_module',
+					'enable_nodejs_v8_module',
+					'nodejs_compat',
+				],
 			},
 		}),
 	],

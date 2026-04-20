@@ -23,6 +23,14 @@ export default defineConfig(async () => {
 						BETTER_AUTH_URL: 'http://localhost:3000',
 						TEST_MIGRATIONS: migrations,
 					},
+					compatibilityFlags: [
+						'enable_nodejs_fs_module',
+						'enable_nodejs_http_modules',
+						'enable_nodejs_perf_hooks_module',
+						'enable_nodejs_process_v2',
+						'enable_nodejs_tty_module',
+						'enable_nodejs_v8_module',
+					],
 					d1Databases: ['DB'],
 					d1Migrations: {
 						DB: {
