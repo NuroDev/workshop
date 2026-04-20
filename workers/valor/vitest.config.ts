@@ -17,6 +17,14 @@ export default defineConfig(async () => {
 						DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/test/test',
 						TEST_MIGRATIONS: migrations,
 					},
+					compatibilityFlags: [
+						'enable_nodejs_fs_module',
+						'enable_nodejs_http_modules',
+						'enable_nodejs_perf_hooks_module',
+						'enable_nodejs_process_v2',
+						'enable_nodejs_tty_module',
+						'enable_nodejs_v8_module',
+					],
 					d1Databases: ['DB'],
 				},
 				wrangler: {
