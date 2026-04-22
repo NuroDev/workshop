@@ -12,7 +12,7 @@
 		"dev": "wrangler dev --test-scheduled",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"typecheck": "tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
+		"typecheck": "tsgo --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
 	},
 	"dependencies": {
 		"@hono/zod-openapi": "^1.2.3",

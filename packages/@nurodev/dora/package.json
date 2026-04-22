@@ -17,7 +17,7 @@
 		"dev": "tsdown --watch",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsgo --noEmit"
 	},
 	"dependencies": {
 		"discord-api-types": "0.38.47",
