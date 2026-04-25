@@ -11,7 +11,6 @@ export function OGPost({ post }: OGPostProps): JSX.Element {
 		<div
 			style={{ fontFamily: 'Inter' }}
 			tw='flex h-full w-full flex-col justify-between border-blue-600 border-b-[3rem] bg-white p-8'>
-
 			<div tw='flex w-full grow flex-col justify-end rounded-xl p-4 pr-8'>
 				<h1 tw='font-bold text-8xl text-gray-900'>{post.data.title}</h1>
 

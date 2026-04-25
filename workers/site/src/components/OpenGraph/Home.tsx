@@ -7,7 +7,6 @@ export function OGHome(): JSX.Element {
 		<div
 			style={{ fontFamily: 'Inter' }}
 			tw='flex h-full w-full flex-col justify-between border-blue-600 border-b-[3rem] bg-white p-8'>
-
 			<div tw='flex h-full flex-col rounded-xl'>
 				<div tw='m-8 flex w-full grow flex-col justify-end rounded-xl p-4 pr-8'>
 					<img
