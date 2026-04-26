@@ -19,6 +19,16 @@ export interface ParsedMatchesTeam {
  */
 export interface ParsedMatchesItem {
 	/**
+	 * Event display name (e.g. `"VCT 2026: Pacific Kickoff"`),
+	 * or `null` if no event label is present.
+	 */
+	eventName: string | null;
+	/**
+	 * Event series/phase label (e.g. `"Regular Phase\u2013Week 3"`),
+	 * or `null` if no series label is present.
+	 */
+	eventSeries: string | null;
+	/**
 	 * VLR.gg match ID
 	 */
 	id: number;
