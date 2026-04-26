@@ -5,7 +5,7 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import { DYNAMIC_WORKER_SOURCE } from '~/dynamic-worker-source';
+import dynamicWorkerSource from '~/workers/renderer.worker?raw';
 
 interface FrameResult {
 	durationMs: number;
@@ -15,9 +15,9 @@ interface FrameResult {
 	sizeBytes: number;
 }
 
-export interface FrameRenderWorkflowParams {}
+interface FrameRenderWorkflowParams {}
 
-export interface FrameRenderWorkflowResult {
+interface FrameRenderWorkflowResult {
 	fps: number;
 	frameCount: number;
 	results: Array<FrameResult>;
@@ -43,9 +43,7 @@ export class FrameRenderWorkflow extends WorkflowEntrypoint<
 
 		const { mainModule, modules } = await createWorker({
 			externals: ['./nolan.wasm'],
-			files: {
-				'src/index.ts': DYNAMIC_WORKER_SOURCE,
-			},
+			files: { 'src/index.ts': dynamicWorkerSource },
 		});
 
 		const workerCode = {
@@ -54,7 +52,9 @@ export class FrameRenderWorkflow extends WorkflowEntrypoint<
 			mainModule,
 			modules: {
 				...modules,
-				'./nolan.wasm': { wasm: wasmBytes },
+				'./nolan.wasm': {
+					wasm: wasmBytes,
+				},
 			},
 		} satisfies WorkerLoaderWorkerCode;
 
