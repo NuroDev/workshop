@@ -1,0 +1,354 @@
+import { parseMatch } from '@valor/parser';
+import type { ParsedMatch as Match } from '@valor/parser/types';
+import { client as vlr } from '@valor/vlr-client';
+import {
+	WorkflowEntrypoint,
+	type WorkflowEvent,
+	type WorkflowStep,
+	type WorkflowStepConfig,
+} from 'cloudflare:workers';
+import {
+	type ActiveRoundInfo,
+	getActiveRoundInfo,
+	handleUpcomingMatch,
+	isMatchStale,
+	totalRoundsPlayed,
+} from '~/utils/match-tracker-helpers';
+
+type MatchTrackerHook = (match: Match) => void | Promise<void>;
+type MatchTrackerRoundUpdateHook = (
+	match: Match,
+	round: ActiveRoundInfo,
+) => void | Promise<void>;
+
+interface DefineMatchTrackerOptions {
+	/**
+	 * Advanced tuning options for the polling state machine.
+	 */
+	advanced?: {
+		/**
+		 * Maximum workflow lifetime in hours before force-stopping.
+		 *
+		 * @default 6 // hours
+		 */
+		maxLifetime?: number;
+
+		/**
+		 * Milliseconds after which a recently-passed scheduled start time
+		 * is still considered "recent" enough to poll immediately.
+		 *
+		 * @default 30 * 60 * 1000 // 30 minutes
+		 */
+		recentlyPassedThresholdMs?: number;
+
+		/**
+		 * Milliseconds after a scheduled start for a live match to be
+		 * considered stale/unreliable.
+		 *
+		 * @default 24 * 60 * 60 * 1000 // 1 day
+		 */
+		staleThresholdMs?: number;
+	};
+
+	/**
+	 * Lifecycle hooks fired as the match transitions through its states.
+	 */
+	hooks?: {
+		/**
+		 * Fires once when the match transitions to `completed`.
+		 */
+		onComplete?: MatchTrackerHook;
+
+		/**
+		 * Fires once when the match is confirmed delayed
+		 * (still `upcoming` past its scheduled start time).
+		 */
+		onDelayed?: MatchTrackerHook;
+
+		/**
+		 * Fires once for each round that completes while the match is `live`.
+		 *
+		 * The second argument carries the active `mapNumber`, the `roundNumber`
+		 * on that map, and `totalRounds` played across the series.
+		 */
+		onRoundUpdate?: MatchTrackerRoundUpdateHook;
+
+		/**
+		 * Fires once when the match transitions to `live`.
+		 */
+		onStart?: MatchTrackerHook;
+	};
+
+	/**
+	 * Milliseconds between poll iterations while a match is live.
+	 *
+	 * @default 15 * 1000 // 15 seconds
+	 */
+	interval?: number;
+
+	/**
+	 * Retry configuration applied to fetch steps.
+	 */
+	retries?: WorkflowStepConfig['retries'];
+
+	/**
+	 * Optional per-step timeout applied to fetch steps.
+	 */
+	timeout?: WorkflowStepConfig['timeout'];
+}
+
+type MatchTrackerResult =
+	| { data: Match; status: 'complete' }
+	| { data: null; status: 'max_poll_overrun' }
+	| { data: null; status: 'skipped' }
+	| { data: null; status: 'stale' };
+
+interface WorkflowParams {
+	matchId: number;
+}
+
+const DEFAULT_OPTIONS = {
+	advanced: {
+		maxLifetime: 6,
+		recentlyPassedThresholdMs: 30 * 60 * 1000,
+		staleThresholdMs: 24 * 60 * 60 * 1000,
+	},
+	interval: 15 * 1000,
+	retries: {
+		backoff: 'exponential',
+		delay: '5 seconds',
+		limit: 3,
+	},
+} satisfies DefineMatchTrackerOptions;
+
+const MAX_CONSECUTIVE_FAILURES = 5;
+
+/**
+ * Builds a `WorkflowEntrypoint` class that monitors a single VLR.gg match
+ * through its full lifecycle and invokes the supplied hooks on transitions.
+ */
+export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
+	const config = {
+		interval: options.interval ?? DEFAULT_OPTIONS.interval,
+		maxLifetime:
+			options.advanced?.maxLifetime ?? DEFAULT_OPTIONS.advanced.maxLifetime,
+		recentlyPassedThresholdMs:
+			options.advanced?.recentlyPassedThresholdMs ??
+			DEFAULT_OPTIONS.advanced.recentlyPassedThresholdMs,
+		staleThresholdMs:
+			options.advanced?.staleThresholdMs ??
+			DEFAULT_OPTIONS.advanced.staleThresholdMs,
+	};
+
+	const retryConfig: WorkflowStepConfig = {
+		retries: Object.assign({}, DEFAULT_OPTIONS.retries, options.retries),
+		...(options.timeout ? { timeout: options.timeout } : {}),
+	};
+
+	const onStart = options.hooks?.onStart;
+	const onRoundUpdate = options.hooks?.onRoundUpdate;
+	const onComplete = options.hooks?.onComplete;
+	const onDelayed = options.hooks?.onDelayed;
+
+	return class extends WorkflowEntrypoint<Env, WorkflowParams> {
+		public matchId: number | null = null;
+
+		private get _tag(): string {
+			return `[MatchTracker:${this.matchId}]`;
+		}
+
+		private async _fetchMatchData(matchId: number): Promise<Match> {
+			console.debug(`${this._tag} Fetching match`);
+
+			const response = await vlr('/:id', { id: String(matchId) });
+			if (!response.ok) {
+				throw new Error(
+					`VLR.gg API error: ${response.status} ${response.statusText}`,
+				);
+			}
+
+			const html = await response.text();
+			console.debug(`${this._tag} Received ${html.length} bytes`);
+
+			const result = parseMatch(html, matchId);
+			if (result.isErr()) throw result.error;
+
+			return result.value;
+		}
+
+		private async _fetchMatchDataSoft(matchId: number): Promise<Match | null> {
+			try {
+				return await this._fetchMatchData(matchId);
+			} catch (err) {
+				console.warn(
+					`${this._tag} Fetch failed (will retry next poll): ${err instanceof Error ? err.message : String(err)}`,
+				);
+				return null;
+			}
+		}
+
+		async run(
+			event: WorkflowEvent<WorkflowParams>,
+			step: WorkflowStep,
+		): Promise<MatchTrackerResult> {
+			this.matchId = event.payload.matchId;
+			console.debug(`${this._tag} Starting workflow`);
+
+			if (!Number.isFinite(config.interval) || config.interval <= 0) {
+				throw new Error(
+					`${this._tag} Invalid interval: ${config.interval} (must be a positive number of milliseconds)`,
+				);
+			}
+
+			const maxPollIterations = Math.floor(
+				(config.maxLifetime * 60 * 60 * 1000) / config.interval,
+			);
+
+			const match = await step.do('fetch-initial', retryConfig, async () =>
+				this._fetchMatchData(event.payload.matchId),
+			);
+			console.debug(
+				`${this._tag} Initial fetch complete — status: ${match.status}, maps: ${match.maps.length}`,
+			);
+
+			if (isMatchStale(match, config.staleThresholdMs)) {
+				console.debug(`${this._tag} Match is stale, cancelling`);
+				return { data: null, status: 'stale' };
+			}
+
+			if (match.status === 'completed') {
+				console.debug(`${this._tag} Match already completed`);
+				if (onComplete) await onComplete(match);
+				return { data: match, status: 'complete' };
+			}
+
+			let delayedCalled = false;
+			let startCalled = false;
+			let previousStatus = match.status;
+			let previousRoundCount =
+				match.status === 'live' ? totalRoundsPlayed(match) : 0;
+
+			if (match.status === 'upcoming') {
+				if (
+					onDelayed &&
+					match.scheduledAt &&
+					Date.now() - new Date(match.scheduledAt).getTime() >
+						config.recentlyPassedThresholdMs
+				) {
+					await onDelayed(match);
+					delayedCalled = true;
+				}
+
+				await handleUpcomingMatch(
+					step,
+					'initial',
+					match.scheduledAt,
+					this._tag,
+					config.recentlyPassedThresholdMs,
+				);
+			} else if (match.status === 'live') {
+				console.debug(`${this._tag} Match is already live, starting polling...`);
+				if (onStart) {
+					await onStart(match);
+					startCalled = true;
+				}
+			}
+
+			let consecutiveFailures = 0;
+
+			for (let i = 0; i < maxPollIterations; i++) {
+				const latest = await step.do(`fetch-${i}`, retryConfig, async () =>
+					this._fetchMatchDataSoft(event.payload.matchId),
+				);
+
+				if (latest === null) {
+					consecutiveFailures++;
+					console.warn(
+						`${this._tag} Poll ${i} — fetch returned null (consecutive failures: ${consecutiveFailures}/${MAX_CONSECUTIVE_FAILURES})`,
+					);
+
+					if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+						console.warn(
+							`${this._tag} Reached ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures, ending workflow`,
+						);
+						return { data: null, status: 'max_poll_overrun' };
+					}
+
+					await step.sleep(`poll-${i}`, config.interval);
+					continue;
+				}
+
+				consecutiveFailures = 0;
+
+				console.debug(
+					`${this._tag} Poll ${i} — status: ${latest.status}, maps: ${latest.maps.length}`,
+				);
+
+				if (isMatchStale(latest, config.staleThresholdMs)) {
+					console.debug(`${this._tag} Poll ${i} — match is stale, cancelling`);
+					return { data: null, status: 'stale' };
+				}
+
+				if (
+					previousStatus === 'upcoming' &&
+					latest.status === 'live' &&
+					!startCalled
+				) {
+					if (onStart) await onStart(latest);
+					startCalled = true;
+					previousRoundCount = totalRoundsPlayed(latest);
+				}
+
+				if (latest.status === 'completed') {
+					console.debug(`${this._tag} Match completed`);
+					if (onComplete) await onComplete(latest);
+					return { data: latest, status: 'complete' };
+				}
+
+				if (latest.status === 'upcoming') {
+					if (
+						onDelayed &&
+						!delayedCalled &&
+						latest.scheduledAt &&
+						Date.now() - new Date(latest.scheduledAt).getTime() >
+							config.recentlyPassedThresholdMs
+					) {
+						await onDelayed(latest);
+						delayedCalled = true;
+					}
+
+					await handleUpcomingMatch(
+						step,
+						String(i),
+						latest.scheduledAt,
+						this._tag,
+						config.recentlyPassedThresholdMs,
+					);
+					previousStatus = latest.status;
+					continue;
+				}
+
+				const currentRoundCount = totalRoundsPlayed(latest);
+				if (currentRoundCount > previousRoundCount) {
+					const activeRound = getActiveRoundInfo(latest);
+					console.debug(
+						`${this._tag} Round update — ${previousRoundCount} → ${currentRoundCount}`,
+					);
+					if (onRoundUpdate && activeRound) {
+						await onRoundUpdate(latest, activeRound);
+					}
+					previousRoundCount = currentRoundCount;
+				}
+
+				await step.sleep(`poll-${i}`, config.interval);
+				previousStatus = latest.status;
+			}
+
+			console.debug(
+				`${this._tag} Reached max poll iterations (${maxPollIterations}), ending workflow`,
+			);
+
+			return { data: null, status: 'max_poll_overrun' };
+		}
+	};
+}

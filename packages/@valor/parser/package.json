@@ -32,7 +32,6 @@
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
-		"@valor/database": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
 		"@vitest/coverage-v8": "catalog:",
 		"tsdown": "catalog:",
