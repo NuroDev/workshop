@@ -157,7 +157,7 @@ export function buildMatchCompleteEmbed(match: Match): DiscordEmbed {
 	};
 }
 
-export interface SendDiscordEmbedOptions {
+interface SendDiscordEmbedOptions {
 	/**
 	 * Mention `@here` in the message body so online channel members are pinged.
 	 * Defaults to `false`.
