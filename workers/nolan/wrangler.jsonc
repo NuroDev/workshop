@@ -1,7 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "nolan",
-	"main": "src/worker.ts",
+	"main": "src/index.ts",
 	"compatibility_date": "2026-04-03",
 	"compatibility_flags": ["nodejs_compat"],
 	"dev": {
