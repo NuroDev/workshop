@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 
+export { FrameUploader } from '~/workers/frame-uploader.worker';
 export { FrameRenderWorkflow } from '~/workflows/frame-render.workflow';
 
 const app = new Hono<{ Bindings: Env }>()

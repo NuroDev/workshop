@@ -48,6 +48,9 @@ export class FrameRenderWorkflow extends WorkflowEntrypoint<
 
 		const workerCode = {
 			compatibilityDate: COMPATIBILITY_DATE,
+			env: {
+				BUCKET: this.ctx.exports.FrameUploader({}),
+			},
 			globalOutbound: null,
 			mainModule,
 			modules: {
@@ -58,8 +61,7 @@ export class FrameRenderWorkflow extends WorkflowEntrypoint<
 			},
 		} satisfies WorkerLoaderWorkerCode;
 
-		const results: Array<FrameResult> = [];
-
+		const results = new Array<FrameResult>();
 		for (let batchStart = 0; batchStart < TOTAL_FRAMES; batchStart += BATCH_SIZE) {
 			const batchEnd = Math.min(batchStart + BATCH_SIZE, TOTAL_FRAMES);
 			const batchIndex = Math.floor(batchStart / BATCH_SIZE);
@@ -71,54 +73,32 @@ export class FrameRenderWorkflow extends WorkflowEntrypoint<
 					retries: { backoff: 'exponential', delay: '2 seconds', limit: 3 },
 					timeout: '5 minutes',
 				},
-				async (): Promise<Array<FrameResult>> => {
-					const promises = Array.from({ length: batchSize }, (_, i) => {
-						const frameIndex = batchStart + i;
-						const worker = this.env.LOADER.load(workerCode);
+				async (): Promise<Array<FrameResult>> =>
+					Promise.all(
+						Array.from({ length: batchSize }, async (_, i) => {
+							const frameIndex = batchStart + i;
 
-						return worker
-							.getEntrypoint()
-							.fetch('http://dynamic-worker/', {
-								body: JSON.stringify({
-									frameIndex,
-									totalFrames: TOTAL_FRAMES,
-									workerId: i,
-								}),
-								headers: { 'Content-Type': 'application/json' },
-								method: 'POST',
-							})
-							.then(async (res) => {
-								const frameBytes = await res.arrayBuffer();
-								const frameIdx = parseInt(
-									res.headers.get('X-Frame-Index') ?? '0',
-									10,
-								);
-								const sizeBytes = parseInt(
-									res.headers.get('X-Size-Bytes') ?? '0',
-									10,
-								);
-								const durationMs = parseFloat(
-									res.headers.get('X-Duration-Ms') ?? '0',
-								);
-								const hue = parseFloat(res.headers.get('X-Hue') ?? '0');
+							const workerStub = this.env.LOADER.load(workerCode);
+							const worker = workerStub.getEntrypoint();
 
-								const key = `frames/frame-${String(frameIdx).padStart(4, '0')}.png`;
-								await this.env.FRAMES_BUCKET.put(key, frameBytes, {
-									httpMetadata: { contentType: 'image/png' },
-								});
+							const response = await worker.fetch(
+								'http://dynamic-worker/',
+								{
+									body: JSON.stringify({
+										frameIndex,
+										totalFrames: TOTAL_FRAMES,
+										workerId: i,
+									}),
+									headers: {
+										'Content-Type': 'application/json',
+									},
+									method: 'POST',
+								},
+							);
 
-								return {
-									durationMs,
-									frameIndex: frameIdx,
-									hue,
-									key,
-									sizeBytes,
-								} satisfies FrameResult;
-							});
-					});
-
-					return Promise.all(promises);
-				},
+							return await response.json<FrameResult>();
+						}),
+					),
 			);
 
 			results.push(...batchResults);

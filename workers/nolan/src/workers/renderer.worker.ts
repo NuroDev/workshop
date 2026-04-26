@@ -1,9 +1,12 @@
 /**
- * Dynamic worker source code — canonical version with types.
- *
- * This file exists for IDE support. The actual source passed to
- * `@cloudflare/worker-bundler` is in `../dynamic-worker-source.ts`.
+ * Frame renderer worker — invoked dynamically by `FrameRenderWorkflow`
+ * via the Worker Loader binding. Uploads the rendered frame to R2 via
+ * an RPC service binding (`UPLOADER`) so the parent workflow doesn't
+ * have to round-trip the bytes.
  */
+
+import type { FrameUploader } from '~/workers/frame-uploader.worker';
+
 import nolanWasm from './nolan.wasm';
 
 interface FrameRequest {
@@ -12,15 +15,26 @@ interface FrameRequest {
 	workerId: number;
 }
 
+interface FrameResponse {
+	durationMs: number;
+	frameIndex: number;
+	hue: number;
+	key: string;
+	sizeBytes: number;
+}
+
+interface RendererEnv {
+	BUCKET: FrameUploader;
+}
+
 const instance = new WebAssembly.Instance(nolanWasm);
 const generateFrame = instance.exports.generate_frame as (hue: number) => number;
 const getResultPtr = instance.exports.get_result_ptr as () => number;
 const memory = instance.exports.memory as WebAssembly.Memory;
 
 export default {
-	async fetch(request: Request): Promise<Response> {
-		const { frameIndex, totalFrames, workerId } =
-			(await request.json()) as FrameRequest;
+	async fetch(request, env): Promise<Response> {
+		const { frameIndex, totalFrames } = await request.json<FrameRequest>();
 		const start = performance.now();
 
 		// Cycle through the full rainbow (0–360 degrees) across all frames
@@ -30,17 +44,17 @@ export default {
 		const ptr = getResultPtr();
 		const frameBytes = new Uint8Array(memory.buffer, ptr, len).slice();
 
+		const key = `frames/frame-${String(frameIndex).padStart(4, '0')}.png`;
+		await env.BUCKET.put(key, frameBytes);
+
 		const durationMs = Math.round((performance.now() - start) * 100) / 100;
 
-		return new Response(frameBytes, {
-			headers: {
-				'Content-Type': 'image/png',
-				'X-Duration-Ms': String(durationMs),
-				'X-Frame-Index': String(frameIndex),
-				'X-Hue': String(Math.round(hue * 100) / 100),
-				'X-Size-Bytes': String(len),
-				'X-Worker-Id': String(workerId),
-			},
-		});
+		return Response.json({
+			durationMs,
+			frameIndex,
+			hue: Math.round(hue * 100) / 100,
+			key,
+			sizeBytes: len,
+		} satisfies FrameResponse);
 	},
-} satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler<RendererEnv>;
