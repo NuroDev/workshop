@@ -1,24 +1,23 @@
+import { env } from 'cloudflare:workers';
 import { scheduled } from '~/scheduled';
+import {
+	buildMatchCompleteEmbed,
+	buildMatchStartEmbed,
+	sendDiscordEmbed,
+} from '~/utils/discord';
 import { defineMatchTracker } from '~/utils/match-tracker';
 
 export const MatchTrackerWorkflow = defineMatchTracker({
 	hooks: {
 		onComplete: async (match) => {
-			console.log(`Match ${match.id} has completed`);
-		},
-		onDelayed: async (match) => {
-			console.log(`Match ${match.id} has been delayed`);
-		},
-		onRoundUpdate: async (match, round) => {
-			console.log(
-				`Match ${match.id} — map ${round.mapNumber} round ${round.roundNumber} (${round.totalRounds} total)`,
-			);
+			const embed = buildMatchCompleteEmbed(match);
+			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
 		},
 		onStart: async (match) => {
-			console.log(`Match ${match.id} has started`);
+			const embed = buildMatchStartEmbed(match);
+			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
 		},
 	},
-	interval: 10 * 1000,
 });
 
 export default {
