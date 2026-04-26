@@ -24,4 +24,11 @@
 			"binding": "LOADER",
 		},
 	],
+	"workflows": [
+		{
+			"binding": "RENDER_WORKFLOW",
+			"class_name": "FrameRenderWorkflow",
+			"name": "nolan-frame-render",
+		},
+	],
 }

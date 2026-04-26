@@ -136,6 +136,7 @@
       "dependencies": {
         "@cloudflare/worker-bundler": "^0.0.4",
         "@nolan/wasm": "workspace:*",
+        "hono": "catalog:",
       },
       "devDependencies": {
         "@cloudflare/vite-plugin": "catalog:",
