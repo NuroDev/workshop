@@ -15,7 +15,7 @@ export const MatchTrackerWorkflow = defineMatchTracker({
 		},
 		onStart: async (match) => {
 			const embed = buildMatchStartEmbed(match);
-			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
+			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed, { pingHere: true });
 		},
 	},
 });
