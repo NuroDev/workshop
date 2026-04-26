@@ -1,4 +1,7 @@
-import type { EventStatus } from '@valor/database/enums';
+/**
+ * Lifecycle status of an event
+ */
+export type EventStatus = 'upcoming' | 'ongoing' | 'completed';
 
 /**
  * A parsed date range with start and end `Date` objects,

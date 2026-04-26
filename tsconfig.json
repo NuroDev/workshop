@@ -7,6 +7,7 @@
 		"moduleResolution": "bundler",
 		"noUncheckedIndexedAccess": true,
 		"resolveJsonModule": true,
+		"skipLibCheck": true,
 		"strict": true,
 		"target": "ESNext",
 		"types": ["@total-typescript/ts-reset"]
