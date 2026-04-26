@@ -17,6 +17,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
+		"binaryen": "^129.0.0",
 		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}
