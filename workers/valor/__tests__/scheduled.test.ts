@@ -24,6 +24,9 @@ describe('scheduled', () => {
 			);
 
 		server.use(
+			http.get('https://www.vlr.gg/events', () =>
+				HttpResponse.html('<html><body></body></html>'),
+			),
 			http.get('https://www.vlr.gg/matches', () =>
 				HttpResponse.html('<html><body></body></html>'),
 			),

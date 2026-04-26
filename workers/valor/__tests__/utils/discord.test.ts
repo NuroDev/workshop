@@ -1,4 +1,4 @@
-import type { Match } from '@valor/workflows';
+import type { ParsedMatch as Match } from '@valor/parser/types';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -203,6 +203,45 @@ describe('sendDiscordEmbed', () => {
 			},
 			method: 'POST',
 		});
+	});
+
+	it('pings `@here` when pingHere is true', async () => {
+		let captured: { body: unknown } | null = null;
+		server.use(
+			http.post('https://discord.com/api/webhooks/test', async ({ request }) => {
+				captured = { body: await request.json() };
+				return new HttpResponse(null, { status: 204 });
+			}),
+		);
+
+		await sendDiscordEmbed(
+			'https://discord.com/api/webhooks/test',
+			{ title: 'Test' },
+			{ pingHere: true },
+		);
+
+		expect(captured!.body).toEqual({
+			allowed_mentions: { parse: ['everyone'] },
+			content: '@here',
+			embeds: [{ title: 'Test' }],
+		});
+	});
+
+	it('omits `content` and `allowed_mentions` when pingHere is unset', async () => {
+		let captured: { body: Record<string, unknown> } | null = null;
+		server.use(
+			http.post('https://discord.com/api/webhooks/test', async ({ request }) => {
+				captured = { body: (await request.json()) as Record<string, unknown> };
+				return new HttpResponse(null, { status: 204 });
+			}),
+		);
+
+		await sendDiscordEmbed('https://discord.com/api/webhooks/test', {
+			title: 'Test',
+		});
+
+		expect(captured!.body).not.toHaveProperty('content');
+		expect(captured!.body).not.toHaveProperty('allowed_mentions');
 	});
 
 	it('logs an error when the webhook response is not ok', async () => {
