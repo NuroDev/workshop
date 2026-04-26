@@ -1,8 +1,10 @@
 import { ScheduleController } from '@nurodev/worker-utils';
-import { scheduleMatches } from '~/utils/matches';
 
-export const scheduled = new ScheduleController()
-	//
-	.task('0 * * * *', async () => {
-		await scheduleMatches();
-	});
+export const scheduled = new ScheduleController().task('0 * * * *', async ({ env }) => {
+	await env.MATCH_TRACKER.createBatch([
+		{
+			id: `match-649783`,
+			params: { matchId: 649783 },
+		},
+	]);
+});

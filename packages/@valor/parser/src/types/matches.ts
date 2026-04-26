@@ -1,4 +1,4 @@
-import type { MatchStatus } from '@valor/database/enums';
+import type { MatchStatus } from '~/types/match';
 
 /**
  * Abbreviated team info as it appears in a match list entry
