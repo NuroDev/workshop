@@ -47,7 +47,10 @@
 		"lint": "oxlint --fix",
 		"test": "vitest run",
 		"test:rust": "turbo run --filter '@crates/*' test",
-		"typecheck": "turbo run typecheck"
+		"typecheck": "turbo run typecheck",
+		"versions:foundation": "wrangler versions upload --cwd ./workers/foundation/",
+		"versions:site": "wrangler versions upload --cwd ./workers/site/",
+		"versions:valor": "wrangler versions upload --cwd ./workers/valor/"
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
