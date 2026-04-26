@@ -29,7 +29,7 @@ All commands use **Bun** as the package manager.
 
 - **Static output** by default — most pages are prerendered at build time.
 - Server-rendered endpoints use `export const prerender = false` (e.g., `src/pages/universe.ts`).
-- The worker entrypoint (`src/worker.ts`) delegates to the Astro Cloudflare adapter handler and re-exports the `Universe` Durable Object class.
+- The worker entrypoint (`src/worker.ts`) delegates to the Astro Cloudflare adapter handler and re-exports the `Universe` and `Dora` Durable Object classes.
 
 ### Durable Object: Universe
 
@@ -40,9 +40,9 @@ A WebSocket-based Durable Object (`src/durable-objects/universe.ts`) that broadc
 3. DO alarm fires every 8s to broadcast new meteor waves to all connections
 4. Client hook (`src/hooks/use-universe.ts`) manages reconnection (3 retries) and auto-removes expired meteors
 
-### Waid Integration
+### Durable Object: Dora
 
-`src/hooks/waid.ts` — Preact hook that connects to an external `waid.nuro.dev` WebSocket for Discord presence data. Used by widget components to show real-time status.
+Discord presence integration via the `@nurodev/dora` package. The `Dora` Durable Object (`src/durable-objects/dora.ts`) extends `DoraListener` and uses the `DORA_DISCORD_BOT_TOKEN` env var. The `useDora` hook (`src/hooks/dora.ts`) connects to the `/presence` endpoint via WebSocket to stream real-time Discord presence data for widget components.
 
 ### Content Collections
 
@@ -54,7 +54,7 @@ Defined in `src/content.config.ts` using Astro's glob loader:
 
 ### OG Image Generation
 
-`src/utils/satori.ts` provides an `ImageResponse` helper (similar to `@vercel/og`) that renders Preact JSX → SVG (via satori) → PNG (via resvg). Used by `src/pages/og.png.ts` and `src/pages/posts/[...slug]/og.png.ts`. Loads fonts from Astro's built-in font system.
+`src/pages/og.png.ts` and `src/pages/posts/[...slug]/og.png.ts` call `@cf-wasm/og`'s `ImageResponse.async()` directly (Node entry point — these endpoints prerender at build time). Inter is loaded via `GoogleFont` per route at the weights each template uses.
 
 ### Key Conventions
 

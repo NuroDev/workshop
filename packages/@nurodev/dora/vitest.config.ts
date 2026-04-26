@@ -11,5 +11,6 @@ export default defineConfig({
 	test: {
 		include: ['__tests__/**/*.test.ts'],
 		name: '@nurodev/dora',
+		setupFiles: ['__tests__/setup.ts'],
 	},
 });
