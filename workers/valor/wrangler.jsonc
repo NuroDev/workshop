@@ -4,15 +4,6 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2026-02-12",
 	"compatibility_flags": ["nodejs_compat"],
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_id": "198712f0-3775-4551-a276-00c90b88616d",
-			"database_name": "valor-data",
-			"migrations_dir": "./src/db/migrations",
-			"migrations_table": "__drizzle_migrations",
-		},
-	],
 	"dev": {
 		"generate_types": true,
 	},
@@ -25,28 +16,13 @@
 			"enabled": true,
 		},
 	},
-	"ratelimits": [
-		{
-			"name": "RATE_LIMITER",
-			"namespace_id": "9393",
-			"simple": {
-				"limit": 1000,
-				"period": 60,
-			},
-		},
-	],
-	"route": {
-		"custom_domain": true,
-		"pattern": "valor.nuro.gg",
+	"secrets": {
+		"required": ["DISCORD_WEBHOOK_URL"],
 	},
 	"triggers": {
 		"crons": [
 			"0 * * * *", // Every hour
 		],
-	},
-	"vars": {
-		// TODO: This is a testing token & should be replaced once the project is made public
-		"API_TOKEN": "8cfc5243da58fe370c18619230579001",
 	},
 	"workflows": [
 		{

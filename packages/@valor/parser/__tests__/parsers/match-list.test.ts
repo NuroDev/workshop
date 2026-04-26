@@ -15,6 +15,8 @@ describe('parseMatchList', () => {
 
 		const [first, second] = items as [ParsedMatchesItem, ParsedMatchesItem];
 		expect(first).toMatchObject({
+			eventName: 'Challengers 2026: Brazil Gamers Club Stage 1',
+			eventSeries: 'Regular Phase\u2013Week 3',
 			id: 608883,
 			status: 'completed',
 			team1: {
@@ -29,6 +31,8 @@ describe('parseMatchList', () => {
 		expect(first.url).toContain('/608883/');
 
 		expect(second).toMatchObject({
+			eventName: 'Challengers 2026: Brazil Gamers Club Stage 1',
+			eventSeries: 'Regular Phase\u2013Week 3',
 			id: 608884,
 			team1: {
 				name: 'ELEVATE',
@@ -50,6 +54,8 @@ describe('parseMatchList', () => {
 
 		const [match] = items;
 		expect(match).toMatchObject({
+			eventName: 'Challengers 2026: North America ACE Stage 1',
+			eventSeries: 'Swiss Stage\u2013Round 7 (3-3)',
 			id: 620672,
 			status: 'live',
 			team1: {
