@@ -13,6 +13,7 @@ export function totalRoundsPlayed(match: Match): number {
 		total += map.team1Score.total ?? 0;
 		total += map.team2Score.total ?? 0;
 	}
+
 	return total;
 }
 
@@ -24,10 +25,12 @@ export interface ActiveRoundInfo {
 	 * 1-based map number that's currently being played.
 	 */
 	mapNumber: number;
+
 	/**
 	 * 1-based round number on the active map.
 	 */
 	roundNumber: number;
+
 	/**
 	 * Total rounds played across the entire series.
 	 */
@@ -44,7 +47,6 @@ export interface ActiveRoundInfo {
 export function getActiveRoundInfo(match: Match): ActiveRoundInfo | null {
 	let active: ActiveRoundInfo | null = null;
 	let totalRounds = 0;
-
 	for (const map of match.maps) {
 		const team1 = map.team1Score.total ?? 0;
 		const team2 = map.team2Score.total ?? 0;
@@ -61,7 +63,11 @@ export function getActiveRoundInfo(match: Match): ActiveRoundInfo | null {
 	}
 
 	if (active === null) return null;
-	return { ...active, totalRounds };
+
+	return {
+		...active,
+		totalRounds,
+	};
 }
 
 /**
