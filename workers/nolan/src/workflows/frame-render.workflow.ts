@@ -1,18 +1,13 @@
-import { createWorker } from '@cloudflare/worker-bundler';
-import wasmBytes from '@nolan/wasm/lib.wasm?bytes';
 import {
 	WorkflowEntrypoint,
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import dynamicWorkerSource from '~/workers/renderer.worker?raw';
 
-interface FrameResult {
-	durationMs: number;
+export interface RenderQueueMessage {
 	frameIndex: number;
-	hue: number;
-	key: string;
-	sizeBytes: number;
+	prefix: string;
+	totalFrames: number;
 }
 
 interface FrameRenderWorkflowParams {}
@@ -20,14 +15,15 @@ interface FrameRenderWorkflowParams {}
 interface FrameRenderWorkflowResult {
 	fps: number;
 	frameCount: number;
-	results: Array<FrameResult>;
+	prefix: string;
 	totalDurationMs: number;
 	videoDurationSeconds: number;
 }
 
-const BATCH_SIZE = 20;
-const COMPATIBILITY_DATE = '2026-04-03';
+const ENQUEUE_BATCH_SIZE = 100;
 const FPS = 30;
+const POLL_INTERVAL_SECONDS = 2;
+const POLL_MAX_ATTEMPTS = 150;
 const VIDEO_DURATION_SECONDS = 15;
 const TOTAL_FRAMES = FPS * VIDEO_DURATION_SECONDS;
 
@@ -36,82 +32,49 @@ export class FrameRenderWorkflow extends WorkflowEntrypoint<
 	FrameRenderWorkflowParams
 > {
 	async run(
-		_event: WorkflowEvent<FrameRenderWorkflowParams>,
+		event: WorkflowEvent<FrameRenderWorkflowParams>,
 		step: WorkflowStep,
 	): Promise<FrameRenderWorkflowResult> {
 		const totalStart = performance.now();
+		const prefix = `frames/${event.instanceId}/`;
 
-		const { mainModule, modules } = await createWorker({
-			externals: ['./nolan.wasm'],
-			files: { 'src/index.ts': dynamicWorkerSource },
+		await step.do('enqueue-frames', async () => {
+			for (let start = 0; start < TOTAL_FRAMES; start += ENQUEUE_BATCH_SIZE) {
+				const end = Math.min(start + ENQUEUE_BATCH_SIZE, TOTAL_FRAMES);
+				const messages = Array.from({ length: end - start }, (_, i) => ({
+					body: {
+						frameIndex: start + i,
+						prefix,
+						totalFrames: TOTAL_FRAMES,
+					} satisfies RenderQueueMessage,
+				}));
+				await this.env.RENDER_QUEUE.sendBatch(messages);
+			}
 		});
 
-		const workerCode = {
-			compatibilityDate: COMPATIBILITY_DATE,
-			env: {
-				BUCKET: this.ctx.exports.FrameUploader({}),
-			},
-			globalOutbound: null,
-			mainModule,
-			modules: {
-				...modules,
-				'./nolan.wasm': {
-					wasm: wasmBytes,
-				},
-			},
-		} satisfies WorkerLoaderWorkerCode;
+		for (let attempt = 0; attempt < POLL_MAX_ATTEMPTS; attempt++) {
+			const completed = await step.do(`count-${attempt}`, async () => {
+				const list = await this.env.FRAMES_BUCKET.list({ prefix });
+				return list.objects.length;
+			});
 
-		const results = new Array<FrameResult>();
-		for (let batchStart = 0; batchStart < TOTAL_FRAMES; batchStart += BATCH_SIZE) {
-			const batchEnd = Math.min(batchStart + BATCH_SIZE, TOTAL_FRAMES);
-			const batchIndex = Math.floor(batchStart / BATCH_SIZE);
-			const batchSize = batchEnd - batchStart;
+			if (completed >= TOTAL_FRAMES) {
+				const totalDurationMs =
+					Math.round((performance.now() - totalStart) * 100) / 100;
+				return {
+					fps: FPS,
+					frameCount: completed,
+					prefix,
+					totalDurationMs,
+					videoDurationSeconds: VIDEO_DURATION_SECONDS,
+				};
+			}
 
-			const batchResults = await step.do(
-				`render-batch-${batchIndex}`,
-				{
-					retries: { backoff: 'exponential', delay: '2 seconds', limit: 3 },
-					timeout: '5 minutes',
-				},
-				async (): Promise<Array<FrameResult>> =>
-					Promise.all(
-						Array.from({ length: batchSize }, async (_, i) => {
-							const frameIndex = batchStart + i;
-
-							const workerStub = this.env.LOADER.load(workerCode);
-							const worker = workerStub.getEntrypoint();
-
-							const response = await worker.fetch(
-								'http://dynamic-worker/',
-								{
-									body: JSON.stringify({
-										frameIndex,
-										totalFrames: TOTAL_FRAMES,
-										workerId: i,
-									}),
-									headers: {
-										'Content-Type': 'application/json',
-									},
-									method: 'POST',
-								},
-							);
-
-							return await response.json<FrameResult>();
-						}),
-					),
-			);
-
-			results.push(...batchResults);
+			await step.sleep(`wait-${attempt}`, `${POLL_INTERVAL_SECONDS} seconds`);
 		}
 
-		const totalDurationMs = Math.round((performance.now() - totalStart) * 100) / 100;
-
-		return {
-			fps: FPS,
-			frameCount: TOTAL_FRAMES,
-			results: results.sort((a, b) => a.frameIndex - b.frameIndex),
-			totalDurationMs,
-			videoDurationSeconds: VIDEO_DURATION_SECONDS,
-		};
+		throw new Error(
+			`Timed out waiting for ${TOTAL_FRAMES} frames at prefix ${prefix}`,
+		);
 	}
 }

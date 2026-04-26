@@ -12,7 +12,6 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@cloudflare/worker-bundler": "^0.1.2",
 		"@nolan/wasm": "workspace:*",
 		"hono": "catalog:"
 	},

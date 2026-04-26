@@ -7,21 +7,33 @@
 	"dev": {
 		"generate_types": true,
 	},
-	"r2_buckets": [
-		{
-			"binding": "FRAMES_BUCKET",
-			"bucket_name": "nolan-frames",
-		},
-	],
 	"observability": {
 		"enabled": true,
 		"logs": {
 			"enabled": true,
 		},
 	},
-	"worker_loaders": [
+	"queues": {
+		"producers": [
+			{
+				"binding": "RENDER_QUEUE",
+				"queue": "nolan-render-queue",
+			},
+		],
+		"consumers": [
+			{
+				"max_batch_size": 25,
+				"max_batch_timeout": 1,
+				"max_concurrency": 50,
+				"max_retries": 3,
+				"queue": "nolan-render-queue",
+			},
+		],
+	},
+	"r2_buckets": [
 		{
-			"binding": "LOADER",
+			"binding": "FRAMES_BUCKET",
+			"bucket_name": "nolan-frames",
 		},
 	],
 	"workflows": [

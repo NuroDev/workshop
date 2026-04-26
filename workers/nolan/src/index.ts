@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
+import { renderFrame } from '~/lib/wasm-renderer';
+import type { RenderQueueMessage } from '~/workflows/frame-render.workflow';
 
-export { FrameUploader } from '~/workers/frame-uploader.worker';
 export { FrameRenderWorkflow } from '~/workflows/frame-render.workflow';
 
 const app = new Hono<{ Bindings: Env }>()
@@ -30,4 +31,33 @@ const app = new Hono<{ Bindings: Env }>()
 
 export default {
 	fetch: app.fetch,
-} satisfies ExportedHandler<Env>;
+	queue: async (batch, env): Promise<void> => {
+		await Promise.all(
+			batch.messages.map(async (message) => {
+				try {
+					const { frameIndex, prefix, totalFrames } = message.body;
+					const { bytes } = renderFrame(frameIndex, totalFrames);
+
+					const key = `${prefix}frame-${String(frameIndex).padStart(4, '0')}.png`;
+					await env.FRAMES_BUCKET.put(key, bytes, {
+						httpMetadata: {
+							contentType: 'image/png',
+						},
+					});
+
+					message.ack();
+				} catch (err) {
+					console.error(
+						'render-frame failed',
+						{
+							body: message.body,
+							messageId: message.id,
+						},
+						err,
+					);
+					message.retry();
+				}
+			}),
+		);
+	},
+} satisfies ExportedHandler<Env, RenderQueueMessage>;
