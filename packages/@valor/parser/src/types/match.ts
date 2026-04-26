@@ -1,5 +1,9 @@
-import type { MatchStatus } from '@valor/database/enums';
 import type { ParsedTeam } from '~/types/team';
+
+/**
+ * Lifecycle status of a match
+ */
+export type MatchStatus = 'upcoming' | 'live' | 'completed';
 
 /**
  * Team info as it appears on a match detail page, including their series score

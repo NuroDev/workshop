@@ -64,7 +64,29 @@ export function parseMatches(html: string): Result<Array<ParsedMatchesItem>, Err
 				? Number.parseInt(getText(score2El).trim(), 10)
 				: null;
 
+			// Event (name + series). The event name lives as a trailing text node
+			// of `.match-item-event`, alongside an inner `.match-item-event-series`
+			// element holding the series label.
+			const eventEl = querySelector(el, 'div.match-item-event');
+			const eventSeriesEl = eventEl
+				? querySelector(eventEl, 'div.match-item-event-series')
+				: null;
+			const eventSeriesText = eventSeriesEl
+				? normalizeText(getText(eventSeriesEl))
+				: '';
+			const eventSeries = eventSeriesText.length > 0 ? eventSeriesText : null;
+			const eventFullText = eventEl ? normalizeText(getText(eventEl)) : '';
+			let eventName: string | null = null;
+			if (eventSeries && eventFullText.startsWith(eventSeries)) {
+				const remainder = eventFullText.slice(eventSeries.length).trim();
+				eventName = remainder.length > 0 ? remainder : null;
+			} else if (eventFullText.length > 0) {
+				eventName = eventFullText;
+			}
+
 			items.push({
+				eventName,
+				eventSeries,
 				id,
 				slug,
 				status,
