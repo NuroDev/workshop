@@ -7,6 +7,7 @@
 	"globals": {
 		"Astro": "readonly"
 	},
+	"ignorePatterns": ["crates/**/*", "target/**/*"],
 	"plugins": ["import", "jsx-a11y", "react", "typescript"],
 	"rules": {
 		"array-type": [

@@ -54,7 +54,7 @@ Defined in `src/content.config.ts` using Astro's glob loader:
 
 ### OG Image Generation
 
-`src/utils/satori.ts` provides an `ImageResponse` helper (similar to `@vercel/og`) that renders Preact JSX → SVG (via satori) → PNG (via resvg). Used by `src/pages/og.png.ts` and `src/pages/posts/[...slug]/og.png.ts`. Loads fonts from Astro's built-in font system.
+`src/pages/og.png.ts` and `src/pages/posts/[...slug]/og.png.ts` call `@cf-wasm/og`'s `ImageResponse.async()` directly (Node entry point — these endpoints prerender at build time). Inter is loaded via `GoogleFont` per route at the weights each template uses.
 
 ### Key Conventions
 

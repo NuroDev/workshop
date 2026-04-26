@@ -11,7 +11,12 @@
 			"Bash(bun run format*)",
 			"Bash(bun run lint*)",
 			"Bash(bun run test*)",
-			"Bash(bun run typecheck*)"
+			"Bash(bun run typecheck*)",
+			"WebFetch(domain:blog.cloudflare.com)",
+			"WebFetch(domain:developers.cloudflare.com)",
+			"WebFetch(domain:github.com)",
+			"WebFetch(domain:raw.githubusercontent.com)",
+			"WebSearch"
 		]
 	},
 	"hooks": {

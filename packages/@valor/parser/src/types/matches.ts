@@ -1,4 +1,4 @@
-import type { MatchStatus } from '@valor/database/enums';
+import type { MatchStatus } from '~/types/match';
 
 /**
  * Abbreviated team info as it appears in a match list entry
@@ -18,6 +18,16 @@ export interface ParsedMatchesTeam {
  * A single match entry scraped from the VLR.gg match list page
  */
 export interface ParsedMatchesItem {
+	/**
+	 * Event display name (e.g. `"VCT 2026: Pacific Kickoff"`),
+	 * or `null` if no event label is present.
+	 */
+	eventName: string | null;
+	/**
+	 * Event series/phase label (e.g. `"Regular Phase\u2013Week 3"`),
+	 * or `null` if no series label is present.
+	 */
+	eventSeries: string | null;
 	/**
 	 * VLR.gg match ID
 	 */

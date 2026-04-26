@@ -48,8 +48,7 @@ src/
 ├── styles/
 ├── types/
 ├── utils/
-│   ├── markdown.ts      # Custom rehype/remark plugins
-│   └── satori.ts        # OG image generation (JSX -> SVG -> PNG)
+│   └── markdown.ts      # Custom rehype/remark plugins
 └── worker.ts            # Worker entrypoint
 ```
 
@@ -68,7 +67,7 @@ A WebSocket-based [Durable Object](https://developers.cloudflare.com/durable-obj
 
 ### OG Image Generation
 
-Dynamic Open Graph images are generated at build time using [satori](https://github.com/vercel/satori) (JSX to SVG) and [@resvg/resvg-js](https://github.com/nicolo-ribaudo/resvg-js) (SVG to PNG). Templates are Preact components in `src/components/OpenGraph/`.
+Dynamic Open Graph images are generated at build time using [@cf-wasm/og](https://github.com/fineshopdesign/cf-wasm/tree/main/packages/og) (JSX to PNG, powered by satori + resvg WASM). Templates are Preact components in `src/components/OpenGraph/`.
 
 ### Content Collections
 
