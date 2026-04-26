@@ -1,6 +1,5 @@
-import type { EventStatus } from '@valor/database/enums';
 import { Result } from 'better-result';
-import type { ParsedEventsItem } from '~/types/events';
+import type { EventStatus, ParsedEventsItem } from '~/types/events';
 import {
 	extractIdFromUrl,
 	extractSlugFromUrl,
