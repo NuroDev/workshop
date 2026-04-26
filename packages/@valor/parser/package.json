@@ -22,7 +22,7 @@
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsgo --noEmit"
 	},
 	"dependencies": {
 		"@valor/vlr-client": "workspace:*",
@@ -32,7 +32,6 @@
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
-		"@valor/database": "workspace:*",
 		"@valor/vlr-client": "workspace:*",
 		"@vitest/coverage-v8": "catalog:",
 		"tsdown": "catalog:",

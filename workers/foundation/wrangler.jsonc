@@ -1,0 +1,77 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "foundation",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-04-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "foundation-data",
+			"database_id": "65f20388-f5c2-49dc-b5dc-6d48e282958c",
+			"migrations_dir": "src/db/migrations",
+		},
+	],
+	"dev": {
+		"generate_types": true,
+	},
+	"durable_objects": {
+		"bindings": [],
+	},
+	"kv_namespaces": [],
+	"migrations": [],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"preview_urls": true,
+	"queues": {
+		"consumers": [],
+		"producers": [],
+	},
+	"r2_buckets": [
+		{
+			"binding": "BLOB_ASSETS",
+			"bucket_name": "foundation-assets",
+		},
+	],
+	"send_email": [
+		{
+			"name": "EMAIL",
+		},
+	],
+	"routes": [
+		{
+			"custom_domain": true,
+			"pattern": "foundation.nuro.dev",
+		},
+	],
+	"secrets": {
+		"required": [
+			"BETTER_AUTH_SECRET",
+			"BETTER_AUTH_URL",
+			"STRIPE_SECRET_KEY",
+			"STRIPE_WEBHOOK_SECRET",
+		],
+	},
+	"services": [],
+	"triggers": {
+		"crons": [],
+	},
+	"version_metadata": {
+		"binding": "METADATA",
+	},
+	"worker_loaders": [],
+	"workflows": [
+		{
+			"binding": "DATA_EXPORT_WORKFLOW",
+			"class_name": "DataExportWorkflow",
+			"name": "foundation-data-export",
+		},
+	],
+}

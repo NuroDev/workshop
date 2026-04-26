@@ -1,7 +1,6 @@
-import type { EventStatus } from '@valor/database/enums';
 import { BASE_URL } from '@valor/vlr-client/constants';
 import type { Element } from 'domhandler';
-import type { EventDateRange, EventPrize } from '~/types/events';
+import type { EventDateRange, EventPrize, EventStatus } from '~/types/events';
 import { extractIdFromUrl, getAttribute } from '~/utils/dom';
 
 /**

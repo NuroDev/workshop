@@ -73,7 +73,7 @@ describe('ScheduleController#scheduled', () => {
 
 	it('runs matching handlers in parallel', async () => {
 		const app = new ScheduleController();
-		const started: Array<number> = [];
+		const started = new Array<number>();
 
 		let resolveFirst: () => void = () => {};
 		let resolveSecond: () => void = () => {};

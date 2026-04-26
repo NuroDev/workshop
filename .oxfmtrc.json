@@ -8,8 +8,10 @@
 		".astro/**/*",
 		".wrangler/",
 		"bun.lock",
+		"crates/**/*",
 		"dist/**/*",
 		"node_modules/**/*",
+		"target/**/*",
 		"worker-configuration.d.ts"
 	],
 	"jsxSingleQuote": true,

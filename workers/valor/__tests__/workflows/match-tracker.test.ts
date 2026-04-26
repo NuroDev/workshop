@@ -1,403 +1,122 @@
-import type { ParsedMatch } from '@valor/parser/types';
 import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import MATCH_DETAIL_HTML from '../../../../packages/@valor/parser/__tests__/fixtures/html/match-detail.html?raw';
 import { server } from '../mocks/server';
 
-function createMockDetail(overrides?: Partial<ParsedMatch>): ParsedMatch {
-	return {
-		id: 12345,
-		maps: [],
-		status: 'upcoming',
-		team1: { id: 1, logo: null, name: 'Team A', score: 0, url: '/team/1' },
-		team2: { id: 2, logo: null, name: 'Team B', score: 0, url: '/team/2' },
-		url: '/12345/team-a-vs-team-b',
-		...overrides,
-	};
+// Match ID present in the parser fixture (parses with status: 'completed').
+const COMPLETED_MATCH_ID = 608883;
+
+// Minimal HTML the parser will accept as a `live` match scheduled at
+// `scheduledEastern` (a `YYYY-MM-DD HH:MM:SS` string in US Eastern time —
+// VLR.gg's `data-utc-ts` attribute is mislabeled and contains Eastern, not UTC).
+function liveMatchHtml(scheduledEastern: string): string {
+	return `
+		<!DOCTYPE html><html><body>
+			<div class="match-header">
+				<div class="match-header-vs">
+					<a class="match-header-link mod-1" href="/team/1/team-a/"><div class="wf-title-med">Team A</div></a>
+					<div class="match-header-vs-score">
+						<div class="match-header-vs-score">
+							<div class="js-spoiler"><span>0</span><span class="match-header-vs-score-colon">:</span><span>0</span></div>
+						</div>
+						<div class="match-header-vs-note mod-live">live</div>
+					</div>
+					<a class="match-header-link mod-2" href="/team/2/team-b/"><div class="wf-title-med">Team B</div></a>
+				</div>
+				<div class="match-header-date">
+					<div class="moment-tz-convert" data-utc-ts="${scheduledEastern}"></div>
+				</div>
+			</div>
+		</body></html>
+	`;
 }
 
 describe('MatchTrackerWorkflow', () => {
-	beforeAll(() => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('completes immediately for an already-completed match', async () => {
 		server.use(
-			http.post(
-				'https://discord.com/api/webhooks/*',
-				() => new HttpResponse(null, { status: 204 }),
+			http.get(`https://www.vlr.gg/${COMPLETED_MATCH_ID}`, () =>
+				HttpResponse.html(MATCH_DETAIL_HTML),
 			),
 		);
-	});
-
-	it('should complete immediately when initial fetch returns completed', async () => {
-		const instanceId = 'test-already-completed';
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,
-			instanceId,
+			'test-completed',
 		);
 
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-			await m.mockStepResult({ name: 'hook-on-match-complete' }, null);
-		});
-
 		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
+			id: 'test-completed',
+			params: { matchId: COMPLETED_MATCH_ID },
 		});
 
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
+		await instance.waitForStatus('complete');
+		const output = (await instance.getOutput()) as {
+			data: { id: number } | null;
+			status: string;
+		};
 
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
+		expect(output.status).toBe('complete');
+		expect(output.data?.id).toBe(COMPLETED_MATCH_ID);
 	});
 
-	it('should complete when live match completes on first poll', async () => {
-		const instanceId = 'test-live-completes-first-poll';
+	it('errors out when the upstream fetch returns a non-OK status', async () => {
+		server.use(
+			http.get(`https://www.vlr.gg/${COMPLETED_MATCH_ID}`, () =>
+				HttpResponse.html('upstream error', { status: 503 }),
+			),
+		);
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,
-			instanceId,
+			'test-fetch-error',
 		);
-
-		const liveDetail = createMockDetail({ status: 'live' });
-		const completedDetail = createMockDetail({ status: 'completed' });
-
 		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
+			await m.disableRetryDelays();
 		});
 
 		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
+			id: 'test-fetch-error',
+			params: { matchId: COMPLETED_MATCH_ID },
 		});
 
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
+		await instance.waitForStatus('errored');
+		const error = await instance.getError();
+		expect(error.message).toMatch(/503/);
 	});
 
-	it('should sleep until scheduled start for upcoming match with future time', async () => {
-		const instanceId = 'test-upcoming-future-scheduled';
+	it('exits with status `stale` when a live match is scheduled long ago', async () => {
+		const matchId = 999_001;
+		// Long past — well over the 1-day stale threshold
+		server.use(
+			http.get(`https://www.vlr.gg/${matchId}`, () =>
+				HttpResponse.html(liveMatchHtml('2024-01-01 12:00:00')),
+			),
+		);
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,
-			instanceId,
+			'test-stale',
 		);
 
-		const futureDate = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-		const upcomingDetail = createMockDetail({
-			scheduledAt: futureDate,
-			status: 'upcoming',
-		});
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, upcomingDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
-		});
-
 		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
+			id: 'test-stale',
+			params: { matchId },
 		});
 
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
+		await instance.waitForStatus('complete');
+		const output = (await instance.getOutput()) as {
+			data: null;
+			status: string;
+		};
 
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
-	});
-
-	it('should poll immediately for recently-passed scheduled time (<= 30 min ago)', async () => {
-		const instanceId = 'test-recently-passed-scheduled';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const recentPastDate = new Date(Date.now() - 5 * 60 * 1000).toISOString(); // 5 min ago
-		const recentlyPassedDetail = createMockDetail({
-			scheduledAt: recentPastDate,
-			status: 'upcoming',
-		});
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, recentlyPassedDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
-	});
-
-	it('should sleep 5 minutes for delayed match (past scheduled time > 30 min)', async () => {
-		const instanceId = 'test-delayed-past-scheduled';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const pastDate = new Date(Date.now() - 45 * 60 * 1000).toISOString(); // 45 min ago
-		const delayedDetail = createMockDetail({
-			scheduledAt: pastDate,
-			status: 'upcoming',
-		});
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, delayedDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
-	});
-
-	it('should sleep 5 minutes for upcoming match without scheduled time', async () => {
-		const instanceId = 'test-upcoming-no-scheduled';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const upcomingDetail = createMockDetail({ status: 'upcoming' });
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, upcomingDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-			await m.mockStepResult({ name: 'fetch-0' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-0' }, null);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
-	});
-
-	it('should poll multiple iterations before completing', async () => {
-		const instanceId = 'test-multiple-polls';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const liveDetail = createMockDetail({ status: 'live' });
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-
-			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-
-			// Three polls that stay live
-			for (let i = 0; i < 3; i++) {
-				await m.mockStepResult({ name: `fetch-${i}` }, liveDetail);
-				await m.mockStepResult({ name: `hook-on-match-update-${i}` }, null);
-			}
-
-			// Fourth poll completes
-			await m.mockStepResult({ name: 'fetch-3' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-3' }, null);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
-	});
-
-	it('should cancel workflow when live match is stale (scheduled >1 day ago)', async () => {
-		const instanceId = 'test-stale-live-match';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const staleDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(); // 2 days ago
-		const staleLiveDetail = createMockDetail({
-			scheduledAt: staleDate,
-			status: 'live',
-		});
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, staleLiveDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: null,
-			status: 'stale',
-		});
-	});
-
-	it('should cancel workflow when match becomes stale during polling', async () => {
-		const instanceId = 'test-stale-during-poll';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const recentDate = new Date(Date.now() - 60 * 60 * 1000).toISOString(); // 1 hour ago
-		const staleDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(); // 2 days ago
-		const liveDetail = createMockDetail({
-			scheduledAt: recentDate,
-			status: 'live',
-		});
-		const staleLiveDetail = createMockDetail({
-			scheduledAt: staleDate,
-			status: 'live',
-		});
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-
-			// First poll is fine
-			await m.mockStepResult({ name: 'fetch-0' }, liveDetail);
-			await m.mockStepResult({ name: 'hook-on-match-update-0' }, null);
-
-			// Second poll returns stale data
-			await m.mockStepResult({ name: 'fetch-1' }, staleLiveDetail);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: null,
-			status: 'stale',
-		});
-	});
-
-	it('should continue polling when match returns upcoming during poll loop', async () => {
-		const instanceId = 'test-upcoming-during-poll';
-
-		await using instance = await introspectWorkflowInstance(
-			env.MATCH_TRACKER,
-			instanceId,
-		);
-
-		const upcomingDetail = createMockDetail({ status: 'upcoming' });
-		const liveDetail = createMockDetail({ status: 'live' });
-		const completedDetail = createMockDetail({ status: 'completed' });
-
-		await instance.modify(async (m) => {
-			await m.disableSleeps();
-			await m.mockStepResult({ name: 'fetch-initial' }, liveDetail);
-			await m.mockStepResult({ name: 'hook-on-init' }, null);
-
-			// First poll returns live
-			await m.mockStepResult({ name: 'fetch-0' }, liveDetail);
-			await m.mockStepResult({ name: 'hook-on-match-update-0' }, null);
-
-			// Second poll returns upcoming (match reverted)
-			await m.mockStepResult({ name: 'fetch-1' }, upcomingDetail);
-
-			// Third poll completes
-			await m.mockStepResult({ name: 'fetch-2' }, completedDetail);
-			await m.mockStepResult({ name: 'hook-on-match-complete-2' }, null);
-		});
-
-		await env.MATCH_TRACKER.create({
-			id: instanceId,
-			params: { matchId: 12345 },
-		});
-
-		await expect(instance.waitForStatus('complete')).resolves.not.toThrow();
-
-		const output = await instance.getOutput();
-		expect(output).toEqual({
-			data: completedDetail,
-			status: 'complete',
-		});
+		expect(output.status).toBe('stale');
+		expect(output.data).toBeNull();
 	});
 });

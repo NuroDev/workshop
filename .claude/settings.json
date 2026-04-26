@@ -1,0 +1,37 @@
+{
+	"enabledPlugins": {
+		"cloudflare@cloudflare": true
+	},
+	"permissions": {
+		"allow": [
+			"Bash(bun install*)",
+			"Bash(bun run build*)",
+			"Bash(bun run cf-typegen*)",
+			"Bash(bun run check*)",
+			"Bash(bun run format*)",
+			"Bash(bun run lint*)",
+			"Bash(bun run test*)",
+			"Bash(bun run typecheck*)",
+			"WebFetch(domain:blog.cloudflare.com)",
+			"WebFetch(domain:developers.cloudflare.com)",
+			"WebFetch(domain:github.com)",
+			"WebFetch(domain:raw.githubusercontent.com)",
+			"WebSearch"
+		]
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Write|Edit",
+				"hooks": [
+					{
+						"command": "bun run format 2>/dev/null || true",
+						"statusMessage": "Formatting...",
+						"timeout": 30,
+						"type": "command"
+					}
+				]
+			}
+		]
+	}
+}
