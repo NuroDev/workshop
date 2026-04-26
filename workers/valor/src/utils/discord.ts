@@ -157,14 +157,37 @@ export function buildMatchCompleteEmbed(match: Match): DiscordEmbed {
 	};
 }
 
+export interface SendDiscordEmbedOptions {
+	/**
+	 * Mention `@here` in the message body so online channel members are pinged.
+	 * Defaults to `false`.
+	 */
+	pingHere?: boolean;
+}
+
+interface DiscordWebhookPayload {
+	allowed_mentions?: {
+		parse: Array<'everyone' | 'roles' | 'users'>;
+	};
+	content?: string;
+	embeds: Array<DiscordEmbed>;
+}
+
 export async function sendDiscordEmbed(
 	webhookUrl: string,
 	embed: DiscordEmbed,
+	options: SendDiscordEmbedOptions = {},
 ): Promise<void> {
+	const payload: DiscordWebhookPayload = {
+		embeds: [embed],
+	};
+	if (options.pingHere) {
+		payload.content = '@here';
+		payload.allowed_mentions = { parse: ['everyone'] };
+	}
+
 	const response = await fetch(webhookUrl, {
-		body: JSON.stringify({
-			embeds: [embed],
-		}),
+		body: JSON.stringify(payload),
 		headers: {
 			'Content-Type': 'application/json',
 		},
