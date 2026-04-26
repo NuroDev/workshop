@@ -1,5 +1,5 @@
 import { createWorker } from '@cloudflare/worker-bundler';
-import { wasmBytes } from '@nolan/wasm';
+import wasmBytes from '@nolan/wasm/lib.wasm?bytes';
 import { DYNAMIC_WORKER_SOURCE } from '~/dynamic-worker-source';
 
 interface FrameResult {

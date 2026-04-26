@@ -7,18 +7,13 @@
 	],
 	"type": "module",
 	"exports": {
-		".": "./dist/index.mjs",
+		"./lib.wasm": "./dist/lib.wasm",
 		"./package.json": "./package.json"
 	},
 	"scripts": {
-		"build": "bun run build:wasm && tsdown",
-		"build:wasm": "bun run scripts/build-wasm.ts",
-		"dev": "tsdown --watch",
-		"typecheck": "tsc --noEmit"
+		"build": "bun run scripts/build-wasm.ts"
 	},
 	"devDependencies": {
-		"binaryen": "^129.0.0",
-		"tsdown": "catalog:",
-		"typescript": "catalog:"
+		"binaryen": "^129.0.0"
 	}
 }
