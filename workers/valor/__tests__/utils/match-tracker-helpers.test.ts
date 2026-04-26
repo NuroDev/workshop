@@ -25,9 +25,15 @@ function makeMatch(overrides: Partial<Match> = {}): Match {
 
 function makeStep() {
 	return {
+		do: vi
+			.fn()
+			.mockImplementation((_name: string, cb: () => unknown) =>
+				Promise.resolve(cb()),
+			),
 		sleep: vi.fn().mockResolvedValue(undefined),
 		sleepUntil: vi.fn().mockResolvedValue(undefined),
 	} as unknown as WorkflowStep & {
+		do: ReturnType<typeof vi.fn>;
 		sleep: ReturnType<typeof vi.fn>;
 		sleepUntil: ReturnType<typeof vi.fn>;
 	};
@@ -181,7 +187,8 @@ describe('handleUpcomingMatch', () => {
 	it('sleeps 5 minutes when no scheduled time is provided', async () => {
 		const step = makeStep();
 		await handleUpcomingMatch(step, 'init', undefined, '[t]', THIRTY_MIN_MS);
-		expect(step.sleep).toHaveBeenCalledWith('wait-delayed-init', '5 minutes');
+		expect(step.do).toHaveBeenCalledWith('wait-decision-init', expect.any(Function));
+		expect(step.sleep).toHaveBeenCalledWith('wait-init', 5 * 60 * 1000);
 		expect(step.sleepUntil).not.toHaveBeenCalled();
 	});
 
@@ -189,10 +196,8 @@ describe('handleUpcomingMatch', () => {
 		const step = makeStep();
 		const future = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 		await handleUpcomingMatch(step, '0', future, '[t]', THIRTY_MIN_MS);
-		expect(step.sleepUntil).toHaveBeenCalledWith(
-			'wait-for-start-0',
-			new Date(future),
-		);
+		expect(step.do).toHaveBeenCalledWith('wait-decision-0', expect.any(Function));
+		expect(step.sleepUntil).toHaveBeenCalledWith('wait-0', new Date(future));
 		expect(step.sleep).not.toHaveBeenCalled();
 	});
 
@@ -200,6 +205,7 @@ describe('handleUpcomingMatch', () => {
 		const step = makeStep();
 		const recent = new Date(Date.now() - 5 * 60 * 1000).toISOString();
 		await handleUpcomingMatch(step, '1', recent, '[t]', THIRTY_MIN_MS);
+		expect(step.do).toHaveBeenCalledWith('wait-decision-1', expect.any(Function));
 		expect(step.sleep).not.toHaveBeenCalled();
 		expect(step.sleepUntil).not.toHaveBeenCalled();
 	});
@@ -208,6 +214,7 @@ describe('handleUpcomingMatch', () => {
 		const step = makeStep();
 		const past = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
 		await handleUpcomingMatch(step, '2', past, '[t]', THIRTY_MIN_MS);
-		expect(step.sleep).toHaveBeenCalledWith('wait-delayed-2', '5 minutes');
+		expect(step.do).toHaveBeenCalledWith('wait-decision-2', expect.any(Function));
+		expect(step.sleep).toHaveBeenCalledWith('wait-2', 5 * 60 * 1000);
 	});
 });

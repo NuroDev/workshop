@@ -80,11 +80,22 @@ export function isMatchStale(match: Match, thresholdMs: number): boolean {
 	return Date.now() - scheduledTime > thresholdMs;
 }
 
+type WaitDecision =
+	| { kind: 'skip'; reason: string }
+	| { kind: 'sleep'; ms: number; reason: string }
+	| { kind: 'sleep-until'; reason: string; until: number };
+
 /**
  * Handles sleep logic for upcoming matches based on their scheduled time.
  * - Future: sleeps until the scheduled start time
  * - Recently passed (<= threshold): skips sleep, polls immediately
  * - Long past or no scheduled time: sleeps 5 minutes (slow poll)
+ *
+ * The branch decision is captured inside a `step.do` so it is stable across
+ * workflow replays — otherwise `Date.now()` changing between replays could
+ * route the same logical wait through different step IDs (e.g.
+ * `wait-for-start-X` on first run, `wait-delayed-X` on replay), which CF
+ * auto-suffixes and re-runs as a brand-new sleep.
  */
 export async function handleUpcomingMatch(
 	step: WorkflowStep,
@@ -93,26 +104,53 @@ export async function handleUpcomingMatch(
 	tag: string,
 	recentlyPassedMs: number,
 ): Promise<void> {
-	if (!scheduledAt) {
-		console.debug(`${tag} No scheduled time, sleeping 5 minutes`);
-		await step.sleep(`wait-delayed-${stepName}`, '5 minutes');
+	const decision = await step.do(
+		`wait-decision-${stepName}`,
+		async (): Promise<WaitDecision> => {
+			if (!scheduledAt)
+				return {
+					kind: 'sleep',
+					ms: 5 * 60 * 1000,
+					reason: 'no scheduled time',
+				};
+
+			const scheduledTime = new Date(scheduledAt).getTime();
+			const timeDiff = scheduledTime - Date.now();
+
+			if (timeDiff > 0)
+				return {
+					kind: 'sleep-until',
+					reason: 'future start',
+					until: scheduledTime,
+				};
+
+			if (-timeDiff <= recentlyPassedMs)
+				return {
+					kind: 'skip',
+					reason: 'start time recently passed',
+				};
+
+			return {
+				kind: 'sleep',
+				ms: 5 * 60 * 1000,
+				reason: 'delayed past scheduled time',
+			};
+		},
+	);
+
+	if (decision.kind === 'skip') {
+		console.debug(`${tag} ${decision.reason}, polling immediately`);
 		return;
 	}
 
-	const scheduledTime = new Date(scheduledAt).getTime();
-	const timeDiff = scheduledTime - Date.now();
-
-	if (timeDiff > 0) {
-		console.debug(`${tag} Sleeping until ${new Date(scheduledTime).toISOString()}`);
-		await step.sleepUntil(`wait-for-start-${stepName}`, new Date(scheduledTime));
+	if (decision.kind === 'sleep-until') {
+		console.debug(
+			`${tag} Sleeping until ${new Date(decision.until).toISOString()} (${decision.reason})`,
+		);
+		await step.sleepUntil(`wait-${stepName}`, new Date(decision.until));
 		return;
 	}
 
-	if (-timeDiff <= recentlyPassedMs) {
-		console.debug(`${tag} Start time recently passed, polling immediately`);
-		return;
-	}
-
-	console.debug(`${tag} Match delayed past scheduled time, sleeping 5 minutes`);
-	await step.sleep(`wait-delayed-${stepName}`, '5 minutes');
+	console.debug(`${tag} Sleeping 5 minutes (${decision.reason})`);
+	await step.sleep(`wait-${stepName}`, decision.ms);
 }

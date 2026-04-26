@@ -218,8 +218,15 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 
 			if (match.status === 'completed') {
 				console.debug(`${this._tag} Match already completed`);
-				if (onComplete) await onComplete(match);
-				return { data: match, status: 'complete' };
+				if (onComplete)
+					await step.do('hook-complete-initial', async () => {
+						await onComplete(match);
+					});
+
+				return {
+					data: match,
+					status: 'complete',
+				};
 			}
 
 			let delayedCalled = false;
@@ -229,13 +236,20 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 				match.status === 'live' ? totalRoundsPlayed(match) : 0;
 
 			if (match.status === 'upcoming') {
-				if (
-					onDelayed &&
-					match.scheduledAt &&
-					Date.now() - new Date(match.scheduledAt).getTime() >
-						config.recentlyPassedThresholdMs
-				) {
-					await onDelayed(match);
+				const shouldFireDelayed = await step.do(
+					'check-delayed-initial',
+					async () =>
+						Boolean(
+							match.scheduledAt &&
+							Date.now() - new Date(match.scheduledAt).getTime() >
+								config.recentlyPassedThresholdMs,
+						),
+				);
+
+				if (onDelayed && shouldFireDelayed) {
+					await step.do('hook-delayed-initial', async () => {
+						await onDelayed(match);
+					});
 					delayedCalled = true;
 				}
 
@@ -249,7 +263,9 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 			} else if (match.status === 'live') {
 				console.debug(`${this._tag} Match is already live, starting polling...`);
 				if (onStart) {
-					await onStart(match);
+					await step.do('hook-start-initial', async () => {
+						await onStart(match);
+					});
 					startCalled = true;
 				}
 			}
@@ -294,26 +310,43 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 					latest.status === 'live' &&
 					!startCalled
 				) {
-					if (onStart) await onStart(latest);
+					if (onStart)
+						await step.do(`hook-start-${i}`, async () => {
+							await onStart(latest);
+						});
+
 					startCalled = true;
 					previousRoundCount = totalRoundsPlayed(latest);
 				}
 
 				if (latest.status === 'completed') {
 					console.debug(`${this._tag} Match completed`);
-					if (onComplete) await onComplete(latest);
-					return { data: latest, status: 'complete' };
+					if (onComplete)
+						await step.do(`hook-complete-${i}`, async () => {
+							await onComplete(latest);
+						});
+
+					return {
+						data: latest,
+						status: 'complete',
+					};
 				}
 
 				if (latest.status === 'upcoming') {
-					if (
-						onDelayed &&
-						!delayedCalled &&
-						latest.scheduledAt &&
-						Date.now() - new Date(latest.scheduledAt).getTime() >
-							config.recentlyPassedThresholdMs
-					) {
-						await onDelayed(latest);
+					const shouldFireDelayed = await step.do(
+						`check-delayed-${i}`,
+						async () =>
+							Boolean(
+								latest.scheduledAt &&
+								Date.now() - new Date(latest.scheduledAt).getTime() >
+									config.recentlyPassedThresholdMs,
+							),
+					);
+
+					if (onDelayed && !delayedCalled && shouldFireDelayed) {
+						await step.do(`hook-delayed-${i}`, async () => {
+							await onDelayed(latest);
+						});
 						delayedCalled = true;
 					}
 
@@ -334,9 +367,11 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 					console.debug(
 						`${this._tag} Round update — ${previousRoundCount} → ${currentRoundCount}`,
 					);
-					if (onRoundUpdate && activeRound) {
-						await onRoundUpdate(latest, activeRound);
-					}
+					if (onRoundUpdate && activeRound)
+						await step.do(`hook-round-${i}`, async () => {
+							await onRoundUpdate(latest, activeRound);
+						});
+
 					previousRoundCount = currentRoundCount;
 				}
 
