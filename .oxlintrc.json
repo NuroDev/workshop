@@ -47,6 +47,7 @@
 		"no-param-reassign": "error",
 		"no-shadow": "error",
 		"no-ternary": "off",
+		"no-underscore-dangle": "off",
 		"no-unnecessary-template-expression": "error",
 		"prefer-as-const": "error",
 		"prefer-enum-initializers": "error",
