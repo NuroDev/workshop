@@ -54,9 +54,9 @@
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
-		"@typescript/native-preview": "7.0.0-dev.20260426.1",
-		"oxfmt": "^0.46.0",
-		"oxlint": "^1.61.0",
+		"@typescript/native-preview": "7.0.0-dev.20260427.1",
+		"oxfmt": "^0.47.0",
+		"oxlint": "^1.62.0",
 		"turbo": "^2.9.6",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
