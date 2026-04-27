@@ -1,0 +1,23 @@
+{
+	"name": "@workers/pds",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"deploy": "wrangler deploy",
+		"dev": "vite dev",
+		"pds": "pds",
+		"preview": "vite preview",
+		"types": "wrangler types"
+	},
+	"dependencies": {
+		"@getcirrus/pds": "^0.13.0"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "^1.17.0",
+		"@types/node": "catalog:",
+		"vite": "^6.4.1",
+		"wrangler": "catalog:"
+	}
+}
