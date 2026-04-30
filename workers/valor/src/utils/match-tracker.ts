@@ -34,6 +34,22 @@ interface DefineMatchTrackerOptions {
 		maxLifetime?: number;
 
 		/**
+		 * Maximum duration of a single `sleepUntil` while a match is still
+		 * upcoming.
+		 *
+		 * Sleeps targeting further than this in the future are capped to
+		 * `scheduledAt - maxUpcomingSleepMs`, after which the workflow
+		 * slow-polls (5 min) until the match goes live.
+		 *
+		 * This lets us detect matches that start earlier than scheduled
+		 * - e.g. when a preceding match in the same day's slate finishes
+		 * ahead of time.
+		 *
+		 * @default 30 * 60 * 1000 // 30 minutes
+		 */
+		maxUpcomingSleepMs?: number;
+
+		/**
 		 * Milliseconds after which a recently-passed scheduled start time
 		 * is still considered "recent" enough to poll immediately.
 		 *
@@ -109,9 +125,10 @@ interface WorkflowParams {
 
 const DEFAULT_OPTIONS = {
 	advanced: {
-		maxLifetime: 6,
-		recentlyPassedThresholdMs: 30 * 60 * 1000,
-		staleThresholdMs: 24 * 60 * 60 * 1000,
+		maxLifetime: 6, // hours
+		maxUpcomingSleepMs: 30 * 60 * 1000, // 30 mins
+		recentlyPassedThresholdMs: 30 * 60 * 1000, // 30 mins
+		staleThresholdMs: 24 * 60 * 60 * 1000, // 24 hours
 	},
 	interval: 15 * 1000,
 	retries: {
@@ -132,6 +149,9 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 		interval: options.interval ?? DEFAULT_OPTIONS.interval,
 		maxLifetime:
 			options.advanced?.maxLifetime ?? DEFAULT_OPTIONS.advanced.maxLifetime,
+		maxUpcomingSleepMs:
+			options.advanced?.maxUpcomingSleepMs ??
+			DEFAULT_OPTIONS.advanced.maxUpcomingSleepMs,
 		recentlyPassedThresholdMs:
 			options.advanced?.recentlyPassedThresholdMs ??
 			DEFAULT_OPTIONS.advanced.recentlyPassedThresholdMs,
@@ -259,6 +279,7 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 					match.scheduledAt,
 					this._tag,
 					config.recentlyPassedThresholdMs,
+					config.maxUpcomingSleepMs,
 				);
 			} else if (match.status === 'live') {
 				console.debug(`${this._tag} Match is already live, starting polling...`);
@@ -356,6 +377,7 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 						latest.scheduledAt,
 						this._tag,
 						config.recentlyPassedThresholdMs,
+						config.maxUpcomingSleepMs,
 					);
 					previousStatus = latest.status;
 					continue;
