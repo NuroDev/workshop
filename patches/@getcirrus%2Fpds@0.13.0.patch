@@ -1,0 +1,28 @@
+diff --git a/dist/index.js b/dist/index.js
+index 0a418b442c532069f5631d03bfa775de117bc67d..3d74afd136905917e8bc041bb343c1066ea72f37 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -2880,13 +2880,20 @@ async function getRepoStatus(c, accountDO) {
+ 		error: "RepoNotFound",
+ 		message: `Repository not found for DID: ${did}`
+ 	}, 404);
+-	const data = await accountDO.rpcGetRepoStatus();
+-	return c.json({
++	const [data, active] = await Promise.all([
++		accountDO.rpcGetRepoStatus(),
++		accountDO.rpcGetActive()
++	]);
++	if (active) return c.json({
+ 		did: data.did,
+ 		active: true,
+-		status: "active",
+ 		rev: data.rev
+ 	});
++	return c.json({
++		did: data.did,
++		active: false,
++		status: "deactivated"
++	});
+ }
+ async function listRepos(c, accountDO) {
+ 	const data = await accountDO.rpcGetRepoStatus();
