@@ -1,6 +1,8 @@
 import type { ParsedMatch as Match } from '@valor/parser/types';
 import type { WorkflowStep } from 'cloudflare:workers';
 
+const SLOW_POLL_MS = 5 * 60 * 1000; // 5 mins
+
 /**
  * Total rounds played across every map in the series.
  *
@@ -87,7 +89,10 @@ type WaitDecision =
 
 /**
  * Handles sleep logic for upcoming matches based on their scheduled time.
- * - Future: sleeps until the scheduled start time
+ * - Far future (> cap): sleeps until `scheduledAt - maxUpcomingSleepMs`,
+ *   leaving a slow-poll window before the scheduled start to catch early
+ *   starts (e.g. when a preceding match finishes ahead of schedule).
+ * - Inside cap window (0 < timeDiff <= cap): sleeps 5 minutes (slow poll)
  * - Recently passed (<= threshold): skips sleep, polls immediately
  * - Long past or no scheduled time: sleeps 5 minutes (slow poll)
  *
@@ -103,6 +108,7 @@ export async function handleUpcomingMatch(
 	scheduledAt: string | undefined,
 	tag: string,
 	recentlyPassedMs: number,
+	maxUpcomingSleepMs: number,
 ): Promise<void> {
 	const decision = await step.do(
 		`wait-decision-${stepName}`,
@@ -110,18 +116,25 @@ export async function handleUpcomingMatch(
 			if (!scheduledAt)
 				return {
 					kind: 'sleep',
-					ms: 5 * 60 * 1000,
+					ms: SLOW_POLL_MS,
 					reason: 'no scheduled time',
 				};
 
 			const scheduledTime = new Date(scheduledAt).getTime();
 			const timeDiff = scheduledTime - Date.now();
 
-			if (timeDiff > 0)
+			if (timeDiff > maxUpcomingSleepMs)
 				return {
 					kind: 'sleep-until',
-					reason: 'future start',
-					until: scheduledTime,
+					reason: 'future start (capped)',
+					until: scheduledTime - maxUpcomingSleepMs,
+				};
+
+			if (timeDiff > 0)
+				return {
+					kind: 'sleep',
+					ms: SLOW_POLL_MS,
+					reason: 'inside cap window, slow-polling for early start',
 				};
 
 			if (-timeDiff <= recentlyPassedMs)
@@ -132,7 +145,7 @@ export async function handleUpcomingMatch(
 
 			return {
 				kind: 'sleep',
-				ms: 5 * 60 * 1000,
+				ms: SLOW_POLL_MS,
 				reason: 'delayed past scheduled time',
 			};
 		},
