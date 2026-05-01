@@ -17,6 +17,14 @@
 			"WebFetch(domain:github.com)",
 			"WebFetch(domain:raw.githubusercontent.com)",
 			"WebSearch"
+		],
+		"deny": [
+			"Bash(DROP TABLE*)",
+			"Bash(git push*)",
+			"Bash(git reset*)",
+			"Bash(rm -fr)",
+			"Bash(rm -rf)",
+			"Bash(sudo*)"
 		]
 	},
 	"hooks": {
