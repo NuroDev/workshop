@@ -149,9 +149,6 @@ vite.config.ts.timestamp-*
 # Turborepo cache
 .turbo/
 
-# Git worktrees
-.worktrees/
-
 # Tanstack Start
 routeTree.gen.ts
 
