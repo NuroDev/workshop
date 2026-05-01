@@ -17,8 +17,8 @@
     "crates/hello": {
       "name": "@crates/hello",
     },
-    "packages/@nurodev/dora": {
-      "name": "@nurodev/dora",
+    "packages/@discord/listener": {
+      "name": "@discord/listener",
       "version": "0.0.1",
       "dependencies": {
         "discord-api-types": "0.38.47",
@@ -28,18 +28,6 @@
         "@cloudflare/workers-types": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "msw": "catalog:",
-        "tsdown": "catalog:",
-        "typescript": "catalog:",
-        "vitest": "catalog:",
-      },
-    },
-    "packages/@nurodev/worker-utils": {
-      "name": "@nurodev/worker-utils",
-      "version": "0.0.1",
-      "devDependencies": {
-        "@cloudflare/vitest-pool-workers": "catalog:",
-        "@cloudflare/workers-types": "catalog:",
-        "@vitest/coverage-v8": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
@@ -77,18 +65,30 @@
         "vitest": "catalog:",
       },
     },
+    "packages/@workers/utils": {
+      "name": "@workers/utils",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@cloudflare/vitest-pool-workers": "catalog:",
+        "@cloudflare/workers-types": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
     "workers/foundation": {
       "name": "@workers/foundation",
       "dependencies": {
         "@base-ui/react": "^1.4.1",
         "@better-auth/passkey": "^1.6.9",
         "@hono/zod-openapi": "catalog:",
-        "@nurodev/worker-utils": "workspace:*",
         "@react-email/render": "^2.0.8",
         "@tanstack/react-form": "^1.29.1",
         "@tanstack/react-query": "^5.100.7",
         "@tanstack/react-router": "^1.169.1",
         "@tanstack/react-start": "^1.167.59",
+        "@workers/utils": "workspace:*",
         "better-auth": "^1.6.9",
         "better-result": "catalog:",
         "clsx": "^2.1.1",
@@ -148,9 +148,9 @@
         "@astrojs/rss": "^4.0.17",
         "@astrojs/sitemap": "^3.7.1",
         "@cf-wasm/og": "^0.3.7",
+        "@discord/listener": "workspace:*",
         "@iconify-json/simple-icons": "^1.2.80",
         "@iconify/utils": "^3.1.1",
-        "@nurodev/dora": "workspace:*",
         "@tailwindcss/typography": "^0.5.19",
         "@tailwindcss/vite": "^4.2.4",
         "astro": "^6.2.1",
@@ -181,9 +181,9 @@
       "name": "@workers/valor",
       "version": "0.0.0",
       "dependencies": {
-        "@nurodev/worker-utils": "workspace:*",
         "@valor/parser": "workspace:*",
         "@valor/vlr-client": "workspace:*",
+        "@workers/utils": "workspace:*",
       },
       "devDependencies": {
         "@cloudflare/vitest-pool-workers": "catalog:",
@@ -440,6 +440,8 @@
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 
+    "@discord/listener": ["@discord/listener@workspace:packages/@discord/listener"],
+
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
 
     "@emmetio/abbreviation": ["@emmetio/abbreviation@2.3.3", "", { "dependencies": { "@emmetio/scanner": "^1.0.4" } }, "sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA=="],
@@ -629,10 +631,6 @@
     "@noble/curves": ["@noble/curves@1.9.7", "", { "dependencies": { "@noble/hashes": "1.8.0" } }, "sha512-gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw=="],
 
     "@noble/hashes": ["@noble/hashes@2.0.1", "", {}, "sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw=="],
-
-    "@nurodev/dora": ["@nurodev/dora@workspace:packages/@nurodev/dora"],
-
-    "@nurodev/worker-utils": ["@nurodev/worker-utils@workspace:packages/@nurodev/worker-utils"],
 
     "@oozcitak/dom": ["@oozcitak/dom@2.0.2", "", { "dependencies": { "@oozcitak/infra": "^2.0.2", "@oozcitak/url": "^3.0.0", "@oozcitak/util": "^10.0.0" } }, "sha512-GjpKhkSYC3Mj4+lfwEyI1dqnsKTgwGy48ytZEhm4A/xnH/8z9M3ZVXKr/YGQi3uCLs1AEBS+x5T2JPiueEDW8w=="],
 
@@ -1127,6 +1125,8 @@
     "@workers/pds": ["@workers/pds@workspace:workers/pds"],
 
     "@workers/site": ["@workers/site@workspace:workers/site"],
+
+    "@workers/utils": ["@workers/utils@workspace:packages/@workers/utils"],
 
     "@workers/valor": ["@workers/valor@workspace:workers/valor"],
 

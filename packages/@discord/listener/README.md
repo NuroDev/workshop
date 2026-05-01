@@ -1,4 +1,4 @@
-# @nurodev/dora
+# @discord/listener
 
 A Cloudflare Durable Object library for listening to Discord Gateway events and broadcasting real-time presence data over WebSockets.
 
@@ -13,7 +13,7 @@ bun install
 Extend the `DoraListener` class in your Cloudflare Worker's Durable Object:
 
 ```ts
-import { DoraListener } from '@nurodev/dora';
+import { DoraListener } from '@discord/listener';
 
 export class MyPresenceListener extends DoraListener<Env> {
 	this.token = env.DISCORD_BOT_TOKEN;
@@ -24,11 +24,11 @@ The listener connects to the Discord Gateway, tracks presence updates (status, S
 
 ### Exports
 
-| Export                     | Description                                          |
-| -------------------------- | ---------------------------------------------------- |
-| `@nurodev/dora`            | `DoraListener` — main Durable Object class           |
-| `@nurodev/dora/listener`   | `DiscordGatewayListener` — base gateway listener     |
-| `@nurodev/dora/websockets` | WebSocket opcodes and payload types for client comms |
+| Export                         | Description                                          |
+| ------------------------------ | ---------------------------------------------------- |
+| `@discord/listener`            | `DoraListener` — main Durable Object class           |
+| `@discord/listener/listener`   | `DiscordGatewayListener` — base gateway listener     |
+| `@discord/listener/websockets` | WebSocket opcodes and payload types for client comms |
 
 ### WebSocket Protocol
 

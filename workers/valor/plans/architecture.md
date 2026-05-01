@@ -7,7 +7,7 @@ Valor is a Cloudflare Worker that tracks Valorant esports matches from VLR.gg an
 ## Components
 
 - `src/index.ts` — entry point. Defines `MatchTrackerWorkflow` via the local `defineMatchTracker` factory, wires the Discord embed hooks, exports `scheduled`.
-- `src/scheduled.ts` — `ScheduleController` instance from `@nurodev/worker-utils` registering the hourly cron task.
+- `src/scheduled.ts` — `ScheduleController` instance from `@workers/utils` registering the hourly cron task.
 - `src/utils/matches.ts` — `scheduleMatches()`: fetches the VCT events allow-set, fetches the match list, filters to valid live/upcoming matches in the allowed events, and dispatches workflow instances via `env.MATCH_TRACKER.createBatch`.
 - `src/utils/match-tracker.ts` — `defineMatchTracker(options)` factory returning a `WorkflowEntrypoint` class. Owns the polling state machine.
 - `src/utils/match-tracker-helpers.ts` — pure helpers used by the workflow (e.g. status transitions, soft fetch wrapper).
@@ -65,7 +65,7 @@ There is **no** `API_TOKEN`, `DB`, or `RATE_LIMITER` binding.
 
 ## Internal dependencies
 
-- `@nurodev/worker-utils` — provides `ScheduleController` (cron router).
+- `@workers/utils` — provides `ScheduleController` (cron router).
 - `@valor/parser` — HTML parser for VLR.gg pages (`parseMatch`, `parseMatches`, `parseEvents`); returns `Result` types from `better-result`. Errors are surfaced by calling `.isErr()` and throwing `result.error` so the workflow's retry mechanism can catch them.
 - `@valor/vlr-client` — typed HTTP client for VLR.gg endpoints (`/`, `/:id`, `/events`, `/matches`).
 

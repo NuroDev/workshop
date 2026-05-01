@@ -22,13 +22,13 @@ Custom domain: `foundation.nuro.dev`.
 
 ## Entry points
 
-| File                                    | Role                                                             |
-| --------------------------------------- | ---------------------------------------------------------------- |
-| `src/worker.ts`                         | Worker entry — delegates `fetch` to TanStack Start, exports DOs  |
-| `src/scheduled.ts`                      | `ScheduleController` from `@nurodev/worker-utils` (no crons yet) |
-| `src/api.ts`                            | `ApiWorker` (`WorkerEntrypoint`) hosting the Hono OpenAPI app    |
-| `src/router.tsx` / `src/routes/`        | TanStack file-based router                                       |
-| `src/workflows/data-export.workflow.ts` | `DataExportWorkflow` Workflow class                              |
+| File                                    | Role                                                            |
+| --------------------------------------- | --------------------------------------------------------------- |
+| `src/worker.ts`                         | Worker entry — delegates `fetch` to TanStack Start, exports DOs |
+| `src/scheduled.ts`                      | `ScheduleController` from `@workers/utils` (no crons yet)       |
+| `src/api.ts`                            | `ApiWorker` (`WorkerEntrypoint`) hosting the Hono OpenAPI app   |
+| `src/router.tsx` / `src/routes/`        | TanStack file-based router                                      |
+| `src/workflows/data-export.workflow.ts` | `DataExportWorkflow` Workflow class                             |
 
 ## Source layout
 

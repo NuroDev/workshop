@@ -1,4 +1,4 @@
-import type { DoraPresenceData } from '@nurodev/dora';
+import type { DoraPresenceData } from '@discord/listener';
 import { env } from 'cloudflare:workers';
 
 export const DORA_INSTANCE_NAME = 'default';

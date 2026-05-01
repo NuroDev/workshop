@@ -6,7 +6,7 @@ Type-safe scheduling utility for Cloudflare Workers. Wraps the raw `scheduled` h
 
 ## Exports
 
-From `@nurodev/worker-utils` (re-exported from `~/schedule-controller`):
+From `@workers/utils` (re-exported from `~/schedule-controller`):
 
 - `ScheduleController<E = Cloudflare.Env>` — class with:
     - `task(schedule: string, handler: ScheduleHandler<E>): this` — register a handler for a cron expression (chainable; multiple handlers per schedule run in parallel).
@@ -27,7 +27,7 @@ In-monorepo workers that use cron triggers:
 From `workers/valor/src/scheduled.ts`:
 
 ```ts
-import { ScheduleController } from '@nurodev/worker-utils';
+import { ScheduleController } from '@workers/utils';
 import { scheduleMatches } from '~/utils/matches';
 
 export const scheduled = new ScheduleController()

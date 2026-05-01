@@ -32,6 +32,6 @@ export default defineConfig({
 			provider: 'v8',
 		},
 		include: ['__tests__/**/*.test.ts'],
-		name: '@nurodev/worker-utils',
+		name: '@workers/utils',
 	},
 });

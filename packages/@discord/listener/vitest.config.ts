@@ -10,7 +10,7 @@ export default defineConfig({
 	},
 	test: {
 		include: ['__tests__/**/*.test.ts'],
-		name: '@nurodev/dora',
+		name: '@discord/listener',
 		setupFiles: ['__tests__/setup.ts'],
 	},
 });

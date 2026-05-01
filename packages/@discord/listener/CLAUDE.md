@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-`@nurodev/dora` — shared library that bridges the Discord Gateway WebSocket API with Cloudflare Durable Objects. Listens to presence updates for specific users, normalizes them into a "Dora" shape, persists in DO storage, and broadcasts to subscribed client WebSockets.
+`@discord/listener` — shared library that bridges the Discord Gateway WebSocket API with Cloudflare Durable Objects. Listens to presence updates for specific users, normalizes them into a "Dora" shape, persists in DO storage, and broadcasts to subscribed client WebSockets.
 
 ## Commands
 

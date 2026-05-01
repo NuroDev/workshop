@@ -34,7 +34,7 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 
 ## Durable Object: `Dora`
 
-`src/durable-objects/dora.ts` — Discord presence integration using the `@nurodev/dora` package. The class extends `DoraListener` and reads `DORA_DISCORD_BOT_TOKEN` from env. The `useDora` hook (`src/hooks/dora.ts`) connects to `/presence` over WebSocket to stream live Discord presence into widget components.
+`src/durable-objects/dora.ts` — Discord presence integration using the `@discord/listener` package. The class extends `DoraListener` and reads `DORA_DISCORD_BOT_TOKEN` from env. The `useDora` hook (`src/hooks/dora.ts`) connects to `/presence` over WebSocket to stream live Discord presence into widget components.
 
 ## Content collections (`src/content.config.ts`)
 

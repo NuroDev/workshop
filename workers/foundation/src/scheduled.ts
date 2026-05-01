@@ -1,3 +1,3 @@
-import { ScheduleController } from '@nurodev/worker-utils';
+import { ScheduleController } from '@workers/utils';
 
 export const scheduledHandler = new ScheduleController();
