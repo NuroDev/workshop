@@ -1,6 +1,6 @@
-import { parseMatch } from '@valor/parser';
-import type { ParsedMatch as Match } from '@valor/parser/types';
-import { client as vlr } from '@valor/vlr-client';
+import { parseMatch } from '@vlr-gg/parser';
+import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
+import { client as vlr } from '@vlr-gg/vlr-client';
 import {
 	WorkflowEntrypoint,
 	type WorkflowEvent,

@@ -18,7 +18,7 @@ workshop/
 ├── packages/
 │   ├── @discord/             # Discord integrations
 │   │   └── listener/
-│   ├── @valor/               # VALORANT esports libraries
+│   ├── @vlr-gg/               # VALORANT esports libraries
 │   │   ├── database/
 │   │   ├── parser/
 │   │   ├── vlr-client/

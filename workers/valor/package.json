@@ -12,8 +12,8 @@
 		"typecheck": "tsgo --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
 	},
 	"dependencies": {
-		"@valor/parser": "workspace:*",
-		"@valor/vlr-client": "workspace:*",
+		"@vlr-gg/parser": "workspace:*",
+		"@vlr-gg/vlr-client": "workspace:*",
 		"@workers/utils": "workspace:*"
 	},
 	"devDependencies": {

@@ -1,4 +1,4 @@
-import { BASE_URL, DEFAULT_HEADERS } from '@valor/vlr-client/constants';
+import { BASE_URL, DEFAULT_HEADERS } from '@vlr-gg/vlr-client/constants';
 import { Result } from 'better-result';
 import { parseHtml, querySelector, querySelectorAll } from '~/utils/dom';
 

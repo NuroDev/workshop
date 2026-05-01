@@ -1,4 +1,4 @@
-import type { ParsedMatch as Match } from '@valor/parser/types';
+import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
 import type { WorkflowStep } from 'cloudflare:workers';
 
 const SLOW_POLL_MS = 5 * 60 * 1000; // 5 mins

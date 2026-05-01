@@ -1,4 +1,4 @@
-import type { ParsedMatch as Match } from '@valor/parser/types';
+import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {

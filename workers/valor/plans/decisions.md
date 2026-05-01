@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-05-01 — Internal library deps moved to `@vlr-gg/*` scope
+
+**Context**: Imports from `@valor/parser` and `@valor/vlr-client` overloaded the name `valor`, which is also this worker and the Cloudflare Worker name.
+**Decision**: The library scope was renamed workshop-wide from `@valor` to `@vlr-gg`. This worker's `package.json` deps and source/test imports updated accordingly. The worker name (`valor`) and package name (`@workers/valor`) are unchanged.
+**Consequences**: All future imports use `@vlr-gg/parser` / `@vlr-gg/vlr-client`. See root `plans/decisions.md` for the workshop-wide rationale.
+
 ## 2026-05-01 — Adopted plans/ structure
 
 **Context**: Per the workshop-wide convention adopted on 2026-05-01.
@@ -15,7 +21,7 @@
 ## Local workflow factory (not a shared package)
 
 **Context**: `MatchTrackerWorkflow` is the only workflow in the monorepo.
-**Decision**: `defineMatchTracker(options)` lives in `src/utils/match-tracker.ts` and is composed in `src/index.ts`. It is not extracted to `@valor/*`.
+**Decision**: `defineMatchTracker(options)` lives in `src/utils/match-tracker.ts` and is composed in `src/index.ts`. It is not extracted to `@vlr-gg/*`.
 **Consequences**: Discord-specific hooks live in this worker. If a second consumer ever appears, extract the factory; until then, keep it co-located.
 
 ## VCT-only tier filter via event allow-set

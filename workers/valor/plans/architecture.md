@@ -66,8 +66,8 @@ There is **no** `API_TOKEN`, `DB`, or `RATE_LIMITER` binding.
 ## Internal dependencies
 
 - `@workers/utils` — provides `ScheduleController` (cron router).
-- `@valor/parser` — HTML parser for VLR.gg pages (`parseMatch`, `parseMatches`, `parseEvents`); returns `Result` types from `better-result`. Errors are surfaced by calling `.isErr()` and throwing `result.error` so the workflow's retry mechanism can catch them.
-- `@valor/vlr-client` — typed HTTP client for VLR.gg endpoints (`/`, `/:id`, `/events`, `/matches`).
+- `@vlr-gg/parser` — HTML parser for VLR.gg pages (`parseMatch`, `parseMatches`, `parseEvents`); returns `Result` types from `better-result`. Errors are surfaced by calling `.isErr()` and throwing `result.error` so the workflow's retry mechanism can catch them.
+- `@vlr-gg/vlr-client` — typed HTTP client for VLR.gg endpoints (`/`, `/:id`, `/events`, `/matches`).
 
 ## VLR.gg quirks
 

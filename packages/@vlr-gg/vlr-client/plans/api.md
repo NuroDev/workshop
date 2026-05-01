@@ -2,15 +2,15 @@
 
 ## Overview
 
-`@valor/vlr-client` is a type-safe HTTP client for the [VLR.gg](https://www.vlr.gg) Valorant esports site. It wraps [`untypeable`](https://github.com/sno2/untypeable) to provide a zero-runtime, type-level client that returns raw `Response` objects. The client interpolates path params, builds query strings, and silently maps human-friendly `region` / `tier` names to VLR.gg's numeric filter codes — everything else (parsing, error handling, retries) is the caller's responsibility.
+`@vlr-gg/vlr-client` is a type-safe HTTP client for the [VLR.gg](https://www.vlr.gg) Valorant esports site. It wraps [`untypeable`](https://github.com/sno2/untypeable) to provide a zero-runtime, type-level client that returns raw `Response` objects. The client interpolates path params, builds query strings, and silently maps human-friendly `region` / `tier` names to VLR.gg's numeric filter codes — everything else (parsing, error handling, retries) is the caller's responsibility.
 
 ## Exports
 
-### Default (`@valor/vlr-client`)
+### Default (`@vlr-gg/vlr-client`)
 
 - `client` — the typed client instance built via `createTypeLevelClient<Router>()`.
 
-### Constants (`@valor/vlr-client/constants`)
+### Constants (`@vlr-gg/vlr-client/constants`)
 
 - `BASE_URL` — `'https://www.vlr.gg'`.
 - `DEFAULT_HEADERS` — `Accept`, `Accept-Language`, and `User-Agent` headers sent on every request.
@@ -36,8 +36,8 @@ All routes return a raw `Response`. Callers must check `Response.ok` / `.status`
 ## Usage
 
 ```ts
-import { client } from '@valor/vlr-client';
-import type { EventTier } from '@valor/vlr-client/constants';
+import { client } from '@vlr-gg/vlr-client';
+import type { EventTier } from '@vlr-gg/vlr-client/constants';
 
 const response = await client('/matches', { page: '2' });
 if (!response.ok) throw new Error(`vlr.gg ${response.status}`);

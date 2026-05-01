@@ -1,4 +1,4 @@
-import { MatchStatus, ParsedMatch as Match } from '@valor/parser/types';
+import { MatchStatus, ParsedMatch as Match } from '@vlr-gg/parser/types';
 
 interface DiscordEmbedField {
 	inline?: boolean;

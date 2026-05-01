@@ -11,13 +11,13 @@ src/
 └── router.ts      # untypeable route definitions (type-only)
 ```
 
-Two package exports: `@valor/vlr-client` (the `client`) and `@valor/vlr-client/constants` (URL + header + code-map constants).
+Two package exports: `@vlr-gg/vlr-client` (the `client`) and `@vlr-gg/vlr-client/constants` (URL + header + code-map constants).
 
 ## Critical Rules
 
 - Routes return raw `Response`. Always check `.ok` / `.status` at the call site — the client never throws on HTTP errors.
 - `region` and `tier` query params on `/events` are silently mapped from friendly names (`'emea'`, `'vct'`) to VLR numeric codes via `PARAM_CODE_MAP`. Adding a new value requires updates in both `constants.ts` and `router.ts` input types.
-- This package is a transport layer only. HTML parsing lives in `@valor/parser`; orchestration / scheduling lives in `workers/valor`.
+- This package is a transport layer only. HTML parsing lives in `@vlr-gg/parser`; orchestration / scheduling lives in `workers/valor`.
 - Path params (`:id`, `:slug`) are interpolated into the URL; everything else becomes a query string parameter.
 
 ## Commands

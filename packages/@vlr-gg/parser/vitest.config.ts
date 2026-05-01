@@ -14,6 +14,6 @@ export default defineConfig({
 			provider: 'v8',
 		},
 		include: ['__tests__/**/*.test.ts'],
-		name: '@valor/parser',
+		name: '@vlr-gg/parser',
 	},
 });

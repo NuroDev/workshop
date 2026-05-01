@@ -27,7 +27,7 @@
 			"./crates/*",
 			"./packages/*",
 			"./packages/@discord/*",
-			"./packages/@valor/*",
+			"./packages/@vlr-gg/*",
 			"./packages/@workers/*",
 			"./workers/*"
 		]
