@@ -13,6 +13,7 @@
 			"Bash(bun run test*)",
 			"Bash(bun run typecheck*)",
 			"Bash(find *)",
+			"Bash(grep *)",
 			"Read(./**)",
 			"WebFetch(domain:blog.cloudflare.com)",
 			"WebFetch(domain:developers.cloudflare.com)",
