@@ -8,20 +8,18 @@ Personal portfolio/blog site for nuro.dev, built with Astro 6 + Preact + Tailwin
 
 ## Commands
 
-All commands use **Bun** as the package manager.
+All commands use **Bun** as the package manager. Formatting (`oxfmt`) and linting (`oxlint`) are run from the monorepo root — see the root `CLAUDE.md`.
 
-| Command               | Description                                                 |
-| --------------------- | ----------------------------------------------------------- |
-| `bun run build`       | Build production site to `./dist/`                          |
-| `bun run cf-typegen`  | Regenerate `worker-configuration.d.ts` from wrangler config |
-| `bun run check:astro` | Type-check Astro files                                      |
-| `bun run check:fmt`   | Check formatting with oxfmt                                 |
-| `bun run check:lint`  | Lint with oxlint                                            |
-| `bun run check`       | Run all checks (astro check + oxlint + oxfmt)               |
-| `bun run deploy`      | Deploy to Cloudflare Workers via wrangler                   |
-| `bun run dev`         | Start Astro dev server (localhost:4321)                     |
-| `bun run format`      | Auto-format with oxfmt                                      |
-| `bun run lint`        | Auto-fix lint issues with oxlint                            |
+| Command              | Description                                                 |
+| -------------------- | ----------------------------------------------------------- |
+| `bun run build`      | Build production site to `./dist/`                          |
+| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts` from wrangler config |
+| `bun run check`      | Type-check via `astro check`                                |
+| `bun run deploy`     | Deploy to Cloudflare Workers via wrangler                   |
+| `bun run dev`        | Start Astro dev server (localhost:4321)                     |
+| `bun run preview`    | Preview the built site locally                              |
+| `bun run test`       | Run vitest once                                             |
+| `bun run test:watch` | Run vitest in watch mode                                    |
 
 ## Architecture
 
@@ -55,6 +53,10 @@ Defined in `src/content.config.ts` using Astro's glob loader:
 ### OG Image Generation
 
 `src/pages/og.png.ts` and `src/pages/posts/[...slug]/og.png.ts` call `@cf-wasm/og`'s `ImageResponse.async()` directly (Node entry point — these endpoints prerender at build time). Inter is loaded via `GoogleFont` per route at the weights each template uses.
+
+### Testing
+
+Vitest runs in a plain Node environment (not `@cloudflare/vitest-pool-workers`). Astro's Cloudflare adapter injects build-time virtual imports (e.g. `virtual:astro-cloudflare:config`) into `src/worker.ts`, which the Workers pool can't resolve at test start. Coverage is therefore scoped to `src/utils/**/*.ts` — Durable Objects and worker code are not covered. Tests live in `__tests__/` mirroring `src/`.
 
 ### Key Conventions
 
