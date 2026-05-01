@@ -46,6 +46,8 @@ cron (0 * * * *)
       → env.MATCH_TRACKER.createBatch(...)  // dispatches workflows
 ```
 
+The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. are excluded by filtering against the events list. Pass `{ tier: null }` to `scheduleMatches` to dispatch any live/upcoming match regardless of tier.
+
 ### Workflow state machine (`src/utils/match-tracker.ts`)
 
 `defineMatchTracker(options)` is a **local factory** — it returns a `WorkflowEntrypoint` class. This worker is the one that _defines_ the workflow; it is not imported from a shared package. `src/index.ts` calls the factory and exports the result as `MatchTrackerWorkflow`.
@@ -53,6 +55,7 @@ cron (0 * * * *)
 Key behaviors to know before editing:
 
 - **Polling loop** uses `step.do(`fetch-${i}`, ...)` and `step.sleep(`poll-${i}`, interval)` per iteration — step IDs **must stay unique per iteration** or workflow replay breaks.
+- **Smart upcoming sleep**: if the match is scheduled in the future, the workflow uses `step.sleepUntil` to skip to the start time rather than busy-polling.
 - **Defaults**: 15s poll interval, 6h max lifetime → `maxPollIterations = floor((6h) / 15s) = 1440`. The `wrangler.jsonc` workflow `limits.steps` is set to `25000` to comfortably cover this.
 - **Stale detection**: a `live` match still showing as such >24h after its scheduled start exits with `status: 'stale'`.
 - **Soft fetch**: in-loop fetches use `_fetchMatchDataSoft` which swallows errors. After `MAX_CONSECUTIVE_FAILURES = 5` consecutive null fetches, the workflow exits with `status: 'max_poll_overrun'`.

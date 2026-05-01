@@ -14,15 +14,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `bun run test`                                          | Run all tests once via Vitest          |
 | `bun run test:watch`                                    | Run tests in watch mode                |
 | `bun run test:coverage`                                 | Run tests with coverage report         |
-| `bun run typecheck`                                     | TypeScript type checking               |
+| `bun run typecheck`                                     | Type check via `tsgo --noEmit`         |
 | `bun vitest run __tests__/parsers/match-detail.test.ts` | Run a single test file                 |
 
 ## Architecture
 
 ### Dual entry points
 
-- `@valor/parser` → `src/index.ts` — parser functions + DOM utilities
-- `@valor/parser/types` → `src/types.ts` — re-exports all type definitions (separate entry so consumers can import types without pulling in parser code)
+- `@valor/parser` → `src/index.ts` — exports only the four `parse*` functions. DOM utilities are internal.
+- `@valor/parser/types` → `src/types.ts` — barrel that re-exports per-domain type modules from `src/types/` (`event`, `events`, `match`, `matches`, `team`). Separate entry so consumers can import types without pulling in parser code.
 
 ### Parser pipeline
 
@@ -52,8 +52,7 @@ Instead of a full CSS selector engine, this package implements its own `querySel
 
 ### Workspace dependencies
 
-- **`@valor/vlr-client`** — provides `BASE_URL` constant for URL normalization
-- **`@valor/database`** — dev-only; provides the `MatchStatus` type enum used in parsed output interfaces
+- **`@valor/vlr-client`** — provides `BASE_URL` constant for URL normalization. The only workspace runtime dep.
 
 ## Testing
 

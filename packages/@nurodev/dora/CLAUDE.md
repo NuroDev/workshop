@@ -20,7 +20,7 @@ Run a single test file: `bunx vitest run __tests__/foo.test.ts`
 
 ## Testing
 
-Tests use Vitest and live in `__tests__/**/*.test.ts`. No tests exist yet — when adding tests, co-locate related test utilities in `__tests__/` and use the `~/` path alias for imports from `src/`.
+Tests use Vitest and live in `__tests__/**/*.test.ts`, mirroring the `src/` layout (e.g. `src/schemas/discord.ts` → `__tests__/schemas/discord.test.ts`). External HTTP is mocked with MSW — handlers go in `__tests__/mocks/server.ts` and the global setup in `__tests__/setup.ts` enforces `onUnhandledRequest: 'error'`. Use the `~/` path alias for imports from `src/`.
 
 ## Architecture
 
