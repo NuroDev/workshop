@@ -12,9 +12,11 @@
 		"typecheck": "tsgo --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
 	},
 	"dependencies": {
+		"@result/fetch": "workspace:*",
 		"@vlr-gg/parser": "workspace:*",
 		"@vlr-gg/vlr-client": "workspace:*",
-		"@workers/utils": "workspace:*"
+		"@workers/utils": "workspace:*",
+		"better-result": "catalog:"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "catalog:",

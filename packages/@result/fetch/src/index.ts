@@ -8,4 +8,8 @@ export {
 	type BodyFormat,
 	type FetchError,
 } from '~/errors';
-export { safeFetch, type SafeFetchOptions } from '~/safe-fetch';
+export {
+	safeFetch,
+	type BodyFormatReturnType,
+	type SafeFetchOptions,
+} from '~/safe-fetch';

@@ -16,6 +16,18 @@ import {
  *
  * @typeParam T - The type produced by `schema.parse`, when `schema` is provided.
  */
+/**
+ * Maps a {@link BodyFormat} literal to the value returned by the matching
+ * `Response` body reader.
+ */
+export type BodyFormatReturnType<F extends BodyFormat> = {
+	arrayBuffer: ArrayBuffer;
+	blob: Blob;
+	formData: FormData;
+	json: unknown;
+	text: string;
+}[F];
+
 export interface SafeFetchOptions<T = unknown> extends RequestInit {
 	/**
 	 * Predicate used to decide whether a response status counts as success.
@@ -60,7 +72,9 @@ export interface SafeFetchOptions<T = unknown> extends RequestInit {
  * Three overloads narrow the success type based on `as` / `schema`:
  *
  * 1. No `as` and no `schema` → `Result<Response, FetchError>`
- * 2. `as: BodyFormat` → `Result<unknown, FetchError>`
+ * 2. `as: F` → `Result<BodyFormatReturnType<F>, FetchError>`
+ *    (e.g. `as: 'arrayBuffer'` → `ArrayBuffer`, `as: 'text'` → `string`,
+ *    `as: 'json'` → `unknown`)
  * 3. `schema: { parse }` → `Result<T, FetchError>` (`as` defaults to `'json'`)
  *
  * @param input - The URL, {@link URL} instance, or {@link Request} to send.
@@ -117,15 +131,15 @@ export function safeFetch<T>(
 	},
 ): Promise<Result<T, FetchError>>;
 
-export function safeFetch(
+export function safeFetch<F extends BodyFormat>(
 	input: RequestInfo | URL,
-	init: Omit<SafeFetchOptions, 'as'> & { as: BodyFormat },
-): Promise<Result<unknown, FetchError>>;
+	init: Omit<SafeFetchOptions, 'as' | 'schema'> & { as: F },
+): Promise<Result<BodyFormatReturnType<F>, FetchError>>;
 
 export async function safeFetch<T>(
 	input: RequestInfo | URL,
 	init?: SafeFetchOptions<T>,
-): Promise<Result<Response | T | unknown, FetchError>> {
+): Promise<Result<unknown, FetchError>> {
 	const url = resolveUrl(input);
 	const {
 		acceptStatus = defaultAcceptStatus,

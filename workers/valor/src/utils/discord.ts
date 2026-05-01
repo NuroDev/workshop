@@ -1,4 +1,6 @@
+import { safeFetch } from '@result/fetch';
 import { MatchStatus, ParsedMatch as Match } from '@vlr-gg/parser/types';
+import { matchError } from 'better-result';
 
 interface DiscordEmbedField {
 	inline?: boolean;
@@ -166,24 +168,23 @@ export async function sendDiscordEmbed(
 		payload.allowed_mentions = { parse: ['everyone'] };
 	}
 
-	let response: Response;
-	try {
-		response = await fetch(webhookUrl, {
-			body: JSON.stringify(payload),
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			method: 'POST',
-		});
-	} catch (error) {
-		console.error(
-			`Discord webhook request failed: ${error instanceof Error ? error.message : String(error)}`,
-		);
-		return;
-	}
+	const result = await safeFetch(webhookUrl, {
+		body: JSON.stringify(payload),
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		method: 'POST',
+	});
 
-	if (!response.ok)
-		console.error(
-			`Discord webhook failed: ${response.status} ${response.statusText}`,
-		);
+	if (result.isErr()) {
+		const message = matchError(result.error, {
+			AbortError: () => 'Discord webhook aborted',
+			HttpError: (e) => `Discord webhook failed: ${e.status} ${e.statusText}`,
+			NetworkError: (e) => `Discord webhook request failed: ${e.message}`,
+			ParseError: (e) => `Discord webhook parse error: ${e.message}`,
+			TimeoutError: (e) => `Discord webhook timed out after ${e.timeoutMs}ms`,
+			ValidationError: (e) => `Discord webhook validation failed: ${e.message}`,
+		});
+		console.error(message);
+	}
 }

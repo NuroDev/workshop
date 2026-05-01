@@ -20,6 +20,8 @@
 		"typecheck": "tsgo --noEmit"
 	},
 	"dependencies": {
+		"@result/fetch": "workspace:*",
+		"better-result": "catalog:",
 		"discord-api-types": "0.38.47",
 		"zod": "catalog:"
 	},
