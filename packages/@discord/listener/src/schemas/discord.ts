@@ -178,7 +178,6 @@ const GatewayInvalidSessionPayloadSchema = z.object({
 	t: z.null(),
 });
 
-// TODO(@nurodev): Unimplemented
 const GatewayReconnectPayloadSchema = z.object({
 	op: z.literal(GatewayOpcodes.Reconnect),
 	s: z.number(),

@@ -8,9 +8,16 @@ import { ReadableStatusEnum, type Status } from '~/schemas/utils';
 import { getImageMetadata } from '~/utils/spotify';
 
 /**
- * TODO(@nurodev): Add documentation
+ * Normalise a Discord `PRESENCE_UPDATE` payload into the Dora shape.
+ *
+ * Extracts first-class fields for Spotify (activity type 2), custom
+ * statuses (type 4), and Visual Studio Code (matched by application id),
+ * and passes through any other activities unchanged. Spotify artwork is
+ * resolved to a CDN URL and probed for dimensions via `getImageMetadata`.
  *
  * @param data - The Discord `PRESENCE_UPDATE` payload data.
+ * @param user - Optional cached `DoraUser` to attach to the result;
+ *   when absent, name/avatar fields are returned as `null`.
  *
  * @returns A Dora presence data object.
  */
@@ -147,7 +154,11 @@ export async function transformPresenceUpdateToDora(
 }
 
 /**
- * TODO(@nurodev): Add documentation
+ * Project a Discord `GUILD_MEMBER_UPDATE` payload onto the cached
+ * `DoraUser` shape used to enrich subsequent presence updates.
+ *
+ * Avatar URL is built against Discord's CDN and stored as a 128px webp
+ * (`global_name` is preferred for display name; `null` if unset).
  *
  * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
  *
