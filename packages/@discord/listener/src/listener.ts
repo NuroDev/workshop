@@ -18,7 +18,17 @@ interface Session {
 }
 
 /**
- * TODO(@nurodev): Add documentation
+ * Base Durable Object that maintains a persistent connection to the
+ * Discord Gateway WebSocket API.
+ *
+ * Handles `Hello`/`Identify`/`Resume`, heartbeating via DO alarms,
+ * automatic reconnection with `setAlarm`, and session persistence in
+ * DO storage so that short-lived disconnects can resume their session
+ * without re-identifying.
+ *
+ * Subclasses implement `onStartup` (to set credentials) and `onDispatch`
+ * (to react to gateway events). The `@deprecated`-marked methods are
+ * public only because the DO runtime needs them — do not override.
  */
 export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E> {
 	private _gatewayUrl: string | null = null;

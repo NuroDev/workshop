@@ -17,7 +17,15 @@ export type { DoraPresenceData } from '~/schemas/dora';
 const STORAGE_KEY_PREFIX = 'presence:dora:';
 
 /**
- * TODO(@nurodev): Add documentation
+ * Durable Object that bridges Discord Gateway presence events into the
+ * "Dora" shape and broadcasts updates to subscribed client WebSockets.
+ *
+ * Extend this class to wire it up as a DO export. Set `token` after
+ * instantiation (the Gateway connection is initialised in `onStartup`).
+ *
+ * Per-user presence data is persisted to DO storage under
+ * `presence:dora:<userId>` and re-broadcast on each `PRESENCE_UPDATE`
+ * dispatch to any client that subscribed via the `Initialize` op code.
  */
 export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> {
 	/**
@@ -90,7 +98,10 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 	}
 
 	/**
-	 * TODO(@nurodev): Add documentation
+	 * Read the most recently stored presence snapshot for a Discord user.
+	 *
+	 * Returns `null` if the user has never produced a `PRESENCE_UPDATE`
+	 * (or if the stored value is missing/invalid).
 	 *
 	 * @param id - The unique ID of the Discord user
 	 */
