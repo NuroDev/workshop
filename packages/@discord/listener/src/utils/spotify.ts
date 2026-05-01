@@ -1,3 +1,11 @@
+import { safeFetch } from '@result/fetch';
+
+const FALLBACK_METADATA = {
+	height: 640,
+	mimeType: 'image/jpeg',
+	width: 640,
+} as const;
+
 /**
  * Fetches an image and extracts its metadata by parsing the image format header.
  *
@@ -20,14 +28,13 @@ export async function getImageMetadata(url: string): Promise<{
 	mimeType: string;
 	width: number;
 }> {
+	const result = await safeFetch(url, { as: 'arrayBuffer' });
+	if (result.isErr()) return FALLBACK_METADATA;
+
+	const buffer = result.value;
+	const view = new DataView(buffer);
+
 	try {
-		const response = await fetch(url);
-		if (!response.ok)
-			throw new Error(`Failed to fetch image: ${response.statusText}`);
-
-		const buffer = await response.arrayBuffer();
-		const view = new DataView(buffer);
-
 		// PNG: Check for PNG signature and read dimensions
 		if (view.getUint32(0) === 0x89504e47)
 			return {
@@ -80,16 +87,8 @@ export async function getImageMetadata(url: string): Promise<{
 			}
 		}
 
-		return {
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		};
+		return FALLBACK_METADATA;
 	} catch {
-		return {
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		};
+		return FALLBACK_METADATA;
 	}
 }

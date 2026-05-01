@@ -1,5 +1,6 @@
+import { safeFetch, type FetchError } from '@result/fetch';
 import { BASE_URL, DEFAULT_HEADERS } from '@vlr-gg/vlr-client/constants';
-import { Result } from 'better-result';
+import type { Result } from 'better-result';
 import { parseHtml, querySelector, querySelectorAll } from '~/utils/dom';
 
 import type { SelectorExpectation } from './selectors';
@@ -34,27 +35,14 @@ export async function isOnline(): Promise<boolean> {
  * @param urlPath - The path to fetch (e.g. `/matches/results`).
  *
  * @returns A {@link Result} containing the HTML string on success,
- *   or an {@link Error} if the request fails or returns a non-OK status.
+ *   or a {@link FetchError} if the request fails or returns a non-OK status.
  */
-export async function fetchPage(urlPath: string): Promise<Result<string, Error>> {
-	try {
-		const res = await fetch(`${BASE_URL}${urlPath}`, {
-			headers: DEFAULT_HEADERS,
-			signal: AbortSignal.timeout(10_000),
-		});
-
-		if (!res.ok) {
-			return Result.err(new Error(`Failed to fetch ${urlPath}: ${res.status}`));
-		}
-
-		return Result.ok(await res.text());
-	} catch (error) {
-		return Result.err(
-			error instanceof Error
-				? error
-				: new Error(`Unknown error fetching ${urlPath}`),
-		);
-	}
+export async function fetchPage(urlPath: string): Promise<Result<string, FetchError>> {
+	return safeFetch(`${BASE_URL}${urlPath}`, {
+		as: 'text',
+		headers: DEFAULT_HEADERS,
+		timeout: 10_000,
+	});
 }
 
 /**

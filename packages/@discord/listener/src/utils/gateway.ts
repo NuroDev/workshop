@@ -1,4 +1,10 @@
+import { safeFetch } from '@result/fetch';
+import { z } from 'zod';
 import { DEFAULT_GATEWAY_ENDPOINT, DISCORD_API_GATEWAY_URL } from '~/utils/constants';
+
+const GatewayResponse = z.object({
+	url: z.string(),
+});
 
 /**
  * Retrieves the Discord gateway URL from the official Discord API endpoint.
@@ -9,17 +15,9 @@ import { DEFAULT_GATEWAY_ENDPOINT, DISCORD_API_GATEWAY_URL } from '~/utils/const
  * @returns {Promise<string>} The Discord gateway URL as a string.
  */
 export async function getGatewayUrl(): Promise<string> {
-	try {
-		const response = await fetch(DISCORD_API_GATEWAY_URL);
-		if (!response.ok) throw new Error('Failed to fetch gateway URL');
+	const result = await safeFetch(DISCORD_API_GATEWAY_URL, { schema: GatewayResponse });
+	if (result.isOk()) return result.value.url;
 
-		const json = await response.json<object>();
-		if (!('url' in json) || typeof json.url !== 'string')
-			throw new Error('Invalid gateway URL response');
-
-		return json.url;
-	} catch (error) {
-		console.warn('Failed to fetch gateway URL, using default endpoint.', error);
-		return DEFAULT_GATEWAY_ENDPOINT;
-	}
+	console.warn('Failed to fetch gateway URL, using default endpoint.', result.error);
+	return DEFAULT_GATEWAY_ENDPOINT;
 }
