@@ -60,31 +60,11 @@ export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 			value: match.patch,
 		});
 
-	if (match.team1.score !== undefined || match.team2.score !== undefined) {
-		fields.push(
-			{
-				inline: true,
-				name: match.team1.name,
-				value: String(match.team1.score ?? 0),
-			},
-			{
-				inline: true,
-				name: match.team2.name,
-				value: String(match.team2.score ?? 0),
-			},
-			{
-				inline: true,
-				name: '',
-				value: '',
-			},
-		);
-	}
-
 	for (const map of match.maps) {
 		fields.push({
 			inline: true,
-			name: map.mapName ?? `Map ${map.mapNumber}`,
-			value: formatMapScore(map.team1Score, map.team2Score),
+			name: `Map ${map.mapNumber}`,
+			value: map.mapName ?? 'TBD',
 		});
 	}
 
