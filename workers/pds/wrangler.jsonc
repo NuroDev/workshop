@@ -1,0 +1,70 @@
+{
+	// AT Protocol PDS on Cloudflare Workers
+	// Run `bun pds init` to configure, or `bun pds init --production` to deploy secrets
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "pds",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-01-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"durable_objects": {
+		"bindings": [
+			{
+				"class_name": "AccountDurableObject",
+				"name": "ACCOUNT",
+			},
+		],
+	},
+	"migrations": [
+		{
+			"new_sqlite_classes": ["AccountDurableObject"],
+			"tag": "v1",
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"r2_buckets": [
+		{
+			"binding": "BLOBS",
+			"bucket_name": "pds-blobs",
+		},
+	],
+	"routes": [
+		{
+			"pattern": "nuro.pds.nuro.dev",
+			"custom_domain": true,
+		},
+	],
+	"secrets": {
+		"required": [
+			"AUTH_TOKEN", // Bearer token for API write operations
+			"JWT_SECRET", // Secret for signing session JWTs
+			"PASSWORD_HASH", // Bcrypt hash of account password (for Bluesky app login)
+			"SIGNING_KEY", // Private signing key (secp256k1 JWK)
+		],
+	},
+	"vars": {
+		// Account DID - usually did:web:<hostname>
+		"DID": "did:plc:qrn3aabiuek2nu2nb4nxtorp",
+
+		// Account handle (e.g., "alice.example.com")
+		"HANDLE": "nuro.dev",
+
+		// Public hostname of the PDS (e.g., "pds.example.com")
+		"PDS_HOSTNAME": "nuro.pds.nuro.dev",
+
+		// ⚠️  DATA_LOCATION: Controls where your Durable Objects are created.
+		// ⚠️  WARNING: This CANNOT be changed after deployment!
+		// ⚠️  Changing this value after your PDS is live will break your installation.
+		"DATA_LOCATION": "eu",
+		"SIGNING_KEY_PUBLIC": "zQ3shhD8yw515d6KjtRVd82xLdPv9kyyRADLtNL5TnXJ5PH5z",
+		"INITIAL_ACTIVE": "false",
+		"EMAIL": "ben@nuro.dev",
+	},
+}
