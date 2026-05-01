@@ -103,8 +103,7 @@ export function useDora<T extends object = object>(
 		});
 
 		socket.addEventListener('message', (event) => {
-			// oxlint-disable-next-line typescript/no-explicit-any -- Basic JSON validation needed
-			const data = JSON.parse(event.data) as any;
+			const data = JSON.parse(event.data) as ListenerPayload;
 
 			switch (data.op) {
 				case ListenerOpCodes.Hello: {
@@ -130,7 +129,7 @@ export function useDora<T extends object = object>(
 						data.t !== ListenerDispatchType.PresenceUpdate
 					)
 						break;
-					setPresence(data.d);
+					setPresence(data.d as T);
 				}
 			}
 		});
