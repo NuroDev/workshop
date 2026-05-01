@@ -5,7 +5,7 @@ description: Create a new git worktree for parallel work on a separate branch. U
 
 # New Worktree
 
-Create a new git worktree under `./.worktrees/<branch>/` so a separate branch can be worked on without disturbing the primary checkout. `.worktrees/` is gitignored at the repo root.
+Create a new git worktree as a **sibling** of the main repo at `../workshop-<branch-name>/` so a separate branch can be worked on without disturbing the primary checkout. Sibling layout (vs. nested under `.worktrees/`) is required so VSCode's Git tab picks each worktree up.
 
 ## Inputs
 
@@ -15,10 +15,10 @@ Create a new git worktree under `./.worktrees/<branch>/` so a separate branch ca
 ## Steps
 
 1. Run `git worktree list` to confirm the branch isn't already checked out elsewhere.
-2. Create the worktree at `.worktrees/<branch-name>` (relative to the repo root):
+2. Create the worktree at `../workshop-<branch-name>` (sibling of the repo root):
 
     ```bash
-    git worktree add -b <branch-name> .worktrees/<branch-name> <base-branch>
+    git worktree add -b <branch-name> ../workshop-<branch-name> <base-branch>
     ```
 
     If the branch already exists, drop `-b` so it's checked out instead of created.
@@ -26,7 +26,7 @@ Create a new git worktree under `./.worktrees/<branch>/` so a separate branch ca
 3. Install dependencies in the new worktree:
 
     ```bash
-    cd .worktrees/<branch-name> && bun install
+    cd ../workshop-<branch-name> && bun install
     ```
 
 4. Run an initial build to warm the Turborepo cache and surface any setup issues immediately:
@@ -39,7 +39,7 @@ Create a new git worktree under `./.worktrees/<branch>/` so a separate branch ca
 
 ## Notes
 
-- The `.worktrees/` directory is gitignored — confirm the entry exists in `.gitignore` if `git worktree add` complains.
+- Worktrees live as siblings of the repo (`../workshop-<branch-name>`), not nested inside it. Do not recreate a `.worktrees/` directory.
 - Don't run `bun run dev`, `build`, or any long-running command in the new worktree unless asked.
 - If `git worktree add` fails because the path already exists, stop and ask the user before removing anything — never auto-delete an existing worktree.
-- To remove a worktree later, use `git worktree remove .worktrees/<branch-name>` (not `rm -rf`).
+- To remove a worktree later, use `git worktree remove ../workshop-<branch-name>` (not `rm -rf`).
