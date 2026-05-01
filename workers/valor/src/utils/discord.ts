@@ -166,13 +166,22 @@ export async function sendDiscordEmbed(
 		payload.allowed_mentions = { parse: ['everyone'] };
 	}
 
-	const response = await fetch(webhookUrl, {
-		body: JSON.stringify(payload),
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		method: 'POST',
-	});
+	let response: Response;
+	try {
+		response = await fetch(webhookUrl, {
+			body: JSON.stringify(payload),
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			method: 'POST',
+		});
+	} catch (error) {
+		console.error(
+			`Discord webhook request failed: ${error instanceof Error ? error.message : String(error)}`,
+		);
+		return;
+	}
+
 	if (!response.ok)
 		console.error(
 			`Discord webhook failed: ${response.status} ${response.statusText}`,
