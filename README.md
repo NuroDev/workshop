@@ -16,14 +16,15 @@ Requires [Bun](https://bun.sh/) v1.3.10+.
 ```
 workshop/
 ├── packages/
-│   ├── @nurodev/             # Shared libraries
-│   │   ├── dora/
-│   │   └── worker-utils/
-│   └── @valor/               # VALORANT esports libraries
-│       ├── database/
-│       ├── parser/
-│       ├── vlr-client/
-│       └── workflows/
+│   ├── @discord/             # Discord integrations
+│   │   └── listener/
+│   ├── @vlr-gg/               # VALORANT esports libraries
+│   │   ├── database/
+│   │   ├── parser/
+│   │   ├── vlr-client/
+│   │   └── workflows/
+│   └── @workers/             # Worker utilities
+│       └── utils/
 └── workers/
     ├── foundation/           # Foundation worker
     ├── site/                 # Site worker

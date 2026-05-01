@@ -21,14 +21,15 @@
 			"typescript": "^6.0.3",
 			"vitest": "^4.1.5",
 			"wrangler": "^4.87.0",
-			"zod": "^4.4.1"
+			"zod": "^4.4.2"
 		},
 		"packages": [
 			"./crates/*",
 			"./packages/*",
-			"./packages/@nurodev/*",
+			"./packages/@discord/*",
 			"./packages/@nolan/*",
-			"./packages/@valor/*",
+			"./packages/@vlr-gg/*",
+			"./packages/@workers/*",
 			"./workers/*"
 		]
 	},

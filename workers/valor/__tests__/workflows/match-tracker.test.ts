@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import MATCH_DETAIL_HTML from '../../../../packages/@valor/parser/__tests__/fixtures/html/match-detail.html?raw';
+import MATCH_DETAIL_HTML from '../../../../packages/@vlr-gg/parser/__tests__/fixtures/html/match-detail.html?raw';
 import { server } from '../mocks/server';
 
 // Match ID present in the parser fixture (parses with status: 'completed').

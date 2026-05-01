@@ -2,7 +2,7 @@ import {
 	ListenerDispatchType,
 	ListenerOpCodes,
 	type ListenerPayload,
-} from '@nurodev/dora/websockets';
+} from '@discord/listener/websockets';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';

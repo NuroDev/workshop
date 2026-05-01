@@ -1,0 +1,22 @@
+# Decisions
+
+## 2026-05-01 — Adopted plans/ structure
+
+**Context**: Per the workshop-wide convention adopted on 2026-05-01.
+**Decision**: This worker uses the standard worker plans set (architecture /
+roadmap / testing / decisions).
+**Consequences**: CLAUDE.md is now an index; detail lives here.
+
+## 2026-04-27 — Patched @getcirrus/pds@0.13.0
+
+**Context**: Upstream `@getcirrus/pds@0.13.0` left empty rows in the
+`collections` cache after the last record in a collection was deleted, and
+`getRepoStatus` always reported `active: true` regardless of the account's
+real activation state.
+**Decision**: Apply `patches/@getcirrus%2Fpds@0.13.0.patch` via Bun's patch
+mechanism. The patch (a) adds `SqliteRepoStorage.removeCollection` and calls
+it from `AccountDurableObject` after a delete leaves the collection empty,
+and (b) makes `getRepoStatus` consult `rpcGetActive()` and return
+`status: "deactivated"` when inactive.
+**Consequences**: Must re-apply / re-evaluate on every `@getcirrus/pds`
+upgrade. Drop the patch once upstream ships an equivalent fix.

@@ -12,11 +12,23 @@
 			"Bash(bun run lint*)",
 			"Bash(bun run test*)",
 			"Bash(bun run typecheck*)",
+			"Bash(find *)",
+			"Bash(grep *)",
+			"Read(./**)",
 			"WebFetch(domain:blog.cloudflare.com)",
 			"WebFetch(domain:developers.cloudflare.com)",
 			"WebFetch(domain:github.com)",
 			"WebFetch(domain:raw.githubusercontent.com)",
 			"WebSearch"
+		],
+		"deny": [
+			"Bash(DROP TABLE*)",
+			"Bash(find * -delete*)",
+			"Bash(git push*)",
+			"Bash(git reset*)",
+			"Bash(rm -fr)",
+			"Bash(rm -rf)",
+			"Bash(sudo*)"
 		]
 	},
 	"hooks": {
