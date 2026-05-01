@@ -28,7 +28,7 @@
 
 ## Fixtures
 
-- Workflow tests import HTML via Vite's `?raw` suffix from `packages/@valor/parser/__tests__/fixtures/` so the parser fixture set is the single source of truth.
+- Workflow tests import HTML via Vite's `?raw` suffix from `packages/@vlr-gg/parser/__tests__/fixtures/` so the parser fixture set is the single source of truth.
 
 ## Miniflare bindings (test)
 

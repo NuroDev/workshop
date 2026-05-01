@@ -1,11 +1,11 @@
 # CLAUDE.md
 
-`@valor/parser` — HTML scraping library that parses VLR.gg (Valorant esports) pages into structured TypeScript data using `htmlparser2` + `domhandler` and a custom lightweight selector engine.
+`@vlr-gg/parser` — HTML scraping library that parses VLR.gg (Valorant esports) pages into structured TypeScript data using `htmlparser2` + `domhandler` and a custom lightweight selector engine.
 
 ## Entry points
 
-- `@valor/parser` → `src/index.ts` — exports `parseEvent`, `parseEvents`, `parseMatch`, `parseMatches`. DOM utilities are internal.
-- `@valor/parser/types` → `src/types.ts` — barrel of per-domain types from `src/types/`.
+- `@vlr-gg/parser` → `src/index.ts` — exports `parseEvent`, `parseEvents`, `parseMatch`, `parseMatches`. DOM utilities are internal.
+- `@vlr-gg/parser/types` → `src/types.ts` — barrel of per-domain types from `src/types/`.
 
 ## Critical rules
 
@@ -34,7 +34,7 @@ Run a single test: `bun vitest run __tests__/parsers/match-detail.test.ts`.
 
 ## Workspace dependencies
 
-- `@valor/vlr-client` — provides `BASE_URL` for URL normalization. The only workspace runtime dep.
+- `@vlr-gg/vlr-client` — provides `BASE_URL` for URL normalization. The only workspace runtime dep.
 
 ## Plans
 

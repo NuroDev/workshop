@@ -21,7 +21,7 @@
 ## Split `/types` entry point
 
 **Context**: Some consumers (Discord embed builders, helpers) only need the parsed shapes, not the parser code.
-**Decision**: `@valor/parser/types` is a separate `tsdown` entry that re-exports `src/types/`.
+**Decision**: `@vlr-gg/parser/types` is a separate `tsdown` entry that re-exports `src/types/`.
 **Consequences**: Type-only imports stay zero-runtime. Adds a second entry to `tsdown.config.ts` to maintain.
 
 ## VLR's `data-utc-ts` is treated as US Eastern, not UTC
@@ -30,8 +30,8 @@
 **Decision**: `parseVlrTimestamp` (in `src/utils/shared.ts`) converts assuming EST/EDT and emits a true UTC ISO string.
 **Consequences**: Don't "fix" the parser by trusting the attribute name. Documented in `workers/valor/CLAUDE.md` as well.
 
-## Workspace dep on `@valor/vlr-client` for `BASE_URL` only
+## Workspace dep on `@vlr-gg/vlr-client` for `BASE_URL` only
 
 **Context**: URL normalization needs the VLR base URL.
-**Decision**: Pull `BASE_URL` from `@valor/vlr-client` rather than redefining it.
-**Consequences**: One workspace runtime dep. If `@valor/vlr-client` ever exports more constants the parser needs, they come from the same place.
+**Decision**: Pull `BASE_URL` from `@vlr-gg/vlr-client` rather than redefining it.
+**Consequences**: One workspace runtime dep. If `@vlr-gg/vlr-client` ever exports more constants the parser needs, they come from the same place.

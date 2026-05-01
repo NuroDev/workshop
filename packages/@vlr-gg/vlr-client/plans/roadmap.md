@@ -16,4 +16,4 @@
 ## Open Questions
 
 - Should the client own rate limiting / backoff, or stay dumb and leave it to consumers?
-- Is there value in a parsed-response variant, or does keeping `vlr-client` raw + `@valor/parser` separate remain the right split?
+- Is there value in a parsed-response variant, or does keeping `vlr-client` raw + `@vlr-gg/parser` separate remain the right split?

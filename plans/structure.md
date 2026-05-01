@@ -9,7 +9,7 @@ workshop/
 ├── crates/                  Rust crates (Cargo workspace members)
 ├── packages/                Shared TypeScript libraries (built with tsdown)
 │   ├── @discord/*           Discord integrations
-│   ├── @valor/*             VALORANT esports libraries
+│   ├── @vlr-gg/*             VALORANT esports libraries
 │   └── @workers/*           Worker utilities
 ├── workers/                 Cloudflare Workers (deployed with wrangler)
 ├── patches/                 pnpm/bun patch files
@@ -27,7 +27,7 @@ Workspace globs (root `package.json`):
 - `./crates/*` — Rust crates
 - `./packages/*` — flat-scope packages (currently unused)
 - `./packages/@discord/*` — `@discord`-scoped packages
-- `./packages/@valor/*` — `@valor`-scoped packages
+- `./packages/@vlr-gg/*` — `@vlr-gg`-scoped packages
 - `./packages/@workers/*` — `@workers`-scoped packages
 - `./workers/*` — Cloudflare Workers
 
@@ -73,7 +73,7 @@ Every workspace has a `plans/` directory. The file set varies by tier:
 
 - **Directories**: kebab-case, lowercase
 - **Files**: kebab-case (camelCase or PascalCase only for components / class files where the framework expects it)
-- **Workspaces**: scope-prefixed where applicable (`@workers/valor`, `@discord/listener`, `@valor/parser`)
+- **Workspaces**: scope-prefixed where applicable (`@workers/valor`, `@discord/listener`, `@vlr-gg/parser`)
 
 See [`style-guide.md`](./style-guide.md) for full coding conventions.
 

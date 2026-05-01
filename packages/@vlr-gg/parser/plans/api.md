@@ -2,11 +2,11 @@
 
 ## What it parses
 
-`@valor/parser` is an HTML scraping library that turns saved VLR.gg (Valorant esports) page bodies into structured TypeScript data. It uses `htmlparser2` + `domhandler` for DOM parsing with a tiny custom selector engine (`tag.class#id[attr="val"]`, no descendant combinators). All parser functions return `Result<T, Error>` from `better-result` and never throw.
+`@vlr-gg/parser` is an HTML scraping library that turns saved VLR.gg (Valorant esports) page bodies into structured TypeScript data. It uses `htmlparser2` + `domhandler` for DOM parsing with a tiny custom selector engine (`tag.class#id[attr="val"]`, no descendant combinators). All parser functions return `Result<T, Error>` from `better-result` and never throw.
 
 ## Exports
 
-### `@valor/parser` (`src/index.ts`)
+### `@vlr-gg/parser` (`src/index.ts`)
 
 - `parseEvent(html, eventId, slug?)` — Event detail page: title, status, dates, prize pool, region, series/stages, logo.
 - `parseEvents(html)` — Event list page → array of event summaries.
@@ -15,7 +15,7 @@
 
 DOM utilities (`querySelector`, `parseHtml`, etc.) and shared helpers (`normalizeUrl`, `parseVlrTimestamp`, `parseEventStatus`, `parseMatchStatus`, `parseEventDateRange`, `parseEventPrize`, `extractRegionFromFlag`) are intentionally **internal**.
 
-### `@valor/parser/types` (`src/types.ts`)
+### `@vlr-gg/parser/types` (`src/types.ts`)
 
 Barrel re-export of the per-domain type modules in `src/types/`:
 
@@ -29,16 +29,16 @@ Separate entry so consumers can import types without pulling in the parser code.
 
 ## Intended consumers
 
-- **`workers/valor`** — the only current consumer. Uses `parseMatch`, `parseMatches`, `parseEvents` for the hourly cron + `MatchTrackerWorkflow`, and imports `ParsedMatch` / `MatchStatus` types via `@valor/parser/types`.
-- **`@valor/vlr-client`** — provides the `BASE_URL` constant the parser uses for URL normalization, but does not itself consume the parser.
+- **`workers/valor`** — the only current consumer. Uses `parseMatch`, `parseMatches`, `parseEvents` for the hourly cron + `MatchTrackerWorkflow`, and imports `ParsedMatch` / `MatchStatus` types via `@vlr-gg/parser/types`.
+- **`@vlr-gg/vlr-client`** — provides the `BASE_URL` constant the parser uses for URL normalization, but does not itself consume the parser.
 
 ## Usage example
 
 From `workers/valor/src/utils/matches.ts`:
 
 ```ts
-import { parseEvents, parseMatches } from '@valor/parser';
-import { client } from '@valor/vlr-client';
+import { parseEvents, parseMatches } from '@vlr-gg/parser';
+import { client } from '@vlr-gg/vlr-client';
 
 const response = await client('/events', { tier: 'vct' });
 const html = await response.text();

@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **No fetch handler**: `src/index.ts` exports only `scheduled`. Do not add HTTP routes here — start a different worker.
 - **Step IDs must be unique per iteration**: the workflow polling loop uses `fetch-${i}` / `poll-${i}`. Reusing a step ID across replays breaks the workflow.
 - **VLR.gg `data-utc-ts` is mislabelled** — it is US Eastern time, not UTC. The parser handles it; don't "fix" it.
-- **Errors from `@valor/parser` and `@valor/vlr-client` return `Result`s** — call `.isErr()` and throw `result.error` so the workflow's retry mechanism catches them.
+- **Errors from `@vlr-gg/parser` and `@vlr-gg/vlr-client` return `Result`s** — call `.isErr()` and throw `result.error` so the workflow's retry mechanism catches them.
 - **`@/*` alias is broken in tests** — `vitest.config.ts` points it at `tests/` but the directory is `__tests__/`. Use relative imports. (`~/*` → `src/*` works.)
 - **Run `check` / `format` / `lint` from the monorepo root**, not this directory.
 
@@ -41,7 +41,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=0+*+*+*+*"
 
 ## Plans
 
-- [Architecture](./plans/architecture.md) — components, scheduled flow, workflow state machine, Discord embeds, bindings, internal `@valor/*` deps.
+- [Architecture](./plans/architecture.md) — components, scheduled flow, workflow state machine, Discord embeds, bindings, internal `@vlr-gg/*` deps.
 - [Roadmap](./plans/roadmap.md) — Now / Next / Later / Open questions.
 - [Testing](./plans/testing.md) — Vitest + Miniflare, MSW, fixtures, workflow introspection.
 - [Decisions](./plans/decisions.md) — architectural decisions log.

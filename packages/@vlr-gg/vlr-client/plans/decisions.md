@@ -14,7 +14,7 @@
 
 ## Raw `Response` return values
 
-**Context**: VLR.gg returns HTML, and downstream parsing lives in a separate `@valor/parser` package.
+**Context**: VLR.gg returns HTML, and downstream parsing lives in a separate `@vlr-gg/parser` package.
 **Decision**: The client returns the raw `Response` and does no `.ok` check, parsing, or error wrapping.
 **Consequences**: Keeps `vlr-client` a thin transport layer. Each consumer must handle status codes and body parsing.
 
@@ -27,5 +27,5 @@
 ## Two package entries (`.` and `./constants`)
 
 **Context**: Constants like `BASE_URL` and the region/tier code maps are sometimes useful standalone (e.g. for tests, mocks, or building URLs by hand).
-**Decision**: Expose `@valor/vlr-client/constants` as a separate `tsdown` entry alongside the default client export.
+**Decision**: Expose `@vlr-gg/vlr-client/constants` as a separate `tsdown` entry alongside the default client export.
 **Consequences**: Consumers can import constants without pulling in the client, and tests can mock `BASE_URL` directly.

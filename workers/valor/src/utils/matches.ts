@@ -1,6 +1,6 @@
-import { parseEvents, parseMatches } from '@valor/parser';
-import { client } from '@valor/vlr-client';
-import type { EventTier } from '@valor/vlr-client/constants';
+import { parseEvents, parseMatches } from '@vlr-gg/parser';
+import { client } from '@vlr-gg/vlr-client';
+import type { EventTier } from '@vlr-gg/vlr-client/constants';
 import { env } from 'cloudflare:workers';
 
 interface ScheduleMatchesOptions {

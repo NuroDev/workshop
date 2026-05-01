@@ -14,7 +14,7 @@ Create a new shared library package following the monorepo conventions.
 
 1. Determine the directory:
     - Scoped `@discord/<name>` → `packages/@discord/<name>/`
-    - Scoped `@valor/<name>` → `packages/@valor/<name>/`
+    - Scoped `@vlr-gg/<name>` → `packages/@vlr-gg/<name>/`
     - Scoped `@workers/<name>` → `packages/@workers/<name>/`
     - Unscoped `<name>` → `packages/<name>/`
 
