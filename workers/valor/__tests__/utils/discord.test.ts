@@ -68,8 +68,8 @@ describe('buildMatchStartEmbed', () => {
 						mapName: 'Lotus',
 						mapNumber: 1,
 						playerStats: [],
-						team1Score: { total: 13 },
-						team2Score: { total: 9 },
+						team1Score: {},
+						team2Score: {},
 					},
 				],
 			}),
@@ -77,13 +77,13 @@ describe('buildMatchStartEmbed', () => {
 
 		expect(embed.fields).toContainEqual(
 			expect.objectContaining({
-				name: 'Lotus',
-				value: '13-9',
+				name: 'Map 1',
+				value: 'Lotus',
 			}),
 		);
 	});
 
-	it('uses fallback "Map N" when mapName is missing', () => {
+	it('uses fallback "TBD" when mapName is missing', () => {
 		const embed = buildMatchStartEmbed(
 			createMatch({
 				maps: [
@@ -98,7 +98,7 @@ describe('buildMatchStartEmbed', () => {
 			}),
 		);
 		expect(embed.fields).toContainEqual(
-			expect.objectContaining({ name: 'Map 2', value: '?-?' }),
+			expect.objectContaining({ name: 'Map 2', value: 'TBD' }),
 		);
 	});
 });
