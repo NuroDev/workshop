@@ -20,4 +20,4 @@
 
 **Context**: Consumers need different surfaces — the full `DoraListener`, the base class for custom listeners, and the client-side WS protocol constants (which a browser bundle should be able to import without dragging in DO code).
 **Decision**: `tsdown` builds three entries (`index`, `listener`, `websockets`) as ESM with `.d.ts`, and `cloudflare:workers` is marked `neverBundle`.
-**Consequences**: Browsers can import `@nurodev/dora/websockets` for opcodes/types without pulling DO-only modules.
+**Consequences**: Browsers can import `@discord/listener/websockets` for opcodes/types without pulling DO-only modules.

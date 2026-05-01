@@ -1,16 +1,16 @@
 ## What it does
 
-`@nurodev/dora` bridges the Discord Gateway WebSocket API with Cloudflare Durable Objects. It listens to Discord presence updates (online status, Spotify, VS Code activity, custom status) for specific users, transforms them into a normalized "Dora" format, persists them in Durable Object storage, and broadcasts changes to subscribed client WebSocket connections.
+`@discord/listener` bridges the Discord Gateway WebSocket API with Cloudflare Durable Objects. It listens to Discord presence updates (online status, Spotify, VS Code activity, custom status) for specific users, transforms them into a normalized "Dora" format, persists them in Durable Object storage, and broadcasts changes to subscribed client WebSocket connections.
 
 ## Exports
 
 Three subpath entry points (built by `tsdown` to `dist/*.mjs` with `.d.ts`):
 
-| Export                     | Surface                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `@nurodev/dora`            | `DoraListener` class + `DoraPresenceData` type — main consumer API                          |
-| `@nurodev/dora/listener`   | `DiscordGatewayListener` base class — for building other Discord Gateway-driven listeners   |
-| `@nurodev/dora/websockets` | `ListenerOpCodes`, `ListenerDispatchType`, `ListenerPayload` type — client-side WS protocol |
+| Export                         | Surface                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `@discord/listener`            | `DoraListener` class + `DoraPresenceData` type — main consumer API                          |
+| `@discord/listener/listener`   | `DiscordGatewayListener` base class — for building other Discord Gateway-driven listeners   |
+| `@discord/listener/websockets` | `ListenerOpCodes`, `ListenerDispatchType`, `ListenerPayload` type — client-side WS protocol |
 
 ## Intended consumers
 
@@ -22,7 +22,7 @@ Three subpath entry points (built by `tsdown` to `dist/*.mjs` with `.d.ts`):
 Extend `DoraListener` in your Worker's Durable Object and assign a Discord bot token:
 
 ```ts
-import { DoraListener } from '@nurodev/dora';
+import { DoraListener } from '@discord/listener';
 
 export class MyPresenceListener extends DoraListener<Env> {
 	constructor(ctx: DurableObjectState, env: Env) {
@@ -32,7 +32,7 @@ export class MyPresenceListener extends DoraListener<Env> {
 }
 ```
 
-Clients connect to `/socket` on the DO's `fetch` handler. Protocol opcodes (from `@nurodev/dora/websockets`):
+Clients connect to `/socket` on the DO's `fetch` handler. Protocol opcodes (from `@discord/listener/websockets`):
 
 - `Hello` (1) — server sends heartbeat interval on connect
 - `Initialize` (2) — client sends a Discord user ID to subscribe to

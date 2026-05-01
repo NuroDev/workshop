@@ -8,8 +8,9 @@ How the workshop monorepo is laid out and the conventions that govern it.
 workshop/
 ├── crates/                  Rust crates (Cargo workspace members)
 ├── packages/                Shared TypeScript libraries (built with tsdown)
-│   ├── @nurodev/*           Personal-scoped packages
-│   └── @valor/*             VALORANT esports libraries
+│   ├── @discord/*           Discord integrations
+│   ├── @valor/*             VALORANT esports libraries
+│   └── @workers/*           Worker utilities
 ├── workers/                 Cloudflare Workers (deployed with wrangler)
 ├── patches/                 pnpm/bun patch files
 ├── plans/                   Workshop-level planning docs (this directory)
@@ -25,11 +26,12 @@ Workspace globs (root `package.json`):
 
 - `./crates/*` — Rust crates
 - `./packages/*` — flat-scope packages (currently unused)
-- `./packages/@nurodev/*` — `@nurodev`-scoped packages
+- `./packages/@discord/*` — `@discord`-scoped packages
 - `./packages/@valor/*` — `@valor`-scoped packages
+- `./packages/@workers/*` — `@workers`-scoped packages
 - `./workers/*` — Cloudflare Workers
 
-Workers are private (`@workers/*`) and never published. Packages may be published under their respective scope.
+All workspaces are private and never published; scopes are organisational only.
 
 ## Per-workspace conventions
 
@@ -71,7 +73,7 @@ Every workspace has a `plans/` directory. The file set varies by tier:
 
 - **Directories**: kebab-case, lowercase
 - **Files**: kebab-case (camelCase or PascalCase only for components / class files where the framework expects it)
-- **Workspaces**: scope-prefixed where applicable (`@workers/valor`, `@nurodev/dora`, `@valor/parser`)
+- **Workspaces**: scope-prefixed where applicable (`@workers/valor`, `@discord/listener`, `@valor/parser`)
 
 See [`style-guide.md`](./style-guide.md) for full coding conventions.
 

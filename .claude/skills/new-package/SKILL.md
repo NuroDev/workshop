@@ -8,13 +8,14 @@ disable-model-invocation: true
 
 Create a new shared library package following the monorepo conventions.
 
-`$ARGUMENTS` should be the package name (e.g., `@nurodev/my-lib` or `my-lib`). If empty, ask the user.
+`$ARGUMENTS` should be the package name (e.g., `@workers/my-lib` or `my-lib`). If empty, ask the user.
 
 ## Steps
 
 1. Determine the directory:
-    - Scoped `@nurodev/<name>` → `packages/@nurodev/<name>/`
+    - Scoped `@discord/<name>` → `packages/@discord/<name>/`
     - Scoped `@valor/<name>` → `packages/@valor/<name>/`
+    - Scoped `@workers/<name>` → `packages/@workers/<name>/`
     - Unscoped `<name>` → `packages/<name>/`
 
 2. Create this structure:

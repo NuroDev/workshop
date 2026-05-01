@@ -95,7 +95,7 @@ The `data-utc-ts` attribute on match pages is **mislabeled** — it actually con
 
 ## Internal Dependencies
 
-- `@nurodev/worker-utils` — `ScheduleController` (cron router)
+- `@workers/utils` — `ScheduleController` (cron router)
 - `@valor/parser` — HTML parser for VLR.gg pages
 - `@valor/vlr-client` — typed HTTP client for VLR.gg endpoints
 

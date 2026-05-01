@@ -1,4 +1,4 @@
-import type { DoraPresenceData } from '@nurodev/dora';
+import type { DoraPresenceData } from '@discord/listener';
 import type { JSX } from 'astro/jsx-runtime';
 import { Hammer } from 'lucide-preact';
 import { Card } from '~/components/Card';

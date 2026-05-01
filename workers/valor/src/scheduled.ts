@@ -1,4 +1,4 @@
-import { ScheduleController } from '@nurodev/worker-utils';
+import { ScheduleController } from '@workers/utils';
 import { scheduleMatches } from '~/utils/matches';
 
 export const scheduled = new ScheduleController()
