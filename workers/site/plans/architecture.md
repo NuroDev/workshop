@@ -1,0 +1,72 @@
+# Architecture
+
+Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + TailwindCSS v4 and deployed as a Cloudflare Worker via the Astro Cloudflare adapter.
+
+## Rendering model
+
+- `output: 'static'` — most pages prerender at build time.
+- Server-rendered endpoints opt out via `export const prerender = false` (e.g. `src/pages/universe.ts`, `src/pages/presence.ts`).
+- `prerenderEnvironment: 'node'` so prerender-time endpoints (e.g. OG image generation) can use Node APIs.
+
+## Entry points
+
+- `src/worker.ts` — Worker entrypoint. Delegates `fetch` to `@astrojs/cloudflare/entrypoints/server` and re-exports the `Dora` and `Universe` Durable Objects.
+- `astro.config.ts` — Astro + Vite config. Registers the `cloudflare` adapter, MDX, Preact, sitemap, robots.txt, fontsource Inter, and a custom `base64()` Vite plugin that resolves any `?base64` import to a data URI.
+- `src/content.config.ts` — Astro content collections (see below).
+
+## Bindings (`wrangler.jsonc`)
+
+- **Durable Objects**: `DORA` → `Dora`, `UNIVERSE` → `Universe` (both SQLite-backed via `new_sqlite_classes` in migration `v1`).
+- **Vars**: `DISCORD_USER_ID`.
+- **Secrets (required)**: `DORA_DISCORD_BOT_TOKEN`.
+- **Compatibility**: `2025-12-17` with `nodejs_compat`.
+- **Route**: `nuro.dev` (custom domain), preview URLs enabled.
+- **Observability**: logs + traces enabled.
+
+## Durable Object: `Universe`
+
+`src/durable-objects/universe.ts` — WebSocket-based DO that broadcasts "meteor wave" animations to all connected clients.
+
+1. Client `useUniverse` hook → `GET /universe` → proxied to the `Universe` DO.
+2. DO accepts the WebSocket and sends a `Hello` message containing the initial wave + heartbeat interval.
+3. DO alarm fires every 8s and broadcasts a new meteor wave to every open connection.
+4. Client (`src/hooks/use-universe.ts`) reconnects up to 3 times and prunes expired meteors.
+
+## Durable Object: `Dora`
+
+`src/durable-objects/dora.ts` — Discord presence integration using the `@nurodev/dora` package. The class extends `DoraListener` and reads `DORA_DISCORD_BOT_TOKEN` from env. The `useDora` hook (`src/hooks/dora.ts`) connects to `/presence` over WebSocket to stream live Discord presence into widget components.
+
+## Content collections (`src/content.config.ts`)
+
+- **events** — JSON files in `src/content/events/` (timeline entries: date, icon, title).
+- **posts** — MDX/MD files in `src/content/posts/` (frontmatter: `publishedAt`, `description`, `icon`, `draft`, `archived`).
+- **socialLinks** — JSON files in `src/content/social-links/`.
+
+## OG image generation
+
+`src/pages/og.png.ts` and `src/pages/posts/[...slug]/og.png.ts` call `@cf-wasm/og`'s `ImageResponse.async()` from a Node prerender entry point. Inter is loaded per route via `GoogleFont` at the weights each template uses.
+
+## Frontend stack
+
+- **Astro** 6 with the Cloudflare adapter (`output: 'static'`, `prerenderEnvironment: 'node'`).
+- **Preact** as the UI framework (`jsxImportSource: 'preact'`).
+- **TailwindCSS** v4 via `@tailwindcss/vite` plus `@tailwindcss/typography`.
+- **Lightning CSS** as the Vite CSS transformer.
+- **lucide-preact** for icons; `clsx` + `tailwind-merge` via `~/utils/cn.ts`.
+- **Markdown**: custom rehype/remark plugin set in `src/utils/markdown.ts`; syntax highlighting via `rehype-pretty-code` (Astro's built-in highlighter is disabled).
+
+## Source layout
+
+- `src/assets/`, `src/components/`, `src/layouts/`, `src/styles/`, `src/types/` — Astro/Preact UI surface.
+- `src/content/` + `src/content.config.ts` — content collections.
+- `src/durable-objects/` — `dora.ts`, `universe.ts`.
+- `src/hooks/` — `dora.ts`, `use-universe.ts` (client-side Preact hooks).
+- `src/pages/` — Astro pages and endpoints (`og.png.ts`, `presence.ts`, `universe.ts`, `rss.xml.ts`, `site.webmanifest.ts`, `posts/`).
+- `src/utils/` — runtime-agnostic helpers (`cn.ts`, `content.ts`, `dora.ts`, `markdown.ts`).
+- `src/constants.ts`, `src/env.d.ts`, `src/worker.ts`.
+
+## Conventions
+
+- **Path alias**: `~/` → `./src/`.
+- **TypeScript**: extends `astro/tsconfigs/strictest` plus `@total-typescript/ts-reset`.
+- **Dev server**: allows host `astro.dev.local`.
