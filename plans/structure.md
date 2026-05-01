@@ -9,6 +9,7 @@ workshop/
 ├── crates/                  Rust crates (Cargo workspace members)
 ├── packages/                Shared TypeScript libraries (built with tsdown)
 │   ├── @discord/*           Discord integrations
+│   ├── @result/*            `better-result`-flavoured utilities
 │   ├── @vlr-gg/*             VALORANT esports libraries
 │   └── @workers/*           Worker utilities
 ├── workers/                 Cloudflare Workers (deployed with wrangler)
@@ -27,6 +28,7 @@ Workspace globs (root `package.json`):
 - `./crates/*` — Rust crates
 - `./packages/*` — flat-scope packages (currently unused)
 - `./packages/@discord/*` — `@discord`-scoped packages
+- `./packages/@result/*` — `@result`-scoped packages (`better-result`-flavoured utilities)
 - `./packages/@vlr-gg/*` — `@vlr-gg`-scoped packages
 - `./packages/@workers/*` — `@workers`-scoped packages
 - `./workers/*` — Cloudflare Workers
