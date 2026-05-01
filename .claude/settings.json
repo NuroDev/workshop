@@ -12,6 +12,8 @@
 			"Bash(bun run lint*)",
 			"Bash(bun run test*)",
 			"Bash(bun run typecheck*)",
+			"Bash(find *)",
+			"Read(./**)",
 			"WebFetch(domain:blog.cloudflare.com)",
 			"WebFetch(domain:developers.cloudflare.com)",
 			"WebFetch(domain:github.com)",
@@ -20,6 +22,7 @@
 		],
 		"deny": [
 			"Bash(DROP TABLE*)",
+			"Bash(find * -delete*)",
 			"Bash(git push*)",
 			"Bash(git reset*)",
 			"Bash(rm -fr)",
