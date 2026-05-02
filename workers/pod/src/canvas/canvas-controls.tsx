@@ -47,7 +47,7 @@ function ControlButton({
 			aria-label={label}
 			title={label}
 			onClick={onClick}
-			className='flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900/80 text-neutral-300 shadow-lg backdrop-blur transition hover:border-neutral-700 hover:bg-neutral-800/80 hover:text-neutral-100'>
+			className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900/80 text-neutral-300 shadow-lg backdrop-blur transition hover:border-neutral-700 hover:bg-neutral-800/80 hover:text-neutral-100'>
 			<Icon className='h-4 w-4' />
 		</button>
 	);
