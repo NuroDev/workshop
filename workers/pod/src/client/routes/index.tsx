@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { Link, createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 
 export const Route = createFileRoute('/')({
@@ -28,6 +28,11 @@ function ScaffoldHome() {
 				Ping /api/health
 			</button>
 			<p className='font-mono text-sm text-neutral-500'>{health}</p>
+			<Link
+				to='/debug-agent'
+				className='text-sm text-neutral-400 underline-offset-4 hover:text-neutral-200 hover:underline'>
+				Open the agent state-sync smoke test →
+			</Link>
 		</main>
 	);
 }

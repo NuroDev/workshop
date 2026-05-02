@@ -1,4 +1,4 @@
-import { Agent, type Connection, callable } from 'agents';
+import { Agent, callable } from 'agents';
 
 export type AgentRole = 'ceo' | 'cmo' | 'engineer';
 
@@ -7,6 +7,7 @@ export type AgentStatus = 'idle' | 'thinking' | 'awaiting_approval' | 'paused';
 export interface EmployeeState {
 	budgetUsedCents: number;
 	currentTaskId: string | null;
+	lastMessage: string;
 	model: string;
 	name: string;
 	persona: string;
@@ -17,6 +18,7 @@ export interface EmployeeState {
 const INITIAL_STATE: EmployeeState = {
 	budgetUsedCents: 0,
 	currentTaskId: null,
+	lastMessage: '',
 	model: 'anthropic/claude-opus-4-7',
 	name: 'Unnamed',
 	persona: '',
@@ -40,13 +42,10 @@ export class EmployeeAgent extends Agent<Env, EmployeeState> {
 
 		this.setState({
 			...this.state,
+			lastMessage: echoed,
 			status: 'idle',
 		});
 
 		return { echoed };
-	}
-
-	override async onConnect(_connection: Connection): Promise<void> {
-		// Reserved for per-connection setup; nothing to do for now.
 	}
 }

@@ -1,3 +1,4 @@
+import { routeAgentRequest } from 'agents';
 import { env } from 'cloudflare:workers';
 import { Hono } from 'hono';
 import { authRouter } from '~/worker/api/auth';
@@ -17,5 +18,10 @@ app.get('/api/health', (c) =>
 );
 
 export default {
-	fetch: (request, _env, ctx) => app.fetch(request, _env, ctx),
+	fetch: async (request, _env, ctx) => {
+		// Hand WebSocket / agent RPC calls to the agents SDK first.
+		const agentResponse = await routeAgentRequest(request, _env);
+		if (agentResponse) return agentResponse;
+		return app.fetch(request, _env, ctx);
+	},
 } satisfies ExportedHandler<Env>;
