@@ -90,14 +90,8 @@ export function Canvas() {
 		setSelectedAgentId(node.id);
 	};
 
-	if (agentsQuery.isLoading) {
-		return (
-			<div className='flex h-full items-center justify-center text-sm text-neutral-500'>
-				Loading agents…
-			</div>
-		);
-	}
-
+	// First render is always populated by the route loader's prefetch
+	// (`agentsQueryOptions` in routes/index.tsx) — no loading branch needed.
 	if (agentsQuery.data && agentsQuery.data.length === 0) {
 		return <EmptyState />;
 	}
