@@ -271,6 +271,34 @@ export const deleteAgent = createServerFn({ method: 'POST' })
 		return { deleted: true };
 	});
 
+const UpdateAgentSchema = z.object({
+	id: z.string().min(1),
+	model: z.string().min(1).optional(),
+	name: z.string().min(1).max(60).optional(),
+	persona: z.string().optional(),
+});
+
+/**
+ * Patch an agent's mutable fields. All fields except `id` are optional —
+ * pass only what you want to change. Used by the drawer's model picker
+ * today; will back the persona / name editors when those land.
+ */
+export const updateAgent = createServerFn({ method: 'POST' })
+	.inputValidator((input: unknown) => UpdateAgentSchema.parse(input))
+	.handler(async ({ data }): Promise<{ ok: true }> => {
+		await requireOperator();
+
+		const updates: { model?: string; name?: string; persona?: string } = {};
+		if (data.model !== undefined) updates.model = data.model;
+		if (data.name !== undefined) updates.name = data.name;
+		if (data.persona !== undefined) updates.persona = data.persona;
+
+		if (Object.keys(updates).length === 0) return { ok: true };
+
+		await db.client.update(agents).set(updates).where(eq(agents.id, data.id));
+		return { ok: true };
+	});
+
 const SetParentSchema = z.object({
 	childId: z.string().min(1),
 	parentId: z.string().min(1).nullable(),

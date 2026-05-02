@@ -3,8 +3,9 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AGENT_TEMPLATES } from '~/agents/templates';
 import { useAgentDetail } from '~/hooks/use-agent-detail';
-import { useDeleteAgent } from '~/hooks/use-agent-mutations';
+import { useDeleteAgent, useUpdateAgent } from '~/hooks/use-agent-mutations';
 import { useCreateTicket } from '~/hooks/use-ticket';
+import { AVAILABLE_MODELS } from '~/llm/models';
 import type { AuditLogEntry, TicketSummary } from '~/types';
 
 export interface AgentDrawerProps {
@@ -73,9 +74,6 @@ function DrawerContent({
 							{template.label}
 						</p>
 						<h2 className='text-base font-semibold'>{agent.name}</h2>
-						<p className='mt-0.5 font-mono text-[11px] text-neutral-500'>
-							{agent.model}
-						</p>
 					</div>
 				</div>
 				<button
@@ -88,6 +86,10 @@ function DrawerContent({
 			</header>
 
 			<div className='flex-1 overflow-y-auto px-5 py-4'>
+				<ModelSection
+					agentId={agent.id}
+					currentModel={agent.model}
+				/>
 				<AssignTicketSection agentId={agent.id} />
 				<BudgetSection budget={budget} />
 				<TicketsSection tickets={openTickets} />
@@ -110,6 +112,60 @@ function DrawerContent({
 				</Section>
 			</div>
 		</div>
+	);
+}
+
+function ModelSection({
+	agentId,
+	currentModel,
+}: {
+	agentId: string;
+	currentModel: string;
+}) {
+	const update = useUpdateAgent();
+	const knownModel = AVAILABLE_MODELS.find((m) => m.id === currentModel);
+
+	function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
+		const next = event.target.value;
+		if (next === currentModel) return;
+		update.mutate({ id: agentId, model: next });
+	}
+
+	return (
+		<Section title='Model'>
+			<select
+				value={currentModel}
+				disabled={update.isPending}
+				onChange={handleChange}
+				className='w-full cursor-pointer rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-neutral-600 focus:outline-none disabled:opacity-50'>
+				{!knownModel && (
+					<option value={currentModel}>{currentModel} (unknown)</option>
+				)}
+				{['Anthropic', 'Workers AI'].map((provider) => (
+					<optgroup
+						key={provider}
+						label={provider}>
+						{AVAILABLE_MODELS.filter((m) => m.provider === provider).map(
+							(m) => (
+								<option
+									key={m.id}
+									value={m.id}>
+									{m.label}
+								</option>
+							),
+						)}
+					</optgroup>
+				))}
+			</select>
+			{knownModel && (
+				<p className='mt-1.5 text-[11px] text-neutral-500'>
+					{knownModel.description}
+				</p>
+			)}
+			{update.error && (
+				<p className='mt-2 text-xs text-rose-300'>{update.error.message}</p>
+			)}
+		</Section>
 	);
 }
 

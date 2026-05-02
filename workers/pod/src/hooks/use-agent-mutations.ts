@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createAgent, deleteAgent, setAgentParent } from '~/actions/agents.action';
+import {
+	createAgent,
+	deleteAgent,
+	setAgentParent,
+	updateAgent,
+} from '~/actions/agents.action';
 import type { AgentRoleString } from '~/types';
 
 export function useCreateAgent() {
@@ -23,6 +28,22 @@ export function useDeleteAgent() {
 		onSuccess: (_data, id) => {
 			void queryClient.invalidateQueries({ queryKey: ['agents'] });
 			void queryClient.invalidateQueries({ queryKey: ['agent', id] });
+		},
+	});
+}
+
+export function useUpdateAgent() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (input: {
+			id: string;
+			model?: string;
+			name?: string;
+			persona?: string;
+		}) => updateAgent({ data: input }),
+		onSuccess: (_data, input) => {
+			void queryClient.invalidateQueries({ queryKey: ['agents'] });
+			void queryClient.invalidateQueries({ queryKey: ['agent', input.id] });
 		},
 	});
 }
