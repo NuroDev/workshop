@@ -28,6 +28,56 @@ CREATE TABLE `audit_log` (
 --> statement-breakpoint
 CREATE INDEX `audit_log_agent_created_idx` ON `audit_log` (`agent_id`,`created_at`);--> statement-breakpoint
 CREATE INDEX `audit_log_ticket_idx` ON `audit_log` (`ticket_id`);--> statement-breakpoint
+CREATE TABLE `account` (
+	`access_token` text,
+	`access_token_expires_at` integer,
+	`account_id` text NOT NULL,
+	`created_at` integer NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`id_token` text,
+	`password` text,
+	`provider_id` text NOT NULL,
+	`refresh_token` text,
+	`refresh_token_expires_at` integer,
+	`scope` text,
+	`updated_at` integer NOT NULL,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE TABLE `session` (
+	`created_at` integer NOT NULL,
+	`expires_at` integer NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`ip_address` text,
+	`token` text NOT NULL,
+	`updated_at` integer NOT NULL,
+	`user_agent` text,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);--> statement-breakpoint
+CREATE TABLE `user` (
+	`created_at` integer NOT NULL,
+	`email` text NOT NULL,
+	`email_verified` integer DEFAULT false NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`image` text,
+	`name` text NOT NULL,
+	`updated_at` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
+CREATE TABLE `verification` (
+	`created_at` integer,
+	`expires_at` integer NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`identifier` text NOT NULL,
+	`updated_at` integer,
+	`value` text NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE `budgets` (
 	`agent_id` text PRIMARY KEY NOT NULL,
 	`current_period_spent_cents` integer DEFAULT 0 NOT NULL,
@@ -36,6 +86,22 @@ CREATE TABLE `budgets` (
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
+CREATE TABLE `passkey` (
+	`aaguid` text,
+	`backed_up` integer DEFAULT false NOT NULL,
+	`counter` integer DEFAULT 0 NOT NULL,
+	`created_at` integer,
+	`credential_id` text NOT NULL,
+	`device_type` text NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`name` text,
+	`public_key` text NOT NULL,
+	`transports` text,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `passkey_credential_id_unique` ON `passkey` (`credential_id`);--> statement-breakpoint
 CREATE TABLE `ticket_comments` (
 	`attachments_json` text DEFAULT '[]' NOT NULL,
 	`author_id` text NOT NULL,
@@ -52,8 +118,8 @@ CREATE INDEX `ticket_comments_ticket_created_idx` ON `ticket_comments` (`ticket_
 CREATE TABLE `tickets` (
 	`assignee_agent_id` text NOT NULL,
 	`body` text DEFAULT '' NOT NULL,
-	`created_by` text NOT NULL,
 	`created_at` integer DEFAULT (unixepoch() * 1000) NOT NULL,
+	`created_by` text NOT NULL,
 	`id` text PRIMARY KEY NOT NULL,
 	`parent_ticket_id` text,
 	`status` text DEFAULT 'backlog' NOT NULL,

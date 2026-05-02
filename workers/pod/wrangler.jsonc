@@ -11,9 +11,7 @@
 		{
 			"binding": "DB",
 			"database_name": "pod-data",
-			// Filled in after `wrangler d1 create pod-data` — left blank so the scaffold
-			// is checked in without a real ID.
-			"database_id": "",
+			"database_id": "ec11ffd6-f301-479d-ac1b-5cb7b6a232a4",
 			"migrations_dir": "src/worker/db/migrations",
 		},
 	],
