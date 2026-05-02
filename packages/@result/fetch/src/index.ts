@@ -11,5 +11,7 @@ export {
 export {
 	safeFetch,
 	type BodyFormatReturnType,
+	type FetchErrorFor,
+	type FetchSuccess,
 	type SafeFetchOptions,
 } from '~/safe-fetch';

@@ -8,20 +8,21 @@
 
 ### `@result/fetch` (`src/index.ts`)
 
-- `safeFetch(input, init?)` — main wrapper. Three overloads:
-    - No `as`/`schema` → `Promise<Result<Response, FetchError>>`
-    - `as: BodyFormat` → `Promise<Result<unknown, FetchError>>`
-    - `schema: { parse(input): T }` → `Promise<Result<T, FetchError>>` (`as` defaults to `'json'`)
-- Tagged error classes (all extend `better-result`'s `TaggedError`):
-    - `NetworkError` — `fetch` itself rejected (DNS, connection refused, etc.). Carries `{ url, message, cause }`.
-    - `TimeoutError` — request exceeded `timeout`. Carries `{ url, message, timeoutMs }`.
-    - `AbortError` — caller-provided `signal` aborted. Carries `{ url, message }`.
-    - `HttpError` — response failed `acceptStatus`. Carries `{ url, status, statusText, response, message }`.
-    - `ParseError` — body reader (`response[as]()`) threw. Carries `{ url, as, message, cause }`.
-    - `ValidationError` — `schema.parse(body)` threw. Carries `{ url, message, cause }`.
-- `FetchError` — discriminated union of the six tagged errors above.
+- `safeFetch(input, init?)` — main wrapper. Single signature; success and error types are derived from the option shape:
+    - Success: `FetchSuccess<O>` — `Response` by default; `BodyFormatReturnType<F>` when `as: F` is set; the schema's parse return type when `schema` is set.
+    - Error: `FetchErrorFor<O>` — only the tags whose triggering option is present (see below).
+- Tagged error classes (all extend `better-result`'s `TaggedError`) and when each can appear:
+    - `NetworkError` — always. `fetch` itself rejected. Carries `{ url, message, cause }`.
+    - `HttpError` — always. Response failed `acceptStatus`. Carries `{ url, status, statusText, response, message }`.
+    - `TimeoutError` — when `timeout` is set. Carries `{ url, message, timeoutMs }`.
+    - `AbortError` — when `signal` is set. Carries `{ url, message }`.
+    - `ParseError` — when `as` or `schema` is set. Carries `{ url, as, message, cause }`.
+    - `ValidationError` — when `schema` is set. Carries `{ url, message, cause }`.
+- `FetchError` — full discriminated union of the six tagged errors. Use as a widened type when you don't care about narrowing (e.g. shared utility functions).
+- `FetchErrorFor<O>` / `FetchSuccess<O>` — the conditional types backing the option-driven narrowing.
 - `BodyFormat` — `'arrayBuffer' | 'blob' | 'formData' | 'json' | 'text'`.
-- `SafeFetchOptions<T>` — extends `RequestInit` with `acceptStatus`, `as`, `schema`, `timeout`.
+- `BodyFormatReturnType<F>` — the value returned by the matching `Response` body reader.
+- `SafeFetchOptions` — extends `RequestInit` with `acceptStatus`, `as`, `schema`, `timeout`. No longer generic; the schema's parsed type is inferred per call via `FetchSuccess<O>`.
 
 ## Intended consumers
 
@@ -46,8 +47,9 @@ const user = await safeFetch('https://api.example.com/me', {
 });
 
 if (user.isErr()) {
+	// `schema + timeout` narrows to: HttpError | NetworkError | ParseError | ValidationError | TimeoutError
+	// (no AbortError because no `signal` was passed)
 	return matchError(user.error, {
-		AbortError: () => 'cancelled',
 		HttpError: (e) => `server said ${e.status}`,
 		NetworkError: (e) => `offline: ${e.message}`,
 		ParseError: () => 'bad body',
@@ -58,6 +60,10 @@ if (user.isErr()) {
 
 console.log(user.value.name); // typed as string
 ```
+
+### Narrowing caveat
+
+`FetchErrorFor<O>` is shape-based. If an option's type is widened (e.g. `signal: maybeUndefined: AbortSignal | undefined`), the corresponding error is **not** included even if a value is passed at runtime. Pass options as object literals, or narrow the variable's type before calling, to get the tightest union. Use `FetchError` directly when you need the broad type — e.g. for a utility that wraps `safeFetch` and forwards the error.
 
 ## Build output
 

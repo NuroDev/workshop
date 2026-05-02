@@ -4,11 +4,12 @@
 
 ## Entry points
 
-- `@result/fetch` → `src/index.ts` — exports `safeFetch`, the six tagged error classes (`NetworkError`, `TimeoutError`, `AbortError`, `HttpError`, `ParseError`, `ValidationError`), and the `FetchError` / `BodyFormat` / `SafeFetchOptions` types.
+- `@result/fetch` → `src/index.ts` — exports `safeFetch`, the six tagged error classes (`NetworkError`, `TimeoutError`, `AbortError`, `HttpError`, `ParseError`, `ValidationError`), and the `FetchError` / `FetchErrorFor` / `FetchSuccess` / `BodyFormat` / `BodyFormatReturnType` / `SafeFetchOptions` types.
 
 ## Critical rules
 
-- `safeFetch` **never throws** — every path resolves to `Result.ok(...)` or `Result.err(<TaggedError>)`. New failure modes must be added as tagged errors to the `FetchError` union.
+- `safeFetch` **never throws** — every path resolves to `Result.ok(...)` or `Result.err(<TaggedError>)`. New failure modes must be added as tagged errors to the `FetchError` union _and_ to `FetchErrorFor<O>` (gated on whichever option enables them).
+- The error union returned by `safeFetch` is narrowed by `FetchErrorFor<O>`: a tag is only included when its triggering option is present in `init` (`timeout` → `TimeoutError`, `signal` → `AbortError`, `as`/`schema` → `ParseError`, `schema` → `ValidationError`; `NetworkError` and `HttpError` are always present). The narrowing is shape-based — see `plans/api.md` for the caveat.
 - The default `acceptStatus` is `status >= 200 && status < 300`. Override it (e.g. for expected 404s) instead of branching on `HttpError` after the fact.
 - `HttpError` carries the original `Response` so callers can read the body. Do **not** consume the body inside `safeFetch` when an HTTP error is returned.
 - `timeout` is composed with the user's `signal` via `AbortSignal.any` — the resulting `TimeoutError` vs `AbortError` distinction depends on which signal aborted first. Don't simplify by treating all aborts the same.

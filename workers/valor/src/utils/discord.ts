@@ -178,12 +178,8 @@ export async function sendDiscordEmbed(
 
 	if (result.isErr()) {
 		const message = matchError(result.error, {
-			AbortError: () => 'Discord webhook aborted',
 			HttpError: (e) => `Discord webhook failed: ${e.status} ${e.statusText}`,
 			NetworkError: (e) => `Discord webhook request failed: ${e.message}`,
-			ParseError: (e) => `Discord webhook parse error: ${e.message}`,
-			TimeoutError: (e) => `Discord webhook timed out after ${e.timeoutMs}ms`,
-			ValidationError: (e) => `Discord webhook validation failed: ${e.message}`,
 		});
 		console.error(message);
 	}

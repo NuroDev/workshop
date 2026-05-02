@@ -11,12 +11,6 @@ import {
 } from '~/errors';
 
 /**
- * Options for {@link safeFetch}. Extends the standard {@link RequestInit} with
- * status-acceptance, body-parsing, schema-validation, and timeout controls.
- *
- * @typeParam T - The type produced by `schema.parse`, when `schema` is provided.
- */
-/**
  * Maps a {@link BodyFormat} literal to the value returned by the matching
  * `Response` body reader.
  */
@@ -28,7 +22,11 @@ export type BodyFormatReturnType<F extends BodyFormat> = {
 	text: string;
 }[F];
 
-export interface SafeFetchOptions<T = unknown> extends RequestInit {
+/**
+ * Options for {@link safeFetch}. Extends the standard {@link RequestInit} with
+ * status-acceptance, body-parsing, schema-validation, and timeout controls.
+ */
+export interface SafeFetchOptions extends RequestInit {
 	/**
 	 * Predicate used to decide whether a response status counts as success.
 	 * When the predicate returns `false`, `safeFetch` resolves to
@@ -52,9 +50,7 @@ export interface SafeFetchOptions<T = unknown> extends RequestInit {
 	 * `'json'`. Throws inside `parse` are caught and surfaced as
 	 * `Err(ValidationError)`.
 	 */
-	schema?: {
-		parse: (input: unknown) => T;
-	};
+	schema?: { parse: (input: unknown) => unknown };
 
 	/**
 	 * Request timeout in milliseconds. Composed with `signal` via
@@ -65,31 +61,79 @@ export interface SafeFetchOptions<T = unknown> extends RequestInit {
 }
 
 /**
+ * Computes the success type produced by {@link safeFetch} from the option
+ * shape.
+ *
+ * - `schema: { parse }` → the schema's parsed return type
+ * - `as: F` → {@link BodyFormatReturnType} for `F`
+ * - neither → `Response`
+ */
+export type FetchSuccess<O> = O extends {
+	schema: { parse: (input: unknown) => infer T };
+}
+	? T
+	: O extends { as: infer F extends BodyFormat }
+		? BodyFormatReturnType<F>
+		: Response;
+
+/**
+ * Computes the error union produced by {@link safeFetch} from the option
+ * shape. An error tag is only included when the option that triggers it is
+ * present:
+ *
+ * - {@link NetworkError}, {@link HttpError} — always possible
+ * - {@link TimeoutError} — when `timeout` is set
+ * - {@link AbortError} — when `signal` is set
+ * - {@link ParseError} — when `as` or `schema` is set
+ * - {@link ValidationError} — when `schema` is set
+ *
+ * Narrowing is shape-based: an option typed as e.g. `AbortSignal | undefined`
+ * does not include {@link AbortError} unless its type is provably assignable
+ * to `AbortSignal`. Pass options as object literals (or assert the shape) to
+ * get the tightest union.
+ */
+export type FetchErrorFor<O> =
+	| NetworkError
+	| HttpError
+	| (O extends { timeout: number } ? TimeoutError : never)
+	| (O extends { signal: AbortSignal } ? AbortError : never)
+	| (O extends { as: BodyFormat } | { schema: { parse: (input: unknown) => unknown } }
+			? ParseError
+			: never)
+	| (O extends { schema: { parse: (input: unknown) => unknown } }
+			? ValidationError
+			: never);
+
+/**
  * Wraps {@link fetch} so every failure mode (network, timeout, abort,
  * non-2xx, body parse, schema validation) surfaces as a discriminated
  * `TaggedError` inside a {@link Result}. Never throws.
  *
- * Three overloads narrow the success type based on `as` / `schema`:
+ * The returned `Result`'s success and error types are derived from `init`:
  *
- * 1. No `as` and no `schema` → `Result<Response, FetchError>`
- * 2. `as: F` → `Result<BodyFormatReturnType<F>, FetchError>`
- *    (e.g. `as: 'arrayBuffer'` → `ArrayBuffer`, `as: 'text'` → `string`,
- *    `as: 'json'` → `unknown`)
- * 3. `schema: { parse }` → `Result<T, FetchError>` (`as` defaults to `'json'`)
+ * - Success: {@link FetchSuccess} — `Response`, the body-reader return type,
+ *   or the schema's parse return type.
+ * - Error: {@link FetchErrorFor} — only the error tags whose triggering
+ *   option is present in `init`.
  *
  * @param input - The URL, {@link URL} instance, or {@link Request} to send.
  * @param init  - Standard {@link RequestInit} fields plus `acceptStatus`, `as`, `schema`, and `timeout`.
  *
- * @returns A promise that resolves to a {@link Result} — `Ok` on success, `Err<FetchError>` on any failure.
+ * @returns A promise that resolves to a {@link Result} — `Ok` on success, `Err` on any failure.
  *
- * @example Plain `Response`
+ * @example Plain `Response` — only `NetworkError | HttpError`
  * ```ts
  * const result = await safeFetch('https://api.example.com/health');
- * if (result.isErr()) return handle(result.error);
+ * if (result.isErr()) {
+ *     return matchError(result.error, {
+ *         HttpError: (e) => `server said ${e.status}`,
+ *         NetworkError: (e) => `offline: ${e.message}`,
+ *     });
+ * }
  * console.log(await result.value.text());
  * ```
  *
- * @example Parse JSON with a schema and a timeout
+ * @example Parse JSON with a schema and a timeout — adds `ParseError`, `ValidationError`, `TimeoutError`
  * ```ts
  * import { z } from 'zod';
  *
@@ -100,45 +144,16 @@ export interface SafeFetchOptions<T = unknown> extends RequestInit {
  *     schema: User,
  *     timeout: 5_000,
  * });
- * if (user.isOk()) console.log(user.value.name); // typed as string
- * ```
- *
- * @example Exhaustive error handling with `matchError`
- * ```ts
- * import { matchError } from 'better-result';
- *
- * if (result.isErr()) {
- *     return matchError(result.error, {
- *         AbortError: () => 'cancelled',
- *         HttpError: (e) => `server said ${e.status}`,
- *         NetworkError: (e) => `offline: ${e.message}`,
- *         ParseError: () => 'bad body',
- *         TimeoutError: (e) => `slow (>${e.timeoutMs}ms)`,
- *         ValidationError: () => 'shape mismatch',
- *     });
- * }
+ * if (user.isOk()) console.log(user.value.name);
  * ```
  */
-export function safeFetch(
+export function safeFetch<const O extends SafeFetchOptions = SafeFetchOptions>(
 	input: RequestInfo | URL,
-	init?: Omit<SafeFetchOptions, 'as' | 'schema'>,
-): Promise<Result<Response, FetchError>>;
-
-export function safeFetch<T>(
+	init?: O,
+): Promise<Result<FetchSuccess<O>, FetchErrorFor<O>>>;
+export async function safeFetch(
 	input: RequestInfo | URL,
-	init: Omit<SafeFetchOptions<T>, 'schema'> & {
-		schema: { parse(input: unknown): T };
-	},
-): Promise<Result<T, FetchError>>;
-
-export function safeFetch<F extends BodyFormat>(
-	input: RequestInfo | URL,
-	init: Omit<SafeFetchOptions, 'as' | 'schema'> & { as: F },
-): Promise<Result<BodyFormatReturnType<F>, FetchError>>;
-
-export async function safeFetch<T>(
-	input: RequestInfo | URL,
-	init?: SafeFetchOptions<T>,
+	init?: SafeFetchOptions,
 ): Promise<Result<unknown, FetchError>> {
 	const url = resolveUrl(input);
 	const {
