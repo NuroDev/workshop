@@ -53,7 +53,7 @@
 		},
 	],
 	"secrets": {
-		"required": ["ANTHROPIC_API_KEY", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL"],
+		"required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL"],
 	},
 	"vars": {
 		// Cloudflare AI Gateway slug. Create the gateway in the dashboard

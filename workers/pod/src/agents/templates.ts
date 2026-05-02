@@ -48,7 +48,7 @@ export interface AgentTemplate {
 export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	ceo: {
 		accent: 'text-amber-400',
-		defaultModel: 'anthropic/claude-opus-4-7',
+		defaultModel: 'anthropic/claude-opus-4.7',
 		defaultName: 'Ada',
 		description: 'Decomposes operator intent into delegated work',
 		icon: Crown,
@@ -58,7 +58,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	cmo: {
 		accent: 'text-fuchsia-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Mira',
 		description: 'Marketing, positioning, copy, growth',
 		icon: Megaphone,
@@ -68,7 +68,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	cto: {
 		accent: 'text-cyan-400',
-		defaultModel: 'anthropic/claude-opus-4-7',
+		defaultModel: 'anthropic/claude-opus-4.7',
 		defaultName: 'Linus',
 		description: 'Architecture, build-vs-buy, technical strategy',
 		icon: GearSix,
@@ -78,7 +78,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	designer: {
 		accent: 'text-pink-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Iris',
 		description: 'Visual + interaction design, brand',
 		icon: PaintBrush,
@@ -88,7 +88,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	engineer: {
 		accent: 'text-emerald-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Theo',
 		description: 'Code, infra, technical analysis',
 		icon: Brain,
@@ -98,7 +98,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	finance: {
 		accent: 'text-lime-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Felix',
 		description: 'Budgets, forecasts, pricing math',
 		icon: Receipt,
@@ -108,7 +108,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	legal: {
 		accent: 'text-violet-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Lex',
 		description: 'Contracts, terms, privacy, risk',
 		icon: ShieldCheck,
@@ -118,7 +118,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	operations: {
 		accent: 'text-sky-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Otto',
 		description: 'Vendors, internal tooling, processes',
 		icon: Wrench,
@@ -128,7 +128,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	sales: {
 		accent: 'text-orange-400',
-		defaultModel: 'anthropic/claude-sonnet-4-6',
+		defaultModel: 'anthropic/claude-sonnet-4.6',
 		defaultName: 'Reno',
 		description: 'Outbound, qualification, demos, closes',
 		icon: Handshake,
@@ -138,7 +138,7 @@ export const AGENT_TEMPLATES: Record<AgentRoleString, AgentTemplate> = {
 	},
 	support: {
 		accent: 'text-teal-400',
-		defaultModel: 'anthropic/claude-haiku-4-5',
+		defaultModel: 'anthropic/claude-haiku-4.5',
 		defaultName: 'Sam',
 		description: 'Customer questions, complaints, triage',
 		icon: Briefcase,

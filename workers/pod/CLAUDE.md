@@ -11,7 +11,7 @@ Personal Cloudflare-native alternative to [paperclip.ing](https://paperclip.ing/
 - All outbound HTTP (LLM calls, tool fetches) must go through `@result/fetch` — return `Result`, never throw.
 - Component library is `@cloudflare/kumo`; reach for it before building custom Tailwind components. Icons via `@phosphor-icons/react`.
 - Path alias: `~/*` → `./src/*`.
-- Required secrets: `ANTHROPIC_API_KEY`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CF_ACCOUNT_ID`.
+- Required secrets: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. LLM calls go through `env.AI.run('anthropic/...')` so no Anthropic API key is needed (billing flows through the Cloudflare account).
 
 ## Quick commands
 

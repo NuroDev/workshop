@@ -16,7 +16,6 @@
 		"typecheck": "tsgo --noEmit"
 	},
 	"dependencies": {
-		"@anthropic-ai/sdk": "^0.92.0",
 		"@better-auth/passkey": "^1.6.9",
 		"@cloudflare/kumo": "^2.0.2",
 		"@phosphor-icons/react": "^2.1.10",
