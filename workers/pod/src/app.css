@@ -1,3 +1,14 @@
 @import 'tailwindcss';
 @import '@cloudflare/kumo/styles/tailwind';
 @import '@xyflow/react/dist/style.css';
+
+/*
+ * Kumo's design tokens use CSS `light-dark()` which resolves based on the
+ * document's `color-scheme` property — Tailwind's `dark` class alone doesn't
+ * set that, so without this the Kumo palette renders in light mode on top
+ * of pod's dark page (washed-out borders, invisible text). Pin to dark
+ * for now; revisit if pod ever ships a light theme.
+ */
+:root {
+	color-scheme: dark;
+}
