@@ -1,11 +1,13 @@
 import { Plus, X } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { TEMPLATE_LIST } from '~/agents/templates';
+import { AGENT_TEMPLATES, TEMPLATE_LIST } from '~/agents/templates';
 import { useCreateAgent } from '~/hooks/use-agent-mutations';
-import type { AgentSummary } from '~/types';
+import type { AgentRoleString, AgentSummary } from '~/types';
 
 export interface AddAgentDialogProps {
 	agents: ReadonlyArray<AgentSummary>;
+	/** Pre-select a role when the dialog opens — used by the empty-pod CTA. */
+	initialRole?: AgentRoleString | null;
 	onClose: () => void;
 	open: boolean;
 }
@@ -15,7 +17,12 @@ export interface AddAgentDialogProps {
  * new agent. The default reporting parent is the CEO (or whichever agent
  * has no parent of its own); operator can change it before submitting.
  */
-export function AddAgentDialog({ agents, onClose, open }: AddAgentDialogProps) {
+export function AddAgentDialog({
+	agents,
+	initialRole = null,
+	onClose,
+	open,
+}: AddAgentDialogProps) {
 	const create = useCreateAgent();
 	const [selectedRole, setSelectedRole] = useState<string | null>(null);
 	const [name, setName] = useState('');
@@ -29,10 +36,16 @@ export function AddAgentDialog({ agents, onClose, open }: AddAgentDialogProps) {
 			setName('');
 			setParentId('');
 			create.reset();
-		} else if (defaultParent && parentId === '') {
-			setParentId(defaultParent.id);
+		} else {
+			if (initialRole && !selectedRole) {
+				setSelectedRole(initialRole);
+				if (!name) setName(AGENT_TEMPLATES[initialRole].defaultName);
+			}
+			if (defaultParent && parentId === '') {
+				setParentId(defaultParent.id);
+			}
 		}
-	}, [open, defaultParent, parentId, create]);
+	}, [open, defaultParent, parentId, create, initialRole, selectedRole, name]);
 
 	if (!open) return null;
 
