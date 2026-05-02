@@ -6,10 +6,16 @@
  * pod-owned tables reference their prefix directly when calling `nanoid()`.
  */
 export const ID_PREFIXES = {
+	account: 'acc',
 	agent: 'agt',
 	auditLog: 'aud',
+	passkey: 'pk',
+	'rate-limit': 'rl',
+	session: 'ses',
 	ticket: 'tkt',
 	ticketComment: 'cmt',
+	user: 'usr',
+	verification: 'ver',
 } as const;
 
 export type IdPrefixKey = keyof typeof ID_PREFIXES;

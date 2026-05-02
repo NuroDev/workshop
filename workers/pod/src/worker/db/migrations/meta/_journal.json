@@ -8,6 +8,13 @@
 			"when": 1777746980448,
 			"tag": "0000_closed_blade",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "6",
+			"when": 1777747084880,
+			"tag": "0001_furry_giant_man",
+			"breakpoints": true
 		}
 	]
 }
