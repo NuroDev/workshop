@@ -3,7 +3,17 @@
  * Keep these flat and JSON-serialisable — they round-trip over `fetch`.
  */
 
-export type AgentRoleString = 'ceo' | 'cmo' | 'engineer';
+export type AgentRoleString =
+	| 'ceo'
+	| 'cto'
+	| 'cmo'
+	| 'engineer'
+	| 'designer'
+	| 'sales'
+	| 'operations'
+	| 'support'
+	| 'finance'
+	| 'legal';
 
 export interface AgentTaskBrief {
 	id: string;

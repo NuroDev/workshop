@@ -1,10 +1,20 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { AGENT_TEMPLATES } from '~/agents/templates';
 import { db } from '~/db';
 import { agents, auditLog, budgets, tickets } from '~/db/schema';
 import { getAuth } from '~/lib/auth/server';
-import type { AgentDetail, AgentSummary } from '~/types';
+import { ID_PREFIXES } from '~/lib/id-prefixes';
+import type { AgentDetail, AgentRoleString, AgentSummary } from '~/types';
+
+async function requireOperator() {
+	const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
+	if (!session) throw new Error('Unauthorized');
+	return session;
+}
 
 /**
  * Server function returning the same payload as `GET /api/agents`. Used by
@@ -181,4 +191,128 @@ export const getAgentDetail = createServerFn({ method: 'GET' })
 				updatedAt: t.updatedAt.getTime(),
 			})),
 		};
+	});
+
+const CreateAgentSchema = z.object({
+	model: z.string().optional(),
+	name: z.string().min(1).max(60).optional(),
+	parentAgentId: z.string().nullish(),
+	persona: z.string().optional(),
+	role: z.enum([
+		'ceo',
+		'cto',
+		'cmo',
+		'engineer',
+		'designer',
+		'sales',
+		'operations',
+		'support',
+		'finance',
+		'legal',
+	]),
+});
+
+/**
+ * Spawns a new agent from a role template. The template provides defaults
+ * for name / model / persona; the operator can override any of them at
+ * creation time. A default $10 monthly budget is attached so the budget
+ * gate has something to check against.
+ */
+export const createAgent = createServerFn({ method: 'POST' })
+	.inputValidator((input: unknown) => CreateAgentSchema.parse(input))
+	.handler(async ({ data }): Promise<{ agentId: string }> => {
+		await requireOperator();
+
+		const template = AGENT_TEMPLATES[data.role as AgentRoleString];
+		const agentId = `${ID_PREFIXES.agent}_${nanoid()}`;
+
+		await db.client.insert(agents).values({
+			id: agentId,
+			model: data.model ?? template.defaultModel,
+			name: data.name ?? template.defaultName,
+			parentAgentId: data.parentAgentId ?? null,
+			persona: data.persona ?? template.persona,
+			role: data.role,
+		});
+
+		// Attach a default budget so callLLM has something to enforce against.
+		await db.client.insert(budgets).values({
+			agentId,
+			currentPeriodSpentCents: 0,
+			monthlyLimitCents: 1000,
+			periodStart: new Date(),
+		});
+
+		return { agentId };
+	});
+
+/**
+ * Soft-deletes an agent (sets `deleted_at`). Open tickets stay in D1 but
+ * the agent is hidden from the canvas + drawer. Children of the deleted
+ * agent are reparented to null (so they remain visible at the root rather
+ * than disappearing along with the parent).
+ */
+export const deleteAgent = createServerFn({ method: 'POST' })
+	.inputValidator((id: string) => z.string().min(1).parse(id))
+	.handler(async ({ data: id }): Promise<{ deleted: true }> => {
+		await requireOperator();
+
+		await db.client
+			.update(agents)
+			.set({ deletedAt: new Date() })
+			.where(eq(agents.id, id));
+
+		// Re-parent any children to root so they don't vanish with their parent.
+		await db.client
+			.update(agents)
+			.set({ parentAgentId: null })
+			.where(eq(agents.parentAgentId, id));
+
+		return { deleted: true };
+	});
+
+const SetParentSchema = z.object({
+	childId: z.string().min(1),
+	parentId: z.string().min(1).nullable(),
+});
+
+/**
+ * Sets `agents.parent_agent_id` for a child. Used when the operator
+ * connects two cards on the canvas. Refuses to create a cycle (where the
+ * proposed parent is itself a descendant of the child).
+ */
+export const setAgentParent = createServerFn({ method: 'POST' })
+	.inputValidator((input: unknown) => SetParentSchema.parse(input))
+	.handler(async ({ data }): Promise<{ ok: true }> => {
+		await requireOperator();
+
+		if (data.parentId === data.childId) {
+			throw new Error('An agent cannot report to itself');
+		}
+
+		if (data.parentId !== null) {
+			// Walk up from proposed parent — if we hit the child, this would create a cycle.
+			let cursor: string | null = data.parentId;
+			const seen = new Set<string>();
+			while (cursor !== null) {
+				if (cursor === data.childId) {
+					throw new Error('That connection would create a reporting cycle');
+				}
+				if (seen.has(cursor)) break;
+				seen.add(cursor);
+				const parent = await db.client
+					.select({ parentAgentId: agents.parentAgentId })
+					.from(agents)
+					.where(eq(agents.id, cursor))
+					.get();
+				cursor = parent?.parentAgentId ?? null;
+			}
+		}
+
+		await db.client
+			.update(agents)
+			.set({ parentAgentId: data.parentId })
+			.where(eq(agents.id, data.childId));
+
+		return { ok: true };
 	});

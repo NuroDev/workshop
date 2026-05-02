@@ -1,7 +1,10 @@
+import { Plus } from '@phosphor-icons/react';
 import {
 	Background,
 	BackgroundVariant,
+	type Connection,
 	type Edge,
+	type EdgeChange,
 	type Node,
 	type NodeMouseHandler,
 	type NodeTypes,
@@ -10,8 +13,10 @@ import {
 	useNodesState,
 } from '@xyflow/react';
 import { useEffect, useMemo, useState } from 'react';
+import { AddAgentDialog } from '~/components/add-agent-dialog';
 import { AgentDrawer } from '~/components/agent-drawer';
 import { OperatorMenu } from '~/components/operator-menu';
+import { useSetAgentParent } from '~/hooks/use-agent-mutations';
 import { useAgents } from '~/hooks/use-agents';
 
 import { AgentNode, type AgentNodeType } from './agent-node';
@@ -26,7 +31,9 @@ const nodeTypes: NodeTypes = {
 export function Canvas() {
 	const agentsQuery = useAgents();
 	const activePulses = useEdgePulses();
+	const setParent = useSetAgentParent();
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+	const [addDialogOpen, setAddDialogOpen] = useState(false);
 	// xyflow renders once at zoom=1 and then snaps to `fitView` after measuring
 	// the viewport — visible as a flicker in the dotted background. Stay hidden
 	// until the first fit lands so the operator only ever sees the final zoom.
@@ -72,8 +79,6 @@ export function Canvas() {
 				: edge,
 		);
 
-		// Add pulse-only edges for cross-team calls that aren't part of the
-		// static org chart so they still light up.
 		const knownPairs = new Set(graph.edges.map((e) => `${e.source}__${e.target}`));
 		for (const key of activePulses) {
 			if (knownPairs.has(key)) continue;
@@ -102,10 +107,31 @@ export function Canvas() {
 		setSelectedAgentId(node.id);
 	};
 
-	// First render is always populated by the route loader's prefetch
-	// (`agentsQueryOptions` in routes/index.tsx) — no loading branch needed.
-	if (agentsQuery.data && agentsQuery.data.length === 0) {
-		return <EmptyState />;
+	// Dragged a connection between two cards: source's bottom handle to target's
+	// top handle, meaning "target reports to source." Persist via the server
+	// function; xyflow optimistically renders the edge in the meantime.
+	function handleConnect(connection: Connection) {
+		if (!connection.source || !connection.target) return;
+		if (connection.source === connection.target) return;
+		setParent.mutate({
+			childId: connection.target,
+			parentId: connection.source,
+		});
+	}
+
+	// Pressing delete on a selected manager-report edge: clear the child's
+	// parent_agent_id. The pulse-only / cross-team dashed edges (id starting
+	// with `pulse-`) are ephemeral and don't have a corresponding parent
+	// relationship to update.
+	function handleEdgesChange(changes: Array<EdgeChange>) {
+		for (const change of changes) {
+			if (change.type === 'remove') {
+				const edge = edges.find((e) => e.id === change.id);
+				if (!edge || edge.id.startsWith('pulse-')) continue;
+				setParent.mutate({ childId: edge.target, parentId: null });
+			}
+		}
+		onEdgesChange(changes);
 	}
 
 	if (!mounted) {
@@ -124,7 +150,8 @@ export function Canvas() {
 				nodes={nodes}
 				edges={edges}
 				onNodesChange={onNodesChange}
-				onEdgesChange={onEdgesChange}
+				onEdgesChange={handleEdgesChange}
+				onConnect={handleConnect}
 				nodeTypes={nodeTypes}
 				onNodeClick={handleNodeClick}
 				fitView
@@ -145,22 +172,24 @@ export function Canvas() {
 				<CanvasControls />
 			</ReactFlow>
 			<OperatorMenu />
+			<button
+				type='button'
+				aria-label='Add agent'
+				title='Add agent'
+				onClick={() => setAddDialogOpen(true)}
+				className='absolute top-4 left-4 z-30 flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-900/80 px-3 text-sm text-neutral-300 shadow-lg backdrop-blur transition hover:border-neutral-700 hover:bg-neutral-800/80 hover:text-neutral-100'>
+				<Plus className='h-4 w-4' />
+				<span>Add agent</span>
+			</button>
+			<AddAgentDialog
+				open={addDialogOpen}
+				onClose={() => setAddDialogOpen(false)}
+				agents={agentsQuery.data ?? []}
+			/>
 			<AgentDrawer
 				agentId={selectedAgentId}
 				onClose={() => setSelectedAgentId(null)}
 			/>
 		</>
-	);
-}
-
-function EmptyState() {
-	return (
-		<div className='flex h-full flex-col items-center justify-center gap-2 text-center'>
-			<h2 className='text-xl font-semibold text-neutral-200'>Empty pod</h2>
-			<p className='max-w-md text-sm text-neutral-500'>
-				No agents have been seeded yet. Run the seed migration to spin up the CEO,
-				CMO, and Engineer rows in D1, then refresh.
-			</p>
-		</div>
 	);
 }

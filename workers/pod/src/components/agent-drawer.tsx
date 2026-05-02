@@ -1,18 +1,11 @@
-import { Brain, Crown, Megaphone, PaperPlaneTilt, X } from '@phosphor-icons/react';
+import { PaperPlaneTilt, Trash, X } from '@phosphor-icons/react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { AGENT_TEMPLATES } from '~/agents/templates';
 import { useAgentDetail } from '~/hooks/use-agent-detail';
+import { useDeleteAgent } from '~/hooks/use-agent-mutations';
 import { useCreateTicket } from '~/hooks/use-ticket';
-import type { AgentRoleString, AuditLogEntry, TicketSummary } from '~/types';
-
-const ROLE_META: Record<
-	AgentRoleString,
-	{ accent: string; icon: typeof Crown; label: string }
-> = {
-	ceo: { accent: 'text-amber-400', icon: Crown, label: 'CEO' },
-	cmo: { accent: 'text-fuchsia-400', icon: Megaphone, label: 'CMO' },
-	engineer: { accent: 'text-emerald-400', icon: Brain, label: 'Engineer' },
-};
+import type { AuditLogEntry, TicketSummary } from '~/types';
 
 export interface AgentDrawerProps {
 	agentId: string | null;
@@ -54,8 +47,18 @@ function DrawerContent({
 	onClose: () => void;
 }) {
 	const { agent, audit, budget, openTickets } = agentDetail;
-	const meta = ROLE_META[agent.role];
-	const Icon = meta.icon;
+	const template = AGENT_TEMPLATES[agent.role];
+	const Icon = template.icon;
+	const remove = useDeleteAgent();
+
+	async function handleDelete() {
+		const confirmed = window.confirm(
+			`Delete ${agent.name}? Open tickets stay in the database; the agent is removed from the canvas.`,
+		);
+		if (!confirmed) return;
+		await remove.mutateAsync(agent.id);
+		onClose();
+	}
 
 	return (
 		<div className='flex h-full flex-col overflow-hidden'>
@@ -63,11 +66,11 @@ function DrawerContent({
 				<div className='flex items-start gap-3'>
 					<Icon
 						weight='fill'
-						className={`h-5 w-5 ${meta.accent} mt-0.5`}
+						className={`h-5 w-5 ${template.accent} mt-0.5`}
 					/>
 					<div>
 						<p className='text-xs font-medium tracking-wide text-neutral-400 uppercase'>
-							{meta.label}
+							{template.label}
 						</p>
 						<h2 className='text-base font-semibold'>{agent.name}</h2>
 						<p className='mt-0.5 font-mono text-[11px] text-neutral-500'>
@@ -90,6 +93,21 @@ function DrawerContent({
 				<TicketsSection tickets={openTickets} />
 				<AuditSection audit={audit} />
 				<PersonaSection persona={agent.persona} />
+				<Section title='Danger zone'>
+					<button
+						type='button'
+						disabled={remove.isPending}
+						onClick={handleDelete}
+						className='inline-flex items-center gap-1.5 rounded-md border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-sm text-rose-300 hover:bg-rose-500/10 disabled:opacity-50'>
+						<Trash className='h-4 w-4' />
+						{remove.isPending ? 'Removing…' : 'Delete agent'}
+					</button>
+					{remove.error && (
+						<p className='mt-2 text-xs text-rose-300'>
+							{remove.error.message}
+						</p>
+					)}
+				</Section>
 			</div>
 		</div>
 	);

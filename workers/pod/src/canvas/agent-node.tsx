@@ -1,6 +1,7 @@
-import { Brain, CaretDown, ClipboardText, Crown, Megaphone } from '@phosphor-icons/react';
+import { CaretDown, ClipboardText } from '@phosphor-icons/react';
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import { type MouseEvent, useState } from 'react';
+import { AGENT_TEMPLATES } from '~/agents/templates';
 import type { AgentSummary, AgentTaskBrief } from '~/types';
 
 export interface AgentNodeData extends AgentSummary {
@@ -9,18 +10,9 @@ export interface AgentNodeData extends AgentSummary {
 
 export type AgentNodeType = Node<AgentNodeData, 'agent'>;
 
-const ROLE_META: Record<
-	AgentSummary['role'],
-	{ accent: string; icon: typeof Crown; label: string }
-> = {
-	ceo: { accent: 'text-amber-400', icon: Crown, label: 'CEO' },
-	cmo: { accent: 'text-fuchsia-400', icon: Megaphone, label: 'CMO' },
-	engineer: { accent: 'text-emerald-400', icon: Brain, label: 'Engineer' },
-};
-
 export function AgentNode({ data }: NodeProps<AgentNodeType>) {
-	const meta = ROLE_META[data.role];
-	const Icon = meta.icon;
+	const template = AGENT_TEMPLATES[data.role];
+	const Icon = template.icon;
 	const [expanded, setExpanded] = useState(false);
 
 	const tasks = data.inFlightCount + data.awaitingApprovalCount;
@@ -50,10 +42,10 @@ export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 				<div className='flex items-center gap-2'>
 					<Icon
 						weight='fill'
-						className={`h-4 w-4 ${meta.accent}`}
+						className={`h-4 w-4 ${template.accent}`}
 					/>
 					<span className='text-xs font-medium tracking-wide text-neutral-400 uppercase'>
-						{meta.label}
+						{template.label}
 					</span>
 				</div>
 				<StatusDot
