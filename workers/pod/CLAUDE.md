@@ -1,6 +1,6 @@
 # pod
 
-Personal Cloudflare-native alternative to [paperclip.ing](https://paperclip.ing/) — one operator manages a hierarchy of AI "employees" (CEO, CMO, engineer, …). Each agent is a Cloudflare **Agents SDK** instance backed by its own Durable Object. Tasks execute as **Workflows**. LLMs route through **AI Gateway** with multi-provider fallback. The UI is a Railway-style canvas graph (dotted grid + agent cards + animated edges).
+Personal Cloudflare-native alternative to [paperclip.ing](https://paperclip.ing/) — one operator manages a hierarchy of AI "employees" they hire from a template picker (CEO, COO, CTO, CMO, CFO, Product, Engineer, Designer, Data, Sales, Operations, People, Support, Finance, Legal). Each agent is a Cloudflare **Agents SDK** instance backed by its own Durable Object. Tasks execute as **Workflows**. LLMs route through `env.AI.run('anthropic/...')` (Workers AI proxy — no Anthropic API key needed). The UI is a Railway-style canvas graph (dotted grid + agent cards + animated edges).
 
 ## Critical rules
 
@@ -32,6 +32,6 @@ bun run typecheck          # tsgo --noEmit
 - [Architecture](./plans/architecture.md) — components, data flow, DO/Workflow/AI Gateway split, D1 schema, UI spec.
 - [Roadmap](./plans/roadmap.md) — Now / Next / Later / Open questions.
 - [Testing](./plans/testing.md) — Vitest + Workers pool, fixtures, what's covered.
-- [Decisions](./plans/decisions.md) — ADR log (TanStack Start, Kumo, xyflow, hybrid DO+Workflow, deferred DO Facets).
+- [Decisions](./plans/decisions.md) — ADR log (Workers AI Anthropic proxy, bootstrap-via-API, TanStack Start, Kumo, xyflow, hybrid DO+Workflow, deferred DO Facets).
 
 For workshop-wide style/toolchain rules, see [../../plans/style-guide.md](../../plans/style-guide.md) and [../../plans/toolchain.md](../../plans/toolchain.md).
