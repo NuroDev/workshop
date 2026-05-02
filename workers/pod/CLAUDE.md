@@ -4,14 +4,14 @@ Personal Cloudflare-native alternative to [paperclip.ing](https://paperclip.ing/
 
 ## Critical rules
 
-- Vite plugin order is load-bearing: `cloudflare()` → `tanstackRouter()` → `react()` → `tailwindcss()`.
-- Worker entry is `src/worker/index.ts` — it must keep re-exporting `EmployeeAgent` (DO) and `TaskWorkflow` for the bindings declared in `wrangler.jsonc`.
-- Server-side code lives under `src/worker/`; client SPA under `src/client/`. Never import the worker from the client (or vice versa) — share types via `src/shared/`.
+- Vite plugin order is load-bearing: `cloudflare()` → `agents()` → `tanstackStart()` → `react()` → `tailwindcss()`. The `agents()` plugin Babel-transforms TC39 stage-3 decorators (`@callable()`) which oxc/rolldown don't yet support; without it the worker bundle has invalid syntax.
+- Worker entry is `src/worker.ts` — it must keep re-exporting `EmployeeAgent` (DO) and `TaskWorkflow` for the bindings declared in `wrangler.jsonc`. The default fetch tries `routeAgentRequest` first (so WebSocket/agent RPC win the path race) then hands off to TanStack Start's `fetchHandler`.
+- API endpoints are TanStack Start file routes under `src/routes/api/`, not a separate Hono router. Each handler calls `requireOperator()` first — `if (!auth.ok) return auth.response;`.
 - Access Cloudflare bindings via `import { env } from 'cloudflare:workers'` inside request handlers; never at module top-level.
 - All outbound HTTP (LLM calls, tool fetches) must go through `@result/fetch` — return `Result`, never throw.
 - Component library is `@cloudflare/kumo`; reach for it before building custom Tailwind components. Icons via `@phosphor-icons/react`.
 - Path alias: `~/*` → `./src/*`.
-- Required secrets: `ANTHROPIC_API_KEY`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`.
+- Required secrets: `ANTHROPIC_API_KEY`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CF_ACCOUNT_ID`.
 
 ## Quick commands
 
@@ -32,6 +32,6 @@ bun run typecheck          # tsgo --noEmit
 - [Architecture](./plans/architecture.md) — components, data flow, DO/Workflow/AI Gateway split, D1 schema, UI spec.
 - [Roadmap](./plans/roadmap.md) — Now / Next / Later / Open questions.
 - [Testing](./plans/testing.md) — Vitest + Workers pool, fixtures, what's covered.
-- [Decisions](./plans/decisions.md) — ADR log (Vite over TanStack Start, Kumo, xyflow, hybrid DO+Workflow, deferred DO Facets).
+- [Decisions](./plans/decisions.md) — ADR log (TanStack Start, Kumo, xyflow, hybrid DO+Workflow, deferred DO Facets).
 
 For workshop-wide style/toolchain rules, see [../../plans/style-guide.md](../../plans/style-guide.md) and [../../plans/toolchain.md](../../plans/toolchain.md).

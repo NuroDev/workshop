@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { cloudflare } from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
-import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import agents from 'agents/vite';
 import { defineConfig } from 'vite';
@@ -17,16 +17,10 @@ export default defineConfig({
 				name: 'ssr',
 			},
 		}),
-		// Babel-transforms TC39 stage-3 decorators (e.g. `@callable()` from
-		// `agents`) until rolldown/oxc supports them natively (oxc#9170).
-		// Must run before the cloudflare worker bundling step doesn't matter for
-		// position — Vite resolves the babel transform per-file.
+		// Babel-transforms TC39 stage-3 decorators (`@callable()` from `agents`)
+		// until rolldown/oxc supports them natively (oxc#9170).
 		agents(),
-		tanstackRouter({
-			generatedRouteTree: 'src/client/route-tree.gen.ts',
-			routesDirectory: 'src/client/routes',
-			target: 'react',
-		}),
+		tanstackStart(),
 		react(),
 		tailwindcss(),
 	],

@@ -1,12 +1,16 @@
 # Decisions
 
-## 2026-05-02 — Vite + `@cloudflare/vite-plugin` over TanStack Start
+## 2026-05-02 — Migrated to TanStack Start
 
-**Context.** The SPA needs a build pipeline that emits both a Worker bundle and a static asset bundle, with HMR in dev. Foundation uses TanStack Start, which gives SSR + file-based routing in one package.
+**Context.** Initial scaffold used plain Vite + `@tanstack/router-plugin` because of an early misread of "Vite + Cloudflare plugin" as "no SSR." The real intent was to follow `workers/foundation`'s TanStack Start pattern — full-stack React on Workers with file-based server routes and `createServerFn` actions.
 
-**Decision.** Use plain Vite with `@cloudflare/vite-plugin` and `@tanstack/router-plugin` for routing. No SSR.
+**Decision.** Add `@tanstack/react-start`, drop the standalone router plugin (TanStack Start brings its own), drop `index.html` (TanStack Start renders HTML via `__root.tsx`), and convert the entire `/api/*` Hono router to file routes under `src/routes/api/*` with `server.handlers.GET/POST` blocks. Better Auth is mounted at `src/routes/api/auth/$.ts` (catch-all) and uses `tanstackStartCookies()`. Auth gating uses TanStack Router's `beforeLoad` + `redirect` rather than a wrapping `SignInGate` component.
 
-**Consequences.** Lighter dependency footprint, simpler mental model (the Worker is just an API + asset host; the SPA is a normal Vite client app). We give up SSR — fine for a single-operator tool. If we later need OG image generation or marketing pages, we can add a separate worker (mirroring how `site` handles its prerender pass).
+Per-request authenticated session is read via the new `requireOperator()` helper (`src/lib/auth/require-operator.ts`) that returns `{ ok: true, operator }` or `{ ok: false, response: 401 }` — handlers early-return on the err branch.
+
+**Consequences.** Source layout flattens — no more `src/worker/` vs `src/client/` split. Server actions can be defined as `createServerFn(...)` and called like local functions from React components (used today only for `getSession`; more migration as we add forms). Aligns with foundation so future workshop conventions stay coherent. The Hono dependency is no longer needed for pod and is removed. Bundle gets larger because TanStack Start brings its own runtime, but the operator-only deploy is fine.
+
+## 2026-05-02 — `@cloudflare/kumo` as the component library
 
 ## 2026-05-02 — `@cloudflare/kumo` as the component library
 
