@@ -1,3 +1,4 @@
+import { LayerCard } from '@cloudflare/kumo/components/layer-card';
 import { CaretDown, ClipboardText } from '@phosphor-icons/react';
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import { type MouseEvent, useState } from 'react';
@@ -10,6 +11,16 @@ export interface AgentNodeData extends AgentSummary {
 
 export type AgentNodeType = Node<AgentNodeData, 'agent'>;
 
+/**
+ * Agent card rendered as a Kumo `LayerCard` so it inherits the design
+ * system's elevation + ring tokens. Layout:
+ *
+ *   ┌─ Secondary: role pill + status dot
+ *   │
+ *   ├─ Primary:   name + model
+ *   │
+ *   └─ Secondary: active-tasks footer (click to expand list)
+ */
 export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 	const template = AGENT_TEMPLATES[data.role];
 	const Icon = template.icon;
@@ -24,86 +35,82 @@ export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 	}
 
 	return (
-		<div
-			className={[
-				'group relative w-64 rounded-xl border bg-neutral-900/80 backdrop-blur',
-				'shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)]',
-				data.isPaused
-					? 'border-rose-500/60 ring-1 ring-rose-500/20'
-					: 'border-neutral-800 hover:border-neutral-700',
-			].join(' ')}>
+		<div className='relative w-64'>
 			<Handle
 				type='target'
 				position={Position.Top}
 				className='!border-neutral-900 !bg-neutral-700'
 			/>
 
-			<header className='flex items-center justify-between border-b border-neutral-800 px-4 py-3'>
-				<div className='flex items-center gap-2'>
+			<LayerCard
+				className={
+					data.isPaused
+						? 'ring-1 !ring-rose-500/60'
+						: 'group-hover:!ring-kumo-line-strong transition'
+				}>
+				<LayerCard.Secondary>
 					<Icon
 						weight='fill'
 						className={`h-4 w-4 ${template.accent}`}
 					/>
-					<span className='text-xs font-medium tracking-wide text-neutral-400 uppercase'>
+					<span className='text-xs font-medium tracking-wide uppercase'>
 						{template.label}
 					</span>
-				</div>
-				<StatusDot
-					awaiting={data.awaitingApprovalCount}
-					inFlight={data.inFlightCount}
-					paused={data.isPaused}
-				/>
-			</header>
-
-			<div className='px-4 py-3'>
-				<h3 className='truncate text-sm font-semibold text-neutral-100'>
-					{data.name}
-				</h3>
-				<p className='mt-0.5 truncate text-[11px] text-neutral-500'>
-					{data.model}
-				</p>
-			</div>
-
-			<div className='border-t border-neutral-800'>
-				<button
-					type='button'
-					disabled={!canExpand}
-					onClick={canExpand ? toggleExpanded : undefined}
-					className={[
-						'flex w-full items-center gap-2 px-4 py-2.5 text-xs text-neutral-400',
-						canExpand
-							? 'cursor-pointer hover:bg-neutral-800/40 hover:text-neutral-200'
-							: 'cursor-default',
-					].join(' ')}>
-					<ClipboardText className='h-3.5 w-3.5' />
-					<span>{tasks === 0 ? 'No active tasks' : `${tasks} active`}</span>
-					{data.awaitingApprovalCount > 0 && (
-						<span className='ml-auto rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300'>
-							{data.awaitingApprovalCount} awaiting you
-						</span>
-					)}
-					{canExpand && (
-						<CaretDown
-							className={`${data.awaitingApprovalCount > 0 ? '' : 'ml-auto'} h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
+					<div className='ml-auto'>
+						<StatusDot
+							awaiting={data.awaitingApprovalCount}
+							inFlight={data.inFlightCount}
+							paused={data.isPaused}
 						/>
-					)}
-				</button>
+					</div>
+				</LayerCard.Secondary>
+
+				<LayerCard.Primary>
+					<h3 className='text-kumo-default truncate text-sm font-semibold'>
+						{data.name}
+					</h3>
+					<p className='text-kumo-subtle truncate text-[11px]'>{data.model}</p>
+				</LayerCard.Primary>
+
+				<LayerCard.Secondary className='!p-0'>
+					<button
+						type='button'
+						disabled={!canExpand}
+						onClick={canExpand ? toggleExpanded : undefined}
+						className={[
+							'flex w-full items-center gap-2 px-4 py-3 text-xs',
+							canExpand
+								? 'cursor-pointer hover:text-kumo-default'
+								: 'cursor-default',
+						].join(' ')}>
+						<ClipboardText className='h-3.5 w-3.5' />
+						<span>{tasks === 0 ? 'No active tasks' : `${tasks} active`}</span>
+						{data.awaitingApprovalCount > 0 && (
+							<span className='ml-auto rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300'>
+								{data.awaitingApprovalCount} awaiting you
+							</span>
+						)}
+						{canExpand && (
+							<CaretDown
+								className={`${data.awaitingApprovalCount > 0 ? '' : 'ml-auto'} h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
+							/>
+						)}
+					</button>
+				</LayerCard.Secondary>
 
 				{expanded && canExpand && (
-					<ul className='border-t border-neutral-900 px-2 pt-1.5 pb-2'>
+					<LayerCard.Secondary className='!flex-col !items-stretch !gap-1 !pt-0 !pb-3'>
 						{data.recentTasks.map((task) => (
-							<li
+							<div
 								key={task.id}
-								className='flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-neutral-800/60'>
+								className='text-kumo-default hover:bg-kumo-tint flex items-center gap-2 rounded-md px-2 py-1.5 text-xs'>
 								<TaskStatusDot status={task.status} />
-								<span className='truncate text-neutral-200'>
-									{task.title}
-								</span>
-							</li>
+								<span className='truncate'>{task.title}</span>
+							</div>
 						))}
-					</ul>
+					</LayerCard.Secondary>
 				)}
-			</div>
+			</LayerCard>
 
 			<Handle
 				type='source'
@@ -167,7 +174,7 @@ function Dot({ color, label }: { color: string; label: string }) {
 	return (
 		<span
 			title={label}
-			className='flex items-center gap-1.5 text-[10px] tracking-wide text-neutral-500 uppercase'>
+			className='text-kumo-subtle flex items-center gap-1.5 text-[10px] tracking-wide uppercase'>
 			<span className={`h-1.5 w-1.5 rounded-full ${color}`} />
 			{label}
 		</span>
