@@ -4,8 +4,11 @@ import type { AgentSummary } from '~/types';
 import type { AgentNodeType } from './agent-node';
 
 const NODE_WIDTH = 256;
-const HORIZONTAL_GAP = 64;
-const VERTICAL_GAP = 160;
+// Generous sibling gap so smoothstep edges branch cleanly from the parent's
+// bottom-center down to each child's top-center (vs. the cramped overlap that
+// happens when siblings sit directly under the parent).
+const HORIZONTAL_GAP = 200;
+const VERTICAL_GAP = 220;
 
 /**
  * Lay agents out as a top-down tree based on `parent_agent_id`. The CEO sits
