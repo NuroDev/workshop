@@ -14,6 +14,24 @@ Format:
 
 ---
 
+## 2026-05-02 — Added `pod` worker (AI-employees control surface)
+
+**Context**: New worker (`workers/pod/`) for an alternative to paperclip.ing — one operator manages a hierarchy of AI agents (CEO, CMO, Engineer) on a Railway-style canvas. The technology choices here diverge from the existing workers in three places worth recording so future workers (and the operator) can reuse or consciously deviate from them.
+
+**Decision**:
+
+1. **`@cloudflare/vite-plugin` + plain Vite** rather than TanStack Start (used by `foundation`). No SSR; the SPA is bundled and served via the assets binding. Simpler build pipeline, smaller dependency surface, fine for an authenticated single-operator tool that doesn't need OG images or marketing pages.
+2. **Cloudflare `agents` SDK** (not raw `DurableObject`) for per-agent state. Built-in state sync, scheduling, `@callable` RPC, hibernation, and WebSocket via `useAgent` — eliminates ~300 lines of DO boilerplate per agent class.
+3. **`@cloudflare/kumo`** as the component library, with Base UI + custom Tailwind only as fallback. First-party Cloudflare lib, accessible by default. Uses `@phosphor-icons/react` for icons (overrides the workshop default of Lucide _only for `pod`_).
+4. **`@xyflow/react`** for the canvas surface. Custom node and edge types render the org chart and animated inter-agent calls.
+5. **AI Gateway with multi-provider** (Anthropic + Workers AI) for LLM calls. Per-call cost tracking goes through `audit_log` rather than relying on the gateway dashboard alone, so the budget gate has authoritative numbers locally.
+6. **Hybrid DO + Workflow split**: each agent is a `Agent<Env, State>` DO (identity, conversation history, real-time state); each ticket execution spawns a `TaskWorkflow` (durable, resumable, observable). The DO holds _what the agent is_; the Workflow holds _what it's doing right now_.
+7. **DO Facets and Dynamic Workflows are explicitly deferred** — see `workers/pod/plans/decisions.md` and `roadmap.md` for the v2 paths.
+
+**Consequences**: Future React-on-Workers projects in the workshop should default to this stack (Vite + Cloudflare plugin + Kumo + xyflow where a graph fits) unless there's a concrete reason to follow `foundation`'s TanStack Start path. Adds catalog deps to root `package.json` (`agents`, `@cloudflare/kumo`, `@xyflow/react`, `@phosphor-icons/react`, `@anthropic-ai/sdk`, `@tanstack/react-router`, `@tanstack/router-plugin`). New top-level deploy script: `bun run deploy:pod`.
+
+---
+
 ## 2026-05-01 — Renamed `@valor/*` package scope to `@vlr-gg/*`
 
 **Context**: Two library packages (`parser`, `vlr-client`) were scoped under `@valor/*`, which collided semantically with the consuming `@workers/valor` worker package and the Cloudflare Worker named `valor`. The libraries are about VLR.gg (the data source), not about the Valor worker (the consumer).
