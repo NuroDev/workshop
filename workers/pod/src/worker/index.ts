@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { Hono } from 'hono';
 import { agentsRouter } from '~/worker/api/agents';
 import { authRouter } from '~/worker/api/auth';
+import { eventsRouter } from '~/worker/api/events';
 import { ticketsRouter } from '~/worker/api/tickets';
 
 export { EmployeeAgent } from '~/worker/agents/employee-agent';
@@ -12,6 +13,7 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.route('/api/agents', agentsRouter);
 app.route('/api/auth', authRouter);
+app.route('/api/events', eventsRouter);
 app.route('/api/tickets', ticketsRouter);
 
 app.get('/api/health', (c) =>

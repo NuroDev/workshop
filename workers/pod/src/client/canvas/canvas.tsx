@@ -2,6 +2,7 @@ import {
 	Background,
 	BackgroundVariant,
 	Controls,
+	type Edge,
 	MiniMap,
 	type NodeTypes,
 	ReactFlow,
@@ -11,6 +12,7 @@ import { useAgents } from '~/client/hooks/use-agents';
 
 import { AgentNode } from './agent-node';
 import { buildGraph } from './layout';
+import { useEdgePulses } from './use-edge-pulses';
 
 const nodeTypes: NodeTypes = {
 	agent: AgentNode as never,
@@ -18,8 +20,42 @@ const nodeTypes: NodeTypes = {
 
 export function Canvas() {
 	const agentsQuery = useAgents();
+	const activePulses = useEdgePulses();
 
 	const graph = useMemo(() => buildGraph(agentsQuery.data ?? []), [agentsQuery.data]);
+
+	const edges = useMemo<Array<Edge>>(() => {
+		if (activePulses.size === 0) return graph.edges;
+
+		const augmented = graph.edges.map((edge) =>
+			activePulses.has(`${edge.source}__${edge.target}`)
+				? {
+						...edge,
+						animated: true,
+						style: { stroke: '#fbbf24', strokeWidth: 2 },
+					}
+				: edge,
+		);
+
+		// Add pulse-only edges for cross-team calls that aren't part of the
+		// static org chart so they still light up.
+		const knownPairs = new Set(graph.edges.map((e) => `${e.source}__${e.target}`));
+		for (const key of activePulses) {
+			if (knownPairs.has(key)) continue;
+			const [source, target] = key.split('__');
+			if (!source || !target) continue;
+			augmented.push({
+				animated: true,
+				id: `pulse-${key}`,
+				source,
+				style: { stroke: '#fbbf24', strokeDasharray: '6 4', strokeWidth: 2 },
+				target,
+				type: 'smoothstep',
+			});
+		}
+
+		return augmented;
+	}, [graph.edges, activePulses]);
 
 	if (agentsQuery.isLoading) {
 		return (
@@ -36,7 +72,7 @@ export function Canvas() {
 	return (
 		<ReactFlow
 			nodes={graph.nodes}
-			edges={graph.edges}
+			edges={edges}
 			nodeTypes={nodeTypes}
 			fitView
 			fitViewOptions={{ padding: 0.2 }}
