@@ -8,12 +8,15 @@ import {
 	type NodeMouseHandler,
 	type NodeTypes,
 	ReactFlow,
+	useEdgesState,
+	useNodesState,
 } from '@xyflow/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AgentDrawer } from '~/components/agent-drawer';
+import { OperatorMenu } from '~/components/operator-menu';
 import { useAgents } from '~/hooks/use-agents';
 
-import { AgentNode } from './agent-node';
+import { AgentNode, type AgentNodeType } from './agent-node';
 import { buildGraph } from './layout';
 import { useEdgePulses } from './use-edge-pulses';
 
@@ -26,13 +29,26 @@ export function Canvas() {
 	const activePulses = useEdgePulses();
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
 
-	const handleNodeClick: NodeMouseHandler<Node> = (_event, node) => {
-		setSelectedAgentId(node.id);
-	};
-
 	const graph = useMemo(() => buildGraph(agentsQuery.data ?? []), [agentsQuery.data]);
 
-	const edges = useMemo<Array<Edge>>(() => {
+	// Drag-aware node state. Initial positions come from `buildGraph`; once the
+	// operator drags a card, the new position lives in this state until the page
+	// reloads. Re-syncing from `graph.nodes` preserves any positions the operator
+	// has already moved (so a 5s refetch doesn't snap cards back to their tree
+	// slot) while still picking up new agents and updated card data.
+	const [nodes, setNodes, onNodesChange] = useNodesState<AgentNodeType>(graph.nodes);
+
+	useEffect(() => {
+		setNodes((current) => {
+			const positionsById = new Map(current.map((n) => [n.id, n.position]));
+			return graph.nodes.map((next) => ({
+				...next,
+				position: positionsById.get(next.id) ?? next.position,
+			}));
+		});
+	}, [graph.nodes, setNodes]);
+
+	const baseEdges = useMemo<Array<Edge>>(() => {
 		if (activePulses.size === 0) return graph.edges;
 
 		const augmented = graph.edges.map((edge) =>
@@ -65,6 +81,16 @@ export function Canvas() {
 		return augmented;
 	}, [graph.edges, activePulses]);
 
+	const [edges, setEdges, onEdgesChange] = useEdgesState(baseEdges);
+
+	useEffect(() => {
+		setEdges(baseEdges);
+	}, [baseEdges, setEdges]);
+
+	const handleNodeClick: NodeMouseHandler<Node> = (_event, node) => {
+		setSelectedAgentId(node.id);
+	};
+
 	if (agentsQuery.isLoading) {
 		return (
 			<div className='flex h-full items-center justify-center text-sm text-neutral-500'>
@@ -80,8 +106,10 @@ export function Canvas() {
 	return (
 		<>
 			<ReactFlow
-				nodes={graph.nodes}
+				nodes={nodes}
 				edges={edges}
+				onNodesChange={onNodesChange}
+				onEdgesChange={onEdgesChange}
 				nodeTypes={nodeTypes}
 				onNodeClick={handleNodeClick}
 				fitView
@@ -108,6 +136,7 @@ export function Canvas() {
 					nodeColor={() => '#525252'}
 				/>
 			</ReactFlow>
+			<OperatorMenu />
 			<AgentDrawer
 				agentId={selectedAgentId}
 				onClose={() => setSelectedAgentId(null)}
