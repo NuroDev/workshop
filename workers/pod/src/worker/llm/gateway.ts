@@ -97,9 +97,11 @@ async function callAnthropic(
 
 	const client = new Anthropic({
 		apiKey: env.ANTHROPIC_API_KEY,
-		// Cloudflare AI Gateway passthrough — uses the gateway-managed binding so
-		// we don't have to plumb the account id at runtime.
-		baseURL: `https://gateway.ai.cloudflare.com/v1/proxy/${env.AI_GATEWAY_NAME}/anthropic`,
+		// Cloudflare AI Gateway "universal endpoint" pattern:
+		// https://gateway.ai.cloudflare.com/v1/{ACCOUNT_ID}/{GATEWAY_SLUG}/anthropic
+		// Account id and gateway slug come from env so dev/prod can point at
+		// different gateways without rebuilding.
+		baseURL: `https://gateway.ai.cloudflare.com/v1/${env.CF_ACCOUNT_ID}/${env.AI_GATEWAY_NAME}/anthropic`,
 	});
 
 	try {

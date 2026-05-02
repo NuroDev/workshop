@@ -49,12 +49,19 @@
 		},
 	],
 	"secrets": {
-		"required": ["ANTHROPIC_API_KEY", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL"],
+		"required": [
+			"ANTHROPIC_API_KEY",
+			"BETTER_AUTH_SECRET",
+			"BETTER_AUTH_URL",
+			"CF_ACCOUNT_ID",
+		],
 	},
 	"vars": {
-		// Cloudflare AI Gateway slug — the gateway itself is created via the dashboard
-		// or `wrangler ai-gateway create pod`. Leaving the URL templated rather than
-		// hard-coded so dev/prod can point at different gateways.
+		// Cloudflare AI Gateway slug. Create the gateway in the dashboard
+		// (dash.cloudflare.com → AI → AI Gateway → Create Gateway) — there is no
+		// wrangler subcommand for this. The slug here must match the dashboard
+		// name. CF_ACCOUNT_ID is read from .dev.vars / secrets and combined with
+		// this slug at request time to build the gateway URL.
 		"AI_GATEWAY_NAME": "pod",
 	},
 	"workflows": [
