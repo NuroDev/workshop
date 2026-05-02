@@ -22,8 +22,15 @@ export function getAuth() {
 		},
 		baseURL,
 		database: drizzleAdapter(db.client, { provider: 'sqlite' }),
-		// Pod is operator-only; passkeys are the only accepted credential.
-		emailAndPassword: { enabled: false },
+		// Email+password is enabled as a bootstrap path — Better Auth has no
+		// `signUp.passkey()` flow, so the first sign-up has to create a user
+		// row some other way before the operator can register a passkey. After
+		// the first passkey is added, the operator can use that to sign in.
+		emailAndPassword: {
+			autoSignIn: true,
+			enabled: true,
+			requireEmailVerification: false,
+		},
 		plugins: [
 			passkey({
 				origin: null,

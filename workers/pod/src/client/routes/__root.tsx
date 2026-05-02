@@ -1,4 +1,5 @@
 import { Outlet, createRootRoute } from '@tanstack/react-router';
+import { SignInGate } from '~/client/components/sign-in-gate';
 
 export const Route = createRootRoute({
 	component: RootLayout,
@@ -7,7 +8,9 @@ export const Route = createRootRoute({
 function RootLayout() {
 	return (
 		<div className='h-screen w-screen overflow-hidden bg-neutral-950 text-neutral-100'>
-			<Outlet />
+			<SignInGate>
+				<Outlet />
+			</SignInGate>
 		</div>
 	);
 }
