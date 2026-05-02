@@ -1,6 +1,7 @@
 import { routeAgentRequest } from 'agents';
 import { env } from 'cloudflare:workers';
 import { Hono } from 'hono';
+import { agentsRouter } from '~/worker/api/agents';
 import { authRouter } from '~/worker/api/auth';
 import { ticketsRouter } from '~/worker/api/tickets';
 
@@ -9,6 +10,7 @@ export { TaskWorkflow } from '~/worker/workflows/task-workflow';
 
 const app = new Hono<{ Bindings: Env }>();
 
+app.route('/api/agents', agentsRouter);
 app.route('/api/auth', authRouter);
 app.route('/api/tickets', ticketsRouter);
 
