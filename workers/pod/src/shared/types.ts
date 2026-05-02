@@ -36,3 +36,47 @@ export interface TicketCommentSummary {
 	id: string;
 	ticketId: string;
 }
+
+export interface AuditLogEntry {
+	action:
+		| 'llm_call'
+		| 'tool_call'
+		| 'delegate'
+		| 'approval_request'
+		| 'approval_resolved'
+		| 'budget_blocked';
+	agentId: string;
+	costCents: number;
+	createdAt: number;
+	id: string;
+	model: string | null;
+	ticketId: string | null;
+	tokensIn: number;
+	tokensOut: number;
+}
+
+export interface BudgetSummary {
+	currentPeriodSpentCents: number;
+	monthlyLimitCents: number;
+	periodStart: number;
+}
+
+export interface AgentDetail {
+	agent: {
+		createdAt: number;
+		id: string;
+		model: string;
+		name: string;
+		parentAgentId: string | null;
+		persona: string;
+		role: AgentRoleString;
+	};
+	audit: ReadonlyArray<AuditLogEntry>;
+	budget: BudgetSummary | null;
+	openTickets: ReadonlyArray<TicketSummary>;
+}
+
+export interface TicketDetail {
+	comments: ReadonlyArray<TicketCommentSummary>;
+	ticket: TicketSummary;
+}
