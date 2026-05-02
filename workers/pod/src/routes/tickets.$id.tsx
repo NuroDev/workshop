@@ -24,83 +24,85 @@ function TicketPage() {
 	const { comments, ticket } = ticketQuery.data;
 
 	return (
-		<main className='mx-auto flex h-full max-w-3xl flex-col gap-6 px-6 py-8'>
-			<Link
-				to='/'
-				className='inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-300'>
-				<ArrowLeft className='h-3 w-3' /> back to canvas
-			</Link>
+		<main className='h-full overflow-y-auto'>
+			<div className='mx-auto flex max-w-3xl flex-col gap-6 px-6 py-8'>
+				<Link
+					to='/'
+					className='inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-300'>
+					<ArrowLeft className='h-3 w-3' /> back to canvas
+				</Link>
 
-			<header>
-				<div className='flex items-center gap-2'>
-					<StatusPill status={ticket.status} />
-					<span className='text-xs text-neutral-500'>
-						created {new Date(ticket.createdAt).toLocaleString()}
-					</span>
-				</div>
-				<h1 className='mt-2 text-2xl font-semibold'>{ticket.title}</h1>
-				{ticket.body && (
-					<p className='mt-2 text-sm leading-relaxed whitespace-pre-wrap text-neutral-300'>
-						{ticket.body}
-					</p>
-				)}
-			</header>
-
-			<section className='flex flex-col gap-3'>
-				{comments.map((comment) => (
-					<CommentBubble
-						key={comment.id}
-						comment={comment}
-					/>
-				))}
-				{comments.length === 0 && (
-					<p className='text-sm text-neutral-500'>
-						No comments yet — the workflow will post one once the LLM call
-						resolves.
-					</p>
-				)}
-			</section>
-
-			{ticket.status === 'awaiting_approval' && (
-				<section className='rounded-lg border border-amber-400/30 bg-amber-400/5 p-4'>
-					<h2 className='text-sm font-medium text-amber-200'>
-						Decision required
-					</h2>
-					<textarea
-						value={note}
-						onChange={(e) => setNote(e.target.value)}
-						placeholder='Optional note attached to your decision…'
-						className='mt-3 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:border-neutral-600 focus:outline-none'
-						rows={3}
-					/>
-					<div className='mt-3 flex justify-end gap-2'>
-						<button
-							type='button'
-							disabled={decision.isPending}
-							onClick={() =>
-								decision.mutate({
-									kind: 'reject',
-									note: note || undefined,
-								})
-							}
-							className='rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800 disabled:opacity-50'>
-							Reject
-						</button>
-						<button
-							type='button'
-							disabled={decision.isPending}
-							onClick={() =>
-								decision.mutate({
-									kind: 'approve',
-									note: note || undefined,
-								})
-							}
-							className='rounded-md bg-amber-300 px-3 py-1.5 text-sm font-medium text-neutral-950 hover:bg-amber-200 disabled:opacity-50'>
-							Approve
-						</button>
+				<header>
+					<div className='flex items-center gap-2'>
+						<StatusPill status={ticket.status} />
+						<span className='text-xs text-neutral-500'>
+							created {new Date(ticket.createdAt).toLocaleString()}
+						</span>
 					</div>
+					<h1 className='mt-2 text-2xl font-semibold'>{ticket.title}</h1>
+					{ticket.body && (
+						<p className='mt-2 text-sm leading-relaxed whitespace-pre-wrap text-neutral-300'>
+							{ticket.body}
+						</p>
+					)}
+				</header>
+
+				<section className='flex flex-col gap-3'>
+					{comments.map((comment) => (
+						<CommentBubble
+							key={comment.id}
+							comment={comment}
+						/>
+					))}
+					{comments.length === 0 && (
+						<p className='text-sm text-neutral-500'>
+							No comments yet — the workflow will post one once the LLM call
+							resolves.
+						</p>
+					)}
 				</section>
-			)}
+
+				{ticket.status === 'awaiting_approval' && (
+					<section className='rounded-lg border border-amber-400/30 bg-amber-400/5 p-4'>
+						<h2 className='text-sm font-medium text-amber-200'>
+							Decision required
+						</h2>
+						<textarea
+							value={note}
+							onChange={(e) => setNote(e.target.value)}
+							placeholder='Optional note attached to your decision…'
+							className='mt-3 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:border-neutral-600 focus:outline-none'
+							rows={3}
+						/>
+						<div className='mt-3 flex justify-end gap-2'>
+							<button
+								type='button'
+								disabled={decision.isPending}
+								onClick={() =>
+									decision.mutate({
+										kind: 'reject',
+										note: note || undefined,
+									})
+								}
+								className='rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800 disabled:opacity-50'>
+								Reject
+							</button>
+							<button
+								type='button'
+								disabled={decision.isPending}
+								onClick={() =>
+									decision.mutate({
+										kind: 'approve',
+										note: note || undefined,
+									})
+								}
+								className='rounded-md bg-amber-300 px-3 py-1.5 text-sm font-medium text-neutral-950 hover:bg-amber-200 disabled:opacity-50'>
+								Approve
+							</button>
+						</div>
+					</section>
+				)}
+			</div>
 		</main>
 	);
 }
