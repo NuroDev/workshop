@@ -1,0 +1,37 @@
+# pod
+
+Personal Cloudflare-native alternative to [paperclip.ing](https://paperclip.ing/) — one operator manages a hierarchy of AI "employees" (CEO, CMO, engineer, …). Each agent is a Cloudflare **Agents SDK** instance backed by its own Durable Object. Tasks execute as **Workflows**. LLMs route through **AI Gateway** with multi-provider fallback. The UI is a Railway-style canvas graph (dotted grid + agent cards + animated edges).
+
+## Critical rules
+
+- Vite plugin order is load-bearing: `cloudflare()` → `tanstackRouter()` → `react()` → `tailwindcss()`.
+- Worker entry is `src/worker/index.ts` — it must keep re-exporting `EmployeeAgent` (DO) and `TaskWorkflow` for the bindings declared in `wrangler.jsonc`.
+- Server-side code lives under `src/worker/`; client SPA under `src/client/`. Never import the worker from the client (or vice versa) — share types via `src/shared/`.
+- Access Cloudflare bindings via `import { env } from 'cloudflare:workers'` inside request handlers; never at module top-level.
+- All outbound HTTP (LLM calls, tool fetches) must go through `@result/fetch` — return `Result`, never throw.
+- Component library is `@cloudflare/kumo`; reach for it before building custom Tailwind components. Icons via `@phosphor-icons/react`.
+- Path alias: `~/*` → `./src/*`.
+- Required secrets: `ANTHROPIC_API_KEY`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`.
+
+## Quick commands
+
+```bash
+bun run dev                # vite + miniflare on :3100, with HMR
+bun run build              # production bundle to ./dist/
+bun run deploy             # build + wrangler deploy
+bun run cf-typegen         # regenerate worker-configuration.d.ts
+bun run db:generate        # drizzle-kit generate
+bun run db:migrate:local   # apply D1 migrations locally
+bun run db:migrate:remote  # apply D1 migrations to remote
+bun run test               # vitest (Cloudflare Workers pool)
+bun run typecheck          # tsgo --noEmit
+```
+
+## Plans
+
+- [Architecture](./plans/architecture.md) — components, data flow, DO/Workflow/AI Gateway split, D1 schema, UI spec.
+- [Roadmap](./plans/roadmap.md) — Now / Next / Later / Open questions.
+- [Testing](./plans/testing.md) — Vitest + Workers pool, fixtures, what's covered.
+- [Decisions](./plans/decisions.md) — ADR log (Vite over TanStack Start, Kumo, xyflow, hybrid DO+Workflow, deferred DO Facets).
+
+For workshop-wide style/toolchain rules, see [../../plans/style-guide.md](../../plans/style-guide.md) and [../../plans/toolchain.md](../../plans/toolchain.md).

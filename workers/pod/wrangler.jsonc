@@ -1,0 +1,69 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "pod",
+	"main": "src/worker/index.ts",
+	"compatibility_date": "2026-04-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"ai": {
+		"binding": "AI",
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "pod-data",
+			// Filled in after `wrangler d1 create pod-data` — left blank so the scaffold
+			// is checked in without a real ID.
+			"database_id": "",
+			"migrations_dir": "src/worker/db/migrations",
+		},
+	],
+	"dev": {
+		"generate_types": true,
+	},
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "EMPLOYEE_AGENT",
+				"class_name": "EmployeeAgent",
+			},
+		],
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["EmployeeAgent"],
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"preview_urls": true,
+	"r2_buckets": [
+		{
+			"binding": "ATTACHMENTS",
+			"bucket_name": "pod-attachments",
+		},
+	],
+	"secrets": {
+		"required": ["ANTHROPIC_API_KEY", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL"],
+	},
+	"vars": {
+		// Cloudflare AI Gateway slug — the gateway itself is created via the dashboard
+		// or `wrangler ai-gateway create pod`. Leaving the URL templated rather than
+		// hard-coded so dev/prod can point at different gateways.
+		"AI_GATEWAY_NAME": "pod",
+	},
+	"workflows": [
+		{
+			"binding": "TASK_WORKFLOW",
+			"class_name": "TaskWorkflow",
+			"name": "pod-task",
+		},
+	],
+}

@@ -1,0 +1,6 @@
+.dev.vars
+.wrangler/
+dist/
+node_modules/
+src/client/route-tree.gen.ts
+worker-configuration.d.ts
