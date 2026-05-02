@@ -2,6 +2,7 @@ import { routeAgentRequest } from 'agents';
 import { env } from 'cloudflare:workers';
 import { Hono } from 'hono';
 import { authRouter } from '~/worker/api/auth';
+import { ticketsRouter } from '~/worker/api/tickets';
 
 export { EmployeeAgent } from '~/worker/agents/employee-agent';
 export { TaskWorkflow } from '~/worker/workflows/task-workflow';
@@ -9,6 +10,7 @@ export { TaskWorkflow } from '~/worker/workflows/task-workflow';
 const app = new Hono<{ Bindings: Env }>();
 
 app.route('/api/auth', authRouter);
+app.route('/api/tickets', ticketsRouter);
 
 app.get('/api/health', (c) =>
 	c.json({
