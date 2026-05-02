@@ -5,6 +5,12 @@
 
 export type AgentRoleString = 'ceo' | 'cmo' | 'engineer';
 
+export interface AgentTaskBrief {
+	id: string;
+	status: TicketSummary['status'];
+	title: string;
+}
+
 export interface AgentSummary {
 	awaitingApprovalCount: number;
 	budgetLimitCents: number | null;
@@ -17,6 +23,8 @@ export interface AgentSummary {
 	name: string;
 	parentAgentId: string | null;
 	persona: string;
+	/** Up to N most-recent open tickets so the card can show titles inline. */
+	recentTasks: ReadonlyArray<AgentTaskBrief>;
 	role: AgentRoleString;
 }
 

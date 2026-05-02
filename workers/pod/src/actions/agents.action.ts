@@ -50,9 +50,52 @@ export const listAgents = createServerFn({ method: 'GET' }).handler(
 			.groupBy(agents.id)
 			.all();
 
+		const agentIds = rows.map((r) => r.id);
+		const recentTaskRows =
+			agentIds.length === 0
+				? []
+				: await db.client
+						.select({
+							assigneeAgentId: tickets.assigneeAgentId,
+							id: tickets.id,
+							status: tickets.status,
+							title: tickets.title,
+							updatedAt: tickets.updatedAt,
+						})
+						.from(tickets)
+						.where(
+							and(
+								inArray(tickets.assigneeAgentId, agentIds),
+								inArray(tickets.status, [
+									'backlog',
+									'in_progress',
+									'awaiting_approval',
+								]),
+							),
+						)
+						.orderBy(desc(tickets.updatedAt))
+						.all();
+
+		const tasksByAgent = new Map<
+			string,
+			Array<{
+				id: string;
+				status: (typeof recentTaskRows)[number]['status'];
+				title: string;
+			}>
+		>();
+		for (const row of recentTaskRows) {
+			const list = tasksByAgent.get(row.assigneeAgentId) ?? [];
+			if (list.length < 5) {
+				list.push({ id: row.id, status: row.status, title: row.title });
+				tasksByAgent.set(row.assigneeAgentId, list);
+			}
+		}
+
 		return rows.map((row) => ({
 			...row,
 			isPaused: Boolean(row.isPaused),
+			recentTasks: tasksByAgent.get(row.id) ?? [],
 			role: row.role as AgentSummary['role'],
 		}));
 	},

@@ -95,13 +95,26 @@ async function callAnthropic(
 			role: m.role as 'user' | 'assistant',
 		}));
 
-	// `env.AI.gateway(name).getUrl(provider)` returns the full account-scoped
+	// `env.AI.gateway(name).getUrl(provider)` returns the account-scoped
 	// gateway URL — no CF_ACCOUNT_ID env var needed because the AI binding
-	// already knows the account it's bound to.
-	const baseURL = await env.AI.gateway(env.AI_GATEWAY_NAME).getUrl('anthropic');
+	// already knows the account it's bound to. If the gateway slug doesn't
+	// exist (operator hasn't created it in the dashboard), fall back to
+	// hitting Anthropic directly so the agent still works — we lose the
+	// gateway dashboard's per-call cost view, but our local audit_log still
+	// captures everything.
+	let baseURL: string | undefined;
+	if (env.AI_GATEWAY_NAME) {
+		try {
+			baseURL = await env.AI.gateway(env.AI_GATEWAY_NAME).getUrl('anthropic');
+		} catch (cause) {
+			console.warn(
+				`AI Gateway "${env.AI_GATEWAY_NAME}" not reachable; falling back to direct Anthropic API. Error: ${cause instanceof Error ? cause.message : String(cause)}`,
+			);
+		}
+	}
 	const client = new Anthropic({
 		apiKey: env.ANTHROPIC_API_KEY,
-		baseURL,
+		...(baseURL ? { baseURL } : {}),
 	});
 
 	try {

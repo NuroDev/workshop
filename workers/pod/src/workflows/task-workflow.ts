@@ -33,6 +33,36 @@ export class TaskWorkflow extends WorkflowEntrypoint<Env, TaskPayload> {
 	): Promise<TaskResult> {
 		const { agentId, ticketId } = event.payload;
 
+		try {
+			return await this.runInner(step, ticketId, agentId);
+		} catch (cause) {
+			// Workflow failure path: leave a visible trail in the ticket thread and
+			// flip the ticket out of `in_progress` so the operator isn't staring at
+			// a stuck spinner. Re-throw so wrangler / observability still sees the
+			// workflow as failed.
+			const reason = cause instanceof Error ? cause.message : String(cause);
+			await step.do('record-failure', async () => {
+				await db.client.insert(ticketComments).values({
+					authorId: agentId,
+					authorType: 'agent',
+					body: `⚠️ Task failed: ${reason}`,
+					id: `${ID_PREFIXES.ticketComment}_${nanoid()}`,
+					ticketId,
+				});
+				await db.client
+					.update(tickets)
+					.set({ status: 'rejected', updatedAt: new Date() })
+					.where(eq(tickets.id, ticketId));
+			});
+			throw cause;
+		}
+	}
+
+	private async runInner(
+		step: WorkflowStep,
+		ticketId: string,
+		agentId: string,
+	): Promise<TaskResult> {
 		const context = await step.do('load-context', async () => {
 			const ticket = await db.client
 				.select()

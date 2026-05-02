@@ -5,7 +5,11 @@
 	"compatibility_date": "2026-04-03",
 	"compatibility_flags": ["nodejs_compat"],
 	"ai": {
+		// AI binding always hits remote Cloudflare resources (no local emulation
+		// for Workers AI / AI Gateway). Setting `remote: true` makes it
+		// explicit and silences the "incurs charges in local dev" warning.
 		"binding": "AI",
+		"remote": true,
 	},
 	"d1_databases": [
 		{

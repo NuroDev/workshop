@@ -1,6 +1,7 @@
-import { Brain, ClipboardText, Crown, Megaphone } from '@phosphor-icons/react';
+import { Brain, CaretDown, ClipboardText, Crown, Megaphone } from '@phosphor-icons/react';
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
-import type { AgentSummary } from '~/types';
+import { type MouseEvent, useState } from 'react';
+import type { AgentSummary, AgentTaskBrief } from '~/types';
 
 export interface AgentNodeData extends AgentSummary {
 	[key: string]: unknown;
@@ -20,8 +21,15 @@ const ROLE_META: Record<
 export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 	const meta = ROLE_META[data.role];
 	const Icon = meta.icon;
+	const [expanded, setExpanded] = useState(false);
 
 	const tasks = data.inFlightCount + data.awaitingApprovalCount;
+	const canExpand = data.recentTasks.length > 0;
+
+	function toggleExpanded(event: MouseEvent) {
+		event.stopPropagation();
+		setExpanded((v) => !v);
+	}
 
 	return (
 		<div
@@ -64,8 +72,17 @@ export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 				</p>
 			</div>
 
-			<div className='border-t border-neutral-800 px-4 py-2.5'>
-				<div className='flex items-center gap-2 text-xs text-neutral-400'>
+			<div className='border-t border-neutral-800'>
+				<button
+					type='button'
+					disabled={!canExpand}
+					onClick={canExpand ? toggleExpanded : undefined}
+					className={[
+						'flex w-full items-center gap-2 px-4 py-2.5 text-xs text-neutral-400',
+						canExpand
+							? 'cursor-pointer hover:bg-neutral-800/40 hover:text-neutral-200'
+							: 'cursor-default',
+					].join(' ')}>
 					<ClipboardText className='h-3.5 w-3.5' />
 					<span>{tasks === 0 ? 'No active tasks' : `${tasks} active`}</span>
 					{data.awaitingApprovalCount > 0 && (
@@ -73,7 +90,27 @@ export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 							{data.awaitingApprovalCount} awaiting you
 						</span>
 					)}
-				</div>
+					{canExpand && (
+						<CaretDown
+							className={`${data.awaitingApprovalCount > 0 ? '' : 'ml-auto'} h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
+						/>
+					)}
+				</button>
+
+				{expanded && canExpand && (
+					<ul className='border-t border-neutral-900 px-2 pt-1.5 pb-2'>
+						{data.recentTasks.map((task) => (
+							<li
+								key={task.id}
+								className='flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-neutral-800/60'>
+								<TaskStatusDot status={task.status} />
+								<span className='truncate text-neutral-200'>
+									{task.title}
+								</span>
+							</li>
+						))}
+					</ul>
+				)}
 			</div>
 
 			<Handle
@@ -83,6 +120,17 @@ export function AgentNode({ data }: NodeProps<AgentNodeType>) {
 			/>
 		</div>
 	);
+}
+
+function TaskStatusDot({ status }: { status: AgentTaskBrief['status'] }) {
+	const color: Record<AgentTaskBrief['status'], string> = {
+		awaiting_approval: 'bg-amber-300',
+		backlog: 'bg-neutral-600',
+		done: 'bg-emerald-400',
+		in_progress: 'bg-sky-400 animate-pulse',
+		rejected: 'bg-rose-400',
+	};
+	return <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${color[status]}`} />;
 }
 
 function StatusDot({
