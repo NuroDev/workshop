@@ -11,6 +11,7 @@ export function useCreateAgent() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (input: {
+			model?: string;
 			name?: string;
 			parentAgentId?: string | null;
 			role: AgentRoleString;

@@ -2,10 +2,13 @@ import { Plus, X } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { AGENT_TEMPLATES, TEMPLATE_LIST } from '~/agents/templates';
 import { useCreateAgent } from '~/hooks/use-agent-mutations';
+import { AVAILABLE_MODELS } from '~/llm/models';
 import type { AgentRoleString, AgentSummary } from '~/types';
 
 export interface AddAgentDialogProps {
 	agents: ReadonlyArray<AgentSummary>;
+	/** Pre-fill the "Reports to" field — used when the operator drags from a card to empty space. */
+	initialParentId?: string | null;
 	/** Pre-select a role when the dialog opens — used by the empty-pod CTA. */
 	initialRole?: AgentRoleString | null;
 	onClose: () => void;
@@ -19,6 +22,7 @@ export interface AddAgentDialogProps {
  */
 export function AddAgentDialog({
 	agents,
+	initialParentId = null,
 	initialRole = null,
 	onClose,
 	open,
@@ -27,6 +31,7 @@ export function AddAgentDialog({
 	const [selectedRole, setSelectedRole] = useState<string | null>(null);
 	const [name, setName] = useState('');
 	const [parentId, setParentId] = useState<string>('');
+	const [model, setModel] = useState<string>('');
 
 	const defaultParent = agents.find((a) => a.parentAgentId === null) ?? agents[0];
 
@@ -35,25 +40,51 @@ export function AddAgentDialog({
 			setSelectedRole(null);
 			setName('');
 			setParentId('');
+			setModel('');
 			create.reset();
-		} else {
-			if (initialRole && !selectedRole) {
-				setSelectedRole(initialRole);
-				if (!name) setName(AGENT_TEMPLATES[initialRole].defaultName);
-			}
-			if (defaultParent && parentId === '') {
-				setParentId(defaultParent.id);
-			}
+			return;
 		}
-	}, [open, defaultParent, parentId, create, initialRole, selectedRole, name]);
+
+		if (initialRole && !selectedRole) {
+			setSelectedRole(initialRole);
+			if (!name) setName(AGENT_TEMPLATES[initialRole].defaultName);
+			if (!model) setModel(AGENT_TEMPLATES[initialRole].defaultModel);
+		}
+
+		if (parentId === '') {
+			if (initialParentId) setParentId(initialParentId);
+			else if (defaultParent) setParentId(defaultParent.id);
+		}
+	}, [
+		open,
+		defaultParent,
+		parentId,
+		create,
+		initialRole,
+		initialParentId,
+		selectedRole,
+		name,
+		model,
+	]);
 
 	if (!open) return null;
 
 	const template = TEMPLATE_LIST.find((t) => t.role === selectedRole);
 
+	function handleTemplatePick(role: AgentRoleString) {
+		const tmpl = AGENT_TEMPLATES[role];
+		setSelectedRole(role);
+		// Reset name + model to the new template's defaults whenever the
+		// operator picks a different role — otherwise the previously-typed
+		// name (or previously-selected model from a different role) sticks.
+		setName(tmpl.defaultName);
+		setModel(tmpl.defaultModel);
+	}
+
 	async function submit() {
 		if (!template) return;
 		await create.mutateAsync({
+			model: model || undefined,
 			name: name.trim() || undefined,
 			parentAgentId: parentId || null,
 			role: template.role,
@@ -74,7 +105,7 @@ export function AddAgentDialog({
 				className='absolute inset-0 cursor-default'
 				onClick={onClose}
 			/>
-			<div className='relative w-full max-w-2xl rounded-xl border border-neutral-800 bg-neutral-900/95 p-6 shadow-2xl backdrop-blur'>
+			<div className='relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-neutral-800 bg-neutral-900/95 p-6 shadow-2xl backdrop-blur'>
 				<button
 					type='button'
 					aria-label='Close'
@@ -101,10 +132,7 @@ export function AddAgentDialog({
 							<button
 								key={tmpl.role}
 								type='button'
-								onClick={() => {
-									setSelectedRole(tmpl.role);
-									if (!name) setName(tmpl.defaultName);
-								}}
+								onClick={() => handleTemplatePick(tmpl.role)}
 								className={[
 									'flex items-start gap-3 rounded-lg border p-3 text-left transition',
 									active
@@ -145,7 +173,7 @@ export function AddAgentDialog({
 							<select
 								value={parentId}
 								onChange={(e) => setParentId(e.target.value)}
-								className='rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-neutral-500 focus:outline-none'>
+								className='cursor-pointer rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-neutral-500 focus:outline-none'>
 								<option value=''>— no manager (root) —</option>
 								{agents.map((a) => (
 									<option
@@ -156,9 +184,29 @@ export function AddAgentDialog({
 								))}
 							</select>
 						</label>
-						<p className='col-span-2 font-mono text-[11px] text-neutral-500'>
-							{template.defaultModel}
-						</p>
+						<label className='col-span-2 flex flex-col gap-1 text-xs text-neutral-400'>
+							<span>Model</span>
+							<select
+								value={model}
+								onChange={(e) => setModel(e.target.value)}
+								className='cursor-pointer rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-neutral-500 focus:outline-none'>
+								{AVAILABLE_MODELS.map((m) => (
+									<option
+										key={m.id}
+										value={m.id}>
+										{m.label}
+									</option>
+								))}
+							</select>
+							{(() => {
+								const meta = AVAILABLE_MODELS.find((m) => m.id === model);
+								return meta ? (
+									<span className='text-[11px] text-neutral-500'>
+										{meta.description}
+									</span>
+								) : null;
+							})()}
+						</label>
 					</div>
 				)}
 

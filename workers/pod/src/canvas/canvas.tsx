@@ -37,6 +37,9 @@ export function Canvas() {
 	const [addDialogOpen, setAddDialogOpen] = useState(false);
 	const [addDialogInitialRole, setAddDialogInitialRole] =
 		useState<AgentRoleString | null>(null);
+	const [addDialogInitialParentId, setAddDialogInitialParentId] = useState<
+		string | null
+	>(null);
 	const [fitted, setFitted] = useState(false);
 	// xyflow renders nodes with measured dimensions + computed transforms that
 	// only exist in the browser, so the SSR pass produces different DOM than
@@ -125,13 +128,36 @@ export function Canvas() {
 		setSelectedAgentId(node.id);
 	};
 
+	const connectingFromNodeId = useRef<string | null>(null);
+	const connectionLandedOnNode = useRef(false);
+
+	function handleConnectStart(_event: unknown, params: { nodeId: string | null }) {
+		connectingFromNodeId.current = params.nodeId;
+		connectionLandedOnNode.current = false;
+	}
+
 	function handleConnect(connection: Connection) {
+		connectionLandedOnNode.current = true;
 		if (!connection.source || !connection.target) return;
 		if (connection.source === connection.target) return;
 		setParent.mutate({
 			childId: connection.target,
 			parentId: connection.source,
 		});
+	}
+
+	// Drag started on a card's bottom handle and was released on the empty
+	// canvas — interpret that as "I want to add a new report under this
+	// agent" and pop the add-agent dialog with this node pre-filled as the
+	// parent. (Releasing on another node already fires `onConnect` above
+	// and updates the existing agent's parent_agent_id.)
+	function handleConnectEnd() {
+		const sourceId = connectingFromNodeId.current;
+		const landed = connectionLandedOnNode.current;
+		connectingFromNodeId.current = null;
+		connectionLandedOnNode.current = false;
+		if (landed || !sourceId) return;
+		openAddDialog(null, sourceId);
 	}
 
 	function handleEdgesChange(changes: Array<EdgeChange>) {
@@ -145,8 +171,12 @@ export function Canvas() {
 		onEdgesChange(changes);
 	}
 
-	function openAddDialog(role: AgentRoleString | null = null) {
+	function openAddDialog(
+		role: AgentRoleString | null = null,
+		parentId: string | null = null,
+	) {
 		setAddDialogInitialRole(role);
+		setAddDialogInitialParentId(parentId);
 		setAddDialogOpen(true);
 	}
 
@@ -171,6 +201,8 @@ export function Canvas() {
 					onNodesChange={handleNodesChange}
 					onEdgesChange={handleEdgesChange}
 					onConnect={handleConnect}
+					onConnectStart={handleConnectStart}
+					onConnectEnd={handleConnectEnd}
 					nodeTypes={nodeTypes}
 					onNodeClick={handleNodeClick}
 					fitView
@@ -208,6 +240,7 @@ export function Canvas() {
 				onClose={() => setAddDialogOpen(false)}
 				agents={agentsQuery.data ?? []}
 				initialRole={addDialogInitialRole}
+				initialParentId={addDialogInitialParentId}
 			/>
 			<AgentDrawer
 				agentId={selectedAgentId}

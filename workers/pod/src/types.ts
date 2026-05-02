@@ -5,14 +5,19 @@
 
 export type AgentRoleString =
 	| 'ceo'
+	| 'coo'
 	| 'cto'
 	| 'cmo'
+	| 'cfo'
+	| 'product'
 	| 'engineer'
 	| 'designer'
 	| 'sales'
 	| 'operations'
 	| 'support'
 	| 'finance'
+	| 'people'
+	| 'data'
 	| 'legal';
 
 export interface AgentTaskBrief {
