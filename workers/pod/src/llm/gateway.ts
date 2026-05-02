@@ -95,13 +95,13 @@ async function callAnthropic(
 			role: m.role as 'user' | 'assistant',
 		}));
 
+	// `env.AI.gateway(name).getUrl(provider)` returns the full account-scoped
+	// gateway URL — no CF_ACCOUNT_ID env var needed because the AI binding
+	// already knows the account it's bound to.
+	const baseURL = await env.AI.gateway(env.AI_GATEWAY_NAME).getUrl('anthropic');
 	const client = new Anthropic({
 		apiKey: env.ANTHROPIC_API_KEY,
-		// Cloudflare AI Gateway "universal endpoint" pattern:
-		// https://gateway.ai.cloudflare.com/v1/{ACCOUNT_ID}/{GATEWAY_SLUG}/anthropic
-		// Account id and gateway slug come from env so dev/prod can point at
-		// different gateways without rebuilding.
-		baseURL: `https://gateway.ai.cloudflare.com/v1/${env.CF_ACCOUNT_ID}/${env.AI_GATEWAY_NAME}/anthropic`,
+		baseURL,
 	});
 
 	try {

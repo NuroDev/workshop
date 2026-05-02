@@ -31,6 +31,14 @@ export function Canvas() {
 	// the viewport — visible as a flicker in the dotted background. Stay hidden
 	// until the first fit lands so the operator only ever sees the final zoom.
 	const [fitted, setFitted] = useState(false);
+	// xyflow renders nodes with measured dimensions + computed transforms that
+	// only exist in the browser, so the SSR pass produces different DOM than
+	// the client pass and React aborts hydration. Render client-only.
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
 
 	const graph = useMemo(() => buildGraph(agentsQuery.data ?? []), [agentsQuery.data]);
 
@@ -98,6 +106,16 @@ export function Canvas() {
 	// (`agentsQueryOptions` in routes/index.tsx) — no loading branch needed.
 	if (agentsQuery.data && agentsQuery.data.length === 0) {
 		return <EmptyState />;
+	}
+
+	if (!mounted) {
+		// SSR / first paint: render the dark canvas surface only. The operator
+		// menu still mounts so the chrome doesn't flicker in.
+		return (
+			<div className='h-full w-full bg-neutral-950'>
+				<OperatorMenu />
+			</div>
+		);
 	}
 
 	return (

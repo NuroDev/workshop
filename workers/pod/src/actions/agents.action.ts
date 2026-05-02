@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '~/db';
-import { agents, budgets, tickets } from '~/db/schema';
+import { agents, auditLog, budgets, tickets } from '~/db/schema';
 import { getAuth } from '~/lib/auth/server';
-import type { AgentSummary } from '~/types';
+import type { AgentDetail, AgentSummary } from '~/types';
 
 /**
  * Server function returning the same payload as `GET /api/agents`. Used by
@@ -57,3 +57,85 @@ export const listAgents = createServerFn({ method: 'GET' }).handler(
 		}));
 	},
 );
+
+/** Detail view: agent row + open tickets + recent audit log + budget. */
+export const getAgentDetail = createServerFn({ method: 'GET' })
+	.inputValidator((id: string) => id)
+	.handler(async ({ data: id }): Promise<AgentDetail> => {
+		const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
+		if (!session) throw new Error('Unauthorized');
+
+		const agent = await db.client
+			.select()
+			.from(agents)
+			.where(and(eq(agents.id, id), isNull(agents.deletedAt)))
+			.get();
+		if (!agent) throw new Error('not_found');
+
+		const [openTickets, recentAudit, budgetRow] = await Promise.all([
+			db.client
+				.select()
+				.from(tickets)
+				.where(
+					and(
+						eq(tickets.assigneeAgentId, id),
+						inArray(tickets.status, [
+							'backlog',
+							'in_progress',
+							'awaiting_approval',
+						]),
+					),
+				)
+				.orderBy(desc(tickets.updatedAt))
+				.all(),
+			db.client
+				.select()
+				.from(auditLog)
+				.where(eq(auditLog.agentId, id))
+				.orderBy(desc(auditLog.createdAt))
+				.limit(20)
+				.all(),
+			db.client.select().from(budgets).where(eq(budgets.agentId, id)).get(),
+		]);
+
+		return {
+			agent: {
+				createdAt: agent.createdAt.getTime(),
+				id: agent.id,
+				model: agent.model,
+				name: agent.name,
+				parentAgentId: agent.parentAgentId,
+				persona: agent.persona,
+				role: agent.role as AgentDetail['agent']['role'],
+			},
+			audit: recentAudit.map((a) => ({
+				action: a.action,
+				agentId: a.agentId,
+				costCents: a.costCents,
+				createdAt: a.createdAt.getTime(),
+				id: a.id,
+				model: a.model,
+				ticketId: a.ticketId,
+				tokensIn: a.tokensIn,
+				tokensOut: a.tokensOut,
+			})),
+			budget: budgetRow
+				? {
+						currentPeriodSpentCents: budgetRow.currentPeriodSpentCents,
+						monthlyLimitCents: budgetRow.monthlyLimitCents,
+						periodStart: budgetRow.periodStart.getTime(),
+					}
+				: null,
+			openTickets: openTickets.map((t) => ({
+				assigneeAgentId: t.assigneeAgentId,
+				body: t.body,
+				createdAt: t.createdAt.getTime(),
+				createdBy: t.createdBy,
+				id: t.id,
+				parentTicketId: t.parentTicketId,
+				status: t.status,
+				title: t.title,
+				updatedAt: t.updatedAt.getTime(),
+			})),
+		};
+	});
