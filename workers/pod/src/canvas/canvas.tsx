@@ -27,6 +27,10 @@ export function Canvas() {
 	const agentsQuery = useAgents();
 	const activePulses = useEdgePulses();
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+	// xyflow renders once at zoom=1 and then snaps to `fitView` after measuring
+	// the viewport — visible as a flicker in the dotted background. Stay hidden
+	// until the first fit lands so the operator only ever sees the final zoom.
+	const [fitted, setFitted] = useState(false);
 
 	const graph = useMemo(() => buildGraph(agentsQuery.data ?? []), [agentsQuery.data]);
 
@@ -107,7 +111,12 @@ export function Canvas() {
 				onNodeClick={handleNodeClick}
 				fitView
 				fitViewOptions={{ padding: 0.2 }}
+				onInit={(rf) => {
+					rf.fitView({ duration: 0, padding: 0.2 });
+					requestAnimationFrame(() => setFitted(true));
+				}}
 				proOptions={{ hideAttribution: true }}
+				style={{ visibility: fitted ? 'visible' : 'hidden' }}
 				className='bg-neutral-950'>
 				<Background
 					variant={BackgroundVariant.Dots}
