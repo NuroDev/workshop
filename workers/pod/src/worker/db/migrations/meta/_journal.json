@@ -15,6 +15,13 @@
 			"when": 1777747084880,
 			"tag": "0001_furry_giant_man",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "6",
+			"when": 1777747200000,
+			"tag": "0002_seed_agents",
+			"breakpoints": false
 		}
 	]
 }

@@ -5,10 +5,17 @@ import {
 } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
+import { CEO_PERSONA, CMO_PERSONA, ENGINEER_PERSONA } from '~/worker/agents/prompts';
 import { db } from '~/worker/db';
 import { agents, ticketComments, tickets } from '~/worker/db/schema';
 import { ID_PREFIXES } from '~/worker/lib/id-prefixes';
 import { callLLM, type LLMMessage } from '~/worker/llm/gateway';
+
+const ROLE_FALLBACK_PERSONA: Record<string, string> = {
+	ceo: CEO_PERSONA,
+	cmo: CMO_PERSONA,
+	engineer: ENGINEER_PERSONA,
+};
 
 export interface TaskPayload {
 	agentId: string;
@@ -51,13 +58,13 @@ export class TaskWorkflow extends WorkflowEntrypoint<Env, TaskPayload> {
 				.where(eq(tickets.id, ticketId));
 		});
 
+		const persona =
+			context.agent.persona ||
+			ROLE_FALLBACK_PERSONA[context.agent.role] ||
+			`You are ${context.agent.name}, a ${context.agent.role}. Respond to the assigned ticket. Be concise and propose concrete next steps.`;
+
 		const messages: ReadonlyArray<LLMMessage> = [
-			{
-				content:
-					context.agent.persona ||
-					`You are ${context.agent.name}, a ${context.agent.role}. Respond to the assigned ticket. Be concise and propose concrete next steps.`,
-				role: 'system',
-			},
+			{ content: persona, role: 'system' },
 			{
 				content: `Ticket: ${context.ticket.title}\n\n${context.ticket.body}`,
 				role: 'user',
