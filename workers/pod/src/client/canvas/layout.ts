@@ -45,7 +45,7 @@ export function buildGraph(agents: ReadonlyArray<AgentSummary>): {
 	place(null, 0, 0);
 
 	const nodes: Array<AgentNodeType> = agents.map((agent) => ({
-		data: { ...agent },
+		data: { ...agent, isPaused: agent.isPaused },
 		id: agent.id,
 		position: positions.get(agent.id) ?? { x: 0, y: 0 },
 		type: 'agent',

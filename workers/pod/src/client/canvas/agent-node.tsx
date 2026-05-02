@@ -3,7 +3,6 @@ import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import type { AgentSummary } from '~/shared/types';
 
 export interface AgentNodeData extends AgentSummary {
-	isPaused?: boolean;
 	[key: string]: unknown;
 }
 

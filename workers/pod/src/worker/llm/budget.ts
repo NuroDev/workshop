@@ -7,6 +7,24 @@ import { ID_PREFIXES } from '~/worker/lib/id-prefixes';
 
 import { calculateCostCents } from './pricing';
 
+async function logBudgetBlock(
+	agentId: string,
+	limitCents: number,
+	spentCents: number,
+): Promise<void> {
+	await db.client.insert(auditLog).values({
+		action: 'budget_blocked',
+		agentId,
+		costCents: 0,
+		id: `${ID_PREFIXES.auditLog}_${nanoid()}`,
+		model: null,
+		payloadJson: JSON.stringify({ limitCents, spentCents }),
+		ticketId: null,
+		tokensIn: 0,
+		tokensOut: 0,
+	});
+}
+
 export class BudgetExceededError extends TaggedError('BudgetExceeded')<{
 	agentId: string;
 	limitCents: number;
@@ -40,6 +58,8 @@ export async function checkBudget(
 
 	if (!row) return Result.ok();
 	if (row.spent < row.limit) return Result.ok();
+
+	await logBudgetBlock(agentId, row.limit, row.spent);
 
 	return Result.err(
 		new BudgetExceededError({

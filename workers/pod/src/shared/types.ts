@@ -7,8 +7,12 @@ export type AgentRoleString = 'ceo' | 'cmo' | 'engineer';
 
 export interface AgentSummary {
 	awaitingApprovalCount: number;
+	budgetLimitCents: number | null;
+	budgetSpentCents: number | null;
 	id: string;
 	inFlightCount: number;
+	/** True when the budget gate has tripped — surfaced as a rose ring on the card. */
+	isPaused: boolean;
 	model: string;
 	name: string;
 	parentAgentId: string | null;
