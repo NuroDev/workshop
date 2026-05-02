@@ -1,9 +1,7 @@
 import {
 	Background,
 	BackgroundVariant,
-	Controls,
 	type Edge,
-	MiniMap,
 	type Node,
 	type NodeMouseHandler,
 	type NodeTypes,
@@ -17,6 +15,7 @@ import { OperatorMenu } from '~/components/operator-menu';
 import { useAgents } from '~/hooks/use-agents';
 
 import { AgentNode, type AgentNodeType } from './agent-node';
+import { CanvasControls } from './canvas-controls';
 import { buildGraph } from './layout';
 import { useEdgePulses } from './use-edge-pulses';
 
@@ -122,19 +121,7 @@ export function Canvas() {
 					size={1.4}
 					color='#262626'
 				/>
-				<Controls
-					position='bottom-right'
-					showInteractive={false}
-					className='!border-neutral-800 !bg-neutral-900/80 !text-neutral-300 backdrop-blur'
-				/>
-				<MiniMap
-					position='bottom-left'
-					pannable
-					zoomable
-					maskColor='rgba(10, 10, 10, 0.7)'
-					className='!border !border-neutral-800 !bg-neutral-900/80 backdrop-blur'
-					nodeColor={() => '#525252'}
-				/>
+				<CanvasControls />
 			</ReactFlow>
 			<OperatorMenu />
 			<AgentDrawer
