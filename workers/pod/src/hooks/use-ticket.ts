@@ -1,6 +1,37 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TicketDetail } from '~/types';
 
+export interface CreateTicketInput {
+	assigneeAgentId: string;
+	body?: string;
+	title: string;
+}
+
+export function useCreateTicket() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async (input: CreateTicketInput): Promise<{ ticketId: string }> => {
+			const response = await fetch('/api/tickets', {
+				body: JSON.stringify(input),
+				headers: { 'content-type': 'application/json' },
+				method: 'POST',
+			});
+			if (!response.ok) {
+				const detail = await response.text().catch(() => '');
+				throw new Error(`Create ticket failed (${response.status}): ${detail}`);
+			}
+			return (await response.json()) as { ticketId: string };
+		},
+		onSuccess: (_data, variables) => {
+			void queryClient.invalidateQueries({ queryKey: ['agents'] });
+			void queryClient.invalidateQueries({
+				queryKey: ['agent', variables.assigneeAgentId],
+			});
+		},
+	});
+}
+
 export function useTicket(id: string) {
 	return useQuery({
 		queryFn: async (): Promise<TicketDetail> => {

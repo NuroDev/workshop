@@ -1,6 +1,8 @@
-import { Brain, Crown, Megaphone, X } from '@phosphor-icons/react';
-import { Link } from '@tanstack/react-router';
+import { Brain, Crown, Megaphone, PaperPlaneTilt, X } from '@phosphor-icons/react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useAgentDetail } from '~/hooks/use-agent-detail';
+import { useCreateTicket } from '~/hooks/use-ticket';
 import type { AgentRoleString, AuditLogEntry, TicketSummary } from '~/types';
 
 const ROLE_META: Record<
@@ -83,12 +85,67 @@ function DrawerContent({
 			</header>
 
 			<div className='flex-1 overflow-y-auto px-5 py-4'>
+				<AssignTicketSection agentId={agent.id} />
 				<BudgetSection budget={budget} />
 				<TicketsSection tickets={openTickets} />
 				<AuditSection audit={audit} />
 				<PersonaSection persona={agent.persona} />
 			</div>
 		</div>
+	);
+}
+
+function AssignTicketSection({ agentId }: { agentId: string }) {
+	const navigate = useNavigate();
+	const create = useCreateTicket();
+	const [title, setTitle] = useState('');
+	const [body, setBody] = useState('');
+
+	async function submit(event: React.FormEvent) {
+		event.preventDefault();
+		if (!title.trim()) return;
+		const result = await create.mutateAsync({
+			assigneeAgentId: agentId,
+			body: body.trim() || undefined,
+			title: title.trim(),
+		});
+		setTitle('');
+		setBody('');
+		await navigate({ params: { id: result.ticketId }, to: '/tickets/$id' });
+	}
+
+	return (
+		<Section title='Assign new ticket'>
+			<form
+				onSubmit={submit}
+				className='flex flex-col gap-2'>
+				<input
+					type='text'
+					value={title}
+					onChange={(e) => setTitle(e.target.value)}
+					placeholder='What should they work on?'
+					required
+					className='rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:border-neutral-600 focus:outline-none'
+				/>
+				<textarea
+					value={body}
+					onChange={(e) => setBody(e.target.value)}
+					placeholder='Optional context, constraints, or success criteria…'
+					rows={3}
+					className='rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:border-neutral-600 focus:outline-none'
+				/>
+				{create.error && (
+					<p className='text-xs text-rose-300'>{create.error.message}</p>
+				)}
+				<button
+					type='submit'
+					disabled={create.isPending || !title.trim()}
+					className='inline-flex items-center justify-center gap-1.5 rounded-md bg-neutral-100 px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-200 disabled:opacity-50'>
+					<PaperPlaneTilt className='h-4 w-4' />
+					{create.isPending ? 'Assigning…' : 'Assign + open ticket'}
+				</button>
+			</form>
+		</Section>
 	);
 }
 
