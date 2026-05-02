@@ -17,7 +17,7 @@ export function CanvasControls() {
 			<Button
 				variant='secondary'
 				shape='square'
-				size='sm'
+				size='lg'
 				icon={Plus}
 				aria-label='Zoom in'
 				onClick={() => reactFlow.zoomIn()}
@@ -25,7 +25,7 @@ export function CanvasControls() {
 			<Button
 				variant='secondary'
 				shape='square'
-				size='sm'
+				size='lg'
 				icon={Minus}
 				aria-label='Zoom out'
 				onClick={() => reactFlow.zoomOut()}
@@ -33,7 +33,7 @@ export function CanvasControls() {
 			<Button
 				variant='secondary'
 				shape='square'
-				size='sm'
+				size='lg'
 				icon={ArrowsOut}
 				aria-label='Fit view'
 				onClick={() => reactFlow.fitView({ padding: 0.2 })}
