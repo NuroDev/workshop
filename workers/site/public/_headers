@@ -12,3 +12,5 @@
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400
 /posts/*/og.png
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400
+/skylark/client-metadata.json
+  Cache-Control: public, max-age=300
