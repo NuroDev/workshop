@@ -19,10 +19,8 @@ workshop/
 │   ├── @discord/             # Discord integrations
 │   │   └── listener/
 │   ├── @vlr-gg/               # VALORANT esports libraries
-│   │   ├── database/
 │   │   ├── parser/
 │   │   ├── vlr-client/
-│   │   └── workflows/
 │   └── @workers/             # Worker utilities
 │       └── utils/
 └── workers/
