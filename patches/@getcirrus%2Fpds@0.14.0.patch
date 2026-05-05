@@ -1,5 +1,5 @@
 diff --git a/dist/index.js b/dist/index.js
-index 0a418b442c532069f5631d03bfa775de117bc67d..771006c7fd18fd781b71e5a901be8487d0656ddc 100644
+index e94b126a20d8362178f7f65ee194abfdecd69eae..d9d8f9987bea811562db05f497fa3b56a25ade5b 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -360,6 +360,12 @@ var SqliteRepoStorage = class extends ReadableBlockstore {
@@ -15,7 +15,7 @@ index 0a418b442c532069f5631d03bfa775de117bc67d..771006c7fd18fd781b71e5a901be8487
  	* Check if the collections cache has been populated.
  	*/
  	hasCollections() {
-@@ -1216,6 +1222,13 @@ var AccountDurableObject = class extends DurableObject {
+@@ -1295,6 +1301,13 @@ var AccountDurableObject = class extends DurableObject {
  		const prevRev = repo.commit.rev;
  		const updatedRepo = await repo.applyWrites([deleteOp], keypair);
  		this.repo = updatedRepo;
@@ -29,27 +29,3 @@ index 0a418b442c532069f5631d03bfa775de117bc67d..771006c7fd18fd781b71e5a901be8487
  		if (this.sequencer) {
  			const newBlocks = new BlockMap();
  			const rows = this.ctx.storage.sql.exec("SELECT cid, bytes FROM blocks WHERE rev = ?", this.repo.commit.rev).toArray();
-@@ -2880,13 +2893,20 @@ async function getRepoStatus(c, accountDO) {
- 		error: "RepoNotFound",
- 		message: `Repository not found for DID: ${did}`
- 	}, 404);
--	const data = await accountDO.rpcGetRepoStatus();
--	return c.json({
-+	const [data, active] = await Promise.all([
-+		accountDO.rpcGetRepoStatus(),
-+		accountDO.rpcGetActive()
-+	]);
-+	if (active) return c.json({
- 		did: data.did,
- 		active: true,
--		status: "active",
- 		rev: data.rev
- 	});
-+	return c.json({
-+		did: data.did,
-+		active: false,
-+		status: "deactivated"
-+	});
- }
- async function listRepos(c, accountDO) {
- 	const data = await accountDO.rpcGetRepoStatus();
