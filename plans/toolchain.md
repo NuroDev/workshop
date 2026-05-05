@@ -45,7 +45,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Formatter — oxfmt
 
-- **Version**: `oxfmt@^0.47.0`
+- **Version**: `oxfmt@^0.48.0`
 - **Config**: `.oxfmtrc.json`
 - See [`style-guide.md`](./style-guide.md) for the rules
 
@@ -60,7 +60,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 - **Version**: `vitest@^4.1.5` (catalog)
 - **Coverage**: `@vitest/coverage-v8@^4.1.5` (catalog)
-- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.15.2` runs Worker tests in Miniflare with the real Workers runtime (not Node)
+- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.16.0` runs Worker tests in Miniflare with the real Workers runtime (not Node)
 - **Packages**: tests run in Node via Vitest's default pool
 - **HTTP mocking**: `msw@^2.14.2`
 - **Root config**: `vitest.config.ts`
