@@ -152,9 +152,12 @@ vite.config.ts.timestamp-*
 # Tanstack Start
 routeTree.gen.ts
 
-# macOS
+# macOS-specific files
 .DS_Store
 
 # Rust
 target/
 *.rs.bk
+
+# Astro generated types
+.astro/
