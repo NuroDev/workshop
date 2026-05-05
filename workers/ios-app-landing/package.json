@@ -15,19 +15,19 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"@astrojs/check": "^0.9.9",
-		"@astrojs/cloudflare": "^13.3.0",
-		"@astrojs/compiler-rs": "^0.1.10",
+		"@astrojs/check": "catalog:astro",
+		"@astrojs/cloudflare": "catalog:astro",
+		"@astrojs/compiler-rs": "catalog:astro",
 		"@tailwindcss/vite": "catalog:",
-		"astro": "^6.2.1",
-		"clsx": "^2.1.1",
-		"tailwind-merge": "^3.5.0",
+		"astro": "catalog:astro",
+		"clsx": "catalog:",
+		"tailwind-merge": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:"
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
-		"vite": "^7.3.2",
+		"vite": "catalog:astro",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	}

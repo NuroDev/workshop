@@ -8,6 +8,8 @@ The tools that build, check, test, and deploy the workshop monorepo.
 - **Lockfile**: `bun.lock`
 - **Workspaces**: defined in root `package.json` under `workspaces.packages`
 - **Dependency catalog**: shared versions live in `workspaces.catalog`; workspaces reference them with `"hono": "catalog:"`
+- **Named catalogs**: `workspaces.catalogs.<name>` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"vite": "catalog:astro"`. Current named catalogs:
+    - `astro` — Astro 6 + its peer-pinned `vite@^7` (Astro doesn't yet support Vite 8). Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, and `vite`.
 
 Run any script with `bun run <script>`.
 
@@ -88,6 +90,24 @@ UI mode: `stream` (parallel logs interleaved).
 
 - **Version**: `tailwindcss@^4.2.4` + `@tailwindcss/vite@^4.2.4` (catalog)
 - v4-style config (CSS-first); used by Workers with frontend assets
+
+## Astro
+
+All Astro deps live in the `astro` named catalog (`catalog:astro`) so the framework, its plugins, and Vite move together — Astro 6 doesn't support Vite 8, so Vite is pinned alongside it rather than in the default catalog.
+
+- **Version**: `astro@^6.2.1`
+- **Cloudflare adapter**: `@astrojs/cloudflare@^13.3.0`
+- **Type checker**: `@astrojs/check@^0.9.9`
+- **Compiler**: `@astrojs/compiler-rs@^0.1.10`
+- **Vite**: `vite@^7.3.2` — peer-pinned to Astro
+- Used by `workers/site` and `workers/ios-app-landing`
+
+## className utilities
+
+Used by Workers shipping a frontend to compose Tailwind class strings.
+
+- `clsx@^2.1.1` (catalog)
+- `tailwind-merge@^3.5.0` (catalog)
 
 ## Database — Drizzle
 
