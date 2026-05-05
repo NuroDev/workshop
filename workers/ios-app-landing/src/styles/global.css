@@ -16,11 +16,11 @@
  * `html` below) — so utilities flip automatically with system theme.
  */
 @theme inline {
-	--color-bg: light-dark(var(--color-neutral-50), var(--color-neutral-950));
-	--color-fg: light-dark(var(--color-neutral-900), var(--color-neutral-50));
-	--color-fg-muted: light-dark(var(--color-neutral-600), var(--color-neutral-300));
-	--color-fg-subtle: light-dark(var(--color-neutral-500), var(--color-neutral-400));
-	--color-cta-hover: light-dark(var(--color-neutral-800), var(--color-neutral-300));
+	--color-bg: light-dark(var(--color-zinc-50), var(--color-zinc-950));
+	--color-fg: light-dark(var(--color-zinc-900), var(--color-zinc-50));
+	--color-fg-muted: light-dark(var(--color-zinc-600), var(--color-zinc-300));
+	--color-fg-subtle: light-dark(var(--color-zinc-500), var(--color-zinc-400));
+	--color-cta-hover: light-dark(var(--color-zinc-800), var(--color-zinc-300));
 
 	--font-sans:
 		var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
