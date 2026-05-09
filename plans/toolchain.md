@@ -15,7 +15,7 @@ Run any script with `bun run <script>`.
 
 ## Monorepo orchestrator — Turborepo
 
-- **Version**: `turbo@2.9.10`
+- **Version**: `turbo@2.9.12`
 - **Config**: `turbo.json`
 - **Cache TTL**: 7 days
 
@@ -62,7 +62,7 @@ UI mode: `stream` (parallel logs interleaved).
 - **Coverage**: `@vitest/coverage-v8@^4.1.5` (catalog)
 - **Workers pool**: `@cloudflare/vitest-pool-workers@^0.16.3` runs Worker tests in Miniflare with the real Workers runtime (not Node)
 - **Packages**: tests run in Node via Vitest's default pool
-- **HTTP mocking**: `msw@^2.14.4`
+- **HTTP mocking**: `msw@^2.14.5`
 - **Root config**: `vitest.config.ts`
 - **Test file convention**: `__tests__/` directory, `*.test.ts` filenames
 
@@ -88,7 +88,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Tailwind
 
-- **Version**: `tailwindcss@^4.2.4` + `@tailwindcss/vite@^4.2.4` (catalog)
+- **Version**: `tailwindcss@^4.3.0` + `@tailwindcss/vite@^4.3.0` (catalog)
 - v4-style config (CSS-first); used by Workers with frontend assets
 
 ## Astro
@@ -130,4 +130,4 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 - `patches/` holds Bun patch files
 - `package.json` → `patchedDependencies` wires them up
-- Current patches: `@getcirrus/pds@0.13.0`
+- Current patches: `@getcirrus/pds@0.14.0`
