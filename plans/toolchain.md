@@ -71,6 +71,7 @@ UI mode: `stream` (parallel logs interleaved).
 - **Version**: `tsdown@^0.22.0` (catalog)
 - Used for everything in `packages/` that publishes to npm
 - Each package has its own `tsdown.config.ts` (or relies on package.json fields)
+- `tsdown@0.22.0` dropped its bundled config loader (`unrun`) and now relies on the host runtime's native TypeScript support to load `tsdown.config.ts`. The root `package.json` pins `engines.node` to `^24` so CI environments (e.g. Cloudflare Workers Builds) provision a Node version with native TS stripping enabled by default — avoiding the need to add `unrun` (or `tsx`) as an explicit dep in every package
 
 ## Cloudflare — wrangler
 

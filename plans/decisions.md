@@ -14,6 +14,16 @@ Format:
 
 ---
 
+## 2026-05-13 — Pin `engines.node` to `^24` to satisfy tsdown 0.22's TS config loader
+
+**Context**: `tsdown@0.22.0` (2026-05-07) dropped its bundled `unrun` config loader in favour of relying on the host runtime's native TypeScript support. Cloudflare Workers Builds was provisioning Node 22.16.0, which only supports type stripping behind `--experimental-strip-types`. tsdown's `auto` loader detected the missing native TS support, tried to fall back to `unrun`, and failed (since it's now an optional peer dep that nothing installs). Every package with a `tsdown.config.ts` started failing to build with `Failed to import module "unrun"` — taking down all worker deployments.
+
+**Decision**: Pin `engines.node` in the root `package.json` to `^24`. Node 24 is the current Active LTS and enables native TS stripping by default (landed unflagged in 23.6), so tsdown can load TS configs without needing `unrun` or `tsx`. Cloudflare Workers Builds reads `engines.node` and provisions a matching Node version. Considered the alternative of adding `unrun: catalog:` as a devDep alongside every `tsdown` usage and rejected it — pinning the build environment is one change instead of N, and matches the direction the wider Node ecosystem is moving (native TS on by default).
+
+**Consequences**: All build environments (CI, contributor laptops) must run Node 24+. Bun is unaffected — local dev via `bun run` doesn't go through Node. If a future tsdown release re-bundles a loader or if Node's TS support regresses, revisit. New packages with TS tsdown configs need no extra dep — documented in `plans/toolchain.md`.
+
+---
+
 ## 2026-05-05 — Split Astro deps into a named `astro` catalog
 
 **Context**: Astro 6 and its `@astrojs/*` peers require `vite@^7`; Vite 8 isn't supported yet. Putting `vite` in the default catalog risks an unrelated worker bumping it to v8 and breaking the Astro workers (`site`, `ios-app-landing`).
