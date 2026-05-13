@@ -1,0 +1,34 @@
+{
+	"name": "@workers/ios-app-landing",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"astro": "astro",
+		"build": "astro build",
+		"cf-typegen": "wrangler types",
+		"check": "astro check",
+		"deploy": "wrangler deploy",
+		"dev": "astro dev",
+		"preview": "astro preview",
+		"test": "vitest run",
+		"test:watch": "vitest"
+	},
+	"dependencies": {
+		"@astrojs/check": "catalog:astro",
+		"@astrojs/cloudflare": "catalog:astro",
+		"@astrojs/compiler-rs": "catalog:astro",
+		"@tailwindcss/vite": "catalog:",
+		"astro": "catalog:astro",
+		"clsx": "catalog:",
+		"tailwind-merge": "catalog:",
+		"tailwindcss": "catalog:",
+		"typescript": "catalog:"
+	},
+	"devDependencies": {
+		"@vitest/coverage-v8": "catalog:",
+		"vite": "catalog:astro",
+		"vitest": "catalog:",
+		"wrangler": "catalog:"
+	}
+}

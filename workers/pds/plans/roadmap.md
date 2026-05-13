@@ -3,7 +3,7 @@
 ## Now
 
 - Operate as a stable single-user PDS for `nuro.dev` on Cloudflare.
-- Maintain the `@getcirrus/pds@0.13.0` patch until upstream merges the empty
+- Maintain the `@getcirrus/pds@0.14.0` patch until upstream merges the empty
   collection cache pruning fix.
 
 ## Next

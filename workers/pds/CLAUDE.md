@@ -13,8 +13,8 @@ Deployed to `nuro.pds.nuro.dev` for the account `did:plc:qrn3aabiuek2nu2nb4nxtor
   it pins Durable Object placement and breaks the account if changed.
 - **Do not commit secrets**. `.dev.vars` is local-only. Production secrets are
   set via `wrangler secret put` (or `bun pds init --production`).
-- **Patch awareness** — `@getcirrus/pds@0.13.0` is patched via
-  `patches/@getcirrus%2Fpds@0.13.0.patch`. Re-evaluate on every upgrade. See
+- **Patch awareness** — `@getcirrus/pds@0.14.0` is patched via
+  `patches/@getcirrus%2Fpds@0.14.0.patch`. Re-evaluate on every upgrade. See
   [decisions](./plans/decisions.md).
 - **Vite alias for `pino`** in `vite.config.ts` is required for dev — don't
   remove it.

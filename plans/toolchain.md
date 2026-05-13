@@ -8,12 +8,14 @@ The tools that build, check, test, and deploy the workshop monorepo.
 - **Lockfile**: `bun.lock`
 - **Workspaces**: defined in root `package.json` under `workspaces.packages`
 - **Dependency catalog**: shared versions live in `workspaces.catalog`; workspaces reference them with `"hono": "catalog:"`
+- **Named catalogs**: `workspaces.catalogs.<name>` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"vite": "catalog:astro"`. Current named catalogs:
+    - `astro` — Astro 6 + its peer-pinned `vite@^7` (Astro doesn't yet support Vite 8). Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, and `vite`.
 
 Run any script with `bun run <script>`.
 
 ## Monorepo orchestrator — Turborepo
 
-- **Version**: `turbo@2.9.7`
+- **Version**: `turbo@2.9.12`
 - **Config**: `turbo.json`
 - **Cache TTL**: 7 days
 
@@ -43,7 +45,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Formatter — oxfmt
 
-- **Version**: `oxfmt@^0.47.0`
+- **Version**: `oxfmt@^0.48.0`
 - **Config**: `.oxfmtrc.json`
 - See [`style-guide.md`](./style-guide.md) for the rules
 
@@ -58,21 +60,21 @@ UI mode: `stream` (parallel logs interleaved).
 
 - **Version**: `vitest@^4.1.5` (catalog)
 - **Coverage**: `@vitest/coverage-v8@^4.1.5` (catalog)
-- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.15.2` runs Worker tests in Miniflare with the real Workers runtime (not Node)
+- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.16.3` runs Worker tests in Miniflare with the real Workers runtime (not Node)
 - **Packages**: tests run in Node via Vitest's default pool
-- **HTTP mocking**: `msw@^2.14.2`
+- **HTTP mocking**: `msw@^2.14.5`
 - **Root config**: `vitest.config.ts`
 - **Test file convention**: `__tests__/` directory, `*.test.ts` filenames
 
 ## Library builder — tsdown
 
-- **Version**: `tsdown@^0.21.10` (catalog)
+- **Version**: `tsdown@^0.22.0` (catalog)
 - Used for everything in `packages/` that publishes to npm
 - Each package has its own `tsdown.config.ts` (or relies on package.json fields)
 
 ## Cloudflare — wrangler
 
-- **Version**: `wrangler@^4.87.0` (catalog)
+- **Version**: `wrangler@^4.90.0` (catalog)
 - **Config format**: `wrangler.jsonc` per worker
 - **Generated types**: `worker-configuration.d.ts` via `bun run cf-typegen`
 - **Local secrets**: `.dev.vars` (templated by `.dev.vars.example`)
@@ -81,13 +83,31 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Vite plugin — `@cloudflare/vite-plugin`
 
-- **Version**: `^1.35.0` (catalog)
+- **Version**: `^1.36.3` (catalog)
 - Used by Workers that ship a frontend (e.g. with TailwindCSS)
 
 ## Tailwind
 
-- **Version**: `tailwindcss@^4.2.4` + `@tailwindcss/vite@^4.2.4` (catalog)
+- **Version**: `tailwindcss@^4.3.0` + `@tailwindcss/vite@^4.3.0` (catalog)
 - v4-style config (CSS-first); used by Workers with frontend assets
+
+## Astro
+
+All Astro deps live in the `astro` named catalog (`catalog:astro`) so the framework, its plugins, and Vite move together — Astro 6 doesn't support Vite 8, so Vite is pinned alongside it rather than in the default catalog.
+
+- **Version**: `astro@^6.3.1`
+- **Cloudflare adapter**: `@astrojs/cloudflare@^13.5.0`
+- **Type checker**: `@astrojs/check@^0.9.9`
+- **Compiler**: `@astrojs/compiler-rs@^0.1.10`
+- **Vite**: `vite@^7.3.2` — peer-pinned to Astro
+- Used by `workers/site` and `workers/ios-app-landing`
+
+## className utilities
+
+Used by Workers shipping a frontend to compose Tailwind class strings.
+
+- `clsx@^2.1.1` (catalog)
+- `tailwind-merge@^3.5.0` (catalog)
 
 ## Database — Drizzle
 
@@ -110,4 +130,4 @@ UI mode: `stream` (parallel logs interleaved).
 
 - `patches/` holds Bun patch files
 - `package.json` → `patchedDependencies` wires them up
-- Current patches: `@getcirrus/pds@0.13.0`
+- Current patches: `@getcirrus/pds@0.14.0`

@@ -12,12 +12,12 @@
 		"types": "wrangler types"
 	},
 	"dependencies": {
-		"@getcirrus/pds": "^0.13.0"
+		"@getcirrus/pds": "^0.14.0"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "catalog:",
 		"@types/node": "catalog:",
-		"vite": "^8.0.10",
+		"vite": "^8.0.11",
 		"wrangler": "catalog:"
 	}
 }

@@ -20,3 +20,15 @@ and (b) makes `getRepoStatus` consult `rpcGetActive()` and return
 `status: "deactivated"` when inactive.
 **Consequences**: Must re-apply / re-evaluate on every `@getcirrus/pds`
 upgrade. Drop the patch once upstream ships an equivalent fix.
+
+## 2026-05-05 — Forward-ported patch to @getcirrus/pds@0.14.0
+
+**Context**: Upgraded `@getcirrus/pds` from 0.13.0 to 0.14.0. Upstream 0.14.0
+adopted the `getRepoStatus` activation-state fix from the 0.13.0 patch — that
+hunk is no longer needed.
+**Decision**: Drop the `getRepoStatus` hunk and re-apply only the empty
+collection cache pruning hunk against 0.14.0 as
+`patches/@getcirrus%2Fpds@0.14.0.patch`.
+**Consequences**: Patch is now smaller (one fix instead of two). Continue to
+re-evaluate on every upgrade; drop the patch entirely once upstream prunes
+empty collections from the cache after the last record is deleted.
