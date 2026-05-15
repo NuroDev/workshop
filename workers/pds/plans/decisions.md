@@ -32,3 +32,16 @@ collection cache pruning hunk against 0.14.0 as
 **Consequences**: Patch is now smaller (one fix instead of two). Continue to
 re-evaluate on every upgrade; drop the patch entirely once upstream prunes
 empty collections from the cache after the last record is deleted.
+
+## 2026-05-15 — Dropped @getcirrus/pds patch (upgraded to 0.15.1)
+
+**Context**: Upstream `@getcirrus/pds@0.15.1` adopted the empty collection
+cache pruning fix (`SqliteRepoStorage.removeCollection` plus the
+post-delete `walkRecords` check in `AccountDurableObject`). The remaining
+patch hunk is now redundant. 0.15.2 exists but is blocked by Bun's
+minimum-release-age policy at the time of upgrade.
+**Decision**: Bump `@getcirrus/pds` to `^0.15.1`, delete
+`patches/@getcirrus%2Fpds@0.14.0.patch`, and remove the
+`patchedDependencies` entry from the root `package.json`.
+**Consequences**: No more patch to forward-port on future upgrades. Track
+upstream for any future regressions in this area.
