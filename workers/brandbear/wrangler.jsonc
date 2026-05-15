@@ -8,8 +8,7 @@
 		{
 			"binding": "DB",
 			"database_name": "brandbear-data",
-			// Replace with the id printed by `wrangler d1 create brandbear-data`.
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "8409a09b-91aa-462e-9de8-4c9ede871a85",
 			"migrations_dir": "src/db/migrations",
 		},
 	],
@@ -19,8 +18,7 @@
 	"kv_namespaces": [
 		{
 			"binding": "CACHE",
-			// Replace with the id printed by `wrangler kv namespace create brandbear-cache`.
-			"id": "00000000000000000000000000000000",
+			"id": "51db6180d9c5411a9191f4a6e9ce876d",
 		},
 	],
 	"observability": {
