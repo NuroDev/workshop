@@ -5,23 +5,23 @@
 		"catalog": {
 			"@cloudflare/vite-plugin": "^1.36.3",
 			"@cloudflare/vitest-pool-workers": "^0.16.3",
-			"@cloudflare/workers-types": "^4.20260509.1",
+			"@cloudflare/workers-types": "^4.20260511.1",
 			"@hono/zod-openapi": "^1.4.0",
 			"@tailwindcss/vite": "^4.3.0",
 			"@types/node": "^25.6.2",
-			"@vitest/coverage-v8": "^4.1.5",
+			"@vitest/coverage-v8": "^4.1.6",
 			"better-result": "^2.9.1",
 			"bumpp": "^11.0.1",
 			"clsx": "^2.1.1",
 			"drizzle-kit": "^0.31.10",
 			"drizzle-orm": "^0.45.2",
 			"hono": "^4.12.14",
-			"msw": "^2.14.5",
+			"msw": "^2.14.6",
 			"tailwind-merge": "^3.5.0",
 			"tailwindcss": "^4.3.0",
 			"tsdown": "^0.22.0",
 			"typescript": "^6.0.3",
-			"vitest": "^4.1.5",
+			"vitest": "^4.1.6",
 			"wrangler": "^4.90.0",
 			"zod": "^4.4.2"
 		},
@@ -29,7 +29,7 @@
 			"astro": {
 				"@astrojs/check": "^0.9.9",
 				"@astrojs/cloudflare": "^13.5.0",
-				"@astrojs/compiler-rs": "^0.1.10",
+				"@astrojs/compiler-rs": "^0.2.0",
 				"astro": "^6.3.1",
 				"vite": "^7.3.2"
 			}
@@ -73,9 +73,9 @@
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
-		"@typescript/native-preview": "7.0.0-dev.20260509.2",
-		"oxfmt": "^0.48.0",
-		"oxlint": "^1.62.0",
+		"@typescript/native-preview": "7.0.0-dev.20260512.1",
+		"oxfmt": "^0.49.0",
+		"oxlint": "^1.64.0",
 		"turbo": "^2.9.12",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
