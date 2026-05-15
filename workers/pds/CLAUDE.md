@@ -13,9 +13,6 @@ Deployed to `nuro.pds.nuro.dev` for the account `did:plc:qrn3aabiuek2nu2nb4nxtor
   it pins Durable Object placement and breaks the account if changed.
 - **Do not commit secrets**. `.dev.vars` is local-only. Production secrets are
   set via `wrangler secret put` (or `bun pds init --production`).
-- **Patch awareness** — `@getcirrus/pds@0.14.0` is patched via
-  `patches/@getcirrus%2Fpds@0.14.0.patch`. Re-evaluate on every upgrade. See
-  [decisions](./plans/decisions.md).
 - **Vite alias for `pino`** in `vite.config.ts` is required for dev — don't
   remove it.
 - Operator workflows (`init`, `migrate`, `identity`, `activate`, …) run via
@@ -28,8 +25,8 @@ Deployed to `nuro.pds.nuro.dev` for the account `did:plc:qrn3aabiuek2nu2nb4nxtor
 - [Roadmap](./plans/roadmap.md) — current focus, upstream upgrade tracking.
 - [Testing](./plans/testing.md) — current status (none) and conventions if
   tests are added.
-- [Decisions](./plans/decisions.md) — adopted plans/ structure, the
-  `@getcirrus/pds` patch.
+- [Decisions](./plans/decisions.md) — adopted plans/ structure, historical
+  `@getcirrus/pds` patches.
 
 ## See also
 
