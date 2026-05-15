@@ -15,6 +15,57 @@ Format:
 
 ---
 
+## 2026-05-15 — Review hardening pass
+
+**Context**: First PR review surfaced a handful of silent correctness and
+abuse-surface issues in the scaffold. Addressing them before merge.
+
+**Decision**:
+
+- **URL scheme allowlist** — `lib/domain.resolveUrl` now rejects anything
+  outside `http(s)`. All three extractor-local `absolute()` helpers
+  (`html-meta`, `jsonld`, `manifest`) collapsed into this one resolver, so
+  `javascript:` / `data:` URIs can't reach `BrandResponse` fields.
+- **Manifest fetch** — added `fetchers/http.fetchJson` (content-type-gated to
+  `application/(manifest|ld)?+json`) and routed `extractManifest` through it.
+  `fetchHtml`'s `html`/`xml` gate was silently killing every spec-compliant
+  manifest.
+- **Logo candidates** — `og:image` / `twitter:image` are now pushed into the
+  candidate set as `kind: 'logo'` (format inferred from extension); they're
+  often the only logo signal a site exposes.
+- **Domain validation** — `canonicaliseDomain` rejects inputs whose final
+  label isn't alphabetic (e.g. `1.2.3.4`), so the worker can't be used as a
+  bare-IP fetcher. `tldts` adoption still on the roadmap.
+- **Source enums** — consolidated to two: `ExtractionMethodSchema`
+  (`'static' | 'render'`, used in the D1 audit column) and
+  `BrandResponseSourceSchema` (`'cache' | 'fresh'`, response field only).
+  The conflated `ExtractionSourceSchema` (4-value mix of both concepts) is
+  gone.
+- **Persist / cache write isolation** — fresh-extraction writes
+  (`persist`, `putCached`, `logExtraction`) moved into a single
+  `persistAndCache` helper that swallows individual errors and runs via
+  `ctx.waitUntil`. The client always gets the fresh response; storage
+  failures log to `console.error` instead of producing an undocumented 500.
+- **`/refresh` auth gate** — added a `REFRESH_SECRET` required secret. The
+  endpoint returns 401 unless `Authorization: Bearer <secret>` matches
+  (constant-time compare). Stop-gap until API keys + `RL_PUBLIC` land.
+- **R2 asset key validation** — `/v1/assets/{key+}` now matches `key` against
+  `/^brands\/[^/]+\/[a-z]+\/[\da-f]{64}\.[a-z]+$/` before hitting
+  `ASSETS_BUCKET.get`, so callers can't probe arbitrary R2 keys via the
+  catch-all route.
+
+**Consequences**:
+
+- A new `REFRESH_SECRET` secret must be set before `wrangler deploy` (and
+  in `.dev.vars` for `wrangler dev`); without it `POST /refresh` returns
+  401 `refresh_disabled`.
+- Drizzle TS enum on `extractions.source` narrowed to `['render', 'static']`;
+  the column type is still plain `text` so no SQL migration is required.
+- `fetchHtml` and `fetchJson` share `readCapped` / `HTML_BYTE_CAP`, so a 5 MB
+  manifest is still rejected.
+
+---
+
 ## 2026-05-15 — Scaffolded `workers/brandbear/` with the static fast-path
 
 **Context**: First implementation pass against the architecture plan. Goal

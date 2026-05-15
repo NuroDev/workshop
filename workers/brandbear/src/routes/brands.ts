@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
+import { Result } from 'better-result';
 import { z } from 'zod';
 import { db } from '~/db';
 import { brands, extractions } from '~/db/schema';
@@ -6,7 +7,7 @@ import { runStaticExtraction } from '~/extract/run-static';
 import { deleteCached, getCached, putCached } from '~/lib/cache';
 import { canonicaliseDomain } from '~/lib/domain';
 import { generateId, idPrefix } from '~/lib/id';
-import { BrandResponseSchema } from '~/lib/types';
+import { BrandResponseSchema, type BrandResponse } from '~/lib/types';
 
 const DomainParam = z.object({
 	domain: z.string().min(1).openapi({
@@ -111,9 +112,9 @@ export const brandRoutes = new OpenAPIHono<{ Bindings: Env }>()
 				);
 			}
 
-			await persist(response.value);
-			await putCached(c.env.CACHE, canonical.value, response.value);
-			await logExtraction(canonical.value, 'ok');
+			c.executionCtx.waitUntil(
+				persistAndCache(c.env.CACHE, canonical.value, response.value),
+			);
 
 			return c.json(response.value, 200);
 		},
@@ -141,6 +142,14 @@ export const brandRoutes = new OpenAPIHono<{ Bindings: Env }>()
 					},
 					description: 'Invalid domain',
 				},
+				401: {
+					content: {
+						'application/json': {
+							schema: ErrorBody,
+						},
+					},
+					description: 'Missing or invalid refresh secret',
+				},
 				502: {
 					content: {
 						'application/json': {
@@ -152,6 +161,21 @@ export const brandRoutes = new OpenAPIHono<{ Bindings: Env }>()
 			},
 		}),
 		async (c) => {
+			const auth = authoriseRefresh(
+				c.req.header('authorization'),
+				c.env.REFRESH_SECRET,
+			);
+			if (auth.isErr())
+				return c.json(
+					{
+						error: {
+							code: auth.error.code,
+							message: auth.error.message,
+						},
+					},
+					401,
+				);
+
 			const canonical = canonicaliseDomain(c.req.param('domain'));
 			if (canonical.isErr())
 				return c.json(
@@ -187,13 +211,93 @@ export const brandRoutes = new OpenAPIHono<{ Bindings: Env }>()
 				);
 			}
 
-			await persist(response.value);
-			await putCached(c.env.CACHE, canonical.value, response.value);
-			await logExtraction(canonical.value, 'ok');
+			c.executionCtx.waitUntil(
+				persistAndCache(c.env.CACHE, canonical.value, response.value),
+			);
 
 			return c.json(response.value, 200);
 		},
 	);
+
+/**
+ * Gate `POST /refresh` behind a shared secret carried in the `Authorization`
+ * header (`Bearer <secret>`). Without this, the endpoint is a free
+ * outbound-fetch amplifier — any caller can force repeated scrapes of any
+ * domain.
+ *
+ * Returns `Err` when the configured `REFRESH_SECRET` is absent (endpoint
+ * effectively disabled), missing on the request, or doesn't match. The
+ * comparison is constant-time to keep secret length out of timing
+ * sidechannels.
+ *
+ * Replace with API keys + `RL_PUBLIC` once that work lands — see
+ * `plans/roadmap.md`.
+ */
+function authoriseRefresh(
+	header: string | undefined,
+	expected: string | undefined,
+): Result<true, { code: string; message: string }> {
+	if (!expected)
+		return Result.err({
+			code: 'refresh_disabled',
+			message: 'refresh is disabled — set REFRESH_SECRET to enable',
+		});
+
+	const presented = header?.startsWith('Bearer ') ? header.slice(7) : undefined;
+	if (!presented)
+		return Result.err({
+			code: 'unauthorized',
+			message: 'missing bearer token',
+		});
+
+	if (!constantTimeEqual(presented, expected))
+		return Result.err({
+			code: 'unauthorized',
+			message: 'invalid bearer token',
+		});
+
+	return Result.ok(true);
+}
+
+function constantTimeEqual(a: string, b: string): boolean {
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let i = 0; i < a.length; i++) {
+		diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+	}
+	return diff === 0;
+}
+
+/**
+ * Persist a fresh extraction to D1, populate the KV cache, and log the
+ * attempt. Each step is independently caught so a transient KV/D1 failure
+ * never bubbles into the client response — the fresh response has already
+ * been returned by the time this runs (via `ctx.waitUntil`).
+ *
+ * The audit-log write fires last and inside its own catch so we always have
+ * a record of the attempt even when persistence partially fails.
+ */
+async function persistAndCache(
+	kv: KVNamespace,
+	domain: string,
+	response: BrandResponse,
+): Promise<void> {
+	try {
+		await persist(response);
+	} catch (err) {
+		console.error('brandbear: persist failed', { domain, err });
+	}
+	try {
+		await putCached(kv, domain, response);
+	} catch (err) {
+		console.error('brandbear: cache write failed', { domain, err });
+	}
+	try {
+		await logExtraction(domain, 'ok');
+	} catch (err) {
+		console.error('brandbear: extraction log failed', { domain, err });
+	}
+}
 
 /**
  * Upsert a brand row from an extraction result.

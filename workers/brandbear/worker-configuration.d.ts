@@ -12,6 +12,7 @@ declare namespace Cloudflare {
 		METADATA: WorkerVersionMetadata;
 		BOT_CONTACT_EMAIL: "contact@brandbear.org";
 		PUBLIC_ORIGIN: "https://brandbear.org";
+		REFRESH_SECRET: string;
 	}
 }
 interface Env extends Cloudflare.Env {}

@@ -108,6 +108,59 @@ export async function fetchHtml(
 }
 
 /**
+ * Fetch a JSON document (e.g. a web app manifest) with our identifying UA and
+ * a hard byte cap.
+ *
+ * Mirrors {@link fetchHtml} but content-type-gates to `application/json` /
+ * `application/manifest+json` / `application/ld+json`. The spec serves web
+ * app manifests as `application/manifest+json`, which `fetchHtml`'s `html`/`xml`
+ * gate rejects — so the manifest pipeline needs its own entrypoint.
+ *
+ * @param url - Absolute URL to fetch.
+ * @param options.contactEmail - Surfaced in the `User-Agent`.
+ * @param options.timeoutMs - Per-request timeout; defaults to 10s.
+ *
+ * @returns `Ok` with body + final URL + status, or `Err` describing the failure mode.
+ */
+export async function fetchJson(
+	url: string,
+	options: { contactEmail: string; timeoutMs?: number } = {
+		contactEmail: 'noreply@example.com',
+	},
+): Promise<Result<FetchHtmlResult, FetchError>> {
+	const response = await safeFetch(url, {
+		headers: {
+			accept: 'application/manifest+json,application/json;q=0.9,*/*;q=0.1',
+			'accept-language': 'en-US,en;q=0.9',
+			'user-agent': userAgent(options.contactEmail),
+		},
+		redirect: 'follow',
+		timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+	});
+	if (response.isErr()) return Result.err(response.error);
+
+	const res = response.value;
+	const contentType = res.headers.get('content-type') ?? '';
+	if (!contentType.includes('json'))
+		return Result.err(
+			new WrongTypeError({
+				contentType,
+				expected: 'json',
+				url,
+			}),
+		);
+
+	const body = await readCapped(res, HTML_BYTE_CAP, url);
+	if (body.isErr()) return Result.err(body.error);
+
+	return Result.ok({
+		body: new TextDecoder('utf-8').decode(body.value),
+		finalUrl: res.url || url,
+		status: res.status,
+	});
+}
+
+/**
  * Fetch an asset (logo / icon / favicon) into memory.
  *
  * Delegates the network request to `safeFetch` and enforces the 2 MB byte

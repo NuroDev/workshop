@@ -9,6 +9,11 @@ const Params = z.object({
 	domain: z.string().min(1),
 });
 
+// Asset keys are deterministic: `brands/<domain>/<kind>/<sha256>.<ext>`. The
+// route param is a wildcard, so we have to validate the shape before handing
+// it to R2 — otherwise any caller could probe arbitrary object keys.
+const ASSET_KEY_PATTERN = /^brands\/[^/]+\/[a-z]+\/[\da-f]{64}\.[a-z]+$/;
+
 const Query = z.object({
 	kind: z.enum(['icon', 'logo', 'mark', 'symbol']).optional(),
 });
@@ -84,7 +89,7 @@ export const logoRoutes = new OpenAPIHono<{ Bindings: Env }>()
 		}),
 		async (c) => {
 			const key = c.req.param('key');
-			if (!key) return c.text('not found', 404);
+			if (!key || !ASSET_KEY_PATTERN.test(key)) return c.text('not found', 404);
 
 			const object = await c.env.ASSETS_BUCKET.get(key);
 			if (!object) return c.text('not found', 404);

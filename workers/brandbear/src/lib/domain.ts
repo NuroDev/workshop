@@ -10,6 +10,11 @@ const MIN_DOMAIN_LENGTH = 3;
 
 const LABEL_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 
+// A real TLD always begins with a letter, so the last label must too. This
+// rejects all-numeric inputs like `1.2.3.4` that would otherwise pass the
+// per-label syntax check and turn the worker into a fetcher against bare IPs.
+const TLD_PATTERN = /^[a-z]/;
+
 /**
  * Canonicalise a user-supplied domain string.
  *
@@ -78,6 +83,14 @@ export function canonicaliseDomain(input: string): Result<string, DomainError> {
 		}
 	}
 
+	const tld = labels[labels.length - 1] ?? '';
+	if (!TLD_PATTERN.test(tld)) {
+		return Result.err({
+			code: 'invalid_label',
+			message: `invalid TLD "${tld}"`,
+		});
+	}
+
 	return Result.ok(value);
 }
 
@@ -94,17 +107,26 @@ export function homepageUrl(canonical: string): string {
  * Resolve a possibly-relative URL against a homepage origin.
  *
  * Wraps `new URL(href, base)` with a try/catch so malformed inputs become
- * `null` instead of throwing.
+ * `null` instead of throwing, and rejects schemes outside the `http`/`https`
+ * allowlist. Without that filter, attacker-supplied `javascript:` or `data:`
+ * URIs would flow into `BrandResponse.logos[*].sourceUrl` / `ogImage` and any
+ * consumer rendering them as `<img src>` / `<a href>` would inherit the
+ * injection.
  *
  * @param base - Absolute URL to resolve against (typically the page URL).
  * @param href - Absolute or relative URL from the page.
  *
- * @returns Absolute URL string, or `null` if it cannot be parsed.
+ * @returns Absolute URL string, or `null` if it cannot be parsed or uses a
+ *   non-`http(s)` scheme.
  */
 export function resolveUrl(base: string, href: string): string | null {
+	let url: URL;
 	try {
-		return new URL(href, base).toString();
+		url = new URL(href, base);
 	} catch {
 		return null;
 	}
+
+	if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+	return url.toString();
 }

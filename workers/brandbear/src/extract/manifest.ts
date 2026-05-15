@@ -1,4 +1,5 @@
-import { fetchHtml } from '~/fetchers/http';
+import { fetchJson } from '~/fetchers/http';
+import { resolveUrl } from '~/lib/domain';
 import type { LogoCandidate } from '~/lib/types';
 
 interface ManifestIcon {
@@ -37,7 +38,7 @@ export async function extractManifest(
 		themeColor: null,
 	};
 
-	const result = await fetchHtml(manifestUrl, { contactEmail });
+	const result = await fetchJson(manifestUrl, { contactEmail });
 	if (result.isErr()) return empty;
 
 	let manifest: WebManifest;
@@ -49,7 +50,7 @@ export async function extractManifest(
 
 	const logos = new Array<LogoCandidate>();
 	for (const icon of manifest.icons ?? []) {
-		const sourceUrl = absolute(manifestUrl, icon.src);
+		const sourceUrl = resolveUrl(manifestUrl, icon.src);
 		if (!sourceUrl) continue;
 
 		logos.push({
@@ -68,14 +69,6 @@ export async function extractManifest(
 		name: (manifest.name ?? manifest.short_name)?.trim() ?? null,
 		themeColor: normaliseHex(manifest.theme_color),
 	};
-}
-
-function absolute(base: string, href: string): string | null {
-	try {
-		return new URL(href, base).toString();
-	} catch {
-		return null;
-	}
 }
 
 function formatFromType(type: string | undefined): LogoCandidate['format'] {
@@ -128,9 +121,5 @@ export function findManifestLink(html: string, baseUrl: string): string | null {
 	const href = matchB[1];
 	if (!href) return null;
 
-	try {
-		return new URL(href, baseUrl).toString();
-	} catch {
-		return null;
-	}
+	return resolveUrl(baseUrl, href);
 }

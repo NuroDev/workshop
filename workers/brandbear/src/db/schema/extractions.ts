@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { EXTRACTION_METHODS } from '~/lib/types';
 
 export const extractions = sqliteTable(
 	'extractions',
@@ -11,7 +12,7 @@ export const extractions = sqliteTable(
 		}),
 		id: text('id').primaryKey(),
 		source: text('source', {
-			enum: ['cache', 'render', 'static'],
+			enum: EXTRACTION_METHODS,
 		}).notNull(),
 		startedAt: integer('started_at', {
 			mode: 'timestamp',

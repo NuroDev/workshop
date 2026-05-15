@@ -63,6 +63,21 @@ export async function runStaticExtraction(
 		});
 	}
 
+	// OG / Twitter card images are often the only logo signal on sites that
+	// don't declare an explicit icon `<link>` — push them in as logo
+	// candidates so `pickLogos` can score them alongside everything else.
+	for (const url of [meta.ogImage, meta.twitterImage]) {
+		if (!url) continue;
+		candidates.push({
+			format: formatFromUrl(url),
+			height: null,
+			kind: 'logo',
+			sizesHint: null,
+			sourceUrl: url,
+			width: null,
+		});
+	}
+
 	const logos = pickLogos(candidates);
 	const themeColor = manifest.themeColor ?? meta.themeColor ?? null;
 	const name = jsonLd.name ?? meta.name ?? manifest.name ?? null;
@@ -100,6 +115,16 @@ export async function runStaticExtraction(
 	};
 
 	return Result.ok(response);
+}
+
+function formatFromUrl(url: string): LogoCandidate['format'] {
+	const lower = url.toLowerCase().split(/[?#]/)[0] ?? '';
+	if (lower.endsWith('.svg')) return 'svg';
+	if (lower.endsWith('.png')) return 'png';
+	if (lower.endsWith('.webp')) return 'webp';
+	if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'jpg';
+	if (lower.endsWith('.ico')) return 'ico';
+	return null;
 }
 
 function scoreQuality(args: {

@@ -29,6 +29,11 @@ describe('canonicaliseDomain', () => {
 		expect(result.isErr()).toBe(true);
 	});
 
+	it('rejects bare IPv4 addresses', () => {
+		const result = canonicaliseDomain('1.2.3.4');
+		expect(result.isErr()).toBe(true);
+	});
+
 	it('accepts hyphenated labels', () => {
 		const result = canonicaliseDomain('foo-bar.example.co.uk');
 		expect(result.isOk()).toBe(true);

@@ -24,8 +24,20 @@ export type LogoFormat = z.infer<typeof LogoFormatSchema>;
 export const QualitySchema = z.enum(['high', 'low', 'medium']);
 export type Quality = z.infer<typeof QualitySchema>;
 
-export const ExtractionSourceSchema = z.enum(['cache', 'fresh', 'render', 'static']);
-export type ExtractionSource = z.infer<typeof ExtractionSourceSchema>;
+// How an extraction row was produced — the pipeline that actually ran. Used
+// in the D1 `extractions.source` audit column. Distinct from
+// {@link BrandResponseSourceSchema} below, which records whether a *response*
+// was served from cache or freshly extracted.
+export const EXTRACTION_METHODS = ['render', 'static'] as const;
+export const ExtractionMethodSchema = z.enum(EXTRACTION_METHODS);
+export type ExtractionMethod = z.infer<typeof ExtractionMethodSchema>;
+
+// Whether a `BrandResponse` was served from the hot cache or just extracted.
+// Persisted as a response field only; the D1 audit log never records `cache`
+// because a cache hit doesn't produce an extraction row.
+export const BRAND_RESPONSE_SOURCES = ['cache', 'fresh'] as const;
+export const BrandResponseSourceSchema = z.enum(BRAND_RESPONSE_SOURCES);
+export type BrandResponseSource = z.infer<typeof BrandResponseSourceSchema>;
 
 export const BrandAssetSchema = z.object({
 	format: LogoFormatSchema,
@@ -78,7 +90,7 @@ export const BrandResponseSchema = z.object({
 	name: z.string().nullable(),
 	quality: QualitySchema,
 	socials: z.array(BrandSocialSchema),
-	source: z.enum(['cache', 'fresh']),
+	source: BrandResponseSourceSchema,
 });
 export type BrandResponse = z.infer<typeof BrandResponseSchema>;
 

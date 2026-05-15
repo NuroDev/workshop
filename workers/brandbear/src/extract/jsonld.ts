@@ -1,3 +1,4 @@
+import { resolveUrl } from '~/lib/domain';
 import type { BrandSocial } from '~/lib/types';
 
 import { classifySocial } from './socials';
@@ -56,9 +57,9 @@ export function extractJsonLd(html: string, baseUrl: string): JsonLdResult {
 			if (!result.logoUrl) {
 				const logo = node.logo;
 				if (typeof logo === 'string') {
-					result.logoUrl = absolute(baseUrl, logo);
+					result.logoUrl = resolveUrl(baseUrl, logo);
 				} else if (isObject(logo) && typeof logo.url === 'string') {
-					result.logoUrl = absolute(baseUrl, logo.url);
+					result.logoUrl = resolveUrl(baseUrl, logo.url);
 				}
 			}
 
@@ -110,12 +111,4 @@ function normaliseType(value: unknown): Set<string> {
 
 function isObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function absolute(base: string, href: string): string | null {
-	try {
-		return new URL(href, base).toString();
-	} catch {
-		return null;
-	}
 }

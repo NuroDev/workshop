@@ -1,3 +1,4 @@
+import { resolveUrl } from '~/lib/domain';
 import type { LogoCandidate, SocialKind } from '~/lib/types';
 
 import { classifySocial } from './socials';
@@ -81,14 +82,14 @@ export async function extractHtmlMeta(
 				}
 
 				if (property === 'og:image' && !result.ogImage) {
-					result.ogImage = absolute(baseUrl, content);
+					result.ogImage = resolveUrl(baseUrl, content);
 				}
 
 				if (
 					(name === 'twitter:image' || name === 'twitter:image:src') &&
 					!result.twitterImage
 				) {
-					result.twitterImage = absolute(baseUrl, content);
+					result.twitterImage = resolveUrl(baseUrl, content);
 				}
 			},
 		})
@@ -98,7 +99,7 @@ export async function extractHtmlMeta(
 				const href = element.getAttribute('href');
 				if (!href) return;
 
-				const absHref = absolute(baseUrl, href);
+				const absHref = resolveUrl(baseUrl, href);
 				if (!absHref) return;
 
 				if (rel.includes('apple-touch-icon')) {
@@ -141,7 +142,7 @@ export async function extractHtmlMeta(
 			element(element): void {
 				const href = element.getAttribute('href');
 				if (!href) return;
-				const abs = absolute(baseUrl, href);
+				const abs = resolveUrl(baseUrl, href);
 				if (!abs) return;
 
 				const classified = classifySocial(abs);
@@ -220,14 +221,6 @@ function stemFromUrl(baseUrl: string): string {
 		return firstLabel;
 	} catch {
 		return '';
-	}
-}
-
-function absolute(base: string, href: string): string | null {
-	try {
-		return new URL(href, base).toString();
-	} catch {
-		return null;
 	}
 }
 
