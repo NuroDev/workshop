@@ -54,7 +54,7 @@
 		"drizzle-kit": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
-		"vite": "^8.0.12",
+		"vite": "catalog:",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	}
