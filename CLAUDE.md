@@ -6,17 +6,17 @@ Bun + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust libra
 
 All scripts run via `bun run <script>` from the repo root.
 
-| Command                   | Description                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| `bun run build`           | Build all packages via Turborepo                                                   |
-| `bun run cf-typegen`      | Generate Cloudflare Worker type definitions                                        |
-| `bun run check`           | Format check (oxfmt) + lint (oxlint)                                               |
-| `bun run dev`             | Run dev servers for all packages                                                   |
-| `bun run format`          | Auto-format with oxfmt                                                             |
-| `bun run lint`            | Auto-fix lint issues with oxlint                                                   |
-| `bun run test`            | Run tests via Vitest                                                               |
-| `bun run typecheck`       | TypeScript type checking across all packages                                       |
-| `bun run deploy:<worker>` | Deploy a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
+| Command                   | Description                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `bun run build`           | Build all packages via Turborepo                                                                |
+| `bun run cf-typegen`      | Generate Cloudflare Worker type definitions                                                     |
+| `bun run check`           | Format check (oxfmt) + lint (oxlint)                                                            |
+| `bun run dev`             | Run dev servers for all packages                                                                |
+| `bun run format`          | Auto-format with oxfmt                                                                          |
+| `bun run lint`            | Auto-fix lint issues with oxlint                                                                |
+| `bun run test`            | Run tests via Vitest                                                                            |
+| `bun run typecheck`       | TypeScript type checking across all packages                                                    |
+| `bun run deploy:<worker>` | Deploy a specific worker (`brandbear`, `foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
 
 Each worker and package has its own `CLAUDE.md` — read that first when working inside one.
 

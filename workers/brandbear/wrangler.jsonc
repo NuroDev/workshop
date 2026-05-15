@@ -1,0 +1,55 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "brandbear",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-05-14",
+	"compatibility_flags": ["nodejs_compat"],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "brandbear-data",
+			// Replace with the id printed by `wrangler d1 create brandbear-data`.
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "src/db/migrations",
+		},
+	],
+	"dev": {
+		"generate_types": true,
+	},
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			// Replace with the id printed by `wrangler kv namespace create brandbear-cache`.
+			"id": "00000000000000000000000000000000",
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"preview_urls": true,
+	"r2_buckets": [
+		{
+			"binding": "ASSETS_BUCKET",
+			"bucket_name": "brandbear-assets",
+		},
+	],
+	"secrets": {
+		"required": [],
+	},
+	"triggers": {
+		"crons": [],
+	},
+	"vars": {
+		"BOT_CONTACT_EMAIL": "contact@brandbear.org",
+		"PUBLIC_ORIGIN": "https://brandbear.org",
+	},
+	"version_metadata": {
+		"binding": "METADATA",
+	},
+}

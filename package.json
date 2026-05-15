@@ -47,6 +47,7 @@
 	},
 	"scripts": {
 		"build": "turbo run build",
+		"build:brandbear": "turbo run --filter '@workers/brandbear' build",
 		"build:foundation": "turbo run --filter '@workers/foundation' build",
 		"build:ios-app-landing": "turbo run --filter '@workers/ios-app-landing' build",
 		"build:pds": "turbo run --filter '@workers/pds' build",
@@ -55,6 +56,7 @@
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
 		"check": "oxfmt --check && oxlint",
+		"deploy:brandbear": "wrangler deploy --cwd ./workers/brandbear/",
 		"deploy:foundation": "wrangler deploy --cwd ./workers/foundation/",
 		"deploy:ios-app-landing": "wrangler deploy --cwd ./workers/ios-app-landing/",
 		"deploy:pds": "wrangler deploy --cwd ./workers/pds/",
@@ -66,6 +68,7 @@
 		"test": "vitest run",
 		"test:rust": "turbo run --filter '@crates/*' test",
 		"typecheck": "turbo run typecheck",
+		"versions:brandbear": "wrangler versions upload --cwd ./workers/brandbear/",
 		"versions:foundation": "wrangler versions upload --cwd ./workers/foundation/",
 		"versions:ios-app-landing": "wrangler versions upload --cwd ./workers/ios-app-landing/",
 		"versions:pds": "wrangler versions upload --cwd ./workers/pds/",
