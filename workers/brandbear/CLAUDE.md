@@ -22,6 +22,10 @@ Public origin (planned): `brandbear.org`.
 - **The `database_id` and KV `id` in `wrangler.jsonc` are placeholders** —
   run `wrangler d1 create brandbear-data` and `wrangler kv namespace create
 brandbear-cache` and paste the returned ids in before any non-local deploy.
+- **`REFRESH_SECRET` is a required secret.** `POST /v1/brands/:domain/refresh`
+  returns `401 refresh_disabled` until it's set (locally in `.env`, remotely
+  via `wrangler secret put REFRESH_SECRET`). Stop-gap until API keys land —
+  see `plans/decisions.md` (2026-05-15 hardening pass).
 
 ## Quick commands
 

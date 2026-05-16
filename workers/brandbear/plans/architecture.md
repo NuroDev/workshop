@@ -315,12 +315,14 @@ flowchart LR
 
 ## Environment / secrets
 
-| Name                 | Where                   | Notes                         |
-| -------------------- | ----------------------- | ----------------------------- |
-| `API_KEY_SALT`       | `wrangler.jsonc` secret | HMAC salt for API key hashing |
-| `BOT_CONTACT_EMAIL`  | `wrangler.jsonc` vars   | Surfaced in UA / `/bot` page  |
-| `AI_GATEWAY_ID`      | `wrangler.jsonc` vars   | AI Gateway routing target     |
-| `ENRICHMENT_ENABLED` | `wrangler.jsonc` vars   | Flag for the AI step          |
+| Name                 | Where                   | Notes                                                                                                                            |
+| -------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `REFRESH_SECRET`     | `wrangler.jsonc` secret | Bearer token gating `POST /v1/brands/:domain/refresh`. Stop-gap until API keys + `RL_PUBLIC` land. Without it the endpoint 401s. |
+| `API_KEY_SALT`       | `wrangler.jsonc` secret | HMAC salt for API key hashing (not yet wired)                                                                                    |
+| `BOT_CONTACT_EMAIL`  | `wrangler.jsonc` vars   | Surfaced in UA / `/bot` page                                                                                                     |
+| `PUBLIC_ORIGIN`      | `wrangler.jsonc` vars   | Customer-facing origin, e.g. `https://brandbear.org` — used to build asset URLs                                                  |
+| `AI_GATEWAY_ID`      | `wrangler.jsonc` vars   | AI Gateway routing target (not yet wired)                                                                                        |
+| `ENRICHMENT_ENABLED` | `wrangler.jsonc` vars   | Flag for the AI step (not yet wired)                                                                                             |
 
 ## Path alias
 
