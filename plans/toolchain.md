@@ -15,7 +15,7 @@ Run any script with `bun run <script>`.
 
 ## Monorepo orchestrator — Turborepo
 
-- **Version**: `turbo@2.9.12`
+- **Version**: `turbo@2.9.14`
 - **Config**: `turbo.json`
 - **Cache TTL**: 7 days
 
@@ -60,7 +60,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 - **Version**: `vitest@^4.1.5` (catalog)
 - **Coverage**: `@vitest/coverage-v8@^4.1.5` (catalog)
-- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.16.3` runs Worker tests in Miniflare with the real Workers runtime (not Node)
+- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.16.5` runs Worker tests in Miniflare with the real Workers runtime (not Node)
 - **Packages**: tests run in Node via Vitest's default pool
 - **HTTP mocking**: `msw@^2.14.5`
 - **Root config**: `vitest.config.ts`
@@ -75,7 +75,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Cloudflare — wrangler
 
-- **Version**: `wrangler@^4.90.0` (catalog)
+- **Version**: `wrangler@^4.91.0` (catalog)
 - **Config format**: `wrangler.jsonc` per worker
 - **Generated types**: `worker-configuration.d.ts` via `bun run cf-typegen`
 - **Local secrets**: `.dev.vars` (templated by `.dev.vars.example`)
@@ -84,7 +84,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Vite plugin — `@cloudflare/vite-plugin`
 
-- **Version**: `^1.36.3` (catalog)
+- **Version**: `^1.37.0` (catalog)
 - Used by Workers that ship a frontend (e.g. with TailwindCSS)
 
 ## Tailwind
@@ -96,8 +96,8 @@ UI mode: `stream` (parallel logs interleaved).
 
 All Astro deps live in the `astro` named catalog (`catalog:astro`) so the framework, its plugins, and Vite move together — Astro 6 doesn't support Vite 8, so Vite is pinned alongside it rather than in the default catalog.
 
-- **Version**: `astro@^6.3.1`
-- **Cloudflare adapter**: `@astrojs/cloudflare@^13.5.0`
+- **Version**: `astro@^6.3.3`
+- **Cloudflare adapter**: `@astrojs/cloudflare@^13.5.1`
 - **Type checker**: `@astrojs/check@^0.9.9`
 - **Compiler**: `@astrojs/compiler-rs@^0.1.10`
 - **Vite**: `vite@^7.3.2` — peer-pinned to Astro
