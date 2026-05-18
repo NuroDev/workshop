@@ -154,6 +154,13 @@ const GatewayDispatchPayloadSchema = z.discriminatedUnion('t', [
 	DispatchResumedSchema,
 ]);
 
+const GatewayHeartbeatPayloadSchema = z.object({
+	d: z.number().nullable(),
+	op: z.literal(GatewayOpcodes.Heartbeat),
+	s: z.null(),
+	t: z.null(),
+});
+
 const GatewayHeartbeatAcknowledgePayloadSchema = z.object({
 	d: z.null(),
 	op: z.literal(GatewayOpcodes.HeartbeatAck),
@@ -185,6 +192,7 @@ const GatewayReconnectPayloadSchema = z.object({
 
 const GatewayPayloadSchema = z.discriminatedUnion('op', [
 	GatewayDispatchPayloadSchema,
+	GatewayHeartbeatPayloadSchema,
 	GatewayHeartbeatAcknowledgePayloadSchema,
 	GatewayHelloPayloadSchema,
 	GatewayInvalidSessionPayloadSchema,

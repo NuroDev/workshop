@@ -202,6 +202,26 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 							);
 							break;
 						}
+						case GatewayOpcodes.Heartbeat: {
+							log.info(
+								'Received `Heartbeat` request, sending immediate heartbeat',
+							);
+
+							this._socket?.send(
+								JSON.stringify({
+									d: this._lastSequence,
+									op: GatewayOpcodes.Heartbeat,
+								} satisfies GatewaySendPayload),
+							);
+
+							// Reset the regular heartbeat cadence
+							if (this._heartbeatInterval)
+								await this.ctx.storage.setAlarm(
+									Date.now() + this._heartbeatInterval,
+								);
+
+							break;
+						}
 						case GatewayOpcodes.HeartbeatAck: {
 							log.info('Received `HeartbeatAck` event');
 							break;
