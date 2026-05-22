@@ -14,6 +14,16 @@ Format:
 
 ---
 
+## 2026-05-23 — Pin Node 24 for Workers Builds via `.node-version` (post-pnpm `unrun` regression)
+
+**Context**: After the Bun → pnpm switch, the workers that build a `tsdown` workspace package in CI (`foundation` → `@workers/utils`, `site` → `@discord/listener`, `valor` → `@result/fetch` + `@vlr-gg/*` + `@workers/utils`) started failing to deploy with `Failed to import module "unrun"`. The workers that don't build a tsdown package (`pds`, `ios-app-landing`) deployed fine. This is the same tsdown-0.22 / native-TS issue as the 2026-05-13 entry, which we thought was solved by pinning `engines.node` to `^24`.
+
+**Decision**: Add a repo-root `.node-version` file pinning Node `24`. Correcting the 2026-05-13 entry: **Cloudflare Workers Builds does not read `engines.node`** — it defaults to Node 22.16.0 and only honours `.nvmrc` / `.node-version` files or the `NODE_VERSION` build variable. The earlier builds were green not because of `engines.node` but because Cloudflare detected the Bun lockfile and ran the build _with Bun_, which executes `.ts` config files natively and never touches Node's TS loader. Switching to pnpm dropped the builds onto plain Node 22.16, which lacks unflagged TS stripping, so tsdown fell back to the (uninstalled) `unrun` loader. `engines.node: "^24"` stays in `package.json` as local-dev/intent documentation, but `.node-version` is what actually fixes the build environment.
+
+**Consequences**: All Workers Builds now run on Node 24, matching local dev. If Cloudflare's per-worker _root directory_ turns out not to pick up the repo-root `.node-version`, the fallback is a `NODE_VERSION=24` build variable on each affected Worker (dashboard → Settings → Build). Re-deploy the three failing workers to pick up the change.
+
+---
+
 ## 2026-05-22 — Switch package manager from Bun to pnpm
 
 **Context**: The monorepo used Bun as its package manager (`packageManager: bun@1.3.14`). We decided to standardise on pnpm instead.

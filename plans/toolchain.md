@@ -75,7 +75,10 @@ UI mode: `stream` (parallel logs interleaved).
 - **Version**: `tsdown@^0.22.0` (catalog)
 - Used for everything in `packages/` that publishes to npm
 - Each package has its own `tsdown.config.ts` (or relies on package.json fields)
-- `tsdown@0.22.0` dropped its bundled config loader (`unrun`) and now relies on the host runtime's native TypeScript support to load `tsdown.config.ts`. The root `package.json` pins `engines.node` to `^24` so CI environments (e.g. Cloudflare Workers Builds) provision a Node version with native TS stripping enabled by default — avoiding the need to add `unrun` (or `tsx`) as an explicit dep in every package
+- `tsdown@0.22.0` dropped its bundled config loader (`unrun`) and now relies on the host runtime's native TypeScript support to load `tsdown.config.ts`. This needs Node 24+ (unflagged TS stripping); on older Node, tsdown falls back to the uninstalled `unrun` loader and the build dies with `Failed to import module "unrun"`. Two pins keep this working:
+    - **`.node-version`** (repo root) = `24` — Cloudflare Workers Builds reads this (it defaults to Node 22.16 and does **not** read `engines.node`). This is what fixes CI builds.
+    - **`engines.node: "^24"`** in root `package.json` — documents the requirement for local dev / contributors.
+    - See the 2026-05-23 decision for why Bun previously masked this (it ran the build natively, bypassing Node's TS loader).
 
 ## Cloudflare — wrangler
 
