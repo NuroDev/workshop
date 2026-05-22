@@ -119,8 +119,8 @@ If `$ARGUMENTS` is empty, ask the user for the worker name.
     });
     ```
 
-7. Run `bun install` to link the new workspace.
+7. Run `pnpm install` to link the new workspace.
 
-8. Run `bunx wrangler types` in the new worker directory to generate `worker-configuration.d.ts`.
+8. Run `pnpm exec wrangler types` in the new worker directory to generate `worker-configuration.d.ts`.
 
 9. Create a minimal `CLAUDE.md` describing the worker's purpose.

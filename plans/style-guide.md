@@ -35,7 +35,7 @@ Notable rules:
 - **`no-shadow`**: error
 - **`prefer-template`**: warn
 
-Run `bun run check` to verify; `bun run format` and `bun run lint` to auto-fix.
+Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 
 ## Naming
 

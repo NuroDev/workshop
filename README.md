@@ -1,15 +1,15 @@
 # Workshop
 
-Bun + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust packages.
+pnpm + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust packages.
 
 ## Setup
 
 ```bash
 # Install dependencies
-bun install
+pnpm install
 ```
 
-Requires [Bun](https://bun.sh/) v1.3.10+.
+Requires [pnpm](https://pnpm.io/) 10+ and Node `^24`. The pinned pnpm version is provisioned automatically by [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`).
 
 ## Project Structure
 
@@ -37,25 +37,25 @@ workshop/
 
 ## Commands
 
-| Command                     | Description                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| `bun run build`             | Build all packages via Turborepo                                                  |
-| `bun run build:<worker>`    | Build a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
-| `bun run build:rust`        | Build Rust crates                                                                 |
-| `bun run cf-typegen`        | Generate Cloudflare Worker type definitions                                       |
-| `bun run check`             | Format check (oxfmt) + lint (oxlint)                                              |
-| `bun run deploy:<worker>`   | Deploy a specific worker via Wrangler                                             |
-| `bun run dev`               | Run dev servers for all packages                                                  |
-| `bun run format`            | Auto-format with oxfmt                                                            |
-| `bun run lint`              | Auto-fix lint issues with oxlint                                                  |
-| `bun run test`              | Run tests with Vitest                                                             |
-| `bun run test:rust`         | Run Rust crate tests                                                              |
-| `bun run typecheck`         | TypeScript type checking across all packages                                      |
-| `bun run versions:<worker>` | Upload a new Wrangler version for a worker without deploying                      |
+| Command                  | Description                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `pnpm build`             | Build all packages via Turborepo                                                  |
+| `pnpm build:<worker>`    | Build a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
+| `pnpm build:rust`        | Build Rust crates                                                                 |
+| `pnpm cf-typegen`        | Generate Cloudflare Worker type definitions                                       |
+| `pnpm check`             | Format check (oxfmt) + lint (oxlint)                                              |
+| `pnpm deploy:<worker>`   | Deploy a specific worker via Wrangler                                             |
+| `pnpm dev`               | Run dev servers for all packages                                                  |
+| `pnpm format`            | Auto-format with oxfmt                                                            |
+| `pnpm lint`              | Auto-fix lint issues with oxlint                                                  |
+| `pnpm test`              | Run tests with Vitest                                                             |
+| `pnpm test:rust`         | Run Rust crate tests                                                              |
+| `pnpm typecheck`         | TypeScript type checking across all packages                                      |
+| `pnpm versions:<worker>` | Upload a new Wrangler version for a worker without deploying                      |
 
 ## Toolchain
 
-- **Package manager** — [Bun](https://bun.sh/)
+- **Package manager** — [pnpm](https://pnpm.io/)
 - **Monorepo** — [Turborepo](https://turbo.build/)
 - **Languages** — [TypeScript](https://www.typescriptlang.org/) (strict mode), Rust
 - **Formatter** — [oxfmt](https://oxc.rs/)

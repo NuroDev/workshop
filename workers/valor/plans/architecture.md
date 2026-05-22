@@ -52,7 +52,7 @@ Both embeds use the VLR.gg author block (event logo + name), brand colour `0xfe5
 
 ## Cloudflare bindings
 
-Defined in `wrangler.jsonc`, typed in `worker-configuration.d.ts` (regenerate with `bun run cf-typegen` after binding changes):
+Defined in `wrangler.jsonc`, typed in `worker-configuration.d.ts` (regenerate with `pnpm cf-typegen` after binding changes):
 
 - `DISCORD_WEBHOOK_URL` — required secret (declared under `secrets.required`).
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow` (workflow name `valor-match-tracker`, `limits.steps: 25000`).

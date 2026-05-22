@@ -24,7 +24,7 @@ Once your domain is active in Cloudflare, you're ready to proceed with the setup
 ### 1. Install dependencies
 
 ```bash
-bun install
+pnpm install
 ```
 
 ### 2. Configure the PDS
@@ -32,7 +32,7 @@ bun install
 Run the setup wizard if not already done:
 
 ```bash
-bun pds init
+pnpm pds init
 ```
 
 This prompts for:
@@ -46,7 +46,7 @@ The wizard generates cryptographic keys and writes configuration to `.dev.vars` 
 ### 3. Run locally
 
 ```bash
-bun run dev
+pnpm dev
 ```
 
 The PDS is now running at http://localhost:5173. Test it with:
@@ -63,7 +63,7 @@ When running `pds init`, answer "Yes" when asked if you want to deploy to Cloudf
 Then deploy the worker:
 
 ```bash
-bun run deploy
+pnpm deploy
 ```
 
 Finally, configure DNS to point your domain to the worker.
@@ -75,7 +75,7 @@ To move an existing Bluesky account from bsky.social or another PDS:
 ### Step 1: Configure for migration
 
 ```bash
-bun pds init
+pnpm pds init
 # Answer "Yes" when asked about migrating an existing account
 ```
 
@@ -84,8 +84,8 @@ This detects your existing account, generates new signing keys, and configures t
 ### Step 2: Deploy and transfer data
 
 ```bash
-bun run deploy                  # Deploy the worker
-bun pds migrate                 # Transfer data from source PDS
+pnpm deploy                  # Deploy the worker
+pnpm pds migrate                 # Transfer data from source PDS
 ```
 
 The migrate command downloads the repository (posts, follows, likes) and all images/videos from the current PDS. If interrupted, run it again to resume.
@@ -93,7 +93,7 @@ The migrate command downloads the repository (posts, follows, likes) and all ima
 ### Step 3: Update your identity
 
 ```bash
-bun pds identity
+pnpm pds identity
 ```
 
 This updates your DID document to point to your new PDS. You'll need to:
@@ -104,7 +104,7 @@ This updates your DID document to point to your new PDS. You'll need to:
 ### Step 4: Activate the account
 
 ```bash
-bun pds activate
+pnpm pds activate
 ```
 
 This enables writes on your new PDS. Your account is now live.
@@ -112,7 +112,7 @@ This enables writes on your new PDS. Your account is now live.
 ### Step 5: Verify the migration
 
 ```bash
-bun pds status
+pnpm pds status
 ```
 
 Check that the account is active and your handle resolves correctly.
@@ -120,29 +120,29 @@ Check that the account is active and your handle resolves correctly.
 ### Full command sequence
 
 ```bash
-bun pds init                    # Configure + deploy secrets (answer "Yes" to deploy)
-bun run deploy                  # Deploy the worker
-bun pds migrate                 # Transfer data from source PDS
-bun pds identity                # Update DID document (requires email)
-bun pds activate                # Enable writes
-bun pds status                  # Verify everything is working
+pnpm pds init                    # Configure + deploy secrets (answer "Yes" to deploy)
+pnpm deploy                  # Deploy the worker
+pnpm pds migrate                 # Transfer data from source PDS
+pnpm pds identity                # Update DID document (requires email)
+pnpm pds activate                # Enable writes
+pnpm pds status                  # Verify everything is working
 ```
 
 ## CLI Commands
 
-| Command                   | Description                                              |
-| ------------------------- | -------------------------------------------------------- |
-| `bun pds init`            | Interactive setup wizard (prompts for Cloudflare deploy) |
-| `bun pds migrate`         | Transfer account from source PDS                         |
-| `bun pds migrate --clean` | Reset and re-import data                                 |
-| `bun pds identity`        | Update DID document to point to new PDS                  |
-| `bun pds activate`        | Enable writes (go live)                                  |
-| `bun pds deactivate`      | Disable writes (for re-import)                           |
-| `bun pds status`          | Check account and repository status                      |
-| `bun pds passkey add`     | Register a passkey for passwordless login                |
-| `bun pds secret key`      | Generate new signing keypair                             |
-| `bun pds secret jwt`      | Generate new JWT secret                                  |
-| `bun pds secret password` | Set account password                                     |
+| Command                    | Description                                              |
+| -------------------------- | -------------------------------------------------------- |
+| `pnpm pds init`            | Interactive setup wizard (prompts for Cloudflare deploy) |
+| `pnpm pds migrate`         | Transfer account from source PDS                         |
+| `pnpm pds migrate --clean` | Reset and re-import data                                 |
+| `pnpm pds identity`        | Update DID document to point to new PDS                  |
+| `pnpm pds activate`        | Enable writes (go live)                                  |
+| `pnpm pds deactivate`      | Disable writes (for re-import)                           |
+| `pnpm pds status`          | Check account and repository status                      |
+| `pnpm pds passkey add`     | Register a passkey for passwordless login                |
+| `pnpm pds secret key`      | Generate new signing keypair                             |
+| `pnpm pds secret jwt`      | Generate new JWT secret                                  |
+| `pnpm pds secret password` | Set account password                                     |
 
 Add `--dev` to target your local development server instead of production.
 
@@ -202,7 +202,7 @@ dig TXT _atproto.alice.example.com
 
 ### "PDS not responding"
 
-Ensure the worker is deployed (`bun run deploy`) or the dev server is running (`bun run dev`).
+Ensure the worker is deployed (`pnpm deploy`) or the dev server is running (`pnpm dev`).
 
 ### "Failed to resolve handle"
 
@@ -215,8 +215,8 @@ Check the handle configuration:
 
 If migration fails partway through:
 
-- Run `bun pds migrate` again to resume from where you left off
-- Use `bun pds migrate --clean` to start fresh (only on deactivated accounts)
+- Run `pnpm pds migrate` again to resume from where you left off
+- Use `pnpm pds migrate --clean` to start fresh (only on deactivated accounts)
 
 ## Resources
 

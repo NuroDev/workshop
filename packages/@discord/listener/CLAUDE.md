@@ -4,15 +4,15 @@
 
 ## Commands
 
-| Command                 | Description              |
-| ----------------------- | ------------------------ |
-| `bun run build`         | Build with tsdown        |
-| `bun run dev`           | Build in watch mode      |
-| `bun run test`          | Run tests with Vitest    |
-| `bun run test:coverage` | Run tests with coverage  |
-| `bun run typecheck`     | TypeScript type checking |
+| Command              | Description              |
+| -------------------- | ------------------------ |
+| `pnpm build`         | Build with tsdown        |
+| `pnpm dev`           | Build in watch mode      |
+| `pnpm test`          | Run tests with Vitest    |
+| `pnpm test:coverage` | Run tests with coverage  |
+| `pnpm typecheck`     | TypeScript type checking |
 
-Run a single test file: `bunx vitest run __tests__/foo.test.ts`.
+Run a single test file: `pnpm exec vitest run __tests__/foo.test.ts`.
 
 ## Critical rules
 

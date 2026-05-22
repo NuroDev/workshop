@@ -1,6 +1,6 @@
 {
 	// AT Protocol PDS on Cloudflare Workers
-	// Run `bun pds init` to configure, or `bun pds init --production` to deploy secrets
+	// Run `pnpm pds init` to configure, or `pnpm pds init --production` to deploy secrets
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "pds",
 	"main": "src/index.ts",

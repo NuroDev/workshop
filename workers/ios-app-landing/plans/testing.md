@@ -19,7 +19,7 @@ end-to-end validation.
 ## Coverage scope
 
 `src/utils/**/*.ts`. Pages, layouts, and components are visual and best
-validated by running `bun run dev` and comparing against the reference
+validated by running `pnpm dev` and comparing against the reference
 screenshots; the worker entrypoint is just the Astro adapter handler,
 not worth unit-testing.
 
@@ -30,7 +30,7 @@ not worth unit-testing.
 
 ## Running
 
-| Command              | What it does |
-| -------------------- | ------------ |
-| `bun run test`       | One-shot run |
-| `bun run test:watch` | Watch mode   |
+| Command           | What it does |
+| ----------------- | ------------ |
+| `pnpm test`       | One-shot run |
+| `pnpm test:watch` | Watch mode   |

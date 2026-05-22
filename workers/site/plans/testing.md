@@ -27,5 +27,5 @@ Consequence: Durable Objects (`Dora`, `Universe`) and the worker entrypoint are 
 
 ## Commands
 
-- `bun run test` — single run.
-- `bun run test:watch` — watch mode.
+- `pnpm test` — single run.
+- `pnpm test:watch` — watch mode.

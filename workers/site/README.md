@@ -7,19 +7,19 @@ Personal portfolio and blog built with [Astro 6](https://astro.build), [Preact](
 ## Setup
 
 ```bash
-bun install
+pnpm install
 ```
 
 ## Commands
 
-| Command              | Action                                                      |
-| :------------------- | :---------------------------------------------------------- |
-| `bun run dev`        | Start Astro dev server at `localhost:4321`                  |
-| `bun run build`      | Build production site to `./dist/`                          |
-| `bun run preview`    | Preview the production build locally                        |
-| `bun run deploy`     | Deploy to Cloudflare Workers via wrangler                   |
-| `bun run check`      | Type-check Astro files                                      |
-| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts` from wrangler config |
+| Command           | Action                                                      |
+| :---------------- | :---------------------------------------------------------- |
+| `pnpm dev`        | Start Astro dev server at `localhost:4321`                  |
+| `pnpm build`      | Build production site to `./dist/`                          |
+| `pnpm preview`    | Preview the production build locally                        |
+| `pnpm deploy`     | Deploy to Cloudflare Workers via wrangler                   |
+| `pnpm check`      | Type-check Astro files                                      |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` from wrangler config |
 
 ## Project Structure
 

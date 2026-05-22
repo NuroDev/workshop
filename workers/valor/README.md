@@ -7,7 +7,7 @@ This is **not** an HTTP API — there are no routes and no fetch handler. The wo
 ## Setup
 
 ```bash
-bun install
+pnpm install
 ```
 
 Create `.env` in this directory with the Discord webhook URL to use locally:
@@ -20,16 +20,16 @@ For production: `wrangler secret put DISCORD_WEBHOOK_URL`.
 
 ## Commands
 
-| Command              | Action                                                       |
-| :------------------- | :----------------------------------------------------------- |
-| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` |
-| `bun run deploy`     | Deploy to Cloudflare Workers via wrangler                    |
-| `bun run dev`        | Local dev with `wrangler dev --test-scheduled` (see below)   |
-| `bun run test`       | Run vitest once                                              |
-| `bun run test:watch` | Run vitest in watch mode                                     |
-| `bun run typecheck`  | Type-check via `tsgo` (TypeScript native compiler)           |
+| Command           | Action                                                       |
+| :---------------- | :----------------------------------------------------------- |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` |
+| `pnpm deploy`     | Deploy to Cloudflare Workers via wrangler                    |
+| `pnpm dev`        | Local dev with `wrangler dev --test-scheduled` (see below)   |
+| `pnpm test`       | Run vitest once                                              |
+| `pnpm test:watch` | Run vitest in watch mode                                     |
+| `pnpm typecheck`  | Type-check via `tsgo` (TypeScript native compiler)           |
 
-Run `bun run check`, `bun run format`, and `bun run lint` from the **monorepo root**.
+Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
 
 ### Triggering the cron locally
 

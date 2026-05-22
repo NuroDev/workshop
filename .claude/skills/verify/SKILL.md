@@ -6,9 +6,9 @@ description: Run the full verification suite (format check, lint, typecheck, tes
 Run the full verification suite for the monorepo. Execute these commands in sequence, stopping on first failure:
 
 ```bash
-bun run check
-bun run typecheck
-bun run test
+pnpm check
+pnpm typecheck
+pnpm test
 ```
 
 If any step fails:

@@ -60,8 +60,8 @@ kebab-case and must not already exist under `workers/`.
 7. **Install + typegen**:
 
     ```bash
-    bun install
-    cd workers/<name> && bunx wrangler types
+    pnpm install
+    cd workers/<name> && pnpm exec wrangler types
     ```
 
 8. **Post-scaffold checklist** — surface these to the user as manual follow-ups
@@ -74,7 +74,7 @@ kebab-case and must not already exist under `workers/`.
     - Set secrets locally in `.env` / `.dev.vars` (`BETTER_AUTH_SECRET`,
       `BETTER_AUTH_URL`) and via `wrangler secret put` for production.
     - Onboard the sending domain in the Cloudflare dashboard if email is used.
-    - Run `bun run db:generate && bun run db:migrate:local` to initialise the
+    - Run `pnpm db:generate && pnpm db:migrate:local` to initialise the
       local D1 schema.
     - Decide whether to keep or delete the data-export workflow and the
       associated `src/workflows/` + `src/emails/` pieces if not needed.

@@ -14,15 +14,15 @@ Type-safe scheduling utility for Cloudflare Workers. Provides `ScheduleControlle
 
 ## Commands
 
-| Command                 | Description                                      |
-| ----------------------- | ------------------------------------------------ |
-| `bun run build`         | Build with tsdown (ESM, emits `.d.ts`)           |
-| `bun run dev`           | tsdown in watch mode                             |
-| `bun run test`          | Run Vitest tests (Workers runtime via Miniflare) |
-| `bun run test:coverage` | Run tests with v8 coverage                       |
-| `bun run typecheck`     | Type check with `tsgo --noEmit`                  |
+| Command              | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `pnpm build`         | Build with tsdown (ESM, emits `.d.ts`)           |
+| `pnpm dev`           | tsdown in watch mode                             |
+| `pnpm test`          | Run Vitest tests (Workers runtime via Miniflare) |
+| `pnpm test:coverage` | Run tests with v8 coverage                       |
+| `pnpm typecheck`     | Type check with `tsgo --noEmit`                  |
 
-Run a single test file: `bun run test -- __tests__/<file>.test.ts`.
+Run a single test file: `pnpm test -- __tests__/<file>.test.ts`.
 
 ## Layout
 

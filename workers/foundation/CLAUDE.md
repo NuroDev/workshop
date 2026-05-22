@@ -23,14 +23,14 @@ profile/avatar/theme settings, and async GDPR data export. Deployed at
 ## Quick commands
 
 ```bash
-bun run dev                # dev server on :3000
-bun run build              # production build
-bun run deploy             # build + wrangler deploy
-bun run cf-typegen         # regenerate worker-configuration.d.ts
-bun run db:generate        # drizzle-kit generate
-bun run db:migrate:local   # apply D1 migrations locally
-bun run db:migrate:remote  # apply D1 migrations to remote
-bun run test               # vitest (Cloudflare Workers pool)
+pnpm dev                # dev server on :3000
+pnpm build              # production build
+pnpm deploy             # build + wrangler deploy
+pnpm cf-typegen         # regenerate worker-configuration.d.ts
+pnpm db:generate        # drizzle-kit generate
+pnpm db:migrate:local   # apply D1 migrations locally
+pnpm db:migrate:remote  # apply D1 migrations to remote
+pnpm test               # vitest (Cloudflare Workers pool)
 ```
 
 ## Plans

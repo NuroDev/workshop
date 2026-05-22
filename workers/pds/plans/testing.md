@@ -28,8 +28,8 @@ Smoke checks worth automating if/when tests are added:
 ## Manual verification
 
 ```bash
-bun run dev
+pnpm dev
 curl http://localhost:5173/xrpc/_health
 curl http://localhost:5173/.well-known/did.json
-bun pds status --dev
+pnpm pds status --dev
 ```

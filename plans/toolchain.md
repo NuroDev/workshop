@@ -2,16 +2,20 @@
 
 The tools that build, check, test, and deploy the workshop monorepo.
 
-## Package manager — Bun
+## Package manager — pnpm
 
-- **Version**: `bun@1.3.10` (pinned via `packageManager` in root `package.json`)
-- **Lockfile**: `bun.lock`
-- **Workspaces**: defined in root `package.json` under `workspaces.packages`
-- **Dependency catalog**: shared versions live in `workspaces.catalog`; workspaces reference them with `"hono": "catalog:"`
-- **Named catalogs**: `workspaces.catalogs.<name>` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"vite": "catalog:astro"`. Current named catalogs:
+- **Version**: `pnpm@11.2.2` (pinned via `packageManager` in root `package.json`; provisioned by Corepack)
+- **Lockfile**: `pnpm-lock.yaml`
+- **Workspaces**: defined in `pnpm-workspace.yaml` under `packages`
+- **Dependency catalog**: shared versions live in the `catalog` block of `pnpm-workspace.yaml`; workspaces reference them with `"hono": "catalog:"`
+- **Named catalogs**: `catalogs.<name>` in `pnpm-workspace.yaml` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"vite": "catalog:astro"`. Current named catalogs:
     - `astro` — Astro 6 + its peer-pinned `vite@^7` (Astro doesn't yet support Vite 8). Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, and `vite`.
+- **Build scripts**: pnpm blocks dependency lifecycle scripts by default. Allowed ones are listed in the `allowBuilds` map of `pnpm-workspace.yaml` (`esbuild`, `msw`, `sharp`, `workerd`).
+- **Supply-chain settings** (in `pnpm-workspace.yaml`, since pnpm 11 only reads auth/registry settings from `.npmrc`):
+    - `minimumReleaseAge: 4320` — a 3-day cooldown; the lockfile won't resolve package versions younger than this. Expect dep bumps to lag the absolute latest.
+    - `blockExoticSubdeps: true` — transitive deps may not use exotic specifiers (`git:`, tarball URLs); only direct deps can.
 
-Run any script with `bun run <script>`.
+Run any script with `pnpm <script>`.
 
 ## Monorepo orchestrator — Turborepo
 
@@ -77,7 +81,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 - **Version**: `wrangler@^4.91.0` (catalog)
 - **Config format**: `wrangler.jsonc` per worker
-- **Generated types**: `worker-configuration.d.ts` via `bun run cf-typegen`
+- **Generated types**: `worker-configuration.d.ts` via `pnpm cf-typegen`
 - **Local secrets**: `.dev.vars` (templated by `.dev.vars.example`)
 - **Deploy**: per-worker via `wrangler deploy --cwd ./workers/<name>/` (root scripts: `deploy:foundation`, `deploy:pds`, `deploy:site`, `deploy:valor`)
 - **Versions upload**: `versions:<name>` scripts mirror the deploy scripts
@@ -121,7 +125,7 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 - **Workspace**: `Cargo.toml` at the root
 - **Members**: `crates/*`
 - **Toolchain**: pinned in `rust-toolchain.toml`
-- Built/tested via Turborepo: `bun run build:rust`, `bun run test:rust`
+- Built/tested via Turborepo: `pnpm build:rust`, `pnpm test:rust`
 
 ## Version bumping
 
@@ -129,6 +133,5 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 ## Patches
 
-- `patches/` holds Bun patch files
-- `package.json` → `patchedDependencies` wires them up
-- Current patches: `@getcirrus/pds@0.14.0`
+- No patched dependencies currently.
+- If one is needed, run `pnpm patch <pkg>`; pnpm writes the diff to `patches/` and wires it up via `patchedDependencies` in `pnpm-workspace.yaml`.

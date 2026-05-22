@@ -26,13 +26,13 @@ Create a new git worktree as a **sibling** of the main repo at `../workshop-<bra
 3. Install dependencies in the new worktree:
 
     ```bash
-    cd ../workshop-<branch-name> && bun install
+    cd ../workshop-<branch-name> && pnpm install
     ```
 
 4. Run an initial build to warm the Turborepo cache and surface any setup issues immediately:
 
     ```bash
-    bun run build
+    pnpm build
     ```
 
 5. Report the absolute path of the new worktree and the branch name so the user can `cd` into it.
@@ -40,6 +40,6 @@ Create a new git worktree as a **sibling** of the main repo at `../workshop-<bra
 ## Notes
 
 - Worktrees live as siblings of the repo (`../workshop-<branch-name>`), not nested inside it. Do not recreate a `.worktrees/` directory.
-- Don't run `bun run dev`, `build`, or any long-running command in the new worktree unless asked.
+- Don't run `pnpm dev`, `build`, or any long-running command in the new worktree unless asked.
 - If `git worktree add` fails because the path already exists, stop and ask the user before removing anything — never auto-delete an existing worktree.
 - To remove a worktree later, use `git worktree remove ../workshop-<branch-name>` (not `rm -rf`).

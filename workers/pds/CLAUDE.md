@@ -12,11 +12,11 @@ Deployed to `nuro.pds.nuro.dev` for the account `did:plc:qrn3aabiuek2nu2nb4nxtor
 - **Do not change `DATA_LOCATION`** in `wrangler.jsonc` after the PDS is live —
   it pins Durable Object placement and breaks the account if changed.
 - **Do not commit secrets**. `.dev.vars` is local-only. Production secrets are
-  set via `wrangler secret put` (or `bun pds init --production`).
+  set via `wrangler secret put` (or `pnpm pds init --production`).
 - **Vite alias for `pino`** in `vite.config.ts` is required for dev — don't
   remove it.
 - Operator workflows (`init`, `migrate`, `identity`, `activate`, …) run via
-  `bun pds <cmd>`. See `README.md` and `guides/` for runbooks.
+  `pnpm pds <cmd>`. See `README.md` and `guides/` for runbooks.
 
 ## Plans
 

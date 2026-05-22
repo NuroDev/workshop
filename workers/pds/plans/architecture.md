@@ -57,7 +57,7 @@ Migrations: `v1` creates `AccountDurableObject` as a `new_sqlite_classes` DO.
 | `PDS_HOSTNAME`       | `nuro.pds.nuro.dev`                                    |
 | `SIGNING_KEY_PUBLIC` | secp256k1 public key (for DID document)                |
 | `DATA_LOCATION`      | `eu` — DO placement; **CANNOT** be changed post-deploy |
-| `INITIAL_ACTIVE`     | `false` — repo deactivated until `bun pds activate`    |
+| `INITIAL_ACTIVE`     | `false` — repo deactivated until `pnpm pds activate`   |
 | `EMAIL`              | account contact email                                  |
 
 ## Secrets (.dev.vars locally, Wrangler secrets in prod)
@@ -86,6 +86,6 @@ Migrations: `v1` creates `AccountDurableObject` as a `new_sqlite_classes` DO.
 
 ## Operator CLI
 
-`bun pds <cmd>` (provided by `@getcirrus/pds`): `init`, `migrate`, `identity`,
+`pnpm pds <cmd>` (provided by `@getcirrus/pds`): `init`, `migrate`, `identity`,
 `activate`, `deactivate`, `status`, `passkey add`, `secret key|jwt|password`.
 See `README.md` and `guides/` for migration / rename runbooks.

@@ -10,8 +10,8 @@
 ## Commands
 
 ```bash
-bun run test         # one-shot run
-bun run test:watch   # watch mode
+pnpm test         # one-shot run
+pnpm test:watch   # watch mode
 ```
 
 ## Miniflare setup
