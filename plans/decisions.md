@@ -14,13 +14,23 @@ Format:
 
 ---
 
+## 2026-05-22 — Switch package manager from Bun to pnpm
+
+**Context**: The monorepo used Bun as its package manager (`packageManager: bun@1.3.14`). We decided to standardise on pnpm instead.
+
+**Decision**: Adopt pnpm 11 (`packageManager: pnpm@11.2.2`, provisioned by Corepack). Move the workspace globs and dependency catalogs out of `package.json`'s `workspaces` object into `pnpm-workspace.yaml` — the `catalog:` / `catalog:astro` reference protocol is identical, so no workspace `package.json` needed changing. Use pnpm's default isolated (symlinked) `node_modules`. Allow dependency build scripts explicitly via the `allowBuilds` map (`esbuild`, `msw`, `sharp`, `workerd`), since pnpm blocks lifecycle scripts by default. Deleted `bun.lock`, `bunfig.toml`, and `.npmrc` — pnpm 11 reads only auth/registry settings from `.npmrc`, so the supply-chain settings moved into `pnpm-workspace.yaml` as `minimumReleaseAge: 4320` (the 3-day cooldown, replacing `bunfig`'s `minimumReleaseAge` and `.npmrc`'s `minimum-release-age`) and `blockExoticSubdeps: true`. No dependency patches were in use, so nothing to port.
+
+**Consequences**: Scripts now run via `pnpm <script>` (not `bun run <script>`); local dev runs through the host Node (see the Node `^24` decision below). `pnpm-lock.yaml` replaces `bun.lock`. New native/binary deps will be blocked until added to `allowBuilds`. The `minimumReleaseAge` cooldown now keeps the lockfile on package versions at least 3 days old — when bumping deps, expect resolution to lag the absolute latest. Corepack must be enabled (`corepack enable`) for the pinned pnpm version to be used.
+
+---
+
 ## 2026-05-13 — Pin `engines.node` to `^24` to satisfy tsdown 0.22's TS config loader
 
 **Context**: `tsdown@0.22.0` (2026-05-07) dropped its bundled `unrun` config loader in favour of relying on the host runtime's native TypeScript support. Cloudflare Workers Builds was provisioning Node 22.16.0, which only supports type stripping behind `--experimental-strip-types`. tsdown's `auto` loader detected the missing native TS support, tried to fall back to `unrun`, and failed (since it's now an optional peer dep that nothing installs). Every package with a `tsdown.config.ts` started failing to build with `Failed to import module "unrun"` — taking down all worker deployments.
 
 **Decision**: Pin `engines.node` in the root `package.json` to `^24`. Node 24 is the current Active LTS and enables native TS stripping by default (landed unflagged in 23.6), so tsdown can load TS configs without needing `unrun` or `tsx`. Cloudflare Workers Builds reads `engines.node` and provisions a matching Node version. Considered the alternative of adding `unrun: catalog:` as a devDep alongside every `tsdown` usage and rejected it — pinning the build environment is one change instead of N, and matches the direction the wider Node ecosystem is moving (native TS on by default).
 
-**Consequences**: All build environments (CI, contributor laptops) must run Node 24+. Bun is unaffected — local dev via `bun run` doesn't go through Node. If a future tsdown release re-bundles a loader or if Node's TS support regresses, revisit. New packages with TS tsdown configs need no extra dep — documented in `plans/toolchain.md`.
+**Consequences**: All build _and_ local-dev environments (CI, contributor laptops) must run Node 24+ — pnpm runs scripts through the host Node, so there's no separate runtime to shield local dev. If a future tsdown release re-bundles a loader or if Node's TS support regresses, revisit. New packages with TS tsdown configs need no extra dep — documented in `plans/toolchain.md`.
 
 ---
 

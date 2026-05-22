@@ -19,16 +19,16 @@
 
 ## Commands
 
-| Command                 | Description                            |
-| ----------------------- | -------------------------------------- |
-| `bun run build`         | Build with tsdown (outputs to `dist/`) |
-| `bun run dev`           | Watch build                            |
-| `bun run test`          | Run all tests once via Vitest          |
-| `bun run test:watch`    | Run tests in watch mode                |
-| `bun run test:coverage` | Run tests with coverage report         |
-| `bun run typecheck`     | Type check via `tsgo --noEmit`         |
+| Command              | Description                            |
+| -------------------- | -------------------------------------- |
+| `pnpm build`         | Build with tsdown (outputs to `dist/`) |
+| `pnpm dev`           | Watch build                            |
+| `pnpm test`          | Run all tests once via Vitest          |
+| `pnpm test:watch`    | Run tests in watch mode                |
+| `pnpm test:coverage` | Run tests with coverage report         |
+| `pnpm typecheck`     | Type check via `tsgo --noEmit`         |
 
-Run a single test: `bun vitest run __tests__/safe-fetch.test.ts`.
+Run a single test: `pnpm exec vitest run __tests__/safe-fetch.test.ts`.
 
 ## Plans
 

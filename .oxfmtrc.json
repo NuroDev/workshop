@@ -7,10 +7,10 @@
 	"ignorePatterns": [
 		".astro/**/*",
 		".wrangler/",
-		"bun.lock",
 		"crates/**/*",
 		"dist/**/*",
 		"node_modules/**/*",
+		"pnpm-lock.yaml",
 		"target/**/*",
 		"worker-configuration.d.ts"
 	],

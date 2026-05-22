@@ -17,14 +17,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-| Command              | Description                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts`                                                    |
-| `bun run deploy`     | Deploy to Cloudflare                                                                      |
-| `bun run dev`        | Local dev with `wrangler dev --test-scheduled`                                            |
-| `bun run test`       | Run vitest once                                                                           |
-| `bun run test:watch` | Run vitest in watch mode                                                                  |
-| `bun run typecheck`  | Type-check via **`tsgo`** (TypeScript native compiler), against tsconfig + tests tsconfig |
+| Command           | Description                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`                                                    |
+| `pnpm deploy`     | Deploy to Cloudflare                                                                      |
+| `pnpm dev`        | Local dev with `wrangler dev --test-scheduled`                                            |
+| `pnpm test`       | Run vitest once                                                                           |
+| `pnpm test:watch` | Run vitest in watch mode                                                                  |
+| `pnpm typecheck`  | Type-check via **`tsgo`** (TypeScript native compiler), against tsconfig + tests tsconfig |
 
 ### Triggering the cron locally
 

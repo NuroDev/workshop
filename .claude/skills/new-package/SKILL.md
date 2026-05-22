@@ -128,8 +128,8 @@ Create a new shared library package following the monorepo conventions.
     });
     ```
 
-9. Run `bun install` to link the new workspace.
+9. Run `pnpm install` to link the new workspace.
 
-10. Run `bun run build --filter=<package-name>` to verify the build works.
+10. Run `pnpm build --filter=<package-name>` to verify the build works.
 
 11. Create a minimal `CLAUDE.md` describing the package's purpose.

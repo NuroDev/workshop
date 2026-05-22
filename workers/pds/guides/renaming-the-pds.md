@@ -57,7 +57,7 @@ when generating absolute URLs.
 ## Step 3: Deploy
 
 ```sh
-bun run deploy
+pnpm deploy
 ```
 
 Verify both hostnames respond:
@@ -108,7 +108,7 @@ Once you're confident traffic has fully cut over (give it 24–48 hours):
 ## Verification
 
 ```sh
-bun run pds status
+pnpm pds status
 ```
 
 Should show the new hostname under `Endpoint` and all checks passing.

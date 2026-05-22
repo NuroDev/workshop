@@ -18,16 +18,16 @@ Personal portfolio/blog for `nuro.dev` — Astro 6 + Preact + TailwindCSS v4, de
 
 ## Commands
 
-| Command              | Description                                                 |
-| -------------------- | ----------------------------------------------------------- |
-| `bun run build`      | Build production site to `./dist/`                          |
-| `bun run cf-typegen` | Regenerate `worker-configuration.d.ts` from wrangler config |
-| `bun run check`      | Type-check via `astro check`                                |
-| `bun run deploy`     | Deploy to Cloudflare Workers via wrangler                   |
-| `bun run dev`        | Start Astro dev server (localhost:4321)                     |
-| `bun run preview`    | Preview the built site locally                              |
-| `bun run test`       | Run vitest once                                             |
-| `bun run test:watch` | Run vitest in watch mode                                    |
+| Command           | Description                                                 |
+| ----------------- | ----------------------------------------------------------- |
+| `pnpm build`      | Build production site to `./dist/`                          |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` from wrangler config |
+| `pnpm check`      | Type-check via `astro check`                                |
+| `pnpm deploy`     | Deploy to Cloudflare Workers via wrangler                   |
+| `pnpm dev`        | Start Astro dev server (localhost:4321)                     |
+| `pnpm preview`    | Preview the built site locally                              |
+| `pnpm test`       | Run vitest once                                             |
+| `pnpm test:watch` | Run vitest in watch mode                                    |
 
 ## Plans
 

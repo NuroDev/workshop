@@ -1,22 +1,22 @@
 # CLAUDE.md
 
-Bun + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust libraries.
+pnpm + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust libraries.
 
 ## Quick reference
 
-All scripts run via `bun run <script>` from the repo root.
+All scripts run via `pnpm <script>` from the repo root.
 
-| Command                   | Description                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| `bun run build`           | Build all packages via Turborepo                                                   |
-| `bun run cf-typegen`      | Generate Cloudflare Worker type definitions                                        |
-| `bun run check`           | Format check (oxfmt) + lint (oxlint)                                               |
-| `bun run dev`             | Run dev servers for all packages                                                   |
-| `bun run format`          | Auto-format with oxfmt                                                             |
-| `bun run lint`            | Auto-fix lint issues with oxlint                                                   |
-| `bun run test`            | Run tests via Vitest                                                               |
-| `bun run typecheck`       | TypeScript type checking across all packages                                       |
-| `bun run deploy:<worker>` | Deploy a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
+| Command                | Description                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm build`           | Build all packages via Turborepo                                                   |
+| `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                        |
+| `pnpm check`           | Format check (oxfmt) + lint (oxlint)                                               |
+| `pnpm dev`             | Run dev servers for all packages                                                   |
+| `pnpm format`          | Auto-format with oxfmt                                                             |
+| `pnpm lint`            | Auto-fix lint issues with oxlint                                                   |
+| `pnpm test`            | Run tests via Vitest                                                               |
+| `pnpm typecheck`       | TypeScript type checking across all packages                                       |
+| `pnpm deploy:<worker>` | Deploy a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
 
 Each worker and package has its own `CLAUDE.md` — read that first when working inside one.
 
@@ -26,7 +26,7 @@ Detailed planning and convention docs live in [`plans/`](./plans/):
 
 - [Structure](./plans/structure.md) — monorepo layout, workspaces, where things live
 - [Style guide](./plans/style-guide.md) — coding conventions, naming, preferred libraries
-- [Toolchain](./plans/toolchain.md) — Bun, Turborepo, TypeScript, Vitest, oxfmt/oxlint, wrangler, tsdown
+- [Toolchain](./plans/toolchain.md) — pnpm, Turborepo, TypeScript, Vitest, oxfmt/oxlint, wrangler, tsdown
 - [Decisions](./plans/decisions.md) — workshop-wide ADR log
 
 Per-workspace `plans/` directories follow the same convention — see [`plans/structure.md`](./plans/structure.md#plans-convention) for the file set.

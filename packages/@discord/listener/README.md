@@ -5,7 +5,7 @@ A Cloudflare Durable Object library for listening to Discord Gateway events and 
 ## Setup
 
 ```bash
-bun install
+pnpm install
 ```
 
 ## Usage
@@ -41,10 +41,10 @@ Connect to `/socket` with a WebSocket upgrade request. The server sends a `Hello
 
 ## Scripts
 
-| Command                 | Description             |
-| ----------------------- | ----------------------- |
-| `bun run build`         | Build with tsdown       |
-| `bun run dev`           | Watch mode              |
-| `bun run test`          | Run tests               |
-| `bun run test:coverage` | Run tests with coverage |
-| `bun run typecheck`     | Type check              |
+| Command              | Description             |
+| -------------------- | ----------------------- |
+| `pnpm build`         | Build with tsdown       |
+| `pnpm dev`           | Watch mode              |
+| `pnpm test`          | Run tests               |
+| `pnpm test:coverage` | Run tests with coverage |
+| `pnpm typecheck`     | Type check              |
