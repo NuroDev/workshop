@@ -22,7 +22,6 @@ minimumReleaseAgeExclude:
     - '@getcirrus/pds@0.17.1'
 strictDepBuilds: true
 strictStorePkgContentCheck: true
-trustPolicy: no-downgrade
 verifyDepsBeforeRun: error
 verifyStoreIntegrity: true
 
