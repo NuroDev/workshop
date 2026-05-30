@@ -15,10 +15,16 @@ allowBuilds:
 
 # Supply-chain hardening
 blockExoticSubdeps: true
+dangerouslyAllowAllBuilds: false
 minimumReleaseAge: 4320 # 3 days, in minutes
 minimumReleaseAgeExclude:
     - '@getcirrus/oauth-provider@0.5.0'
     - '@getcirrus/pds@0.17.1'
+strictDepBuilds: true
+strictStorePkgContentCheck: true
+trustPolicy: no-downgrade
+verifyDepsBeforeRun: error
+verifyStoreIntegrity: true
 
 catalog:
     '@cloudflare/vite-plugin': ^1.38.0
