@@ -16,4 +16,8 @@
 			"enabled": true,
 		},
 	},
+	"route": {
+		"custom_domain": true,
+		"pattern": "r.nuro.gg",
+	},
 }
