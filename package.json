@@ -7,6 +7,7 @@
 		"build:ios-app-landing": "turbo run --filter '@workers/ios-app-landing' build",
 		"build:pds": "turbo run --filter '@workers/pds' build",
 		"build:rust": "turbo run --filter '@crates/*' build",
+		"build:ryddit": "turbo run --filter '@workers/ryddit' build",
 		"build:site": "turbo run --filter '@workers/site' build",
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
