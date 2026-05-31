@@ -12,13 +12,16 @@
 		"typecheck": "tsgo --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
 	},
 	"dependencies": {
+		"@result/fetch": "workspace:*",
 		"better-result": "catalog:",
-		"hono": "catalog:"
+		"hono": "catalog:",
+		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "catalog:",
 		"@cloudflare/workers-types": "catalog:",
 		"@types/node": "catalog:",
+		"msw": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"

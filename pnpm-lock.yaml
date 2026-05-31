@@ -438,12 +438,18 @@ importers:
 
   workers/ryddit:
     dependencies:
+      '@result/fetch':
+        specifier: workspace:*
+        version: link:../../packages/@result/fetch
       better-result:
         specifier: 'catalog:'
         version: 2.9.2
       hono:
         specifier: 'catalog:'
         version: 4.12.23
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
     devDependencies:
       '@cloudflare/vitest-pool-workers':
         specifier: 'catalog:'
@@ -454,6 +460,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 25.9.1
+      msw:
+        specifier: 'catalog:'
+        version: 2.14.6(@types/node@25.9.1)(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

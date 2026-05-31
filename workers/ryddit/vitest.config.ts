@@ -20,5 +20,6 @@ export default defineConfig({
 	test: {
 		include: ['__tests__/**/*.test.ts'],
 		name: '@workers/ryddit',
+		setupFiles: ['__tests__/setup.ts'],
 	},
 });
