@@ -21,3 +21,4 @@
 - Should `parseVlrTimestamp` move to `@vlr-gg/vlr-client` so the EST/EDT quirk lives next to the URL surface? Today it sits in `src/utils/shared.ts`.
 - Do we want a `Result`-shaped public DOM API, or keep selectors strictly internal to discourage downstream coupling to VLR.gg's HTML?
 - Drift tests are skipped offline — do they need to run on a scheduled CI cron to actually catch regressions?
+- `parseMatch` only surfaces server-rendered streams; streams collapsed behind "MORE STREAMS (N)" are JS-hydrated. Reaching them would require a headless browser — out of scope unless a consumer needs the full list.

@@ -60,6 +60,11 @@ export interface ParsedMatch {
 	 */
 	status: MatchStatus;
 	/**
+	 * Stream links surfaced on the match page (server-rendered only — streams
+	 * collapsed behind "MORE STREAMS" are JS-hydrated and not visible to the parser)
+	 */
+	streams: Array<ParsedMatchStream>;
+	/**
 	 * First team in the matchup
 	 */
 	team1: ParsedMatchTeam;
@@ -69,6 +74,20 @@ export interface ParsedMatch {
 	team2: ParsedMatchTeam;
 	/**
 	 * Relative URL path to the match detail page on VLR.gg
+	 */
+	url: string;
+}
+
+/**
+ * A stream link listed on a match detail page
+ */
+export interface ParsedMatchStream {
+	/**
+	 * Display name of the stream (e.g. channel or broadcaster name)
+	 */
+	name: string;
+	/**
+	 * Absolute URL to the stream
 	 */
 	url: string;
 }

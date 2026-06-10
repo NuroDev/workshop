@@ -38,6 +38,15 @@ const READABLE_EVENT_STATUS = {
 	upcoming: 'Upcoming Match',
 } satisfies Record<MatchStatus, string>;
 
+function isTwitchUrl(url: string): boolean {
+	try {
+		const { hostname } = new URL(url);
+		return hostname === 'twitch.tv' || hostname.endsWith('.twitch.tv');
+	} catch {
+		return false;
+	}
+}
+
 export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 	const fields = new Array<DiscordEmbedField>();
 
@@ -54,6 +63,13 @@ export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 			value: `<t:${unix}:F>`,
 		});
 	}
+
+	const stream = match.streams.find((s) => isTwitchUrl(s.url));
+	if (stream)
+		fields.push({
+			name: 'Stream',
+			value: `[${stream.name}](${stream.url})`,
+		});
 
 	if (match.patch)
 		fields.push({

@@ -15,6 +15,7 @@ function createMatch(overrides: Partial<Match> = {}): Match {
 		id: 1,
 		maps: [],
 		status: 'live',
+		streams: [],
 		team1: { id: 10, logo: null, name: 'Team A', score: 0, url: '/team/10' },
 		team2: { id: 20, logo: null, name: 'Team B', score: 0, url: '/team/20' },
 		url: '/match/1/team-a-vs-team-b',
@@ -81,6 +82,47 @@ describe('buildMatchStartEmbed', () => {
 				value: 'Lotus',
 			}),
 		);
+	});
+
+	it('adds a Stream field with the first Twitch link as a markdown link', () => {
+		const embed = buildMatchStartEmbed(
+			createMatch({
+				streams: [
+					{ name: 'Official', url: 'https://www.twitch.tv/valorant' },
+					{ name: 'Co-stream', url: 'https://www.twitch.tv/tarik' },
+				],
+			}),
+		);
+
+		const field = embed.fields?.find((f) => f.name === 'Stream');
+		expect(field).toMatchObject({
+			value: '[Official](https://www.twitch.tv/valorant)',
+		});
+		expect(field?.inline).toBeUndefined();
+	});
+
+	it('skips non-Twitch streams when choosing the Stream link', () => {
+		const embed = buildMatchStartEmbed(
+			createMatch({
+				streams: [
+					{ name: 'YouTube', url: 'https://www.youtube.com/@vlr/live' },
+					{ name: 'Twitch', url: 'https://twitch.tv/vlr' },
+				],
+			}),
+		);
+
+		expect(embed.fields?.find((f) => f.name === 'Stream')?.value).toBe(
+			'[Twitch](https://twitch.tv/vlr)',
+		);
+	});
+
+	it('omits the Stream field when there are no Twitch streams', () => {
+		const embed = buildMatchStartEmbed(
+			createMatch({
+				streams: [{ name: 'YouTube', url: 'https://www.youtube.com/@vlr/live' }],
+			}),
+		);
+		expect(embed.fields?.find((f) => f.name === 'Stream')).toBeUndefined();
 	});
 
 	it('uses fallback "TBD" when mapName is missing', () => {

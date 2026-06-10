@@ -177,6 +177,59 @@ describe('parseMatchDetail', () => {
 		});
 	});
 
+	it('should return an empty streams array when there is no streams section', () => {
+		const result = parseMatch(
+			MATCH_DETAIL_HTML,
+			608883,
+			'mibr-academy-vs-2game-esports',
+		);
+		expect(result.unwrap().streams).toEqual([]);
+	});
+
+	it('should parse streams from both embed and direct-anchor cards', () => {
+		const streamsHtml = `
+			<div class="match-header">
+				<a class="match-header-link wf-link-hover mod-1" href="/team/100/team-a">
+					<div class="match-header-link-name mod-1"><div class="wf-title-med">Team A</div></div>
+				</a>
+				<a class="match-header-link wf-link-hover mod-2" href="/team/200/team-b">
+					<div class="match-header-link-name mod-2"><div class="wf-title-med">Team B</div></div>
+				</a>
+			</div>
+			<div class="match-streams">
+				<div class="wf-label">Streams</div>
+				<div class="match-streams-container">
+					<div class="wf-card match-streams-btn mod-embed">
+						<div class="match-streams-btn-embed js-stream-embed-btn">
+							<i class="flag mod-br"></i>
+							<span>Gamers Club</span>
+						</div>
+						<a class="match-streams-btn-external" href="https://www.twitch.tv/gamersclubvalorant"></a>
+					</div>
+					<a href="https://www.youtube.com/@gamersclubvalorant/live" class="wf-card match-streams-btn">
+						<div class="match-streams-btn-embed"><span>Gamers Club VAL (YT)</span></div>
+					</a>
+				</div>
+			</div>
+			<div class="match-vods">
+				<div class="match-streams-container">
+					<a href="https://youtu.be/vod" class="wf-card">Map 1</a>
+				</div>
+			</div>
+		`;
+		const result = parseMatch(streamsHtml, 999, 'team-a-vs-team-b');
+		expect(result.isOk()).toBe(true);
+
+		// VOD links live in a separate container and must not leak in.
+		expect(result.unwrap().streams).toEqual([
+			{ name: 'Gamers Club', url: 'https://www.twitch.tv/gamersclubvalorant' },
+			{
+				name: 'Gamers Club VAL (YT)',
+				url: 'https://www.youtube.com/@gamersclubvalorant/live',
+			},
+		]);
+	});
+
 	it('should return error for HTML without match header', () => {
 		const result = parseMatch('<div>Empty</div>', 123, 'team-a-vs-team-b');
 		expect(result.isErr()).toBe(true);
