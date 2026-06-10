@@ -45,7 +45,7 @@ Key behaviours:
 
 Both embeds use the VLR.gg author block (event logo + name), brand colour `0xfe5360`, and link back to the match page.
 
-- **Match start** (`buildMatchStartEmbed`): footer "Match Started", fields for best-of, scheduled time (`<t:unix:F>`), patch, and a per-map row showing the map name. Sent with `pingHere: true` so the channel `@here`s.
+- **Match start** (`buildMatchStartEmbed`): footer "Match Started", fields for best-of, scheduled time (`<t:unix:F>`), a `Stream` link, patch, and a per-map row showing the map name. Sent with `pingHere: true` so the channel `@here`s. The `Stream` field renders the first `twitch.tv` stream from `match.streams` as a markdown link, and is omitted when there is no Twitch stream.
 - **Match complete** (`buildMatchCompleteEmbed`): footer "Match Complete", fields show team scores side-by-side and a per-map row with `13-2`-style scoreline. No ping.
 
 `sendDiscordEmbed` POSTs the payload to `DISCORD_WEBHOOK_URL` and logs (does not throw) on non-2xx responses or network failures.

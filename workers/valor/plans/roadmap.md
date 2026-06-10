@@ -12,6 +12,7 @@
 ## Later
 
 - Optional non-VCT tiers (VCL / Game Changers) behind a per-tier webhook config.
+- Surface more than one stream link, or non-Twitch streams (YouTube), in the match-start embed once we know which broadcasters matter most.
 - Per-event opt-in/opt-out instead of relying solely on tier-based event allow-sets.
 - Backoff / jitter on the poll interval when a match is stalled between maps.
 
