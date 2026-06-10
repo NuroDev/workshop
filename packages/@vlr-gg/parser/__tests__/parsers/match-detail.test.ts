@@ -222,7 +222,10 @@ describe('parseMatchDetail', () => {
 
 		// VOD links live in a separate container and must not leak in.
 		expect(result.unwrap().streams).toEqual([
-			{ name: 'Gamers Club', url: 'https://www.twitch.tv/gamersclubvalorant' },
+			{
+				name: 'Gamers Club',
+				url: 'https://www.twitch.tv/gamersclubvalorant'
+			},
 			{
 				name: 'Gamers Club VAL (YT)',
 				url: 'https://www.youtube.com/@gamersclubvalorant/live',
