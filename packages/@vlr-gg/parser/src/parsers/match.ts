@@ -1,8 +1,9 @@
 import { Result } from 'better-result';
-import type { Element } from 'domhandler';
+import type { Document, Element } from 'domhandler';
 import type {
 	ParsedMatch,
 	ParsedMatchMap,
+	ParsedMatchStream,
 	ParsedPlayerMapStats,
 	TeamMapScore,
 } from '~/types/match';
@@ -10,6 +11,7 @@ import type { ParsedTeam } from '~/types/team';
 import {
 	extractIdFromUrl,
 	getAttribute,
+	getChildren,
 	getText,
 	parseHtml,
 	parseIntSafe,
@@ -228,6 +230,7 @@ export function parseMatch(
 			patch,
 			scheduledAt,
 			status,
+			streams: parseMatchStreams(doc),
 			team1: {
 				...team1,
 				score: scoreTeam1,
@@ -271,6 +274,44 @@ export function parseTeamFromHeader(linkEl: Element | null): ParsedTeam | null {
 		name,
 		url: normalizeUrl(href),
 	};
+}
+
+/**
+ * Parses the stream links from a match detail page.
+ *
+ * Only the server-rendered streams inside `div.match-streams` are
+ * extracted; streams collapsed behind the "MORE STREAMS" button are
+ * JS-hydrated and never present in the raw HTML. Handles both markup
+ * shapes: an embed card with a nested external anchor, and a direct
+ * anchor card.
+ *
+ * @param doc - The parsed match detail {@link Document}.
+ *
+ * @returns The visible streams in document order, or an empty array if none.
+ */
+export function parseMatchStreams(doc: Document): Array<ParsedMatchStream> {
+	const section = querySelector(doc, 'div.match-streams');
+	if (!section) return [];
+
+	const container = querySelector(section, 'div.match-streams-container');
+	if (!container) return [];
+
+	const streams = new Array<ParsedMatchStream>();
+	for (const entry of getChildren(container)) {
+		const nameEl = querySelector(entry, 'div.match-streams-btn-embed');
+		const name = normalizeText(
+			getText(nameEl ? querySelector(nameEl, 'span') : null),
+		);
+
+		// Embed cards keep the real URL on a nested external anchor; direct
+		// cards are anchors themselves.
+		const externalAnchor = querySelector(entry, 'a.match-streams-btn-external');
+		const url = getAttribute(externalAnchor ?? entry, 'href');
+
+		if (name && url) streams.push({ name, url });
+	}
+
+	return streams;
 }
 
 /**

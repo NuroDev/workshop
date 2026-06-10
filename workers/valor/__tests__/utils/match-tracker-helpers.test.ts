@@ -17,6 +17,7 @@ function makeMatch(overrides: Partial<Match> = {}): Match {
 		id: 1,
 		maps: [],
 		status: 'live',
+		streams: [],
 		team1: { id: 1, name: 'A' } as Match['team1'],
 		team2: { id: 2, name: 'B' } as Match['team2'],
 		url: '/1',

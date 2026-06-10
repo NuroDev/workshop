@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-06-10 — Match-start embed shows a single Twitch stream link
+
+**Context**: The match-start embed didn't link to any stream. VLR.gg match pages list multiple streams (official, per-region, co-streams) and collapse extras behind a JS-hydrated "MORE STREAMS (N)" button that the parser cannot see.
+**Decision**: `buildMatchStartEmbed` adds one non-inline `Stream` field rendering the first `twitch.tv` stream from `match.streams` as a markdown link. Twitch-only for now; non-Twitch (YouTube, etc.) streams are skipped, and the field is omitted entirely when no Twitch stream is present. The "most relevant" link is whichever Twitch stream VLR renders first in `.match-streams-container` — no relevance ranking or browser-based expansion of the collapsed list.
+**Consequences**: Simple and faithful to the server-rendered page. If a match's only Twitch stream is hidden behind "MORE STREAMS", we show nothing; revisit with a headless browser only if that proves common.
+
 ## 2026-05-01 — Internal library deps moved to `@vlr-gg/*` scope
 
 **Context**: Imports from `@valor/parser` and `@valor/vlr-client` overloaded the name `valor`, which is also this worker and the Cloudflare Worker name.
