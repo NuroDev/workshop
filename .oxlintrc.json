@@ -8,7 +8,8 @@
 		"Astro": "readonly"
 	},
 	"ignorePatterns": ["crates/**/*", "target/**/*"],
-	"plugins": ["import", "jsx-a11y", "react", "typescript"],
+	"jsPlugins": ["./rules/plugin.mjs"],
+	"plugins": ["import", "jsx-a11y", "node", "oxc", "react", "typescript"],
 	"rules": {
 		"array-type": [
 			"warn",
@@ -23,6 +24,7 @@
 				"requireReturnForObjectLiteral": false
 			}
 		],
+		"bombshell-dev/require-export-jsdoc": "warn",
 		"consistent-generic-constructors": "warn",
 		"consistent-type-definitions": ["warn", "interface"],
 		"curly": "off",
@@ -36,21 +38,49 @@
 			}
 		],
 		"id-length": "off",
+		"import/no-commonjs": "error",
 		"import/no-named-export": "off",
 		"import/no-unassigned-import": "off",
 		"jsx-a11y/no-autofocus": "off",
 		"jsx-a11y/control-has-associated-label": "off",
+		"max-params": ["error", { "max": 3 }],
 		"max-statements": "off",
 		"no-default-export": "off",
 		"no-else-return": "error",
 		"no-inferrable-types": "error",
 		"no-magic-numbers": "off",
 		"no-param-reassign": "error",
+		"no-restricted-imports": [
+			"error",
+			{
+				"paths": [
+					{
+						"name": "node:path",
+						"message": "Use File URLs (`new URL()`) instead. Only use `fileURLToPath()` at third-party module boundaries."
+					},
+					{
+						"name": "path",
+						"message": "Use File URLs (`new URL()`) instead. Only use `fileURLToPath()` at third-party module boundaries."
+					},
+					{
+						"name": "node:path/posix",
+						"message": "Use File URLs (`new URL()`) instead."
+					},
+					{
+						"name": "node:path/win32",
+						"message": "Use File URLs (`new URL()`) instead."
+					}
+				]
+			}
+		],
 		"no-shadow": "error",
 		"no-ternary": "off",
 		"no-underscore-dangle": "off",
 		"no-unnecessary-template-expression": "error",
+		"no-var": "error",
+		"node/no-path-concat": "error",
 		"prefer-as-const": "error",
+		"prefer-const": "error",
 		"prefer-enum-initializers": "error",
 		"prefer-object-spread": "off",
 		"prefer-template": "warn",
@@ -60,9 +90,17 @@
 		"sort-imports": "off",
 		"sort-keys": "warn",
 		"triple-slash-reference": "off",
+		"typescript/consistent-type-imports": "error",
+		"typescript/explicit-function-return-type": [
+			"warn",
+			{
+				"allowExpressions": true
+			}
+		],
 		"unicorn/filename-case": ["error", { "case": "kebabCase" }],
 		"unicorn/no-lonely-if": "error",
 		"unicorn/no-nested-ternary": "error",
+		"unicorn/prefer-node-protocol": "error",
 		"unicorn/switch-case-braces": "error"
 	}
 }
