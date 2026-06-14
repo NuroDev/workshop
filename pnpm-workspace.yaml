@@ -1,58 +1,58 @@
 packages:
-  - ./crates/*
-  - ./packages/*
-  - ./packages/@discord/*
-  - ./packages/@result/*
-  - ./packages/@vlr-gg/*
-  - ./packages/@workers/*
-  - ./workers/*
+    - ./crates/*
+    - ./packages/*
+    - ./packages/@discord/*
+    - ./packages/@result/*
+    - ./packages/@vlr-gg/*
+    - ./packages/@workers/*
+    - ./workers/*
 
 allowBuilds:
-  esbuild: true
-  msw: true
-  sharp: true
-  workerd: true
+    esbuild: true
+    msw: true
+    sharp: true
+    workerd: true
 
 # Supply-chain hardening
 blockExoticSubdeps: true
 dangerouslyAllowAllBuilds: false
 minimumReleaseAge: 4320 # 3 days, in minutes
 minimumReleaseAgeExclude:
-  - '@getcirrus/oauth-provider@0.5.0'
-  - '@getcirrus/pds@0.17.1'
+    - '@getcirrus/oauth-provider@0.5.0'
+    - '@getcirrus/pds@0.17.1'
 strictDepBuilds: true
 strictStorePkgContentCheck: true
 verifyDepsBeforeRun: error
 verifyStoreIntegrity: true
 
 catalog:
-  '@cloudflare/vite-plugin': ^1.40.2
-  '@cloudflare/vitest-pool-workers': ^0.16.15
-  '@cloudflare/workers-types': ^4.20260611.1
-  '@hono/zod-openapi': ^1.4.0
-  '@tailwindcss/vite': ^4.3.0
-  '@types/node': ^25.9.3
-  '@vitest/coverage-v8': ^4.1.8
-  better-result: ^2.9.1
-  bumpp: ^11.0.1
-  clsx: ^2.1.1
-  drizzle-kit: ^0.31.10
-  drizzle-orm: ^0.45.2
-  hono: ^4.12.14
-  msw: ^2.14.6
-  tailwind-merge: ^3.5.0
-  tailwindcss: ^4.3.0
-  tsdown: ^0.22.2
-  typescript: ^6.0.3
-  vite: ^8.0.16
-  vitest: ^4.1.8
-  wrangler: ^4.100.0
-  zod: ^4.4.2
+    '@cloudflare/vite-plugin': ^1.40.2
+    '@cloudflare/vitest-pool-workers': ^0.16.15
+    '@cloudflare/workers-types': ^4.20260611.1
+    '@hono/zod-openapi': ^1.4.0
+    '@tailwindcss/vite': ^4.3.0
+    '@types/node': ^25.9.3
+    '@vitest/coverage-v8': ^4.1.8
+    better-result: ^2.9.1
+    bumpp: ^11.0.1
+    clsx: ^2.1.1
+    drizzle-kit: ^0.31.10
+    drizzle-orm: ^0.45.2
+    hono: ^4.12.14
+    msw: ^2.14.6
+    tailwind-merge: ^3.5.0
+    tailwindcss: ^4.3.0
+    tsdown: ^0.22.2
+    typescript: ^6.0.3
+    vite: ^8.0.16
+    vitest: ^4.1.8
+    wrangler: ^4.100.0
+    zod: ^4.4.2
 
 catalogs:
-  astro:
-    '@astrojs/check': ^0.9.9
-    '@astrojs/cloudflare': ^13.7.0
-    '@astrojs/compiler-rs': ^0.2.2
-    astro: ^6.4.6
-    vite: ^7.3.5
+    astro:
+        '@astrojs/check': ^0.9.9
+        '@astrojs/cloudflare': ^13.7.0
+        '@astrojs/compiler-rs': ^0.2.2
+        astro: ^6.4.6
+        vite: ^7.3.5
