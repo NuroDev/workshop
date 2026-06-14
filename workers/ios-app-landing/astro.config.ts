@@ -6,7 +6,6 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
 	adapter: cloudflare({
 		imageService: import.meta.env.PROD ? 'cloudflare-binding' : 'passthrough',
-		prerenderEnvironment: 'node',
 	}),
 	devToolbar: {
 		enabled: false,
