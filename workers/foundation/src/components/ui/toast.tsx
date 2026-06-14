@@ -5,6 +5,9 @@ import XIcon from '~/assets/icons/x.svg?react';
 
 export const toastManager = Toast.createToastManager();
 
+/**
+ * Mounts the toast manager and renders the toast viewport for the app.
+ */
 export function ToastProvider({ children }: { children: React.ReactNode }): JSX.Element {
 	return (
 		<Toast.Provider toastManager={toastManager}>
@@ -138,6 +141,9 @@ function ToastIcon({ type }: { type?: string }): ReactNode {
 	return null;
 }
 
+/**
+ * Adds a toast notification with the given message and optional title/type.
+ */
 export function toast(
 	message: string,
 	options?: {

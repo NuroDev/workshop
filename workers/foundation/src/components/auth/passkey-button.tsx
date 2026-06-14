@@ -11,6 +11,9 @@ interface PasskeyButtonProps {
 	size?: 'lg' | 'md' | 'sm';
 }
 
+/**
+ * Button that signs in with a passkey or registers a new one, depending on mode.
+ */
 export function PasskeyButton({ mode, size = 'md' }: PasskeyButtonProps): JSX.Element {
 	const navigate = useNavigate();
 

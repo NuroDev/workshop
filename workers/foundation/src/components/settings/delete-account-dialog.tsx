@@ -22,6 +22,10 @@ interface DeleteAccountDialogProps {
 	open: boolean;
 }
 
+/**
+ * Confirmation dialog that permanently deletes the account after the user
+ * types the confirm phrase and holds the delete button through a grace period.
+ */
 export function DeleteAccountDialog({
 	onOpenChange,
 	open,

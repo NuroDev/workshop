@@ -1,17 +1,17 @@
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-pool-workers';
 import { defineConfig } from 'vitest/config';
 
 // TODO: Vitest isn't automatically resolving these TSS imports
-const TssClientCoreDistPath = path.join(
-	__dirname,
-	'node_modules/@tanstack/start-client-core/dist/esm',
+const tssClientCoreDistUrl = new URL(
+	'./node_modules/@tanstack/start-client-core/dist/esm/',
+	import.meta.url,
 );
 
 export default defineConfig(async () => {
 	const migrations = await readD1Migrations(
-		path.join(__dirname, 'src', 'db', 'migrations'),
+		fileURLToPath(new URL('./src/db/migrations', import.meta.url)),
 	);
 
 	return {
@@ -46,19 +46,16 @@ export default defineConfig(async () => {
 		],
 		resolve: {
 			alias: {
-				'#tanstack-router-entry': path.resolve(
-					TssClientCoreDistPath,
-					'fake-start-entry.js',
+				'#tanstack-router-entry': fileURLToPath(
+					new URL('fake-start-entry.js', tssClientCoreDistUrl),
 				),
-				'#tanstack-start-entry': path.resolve(
-					TssClientCoreDistPath,
-					'fake-start-entry.js',
+				'#tanstack-start-entry': fileURLToPath(
+					new URL('fake-start-entry.js', tssClientCoreDistUrl),
 				),
-				'#tanstack-start-plugin-adapters': path.resolve(
-					TssClientCoreDistPath,
-					'fake-entries/plugin-adapters.js',
+				'#tanstack-start-plugin-adapters': fileURLToPath(
+					new URL('fake-entries/plugin-adapters.js', tssClientCoreDistUrl),
 				),
-				'~': path.resolve(__dirname, 'src'),
+				'~': fileURLToPath(new URL('./src', import.meta.url)),
 			},
 		},
 		test: {

@@ -8,6 +8,9 @@ export interface VerifyEmailProps {
 	url: string;
 }
 
+/**
+ * Email prompting a newly signed-up user to verify their email address
+ */
 export function VerifyEmail({ name, url }: VerifyEmailProps): JSX.Element {
 	return (
 		<EmailLayout

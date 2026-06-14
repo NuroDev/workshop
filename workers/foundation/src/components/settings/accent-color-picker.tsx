@@ -31,6 +31,9 @@ const SWATCH_CLASSES: Record<AccentColor, string> = {
 	teal: 'bg-teal-600 dark:bg-teal-500',
 };
 
+/**
+ * Swatch grid for selecting and persisting the UI accent color.
+ */
 export function AccentColorPicker(): JSX.Element {
 	const { accentColor: initialColor } = useRouteContext({
 		from: '__root__',

@@ -29,6 +29,9 @@ interface ResetPasswordFormProps {
 	token: string;
 }
 
+/**
+ * Form that sets a new password using the provided reset token.
+ */
 export function ResetPasswordForm({ token }: ResetPasswordFormProps): JSX.Element {
 	const navigate = useNavigate();
 

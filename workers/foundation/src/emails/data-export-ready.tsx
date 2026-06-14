@@ -9,6 +9,9 @@ export interface DataExportReadyEmailProps {
 	url: string;
 }
 
+/**
+ * Email notifying a user that their requested data export is ready to download
+ */
 export function DataExportReadyEmail({
 	expiresAt,
 	name,

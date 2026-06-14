@@ -11,6 +11,9 @@ import { ID_PREFIXES } from '~/lib/id-prefixes';
 
 const FRESH_SESSION_MS = 60 * 60 * 1000; // 1 hour
 
+/**
+ * Thrown when a user requests a data export within the rate-limit window
+ */
 export class DataExportRateLimitError extends Error {
 	constructor() {
 		super('You can only request one data export every 24 hours.');
@@ -18,6 +21,9 @@ export class DataExportRateLimitError extends Error {
 	}
 }
 
+/**
+ * Thrown when the current session is too old to authorise a data export request
+ */
 export class DataExportStaleSessionError extends Error {
 	constructor() {
 		super('Please re-authenticate to request a data export.');

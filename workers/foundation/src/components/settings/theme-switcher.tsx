@@ -28,6 +28,9 @@ const THEME_OPTIONS = [
 	value: Theme;
 }>;
 
+/**
+ * Segmented control for choosing the system, light, or dark color theme.
+ */
 export function ThemeSwitcher(): JSX.Element {
 	const { theme: initialTheme } = useRouteContext({ from: '__root__' });
 	const [theme, setTheme] = useState<Theme>(initialTheme as Theme);

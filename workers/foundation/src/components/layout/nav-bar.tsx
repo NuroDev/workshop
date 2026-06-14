@@ -16,6 +16,9 @@ import { UserMenu } from '~/components/layout/user-menu';
 import { Button } from '~/components/ui/button';
 import { signOut, useSession } from '~/lib/auth/client';
 
+/**
+ * Top navigation bar with responsive desktop links and a collapsible mobile menu.
+ */
 export function NavBar(): JSX.Element {
 	const { session: serverSession } = useRouteContext({ from: '__root__' });
 	const { data: clientSession } = useSession();

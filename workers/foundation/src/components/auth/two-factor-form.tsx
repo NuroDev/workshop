@@ -8,6 +8,9 @@ import { twoFactorActions } from '~/lib/auth/client';
 
 type Mode = 'backup' | 'totp';
 
+/**
+ * Sign-in 2FA challenge form, toggling between TOTP and backup-code entry.
+ */
 export function TwoFactorForm(): JSX.Element {
 	const navigate = useNavigate();
 

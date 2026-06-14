@@ -19,6 +19,10 @@ interface SessionListProps {
 	initialSessions: Array<Session>;
 }
 
+/**
+ * Lists active sessions and allows revoking them, signing out when the
+ * current session is revoked.
+ */
 export function SessionList({
 	currentToken,
 	initialSessions,

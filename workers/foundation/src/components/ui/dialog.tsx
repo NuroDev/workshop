@@ -10,6 +10,10 @@ interface DialogProps {
 	trigger?: ReactElement;
 }
 
+/**
+ * Modal dialog with title, optional description, and an optional trigger,
+ * wrapping Base UI's Dialog.
+ */
 export function Dialog({
 	children,
 	description,
@@ -41,6 +45,9 @@ export function Dialog({
 	);
 }
 
+/**
+ * Element that closes the enclosing Dialog when activated.
+ */
 export function DialogClose(props: ComponentProps<typeof BaseDialog.Close>): JSX.Element {
 	return <BaseDialog.Close {...props} />;
 }

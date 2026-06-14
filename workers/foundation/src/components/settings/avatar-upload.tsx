@@ -22,6 +22,10 @@ function useAvatarContext(): AvatarState {
 	return ctx;
 }
 
+/**
+ * Provides avatar upload/remove state and preview to its descendant
+ * components via context.
+ */
 export function AvatarUpload({
 	children,
 }: {
@@ -84,6 +88,9 @@ export function AvatarUpload({
 	);
 }
 
+/**
+ * Upload control and hidden file input for selecting a new avatar.
+ */
 export function AvatarButtons(): JSX.Element {
 	const { handleFileChange, loading } = useAvatarContext();
 
@@ -110,6 +117,9 @@ export function AvatarButtons(): JSX.Element {
 	);
 }
 
+/**
+ * Avatar preview with a hover-revealed remove button.
+ */
 export function AvatarImage(): JSX.Element {
 	const { displayImage, handleRemove, removing } = useAvatarContext();
 

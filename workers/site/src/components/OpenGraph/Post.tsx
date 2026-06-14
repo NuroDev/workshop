@@ -6,6 +6,9 @@ interface OGPostProps {
 	post: CollectionEntry<'posts'>;
 }
 
+/**
+ * Open Graph image layout for a blog post, showing its title, description, and the author avatar
+ */
 export function OGPost({ post }: OGPostProps): JSX.Element {
 	return (
 		<div

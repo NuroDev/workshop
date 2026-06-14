@@ -1,8 +1,12 @@
 /// <reference path="../.astro/types.d.ts" />
 /// <reference types="astro/client" />
 
-type Runtime = import('@astrojs/cloudflare').Runtime<Env>;
+import type { Runtime as CloudflareRuntime } from '@astrojs/cloudflare';
 
-declare namespace App {
-	interface Locals extends Runtime {}
+declare global {
+	type Runtime = CloudflareRuntime<Env>;
+
+	namespace App {
+		interface Locals extends Runtime {}
+	}
 }

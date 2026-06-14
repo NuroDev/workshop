@@ -7,6 +7,12 @@ type ConnectionStatus = 'connected' | 'connecting' | 'disconnected' | 'error';
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 5_000;
 
+/**
+ * Hook that connects to the Universe WebSocket, tracking meteor waves and
+ * connection status with retries.
+ *
+ * @returns The current list of active `meteors` and the connection `status`.
+ */
 export function useUniverse(): {
 	meteors: Array<Meteor>;
 	status: ConnectionStatus;

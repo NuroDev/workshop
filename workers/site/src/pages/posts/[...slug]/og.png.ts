@@ -7,7 +7,18 @@ import { filterPosts } from '~/utils/content';
 
 export const prerender = true;
 
-export async function getStaticPaths() {
+/**
+ * Generates a prerendered OG image route for every published post, sorted newest-first.
+ *
+ * @returns One route entry per post, each carrying its `slug` param and the
+ * post entry as props.
+ */
+export async function getStaticPaths(): Promise<
+	Array<{
+		params: { slug: string };
+		props: CollectionEntry<'posts'>;
+	}>
+> {
 	const posts = await getCollection(
 		'posts',
 		filterPosts({

@@ -21,6 +21,9 @@ function generateFallbackMeteors(): Array<Meteor> {
 	);
 }
 
+/**
+ * Animated meteor-shower background driven by the Universe WebSocket, with a client-side fallback
+ */
 export function Meteors(): JSX.Element {
 	const { meteors: universeMeteors, status } = useUniverse();
 

@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { PAGE_MANIFESTS } from './selectors';
 import { assertSelectorsPresent, fetchPage, isOnline } from './utils';
 
-const SNAPSHOT_DIR = resolve(__dirname, '../fixtures/html/snapshots');
+const SNAPSHOT_DIR = new URL('../fixtures/html/snapshots/', import.meta.url);
 
 const online = await isOnline();
 
@@ -15,7 +14,7 @@ describe.skipIf(!online)('HTML drift detection', () => {
 		describe(manifest.name, () => {
 			it('snapshot passes all selector checks (sanity)', () => {
 				const html = readFileSync(
-					resolve(SNAPSHOT_DIR, manifest.snapshotFile),
+					new URL(manifest.snapshotFile, SNAPSHOT_DIR),
 					'utf-8',
 				);
 

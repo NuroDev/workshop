@@ -15,6 +15,9 @@ interface PasskeyListProps {
 	initialPasskeys: Array<Passkey>;
 }
 
+/**
+ * Lists registered passkeys with inline rename and delete controls.
+ */
 export function PasskeyList({ initialPasskeys }: PasskeyListProps): JSX.Element {
 	const { data: clientPasskeys } = useListPasskeys();
 	const passkeys = clientPasskeys ?? initialPasskeys;

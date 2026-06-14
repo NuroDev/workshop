@@ -13,6 +13,9 @@ interface UserMenuProps {
 	};
 }
 
+/**
+ * Avatar dropdown menu with links to settings and a sign-out action.
+ */
 export function UserMenu({ user }: UserMenuProps): JSX.Element {
 	const navigate = useNavigate();
 

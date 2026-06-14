@@ -4,6 +4,9 @@ import { InputField } from '~/components/ui/input';
 import { toast } from '~/components/ui/toast';
 import { authClient } from '~/lib/auth/client';
 
+/**
+ * Form that requests a password-reset email for the entered address.
+ */
 export function ForgotPasswordForm(): JSX.Element {
 	const [email, setEmail] = useState<string>('');
 	const [error, setError] = useState<string>('');

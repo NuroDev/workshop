@@ -8,6 +8,9 @@ export interface InputFieldProps extends ComponentProps<typeof BaseInput> {
 	label: string;
 }
 
+/**
+ * Labeled text input with optional inline error message.
+ */
 export function InputField({
 	className,
 	error,

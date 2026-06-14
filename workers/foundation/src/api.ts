@@ -45,6 +45,9 @@ const app = new OpenAPIHono<{ Bindings: Env }>()
 		],
 	}));
 
+/**
+ * Worker entrypoint serving the OpenAPI-documented public JSON API
+ */
 export class ApiWorker extends WorkerEntrypoint {
 	async fetch(request: Request): Promise<Response> {
 		return await app.fetch(request, this.env, this.ctx);

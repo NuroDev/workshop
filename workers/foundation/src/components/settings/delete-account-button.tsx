@@ -4,6 +4,9 @@ import { Button } from '~/components/ui/button';
 
 import { DeleteAccountDialog } from './delete-account-dialog';
 
+/**
+ * Button that opens the account-deletion confirmation dialog.
+ */
 export function DeleteAccountButton(): JSX.Element {
 	const [open, setOpen] = useState<boolean>(false);
 

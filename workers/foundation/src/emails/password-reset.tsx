@@ -8,6 +8,9 @@ export interface PasswordResetEmailProps {
 	url: string;
 }
 
+/**
+ * Email containing a link for the user to reset their account password
+ */
 export function PasswordResetEmail({ email, url }: PasswordResetEmailProps): JSX.Element {
 	return (
 		<EmailLayout

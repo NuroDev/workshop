@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { scheduleMatches } from '~/utils/matches';
 
 import { server } from '../mocks/server';
@@ -69,7 +69,7 @@ function matchesHtml(matches: Array<MatchFixture>): string {
 	return `<html><body><div class="wf-card">${rows}</div></body></html>`;
 }
 
-function spyCreateBatch() {
+function spyCreateBatch(): MockInstance<typeof env.MATCH_TRACKER.createBatch> {
 	return vi
 		.spyOn(env.MATCH_TRACKER, 'createBatch')
 		.mockResolvedValue(

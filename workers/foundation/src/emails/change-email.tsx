@@ -9,6 +9,9 @@ export interface ChangeEmailProps {
 	url: string;
 }
 
+/**
+ * Email asking the user to confirm a change to their account email address
+ */
 export function ChangeEmail({ newEmail, oldEmail, url }: ChangeEmailProps): JSX.Element {
 	return (
 		<EmailLayout

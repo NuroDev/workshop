@@ -14,6 +14,9 @@ const LoginSchema = z.object({
 	password: PasswordSchema,
 });
 
+/**
+ * Email/password login form with a passkey sign-in alternative.
+ */
 export function LoginForm(): JSX.Element {
 	const navigate = useNavigate();
 	const [formError, setFormError] = useState<string>('');

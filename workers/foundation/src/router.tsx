@@ -17,7 +17,12 @@ function DefaultNotFound(): JSX.Element {
 	);
 }
 
-export function getRouter() {
+/**
+ * Creates the TanStack Router instance with a fresh QueryClient and default context.
+ *
+ * @returns The configured TanStack Router instance.
+ */
+export function getRouter(): ReturnType<typeof createTanStackRouter> {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			queries: {

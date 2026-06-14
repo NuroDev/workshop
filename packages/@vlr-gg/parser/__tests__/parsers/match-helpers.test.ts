@@ -376,7 +376,12 @@ describe('parseMapGame', () => {
 
 		expect(gameEl).not.toBeNull();
 
-		const result = parseMapGame(gameEl as Element, 1, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 1,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result).toMatchObject({
 			duration: 2122, // 35*60 + 22
@@ -399,14 +404,26 @@ describe('parseMapGame', () => {
 		const doc = parseHtml('<div class="vm-stats-game"></div>');
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		expect(parseMapGame(gameEl as Element, 1, TEAM1, TEAM2)).toBeNull();
+		expect(
+			parseMapGame({
+				gameEl: gameEl as Element,
+				mapNumber: 1,
+				team1: TEAM1,
+				team2: TEAM2,
+			}),
+		).toBeNull();
 	});
 
 	it('should strip PICK suffix from map name', () => {
 		const doc = parseHtml(buildMapGameHtml({ mapName: 'Ascent PICK' }));
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		const result = parseMapGame(gameEl as Element, 2, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 2,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result?.mapName).toBe('Ascent');
 		expect(result?.mapNumber).toBe(2);
@@ -421,7 +438,12 @@ describe('parseMapGame', () => {
 		);
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		const result = parseMapGame(gameEl as Element, 1, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 1,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result?.team1Score).toEqual({
 			atk: 6,
@@ -445,7 +467,12 @@ describe('parseMapGame', () => {
 		);
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		const result = parseMapGame(gameEl as Element, 1, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 1,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result?.team1Score.ot).toBeUndefined();
 	});
@@ -454,7 +481,12 @@ describe('parseMapGame', () => {
 		const doc = parseHtml(buildMapGameHtml());
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		const result = parseMapGame(gameEl as Element, 1, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 1,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result?.playerStats).toHaveLength(2);
 
@@ -483,7 +515,12 @@ describe('parseMapGame', () => {
 		const doc = parseHtml(buildMapGameHtml({ playerRows: false }));
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		const result = parseMapGame(gameEl as Element, 1, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 1,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result?.playerStats).toEqual([]);
 		expect(result?.mapName).toBe('Haven');
@@ -493,7 +530,12 @@ describe('parseMapGame', () => {
 		const doc = parseHtml(buildMapGameHtml({ duration: '' }));
 		const gameEl = querySelector(doc, 'div.vm-stats-game');
 		expect(gameEl).not.toBeNull();
-		const result = parseMapGame(gameEl as Element, 1, TEAM1, TEAM2);
+		const result = parseMapGame({
+			gameEl: gameEl as Element,
+			mapNumber: 1,
+			team1: TEAM1,
+			team2: TEAM2,
+		});
 
 		expect(result?.duration).toBeNull();
 	});

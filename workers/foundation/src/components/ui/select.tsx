@@ -14,6 +14,9 @@ interface SelectProps {
 	value?: string;
 }
 
+/**
+ * Labeled dropdown select built on Base UI's Select.
+ */
 export function Select({
 	label,
 	onValueChange,

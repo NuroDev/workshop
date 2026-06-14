@@ -14,6 +14,10 @@ interface DataExportButtonProps {
 	exports: Array<RecentExport>;
 }
 
+/**
+ * Requests a GDPR data export and reflects its status: in-flight spinner,
+ * download link when ready, or a request button otherwise.
+ */
 export function DataExportButton({ exports }: DataExportButtonProps): JSX.Element {
 	const router = useRouter();
 

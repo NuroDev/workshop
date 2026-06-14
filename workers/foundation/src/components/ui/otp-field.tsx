@@ -12,6 +12,9 @@ interface OtpFieldInputProps {
 	value?: string;
 }
 
+/**
+ * Labeled segmented one-time-code input with optional error message.
+ */
 export function OtpFieldInput({
 	autoFocus,
 	error,

@@ -10,6 +10,9 @@ interface MusicProps {
 	userId: string;
 }
 
+/**
+ * Widget showing the track the user is currently listening to on Spotify, via Discord presence
+ */
 export function Music({ initial, userId }: MusicProps): JSX.Element {
 	const { data } = useDora<DoraPresenceData>(userId, { initial });
 

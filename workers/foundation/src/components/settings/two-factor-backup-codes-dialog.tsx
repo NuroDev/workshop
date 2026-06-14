@@ -10,6 +10,10 @@ interface TwoFactorBackupCodesDialogProps {
 	open: boolean;
 }
 
+/**
+ * Dialog that generates a fresh set of 2FA backup codes after password
+ * confirmation, then displays them for the user to save.
+ */
 export function TwoFactorBackupCodesDialog({
 	onOpenChange,
 	open,
@@ -107,6 +111,9 @@ interface BackupCodesDisplayProps {
 	codes: Array<string>;
 }
 
+/**
+ * Grid of backup codes with copy-all and download-as-text controls.
+ */
 export function BackupCodesDisplay({ codes }: BackupCodesDisplayProps): JSX.Element {
 	function handleCopy(): void {
 		navigator.clipboard.writeText(codes.join('\n'));

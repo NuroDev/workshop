@@ -11,6 +11,9 @@ interface TwoFactorDisableDialogProps {
 	open: boolean;
 }
 
+/**
+ * Dialog that disables two-factor authentication after password confirmation.
+ */
 export function TwoFactorDisableDialog({
 	onOpenChange,
 	onSuccess,

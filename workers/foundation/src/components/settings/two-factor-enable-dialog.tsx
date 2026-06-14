@@ -17,6 +17,10 @@ interface TwoFactorEnableDialogProps {
 	open: boolean;
 }
 
+/**
+ * Multi-step dialog that enables 2FA: confirm password, scan QR, verify a
+ * TOTP code, then save the generated backup codes.
+ */
 export function TwoFactorEnableDialog({
 	onOpenChange,
 	onSuccess,

@@ -9,6 +9,9 @@ interface InactiveProps extends Omit<CardProps, 'children'> {
 	icon: LucideIcon;
 }
 
+/**
+ * Placeholder card shown when a widget has no active data, with an icon, heading, and sub-heading
+ */
 export function Inactive({
 	heading,
 	icon: Icon,

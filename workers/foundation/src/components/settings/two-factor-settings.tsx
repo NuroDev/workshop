@@ -27,6 +27,10 @@ interface TwoFactorSettingsProps {
 	initialEnabled: boolean;
 }
 
+/**
+ * Provides two-factor state and hosts the enable/disable/backup-code dialogs
+ * for its descendant action components.
+ */
 export function TwoFactorSettings({
 	children,
 	initialEnabled,
@@ -58,6 +62,10 @@ export function TwoFactorSettings({
 	);
 }
 
+/**
+ * Renders the enable button, or the backup-codes and disable buttons,
+ * depending on whether 2FA is currently enabled.
+ */
 export function TwoFactorActions(): JSX.Element {
 	const { enabled, setBackupOpen, setDisableOpen, setEnableOpen } = useTwoFactor();
 
@@ -93,6 +101,9 @@ export function TwoFactorActions(): JSX.Element {
 	);
 }
 
+/**
+ * Explanatory copy shown only while 2FA is disabled.
+ */
 export function TwoFactorDescription(): JSX.Element | null {
 	const { enabled } = useTwoFactor();
 

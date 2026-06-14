@@ -10,6 +10,9 @@ interface BuildingProps {
 	userId: string;
 }
 
+/**
+ * Widget showing the VS Code file & workspace the user is currently editing, via Discord presence
+ */
 export function Building({ initial, userId }: BuildingProps): JSX.Element {
 	const { data } = useDora<DoraPresenceData>(userId, { initial });
 

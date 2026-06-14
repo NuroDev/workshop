@@ -20,6 +20,9 @@ export interface DataExportWorkflowParams {
 	userId: string;
 }
 
+/**
+ * Workflow that gathers a user's data, uploads a zip to R2, and emails a download link
+ */
 export class DataExportWorkflow extends WorkflowEntrypoint<
 	Env,
 	DataExportWorkflowParams

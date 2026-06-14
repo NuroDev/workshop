@@ -13,6 +13,13 @@ import { sendEmail } from '~/lib/email';
 import { ID_PREFIXES } from '~/lib/id-prefixes';
 import { deleteUserAvatars, deleteUserDataExports } from '~/lib/storage';
 
+/* oxlint-disable explicit-function-return-type -- return type must stay inferred to preserve plugin-contributed endpoint types */
+/**
+ * Builds a configured better-auth instance bound to the current Worker env.
+ *
+ * @returns The better-auth instance, with the email/password, passkey,
+ * two-factor, and TanStack Start cookie plugins wired up.
+ */
 export function getAuth() {
 	const baseURL = env.BETTER_AUTH_URL;
 	const hostname = new URL(baseURL).hostname;
@@ -91,3 +98,4 @@ export function getAuth() {
 		},
 	});
 }
+/* oxlint-enable explicit-function-return-type */

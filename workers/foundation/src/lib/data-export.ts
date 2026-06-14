@@ -390,6 +390,14 @@ export async function verifyDownloadToken(
 	};
 }
 
+/**
+ * Builds the R2 object key under which a user's export zip is stored.
+ *
+ * @param userId - The ID of the user who owns the export.
+ * @param exportId - The unique ID of the export.
+ *
+ * @returns The R2 object key, in the form `exports/{userId}/{exportId}.zip`.
+ */
 export function buildR2KeyForExport(userId: string, exportId: string): string {
 	return `exports/${userId}/${exportId}.zip`;
 }

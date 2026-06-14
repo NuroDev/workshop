@@ -27,6 +27,9 @@ const RegisterSchema = z
 		}),
 	);
 
+/**
+ * Account registration form with name, email, and password validation.
+ */
 export function RegisterForm(): JSX.Element {
 	const navigate = useNavigate();
 

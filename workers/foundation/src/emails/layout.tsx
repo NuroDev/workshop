@@ -17,6 +17,9 @@ interface EmailLayoutProps {
 	title: string;
 }
 
+/**
+ * Shared branded shell wrapping the body of every transactional email
+ */
 export function EmailLayout({ children, preview, title }: EmailLayoutProps): JSX.Element {
 	return (
 		<Html lang='en'>

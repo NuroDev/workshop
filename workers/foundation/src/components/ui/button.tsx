@@ -24,6 +24,9 @@ interface ButtonProps extends ComponentProps<typeof BaseButton> {
 	variant?: Variant;
 }
 
+/**
+ * Styled button supporting variant and size, wrapping Base UI's Button.
+ */
 export function Button({
 	className,
 	size = 'md',
