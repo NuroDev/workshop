@@ -224,7 +224,7 @@ describe('parseMatchDetail', () => {
 		expect(result.unwrap().streams).toEqual([
 			{
 				name: 'Gamers Club',
-				url: 'https://www.twitch.tv/gamersclubvalorant'
+				url: 'https://www.twitch.tv/gamersclubvalorant',
 			},
 			{
 				name: 'Gamers Club VAL (YT)',
