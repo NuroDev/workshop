@@ -64,10 +64,12 @@ export function getAuth() {
 				origin: null,
 				rpID: hostname,
 			}),
-			tanstackStartCookies(),
 			twoFactor({
 				issuer: 'Foundation',
 			}),
+			// Cookie integration must be last so cookies set by other plugins'
+			// `hooks.after` (e.g. two-factor trust-device) are forwarded.
+			tanstackStartCookies(),
 		],
 		secret: env.BETTER_AUTH_SECRET,
 		trustedOrigins: hostname === 'localhost' ? ['http://localhost:*'] : [baseURL],
