@@ -123,6 +123,17 @@ interface WorkflowParams {
 	matchId: number;
 }
 
+type MatchTrackerWorkflowClass = new (
+	ctx: ExecutionContext,
+	env: Env,
+) => WorkflowEntrypoint<Env, WorkflowParams> & {
+	matchId: number | null;
+	run(
+		event: WorkflowEvent<WorkflowParams>,
+		step: WorkflowStep,
+	): Promise<MatchTrackerResult>;
+};
+
 const DEFAULT_OPTIONS = {
 	advanced: {
 		maxLifetime: 6, // hours
@@ -144,7 +155,9 @@ const MAX_CONSECUTIVE_FAILURES = 5;
  * Builds a `WorkflowEntrypoint` class that monitors a single VLR.gg match
  * through its full lifecycle and invokes the supplied hooks on transitions.
  */
-export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
+export function defineMatchTracker(
+	options: DefineMatchTrackerOptions = {},
+): MatchTrackerWorkflowClass {
 	const config = {
 		interval: options.interval ?? DEFAULT_OPTIONS.interval,
 		maxLifetime:
@@ -273,14 +286,14 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 					delayedCalled = true;
 				}
 
-				await handleUpcomingMatch(
+				await handleUpcomingMatch({
+					maxUpcomingSleepMs: config.maxUpcomingSleepMs,
+					recentlyPassedMs: config.recentlyPassedThresholdMs,
+					scheduledAt: match.scheduledAt,
 					step,
-					'initial',
-					match.scheduledAt,
-					this._tag,
-					config.recentlyPassedThresholdMs,
-					config.maxUpcomingSleepMs,
-				);
+					stepName: 'initial',
+					tag: this._tag,
+				});
 			} else if (match.status === 'live') {
 				console.debug(`${this._tag} Match is already live, starting polling...`);
 				if (onStart) {
@@ -371,14 +384,14 @@ export function defineMatchTracker(options: DefineMatchTrackerOptions = {}) {
 						delayedCalled = true;
 					}
 
-					await handleUpcomingMatch(
+					await handleUpcomingMatch({
+						maxUpcomingSleepMs: config.maxUpcomingSleepMs,
+						recentlyPassedMs: config.recentlyPassedThresholdMs,
+						scheduledAt: latest.scheduledAt,
 						step,
-						String(i),
-						latest.scheduledAt,
-						this._tag,
-						config.recentlyPassedThresholdMs,
-						config.maxUpcomingSleepMs,
-					);
+						stepName: String(i),
+						tag: this._tag,
+					});
 					previousStatus = latest.status;
 					continue;
 				}

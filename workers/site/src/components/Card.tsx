@@ -6,6 +6,9 @@ export interface CardProps {
 	id: string;
 }
 
+/**
+ * Bordered section card with a floating title pill, used to frame widget content
+ */
 export function Card({ children, id, title }: CardProps): JSX.Element {
 	return (
 		<section

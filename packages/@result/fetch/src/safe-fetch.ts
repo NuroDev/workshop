@@ -151,6 +151,8 @@ export function safeFetch<const O extends SafeFetchOptions = SafeFetchOptions>(
 	input: RequestInfo | URL,
 	init?: O,
 ): Promise<Result<FetchSuccess<O>, FetchErrorFor<O>>>;
+
+/** Safe `fetch` wrapper: resolves every failure mode to a {@link Result}, never throwing. */
 export async function safeFetch(
 	input: RequestInfo | URL,
 	init?: SafeFetchOptions,

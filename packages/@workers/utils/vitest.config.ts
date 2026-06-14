@@ -1,4 +1,4 @@
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { cloudflareTest } from '@cloudflare/vitest-pool-workers';
 import { defineConfig } from 'vitest/config';
@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [
 		cloudflareTest({
-			main: path.resolve(__dirname, './__tests__/test-worker.ts'),
+			main: fileURLToPath(new URL('./__tests__/test-worker.ts', import.meta.url)),
 			miniflare: {
 				compatibilityDate: '2026-04-01',
 				compatibilityFlags: [
@@ -23,7 +23,7 @@ export default defineConfig({
 	],
 	resolve: {
 		alias: {
-			'~': path.resolve(__dirname, './src'),
+			'~': fileURLToPath(new URL('./src', import.meta.url)),
 		},
 	},
 	test: {

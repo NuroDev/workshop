@@ -176,7 +176,7 @@ export function parseMatch(
 			const gameEl = perMapGames[i];
 			if (!gameEl) continue;
 
-			const mapData = parseMapGame(gameEl, i + 1, team1, team2);
+			const mapData = parseMapGame({ gameEl, mapNumber: i + 1, team1, team2 });
 			if (!mapData) continue;
 
 			maps.push(mapData);
@@ -320,19 +320,21 @@ export function parseMatchStreams(doc: Document): Array<ParsedMatchStream> {
  * Extracts map name, duration, team scores (including half-side and
  * overtime breakdowns), and per-player stats from the overview tables.
  *
- * @param gameEl - The `div.vm-stats-game` element for this map.
- * @param mapNumber - The 1-based map number in the series.
- * @param team1 - The first team's parsed info.
- * @param team2 - The second team's parsed info.
+ * @param options - The map element, its 1-based map number, and both teams' parsed info.
  *
  * @returns The parsed {@link ParsedMatchMap}, or `null` if the header is missing.
  */
-export function parseMapGame(
-	gameEl: Element,
-	mapNumber: number,
-	team1: ParsedTeam,
-	team2: ParsedTeam,
-): ParsedMatchMap | null {
+export function parseMapGame({
+	gameEl,
+	mapNumber,
+	team1,
+	team2,
+}: {
+	gameEl: Element;
+	mapNumber: number;
+	team1: ParsedTeam;
+	team2: ParsedTeam;
+}): ParsedMatchMap | null {
 	const headerEl = querySelector(gameEl, 'div.vm-stats-game-header');
 	if (!headerEl) return null;
 

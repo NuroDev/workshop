@@ -2,6 +2,9 @@ import type { JSX } from 'astro/jsx-runtime';
 import avatarBase64 from '~/assets/avatar.jpg?base64';
 import { SITE_DESCRIPTION, SLOGAN } from '~/constants';
 
+/**
+ * Open Graph image layout for the home page, showing the avatar, site description, and slogan
+ */
 export function OGHome(): JSX.Element {
 	return (
 		<div

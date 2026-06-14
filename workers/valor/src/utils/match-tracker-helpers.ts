@@ -87,6 +87,15 @@ type WaitDecision =
 	| { kind: 'sleep'; ms: number; reason: string }
 	| { kind: 'sleep-until'; reason: string; until: number };
 
+interface HandleUpcomingMatchOptions {
+	maxUpcomingSleepMs: number;
+	recentlyPassedMs: number;
+	scheduledAt: string | undefined;
+	step: WorkflowStep;
+	stepName: string;
+	tag: string;
+}
+
 /**
  * Handles sleep logic for upcoming matches based on their scheduled time.
  * - Far future (> cap): sleeps until `scheduledAt - maxUpcomingSleepMs`,
@@ -102,14 +111,14 @@ type WaitDecision =
  * `wait-for-start-X` on first run, `wait-delayed-X` on replay), which CF
  * auto-suffixes and re-runs as a brand-new sleep.
  */
-export async function handleUpcomingMatch(
-	step: WorkflowStep,
-	stepName: string,
-	scheduledAt: string | undefined,
-	tag: string,
-	recentlyPassedMs: number,
-	maxUpcomingSleepMs: number,
-): Promise<void> {
+export async function handleUpcomingMatch({
+	maxUpcomingSleepMs,
+	recentlyPassedMs,
+	scheduledAt,
+	step,
+	stepName,
+	tag,
+}: HandleUpcomingMatchOptions): Promise<void> {
 	const decision = await step.do(
 		`wait-decision-${stepName}`,
 		async (): Promise<WaitDecision> => {

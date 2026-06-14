@@ -25,7 +25,11 @@ function makeMatch(overrides: Partial<Match> = {}): Match {
 	};
 }
 
-function makeStep() {
+function makeStep(): WorkflowStep & {
+	do: ReturnType<typeof vi.fn>;
+	sleep: ReturnType<typeof vi.fn>;
+	sleepUntil: ReturnType<typeof vi.fn>;
+} {
 	return {
 		do: vi
 			.fn()
@@ -188,14 +192,14 @@ describe('isMatchStale', () => {
 describe('handleUpcomingMatch', () => {
 	it('sleeps 5 minutes when no scheduled time is provided', async () => {
 		const step = makeStep();
-		await handleUpcomingMatch(
+		await handleUpcomingMatch({
+			maxUpcomingSleepMs: THIRTY_MIN_MS,
+			recentlyPassedMs: THIRTY_MIN_MS,
+			scheduledAt: undefined,
 			step,
-			'init',
-			undefined,
-			'[t]',
-			THIRTY_MIN_MS,
-			THIRTY_MIN_MS,
-		);
+			stepName: 'init',
+			tag: '[t]',
+		});
 		expect(step.do).toHaveBeenCalledWith('wait-decision-init', expect.any(Function));
 		expect(step.sleep).toHaveBeenCalledWith('wait-init', FIVE_MIN_MS);
 		expect(step.sleepUntil).not.toHaveBeenCalled();
@@ -205,7 +209,14 @@ describe('handleUpcomingMatch', () => {
 		const step = makeStep();
 		const scheduledMs = Date.now() + 3 * 60 * 60 * 1000;
 		const future = new Date(scheduledMs).toISOString();
-		await handleUpcomingMatch(step, '0', future, '[t]', THIRTY_MIN_MS, THIRTY_MIN_MS);
+		await handleUpcomingMatch({
+			maxUpcomingSleepMs: THIRTY_MIN_MS,
+			recentlyPassedMs: THIRTY_MIN_MS,
+			scheduledAt: future,
+			step,
+			stepName: '0',
+			tag: '[t]',
+		});
 		expect(step.do).toHaveBeenCalledWith('wait-decision-0', expect.any(Function));
 		expect(step.sleepUntil).toHaveBeenCalledWith(
 			'wait-0',
@@ -217,14 +228,14 @@ describe('handleUpcomingMatch', () => {
 	it('slow-polls inside the cap window to detect early starts', async () => {
 		const step = makeStep();
 		const future = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-		await handleUpcomingMatch(
+		await handleUpcomingMatch({
+			maxUpcomingSleepMs: THIRTY_MIN_MS,
+			recentlyPassedMs: THIRTY_MIN_MS,
+			scheduledAt: future,
 			step,
-			'cap',
-			future,
-			'[t]',
-			THIRTY_MIN_MS,
-			THIRTY_MIN_MS,
-		);
+			stepName: 'cap',
+			tag: '[t]',
+		});
 		expect(step.do).toHaveBeenCalledWith('wait-decision-cap', expect.any(Function));
 		expect(step.sleep).toHaveBeenCalledWith('wait-cap', FIVE_MIN_MS);
 		expect(step.sleepUntil).not.toHaveBeenCalled();
@@ -233,7 +244,14 @@ describe('handleUpcomingMatch', () => {
 	it('skips sleep when scheduled time recently passed', async () => {
 		const step = makeStep();
 		const recent = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-		await handleUpcomingMatch(step, '1', recent, '[t]', THIRTY_MIN_MS, THIRTY_MIN_MS);
+		await handleUpcomingMatch({
+			maxUpcomingSleepMs: THIRTY_MIN_MS,
+			recentlyPassedMs: THIRTY_MIN_MS,
+			scheduledAt: recent,
+			step,
+			stepName: '1',
+			tag: '[t]',
+		});
 		expect(step.do).toHaveBeenCalledWith('wait-decision-1', expect.any(Function));
 		expect(step.sleep).not.toHaveBeenCalled();
 		expect(step.sleepUntil).not.toHaveBeenCalled();
@@ -242,7 +260,14 @@ describe('handleUpcomingMatch', () => {
 	it('sleeps 5 minutes when scheduled time is long past (delayed)', async () => {
 		const step = makeStep();
 		const past = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-		await handleUpcomingMatch(step, '2', past, '[t]', THIRTY_MIN_MS, THIRTY_MIN_MS);
+		await handleUpcomingMatch({
+			maxUpcomingSleepMs: THIRTY_MIN_MS,
+			recentlyPassedMs: THIRTY_MIN_MS,
+			scheduledAt: past,
+			step,
+			stepName: '2',
+			tag: '[t]',
+		});
 		expect(step.do).toHaveBeenCalledWith('wait-decision-2', expect.any(Function));
 		expect(step.sleep).toHaveBeenCalledWith('wait-2', FIVE_MIN_MS);
 	});

@@ -1,13 +1,15 @@
-import { Result } from 'better-result';
+import type { Result } from 'better-result';
 import { describe, expectTypeOf, it } from 'vitest';
 import { z } from 'zod';
-import {
+import type {
 	AbortError,
 	HttpError,
 	NetworkError,
 	ParseError,
 	TimeoutError,
 	ValidationError,
+} from '~/index';
+import {
 	safeFetch,
 	type FetchError,
 	type FetchErrorFor,

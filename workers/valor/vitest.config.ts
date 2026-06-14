@@ -1,4 +1,4 @@
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { cloudflareTest } from '@cloudflare/vitest-pool-workers';
 import { defineConfig } from 'vitest/config';
@@ -26,8 +26,8 @@ export default defineConfig(async () => ({
 	],
 	resolve: {
 		alias: {
-			'@': path.resolve(__dirname, 'tests'),
-			'~': path.resolve(__dirname, 'src'),
+			'@': fileURLToPath(new URL('./tests', import.meta.url)),
+			'~': fileURLToPath(new URL('./src', import.meta.url)),
 		},
 	},
 	test: {

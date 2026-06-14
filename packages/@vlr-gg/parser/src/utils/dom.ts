@@ -107,7 +107,7 @@ export function querySelectorAll(
 ): Array<Element> {
 	const results = new Array<Element>();
 
-	function walk(node: AnyNode) {
+	function walk(node: AnyNode): void {
 		if (matchesSelector(node, selector)) {
 			results.push(node as Element);
 		}
@@ -169,7 +169,7 @@ export function getText(node: AnyNode | null | undefined): string {
 
 	const parts = new Array<string>();
 
-	function walk(n: AnyNode) {
+	function walk(n: AnyNode): void {
 		if (isText(n)) {
 			parts.push(n.data);
 		}

@@ -1,5 +1,5 @@
 import { safeFetch } from '@result/fetch';
-import { MatchStatus, ParsedMatch as Match } from '@vlr-gg/parser/types';
+import type { MatchStatus, ParsedMatch as Match } from '@vlr-gg/parser/types';
 import { matchError } from 'better-result';
 
 interface DiscordEmbedField {
@@ -38,6 +38,13 @@ const READABLE_EVENT_STATUS = {
 	upcoming: 'Upcoming Match',
 } satisfies Record<MatchStatus, string>;
 
+/**
+ * Check if a provided URL is a valid Twitch URL
+ *
+ * @param url - The URL to check against
+ *
+ * @returns Whether the URL is a valid Twitch.tv URL
+ */
 function isTwitchUrl(url: string): boolean {
 	try {
 		const { hostname } = new URL(url);
@@ -47,6 +54,13 @@ function isTwitchUrl(url: string): boolean {
 	}
 }
 
+/**
+ * Builds the Discord embed announcing a match that has just started.
+ *
+ * @param match - The parsed match to announce.
+ *
+ * @returns The Discord embed describing the started match.
+ */
 export function buildMatchStartEmbed(match: Match): DiscordEmbed {
 	const fields = new Array<DiscordEmbedField>();
 
@@ -109,6 +123,13 @@ function formatMapScore(t1: { total?: number }, t2: { total?: number }): string 
 	return `${t1.total ?? '?'}-${t2.total ?? '?'}`;
 }
 
+/**
+ * Builds the Discord embed announcing a finished match with per-map scores.
+ *
+ * @param match - The parsed match to announce.
+ *
+ * @returns The Discord embed describing the completed match.
+ */
 export function buildMatchCompleteEmbed(match: Match): DiscordEmbed {
 	const t1Score = match.team1.score ?? 0;
 	const t2Score = match.team2.score ?? 0;
@@ -171,6 +192,15 @@ interface DiscordWebhookPayload {
 	embeds: Array<DiscordEmbed>;
 }
 
+/**
+ * Posts an embed to a Discord webhook, optionally pinging `@here`.
+ *
+ * @param webhookUrl - The Discord webhook URL to post to.
+ * @param embed - The embed to send.
+ * @param options - Send options, e.g. `pingHere` to mention `@here`.
+ *
+ * @returns A promise that resolves once the webhook request completes.
+ */
 export async function sendDiscordEmbed(
 	webhookUrl: string,
 	embed: DiscordEmbed,

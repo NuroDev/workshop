@@ -34,6 +34,9 @@ function generateWave(): MeteorWave {
 	};
 }
 
+/**
+ * Durable Object that broadcasts periodic meteor waves to connected WebSocket clients
+ */
 export class Universe extends DurableObject<Env> {
 	private lastWave: MeteorWave | null = null;
 
@@ -97,6 +100,7 @@ export class Universe extends DurableObject<Env> {
 		await this.ctx.storage.setAlarm(Date.now() + WAVE_INTERVAL);
 	}
 
+	// oxlint-disable-next-line max-params -- DO runtime hook has a fixed positional signature
 	override async webSocketClose(
 		ws: WebSocket,
 		_code: number,
