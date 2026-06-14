@@ -11,7 +11,7 @@ profile/avatar/theme settings, and async GDPR data export. Deployed at
   `cloudflare()` → `tanstackStart()` → `react()` → `tailwindcss()`.
 - Base UI imports use lowercase paths (`@base-ui/react/button`, **not**
   `/Button`).
-- Server functions use `createServerFn(...).inputValidator(...)` — not
+- Server functions use `createServerFn(...).validator(...)` — not
   `.validator()`.
 - Access Cloudflare bindings via `import { env } from 'cloudflare:workers'`
   inside request handlers; never at module top-level.

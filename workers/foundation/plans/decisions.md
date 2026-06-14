@@ -16,7 +16,7 @@ TanStack Start build relied on Vinxi; the project switched to the Vite-native
 `@cloudflare/vite-plugin`. Plugin order is critical:
 `cloudflare()` → `tanstackStart()` → `react()` → `tailwindcss()`.
 **Consequences**: Server functions go through `createServerFn` with
-`.inputValidator()` (not `.validator()`). Some `#tanstack-*` virtual entries
+`.validator()` (not `.validator()`). Some `#tanstack-*` virtual entries
 need manual aliases in `vitest.config.ts` until upstream resolves them.
 
 ## Pre-2026-05-01 — Per-request Better Auth instance

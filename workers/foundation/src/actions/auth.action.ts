@@ -32,7 +32,7 @@ export const listPasskeys = createServerFn({ method: 'GET' }).handler(async () =
 });
 
 export const getAuthenticatorName = createServerFn({ method: 'GET' })
-	.inputValidator((aaguid: string) => aaguid)
+	.validator((aaguid: string) => aaguid)
 	.handler(async ({ data: aaguid }) => {
 		const authenticator = findAuthenticatorById({
 			authenticatorId: aaguid,

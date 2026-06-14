@@ -55,7 +55,7 @@ export const getThemePreference = createServerFn({ method: 'GET' }).handler(
 );
 
 export const setThemePreference = createServerFn({ method: 'POST' })
-	.inputValidator((data: unknown) => ThemeSchema.parse(data))
+	.validator((data: unknown) => ThemeSchema.parse(data))
 	.handler(async ({ data: theme }) => {
 		setCookie(THEME_COOKIE, theme, {
 			httpOnly: false,
@@ -126,7 +126,7 @@ export const getAccentColor = createServerFn({ method: 'GET' }).handler(
 );
 
 export const setAccentColor = createServerFn({ method: 'POST' })
-	.inputValidator((data: unknown) => AccentColorSchema.parse(data))
+	.validator((data: unknown) => AccentColorSchema.parse(data))
 	.handler(async ({ data: accentColor }) => {
 		setCookie(ACCENT_COLOR_COOKIE, accentColor, {
 			httpOnly: false,

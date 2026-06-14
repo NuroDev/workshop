@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { ensureSession } from '~/actions/auth.action';
 
 export const uploadAvatar = createServerFn({ method: 'POST' })
-	.inputValidator((data: FormData) => data)
+	.validator((data: FormData) => data)
 	.handler(async ({ data }) => {
 		const session = await ensureSession();
 
