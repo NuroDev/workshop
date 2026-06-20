@@ -15,16 +15,17 @@
 
 ## Test layout
 
-- `__tests__/scheduled.test.ts` — invokes `scheduled.scheduled(controller, env, ctx)` directly with a fake `ScheduledController`.
 - `__tests__/utils/discord.test.ts` — embed builders + webhook POST behaviour.
-- `__tests__/utils/matches.test.ts` — event allow-set, match filter, batch dispatch.
-- `__tests__/utils/match-tracker-helpers.test.ts` — pure helpers from the workflow factory.
-- `__tests__/workflows/match-tracker.test.ts` — full workflow runs.
+- `__tests__/utils/matches.test.ts` — event allow-set, match filter, batch dispatch (drives `scheduleMatches()` directly, spying `MATCH_TRACKER.createBatch`). This is where the selection logic is asserted in detail.
+- `__tests__/utils/match-tracker-helpers.test.ts` — pure helpers used by `MatchTrackerWorkflow`.
+- `__tests__/workflows/match-discovery.test.ts` — `MatchDiscoveryWorkflow` wiring (all three steps run end to end; step failure errors the instance).
+- `__tests__/workflows/match-tracker.test.ts` — full tracker workflow runs.
 
 ## Workflow tests
 
-- Use `introspectWorkflowInstance` from `cloudflare:test` plus `env.MATCH_TRACKER.create({ id, params })`.
+- Use `introspectWorkflowInstance` from `cloudflare:test` plus `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`.
 - Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states to avoid waiting through real retry backoff.
+- Don't assert dispatch targets through the `MatchDiscoveryWorkflow` boundary — a `createBatch` spy in the test isolate isn't observed inside the workflow run, and dispatching real (live/upcoming) trackers spawns long-running pollers. Keep target assertions at the `scheduleMatches` unit level; the discovery test only confirms the steps wire together.
 
 ## Fixtures
 
