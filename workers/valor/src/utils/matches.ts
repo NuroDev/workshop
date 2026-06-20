@@ -128,22 +128,50 @@ export async function selectTrackableMatches(
 }
 
 /**
- * Dispatches a tracking workflow per target via a single batch
+ * Dispatches a tracking workflow per target, skipping any match that already
+ * has a running tracker.
+ *
+ * A `MatchTrackerWorkflow` runs for up to 6h, so a match still live across an
+ * hourly discovery boundary is re-selected with the same `match-<id>`. Since
+ * `createBatch` rejects the entire batch on a duplicate id, the already-tracked
+ * targets are filtered out first, leaving genuinely new matches to dispatch.
  */
 export async function dispatchTrackers(targets: Array<DispatchTarget>): Promise<void> {
-	if (targets.length === 0) {
-		console.debug('[discovery] No matches to dispatch');
+	const untracked: Array<DispatchTarget> = [];
+	for (const target of targets) {
+		if (await hasTracker(target.id)) {
+			console.debug(`[discovery] ${target.id} already tracked, skipping`);
+			continue;
+		}
+		untracked.push(target);
+	}
+
+	if (untracked.length === 0) {
+		console.debug('[discovery] No new matches to dispatch');
 		return;
 	}
 
 	await env.MATCH_TRACKER.createBatch(
-		targets.map((target) => ({
+		untracked.map((target) => ({
 			id: target.id,
 			params: { matchId: target.matchId },
 		})),
 	);
 
-	console.debug(`[discovery] Dispatched ${targets.length} trackers`);
+	console.debug(`[discovery] Dispatched ${untracked.length} trackers`);
+}
+
+/**
+ * Whether a tracker instance already exists for `id`. `Workflow.get` rejects
+ * when the instance is unknown, which we treat as "not tracked".
+ */
+async function hasTracker(id: string): Promise<boolean> {
+	try {
+		await env.MATCH_TRACKER.get(id);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 /**

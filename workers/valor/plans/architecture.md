@@ -9,7 +9,7 @@ Valor is a Cloudflare Worker that tracks Valorant esports matches from VLR.gg an
 - `src/index.ts` — entry point. Re-exports the two workflow classes from `src/workflows/`. The empty `export default {}` keeps wrangler building in **module** format (required for the workflow class exports).
 - `src/workflows/match-discovery.ts` — `MatchDiscoveryWorkflow`, a `WorkflowEntrypoint` triggered hourly by the `schedules` cron on its `MATCH_DISCOVERY` binding. Runs discovery as three independently-retrying steps: `fetch-event-names` → `select-matches` → `dispatch-trackers`.
 - `src/workflows/match-tracker.ts` — `MatchTrackerWorkflow`, a `WorkflowEntrypoint` that owns the per-match polling state machine and posts the Discord embeds inline. Tuning lives in module-level constants; no factory/options layer.
-- `src/utils/matches.ts` — discovery building blocks: `fetchTierEventNames()` (VCT events allow-set), `selectTrackableMatches()` (fetch + filter the match list to serializable dispatch targets), `dispatchTrackers()` (`env.MATCH_TRACKER.createBatch`, no-op on an empty set). `scheduleMatches()` is a thin composition of the three.
+- `src/utils/matches.ts` — discovery building blocks: `fetchTierEventNames()` (VCT events allow-set), `selectTrackableMatches()` (fetch + filter the match list to serializable dispatch targets), `dispatchTrackers()` (`env.MATCH_TRACKER.createBatch`, skips targets that already have a running tracker, no-op on an empty set). `scheduleMatches()` is a thin composition of the three.
 - `src/utils/match-tracker-helpers.ts` — pure helpers used by `MatchTrackerWorkflow` (round counting, stale detection, smart upcoming-match sleep).
 - `src/utils/discord.ts` — `buildMatchStartEmbed`, `buildMatchCompleteEmbed`, `sendDiscordEmbed`.
 

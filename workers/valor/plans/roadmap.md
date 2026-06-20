@@ -21,3 +21,4 @@
 - Should `MAX_CONSECUTIVE_FAILURES = 5` be lower for live matches so dead webhooks abort faster?
 - Is the 6h `MAX_POLL_ITERATIONS` ceiling enough for long bo5s with extended pauses?
 - Worth surfacing workflow exit reasons (`stale`, `max_poll_overrun`) anywhere besides logs?
+- Should discovery recover a tracker that died/errored mid-match? `dispatchTrackers` currently skips any `match-<id>` whose instance already exists, so a crashed tracker is never re-seeded.

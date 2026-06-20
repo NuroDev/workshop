@@ -10,7 +10,7 @@ import {
 } from '~/utils/matches';
 
 /**
- * VLR.gg event tier discovery is scoped to
+ * VLR.gg event tier discovery is scoped to a single competitive tier.
  */
 const TIER = 'vct';
 

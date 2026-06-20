@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-06-20 — `dispatchTrackers` skips already-tracked matches
+
+**Context**: `selectTrackableMatches` keeps `status === 'live'` as well as `'upcoming'` (so a match first observed while already live still gets a tracker — `MatchTrackerWorkflow.run` handles a `live` seed). But a `MatchTrackerWorkflow` runs up to 6h, so a match still live across an hourly discovery boundary is re-selected with the same `match-<id>`. `createBatch` throws on a duplicate id and, being a batch, takes the whole call down — so genuinely new matches in the same run also fail to dispatch. Because `dispatch-trackers` is a retrying workflow step, that burned the retries and errored the discovery run every hour while any tracked match was live.
+**Decision**: `dispatchTrackers` filters out targets that already have a running instance (via `env.MATCH_TRACKER.get(id)`, which rejects when unknown) before calling `createBatch`. Seed-on-live is preserved for genuinely new live matches; already-tracked matches are skipped rather than re-dispatched.
+**Consequences**: Discovery no longer errors on the expected "already tracked" condition. A tracker that died/errored is **not** auto-recovered (its instance id still exists, so it's skipped) — left as an open question in `plans/roadmap.md` if recovery is wanted later.
+
 ## 2026-06-18 — Discovery runs as a cron-triggered Workflow
 
 **Context**: Hourly discovery ran in a plain `scheduled` handler (`ScheduleController.task` from `@workers/utils`). A `scheduled` handler does **not** retry, so a VLR.gg outage at the top of the hour silently dropped that hour's discovery — a match starting before the next tick could miss its `onStart` ping. Cloudflare shipped cron Workflows on 2026-06-02 (`schedules` on a Workflow binding).
