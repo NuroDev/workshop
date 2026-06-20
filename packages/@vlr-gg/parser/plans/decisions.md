@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-06-20 — Re-targeted `parseEvent` to VLR's redesigned event header
+
+**Context**: VLR.gg redesigned the event detail header. The old classes the parser keyed on (`h1.wf-title`, `h2.event-desc-subtitle`, `div.event-desc-item` → `.event-desc-item-label`/`.event-desc-item-value`, `div.event-desc-inner`) no longer exist on live pages; the drift test's live check caught it (`h1.wf-title` and `div.event-desc-item` returned 0).
+**Decision**: Updated `parseEvent` selectors to the new markup — title `h1.event-header-main-title`, subtitle `h2.event-header-main-desc`, series breadcrumb `div.event-header-main-bc`, and meta (Dates/Prize/Region) as `getChildren(div.event-header-main-meta)` each holding a `div.label` + `div.value` pair. Logo (`div.event-header-thumb`) and stages (`a.wf-subnav-item`) were unchanged. Refreshed the drift manifest (`EVENT_DETAIL_SELECTORS`), the drift snapshot, and the trimmed `event-detail.html` unit fixture; the unit fixture keeps the same data so `event-detail.test.ts` assertions are untouched.
+**Consequences**: Value formats (date range, `405,000 BRL ~ $67,091`, `i.flag` region) were unchanged, so the shared value-parsers needed no edits. Drift snapshots are now excluded from `oxfmt` (see below) since raw VLR captures are tag-soup the formatter can't parse.
+
+## 2026-06-20 — Drift snapshots excluded from `oxfmt`
+
+**Context**: Drift snapshots under `__tests__/fixtures/html/snapshots/` are verbatim captures of live VLR pages, used only for the offline selector-presence sanity check. The previously-committed snapshots happened to be browser-serialized (clean) HTML, but raw `curl` captures contain implied-end-tag soup (`<i>` flags, etc.) that `oxfmt`'s HTML parser rejects — blocking any refresh.
+**Decision**: Added `**/fixtures/html/snapshots/**` to `ignorePatterns` in the root `.oxfmtrc.json`, alongside the other generated/vendored entries (`dist`, `node_modules`, …).
+**Consequences**: Snapshots can be refreshed by dropping in a raw capture; formatting them was never meaningful. Hand-authored trimmed fixtures directly under `fixtures/html/` are still formatted.
+
 ## 2026-05-01 — Adopted plans/ structure
 
 **Context**: Per the workshop-wide convention adopted on 2026-05-01.

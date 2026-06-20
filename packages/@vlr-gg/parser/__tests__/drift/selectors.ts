@@ -126,14 +126,19 @@ const EVENT_DETAIL_SELECTORS = [
 		selector: 'div.event-header-thumb',
 	},
 	{
-		selector: 'h1.wf-title',
+		selector: 'h1.event-header-main-title',
 	},
 	{
-		children: ['div.event-desc-item-label', 'div.event-desc-item-value'],
-		minCount: 2,
-		selector: 'div.event-desc-item',
+		children: ['a'],
+		selector: 'div.event-header-main-bc',
 	},
 	{
+		children: ['div.label', 'div.value'],
+		minCount: 1,
+		selector: 'div.event-header-main-meta',
+	},
+	{
+		children: ['div.wf-subnav-item-title'],
 		minCount: 1,
 		selector: 'a.wf-subnav-item',
 	},

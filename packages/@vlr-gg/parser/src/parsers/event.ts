@@ -3,6 +3,7 @@ import type { ParsedEvent, ParsedEventSeries, ParsedEventStage } from '~/types/e
 import type { EventDateRange } from '~/types/events';
 import {
 	getAttribute,
+	getChildren,
 	getText,
 	parseHtml,
 	querySelector,
@@ -32,11 +33,11 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 		const doc = parseHtml(html);
 
 		// Title
-		const titleEl = querySelector(doc, 'h1.wf-title');
+		const titleEl = querySelector(doc, 'h1.event-header-main-title');
 		const title = normalizeText(getText(titleEl));
 
 		// Subtitle
-		const subtitleEl = querySelector(doc, 'h2.event-desc-subtitle');
+		const subtitleEl = querySelector(doc, 'h2.event-header-main-desc');
 		const subtitle = subtitleEl ? normalizeText(getText(subtitleEl)) : null;
 
 		// Logo
@@ -45,16 +46,18 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 		const logoSrc = imgEl ? getAttribute(imgEl, 'src') : undefined;
 		const logo = normalizeUrl(logoSrc);
 
-		// Desc items (Dates, Prize, Region)
-		const descItems = querySelectorAll(doc, 'div.event-desc-item');
+		// Header meta items (Dates, Prize, Region) — each a bare `div` wrapping a
+		// `div.label` + `div.value` pair, so iterate the meta container's children.
+		const metaEl = querySelector(doc, 'div.event-header-main-meta');
+		const metaItems = metaEl ? getChildren(metaEl) : [];
 		let dates: EventDateRange | null = null;
 		let prize: ParsedEvent['prize'] = null;
 		let region: string | null = null;
 
-		for (const item of descItems) {
-			const labelEl = querySelector(item, 'div.event-desc-item-label');
+		for (const item of metaItems) {
+			const labelEl = querySelector(item, 'div.label');
 			const label = normalizeText(getText(labelEl)).toLowerCase();
-			const valueEl = querySelector(item, 'div.event-desc-item-value');
+			const valueEl = querySelector(item, 'div.value');
 
 			if (label === 'dates') {
 				const datesText = normalizeText(getText(valueEl));
@@ -75,9 +78,9 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 			}
 		}
 
-		// Series
-		const descInner = querySelector(doc, 'div.event-desc-inner');
-		const series = parseSeries(descInner);
+		// Series (parent series link lives in the header breadcrumb)
+		const breadcrumbEl = querySelector(doc, 'div.event-header-main-bc');
+		const series = parseSeries(breadcrumbEl);
 
 		// Stages
 		const stageElements = querySelectorAll(doc, 'a.wf-subnav-item');
@@ -120,16 +123,17 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 }
 
 /**
- * Extracts parent series info from the event description inner container.
+ * Extracts parent series info from the event header breadcrumb.
  *
- * Looks for the first anchor linking to `/series/` within `div.event-desc-inner`.
+ * Looks for the first anchor linking to `/series/` within
+ * `div.event-header-main-bc`.
  */
 function parseSeries(
-	descInner: ReturnType<typeof querySelector>,
+	breadcrumb: ReturnType<typeof querySelector>,
 ): ParsedEventSeries | null {
-	if (!descInner) return null;
+	if (!breadcrumb) return null;
 
-	const links = querySelectorAll(descInner, 'a');
+	const links = querySelectorAll(breadcrumb, 'a');
 	for (const link of links) {
 		const href = getAttribute(link, 'href');
 		if (!href?.includes('/series/')) continue;

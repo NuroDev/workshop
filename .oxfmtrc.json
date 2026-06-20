@@ -10,6 +10,7 @@
 		"crates/**/*",
 		"dist/**/*",
 		"node_modules/**/*",
+		"**/fixtures/html/snapshots/**",
 		"pnpm-lock.yaml",
 		"target/**/*",
 		"worker-configuration.d.ts"
