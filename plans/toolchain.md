@@ -51,6 +51,7 @@ UI mode: `stream` (parallel logs interleaved).
 
 - **Version**: `oxfmt@^0.48.0`
 - **Config**: `.oxfmtrc.json`
+- **Ignored**: generated/vendored paths (`dist`, `node_modules`, `target`, `crates`, …) plus drift-test HTML captures under `**/fixtures/html/snapshots/**` (raw VLR HTML the formatter can't parse)
 - See [`style-guide.md`](./style-guide.md) for the rules
 
 ## Linter — oxlint
