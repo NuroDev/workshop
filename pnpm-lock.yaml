@@ -547,9 +547,6 @@ importers:
       '@vlr-gg/vlr-client':
         specifier: workspace:*
         version: link:../../packages/@vlr-gg/vlr-client
-      '@workers/utils':
-        specifier: workspace:*
-        version: link:../../packages/@workers/utils
       better-result:
         specifier: 'catalog:'
         version: 2.9.2

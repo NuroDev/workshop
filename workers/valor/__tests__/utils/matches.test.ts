@@ -159,7 +159,7 @@ describe('scheduleMatches', () => {
 
 		await scheduleMatches();
 
-		expect(handler).toHaveBeenCalledWith([]);
+		expect(handler).not.toHaveBeenCalled();
 	});
 
 	it('drops matches whose status is completed', async () => {
@@ -194,7 +194,7 @@ describe('scheduleMatches', () => {
 
 		await scheduleMatches();
 
-		expect(handler).toHaveBeenCalledWith([]);
+		expect(handler).not.toHaveBeenCalled();
 	});
 
 	it('skips events that are completed when building the tier set', async () => {
@@ -229,7 +229,7 @@ describe('scheduleMatches', () => {
 
 		await scheduleMatches();
 
-		expect(handler).toHaveBeenCalledWith([]);
+		expect(handler).not.toHaveBeenCalled();
 	});
 
 	it('respects the limit option', async () => {

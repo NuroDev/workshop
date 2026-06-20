@@ -23,13 +23,24 @@ interface ScheduleMatchesOptions {
 }
 
 /**
- * Fetches the set of event names for `tier` that are currently ongoing or
- * upcoming.
+ * A match selected for tracking, ready to dispatch as a workflow instance
+ */
+interface DispatchTarget {
+	/** Workflow instance id (`match-<id>`) */
+	id: string;
+	/** VLR.gg match id passed to the tracker as a workflow param */
+	matchId: number;
+}
+
+/**
+ * Fetches the event names for `tier` that are currently ongoing or upcoming.
  *
  * Used to filter the global match list to a single competitive tier without
- * relying on event-name regexes.
+ * relying on event-name regexes. Returns a plain array (not a `Set`) so the
+ * value can cross a workflow `step.do()` boundary, which JSON-serializes
+ * returns.
  */
-async function fetchEventNamesForTier(tier: EventTier): Promise<Set<string>> {
+export async function fetchTierEventNames(tier: EventTier): Promise<Array<string>> {
 	const response = await client('/events', { tier });
 	if (!response.ok)
 		throw new Error(
@@ -40,47 +51,44 @@ async function fetchEventNamesForTier(tier: EventTier): Promise<Set<string>> {
 	const result = parseEvents(html);
 	if (result.isErr()) throw result.error;
 
-	const names = new Set<string>();
+	const names: Array<string> = [];
 	for (const event of result.value) {
 		if (event.status === 'completed') continue;
-		names.add(event.title);
+		names.push(event.title);
 	}
 
 	return names;
 }
 
 /**
- * Fetches the VLR.gg match list, filters to live/upcoming matches with valid
- * teams that belong to an event in the configured tier, and dispatches
- * tracking workflows (capped to `limit`).
- *
- * Used by both the hourly cron job and any manual track endpoint.
+ * Fetches the VLR.gg match list and filters to live/upcoming matches with valid
+ * teams that belong to an event in `allowedEventNames` (pass `null` to skip the
+ * tier filter), capped to `limit`. Returns serializable dispatch targets; does
+ * not create any workflows.
  */
-export async function scheduleMatches(
-	options: ScheduleMatchesOptions = {},
-): Promise<void> {
-	const tier = options.tier === undefined ? 'vct' : options.tier;
-	const limit = options.limit ?? 3;
-
-	const allowedEventNames = tier === null ? null : await fetchEventNamesForTier(tier);
-	if (allowedEventNames !== null) {
-		console.debug(`[scheduled] Allowed ${tier} events (${allowedEventNames.size}):`);
-		for (const eventName of allowedEventNames) {
-			console.debug(`[scheduled]  - ${eventName})`);
+export async function selectTrackableMatches(
+	allowedEventNames: Array<string> | null,
+	limit: number,
+): Promise<Array<DispatchTarget>> {
+	const allowed = allowedEventNames === null ? null : new Set(allowedEventNames);
+	if (allowed !== null) {
+		console.debug(`[discovery] Allowed events (${allowed.size}):`);
+		for (const eventName of allowed) {
+			console.debug(`[discovery]  - ${eventName})`);
 		}
 	}
 
-	console.debug('[scheduled] Fetching match list from VLR.gg');
+	console.debug('[discovery] Fetching match list from VLR.gg');
 
 	const response = await client('/matches', {});
 	const html = await response.text();
 	const result = parseMatches(html);
 	if (result.isErr()) {
-		console.error(`[scheduled] Failed to parse match list: ${result.error}`);
+		console.error(`[discovery] Failed to parse match list: ${result.error}`);
 		throw result.error;
 	}
 
-	console.debug(`[scheduled] Parsed ${result.value.length} total matches`);
+	console.debug(`[discovery] Parsed ${result.value.length} total matches`);
 
 	const matches = result.value
 		.filter((match) => {
@@ -97,32 +105,62 @@ export async function scheduleMatches(
 				match.status === 'live' || match.status === 'upcoming';
 			if (!isLiveOrUpcoming) return false;
 
-			if (allowedEventNames !== null) {
+			if (allowed !== null) {
 				if (!match.eventName) return false;
-				if (!allowedEventNames.has(match.eventName)) return false;
+				if (!allowed.has(match.eventName)) return false;
 			}
 
 			return true;
 		})
 		.slice(0, limit);
 
-	console.debug(`[scheduled] Dispatching ${matches.length} workflows:`);
+	console.debug(`[discovery] Selected ${matches.length} matches:`);
 	for (const m of matches) {
 		console.debug(
-			`[scheduled] - ${m.id} (${m.status}, ${m.eventName ?? 'no event'})`,
+			`[discovery] - ${m.id} (${m.status}, ${m.eventName ?? 'no event'})`,
 		);
 	}
 
+	return matches.map((match) => ({
+		id: `match-${match.id}`,
+		matchId: match.id,
+	}));
+}
+
+/**
+ * Dispatches a tracking workflow per target via a single batch
+ */
+export async function dispatchTrackers(targets: Array<DispatchTarget>): Promise<void> {
+	if (targets.length === 0) {
+		console.debug('[discovery] No matches to dispatch');
+		return;
+	}
+
 	await env.MATCH_TRACKER.createBatch(
-		matches.map((match) => ({
-			id: `match-${match.id}`,
-			params: { matchId: match.id },
+		targets.map((target) => ({
+			id: target.id,
+			params: { matchId: target.matchId },
 		})),
 	);
 
-	const numLiveMatches = matches.filter((m) => m.status === 'live').length;
-	const numUpcomingMatches = matches.filter((m) => m.status === 'upcoming').length;
-	console.debug(
-		`Scheduled ${matches.length} matches (${numLiveMatches} live, ${numUpcomingMatches} upcoming)`,
-	);
+	console.debug(`[discovery] Dispatched ${targets.length} trackers`);
+}
+
+/**
+ * Discovers live/upcoming matches for the configured tier and dispatches a
+ * tracking workflow for each (capped to `limit`).
+ *
+ * Thin composition of {@link fetchTierEventNames}, {@link selectTrackableMatches},
+ * and {@link dispatchTrackers}. The `MatchDiscoveryWorkflow` runs the same pieces as
+ * separate, independently-retrying steps.
+ */
+export async function scheduleMatches(
+	options: ScheduleMatchesOptions = {},
+): Promise<void> {
+	const tier = options.tier === undefined ? 'vct' : options.tier;
+	const limit = options.limit ?? 3;
+
+	const allowedEventNames = tier === null ? null : await fetchTierEventNames(tier);
+	const targets = await selectTrackableMatches(allowedEventNames, limit);
+	await dispatchTrackers(targets);
 }

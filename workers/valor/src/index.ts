@@ -1,25 +1,8 @@
-import { env } from 'cloudflare:workers';
-import { scheduled } from '~/scheduled';
-import {
-	buildMatchCompleteEmbed,
-	buildMatchStartEmbed,
-	sendDiscordEmbed,
-} from '~/utils/discord';
-import { defineMatchTracker } from '~/utils/match-tracker';
+export { MatchDiscoveryWorkflow } from '~/workflows/match-discovery';
+export { MatchTrackerWorkflow } from '~/workflows/match-tracker';
 
-export const MatchTrackerWorkflow = defineMatchTracker({
-	hooks: {
-		onComplete: async (match) => {
-			const embed = buildMatchCompleteEmbed(match);
-			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
-		},
-		onStart: async (match) => {
-			const embed = buildMatchStartEmbed(match);
-			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed, { pingHere: true });
-		},
-	},
-});
-
-export default {
-	scheduled: scheduled.scheduled,
-} satisfies ExportedHandler<Env>;
+// valor has no HTTP or scheduled handlers — discovery runs from the
+// `MATCH_DISCOVERY` workflow's cron `schedules`. An empty default export keeps
+// wrangler building the worker in module format (required for the Workflow class exports);
+// without it, wrangler falls back to service-worker format.
+export default {} satisfies ExportedHandler<Env>;
