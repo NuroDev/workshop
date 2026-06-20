@@ -34,7 +34,7 @@
 		"clsx": "catalog:",
 		"date-fns": "^4.4.0",
 		"file-type": "^22.0.1",
-		"lucide-preact": "^1.18.0",
+		"lucide-preact": "^1.20.0",
 		"preact": "^10.29.1",
 		"rehype-accessible-emojis": "^0.3.2",
 		"rehype-autolink-headings": "^7.1.0",
