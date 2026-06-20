@@ -127,6 +127,55 @@ describe('scheduleMatches', () => {
 		]);
 	});
 
+	it('skips matches that already have a running tracker', async () => {
+		const handler = spyCreateBatch();
+		vi.spyOn(env.MATCH_TRACKER, 'get').mockImplementation(async (id) => {
+			if (id === 'match-700')
+				return {} as Awaited<ReturnType<typeof env.MATCH_TRACKER.get>>;
+			throw new Error('instance.not_found');
+		});
+		server.use(
+			http.get('https://www.vlr.gg/events', () =>
+				HttpResponse.html(
+					eventsHtml([
+						{
+							id: 1,
+							slug: 'a',
+							status: 'ongoing',
+							title: 'VCT 2026: Masters',
+						},
+					]),
+				),
+			),
+			http.get('https://www.vlr.gg/matches', () =>
+				HttpResponse.html(
+					matchesHtml([
+						{
+							eventName: 'VCT 2026: Masters',
+							id: 700,
+							status: 'live',
+							team1: 'A',
+							team2: 'B',
+						},
+						{
+							eventName: 'VCT 2026: Masters',
+							id: 701,
+							status: 'upcoming',
+							team1: 'C',
+							team2: 'D',
+						},
+					]),
+				),
+			),
+		);
+
+		await scheduleMatches();
+
+		expect(handler).toHaveBeenCalledWith([
+			{ id: 'match-701', params: { matchId: 701 } },
+		]);
+	});
+
 	it('drops matches with a TBD team', async () => {
 		const handler = spyCreateBatch();
 		server.use(
@@ -159,7 +208,7 @@ describe('scheduleMatches', () => {
 
 		await scheduleMatches();
 
-		expect(handler).toHaveBeenCalledWith([]);
+		expect(handler).not.toHaveBeenCalled();
 	});
 
 	it('drops matches whose status is completed', async () => {
@@ -194,7 +243,7 @@ describe('scheduleMatches', () => {
 
 		await scheduleMatches();
 
-		expect(handler).toHaveBeenCalledWith([]);
+		expect(handler).not.toHaveBeenCalled();
 	});
 
 	it('skips events that are completed when building the tier set', async () => {
@@ -229,7 +278,7 @@ describe('scheduleMatches', () => {
 
 		await scheduleMatches();
 
-		expect(handler).toHaveBeenCalledWith([]);
+		expect(handler).not.toHaveBeenCalled();
 	});
 
 	it('respects the limit option', async () => {

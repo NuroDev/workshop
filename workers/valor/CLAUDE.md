@@ -4,11 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-**Valor** is a Cloudflare Worker that tracks VCT (Valorant esports) matches from VLR.gg and posts Discord webhook notifications on match start / complete. It runs entirely from an hourly cron + a per-match `MatchTrackerWorkflow` — there is no HTTP surface, no database, and no fetch handler.
+**Valor** is a Cloudflare Worker that tracks VCT (Valorant esports) matches from VLR.gg and posts Discord webhook notifications on match start / complete. It runs entirely from Workflows — an hourly cron-triggered `MatchDiscoveryWorkflow` plus a per-match `MatchTrackerWorkflow`. There is no HTTP surface, no database, and no fetch/scheduled handler.
 
 ## Critical rules
 
-- **No fetch handler**: `src/index.ts` exports only `scheduled`. Do not add HTTP routes here — start a different worker.
+- **No request handlers**: `src/index.ts` exports the two workflow classes plus an empty `export default {}` (the empty default keeps wrangler in module format — do not remove it). Do not add HTTP routes here — start a different worker.
+- **Discovery is a cron Workflow, not a `scheduled` handler**: the hourly `0 * * * *` cron is set via `schedules` on the `MATCH_DISCOVERY` workflow binding in `wrangler.jsonc`. `step.do()` returns are JSON-serialized, so pass plain values across step boundaries (the event-name allow-set is a `string[]`, not a `Set`).
 - **Step IDs must be unique per iteration**: the workflow polling loop uses `fetch-${i}` / `poll-${i}`. Reusing a step ID across replays breaks the workflow.
 - **VLR.gg `data-utc-ts` is mislabelled** — it is US Eastern time, not UTC. The parser handles it; don't "fix" it.
 - **Errors from `@vlr-gg/parser` and `@vlr-gg/vlr-client` return `Result`s** — call `.isErr()` and throw `result.error` so the workflow's retry mechanism catches them.
@@ -21,22 +22,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | ----------------- | ----------------------------------------------------------------------------------------- |
 | `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`                                                    |
 | `pnpm deploy`     | Deploy to Cloudflare                                                                      |
-| `pnpm dev`        | Local dev with `wrangler dev --test-scheduled`                                            |
+| `pnpm dev`        | Local dev with `wrangler dev`                                                             |
 | `pnpm test`       | Run vitest once                                                                           |
 | `pnpm test:watch` | Run vitest in watch mode                                                                  |
 | `pnpm typecheck`  | Type-check via **`tsgo`** (TypeScript native compiler), against tsconfig + tests tsconfig |
 
-### Triggering the cron locally
+### Triggering discovery locally
 
-`wrangler dev --test-scheduled` exposes `/cdn-cgi/handler/scheduled`. The `cron` query param **must match** a registered schedule string exactly:
+With `wrangler dev` running, fire a discovery run manually (there is no `scheduled` endpoint):
 
 ```sh
-curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=0+*+*+*+*"
+wrangler workflows trigger valor-match-discovery
 ```
 
 ## Bindings
 
 - `DISCORD_WEBHOOK_URL` — required secret (`wrangler secret put` in prod, `.dev.vars` locally).
+- `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow`; carries the hourly `schedules` cron.
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`.
 
 ## Plans

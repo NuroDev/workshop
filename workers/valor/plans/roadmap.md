@@ -7,7 +7,7 @@
 ## Next
 
 - Fix the broken `@/*` test alias in `vitest.config.ts` — point it at `__tests__/` or remove it entirely.
-- Wire `onRoundUpdate` and `onDelayed` hooks to Discord (currently defined in the factory but unused by `src/index.ts`).
+- Wire `_onRoundUpdate` and `_onDelayed` to Discord (currently log-only in `MatchTrackerWorkflow`; need dedicated embed builders).
 
 ## Later
 
@@ -19,5 +19,6 @@
 ## Open questions
 
 - Should `MAX_CONSECUTIVE_FAILURES = 5` be lower for live matches so dead webhooks abort faster?
-- Is the 6h `maxPollIterations` ceiling enough for long bo5s with extended pauses?
+- Is the 6h `MAX_POLL_ITERATIONS` ceiling enough for long bo5s with extended pauses?
 - Worth surfacing workflow exit reasons (`stale`, `max_poll_overrun`) anywhere besides logs?
+- Should discovery recover a tracker that died/errored mid-match? `dispatchTrackers` currently skips any `match-<id>` whose instance already exists, so a crashed tracker is never re-seeded.

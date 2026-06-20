@@ -31,7 +31,7 @@ All routes return a raw `Response`. Callers must check `Response.ok` / `.status`
 
 ## Intended Consumers
 
-- `workers/valor` — used in `src/utils/matches.ts` and `src/utils/match-tracker.ts` to fetch upcoming matches and results for the Discord match-tracker pipeline.
+- `workers/valor` — used in `src/utils/matches.ts` and `src/workflows/match-tracker.ts` to fetch upcoming matches and results for the Discord match-tracker pipeline.
 
 ## Usage
 
