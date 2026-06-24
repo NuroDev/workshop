@@ -18,7 +18,7 @@
 		"@astrojs/check": "catalog:astro",
 		"@astrojs/cloudflare": "catalog:astro",
 		"@astrojs/compiler-rs": "catalog:astro",
-		"@astrojs/mdx": "^5.0.6",
+		"@astrojs/mdx": "^7.0.0",
 		"@astrojs/preact": "^5.1.5",
 		"@astrojs/rss": "^4.0.17",
 		"@astrojs/sitemap": "^3.7.1",
