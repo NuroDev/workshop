@@ -44,7 +44,6 @@ src/
 │                   # storage, theme
 ├── routes/         # TanStack Start file-based routes
 ├── scheduled.ts    # ScheduleController (no crons currently registered)
-├── utils/cn.ts     # clsx + tailwind-merge helper
 ├── worker.ts       # Worker entry
 └── workflows/      # DataExportWorkflow
 ```

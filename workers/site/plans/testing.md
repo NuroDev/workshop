@@ -18,8 +18,9 @@ Consequence: Durable Objects (`Dora`, `Universe`) and the worker entrypoint are 
 
 ## Layout
 
-- Tests live in `__tests__/` mirroring `src/` (e.g. `__tests__/utils/cn.test.ts`).
+- Tests live in `__tests__/` mirroring `src/` (e.g. `__tests__/utils/markdown.test.ts`).
 - Filename: `*.test.ts`.
+- The suite is currently empty — the former `cn.test.ts` only re-tested `cnfast`'s own merge behaviour and was removed, so `vitest.config.ts` sets `passWithNoTests`.
 
 ## Fixtures / mocking
 

@@ -52,7 +52,7 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - **Preact** as the UI framework (`jsxImportSource: 'preact'`).
 - **TailwindCSS** v4 via `@tailwindcss/vite` plus `@tailwindcss/typography`.
 - **Lightning CSS** as the Vite CSS transformer.
-- **lucide-preact** for icons; `clsx` + `tailwind-merge` via `~/utils/cn.ts`.
+- **lucide-preact** for icons; `cnfast` for the `cn` class-merge helper (imported directly at each call site).
 - **Markdown**: custom rehype/remark plugin set in `src/utils/markdown.ts`; syntax highlighting via `rehype-pretty-code` (Astro's built-in highlighter is disabled).
 
 ## Source layout
@@ -62,7 +62,7 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - `src/durable-objects/` — `dora.ts`, `universe.ts`.
 - `src/hooks/` — `dora.ts`, `use-universe.ts` (client-side Preact hooks).
 - `src/pages/` — Astro pages and endpoints (`og.png.ts`, `presence.ts`, `universe.ts`, `rss.xml.ts`, `site.webmanifest.ts`, `posts/`).
-- `src/utils/` — runtime-agnostic helpers (`cn.ts`, `content.ts`, `dora.ts`, `markdown.ts`).
+- `src/utils/` — runtime-agnostic helpers (`content.ts`, `dora.ts`, `markdown.ts`).
 - `src/constants.ts`, `src/env.d.ts`, `src/worker.ts`.
 
 ## Conventions

@@ -1,6 +1,6 @@
 import { OTPField } from '@base-ui/react/otp-field';
+import { cn } from 'cnfast';
 import type { JSX } from 'react';
-import { cn } from '~/utils/cn';
 
 interface OtpFieldInputProps {
 	autoFocus?: boolean;

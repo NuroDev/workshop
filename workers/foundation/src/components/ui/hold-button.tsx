@@ -1,3 +1,4 @@
+import { cn } from 'cnfast';
 import {
 	type JSX,
 	type KeyboardEvent,
@@ -8,7 +9,6 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { cn } from '~/utils/cn';
 
 type Variant = 'danger' | 'primary';
 

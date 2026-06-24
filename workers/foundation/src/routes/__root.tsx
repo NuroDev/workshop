@@ -6,6 +6,7 @@ import {
 	Scripts,
 	createRootRouteWithContext,
 } from '@tanstack/react-router';
+import { cn } from 'cnfast';
 import { type JSX, useEffect, useState } from 'react';
 import { getSession } from '~/actions/auth.action';
 import { getAccentColor, getThemePreference } from '~/actions/theme.action';
@@ -13,7 +14,6 @@ import { NavBar } from '~/components/layout/nav-bar';
 import { ToastProvider } from '~/components/ui/toast';
 import { useGlobalKeybindings } from '~/hooks/use-global-keybindings';
 import { THEME_SCRIPT } from '~/lib/theme';
-import { cn } from '~/utils/cn';
 
 import appCss from '~/app.css?url';
 

@@ -25,8 +25,10 @@ not worth unit-testing.
 
 ## What lives in `__tests__`
 
-- `__tests__/utils/cn.test.ts` — sanity checks on the
-  `clsx` + `tailwind-merge` helper. Mirrors `workers/site`.
+Nothing currently. The `cn` helper now imports straight from `cnfast`,
+whose merge behaviour is covered upstream, so the former `cn.test.ts` was
+removed as tautological. `vitest.config.ts` sets `passWithNoTests` so
+`pnpm test` stays green until a worker-specific suite is added.
 
 ## Running
 

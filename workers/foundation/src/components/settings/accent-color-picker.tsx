@@ -1,9 +1,9 @@
 import { useRouteContext } from '@tanstack/react-router';
+import { cn } from 'cnfast';
 import type { JSX } from 'react';
 import { useState } from 'react';
 import { type AccentColor, setAccentColor } from '~/actions/theme.action';
 import CheckIcon from '~/assets/icons/check.svg?react';
-import { cn } from '~/utils/cn';
 
 const ACCENT_COLORS = [
 	{ label: 'Blue', value: 'blue' },
