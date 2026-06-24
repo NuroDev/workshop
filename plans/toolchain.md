@@ -115,7 +115,7 @@ All Astro deps live in the `astro` named catalog (`catalog:astro`) so the framew
 
 Used by Workers shipping a frontend to compose Tailwind class strings.
 
-- `cnfast@^0.0.8` (catalog) — zero-dependency `cn` helper that replaces the former `clsx` + `tailwind-merge` pairing with byte-identical Tailwind-merge output. Re-exported per worker from `~/utils/cn.ts`. See the 2026-06-24 decision.
+- `cnfast@^0.0.8` (catalog) — zero-dependency `cn` helper that replaces the former `clsx` + `tailwind-merge` pairing with byte-identical Tailwind-merge output. Imported directly from `cnfast` at each call site. See the 2026-06-24 decision.
 
 ## Database — Drizzle
 

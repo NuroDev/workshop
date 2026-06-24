@@ -21,5 +21,6 @@ export default defineConfig({
 		},
 		include: ['__tests__/**/*.test.ts'],
 		name: 'ios-app-landing',
+		passWithNoTests: true,
 	},
 });

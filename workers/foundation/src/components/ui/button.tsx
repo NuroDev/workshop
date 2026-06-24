@@ -1,6 +1,6 @@
 import { Button as BaseButton } from '@base-ui/react/button';
+import { cn } from 'cnfast';
 import type { ComponentProps, JSX } from 'react';
-import { cn } from '~/utils/cn';
 
 type Variant = 'danger' | 'ghost' | 'primary' | 'secondary';
 type Size = 'lg' | 'md' | 'sm';

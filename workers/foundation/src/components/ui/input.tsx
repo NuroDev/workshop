@@ -1,7 +1,7 @@
 import { Field } from '@base-ui/react/field';
 import { Input as BaseInput } from '@base-ui/react/input';
+import { cn } from 'cnfast';
 import type { ComponentProps, JSX } from 'react';
-import { cn } from '~/utils/cn';
 
 export interface InputFieldProps extends ComponentProps<typeof BaseInput> {
 	error?: string;

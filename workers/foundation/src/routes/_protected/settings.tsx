@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { cn } from 'cnfast';
 import type { JSX, ReactNode } from 'react';
 import { listPasskeys, listSessions } from '~/actions/auth.action';
 import { listRecentExports } from '~/actions/data-export.action';
@@ -24,7 +25,6 @@ import {
 	TwoFactorDescription,
 	TwoFactorSettings,
 } from '~/components/settings/two-factor-settings';
-import { cn } from '~/utils/cn';
 
 export const Route = createFileRoute('/_protected/settings')({
 	component: SettingsPage,
