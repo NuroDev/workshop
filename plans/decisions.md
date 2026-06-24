@@ -14,6 +14,16 @@ Format:
 
 ---
 
+## 2026-06-24 — Replace `clsx` + `tailwind-merge` with `cnfast`
+
+**Context**: All three frontend workers (`site`, `ios-app-landing`, `foundation`) shipped an identical `~/utils/cn.ts` wrapping `clsx` + `tailwind-merge`. `cnfast` is a single zero-dependency package that exports a drop-in `cn(...args: ClassValue[])` with byte-identical Tailwind-merge output and ships its own types, so it collapses two deps into one with no call-site churn.
+
+**Decision**: Add `cnfast` to the default catalog and rewrite each `~/utils/cn.ts` to `export { cn } from 'cnfast';`, dropping `clsx` and `tailwind-merge` from all three workers (including `foundation`'s direct `clsx@^2.1.1` pin) and from the catalog. Existing `cn` tests in `site` and `ios-app-landing` (`p-2 p-4 → p-4`, object notation, falsy-drop) pass unchanged.
+
+**Consequences**: `clsx` and `tailwind-merge` are fully removed from the repo. `cnfast@0.0.8` published 2026-06-22 — inside the 3-day `minimumReleaseAge` cooldown at adoption time — so it is pinned in `minimumReleaseAgeExclude`, accepting the supply-chain tradeoff of adopting a young `0.0.x` release. Drop the exclusion entry once a later `cnfast` version clears the cooldown organically.
+
+---
+
 ## 2026-05-23 — Pin Node 24 for Workers Builds via `.node-version` (post-pnpm `unrun` regression)
 
 **Context**: After the Bun → pnpm switch, the workers that build a `tsdown` workspace package in CI (`foundation` → `@workers/utils`, `site` → `@discord/listener`, `valor` → `@result/fetch` + `@vlr-gg/*` + `@workers/utils`) started failing to deploy with `Failed to import module "unrun"`. The workers that don't build a tsdown package (`pds`, `ios-app-landing`) deployed fine. This is the same tsdown-0.22 / native-TS issue as the 2026-05-13 entry, which we thought was solved by pinning `engines.node` to `^24`.

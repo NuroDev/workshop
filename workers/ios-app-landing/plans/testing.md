@@ -26,7 +26,7 @@ not worth unit-testing.
 ## What lives in `__tests__`
 
 - `__tests__/utils/cn.test.ts` — sanity checks on the
-  `clsx` + `tailwind-merge` helper. Mirrors `workers/site`.
+  `cnfast`-based `cn` helper. Mirrors `workers/site`.
 
 ## Running
 

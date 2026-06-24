@@ -6,7 +6,7 @@ describe('cn', () => {
 		expect(cn('px-2', 'px-4')).toBe('px-4');
 	});
 
-	it('joins conditional classes via clsx', () => {
+	it('joins conditional classes, dropping falsy values', () => {
 		const condition = false as boolean;
 		expect(cn('text-sm', condition && 'hidden', 'font-medium')).toBe(
 			'text-sm font-medium',

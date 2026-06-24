@@ -20,8 +20,7 @@
 		"@astrojs/compiler-rs": "catalog:astro",
 		"@tailwindcss/vite": "catalog:",
 		"astro": "catalog:astro",
-		"clsx": "catalog:",
-		"tailwind-merge": "catalog:",
+		"cnfast": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:"
 	},

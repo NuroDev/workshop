@@ -52,7 +52,7 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - **Preact** as the UI framework (`jsxImportSource: 'preact'`).
 - **TailwindCSS** v4 via `@tailwindcss/vite` plus `@tailwindcss/typography`.
 - **Lightning CSS** as the Vite CSS transformer.
-- **lucide-preact** for icons; `clsx` + `tailwind-merge` via `~/utils/cn.ts`.
+- **lucide-preact** for icons; `cnfast` via `~/utils/cn.ts`.
 - **Markdown**: custom rehype/remark plugin set in `src/utils/markdown.ts`; syntax highlighting via `rehype-pretty-code` (Astro's built-in highlighter is disabled).
 
 ## Source layout
