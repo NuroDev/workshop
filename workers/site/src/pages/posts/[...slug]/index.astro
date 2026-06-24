@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { cn } from 'cnfast';
 import { format } from 'date-fns';
 import { render } from 'astro:content';
 import { ArrowLeft } from 'lucide-preact';
@@ -9,7 +10,6 @@ import Footer from '~/components/Footer.astro';
 import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
-import { cn } from '~/utils/cn';
 import { filterPosts } from '~/utils/content';
 
 import '~/styles/markdown.css';

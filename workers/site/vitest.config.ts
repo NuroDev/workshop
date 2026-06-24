@@ -25,5 +25,6 @@ export default defineConfig({
 		},
 		include: ['__tests__/**/*.test.ts'],
 		name: 'site',
+		passWithNoTests: true,
 	},
 });
