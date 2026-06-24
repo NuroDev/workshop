@@ -10,9 +10,6 @@ export default defineConfig({
 	devToolbar: {
 		enabled: false,
 	},
-	experimental: {
-		rustCompiler: true,
-	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',

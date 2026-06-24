@@ -40,13 +40,6 @@ export default defineConfig({
 	devToolbar: {
 		enabled: false,
 	},
-	experimental: {
-		queuedRendering: {
-			contentCache: true,
-			enabled: true,
-		},
-		rustCompiler: true,
-	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',
