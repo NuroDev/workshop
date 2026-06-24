@@ -4,7 +4,7 @@ Guidance for Claude Code working in `workers/ios-app-landing`.
 
 ## Summary
 
-Generic marketing landing page template for an iOS app. Astro 6 (static output) + TailwindCSS v4 + self-hosted Inter / Newsreader fonts, deployed as a Cloudflare Worker via the Astro Cloudflare adapter. Three prerendered pages (`/`, `/about`, `/404`); no Durable Objects, secrets, or vars. Adopters swap the headline, CTA href, hero mockup, logo, and the rasterised favicon set before launch.
+Generic marketing landing page template for an iOS app. Astro 7 (static output) + TailwindCSS v4 + self-hosted Inter / Newsreader fonts, deployed as a Cloudflare Worker via the Astro Cloudflare adapter. Three prerendered pages (`/`, `/about`, `/404`); no Durable Objects, secrets, or vars. Adopters swap the headline, CTA href, hero mockup, logo, and the rasterised favicon set before launch.
 
 > **Asset licensing**: the bundled `phone-mockup.png` is a Mockuuups Studio render shipped under their non-commercial licence (per the embedded XMP metadata). Any commercial deployment must replace it — source your own from <https://mockuuups.studio> (with a paid licence) or another mockup provider before going live.
 
@@ -30,6 +30,19 @@ Generic marketing landing page template for an iOS app. Astro 6 (static output) 
 | `pnpm preview`    | Preview the built site locally                              |
 | `pnpm test`       | Run vitest once                                             |
 | `pnpm test:watch` | Run vitest in watch mode                                    |
+
+### Background dev server (for agents)
+
+Astro 7 ships a managed background dev server, built for AI agents that can't hold a long-running foreground process. Astro auto-detects when it's running inside an agent and enables this automatically, so usually **no flag is needed** — `pnpm dev` already backgrounds itself in agent workflows. To force it explicitly, append `--background`:
+
+| Command                 | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `pnpm dev --background` | Start the dev server as a managed background process |
+| `pnpm astro dev status` | Print server status, pid, and uptime                 |
+| `pnpm astro dev logs`   | Read the background server's log output              |
+| `pnpm astro dev stop`   | Stop the background server                           |
+
+Starting blocks until the server is ready, then prints its URL and pid. Operations are idempotent: a lockfile prevents duplicate instances (a second start returns the existing pid), and `stop` when nothing is running succeeds silently. Each running server also exposes a `/_astro/status` health endpoint.
 
 ## Plans
 

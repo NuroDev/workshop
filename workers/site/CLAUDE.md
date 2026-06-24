@@ -4,7 +4,7 @@ Guidance for Claude Code working in `workers/site`.
 
 ## Summary
 
-Personal portfolio/blog for `nuro.dev` — Astro 6 + Preact + TailwindCSS v4, deployed as a Cloudflare Worker via the Astro Cloudflare adapter. Mostly static (`output: 'static'`) with a few server-rendered endpoints and two Durable Objects (`Dora` for Discord presence, `Universe` for the meteor WebSocket).
+Personal portfolio/blog for `nuro.dev` — Astro 7 + Preact + TailwindCSS v4, deployed as a Cloudflare Worker via the Astro Cloudflare adapter. Mostly static (`output: 'static'`) with a few server-rendered endpoints and two Durable Objects (`Dora` for Discord presence, `Universe` for the meteor WebSocket).
 
 ## Critical rules
 
@@ -28,6 +28,19 @@ Personal portfolio/blog for `nuro.dev` — Astro 6 + Preact + TailwindCSS v4, de
 | `pnpm preview`    | Preview the built site locally                              |
 | `pnpm test`       | Run vitest once                                             |
 | `pnpm test:watch` | Run vitest in watch mode                                    |
+
+### Background dev server (for agents)
+
+Astro 7 ships a managed background dev server, built for AI agents that can't hold a long-running foreground process. Astro auto-detects when it's running inside an agent and enables this automatically, so usually **no flag is needed** — `pnpm dev` already backgrounds itself in agent workflows. To force it explicitly, append `--background`:
+
+| Command                 | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `pnpm dev --background` | Start the dev server as a managed background process |
+| `pnpm astro dev status` | Print server status, pid, and uptime                 |
+| `pnpm astro dev logs`   | Read the background server's log output              |
+| `pnpm astro dev stop`   | Stop the background server                           |
+
+Starting blocks until the server is ready, then prints its URL and pid. Operations are idempotent: a lockfile prevents duplicate instances (a second start returns the existing pid), and `stop` when nothing is running succeeds silently. Each running server also exposes a `/_astro/status` health endpoint.
 
 ## Plans
 
