@@ -1,0 +1,30 @@
+---
+/**
+ * Custom Portable Text renderer for EZ.PZ Works landing blocks.
+ *
+ * Maps the ezpz.* block types to their Astro components and hands them to
+ * EmDash's PortableText via the `components.type` map. Each component receives
+ * its block object as the `node` prop.
+ */
+import type { PortableTextBlock } from 'emdash';
+import { PortableText } from 'emdash/ui';
+import Hero from './blocks/Hero.astro';
+import Quote from './blocks/Quote.astro';
+import Services from './blocks/Services.astro';
+import Trust from './blocks/Trust.astro';
+
+interface Props {
+	value: Array<PortableTextBlock>;
+}
+
+const { value } = Astro.props;
+
+const ezpzTypes = {
+	'ezpz.hero': Hero,
+	'ezpz.quote': Quote,
+	'ezpz.services': Services,
+	'ezpz.trust': Trust,
+};
+---
+
+<PortableText value={value} components={{ type: ezpzTypes }} />

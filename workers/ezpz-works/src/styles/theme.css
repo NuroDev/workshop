@@ -1,0 +1,41 @@
+/*
+  theme.css -- the EZ.PZ Works brand tokens.
+
+  Base.astro defines the full token set inside @layer base; declarations here
+  are unlayered, so they always win. This is the file to edit to retheme.
+
+  Direction A -- "Rugged & Earthy": deep forest green + terracotta on a warm
+  off-white, Archivo type, sharp corners. This is a single-brand site, so there
+  is deliberately no dark-mode palette (unlike the stock EmDash templates).
+  --font-sans is owned by the Astro fonts integration (Archivo), so it is not
+  set here.
+*/
+
+:root {
+	/* Core palette */
+	--color-bg: #f6f3ec;
+	--color-text: #20231d;
+	--color-muted: #6f7367;
+	--color-border: rgba(30, 58, 43, 0.12);
+	--color-surface: #ffffff;
+
+	/* Terracotta is the action colour (buttons, links, accents) */
+	--color-primary: #b5532a;
+	--color-primary-dark: #9d4624;
+	--color-primary-soft: rgba(181, 83, 42, 0.12);
+
+	/* Forest green is the structural dark colour (nav accents, dark bands) */
+	--color-forest: #1e3a2b;
+	--color-forest-text: #e9e4d6;
+	--color-forest-tick: #e08a5d;
+
+	/* Warm neutrals for footer / inset panels */
+	--color-cream: #f1ece0;
+	--color-cream-deep: #efeadd;
+
+	/* Sharp, no-nonsense corners */
+	--radius-sm: 2px;
+	--radius: 2px;
+	--radius-lg: 3px;
+	--radius-full: 9999px;
+}

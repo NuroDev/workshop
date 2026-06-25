@@ -14,6 +14,14 @@ Format:
 
 ---
 
+## 2026-06-24 — Adopt EmDash for `workers/ezpz-works`
+
+**Context**: A new landscaping landing page (EZ.PZ Works) was requested as an Astro app with EmDash as the CMS. EmDash is a beta, Cloudflare-native CMS that installs as an Astro integration and brings its own bindings (D1/R2/KV + Worker Loader), `output: 'server'`, a block-based content model, and CSS-variable theming.
+
+**Decision**: Scaffold the worker with `create-emdash`'s `cloudflare:marketing` template and reconcile it into the monorepo rather than approximating EmDash by hand. Accept its conventions inside that worker: no Tailwind (CSS variables), server output, and a template-local plugin for the content blocks + the quote form.
+
+**Consequences**: First non-Tailwind Astro worker and first worker needing a paid Workers plan (Dynamic Workers). `pnpm-workspace.yaml` gains EmDash-specific exceptions: `emdash` / `@emdash-cms/*` / `@astrojs/react@6` / `astro@7` exempt from `minimumReleaseAge`, and `better-sqlite3` build disabled. Per-worker detail in [`workers/ezpz-works/plans/`](../workers/ezpz-works/plans/architecture.md).
+
 ## 2026-06-24 — Replace `clsx` + `tailwind-merge` with `cnfast`
 
 **Context**: All three frontend workers (`site`, `ios-app-landing`, `foundation`) shipped an identical `~/utils/cn.ts` wrapping `clsx` + `tailwind-merge`. `cnfast` is a single zero-dependency package that exports a drop-in `cn(...args: ClassValue[])` with byte-identical Tailwind-merge output and ships its own types, so it collapses two deps into one with no call-site churn.

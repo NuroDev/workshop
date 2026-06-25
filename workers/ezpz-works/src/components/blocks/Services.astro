@@ -1,0 +1,121 @@
+---
+interface Props {
+	node: {
+		eyebrow?: string;
+		headline?: string;
+		services?: Array<{
+			title?: string;
+			description?: string;
+			imageUrl?: string;
+		}>;
+	};
+}
+
+const { node } = Astro.props;
+const { eyebrow, headline } = node;
+const services = (node.services ?? []).filter((service) => service?.title);
+---
+
+<section class='services'>
+	<div class='container'>
+		{eyebrow && <span class='services-eyebrow'>{eyebrow}</span>}
+		{headline && <h2 class='services-headline'>{headline}</h2>}
+		<div class='services-grid'>
+			{
+				services.map((service) => (
+					<article class='service-card'>
+						<div class='service-media'>
+							{service.imageUrl && (
+								<img src={service.imageUrl} alt={service.title} loading='lazy' />
+							)}
+						</div>
+						<div class='service-body'>
+							<h3 class='service-title'>{service.title}</h3>
+							{service.description && (
+								<p class='service-desc'>{service.description}</p>
+							)}
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.services {
+		padding: 2.875rem 0 2.5rem;
+	}
+
+	.services-eyebrow {
+		display: block;
+		font-size: var(--font-size-xs);
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--color-primary);
+		margin-bottom: 0.5rem;
+	}
+
+	.services-headline {
+		margin: 0 0 1.625rem;
+		font-size: var(--font-size-3xl);
+		font-weight: 800;
+		color: var(--color-forest);
+	}
+
+	.services-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+
+	.service-card {
+		background: var(--color-surface);
+		border: 1px solid rgba(30, 58, 43, 0.1);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+	}
+
+	.service-media {
+		height: 6.875rem;
+		background:
+			repeating-linear-gradient(
+				45deg,
+				#e2ddce,
+				#e2ddce 10px,
+				#d9d3c2 10px,
+				#d9d3c2 20px
+			);
+	}
+
+	.service-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.service-body {
+		padding: 1rem 1.125rem;
+	}
+
+	.service-title {
+		margin: 0 0 0.3125rem;
+		font-size: 1.0625rem;
+		font-weight: 800;
+		color: var(--color-forest);
+	}
+
+	.service-desc {
+		margin: 0;
+		font-size: var(--font-size-sm);
+		line-height: 1.5;
+		color: rgba(32, 35, 29, 0.65);
+	}
+
+	@media (max-width: 720px) {
+		.services-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

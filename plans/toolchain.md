@@ -87,7 +87,7 @@ UI mode: `stream` (parallel logs interleaved).
 - **Config format**: `wrangler.jsonc` per worker
 - **Generated types**: `worker-configuration.d.ts` via `pnpm cf-typegen`
 - **Local secrets**: `.dev.vars` (templated by `.dev.vars.example`)
-- **Deploy**: per-worker via `wrangler deploy --cwd ./workers/<name>/` (root scripts: `deploy:foundation`, `deploy:pds`, `deploy:site`, `deploy:valor`)
+- **Deploy**: per-worker via `wrangler deploy --cwd ./workers/<name>/` (root scripts: `deploy:ezpz-works`, `deploy:foundation`, `deploy:pds`, `deploy:site`, `deploy:valor`)
 - **Versions upload**: `versions:<name>` scripts mirror the deploy scripts
 
 ## Vite plugin — `@cloudflare/vite-plugin`
@@ -110,6 +110,18 @@ All Astro deps live in the `astro` named catalog (`catalog:astro`) so the framew
 - **Compiler**: `@astrojs/compiler-rs@^0.1.10`
 - **Vite**: `vite@^7.3.2` — peer-pinned to Astro
 - Used by `workers/site` and `workers/ios-app-landing`
+
+## EmDash CMS — `workers/ezpz-works`
+
+`workers/ezpz-works` is an [EmDash](https://emdashcms.com) site: a CMS that
+installs as an Astro integration (`emdash`, `@emdash-cms/cloudflare`) on
+Cloudflare Workers with `output: 'server'`. It needs D1 (`DB`), R2 (`MEDIA`),
+session KV, and a Worker Loader (`LOADER`) for plugin sandboxing — i.e. a paid
+Workers plan. EmDash is beta, so `emdash` + `@emdash-cms/*` (plus `@astrojs/react@6`
+and `astro@7`) are exempt from the 3-day `minimumReleaseAge`, and the
+`better-sqlite3` build is disabled in `pnpm-workspace.yaml`. Unlike the other
+Astro workers it does not use Tailwind — EmDash themes via CSS custom properties.
+See [`workers/ezpz-works/plans/architecture.md`](../workers/ezpz-works/plans/architecture.md).
 
 ## className utilities
 

@@ -1,0 +1,298 @@
+---
+import { Icon } from 'astro-iconset/components';
+import { SERVICE_OPTIONS } from '../../plugins/ezpz/index';
+
+interface Props {
+	node: {
+		headline?: string;
+		subheadline?: string;
+		areaLine?: string;
+		phoneNumber?: string;
+	};
+}
+
+const { node } = Astro.props;
+const {
+	headline = 'Get a free quote — no pushy sales.',
+	subheadline,
+	areaLine = 'Covering your local area',
+	phoneNumber,
+} = node;
+---
+
+<section id='quote' class='quote'>
+	<div class='quote-inner'>
+		<div class='quote-copy'>
+			<h2 class='quote-headline'>{headline}</h2>
+			{subheadline && <p class='quote-sub'>{subheadline}</p>}
+			<div class='quote-meta'>
+				<div class='quote-meta-row'>
+					<Icon name='ph:map-pin' aria-hidden='true' />
+					<span>{areaLine}</span>
+				</div>
+				{
+					phoneNumber && (
+						<div class='quote-meta-row'>
+							<Icon name='ph:phone' aria-hidden='true' />
+							<span>{phoneNumber}</span>
+						</div>
+					)
+				}
+			</div>
+		</div>
+
+		<form class='quote-form' data-quote-form novalidate>
+			<div class='form-row'>
+				<input name='name' placeholder='Your name' autocomplete='name' required />
+				<input name='phone' placeholder='Phone' autocomplete='tel' required />
+			</div>
+			<div class='form-row form-row-postcode'>
+				<input
+					name='postcode'
+					placeholder='Postcode'
+					autocomplete='postal-code'
+				/>
+				<select name='service'>
+					<option value=''>What do you need?</option>
+					{SERVICE_OPTIONS.map((option) => <option value={option}>{option}</option>)}
+				</select>
+			</div>
+			<textarea name='details' rows='3' placeholder='A few details about the job…'
+			></textarea>
+			<p class='form-error' data-quote-error hidden></p>
+			<button type='submit' class='quote-submit'>Request my free quote</button>
+		</form>
+
+		<div class='quote-success' data-quote-success hidden>
+			<div class='quote-success-tick'>✓</div>
+			<h3>Thanks — request received.</h3>
+			<p>We'll be in touch shortly to arrange a free, no-obligation visit.</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+	const errorEl = document.querySelector<HTMLParagraphElement>(
+		'[data-quote-error]',
+	);
+	const successEl = document.querySelector<HTMLElement>('[data-quote-success]');
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!form || !errorEl || !successEl) return;
+
+		const submit = form.querySelector<HTMLButtonElement>('button[type=submit]');
+		const payload = Object.fromEntries(new FormData(form).entries());
+
+		errorEl.hidden = true;
+		if (submit) {
+			submit.disabled = true;
+			submit.textContent = 'Sending…';
+		}
+
+		try {
+			const res = await fetch('/_emdash/api/plugins/ezpz/quote', {
+				body: JSON.stringify(payload),
+				headers: { 'Content-Type': 'application/json' },
+				method: 'POST',
+			});
+
+			if (!res.ok) {
+				const data = (await res.json().catch(() => null)) as {
+					error?: string;
+				} | null;
+				throw new Error(data?.error || 'Something went wrong. Please try again.');
+			}
+
+			form.hidden = true;
+			successEl.hidden = false;
+		} catch (err) {
+			errorEl.textContent =
+				err instanceof Error ? err.message : 'Something went wrong.';
+			errorEl.hidden = false;
+		} finally {
+			if (submit) {
+				submit.disabled = false;
+				submit.textContent = 'Request my free quote';
+			}
+		}
+	});
+</script>
+
+<style>
+	.quote {
+		background: var(--color-forest);
+		color: #f1ece0;
+	}
+
+	.quote-inner {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 2.875rem 2.5rem;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2.5rem;
+		align-items: center;
+	}
+
+	.quote-headline {
+		margin: 0 0 0.875rem;
+		font-size: var(--font-size-4xl);
+		font-weight: 900;
+		line-height: 1.05;
+	}
+
+	.quote-sub {
+		margin: 0 0 1.375rem;
+		font-size: var(--font-size-sm);
+		line-height: 1.6;
+		color: rgba(241, 236, 224, 0.75);
+		max-width: 26rem;
+	}
+
+	.quote-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		font-size: var(--font-size-sm);
+		font-weight: 600;
+		color: rgba(241, 236, 224, 0.85);
+	}
+
+	.quote-meta-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	/* Form panel -------------------------------------------------- */
+	.quote-form,
+	.quote-success {
+		background: var(--color-bg);
+		color: var(--color-text);
+		border-radius: var(--radius-lg);
+		padding: 1.5rem;
+	}
+
+	.quote-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.form-row-postcode {
+		grid-template-columns: 1fr 1.4fr;
+	}
+
+	.quote-form input,
+	.quote-form select,
+	.quote-form textarea {
+		width: 100%;
+		padding: 0.75rem 0.8125rem;
+		font-family: inherit;
+		font-size: var(--font-size-sm);
+		color: var(--color-text);
+		background: #fff;
+		border: 1px solid rgba(30, 58, 43, 0.2);
+		border-radius: var(--radius);
+	}
+
+	.quote-form textarea {
+		resize: none;
+	}
+
+	.quote-form input:focus,
+	.quote-form select:focus,
+	.quote-form textarea:focus {
+		outline: none;
+		border-color: var(--color-primary);
+	}
+
+	.quote-form input::placeholder,
+	.quote-form textarea::placeholder {
+		color: rgba(0, 0, 0, 0.35);
+	}
+
+	.form-error {
+		margin: 0;
+		font-size: var(--font-size-sm);
+		font-weight: 600;
+		color: var(--color-primary-dark);
+	}
+
+	.quote-submit {
+		margin-top: 0.125rem;
+		padding: 0.875rem;
+		font-family: inherit;
+		font-size: var(--font-size-base);
+		font-weight: 800;
+		color: #fff;
+		background: var(--color-primary);
+		border: none;
+		border-radius: var(--radius);
+		cursor: pointer;
+		transition: background var(--transition-fast);
+	}
+
+	.quote-submit:hover {
+		background: var(--color-primary-dark);
+	}
+
+	.quote-submit:disabled {
+		opacity: 0.7;
+		cursor: default;
+	}
+
+	/* Success state ----------------------------------------------- */
+	.quote-success {
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.quote-success-tick {
+		width: 3rem;
+		height: 3rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.5rem;
+		font-weight: 800;
+		color: #fff;
+		background: var(--color-forest);
+		border-radius: var(--radius-full);
+		margin-bottom: 0.25rem;
+	}
+
+	.quote-success h3 {
+		margin: 0;
+		font-size: var(--font-size-xl);
+		color: var(--color-forest);
+	}
+
+	.quote-success p {
+		margin: 0;
+		font-size: var(--font-size-sm);
+		color: rgba(32, 35, 29, 0.7);
+	}
+
+	@media (max-width: 860px) {
+		.quote-inner {
+			grid-template-columns: 1fr;
+			padding: 2.25rem 1.5rem;
+		}
+
+		.quote-headline {
+			font-size: var(--font-size-3xl);
+		}
+	}
+</style>

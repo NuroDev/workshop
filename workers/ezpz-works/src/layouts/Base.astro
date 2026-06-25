@@ -1,0 +1,333 @@
+---
+import { Font } from 'astro:assets';
+import { getMenu, getSiteSettings } from 'emdash';
+import { createPublicPageContext } from 'emdash/page';
+import { EmDashHead } from 'emdash/ui';
+import '../styles/theme.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+}
+
+const { title, description, image } = Astro.props;
+
+const settings = await getSiteSettings();
+const siteTitle = settings?.title || 'EZ.PZ Works';
+const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
+const siteDescription =
+	description ||
+	settings?.tagline ||
+	'Garden design, paving, turfing and clearance — done properly. Free quotes, guaranteed work, local and family-run.';
+
+const menu = await getMenu('primary');
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	canonical: Astro.url.href,
+	description: siteDescription,
+	image,
+	kind: 'custom',
+	pageTitle: title ?? siteTitle,
+	pageType: 'website',
+	seo: { ogImage: image },
+	siteName: siteTitle,
+	title: fullTitle,
+});
+---
+
+<!doctype html>
+<html lang='en'>
+	<head>
+		<meta charset='UTF-8' />
+		<meta name='viewport' content='width=device-width, initial-scale=1.0' />
+		<title>{fullTitle}</title>
+		<meta name='description' content={siteDescription} />
+		<EmDashHead page={pageCtx} />
+		<Font cssVariable='--font-sans' preload />
+	</head>
+	<body>
+		<header class='site-header'>
+			<nav class='nav'>
+				<a href='/' class='wordmark' aria-label={siteTitle}>
+					EZ<span class='wordmark-dot'>.</span>PZ <span class='wordmark-sub'
+						>WORKS</span
+					>
+				</a>
+				<div class='nav-links'>
+					{
+						menu?.items.map((item) => (
+							<a href={item.url} target={item.target}>
+								{item.label}
+							</a>
+						))
+					}
+					<a href='#quote' class='nav-cta'>Free quote</a>
+				</div>
+			</nav>
+		</header>
+
+		<main>
+			<slot />
+		</main>
+
+		<footer class='site-footer'>
+			<div class='footer-inner'>
+				<span class='footer-wordmark'
+					>EZ<span class='wordmark-dot'>.</span>PZ WORKS</span
+				>
+				<span class='footer-line'
+					>{settings?.tagline ||
+						'Free quotes · Guaranteed work · Local & family-run'}</span
+				>
+			</div>
+		</footer>
+
+		<style is:global>
+			/*
+			 * "base" sits below unlayered styles, so theme.css brand tokens and
+			 * component-scoped styles always win regardless of bundle order.
+			 */
+			@layer base;
+
+			@layer base {
+				*,
+				*::before,
+				*::after {
+					box-sizing: border-box;
+					margin: 0;
+					padding: 0;
+				}
+
+				:root {
+					/* Defaults; overridden by theme.css brand tokens. */
+					--color-bg: #f6f3ec;
+					--color-text: #20231d;
+					--color-muted: #6f7367;
+					--color-border: rgba(30, 58, 43, 0.12);
+					--color-surface: #ffffff;
+					--color-primary: #b5532a;
+					--color-primary-dark: #9d4624;
+					--color-primary-soft: rgba(181, 83, 42, 0.12);
+					--color-forest: #1e3a2b;
+					--color-forest-text: #e9e4d6;
+					--color-forest-tick: #e08a5d;
+					--color-cream: #f1ece0;
+					--color-cream-deep: #efeadd;
+
+					--font-size-xs: 0.75rem;
+					--font-size-sm: 0.875rem;
+					--font-size-base: 1rem;
+					--font-size-lg: 1.0625rem;
+					--font-size-xl: 1.25rem;
+					--font-size-2xl: 1.5rem;
+					--font-size-3xl: 1.875rem;
+					--font-size-4xl: 2.5rem;
+					--font-size-5xl: 3.25rem;
+
+					--spacing-xs: 0.25rem;
+					--spacing-sm: 0.5rem;
+					--spacing-md: 1rem;
+					--spacing-lg: 1.5rem;
+					--spacing-xl: 2rem;
+					--spacing-2xl: 3rem;
+					--spacing-3xl: 4rem;
+					--spacing-4xl: 5.5rem;
+
+					--max-width: 1040px;
+					--radius-sm: 2px;
+					--radius: 2px;
+					--radius-lg: 3px;
+					--radius-full: 9999px;
+
+					--transition-fast: 150ms ease;
+
+					--shadow-card: 0 1px 0 rgba(30, 58, 43, 0.04);
+					--shadow-panel: 0 18px 50px -24px rgba(30, 40, 25, 0.45);
+				}
+
+				html {
+					scroll-behavior: smooth;
+				}
+
+				body {
+					font-family: var(--font-sans), system-ui, sans-serif;
+					font-size: var(--font-size-base);
+					line-height: 1.6;
+					color: var(--color-text);
+					background: var(--color-bg);
+					-webkit-font-smoothing: antialiased;
+					min-height: 100vh;
+				}
+
+				a {
+					color: currentColor;
+					text-decoration: none;
+				}
+
+				img {
+					max-width: 100%;
+					height: auto;
+					display: block;
+				}
+
+				h1,
+				h2,
+				h3,
+				h4 {
+					line-height: 1.05;
+					letter-spacing: -0.02em;
+				}
+
+				.container {
+					max-width: var(--max-width);
+					margin: 0 auto;
+					padding: 0 var(--spacing-lg);
+				}
+
+				/* Buttons -------------------------------------------------- */
+				.btn {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					gap: var(--spacing-sm);
+					padding: 0.9375rem 1.625rem;
+					font-family: inherit;
+					font-size: var(--font-size-base);
+					font-weight: 700;
+					border: none;
+					border-radius: var(--radius);
+					cursor: pointer;
+					transition:
+						background var(--transition-fast),
+						color var(--transition-fast);
+				}
+
+				.btn-primary {
+					color: #fff;
+					background: var(--color-primary);
+				}
+
+				.btn-primary:hover {
+					background: var(--color-primary-dark);
+				}
+
+				.btn-forest {
+					color: var(--color-cream);
+					background: var(--color-forest);
+				}
+
+				.btn-forest:hover {
+					background: #16291f;
+				}
+			}
+		</style>
+
+		<style>
+			/* Header ------------------------------------------------------ */
+			.site-header {
+				background: var(--color-bg);
+				border-bottom: 1px solid var(--color-border);
+			}
+
+			.nav {
+				max-width: var(--max-width);
+				margin: 0 auto;
+				padding: var(--spacing-md) var(--spacing-lg);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: var(--spacing-lg);
+			}
+
+			.wordmark {
+				display: inline-flex;
+				align-items: baseline;
+				font-weight: 900;
+				font-size: 1.3125rem;
+				letter-spacing: -0.02em;
+				color: var(--color-forest);
+			}
+
+			.wordmark-dot {
+				color: var(--color-primary);
+			}
+
+			.wordmark-sub {
+				font-weight: 700;
+				font-size: 0.8125rem;
+				letter-spacing: 0.18em;
+				margin-left: 0.25rem;
+				color: rgba(30, 58, 43, 0.55);
+			}
+
+			.nav-links {
+				display: flex;
+				align-items: center;
+				gap: 1.625rem;
+				font-size: var(--font-size-sm);
+				font-weight: 600;
+				color: rgba(32, 35, 29, 0.75);
+			}
+
+			.nav-links a:not(.nav-cta):hover {
+				color: var(--color-forest);
+			}
+
+			.nav-cta {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				background: var(--color-forest);
+				color: var(--color-cream);
+				padding: 0.625rem 1.125rem;
+				border-radius: var(--radius);
+				font-weight: 700;
+			}
+
+			.nav-cta:hover {
+				background: #16291f;
+			}
+
+			/* Footer ------------------------------------------------------ */
+			.site-footer {
+				background: var(--color-cream-deep);
+				border-top: 1px solid var(--color-border);
+			}
+
+			.footer-inner {
+				max-width: var(--max-width);
+				margin: 0 auto;
+				padding: var(--spacing-lg);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: var(--spacing-md);
+				font-size: var(--font-size-sm);
+				color: rgba(32, 35, 29, 0.6);
+			}
+
+			.footer-wordmark {
+				font-weight: 900;
+				color: var(--color-forest);
+			}
+
+			@media (max-width: 720px) {
+				.nav-links {
+					gap: 1rem;
+				}
+
+				.nav-links a:not(.nav-cta) {
+					display: none;
+				}
+
+				.footer-inner {
+					flex-direction: column;
+					text-align: center;
+					gap: var(--spacing-sm);
+				}
+			}
+		</style>
+	</body>
+</html>

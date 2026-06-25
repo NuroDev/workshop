@@ -9,6 +9,7 @@
 		".wrangler/",
 		"crates/**/*",
 		"dist/**/*",
+		"emdash-env.d.ts",
 		"node_modules/**/*",
 		"**/fixtures/html/snapshots/**",
 		"pnpm-lock.yaml",

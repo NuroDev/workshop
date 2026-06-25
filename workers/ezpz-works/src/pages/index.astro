@@ -1,0 +1,27 @@
+---
+import type { PortableTextBlock } from 'emdash';
+import { getEmDashEntry } from 'emdash';
+import Blocks from '../components/Blocks.astro';
+import Base from '../layouts/Base.astro';
+import seed from '../../seed/seed.json';
+
+const { entry: page, cacheHint } = await getEmDashEntry('pages', 'home');
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// The CMS is the source of truth once a `home` page exists. Until then (fresh
+// database, before the seed content is authored in admin) fall back to the
+// home blocks defined in seed/seed.json so the page still renders Direction A.
+const seedHome = seed.content.pages.find((p) => p.id === 'home');
+const fallbackContent = (seedHome?.data.content ?? []) as Array<PortableTextBlock>;
+const pageContent =
+	(page?.data.content as Array<PortableTextBlock> | undefined) ?? fallbackContent;
+---
+
+<Base
+	description='Garden design, paving, turfing and clearance — done properly by a local, family-run team. Free quotes, all work guaranteed.'
+>
+	<div data-content-source={page ? 'cms' : 'seed-fallback'}>
+		<Blocks value={pageContent} />
+	</div>
+</Base>

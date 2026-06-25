@@ -1,0 +1,76 @@
+---
+import { Icon } from 'astro-iconset/components';
+
+interface Props {
+	node: {
+		items?: Array<{ text?: string }>;
+	};
+}
+
+const { node } = Astro.props;
+const items = (node.items ?? []).filter((item) => item?.text);
+---
+
+{
+	items.length > 0 && (
+		<section class='trust'>
+			<div class='trust-inner'>
+				{items.map((item) => (
+					<div class='trust-item'>
+						<Icon name='ph:check' class='trust-tick' aria-hidden='true' />
+						<span>{item.text}</span>
+					</div>
+				))}
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.trust {
+		background: var(--color-forest);
+		color: var(--color-forest-text);
+	}
+
+	.trust-inner {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	.trust-item {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 1.125rem 1.5rem;
+		font-size: var(--font-size-sm);
+		font-weight: 600;
+		border-right: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.trust-item:last-child {
+		border-right: none;
+	}
+
+	.trust-tick {
+		flex-shrink: 0;
+		font-size: 1.125rem;
+		color: var(--color-forest-tick);
+	}
+
+	@media (max-width: 720px) {
+		.trust-inner {
+			grid-template-columns: 1fr;
+		}
+
+		.trust-item {
+			border-right: none;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		}
+
+		.trust-item:last-child {
+			border-bottom: none;
+		}
+	}
+</style>

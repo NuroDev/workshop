@@ -1,0 +1,124 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "EZ.PZ Works",
+		"description": "Landing page for a local, family-run landscaping company",
+		"author": "EZ.PZ Works"
+	},
+	"settings": {
+		"title": "EZ.PZ Works",
+		"tagline": "Free quotes · Guaranteed work · Local & family-run"
+	},
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"supports": ["drafts", "revisions", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText"
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Primary Navigation",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Services",
+					"url": "/#services"
+				},
+				{
+					"type": "custom",
+					"label": "Why us",
+					"url": "/#quote"
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{
+				"id": "home",
+				"slug": "home",
+				"status": "published",
+				"data": {
+					"title": "Home",
+					"content": [
+						{
+							"_type": "ezpz.hero",
+							"_key": "hero",
+							"eyebrow": "Family-run · Fully guaranteed",
+							"headline": "Your garden,\nsorted properly.",
+							"subheadline": "Design, paving, turfing and clearance done by people who turn up, do it right, and stand behind the work. Easy as you-know-what.",
+							"ctaLabel": "Request a free quote",
+							"ctaUrl": "#quote",
+							"phoneLabel": "or call us",
+							"phoneNumber": "00000 000000",
+							"imageUrl": "",
+							"imageCaption": "hero photo — finished garden"
+						},
+						{
+							"_type": "ezpz.trust",
+							"_key": "trust",
+							"items": [
+								{ "text": "Free, no-obligation quotes" },
+								{ "text": "All work guaranteed" },
+								{ "text": "Local & family-run" }
+							]
+						},
+						{
+							"_type": "ezpz.services",
+							"_key": "services",
+							"eyebrow": "What we do",
+							"headline": "Four things, done well",
+							"services": [
+								{
+									"title": "Garden design & landscaping",
+									"description": "A full plan and build — from blank space to a garden you'll actually use.",
+									"imageUrl": ""
+								},
+								{
+									"title": "Patios, paving & driveways",
+									"description": "Solid, level, built to last — and laid to a finish you'll be proud of.",
+									"imageUrl": ""
+								},
+								{
+									"title": "Planting & garden clearance",
+									"description": "Overgrown mess to clean, planted and tidy — green waste taken away.",
+									"imageUrl": ""
+								},
+								{
+									"title": "Turfing & artificial grass",
+									"description": "Real turf or low-maintenance artificial — a lawn that looks right year-round.",
+									"imageUrl": ""
+								}
+							]
+						},
+						{
+							"_type": "ezpz.quote",
+							"_key": "quote",
+							"headline": "Get a free quote — no pushy sales.",
+							"subheadline": "Tell us a bit about your garden and we'll come take a look. Quotes are free and there's no obligation.",
+							"areaLine": "Covering your local area",
+							"phoneNumber": "00000 000000"
+						}
+					]
+				}
+			}
+		]
+	}
+}

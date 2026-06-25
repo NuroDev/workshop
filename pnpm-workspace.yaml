@@ -8,6 +8,7 @@ packages:
     - ./workers/*
 
 allowBuilds:
+    better-sqlite3: false
     esbuild: true
     msw: true
     sharp: true
@@ -21,8 +22,11 @@ minimumReleaseAgeExclude:
     - '@astrojs/cloudflare@14.0.0'
     - '@astrojs/markdown-satteri@0.3.2'
     - '@astrojs/mdx@7.0.0'
+    - '@astrojs/react@6.0.0'
+    - '@emdash-cms/*'
     - astro@7.0.2
     - cnfast@0.0.8
+    - emdash
     - vite@8.1.0
 strictDepBuilds: true
 strictStorePkgContentCheck: true
