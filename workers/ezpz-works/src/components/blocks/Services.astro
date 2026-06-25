@@ -16,7 +16,7 @@ const { eyebrow, headline } = node;
 const services = (node.services ?? []).filter((service) => service?.title);
 ---
 
-<section class='services'>
+<section id='services' class='services'>
 	<div class='container'>
 		{eyebrow && <span class='services-eyebrow'>{eyebrow}</span>}
 		{headline && <h2 class='services-headline'>{headline}</h2>}
