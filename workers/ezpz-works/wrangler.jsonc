@@ -19,6 +19,7 @@
 			"enabled": true,
 		},
 	},
+	"preview_urls": true,
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
