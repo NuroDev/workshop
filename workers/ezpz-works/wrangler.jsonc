@@ -10,6 +10,15 @@
 			"database_name": "ezpz-works",
 		},
 	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
