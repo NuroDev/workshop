@@ -1,0 +1,230 @@
+import { safeFetch } from '@result/fetch';
+import { matchError } from 'better-result';
+import type { GreenhouseJob } from '~/lib/greenhouse';
+
+const DISCORD_API = 'https://discord.com/api/v10';
+
+/**
+ * Cloudflare brand orange, used for the embed accent
+ */
+const CLOUDFLARE_ORANGE = 0xf6821f;
+
+/**
+ * Muted grey applied to an embed once its role has been ignored
+ */
+const IGNORED_GREY = 0x4f545c;
+
+/**
+ * Discord interaction request types (`InteractionType`)
+ */
+export const INTERACTION_TYPE = {
+	MESSAGE_COMPONENT: 3,
+	PING: 1,
+} as const;
+
+/**
+ * Discord interaction response types (`InteractionResponseType`)
+ */
+export const INTERACTION_RESPONSE_TYPE = {
+	PONG: 1,
+	UPDATE_MESSAGE: 7,
+} as const;
+
+const COMPONENT_TYPE = {
+	ACTION_ROW: 1,
+	BUTTON: 2,
+} as const;
+
+const BUTTON_STYLE = {
+	DANGER: 4,
+	LINK: 5,
+} as const;
+
+/**
+ * Prefix used to namespace the Ignore button's `custom_id` (`ignore:<jobId>`)
+ */
+export const IGNORE_CUSTOM_ID_PREFIX = 'ignore:';
+
+interface DiscordEmbedField {
+	inline?: boolean;
+	name: string;
+	value: string;
+}
+
+interface DiscordEmbed {
+	color?: number;
+	fields?: Array<DiscordEmbedField>;
+	footer?: { text: string };
+	timestamp?: string;
+	title?: string;
+	url?: string;
+}
+
+interface DiscordButton {
+	custom_id?: string;
+	label: string;
+	style: number;
+	type: typeof COMPONENT_TYPE.BUTTON;
+	url?: string;
+}
+
+interface DiscordActionRow {
+	components: Array<DiscordButton>;
+	type: typeof COMPONENT_TYPE.ACTION_ROW;
+}
+
+/**
+ * The interaction payload Discord POSTs to `/interactions`.
+ * Only the fields we read are modelled.
+ */
+export interface DiscordInteraction {
+	data?: {
+		custom_id?: string;
+	};
+	message?: {
+		embeds?: Array<DiscordEmbed>;
+	};
+	type: number;
+}
+
+/**
+ * The minimal, serializable view of a role needed to render a notification
+ */
+interface JobNotification {
+	department: string;
+	id: string;
+	office: string;
+	title: string;
+	url: string;
+}
+
+/**
+ * Projects a validated Greenhouse job onto the fields a Discord notification
+ * needs. Safe to return from a workflow `step.do()` (plain JSON).
+ *
+ * @param job - A validated Greenhouse job.
+ *
+ * @returns The serializable notification shape.
+ */
+export function toJobNotification(job: GreenhouseJob): JobNotification {
+	return {
+		department: job.departments.map((department) => department.name).join(', '),
+		id: String(job.id),
+		office: job.offices.map((office) => office.name).join(', '),
+		title: job.title,
+		url: job.absolute_url,
+	};
+}
+
+function buildJobEmbed(job: JobNotification): DiscordEmbed {
+	return {
+		color: CLOUDFLARE_ORANGE,
+		fields: [
+			{
+				inline: true,
+				name: 'Department',
+				value: job.department || 'Unknown',
+			},
+			{
+				inline: true,
+				name: 'Office',
+				value: job.office || 'Unknown',
+			},
+		],
+		footer: { text: 'Cloudflare Careers · Trust & Safety · London' },
+		title: job.title,
+		url: job.url,
+	};
+}
+
+function buildJobComponents(job: JobNotification): Array<DiscordActionRow> {
+	return [
+		{
+			components: [
+				{
+					label: 'Open listing',
+					style: BUTTON_STYLE.LINK,
+					type: COMPONENT_TYPE.BUTTON,
+					url: job.url,
+				},
+				{
+					custom_id: `${IGNORE_CUSTOM_ID_PREFIX}${job.id}`,
+					label: 'Ignore',
+					style: BUTTON_STYLE.DANGER,
+					type: COMPONENT_TYPE.BUTTON,
+				},
+			],
+			type: COMPONENT_TYPE.ACTION_ROW,
+		},
+	];
+}
+
+/**
+ * Posts a new-role notification to the configured channel as the bot, with an
+ * `Open listing` link button and an `Ignore` button.
+ *
+ * Failures are logged, not thrown: a single Discord hiccup should not fail the
+ * whole workflow step (and re-running would double-post the other roles).
+ *
+ * @param env - Worker bindings (`DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID`).
+ * @param job - The role to announce.
+ */
+export async function postJobMessage(env: Env, job: JobNotification): Promise<void> {
+	const result = await safeFetch(
+		`${DISCORD_API}/channels/${env.DISCORD_CHANNEL_ID}/messages`,
+		{
+			body: JSON.stringify({
+				components: buildJobComponents(job),
+				embeds: [buildJobEmbed(job)],
+			}),
+			headers: {
+				Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+				'Content-Type': 'application/json',
+			},
+			method: 'POST',
+		},
+	);
+
+	if (result.isErr()) {
+		const message = matchError(result.error, {
+			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
+			NetworkError: (e) => `Discord request failed: ${e.message}`,
+		});
+		console.error(`[careers-watch] ${message}`);
+	}
+}
+
+/**
+ * Builds the `UPDATE_MESSAGE` response for an ignored role: the original embed
+ * is greyed and marked, and the buttons are removed so it cannot be re-clicked.
+ *
+ * @param interaction - The component interaction Discord sent.
+ *
+ * @returns The interaction response body to return to Discord.
+ */
+export function buildIgnoredResponse(interaction: DiscordInteraction): {
+	data: {
+		components: Array<DiscordActionRow>;
+		embeds: Array<DiscordEmbed>;
+	};
+	type: typeof INTERACTION_RESPONSE_TYPE.UPDATE_MESSAGE;
+} {
+	const original = interaction.message?.embeds?.[0];
+
+	return {
+		data: {
+			components: [],
+			embeds: [
+				{
+					...original,
+					color: IGNORED_GREY,
+					footer: {
+						text: 'Ignored — will not be shown again',
+					},
+					title: `🚫 ${original?.title ?? 'Role'}`,
+				},
+			],
+		},
+		type: INTERACTION_RESPONSE_TYPE.UPDATE_MESSAGE,
+	};
+}

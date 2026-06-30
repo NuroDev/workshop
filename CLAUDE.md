@@ -6,17 +6,17 @@ pnpm + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust libr
 
 All scripts run via `pnpm <script>` from the repo root.
 
-| Command                | Description                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm build`           | Build all packages via Turborepo                                                   |
-| `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                        |
-| `pnpm check`           | Format check (oxfmt) + lint (oxlint)                                               |
-| `pnpm dev`             | Run dev servers for all packages                                                   |
-| `pnpm format`          | Auto-format with oxfmt                                                             |
-| `pnpm lint`            | Auto-fix lint issues with oxlint                                                   |
-| `pnpm test`            | Run tests via Vitest                                                               |
-| `pnpm typecheck`       | TypeScript type checking across all packages                                       |
-| `pnpm deploy:<worker>` | Deploy a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
+| Command                | Description                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm build`           | Build all packages via Turborepo                                                                    |
+| `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                                         |
+| `pnpm check`           | Format check (oxfmt) + lint (oxlint)                                                                |
+| `pnpm dev`             | Run dev servers for all packages                                                                    |
+| `pnpm format`          | Auto-format with oxfmt                                                                              |
+| `pnpm lint`            | Auto-fix lint issues with oxlint                                                                    |
+| `pnpm test`            | Run tests via Vitest                                                                                |
+| `pnpm typecheck`       | TypeScript type checking across all packages                                                        |
+| `pnpm deploy:<worker>` | Deploy a specific worker (`careers-watch`, `foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
 
 Each worker and package has its own `CLAUDE.md` — read that first when working inside one.
 

@@ -34,6 +34,9 @@ catalogs:
     '@hono/zod-openapi':
       specifier: ^1.4.0
       version: 1.4.0
+    '@hono/zod-validator':
+      specifier: ^0.8.0
+      version: 0.8.0
     '@tailwindcss/vite':
       specifier: ^4.3.1
       version: 4.3.1
@@ -55,6 +58,9 @@ catalogs:
     drizzle-orm:
       specifier: ^0.45.2
       version: 0.45.2
+    hono:
+      specifier: ^4.12.14
+      version: 4.12.26
     msw:
       specifier: ^2.14.6
       version: 2.14.6
@@ -246,6 +252,43 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.9(@types/node@26.0.0)(@vitest/coverage-v8@4.1.9)(msw@2.14.6(@types/node@26.0.0)(typescript@6.0.3))(vite@8.1.0(@types/node@26.0.0)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0))
+
+  workers/careers-watch:
+    dependencies:
+      '@hono/zod-validator':
+        specifier: 'catalog:'
+        version: 0.8.0(hono@4.12.26)(zod@4.4.3)
+      '@result/fetch':
+        specifier: workspace:*
+        version: link:../../packages/@result/fetch
+      better-result:
+        specifier: 'catalog:'
+        version: 2.9.2
+      hono:
+        specifier: 'catalog:'
+        version: 4.12.26
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
+    devDependencies:
+      '@cloudflare/vitest-pool-workers':
+        specifier: 'catalog:'
+        version: 0.16.18(@cloudflare/workers-types@4.20260621.1)(@vitest/runner@4.1.9)(@vitest/snapshot@4.1.9)(vitest@4.1.9)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.0.0
+      msw:
+        specifier: 'catalog:'
+        version: 2.14.6(@types/node@26.0.0)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.9(@types/node@26.0.0)(@vitest/coverage-v8@4.1.9)(msw@2.14.6(@types/node@26.0.0)(typescript@6.0.3))(vite@8.1.0(@types/node@26.0.0)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0))
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.103.0(@cloudflare/workers-types@4.20260621.1)
 
   workers/foundation:
     dependencies:
@@ -9101,7 +9144,7 @@ snapshots:
 
   '@types/sax@1.2.7':
     dependencies:
-      '@types/node': 24.13.2
+      '@types/node': 26.0.0
 
   '@types/set-cookie-parser@2.4.10':
     dependencies:
