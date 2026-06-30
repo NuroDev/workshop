@@ -14,6 +14,19 @@ Format:
 
 ---
 
+## 2026-06-30 — Adopt type-aware oxlint (`oxlint-tsgolint`) for `typescript/no-deprecated`, in a scoped config
+
+**Context**: We wanted to enable `typescript/no-deprecated`. It is not a one-line config change: the rule is type-aware, so it only runs under oxlint's experimental type-aware engine (`--type-aware` / `"typeAware": true`), which requires the separate `oxlint-tsgolint` binary. Without it the rule loads as a silent no-op (`oxlint` reports `0 rules`), giving false confidence the codebase is clean. Worse, switching on `typeAware` in the main `.oxlintrc.json` also activates every _other_ type-aware rule in the enabled `correctness`/`suspicious` categories — `no-floating-promises`, `no-unsafe-type-assertion`, `await-thenable`, etc. — surfacing ~88 violations across the repo that are out of scope for this change.
+
+**Decision**: Add `oxlint-tsgolint@^0.23.0` as a direct root devDep (alongside `oxlint`, not cataloged — mirrors how `oxlint` is pinned; `0.23.0` published 2026-05-18, clears the 3-day `minimumReleaseAge` cooldown, so no exclude entry). Keep `typeAware` **out** of the main `.oxlintrc.json` so the default `oxlint` pass stays fast and unflooded. Put type-aware linting in its own `.oxlintrc.type-aware.json` that disables all categories and enables only `typescript/no-deprecated`. Wire it in as `pnpm lint:deprecated` and as a third step of `pnpm check` (`oxfmt --check && oxlint && oxlint --config .oxlintrc.type-aware.json`). Two scoping carve-outs in that config:
+
+- **Astro workers excluded** (`workers/site`, `workers/ios-app-landing`) via `ignorePatterns`: their `astro/tsconfigs/strictest` base uses the TS 5.5 `${configDir}` template in `include`/`exclude`, which tsgolint's native-preview engine rejects as `Invalid tsconfig`. Excluding them is a coverage gap; revisit if tsgolint gains `${configDir}` support.
+- **`@discord/listener` exempted** via an `overrides` block: the package deliberately marks its DO lifecycle methods (`onStartup`, `onDispatch`, `setToken`, `gatewayHealth`, …) `@deprecated` to discourage external overrides, so its internal self-use trips the rule. These were the only `no-deprecated` hits in the repo; a package-scoped disable is cleaner than scattering identical inline disables. The trade-off is that genuine third-party deprecations in that one package go uncaught.
+
+**Consequences**: `pnpm check` now also runs a type-aware pass, adding the TypeScript compiler (~4s) to that step — meaningfully slower than the base oxlint pass; that cost is the price of the rule. There is no separate CI lint job, so wiring it into `check` is what enforces it for contributors and Pullfrog runs. Today the rule catches zero violations outside the exempted package, but it guards against future use of deprecated third-party APIs (Workers types, `hono`, `drizzle-orm`, `zod`, etc.). Editor/LSP integration won't flag deprecations live (the second config isn't the default), an accepted trade-off for keeping the main pass fast and scoped.
+
+---
+
 ## 2026-06-24 — Replace `clsx` + `tailwind-merge` with `cnfast`
 
 **Context**: All three frontend workers (`site`, `ios-app-landing`, `foundation`) shipped an identical `~/utils/cn.ts` wrapping `clsx` + `tailwind-merge`. `cnfast` is a single zero-dependency package that exports a drop-in `cn(...args: ClassValue[])` with byte-identical Tailwind-merge output and ships its own types, so it collapses two deps into one with no call-site churn.

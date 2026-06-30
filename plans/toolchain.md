@@ -56,10 +56,22 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Linter — oxlint
 
-- **Version**: `oxlint@^1.62.0`
+- **Version**: `oxlint@^1.71.0`
 - **Config**: `.oxlintrc.json`
 - **Plugins**: `import`, `jsx-a11y`, `react`, `typescript`, `unicorn`
 - See [`style-guide.md`](./style-guide.md) for notable rules
+
+### Type-aware pass — `typescript/no-deprecated`
+
+`typescript/no-deprecated` is **type-aware**: it needs the TypeScript checker to resolve `@deprecated` tags on imported symbols. oxlint only runs type-aware rules when its experimental engine is on (`--type-aware` / `"typeAware": true`), which is powered by a separate binary, `oxlint-tsgolint@^0.23.0` (a direct root devDep alongside `oxlint`). Without it the rule silently loads as a no-op.
+
+Enabling `typeAware` in the main `.oxlintrc.json` would also activate **every** type-aware rule in the enabled `correctness`/`suspicious` categories (`no-floating-promises`, `no-unsafe-type-assertion`, …) — a large unrelated surface. To stay scoped, type-aware linting lives in its own config, **`.oxlintrc.type-aware.json`**, which turns every category off and enables only `typescript/no-deprecated`:
+
+- `pnpm lint:deprecated` runs it standalone (`oxlint --config .oxlintrc.type-aware.json`).
+- `pnpm check` runs it as a third step after `oxfmt --check && oxlint`, so the deprecation gate is enforced wherever `check` runs. This adds the TypeScript compiler to that step (~4s), so `check` is meaningfully slower than the base oxlint pass.
+- The two Astro workers (`site`, `ios-app-landing`) are excluded via `ignorePatterns` — their `astro/tsconfigs/strictest` base uses the `${configDir}` template, which tsgolint's native-preview engine can't parse (reported as `Invalid tsconfig`).
+- `@discord/listener` is exempted via an `overrides` block: it intentionally marks its Durable Object lifecycle methods `@deprecated` to block external overrides, so internal self-use is expected (see that package's `CLAUDE.md`).
+- See the 2026-06-30 decision for the full rationale.
 
 ## Test runner — Vitest
 

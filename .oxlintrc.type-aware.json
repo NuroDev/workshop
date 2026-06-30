@@ -1,0 +1,33 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"categories": {
+		"correctness": "off",
+		"nursery": "off",
+		"pedantic": "off",
+		"perf": "off",
+		"restriction": "off",
+		"style": "off",
+		"suspicious": "off"
+	},
+	"ignorePatterns": [
+		"crates/**/*",
+		"target/**/*",
+		"workers/ios-app-landing/**",
+		"workers/site/**"
+	],
+	"options": {
+		"typeAware": true
+	},
+	"overrides": [
+		{
+			"files": ["packages/@discord/listener/**"],
+			"rules": {
+				"typescript/no-deprecated": "off"
+			}
+		}
+	],
+	"plugins": ["typescript"],
+	"rules": {
+		"typescript/no-deprecated": "error"
+	}
+}
