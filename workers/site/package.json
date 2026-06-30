@@ -35,7 +35,7 @@
 		"date-fns": "^4.4.0",
 		"file-type": "^22.0.1",
 		"lucide-preact": "^1.21.0",
-		"preact": "^10.29.1",
+		"preact": "^10.29.3",
 		"rehype-accessible-emojis": "^0.3.2",
 		"rehype-autolink-headings": "^7.1.0",
 		"rehype-external-links": "^3.0.0",
