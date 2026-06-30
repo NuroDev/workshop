@@ -1,0 +1,43 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "careers-watch",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-06-16",
+	"compatibility_flags": ["nodejs_compat"],
+	"dev": {
+		"generate_types": true,
+	},
+	"kv_namespaces": [
+		{
+			"binding": "JOB_STATE",
+			"id": "a24815bf2b1d4df6b2edf8ca1fed3656",
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"secrets": {
+		"required": ["DISCORD_BOT_TOKEN"],
+	},
+	"vars": {
+		"DISCORD_CHANNEL_ID": "",
+		"DISCORD_PUBLIC_KEY": "",
+	},
+	// `workers.dev` route must stay enabled — Discord posts button clicks to the
+	// `/interactions` endpoint at `https://careers-watch.<subdomain>.workers.dev`.
+	"workers_dev": true,
+	"workflows": [
+		{
+			"binding": "JOB_WATCH",
+			"class_name": "JobWatchWorkflow",
+			"name": "careers-watch-job-watch",
+			"schedules": ["0 9 * * *"], // Daily at 09:00 UTC
+		},
+	],
+}

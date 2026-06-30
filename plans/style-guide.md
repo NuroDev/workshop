@@ -58,20 +58,20 @@ Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 
 Pinned in the root `package.json` catalog so versions stay aligned across workspaces:
 
-| Need                       | Library                                                  |
-| -------------------------- | -------------------------------------------------------- |
-| Coverage                   | `@vitest/coverage-v8`                                    |
-| HTTP framework             | `hono` (and `@hono/zod-openapi` for OpenAPI)             |
-| HTTP mocking               | `msw`                                                    |
-| Library build              | `tsdown`                                                 |
-| ORM                        | `drizzle-orm` + `drizzle-kit`                            |
-| Result/error handling      | `better-result`                                          |
-| Schema validation          | `zod`                                                    |
-| Styling (where applicable) | `tailwindcss` + `@tailwindcss/vite`                      |
-| Tests                      | `vitest` + `@cloudflare/vitest-pool-workers` for Workers |
-| Version bumping            | `bumpp`                                                  |
-| Workers build/deploy       | `wrangler`                                               |
-| Workers runtime types      | `@cloudflare/workers-types`                              |
+| Need                       | Library                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| Coverage                   | `@vitest/coverage-v8`                                                                  |
+| HTTP framework             | `hono` (`@hono/zod-openapi` for OpenAPI, `@hono/zod-validator` for request validation) |
+| HTTP mocking               | `msw`                                                                                  |
+| Library build              | `tsdown`                                                                               |
+| ORM                        | `drizzle-orm` + `drizzle-kit`                                                          |
+| Result/error handling      | `better-result`                                                                        |
+| Schema validation          | `zod`                                                                                  |
+| Styling (where applicable) | `tailwindcss` + `@tailwindcss/vite`                                                    |
+| Tests                      | `vitest` + `@cloudflare/vitest-pool-workers` for Workers                               |
+| Version bumping            | `bumpp`                                                                                |
+| Workers build/deploy       | `wrangler`                                                                             |
+| Workers runtime types      | `@cloudflare/workers-types`                                                            |
 
 When you need a new shared dep, add it to the catalog rather than pinning a per-workspace version.
 
