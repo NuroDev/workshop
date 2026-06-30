@@ -26,8 +26,8 @@
 		"required": ["DISCORD_BOT_TOKEN"],
 	},
 	"vars": {
-		"DISCORD_CHANNEL_ID": "",
-		"DISCORD_PUBLIC_KEY": "",
+		"DISCORD_CHANNEL_ID": "1299680705860866149",
+		"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
 	},
 	// `workers.dev` route must stay enabled — Discord posts button clicks to the
 	// `/interactions` endpoint at `https://careers-watch.<subdomain>.workers.dev`.
