@@ -22,7 +22,7 @@ Put the two non-secret values in `wrangler.jsonc` `vars` (`DISCORD_PUBLIC_KEY`, 
 pnpm wrangler secret put DISCORD_BOT_TOKEN --cwd workers/careers-watch
 ```
 
-For local dev, copy `.dev.vars.example` to `.dev.vars` and fill in the values.
+For local dev, copy `.env.example` to `.env` and fill in the values.
 
 ### 3. Create the KV namespace
 
