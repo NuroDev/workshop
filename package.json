@@ -35,8 +35,8 @@
 		"@total-typescript/ts-reset": "^0.6.1",
 		"@typescript/native-preview": "7.0.0-dev.20260514.1",
 		"oxfmt": "^0.49.0",
-		"oxlint": "^1.71.0",
-		"turbo": "^2.10.0",
+		"oxlint": "^1.72.0",
+		"turbo": "^2.10.2",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	},
