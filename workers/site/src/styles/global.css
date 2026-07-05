@@ -9,6 +9,7 @@
 
 @theme {
 	--animate-meteor-effect: meteor 5s linear infinite;
+	--animate-confetti-effect: confetti 4s linear both;
 
 	--color-gray-50: theme(color.zinc.50);
 	--color-gray-100: theme(color.zinc.100);
@@ -45,6 +46,31 @@
 		100% {
 			transform: rotate(215deg) translateX(-500px);
 			opacity: 0;
+		}
+	}
+
+	@keyframes confetti {
+		0% {
+			animation-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
+			opacity: 1;
+			transform: translate3d(0, 4vh, 0) rotate(0deg);
+		}
+		45% {
+			animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+			transform: translate3d(var(--confetti-x, 0vw), var(--confetti-y, -60vh), 0)
+				rotate(calc(var(--confetti-spin, 540deg) * 0.45));
+		}
+		85% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translate3d(
+					calc(var(--confetti-x, 0vw) + var(--confetti-drift, 0vw)),
+					6vh,
+					0
+				)
+				rotate(var(--confetti-spin, 540deg));
 		}
 	}
 }

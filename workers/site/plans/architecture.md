@@ -55,6 +55,10 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - **lucide-preact** for icons; `cnfast` for the `cn` class-merge helper (imported directly at each call site).
 - **Markdown**: custom rehype/remark plugin set in `src/utils/markdown.ts`; syntax highlighting via `rehype-pretty-code` (Astro's built-in highlighter is disabled).
 
+## Birthday confetti
+
+`src/components/Confetti.tsx` is a `client:only="preact"` island mounted in `Document.astro` (alongside `Meteors`). On hydration it calls `isBirthday(new Date(), BIRTHDAY)` from `src/utils/birthday.ts` against the visitor's local clock. If the date matches, 250 confetti pieces (125 per corner) launch from the bottom-left and bottom-right corners of the viewport in party-popper arcs: each piece fires upward and inward, decelerates to a per-piece apex, then falls back down under gravity and exits through the bottom edge. The effect completes visually by ~5.6 s and the component unmounts at 6.5 s (`CONFETTI_LIFETIME_MS`). On any other day the component returns `null` immediately, so the static HTML is byte-identical year-round. The `BIRTHDAY` placeholder constant (`{ day: 9, month: 8 }`) lives in `src/constants.ts` with a `TODO(@nuro)` comment. The `@keyframes confetti` animation (0%/45%/85%/100% frames with per-segment timing functions) and `--animate-confetti-effect` registration live in the `@theme` block of `src/styles/global.css`; per-piece apex, drift, and spin are driven by inline CSS custom properties.
+
 ## Source layout
 
 - `src/assets/`, `src/components/`, `src/layouts/`, `src/styles/`, `src/types/` — Astro/Preact UI surface.
@@ -62,7 +66,7 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - `src/durable-objects/` — `dora.ts`, `universe.ts`.
 - `src/hooks/` — `dora.ts`, `use-universe.ts` (client-side Preact hooks).
 - `src/pages/` — Astro pages and endpoints (`og.png.ts`, `presence.ts`, `universe.ts`, `rss.xml.ts`, `site.webmanifest.ts`, `posts/`).
-- `src/utils/` — runtime-agnostic helpers (`content.ts`, `dora.ts`, `markdown.ts`).
+- `src/utils/` — runtime-agnostic helpers (`birthday.ts`, `content.ts`, `dora.ts`, `markdown.ts`).
 - `src/constants.ts`, `src/env.d.ts`, `src/worker.ts`.
 
 ## Conventions
