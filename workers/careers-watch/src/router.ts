@@ -3,10 +3,10 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import {
 	buildIgnoredResponse,
+	DiscordInteractionSchema,
 	IGNORE_CUSTOM_ID_PREFIX,
 	INTERACTION_RESPONSE_TYPE,
 	INTERACTION_TYPE,
-	type DiscordInteraction,
 } from '~/lib/discord';
 import { IGNORED_KEY, loadIds, saveIds } from '~/lib/state';
 import { verifyDiscordSignature } from '~/lib/verify';
@@ -51,7 +51,7 @@ export const app = new Hono<{ Bindings: Env }>()
 				);
 
 			// Discord validates the endpoint by sending a PING it expects a PONG to.
-			const interaction = JSON.parse(body) as DiscordInteraction;
+			const interaction = DiscordInteractionSchema.parse(JSON.parse(body));
 			if (interaction.type === INTERACTION_TYPE.PING)
 				return c.json({
 					type: INTERACTION_RESPONSE_TYPE.PONG,

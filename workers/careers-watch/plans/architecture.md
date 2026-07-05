@@ -54,7 +54,7 @@ Step returns cross a JSON boundary, so only plain values are passed.
 
 ## Interaction request handling (`src/router.ts`, `src/lib/verify.ts`)
 
-The `POST /interactions` route validates the two signature headers (`X-Signature-Ed25519`, `X-Signature-Timestamp`) up front with `@hono/zod-validator` (`zValidator('header', …)`); a missing/malformed header short-circuits to a `401` before the handler runs. `verifyDiscordSignature()` then verifies the signature over the raw body using **Ed25519 via WebCrypto** (`crypto.subtle`), which the Workers runtime supports natively — no signing library.
+The `POST /interactions` route validates the two signature headers (`X-Signature-Ed25519`, `X-Signature-Timestamp`) up front with `@hono/zod-validator` (`zValidator('header', …)`); a missing/malformed header short-circuits to a `401` before the handler runs. `verifyDiscordSignature()` then verifies the signature over the raw body using **Ed25519 via WebCrypto** (`crypto.subtle`), which the Workers runtime supports natively — no signing library. The verified body is then parsed with `DiscordInteractionSchema.parse(...)` (`src/lib/discord.ts`, `DiscordInteraction` derived via `z.infer`) rather than cast — `type` stays a plain `number` (not narrowed to `INTERACTION_TYPE`) so interaction types this worker doesn't handle still parse and reach the existing "unhandled interaction" `400`.
 
 **The route only ever returns JSON** — success responses (Discord interaction payloads) and error responses (`{ error }` with a `401`/`400`) alike, so the content type is consistent.
 

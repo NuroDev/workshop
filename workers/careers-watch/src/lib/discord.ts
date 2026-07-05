@@ -1,5 +1,6 @@
 import { safeFetch } from '@result/fetch';
 import { matchError } from 'better-result';
+import { z } from 'zod';
 import type { GreenhouseJob } from '~/lib/greenhouse';
 
 const DISCORD_API = 'https://discord.com/api/v10';
@@ -73,19 +74,43 @@ interface DiscordActionRow {
 	type: typeof COMPONENT_TYPE.ACTION_ROW;
 }
 
+const DiscordEmbedFieldSchema = z.object({
+	inline: z.boolean().optional(),
+	name: z.string(),
+	value: z.string(),
+});
+
+const DiscordEmbedSchema = z.object({
+	color: z.number().optional(),
+	fields: z.array(DiscordEmbedFieldSchema).optional(),
+	footer: z.object({ text: z.string() }).optional(),
+	timestamp: z.string().optional(),
+	title: z.string().optional(),
+	url: z.string().optional(),
+});
+
 /**
  * The interaction payload Discord POSTs to `/interactions`.
- * Only the fields we read are modelled.
+ * Only the fields we read are modelled; `type` is left as a plain number
+ * (not narrowed to {@link INTERACTION_TYPE}) so interaction types this worker
+ * doesn't handle still parse and fall through to the "unhandled interaction"
+ * response instead of failing schema validation.
  */
-export interface DiscordInteraction {
-	data?: {
-		custom_id?: string;
-	};
-	message?: {
-		embeds?: Array<DiscordEmbed>;
-	};
-	type: number;
-}
+export const DiscordInteractionSchema = z.object({
+	data: z
+		.object({
+			custom_id: z.string().optional(),
+		})
+		.optional(),
+	message: z
+		.object({
+			embeds: z.array(DiscordEmbedSchema).optional(),
+		})
+		.optional(),
+	type: z.number(),
+});
+
+export type DiscordInteraction = z.infer<typeof DiscordInteractionSchema>;
 
 /**
  * The minimal, serializable view of a role needed to render a notification
