@@ -6,6 +6,7 @@ How the workshop monorepo is laid out and the conventions that govern it.
 
 ```
 workshop/
+├── .claude/                 Claude Code project config (skills, agents, settings)
 ├── crates/                  Rust crates (Cargo workspace members)
 ├── packages/                Shared TypeScript libraries (built with tsdown)
 │   ├── @discord/*           Discord integrations
@@ -80,14 +81,22 @@ Every workspace has a `plans/` directory. The file set varies by tier:
 
 See [`style-guide.md`](./style-guide.md) for full coding conventions.
 
+## Claude Code layout
+
+- `.claude/skills/<name>/SKILL.md`: project skills, invoked as `/<name>`
+- `.claude/agents/<name>.md`: custom subagents. Currently the four `/ship` pipeline agents (`ship-planner`, `ship-coder`, `ship-tester`, `ship-reviewer`); see [`toolchain.md`](./toolchain.md#claude-code) for the pipeline itself
+- `.pipeline/` (repo root, gitignored): transient handoff files written during a `/ship` run, in order `REQUEST.md` → `SPEC.md` → `CHANGES.md` → `TESTS.md` → `REVIEW.md`. Each run archives the previous folder with `trash`, so it is always safe to delete
+
 ## Where things live
 
 | Need                            | Location                                            |
 | ------------------------------- | --------------------------------------------------- |
-| Add a new shared library        | `packages/<scope>/<name>/`                          |
-| Add a new Worker                | `workers/<name>/`                                   |
+| Add a Claude Code skill         | `.claude/skills/<name>/SKILL.md`                    |
+| Add a Claude Code subagent      | `.claude/agents/<name>.md`                          |
 | Add a Rust crate                | `crates/<name>/`                                    |
-| Pin a shared dependency version | `package.json` → `workspaces.catalog`               |
+| Add a new shared library        | `packages/<scope>/<name>/`                          |
 | Patch a third-party package     | `patches/` + `package.json` → `patchedDependencies` |
 | Workspace-wide convention       | `plans/` at the root                                |
+| Add a new Worker                | `workers/<name>/`                                   |
+| Pin a shared dependency version | `package.json` → `workspaces.catalog`               |
 | Workspace-specific architecture | that workspace's `plans/`                           |

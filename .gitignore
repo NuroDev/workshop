@@ -161,3 +161,6 @@ target/
 
 # Astro generated types
 .astro/
+
+# /ship pipeline handoff files
+.pipeline/
