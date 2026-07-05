@@ -138,3 +138,20 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 - No patched dependencies currently.
 - If one is needed, run `pnpm patch <pkg>`; pnpm writes the diff to `patches/` and wires it up via `patchedDependencies` in `pnpm-workspace.yaml`.
+
+## Claude Code
+
+Project-local Claude Code config lives in `.claude/` (layout in [`structure.md`](./structure.md#claude-code-layout)).
+
+### `/ship` feature pipeline
+
+`/ship <feature request>` runs a four-agent build pipeline defined by `.claude/skills/ship/SKILL.md` plus custom subagents in `.claude/agents/`:
+
+| Agent           | Model      | Effort | Role                                                  |
+| --------------- | ---------- | ------ | ----------------------------------------------------- |
+| `ship-planner`  | `fable`    | max    | Turns the request into `.pipeline/SPEC.md`            |
+| `ship-coder`    | `sonnet`   | medium | Implements the spec, writes `.pipeline/CHANGES.md`    |
+| `ship-tester`   | `opus[1m]` | high   | Writes/runs Vitest tests, writes `.pipeline/TESTS.md` |
+| `ship-reviewer` | `sonnet`   | high   | Read-only verdict, saved to `.pipeline/REVIEW.md`     |
+
+The coder → tester → reviewer loop repeats on `REQUEST_CHANGES`, capped at 3 review rounds. The reviewer runs `pnpm check`, `pnpm typecheck`, and `pnpm test` as a hard gate, and all changes are left uncommitted for manual review. Handoff state lives in the gitignored `.pipeline/` folder at the repo root.

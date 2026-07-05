@@ -14,6 +14,16 @@ Format:
 
 ---
 
+## 2026-07-05 — `/ship` pipeline: skill-driven agent orchestration over a workflow script
+
+**Context**: We wanted a repeatable "dev team" pipeline for feature work: planner → coder → tester → reviewer, each role on its own model and effort tier, looping coder → tester → reviewer until the reviewer approves, with handoff via files in a shared `.pipeline/` folder. Two implementation options: a skill (`.claude/skills/ship/`) whose instructions drive the four custom subagents sequentially via the Agent tool, or a deterministic `.claude/workflows/ship.js` script where the loop is code.
+
+**Decision**: Skill-driven orchestration with four custom subagents in `.claude/agents/` (`ship-planner` fable/max, `ship-coder` sonnet/medium, `ship-tester` opus[1m]/high, `ship-reviewer` sonnet/high, read-only via its tools allowlist). Rationale: interactive steering (the planner can surface blocking questions to the user mid-run), portability across Claude Code surfaces, and consistency with the existing orchestrator-skill precedent (`improve-codebase-architecture`). Loop discipline is enforced by explicit MUST rules in SKILL.md with a 3-round cap. The reviewer stays genuinely read-only: it has no Write/Edit tools, so the orchestrator persists its final message as `.pipeline/REVIEW.md`. Runs happen on the current branch and end uncommitted; the user commits.
+
+**Consequences**: New `.claude/agents/` directory and a gitignored `.pipeline/` handoff convention at the repo root (documented in `structure.md` and `toolchain.md`). The review loop is model-driven rather than deterministic; if the orchestrator proves unreliable at looping, a `.claude/workflows/ship.js` variant can be added later reusing the same agents and `.pipeline/` contract. New agents/skills load at session start, so a running session must be restarted to pick up changes.
+
+---
+
 ## 2026-06-24 — Replace `clsx` + `tailwind-merge` with `cnfast`
 
 **Context**: All three frontend workers (`site`, `ios-app-landing`, `foundation`) shipped an identical `~/utils/cn.ts` wrapping `clsx` + `tailwind-merge`. `cnfast` is a single zero-dependency package that exports a drop-in `cn(...args: ClassValue[])` with byte-identical Tailwind-merge output and ships its own types, so it collapses two deps into one with no call-site churn.
