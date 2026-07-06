@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-07-06 — Enable Workers Cache tier
+
+**Context**: Issue #22 requested enabling [Cloudflare Workers Cache](https://blog.cloudflare.com/workers-cache/) in front of the `site` worker. The site is `output: 'static'`, but three routes are `prerender = false` and thus produced by Worker code: `/` (the homepage), `/presence` (→ `Dora`), and `/universe` (→ `Universe`). The Workers Cache tier only affects Worker-produced responses; prerendered pages, static assets, and OG images are served by the `ASSETS` binding and bypass the Worker, so the tier has no bearing on them (they remain cached per `public/_headers`).
+
+**Decision**: Add `"cache": { "enabled": true }` to `wrangler.jsonc` (confirmed against the wrangler 4.107 config schema `CacheOptions`, where `enabled` is the required key). Guard the dynamic routes: `/presence` and `/universe` emit `101` WebSocket upgrades that the platform never caches, so they need no opt-out; the homepage returns a `200` HTML response embedding a live Discord presence snapshot, so it is given an explicit `Cache-Control: no-store` (`src/pages/index.astro`) to preserve its always-fresh, per-request behavior rather than rely on the new tier's default treatment of directive-less `200`s. `worker-configuration.d.ts` was not regenerated — enabling the cache tier adds no binding to the `Env` surface, so a regen would only introduce unrelated workerd runtime-type churn.
+
+**Consequences**: The practical latency win is modest: the bulk of traffic (static assets, prerendered pages, OG images) already bypasses the Worker via the `ASSETS` binding, and the remaining Worker routes are two non-cacheable WebSocket upgrades plus a now-explicitly-uncached homepage. So this primarily turns on the platform cache tier for any future cacheable Worker responses without regressing the current dynamic routes. The `ctx.cache.purge()` API is available if tag-based invalidation is ever needed, but is unused here.
+
 ## 2026-07-05 — Birthday confetti: client-side gating and corner-launch physics
 
 **Context**: The site uses `output: 'static'` with most pages prerendered at build time. A server-side or build-time date check would bake "not birthday" into static HTML and skew to the server's clock rather than the visitor's local time. A follow-up requirement then changed the motion from a top-down rain to a party-popper burst, under the same pure-CSS, zero-dependency constraint.

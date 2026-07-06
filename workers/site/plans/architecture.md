@@ -22,6 +22,7 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - **Compatibility**: `2025-12-17` with `nodejs_compat`.
 - **Route**: `nuro.dev` (custom domain), preview URLs enabled.
 - **Observability**: logs + traces enabled.
+- **Cache**: Workers Cache tier enabled (`cache.enabled`). This only affects responses produced by Worker code — the `prerender = false` routes. Prerendered pages, static assets, and OG images are served by the `ASSETS` binding and bypass the Worker entirely (cached per `public/_headers`), so the tier does not touch them. Of the three dynamic routes, `/presence` and `/universe` are `101` WebSocket upgrades and inherently non-cacheable; the homepage (`/`) returns a `200` embedding live Discord presence and is guarded with `Cache-Control: no-store` (`src/pages/index.astro`) so it is never served stale from cache.
 
 ## Durable Object: `Universe`
 
