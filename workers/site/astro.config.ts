@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 
 import cloudflare from '@astrojs/cloudflare';
+import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
@@ -37,6 +38,9 @@ export default defineConfig({
 		imageService: import.meta.env.PROD ? 'cloudflare-binding' : 'passthrough',
 		prerenderEnvironment: 'node',
 	}),
+	cache: {
+		provider: cacheCloudflare(),
+	},
 	devToolbar: {
 		enabled: false,
 	},
@@ -59,6 +63,9 @@ export default defineConfig({
 		syntaxHighlight: false,
 	},
 	output: 'static',
+	routeRules: {
+		'/': { maxAge: 60, swr: 300 },
+	},
 	server: {
 		allowedHosts: ['astro.dev.local'],
 	},

@@ -22,7 +22,11 @@ Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + Tailw
 - **Compatibility**: `2025-12-17` with `nodejs_compat`.
 - **Route**: `nuro.dev` (custom domain), preview URLs enabled.
 - **Observability**: logs + traces enabled.
-- **Cache**: Workers Cache tier enabled (`cache.enabled`). This only affects responses produced by Worker code — the `prerender = false` routes. Prerendered pages, static assets, and OG images are served by the `ASSETS` binding and bypass the Worker entirely (cached per `public/_headers`), so the tier does not touch them. Of the three dynamic routes, `/presence` and `/universe` are `101` WebSocket upgrades and inherently non-cacheable; the homepage (`/`) returns a `200` embedding live Discord presence and is guarded with `Cache-Control: no-store` (`src/pages/index.astro`) so it is never served stale from cache.
+- **Cache**: Workers Cache tier enabled (`cache.enabled`). This only affects responses produced by Worker code — the `prerender = false` routes. Prerendered pages, static assets, and OG images are served by the `ASSETS` binding and bypass the Worker entirely (cached per `public/_headers`), so the tier does not touch them. Of the three dynamic routes, `/presence` and `/universe` are `101` WebSocket upgrades and inherently non-cacheable; the homepage (`/`) returns a `200` embedding a live Discord presence snapshot and is cached via Astro route caching (see below).
+
+## Route caching
+
+Astro's route caching (stable since Astro 7.0) drives the homepage cache instead of hand-set response headers. `astro.config.ts` registers the Cloudflare provider (`cacheCloudflare()` from `@astrojs/cloudflare/cache`) under `cache.provider`, and `routeRules` maps `/` to `{ maxAge: 60, swr: 300 }`. The provider emits `Cloudflare-CDN-Cache-Control` and `Cache-Tag` headers so the Workers Cache tier serves hits from the edge without re-invoking the Worker; it also auto-tags each response with its path for `ctx.cache.purge()` invalidation. Caching the homepage is safe because its only per-request data — the Discord presence snapshot — is passed as the `initial` prop to `client:load` widgets that immediately reconnect to the `Dora` DO over WebSocket, so a slightly stale snapshot self-corrects on hydration.
 
 ## Durable Object: `Universe`
 

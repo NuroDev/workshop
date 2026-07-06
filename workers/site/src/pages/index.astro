@@ -15,8 +15,6 @@ import { fetchPresenceData } from '~/utils/dora';
 
 export const prerender = false;
 
-Astro.response.headers.set('Cache-Control', 'no-store');
-
 const [events, posts, presenceData] = await Promise.all([
 	getCollection('events').then((e) =>
 		e
