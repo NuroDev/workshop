@@ -3,8 +3,8 @@
 }
 
 body {
-	background: #0d1117;
-	color: #e6edf3;
+	background: #09090b;
+	color: #e4e4e7;
 	font-family:
 		system-ui,
 		-apple-system,
@@ -36,14 +36,14 @@ h1 {
 label {
 	align-self: flex-start;
 	font-size: 0.85rem;
-	color: #9da7b3;
+	color: #a1a1aa;
 }
 
 input {
-	background: #161b22;
-	border: 1px solid #30363d;
+	background: #18181b;
+	border: 1px solid #3f3f46;
 	border-radius: 6px;
-	color: #e6edf3;
+	color: #e4e4e7;
 	font-size: 1rem;
 	padding: 0.5rem 0.75rem;
 	width: 100%;
@@ -84,8 +84,8 @@ button:hover {
 }
 
 #room-code-badge {
-	background: #161b22;
-	border: 1px solid #30363d;
+	background: #18181b;
+	border: 1px solid #3f3f46;
 	border-radius: 6px;
 	font-family: monospace;
 	font-size: 1.1rem;
@@ -111,8 +111,8 @@ button:hover {
 }
 
 #arena {
-	background: #161b22;
-	border: 2px solid #30363d;
+	background: #18181b;
+	border: 2px solid #3f3f46;
 	border-radius: 8px;
 }
 

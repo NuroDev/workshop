@@ -72,7 +72,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 
 	function drawMaze(): void {
 		if (!maze) return;
-		context.strokeStyle = '#1c2431';
+		context.strokeStyle = '#27272a';
 		context.lineWidth = WALL_THICKNESS;
 		context.lineCap = 'square';
 
@@ -114,7 +114,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 		context.beginPath();
 		context.arc(0, 0, TANK_RADIUS, 0, Math.PI * 2);
 		context.fill();
-		context.strokeStyle = '#10151c';
+		context.strokeStyle = '#09090b';
 		context.lineWidth = 3;
 		context.beginPath();
 		context.moveTo(0, 0);
@@ -124,7 +124,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 	}
 
 	function drawBullet(x: number, y: number): void {
-		context.fillStyle = '#10151c';
+		context.fillStyle = '#09090b';
 		context.beginPath();
 		context.arc(x, y, BULLET_RENDER_RADIUS, 0, Math.PI * 2);
 		context.fill();
@@ -154,7 +154,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 			const y = lerp(previous.y, tank.y, t);
 			const heading = lerpAngle(previous.heading, tank.heading, t);
 			const color =
-				players.find((player) => player.id === tank.id)?.color ?? '#888888';
+				players.find((player) => player.id === tank.id)?.color ?? '#71717a';
 			drawTank({ color, heading, x, y });
 		}
 
