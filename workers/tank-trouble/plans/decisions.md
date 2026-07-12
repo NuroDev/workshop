@@ -1,5 +1,25 @@
 # Decisions
 
+## 2026-07-12: Round cap + AFK gate instead of an unconditional tick loop (PR #24 review)
+
+Pullfrog's PR review flagged that a stalemate round never terminated: `checkRoundEnd` only fired
+on eliminations, so two AFK players (or one person holding two connections) kept the 20 Hz
+`setInterval` armed forever, pinning the Durable Object resident and accruing duration billing
+indefinitely. A tick cap alone would not fix the pin — capped rounds would just cycle
+draw -> new round -> draw. The fix is two-part: rounds force-draw after `ROUND_MAX_MS` (pure-core,
+tested), and a round that saw zero player input does not auto-restart — the room parks in `lobby`
+with the interval cleared so the DO can hibernate, and the next input or join wakes it. For the
+same reason the constructor no longer auto-starts a round on reconstruction (a redeploy of an AFK
+room would otherwise re-pin it); `roundNumber` moved into the persisted meta so the counter
+survives reconstruction instead of regressing to zero.
+
+Consciously deferred from the same review: rate limiting on `POST /api/rooms`, per-identity join
+binding (one actor can hold all 4 slots of a room they have the code for), and `GET
+/api/rooms/:code` enumeration. For a share-a-code hobby game these are nuisance-level once
+unbounded rounds are fixed (rooms self-delete when empty and idle rooms janitor out at 10 min),
+and Cloudflare zone-level rate-limiting rules remain available without any code change if abuse
+shows up. Revisit before any public-room-browser feature (see `plans/roadmap.md`).
+
 ## 2026-07-12: Plain Durable Objects, not the `agents` package
 
 The Agents SDK (`agents` package) layers state-sync, chat, and AI-tooling abstractions over

@@ -5,6 +5,7 @@ import {
 	BULLET_TTL_MS,
 	INTERMISSION_MS,
 	MAX_LIVE_BULLETS,
+	ROUND_MAX_MS,
 	TANK_MOVE_SPEED,
 	TANK_RADIUS,
 	TANK_REVERSE_SPEED,
@@ -68,22 +69,74 @@ function resolveTankWalls(tank: TankEntity, walls: Array<WallRect>): void {
 	}
 }
 
-function fireBullet(state: RoundState, tank: TankEntity): void {
+function fireBullet(state: RoundState, tank: TankEntity, walls: Array<WallRect>): void {
 	const liveCount = state.bullets.filter((bullet) => bullet.ownerId === tank.id).length;
 	if (liveCount >= MAX_LIVE_BULLETS) return;
 
-	const spawnDistance = TANK_RADIUS + BULLET_RADIUS + 2;
+	const dirX = Math.cos(tank.heading);
+	const dirY = Math.sin(tank.heading);
+	// A muzzle buried in a wall (point-blank shot) would spawn the shell past
+	// the wall's collision rect and let it escape the maze; pull the spawn back
+	// inside the tank's own silhouette so the shell ricochets off the wall
+	// instead (usually straight back into the shooter, like the original).
+	let spawnDistance = TANK_RADIUS + BULLET_RADIUS + 2;
+	const muzzleBlocked = walls.some(
+		(wall) =>
+			resolveCircleRect(
+				tank.x + dirX * spawnDistance,
+				tank.y + dirY * spawnDistance,
+				BULLET_RADIUS,
+				wall,
+			) !== null,
+	);
+	if (muzzleBlocked) spawnDistance = TANK_RADIUS - BULLET_RADIUS;
+
 	const bullet: BulletEntity = {
 		id: `b${state.nextBulletId}`,
 		ownerId: tank.id,
 		ttlTicks: Math.round(BULLET_TTL_MS / TICK_MS),
-		vx: Math.cos(tank.heading) * BULLET_SPEED,
-		vy: Math.sin(tank.heading) * BULLET_SPEED,
-		x: tank.x + Math.cos(tank.heading) * spawnDistance,
-		y: tank.y + Math.sin(tank.heading) * spawnDistance,
+		vx: dirX * BULLET_SPEED,
+		vy: dirY * BULLET_SPEED,
+		x: tank.x + dirX * spawnDistance,
+		y: tank.y + dirY * spawnDistance,
 	};
 	state.nextBulletId += 1;
 	state.bullets.push(bullet);
+}
+
+const TWO_PI = Math.PI * 2;
+
+function normalizeHeading(heading: number): number {
+	return ((((heading + Math.PI) % TWO_PI) + TWO_PI) % TWO_PI) - Math.PI;
+}
+
+function separateTanks(state: RoundState, walls: Array<WallRect>): void {
+	const tanks = Object.values(state.tanks).filter((tank) => tank.alive);
+
+	for (let i = 0; i < tanks.length; i++) {
+		for (let j = i + 1; j < tanks.length; j++) {
+			const a = tanks[i];
+			const b = tanks[j];
+			if (!a || !b) continue;
+
+			const dx = b.x - a.x;
+			const dy = b.y - a.y;
+			const distSq = dx * dx + dy * dy;
+			const minDist = TANK_RADIUS * 2;
+			if (distSq >= minDist * minDist) continue;
+
+			const dist = Math.sqrt(distSq);
+			const nx = dist > 0 ? dx / dist : 1;
+			const ny = dist > 0 ? dy / dist : 0;
+			const push = (minDist - dist) / 2;
+			a.x -= nx * push;
+			a.y -= ny * push;
+			b.x += nx * push;
+			b.y += ny * push;
+			resolveTankWalls(a, walls);
+			resolveTankWalls(b, walls);
+		}
+	}
 }
 
 function stepTanks(
@@ -104,6 +157,7 @@ function stepTanks(
 
 		if (input.left) tank.heading -= TANK_ROT_SPEED * dt;
 		if (input.right) tank.heading += TANK_ROT_SPEED * dt;
+		tank.heading = normalizeHeading(tank.heading);
 
 		let speed = 0;
 		if (input.forward) speed += TANK_MOVE_SPEED;
@@ -115,9 +169,11 @@ function stepTanks(
 			resolveTankWalls(tank, walls);
 		}
 
-		if (input.fire && !tank.wasFiring) fireBullet(state, tank);
+		if (input.fire && !tank.wasFiring) fireBullet(state, tank, walls);
 		tank.wasFiring = input.fire;
 	}
+
+	separateTanks(state, walls);
 }
 
 function stepBullets(state: RoundState, walls: Array<WallRect>): Array<GameEvent> {
@@ -174,9 +230,12 @@ function checkRoundEnd(state: RoundState): Array<GameEvent> {
 	if (tanks.length < 2) return [];
 
 	const alive = tanks.filter((tank) => tank.alive);
-	if (alive.length > 1) return [];
+	// A stalemate must not run forever: an armed tick interval pins the Durable
+	// Object resident, so the round force-draws once its tick budget runs out.
+	const timedOut = state.tick >= Math.round(ROUND_MAX_MS / TICK_MS);
+	if (alive.length > 1 && !timedOut) return [];
 
-	const winner = alive[0];
+	const winner = alive.length === 1 ? alive[0] : undefined;
 	const winnerId = winner ? winner.id : null;
 	state.phase = 'round-end';
 	state.phaseTicks = Math.round(INTERMISSION_MS / TICK_MS);

@@ -20,6 +20,12 @@
 - Sound effects.
 - Public room browser / matchmaking (currently share-a-code only, by design — see
   `plans/decisions.md`).
+- Rate limiting / per-identity join binding on the public API (consciously deferred for a
+  share-a-code hobby deployment — see the 2026-07-12 PR #24 entry in `plans/decisions.md`;
+  mandatory revisit if a public room browser ships).
+- Idle-lobby client banner: a room parked by the AFK gate shows the last `round-end` banner until
+  someone presses a key; a dedicated "press any key to start the next round" status needs a small
+  protocol addition.
 
 ## Open questions
 

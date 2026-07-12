@@ -47,6 +47,9 @@ export const PLAYER_COLORS = ['#d64541', '#2e8b57', '#3b6bd6', '#d4a017'];
 /** Empty-room janitor alarm, ms */
 export const ROOM_IDLE_TTL_MS = 600000;
 
+/** Force-draw budget per round (countdown included), ms */
+export const ROUND_MAX_MS = 180000;
+
 /** Units/s forward */
 export const TANK_MOVE_SPEED = 110;
 

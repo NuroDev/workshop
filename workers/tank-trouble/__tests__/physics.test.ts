@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	BULLET_RADIUS,
 	BULLET_SPEED,
 	BULLET_TTL_MS,
 	COUNTDOWN_MS,
 	MAX_LIVE_BULLETS,
+	ROUND_MAX_MS,
 	TANK_MOVE_SPEED,
+	TANK_RADIUS,
 	TANK_ROT_SPEED,
 	TICK_MS,
 } from '../src/game/constants';
 import type { WallRect } from '../src/game/maze';
 import { stepGame } from '../src/game/physics';
 import { createRoundState } from '../src/game/state';
-import type { BulletEntity, RoundState, TankEntity } from '../src/game/state';
+import type { BulletEntity, GameEvent, RoundState, TankEntity } from '../src/game/state';
 import type { Maze, PlayerInput } from '../src/shared/protocol';
 
 const DUMMY_MAZE: Maze = {
@@ -320,6 +323,126 @@ describe('stepGame — round end', () => {
 		expect(state.tanks.p1?.alive).toBe(false);
 		expect(events.some((e) => e.type === 'round-ended')).toBe(false);
 		expect(state.phase).toBe('playing');
+	});
+});
+
+describe('stepGame — round time cap', () => {
+	it('force-draws a stalemate once the round tick budget is exhausted', () => {
+		const a = makeTank({ id: 'p1', x: 100, y: 100 });
+		const b = makeTank({ id: 'p2', x: 400, y: 100 });
+		const state = makeState([a, b]);
+		const maxTicks = Math.round(ROUND_MAX_MS / TICK_MS);
+
+		let events: Array<GameEvent> = [];
+		for (let i = 0; i <= maxTicks; i++) {
+			events = stepGame(state, new Map(), []);
+			if (events.some((event) => event.type === 'round-ended')) break;
+		}
+
+		expect(events).toContainEqual({ type: 'round-ended', winnerId: null });
+		expect(state.phase).toBe('round-end');
+		expect(state.tanks.p1?.alive).toBe(true);
+		expect(state.tanks.p2?.alive).toBe(true);
+	});
+
+	it('does not force-draw before the budget runs out', () => {
+		const a = makeTank({ id: 'p1', x: 100, y: 100 });
+		const b = makeTank({ id: 'p2', x: 400, y: 100 });
+		const state = makeState([a, b], { tick: Math.round(ROUND_MAX_MS / TICK_MS) - 2 });
+		const events = stepGame(state, new Map(), []);
+		expect(events.some((event) => event.type === 'round-ended')).toBe(false);
+		expect(state.phase).toBe('playing');
+	});
+});
+
+describe('stepGame — tank-vs-tank collision', () => {
+	it('separates overlapping tanks so they cannot occupy the same space', () => {
+		const a = makeTank({ id: 'p1', x: 100, y: 100 });
+		const b = makeTank({ id: 'p2', x: 110, y: 100 });
+		const state = makeState([a, b]);
+		stepGame(state, new Map(), []);
+		const dx = (state.tanks.p2?.x ?? 0) - (state.tanks.p1?.x ?? 0);
+		const dy = (state.tanks.p2?.y ?? 0) - (state.tanks.p1?.y ?? 0);
+		expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(TANK_RADIUS * 2 - 0.001);
+	});
+
+	it('blocks a tank from driving through another tank', () => {
+		const mover = makeTank({ heading: 0, id: 'p1', x: 100, y: 100 });
+		const blocker = makeTank({ id: 'p2', x: 160, y: 100 });
+		const state = makeState([mover, blocker]);
+		const input = new Map([['p1', makeInput({ forward: true })]]);
+
+		for (let i = 0; i < 40; i++) {
+			stepGame(state, input, []);
+			const gap = (state.tanks.p2?.x ?? 0) - (state.tanks.p1?.x ?? 0);
+			expect(gap).toBeGreaterThanOrEqual(TANK_RADIUS * 2 - 0.001);
+		}
+		// The mover shoves the blocker along but never passes through it.
+		expect(state.tanks.p1?.x ?? 0).toBeLessThan(state.tanks.p2?.x ?? 0);
+	});
+
+	it('dead tanks do not block the living', () => {
+		const mover = makeTank({ heading: 0, id: 'p1', x: 100, y: 100 });
+		const corpse = makeTank({ alive: false, id: 'p2', x: 130, y: 100 });
+		// A second living tank far off the path keeps the round from ending.
+		const bystander = makeTank({ id: 'p3', x: 400, y: 400 });
+		const state = makeState([mover, corpse, bystander]);
+		const input = new Map([['p1', makeInput({ forward: true })]]);
+		for (let i = 0; i < 20; i++) stepGame(state, input, []);
+		expect(state.tanks.p1?.x ?? 0).toBeGreaterThan(130);
+	});
+});
+
+describe('stepGame — point-blank firing', () => {
+	it('a shell fired into an adjacent wall ricochets back instead of escaping', () => {
+		// West boundary wall; shooter pressed against it, facing into it.
+		const wall: WallRect = { h: 448, w: 6, x: -3, y: 0 };
+		const shooter = makeTank({
+			heading: Math.PI,
+			id: 'p1',
+			x: 3 + TANK_RADIUS,
+			y: 100,
+		});
+		const state = makeState([shooter]);
+		const input = new Map([['p1', makeInput({ fire: true })]]);
+
+		const events: Array<GameEvent> = [];
+		for (let i = 0; i < 5; i++) {
+			events.push(...stepGame(state, input, [wall]));
+			for (const bullet of state.bullets) {
+				// Never past the wall's outer face — the shell must stay in the maze.
+				expect(bullet.x).toBeGreaterThan(-3 - BULLET_RADIUS);
+			}
+		}
+
+		expect(events).toContainEqual({
+			bulletId: 'b0',
+			tankId: 'p1',
+			type: 'tank-killed',
+		});
+		expect(state.bullets).toHaveLength(0);
+	});
+});
+
+describe('stepGame — heading normalization', () => {
+	it('keeps heading within [-PI, PI] under sustained rotation', () => {
+		const right = makeTank({ heading: 0, id: 'p1' });
+		const rightState = makeState([right]);
+		const rightInput = new Map([['p1', makeInput({ right: true })]]);
+		for (let i = 0; i < 200; i++) {
+			stepGame(rightState, rightInput, []);
+			expect(rightState.tanks.p1?.heading).toBeGreaterThanOrEqual(-Math.PI);
+			expect(rightState.tanks.p1?.heading).toBeLessThanOrEqual(Math.PI);
+		}
+
+		const left = makeTank({ heading: 0, id: 'p1' });
+		const leftState = makeState([left]);
+		const leftInput = new Map([['p1', makeInput({ left: true })]]);
+		for (let i = 0; i < 200; i++) {
+			stepGame(leftState, leftInput, []);
+			expect(leftState.tanks.p1?.heading).toBeGreaterThanOrEqual(-Math.PI);
+			expect(leftState.tanks.p1?.heading).toBeLessThanOrEqual(Math.PI);
+		}
 	});
 });
 

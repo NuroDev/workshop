@@ -32,6 +32,7 @@ interface RoomMeta {
 	createdAt: number;
 	nextPlayerId: number;
 	players: Array<Player>;
+	roundNumber: number;
 }
 
 interface SocketAttachment {
@@ -73,7 +74,7 @@ function snapshotBullets(round: RoundState): Array<BulletSnapshot> {
 export class TankRoom extends DurableObject<Env> {
 	private meta: RoomMeta | null = null;
 	private round: RoundState | null = null;
-	private roundNumber = 0;
+	private roundSawInput = false;
 	private walls: Array<WallRect> = [];
 	private readonly inputs = new Map<string, PlayerInput>();
 	private interval: ReturnType<typeof setInterval> | null = null;
@@ -81,9 +82,14 @@ export class TankRoom extends DurableObject<Env> {
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
 
+		// No round is auto-started here: after a reconstruction (redeploy or
+		// eviction) the room resumes in `lobby` and the next player input or
+		// join starts a fresh round, so an idle room can't re-pin the DO.
 		this.ctx.blockConcurrencyWhile(async () => {
 			this.meta = (await this.loadRoomMeta()) ?? null;
-			if (this.meta && this.meta.players.length >= 2) this.startRound();
+			if (this.meta && typeof this.meta.roundNumber !== 'number') {
+				this.meta.roundNumber = 0;
+			}
 		});
 	}
 
@@ -98,7 +104,13 @@ export class TankRoom extends DurableObject<Env> {
 	async create(code: string): Promise<boolean> {
 		if (this.meta) return false;
 
-		this.meta = { code, createdAt: Date.now(), nextPlayerId: 1, players: [] };
+		this.meta = {
+			code,
+			createdAt: Date.now(),
+			nextPlayerId: 1,
+			players: [],
+			roundNumber: 0,
+		};
 		await this.persistRoomMeta();
 		await this.ctx.storage.setAlarm(Date.now() + ROOM_IDLE_TTL_MS);
 		return true;
@@ -112,7 +124,7 @@ export class TankRoom extends DurableObject<Env> {
 		return {
 			phase: this.round?.phase ?? 'lobby',
 			playerCount: this.meta.players.length,
-			round: this.roundNumber,
+			round: this.meta.roundNumber,
 		};
 	}
 
@@ -178,6 +190,11 @@ export class TankRoom extends DurableObject<Env> {
 		}
 
 		this.inputs.set(attachment.playerId, result.data.input);
+		this.roundSawInput = true;
+
+		// Wake an idle lobby: rooms parked by the AFK gate (or resumed after a
+		// DO reconstruction) start their next round on the first real input.
+		if (!this.round && this.meta && this.meta.players.length >= 2) this.startRound();
 	}
 
 	// oxlint-disable-next-line max-params -- DO runtime hook has a fixed positional signature
@@ -196,6 +213,11 @@ export class TankRoom extends DurableObject<Env> {
 
 	override async alarm(): Promise<void> {
 		if (this.ctx.getWebSockets().length === 0) {
+			if (this.interval) {
+				clearInterval(this.interval);
+				this.interval = null;
+			}
+			this.round = null;
 			await this.ctx.storage.deleteAll();
 			this.meta = null;
 			return;
@@ -237,7 +259,9 @@ export class TankRoom extends DurableObject<Env> {
 	private startRound(): void {
 		if (!this.meta || this.meta.players.length < 2) return;
 
-		this.roundNumber += 1;
+		this.meta.roundNumber += 1;
+		void this.persistRoomMeta();
+		this.roundSawInput = false;
 		const seed = generateSeed();
 		const maze = generateMaze(seed, MAZE_COLS, MAZE_ROWS);
 		this.walls = mazeWallRects(maze);
@@ -250,7 +274,7 @@ export class TankRoom extends DurableObject<Env> {
 
 		this.broadcast({
 			maze,
-			round: this.roundNumber,
+			round: this.meta.roundNumber,
 			tanks: snapshotTanks(this.round),
 			type: 'round-start',
 		});
@@ -299,7 +323,10 @@ export class TankRoom extends DurableObject<Env> {
 	private handleIntermissionFinished(): void {
 		if (!this.meta) return;
 
-		if (this.meta.players.length >= 2) {
+		// Only auto-start the next round if someone actually played the last
+		// one; an all-AFK room parks in `lobby` so the DO can hibernate, and
+		// the next input or join wakes it (see webSocketMessage/fetch).
+		if (this.meta.players.length >= 2 && this.roundSawInput) {
 			this.startRound();
 			return;
 		}
@@ -320,7 +347,7 @@ export class TankRoom extends DurableObject<Env> {
 			maze: this.round?.maze ?? null,
 			phase: this.round?.phase ?? 'lobby',
 			players: this.meta.players,
-			round: this.roundNumber,
+			round: this.meta.roundNumber,
 			tanks: this.round ? snapshotTanks(this.round) : [],
 		};
 	}

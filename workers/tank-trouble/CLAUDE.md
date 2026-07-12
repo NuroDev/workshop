@@ -20,7 +20,8 @@ worker serves a dependency-light canvas client as static assets.
   All room state — roster, scores, phase, round simulation — lives there.
 - **`setInterval` drives the 20 Hz tick**, started in `startRound()` and cleared once the room
   drops back to `lobby` or empties out. Alarms are too coarse for a real-time loop; they're used
-  only for the idle-room janitor.
+  only for the idle-room janitor. Rounds force-draw after `ROUND_MAX_MS` and an all-AFK room parks
+  in `lobby` (next input or join wakes it), so the loop can never pin the DO resident forever.
 - **No `agents` package** — see `plans/decisions.md`.
 - The `.swf` files at the repo root are inspiration only; never parse, move, or commit them.
 
