@@ -1,0 +1,11 @@
+{
+	"extends": "../../../../tsconfig.json",
+	"compilerOptions": {
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"paths": {
+			"~/*": ["../*"]
+		}
+	},
+	"include": ["./**/*", "../shared/**/*"],
+	"exclude": ["node_modules"]
+}

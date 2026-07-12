@@ -9,6 +9,7 @@ export default defineConfig({
 			'packages/@workers/utils',
 			'workers/foundation',
 			'workers/site',
+			'workers/tank-trouble',
 			'workers/valor',
 		],
 	},

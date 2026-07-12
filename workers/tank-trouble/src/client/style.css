@@ -1,0 +1,121 @@
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background: #0d1117;
+	color: #e6edf3;
+	font-family:
+		system-ui,
+		-apple-system,
+		sans-serif;
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.screen {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	padding: 2rem;
+	width: min(90vw, 640px);
+}
+
+.hidden {
+	display: none;
+}
+
+h1 {
+	margin: 0;
+}
+
+label {
+	align-self: flex-start;
+	font-size: 0.85rem;
+	color: #9da7b3;
+}
+
+input {
+	background: #161b22;
+	border: 1px solid #30363d;
+	border-radius: 6px;
+	color: #e6edf3;
+	font-size: 1rem;
+	padding: 0.5rem 0.75rem;
+	width: 100%;
+}
+
+button {
+	background: #2e8b57;
+	border: none;
+	border-radius: 6px;
+	color: #ffffff;
+	cursor: pointer;
+	font-size: 1rem;
+	padding: 0.6rem 1.2rem;
+}
+
+button:hover {
+	filter: brightness(1.1);
+}
+
+#join-form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+.error {
+	color: #d64541;
+	min-height: 1.2em;
+}
+
+#hud {
+	align-items: center;
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	width: 100%;
+}
+
+#room-code-badge {
+	background: #161b22;
+	border: 1px solid #30363d;
+	border-radius: 6px;
+	font-family: monospace;
+	font-size: 1.1rem;
+	letter-spacing: 0.15em;
+	padding: 0.4rem 0.8rem;
+}
+
+#scoreboard {
+	display: flex;
+	gap: 0.75rem;
+}
+
+.scoreboard-entry {
+	align-items: center;
+	display: flex;
+	gap: 0.4rem;
+}
+
+.scoreboard-swatch {
+	border-radius: 50%;
+	height: 0.8rem;
+	width: 0.8rem;
+}
+
+#arena {
+	background: #161b22;
+	border: 2px solid #30363d;
+	border-radius: 8px;
+}
+
+#status-banner {
+	min-height: 1.4em;
+}

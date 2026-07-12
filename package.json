@@ -9,6 +9,7 @@
 		"build:pds": "turbo run --filter '@workers/pds' build",
 		"build:rust": "turbo run --filter '@crates/*' build",
 		"build:site": "turbo run --filter '@workers/site' build",
+		"build:tank-trouble": "turbo run --filter '@workers/tank-trouble' build",
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
 		"check": "oxfmt --check && oxlint",
@@ -17,6 +18,7 @@
 		"deploy:ios-app-landing": "wrangler deploy --cwd ./workers/ios-app-landing/",
 		"deploy:pds": "wrangler deploy --cwd ./workers/pds/",
 		"deploy:site": "wrangler deploy --cwd ./workers/site/",
+		"deploy:tank-trouble": "wrangler deploy --cwd ./workers/tank-trouble/",
 		"deploy:valor": "wrangler deploy --cwd ./workers/valor/",
 		"dev": "turbo run dev",
 		"format": "oxfmt",
@@ -29,6 +31,7 @@
 		"versions:ios-app-landing": "wrangler versions upload --cwd ./workers/ios-app-landing/",
 		"versions:pds": "wrangler versions upload --cwd ./workers/pds/",
 		"versions:site": "wrangler versions upload --cwd ./workers/site/",
+		"versions:tank-trouble": "wrangler versions upload --cwd ./workers/tank-trouble/",
 		"versions:valor": "wrangler versions upload --cwd ./workers/valor/"
 	},
 	"devDependencies": {

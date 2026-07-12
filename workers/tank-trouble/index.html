@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0" />
+		<title>Tank Trouble</title>
+		<link
+			rel="stylesheet"
+			href="/src/client/style.css" />
+	</head>
+	<body>
+		<main
+			id="home-screen"
+			class="screen">
+			<h1>Tank Trouble</h1>
+
+			<label for="name-input">Name</label>
+			<input
+				id="name-input"
+				type="text"
+				maxlength="16"
+				placeholder="Your name" />
+
+			<button
+				id="create-button"
+				type="button">
+				Create game
+			</button>
+
+			<form id="join-form">
+				<label for="code-input">Room code</label>
+				<input
+					id="code-input"
+					type="text"
+					maxlength="5"
+					placeholder="ABCDE"
+					autocomplete="off" />
+				<button type="submit">Join game</button>
+			</form>
+
+			<p
+				id="home-error"
+				class="error"
+				role="alert"></p>
+		</main>
+
+		<main
+			id="game-screen"
+			class="screen hidden">
+			<div id="hud">
+				<span id="room-code-badge"></span>
+				<div id="scoreboard"></div>
+			</div>
+
+			<canvas id="arena"></canvas>
+
+			<p
+				id="status-banner"
+				role="status"></p>
+
+			<button
+				id="rejoin-button"
+				class="hidden"
+				type="button">
+				Rejoin
+			</button>
+		</main>
+
+		<script
+			type="module"
+			src="/src/client/main.ts"></script>
+	</body>
+</html>

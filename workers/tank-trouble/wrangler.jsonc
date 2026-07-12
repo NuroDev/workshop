@@ -1,0 +1,40 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tank-trouble",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-06-16",
+	"compatibility_flags": ["nodejs_compat"],
+	"dev": {
+		"generate_types": true,
+	},
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "TANK_ROOM",
+				"class_name": "TankRoom",
+			},
+		],
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["TankRoom"],
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"preview_urls": true,
+	"routes": [
+		{
+			"custom_domain": true,
+			"pattern": "tank-trouble.nuro.dev",
+		},
+	],
+}

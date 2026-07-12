@@ -87,7 +87,7 @@ UI mode: `stream` (parallel logs interleaved).
 - **Config format**: `wrangler.jsonc` per worker
 - **Generated types**: `worker-configuration.d.ts` via `pnpm cf-typegen`
 - **Local secrets**: `.dev.vars` (templated by `.dev.vars.example`)
-- **Deploy**: per-worker via `wrangler deploy --cwd ./workers/<name>/` (root scripts: `deploy:foundation`, `deploy:pds`, `deploy:site`, `deploy:valor`)
+- **Deploy**: per-worker via `wrangler deploy --cwd ./workers/<name>/` (root scripts: `deploy:foundation`, `deploy:pds`, `deploy:site`, `deploy:tank-trouble`, `deploy:valor`)
 - **Versions upload**: `versions:<name>` scripts mirror the deploy scripts
 
 ## Vite plugin — `@cloudflare/vite-plugin`
