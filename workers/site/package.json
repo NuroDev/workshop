@@ -19,7 +19,7 @@
 		"@astrojs/cloudflare": "catalog:astro",
 		"@astrojs/compiler-rs": "catalog:astro",
 		"@astrojs/mdx": "^7.0.3",
-		"@astrojs/preact": "^5.1.5",
+		"@astrojs/preact": "^6.0.1",
 		"@astrojs/rss": "^4.0.19",
 		"@astrojs/sitemap": "^3.7.1",
 		"@cf-wasm/og": "^0.4.1",

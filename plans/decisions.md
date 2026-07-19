@@ -14,6 +14,16 @@ Format:
 
 ---
 
+## 2026-07-19 — Upgraded `@astrojs/preact` to v6
+
+**Context**: `workers/site` was pinned to `@astrojs/preact@^5.1.5`, below its latest major.
+
+**Decision**: Bumped to `^6.0.1`. It's a low-risk bump: v6 tracks Astro 7 + Vite 8, both already in place in the repo via the `astro` named catalog, and its only dependency changes are internal (`@preact/preset-vite`, `preact-render-to-string`, etc.).
+
+**Consequences**: `pnpm build`, `pnpm test`, and a manual browser check of the `client:load`/`client:only="preact"` islands (`Building`, `Music`, `Confetti`, `Meteors`) all pass — Preact hydration is unaffected.
+
+---
+
 ## 2026-07-19 — Upgraded `nanoid` to v6
 
 **Context**: `workers/foundation` was pinned to `nanoid@^5.1.16`, below its latest major.
