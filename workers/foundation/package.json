@@ -30,7 +30,7 @@
 		"cnfast": "catalog:",
 		"drizzle-orm": "catalog:",
 		"fflate": "^0.8.2",
-		"nanoid": "^5.1.16",
+		"nanoid": "^6.0.0",
 		"passkey-authenticator-aaguids": "^1.0.3",
 		"qrcode": "^1.5.4",
 		"react": "^19.2.7",

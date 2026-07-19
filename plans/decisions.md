@@ -12,6 +12,18 @@ Format:
 **Consequences**: what changes / what we accept
 ```
 
+---
+
+## 2026-07-19 — Upgraded `nanoid` to v6
+
+**Context**: `workers/foundation` was pinned to `nanoid@^5.1.16`, below its latest major.
+
+**Decision**: Bumped to `^6.0.0`. The only breaking change upstream is dropped Node 18/20 support, which the repo's `engines.node: ^24` already exceeds — no API changes.
+
+**Consequences**: `pnpm typecheck`, `pnpm build`, and `pnpm test` for `workers/foundation` all pass unchanged.
+
+---
+
 ## 2026-07-19 — Upgraded `typescript` to v7 and retired `tsgo`/`@typescript/native-preview`
 
 **Context**: The `typescript` catalog dep was pinned to `^6.0.3`. The repo was separately running a nightly preview of TypeScript's Go-ported native compiler (`@typescript/native-preview`, the `tsgo` binary) for every workspace's `typecheck` script. TypeScript 7.0 GA'd 2026-07-08 and folds that native compiler into the mainline `typescript` package itself, shipped as `tsc`.
