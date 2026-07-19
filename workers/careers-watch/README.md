@@ -50,7 +50,7 @@ Discord sends a validation PING on save; the worker answers it. Once saved, the 
 
 ```sh
 pnpm --filter @workers/careers-watch test       # vitest
-pnpm --filter @workers/careers-watch typecheck   # tsgo
+pnpm --filter @workers/careers-watch typecheck   # tsc
 pnpm dev                                          # wrangler dev (from this dir)
 ```
 

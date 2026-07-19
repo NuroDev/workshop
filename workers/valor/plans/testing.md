@@ -5,7 +5,7 @@
 - **Vitest** via `@cloudflare/vitest-pool-workers` (Miniflare). Tests run in the Workers runtime, not Node.
 - Config: `vitest.config.ts`. Test root: `__tests__/`. Setup file: `__tests__/setup.ts`.
 - `pnpm test` (single run) and `pnpm test:watch`.
-- Typecheck via `tsgo --noEmit` against both `tsconfig.json` and `__tests__/tsconfig.json`.
+- Typecheck via `tsc --noEmit` against both `tsconfig.json` and `__tests__/tsconfig.json`.
 
 ## HTTP mocking
 

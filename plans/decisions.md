@@ -12,6 +12,14 @@ Format:
 **Consequences**: what changes / what we accept
 ```
 
+## 2026-07-19 — Upgraded `typescript` to v7 and retired `tsgo`/`@typescript/native-preview`
+
+**Context**: The `typescript` catalog dep was pinned to `^6.0.3`. The repo was separately running a nightly preview of TypeScript's Go-ported native compiler (`@typescript/native-preview`, the `tsgo` binary) for every workspace's `typecheck` script. TypeScript 7.0 GA'd 2026-07-08 and folds that native compiler into the mainline `typescript` package itself, shipped as `tsc`.
+
+**Decision**: Set the catalog to `^7.0.2`, dropped the now-redundant `@typescript/native-preview` root devDependency, and renamed every `"tsgo --noEmit"` script (and matching doc references in `CLAUDE.md`/`README.md`/`plans/testing.md`) to `"tsc --noEmit"` — `tsc` in v7 _is_ the native compiler now, there's no separate preview package to track.
+
+**Consequences**: `pnpm typecheck`/`test`/`build`/`check` all pass repo-wide on the new version. One known regression, upstream and unfixed as of this writing: `astro check` (`pnpm --filter @workers/site check`, via `@astrojs/language-server`) crashes on TypeScript 7 because TS 7.0 ships no programmatic Language Service API — that's promised for TS 7.1 (tracked in [withastro/roadmap#1321](https://github.com/withastro/roadmap/discussions/1321)). This doesn't affect `astro build`/`astro dev`/`tsc --noEmit`, and `workers/site`'s `check` script isn't wired into the root `pnpm check` or any CI task, so it's a dev-only gap — revisit once TS 7.1 ships its API and `@astrojs/language-server` adopts it.
+
 ---
 
 ## 2026-07-05 — `/ship` pipeline: skill-driven agent orchestration over a workflow script

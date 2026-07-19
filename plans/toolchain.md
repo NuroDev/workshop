@@ -25,24 +25,24 @@ Run any script with `pnpm <script>`.
 
 ### Pipeline tasks
 
-| Task         | Cached         | Depends on           | Notes                                                        |
-| ------------ | -------------- | -------------------- | ------------------------------------------------------------ |
-| `build`      | yes            | `^build`             | Outputs to `build/`, `dist/`, `target/release/`              |
-| `cf-typegen` | no             | —                    | Generates `worker-configuration.d.ts`                        |
-| `check`      | yes            | —                    | `oxfmt --check && oxlint`                                    |
-| `deploy`     | no             | `build`, `typecheck` | Per-worker via `wrangler deploy --cwd`                       |
-| `dev`        | no, persistent | `^build`             | Long-running                                                 |
-| `format`     | yes            | —                    | `oxfmt`                                                      |
-| `lint`       | yes            | —                    | `oxlint --fix`                                               |
-| `test`       | no             | `build`              | `vitest run`                                                 |
-| `typecheck`  | yes            | `^build`             | Per-workspace `tsc` (currently `@typescript/native-preview`) |
+| Task         | Cached         | Depends on           | Notes                                                |
+| ------------ | -------------- | -------------------- | ---------------------------------------------------- |
+| `build`      | yes            | `^build`             | Outputs to `build/`, `dist/`, `target/release/`      |
+| `cf-typegen` | no             | —                    | Generates `worker-configuration.d.ts`                |
+| `check`      | yes            | —                    | `oxfmt --check && oxlint`                            |
+| `deploy`     | no             | `build`, `typecheck` | Per-worker via `wrangler deploy --cwd`               |
+| `dev`        | no, persistent | `^build`             | Long-running                                         |
+| `format`     | yes            | —                    | `oxfmt`                                              |
+| `lint`       | yes            | —                    | `oxlint --fix`                                       |
+| `test`       | no             | `build`              | `vitest run`                                         |
+| `typecheck`  | yes            | `^build`             | Per-workspace `tsc` (TypeScript 7's native compiler) |
 
 UI mode: `stream` (parallel logs interleaved).
 
 ## TypeScript
 
-- **Version**: `typescript@^6.0.3`
-- **Native preview compiler**: `@typescript/native-preview@7.0.0-dev.*` is installed at the root for faster typecheck
+- **Version**: `typescript@^7.0.2`
+- **Native compiler**: TypeScript 7's `tsc` is the Go-ported native compiler (formerly the separate `@typescript/native-preview` package and `tsgo` binary, now merged into the mainline `typescript` package)
 - **Base config**: root `tsconfig.json` — `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`, `target: ESNext`
 - **Reset types**: `@total-typescript/ts-reset` is loaded via `compilerOptions.types`
 - **Per-workspace**: each workspace extends the root and adds its own `paths` (typically `~/* → ./src/*`)

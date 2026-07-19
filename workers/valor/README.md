@@ -27,7 +27,7 @@ For production: `wrangler secret put DISCORD_WEBHOOK_URL`.
 | `pnpm dev`        | Local dev with `wrangler dev` (see below)                    |
 | `pnpm test`       | Run vitest once                                              |
 | `pnpm test:watch` | Run vitest in watch mode                                     |
-| `pnpm typecheck`  | Type-check via `tsgo` (TypeScript native compiler)           |
+| `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)            |
 
 Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
 
