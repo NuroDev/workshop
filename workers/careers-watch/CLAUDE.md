@@ -17,13 +17,13 @@
 
 ## Commands
 
-| Command           | Description                                       |
-| ----------------- | ------------------------------------------------- |
-| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`            |
-| `pnpm deploy`     | Deploy to Cloudflare                              |
-| `pnpm dev`        | Local dev with `wrangler dev`                     |
-| `pnpm test`       | Run vitest once                                   |
-| `pnpm typecheck`  | Type-check via `tsgo` (tsconfig + tests tsconfig) |
+| Command           | Description                                      |
+| ----------------- | ------------------------------------------------ |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`           |
+| `pnpm deploy`     | Deploy to Cloudflare                             |
+| `pnpm dev`        | Local dev with `wrangler dev`                    |
+| `pnpm test`       | Run vitest once                                  |
+| `pnpm typecheck`  | Type-check via `tsc` (tsconfig + tests tsconfig) |
 
 Trigger a discovery run locally (with `wrangler dev` running):
 

@@ -20,7 +20,7 @@ Type-safe scheduling utility for Cloudflare Workers. Provides `ScheduleControlle
 | `pnpm dev`           | tsdown in watch mode                             |
 | `pnpm test`          | Run Vitest tests (Workers runtime via Miniflare) |
 | `pnpm test:coverage` | Run tests with v8 coverage                       |
-| `pnpm typecheck`     | Type check with `tsgo --noEmit`                  |
+| `pnpm typecheck`     | Type check with `tsc --noEmit`                   |
 
 Run a single test file: `pnpm test -- __tests__/<file>.test.ts`.
 

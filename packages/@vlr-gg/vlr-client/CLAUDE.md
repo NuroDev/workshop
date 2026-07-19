@@ -22,13 +22,13 @@ Two package exports: `@vlr-gg/vlr-client` (the `client`) and `@vlr-gg/vlr-client
 
 ## Commands
 
-| Command              | Description                         |
-| -------------------- | ----------------------------------- |
-| `pnpm build`         | Build with tsdown (ESM + `.d.mts`)  |
-| `pnpm dev`           | Watch-mode build                    |
-| `pnpm test`          | Vitest (MSW-mocked HTTP)            |
-| `pnpm test:coverage` | Vitest with v8 coverage             |
-| `pnpm typecheck`     | TypeScript type checking via `tsgo` |
+| Command              | Description                        |
+| -------------------- | ---------------------------------- |
+| `pnpm build`         | Build with tsdown (ESM + `.d.mts`) |
+| `pnpm dev`           | Watch-mode build                   |
+| `pnpm test`          | Vitest (MSW-mocked HTTP)           |
+| `pnpm test:coverage` | Vitest with v8 coverage            |
+| `pnpm typecheck`     | TypeScript type checking via `tsc` |
 
 ## Path Alias
 

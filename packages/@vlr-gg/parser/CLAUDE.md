@@ -24,7 +24,7 @@
 | `pnpm test`          | Run all tests once via Vitest          |
 | `pnpm test:watch`    | Run tests in watch mode                |
 | `pnpm test:coverage` | Run tests with coverage report         |
-| `pnpm typecheck`     | Type check via `tsgo --noEmit`         |
+| `pnpm typecheck`     | Type check via `tsc --noEmit`          |
 
 Run a single test: `pnpm exec vitest run __tests__/parsers/match-detail.test.ts`.
 

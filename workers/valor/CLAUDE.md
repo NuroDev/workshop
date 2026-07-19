@@ -18,14 +18,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-| Command           | Description                                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`                                                    |
-| `pnpm deploy`     | Deploy to Cloudflare                                                                      |
-| `pnpm dev`        | Local dev with `wrangler dev`                                                             |
-| `pnpm test`       | Run vitest once                                                                           |
-| `pnpm test:watch` | Run vitest in watch mode                                                                  |
-| `pnpm typecheck`  | Type-check via **`tsgo`** (TypeScript native compiler), against tsconfig + tests tsconfig |
+| Command           | Description                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`                                                   |
+| `pnpm deploy`     | Deploy to Cloudflare                                                                     |
+| `pnpm dev`        | Local dev with `wrangler dev`                                                            |
+| `pnpm test`       | Run vitest once                                                                          |
+| `pnpm test:watch` | Run vitest in watch mode                                                                 |
+| `pnpm typecheck`  | Type-check via **`tsc`** (TypeScript native compiler), against tsconfig + tests tsconfig |
 
 ### Triggering discovery locally
 
