@@ -22,7 +22,7 @@
 	"dependencies": {
 		"@result/fetch": "workspace:*",
 		"better-result": "catalog:",
-		"discord-api-types": "0.38.49",
+		"discord-api-types": "0.38.50",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

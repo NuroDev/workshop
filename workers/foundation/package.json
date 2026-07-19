@@ -35,7 +35,7 @@
 		"qrcode": "^1.5.4",
 		"react": "^19.2.7",
 		"react-dom": "^19.2.7",
-		"react-email": "^6.8.1",
+		"react-email": "^6.9.0",
 		"react-hotkeys-hook": "^5.3.3",
 		"reflect-metadata": "^0.2.2",
 		"vite-plugin-svgr": "^5.2.0",
