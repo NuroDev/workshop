@@ -20,7 +20,7 @@ function liveMatchHtml(scheduledEastern: string): string {
 					<a class="match-header-link mod-1" href="/team/1/team-a/"><div class="wf-title-med">Team A</div></a>
 					<div class="match-header-vs-score">
 						<div class="match-header-vs-score">
-							<div class="js-spoiler"><span>0</span><span class="match-header-vs-score-colon">:</span><span>0</span></div>
+							<div class="sp-hide"><span>0</span><span class="match-header-vs-score-colon">:</span><span>0</span></div>
 						</div>
 						<div class="match-header-vs-note mod-live">live</div>
 					</div>

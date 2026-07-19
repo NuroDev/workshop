@@ -92,14 +92,59 @@ const MOCK_TEAM = {
 	url: null,
 } satisfies ParsedTeam;
 
-function buildStatCell(value: string): string {
+function buildStatCell(col: string, value: string): string {
 	return `
-		<td class="mod-stat">
+		<div class="ovw-cell" data-col="${col}">
 			<span class="stats-sq">
 				<span class="side mod-both">${value}</span>
 			</span>
-		</td>
+		</div>
 	`;
+}
+
+function buildKdaCell(kills: string, deaths: string, assists: string): string {
+	return `
+		<div class="ovw-cell mod-kda">
+			<span class="stats-sq mod-kda">
+				<span class="ovw-kda-stat" data-col="kills"><span class="side mod-both">${kills}</span></span>
+				<span class="num-space">/</span>
+				<span class="ovw-kda-stat" data-col="deaths"><span class="side mod-both">${deaths}</span></span>
+				<span class="num-space">/</span>
+				<span class="ovw-kda-stat" data-col="assists"><span class="side mod-both">${assists}</span></span>
+			</span>
+		</div>
+	`;
+}
+
+/** Order: rating, ACS, K, D, A, +/-, KAST, ADR, HS%, FK, FD, FK +/- */
+function buildStatCells(stats: Array<string>): string {
+	const [
+		rating = '',
+		acs = '',
+		kills = '',
+		deaths = '',
+		assists = '',
+		kdDiff = '',
+		kast = '',
+		adr = '',
+		hsp = '',
+		fb = '',
+		fd = '',
+		fkDiff = '',
+	] = stats;
+
+	return [
+		buildStatCell('rating2', rating),
+		buildStatCell('acs', acs),
+		buildKdaCell(kills, deaths, assists),
+		buildStatCell('kd-diff', kdDiff),
+		buildStatCell('kast', kast),
+		buildStatCell('adr', adr),
+		buildStatCell('hsp', hsp),
+		buildStatCell('fb', fb),
+		buildStatCell('fd', fd),
+		buildStatCell('fk-diff', fkDiff),
+	].join('\n');
 }
 
 function buildPlayerRow(opts: {
@@ -128,33 +173,31 @@ function buildPlayerRow(opts: {
 		],
 	} = opts;
 
-	const statCells = stats.map(buildStatCell).join('\n');
-
 	return `
-		<table>
-			<tr>
-				<td class="mod-player">
-					<div>
+		<div class="ovw-table">
+			<div class="ovw-row">
+				<div class="ovw-cell mod-player">
+					<div class="ovw-player">
 						<a href="${href}">
-							<div class="text-of">${name}</div>
+							<div class="ovw-player-name text-of">${name}</div>
 						</a>
 					</div>
-				</td>
-				<td class="mod-agents">
-					<span class="stats-sq mod-agent small">
-						<img src="/img/vlr/game/agents/${agent.toLowerCase()}.png" title="${agent}">
-					</span>
-				</td>
-				${statCells}
-			</tr>
-		</table>
+					<div class="ovw-agents">
+						<span class="stats-sq mod-agent small">
+							<img src="/img/vlr/game/agents/${agent.toLowerCase()}.png" title="${agent}">
+						</span>
+					</div>
+				</div>
+				${buildStatCells(stats)}
+			</div>
+		</div>
 	`;
 }
 
 describe('parsePlayerStatRow', () => {
 	it('should parse all stat values from a complete row', () => {
 		const doc = parseHtml(buildPlayerRow({}));
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 
 		expect(row).not.toBeNull();
 
@@ -181,25 +224,25 @@ describe('parsePlayerStatRow', () => {
 
 	it('should return null when row has no player link', () => {
 		const doc = parseHtml(`
-			<table><tr>
-				<td class="mod-player"><div>No link here</div></td>
-			</tr></table>
+			<div class="ovw-table"><div class="ovw-row">
+				<div class="ovw-cell mod-player"><div>No link here</div></div>
+			</div></div>
 		`);
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 		expect(row).not.toBeNull();
 		expect(parsePlayerStatRow(row as Element, MOCK_TEAM)).toBeNull();
 	});
 
 	it('should return null when player href has no valid ID', () => {
 		const doc = parseHtml(buildPlayerRow({ href: '/player/' }));
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 		expect(row).not.toBeNull();
 		expect(parsePlayerStatRow(row as Element, MOCK_TEAM)).toBeNull();
 	});
 
 	it('should parse agent from title attribute', () => {
 		const doc = parseHtml(buildPlayerRow({ agent: 'Omen' }));
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 
 		expect(row).not.toBeNull();
 
@@ -210,16 +253,18 @@ describe('parsePlayerStatRow', () => {
 
 	it('should handle missing agent gracefully', () => {
 		const html = `
-			<table><tr>
-				<td class="mod-player">
-					<div><a href="/player/50/noagent"><div class="text-of">NoAgent</div></a></div>
-				</td>
-				<td class="mod-agents"></td>
-				${buildStatCell('1.00')}
-			</tr></table>
+			<div class="ovw-table"><div class="ovw-row">
+				<div class="ovw-cell mod-player">
+					<div class="ovw-player">
+						<a href="/player/50/noagent"><div class="ovw-player-name text-of">NoAgent</div></a>
+					</div>
+					<div class="ovw-agents"></div>
+				</div>
+				${buildStatCell('rating2', '1.00')}
+			</div></div>
 		`;
 		const doc = parseHtml(html);
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 
 		expect(row).not.toBeNull();
 
@@ -248,7 +293,7 @@ describe('parsePlayerStatRow', () => {
 				],
 			}),
 		);
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 
 		expect(row).not.toBeNull();
 
@@ -262,7 +307,7 @@ describe('parsePlayerStatRow', () => {
 	it('should assign teamId from the provided team', () => {
 		const team: ParsedTeam = { id: 9999, logo: null, name: 'Custom', url: null };
 		const doc = parseHtml(buildPlayerRow({}));
-		const row = querySelector(doc, 'tr');
+		const row = querySelector(doc, 'div.ovw-row');
 
 		expect(row).not.toBeNull();
 
@@ -311,34 +356,34 @@ function buildMapGameHtml(opts?: {
 
 	const playerTable = playerRows
 		? `
-		<table class="wf-table-inset mod-overview">
-			<thead><tr><th></th></tr></thead>
-			<tbody>
-				<tr>
-					<td class="mod-player">
-						<div><a href="/player/10/alpha-player"><div class="text-of">AlphaPlayer</div></a></div>
-					</td>
-					<td class="mod-agents">
+		<div class="ovw-table">
+			<div class="ovw-row mod-head"><div class="ovw-th"></div></div>
+			<div class="ovw-row">
+				<div class="ovw-cell mod-player">
+					<div class="ovw-player">
+						<a href="/player/10/alpha-player"><div class="ovw-player-name text-of">AlphaPlayer</div></a>
+					</div>
+					<div class="ovw-agents">
 						<span><img src="/img/agents/sage.png" title="Sage"></span>
-					</td>
-					${['1.10', '200', '15', '12', '4', '+3', '72%', '140', '20%', '2', '1', '+1'].map(buildStatCell).join('\n')}
-				</tr>
-			</tbody>
-		</table>
-		<table class="wf-table-inset mod-overview">
-			<thead><tr><th></th></tr></thead>
-			<tbody>
-				<tr>
-					<td class="mod-player">
-						<div><a href="/player/20/beta-player"><div class="text-of">BetaPlayer</div></a></div>
-					</td>
-					<td class="mod-agents">
+					</div>
+				</div>
+				${buildStatCells(['1.10', '200', '15', '12', '4', '+3', '72%', '140', '20%', '2', '1', '+1'])}
+			</div>
+		</div>
+		<div class="ovw-table">
+			<div class="ovw-row mod-head"><div class="ovw-th"></div></div>
+			<div class="ovw-row">
+				<div class="ovw-cell mod-player">
+					<div class="ovw-player">
+						<a href="/player/20/beta-player"><div class="ovw-player-name text-of">BetaPlayer</div></a>
+					</div>
+					<div class="ovw-agents">
 						<span><img src="/img/agents/reyna.png" title="Reyna"></span>
-					</td>
-					${['0.90', '180', '12', '16', '2', '-4', '60%', '130', '18%', '1', '3', '-2'].map(buildStatCell).join('\n')}
-				</tr>
-			</tbody>
-		</table>
+					</div>
+				</div>
+				${buildStatCells(['0.90', '180', '12', '16', '2', '-4', '60%', '130', '18%', '1', '3', '-2'])}
+			</div>
+		</div>
 	`
 		: '';
 

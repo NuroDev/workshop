@@ -14,7 +14,7 @@ export interface PageManifest {
 }
 
 /**
- * Selectors used by `parseMatchDetail` in `src/parsers/matches/detail.ts`.
+ * Selectors used by `parseMatch` in `src/parsers/match.ts`.
  */
 const MATCH_DETAIL_SELECTORS = [
 	{
@@ -37,6 +37,10 @@ const MATCH_DETAIL_SELECTORS = [
 		selector: 'div.match-header-vs-score',
 	},
 	{
+		children: ['span'],
+		selector: 'div.sp-hide',
+	},
+	{
 		children: ['div.vm-stats-game-header'],
 		minCount: 1,
 		selector: 'div.vm-stats-game',
@@ -47,23 +51,28 @@ const MATCH_DETAIL_SELECTORS = [
 		selector: 'div.vm-stats-game-header',
 	},
 	{
-		children: ['tr'],
+		children: ['div.ovw-row'],
 		minCount: 2,
-		selector: 'table.mod-overview',
+		selector: 'div.ovw-table',
 	},
 	{
 		minCount: 10,
-		selector: 'td.mod-player',
+		selector: 'div.ovw-cell.mod-player',
 	},
 	{
 		children: ['span.mod-both'],
 		minCount: 10,
-		selector: 'td.mod-stat',
+		selector: 'div.ovw-cell[data-col]',
+	},
+	{
+		children: ['span.mod-both'],
+		minCount: 10,
+		selector: 'span.ovw-kda-stat[data-col]',
 	},
 	{
 		children: ['img'],
 		minCount: 10,
-		selector: 'td.mod-agents',
+		selector: 'div.ovw-agents',
 	},
 ] satisfies Array<SelectorExpectation>;
 

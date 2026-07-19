@@ -118,14 +118,15 @@ export function parseMatch(
 		const scoreWinner = parseIntSafe(getText(scoreWinnerEl));
 		const scoreLoser = parseIntSafe(getText(scoreLoserEl));
 
-		// For live matches, scores are plain spans inside the inner score div
+		// For live matches, scores are plain spans inside the spoiler-hidden
+		// div (`sp-hide`, with an `sp-alt` "vs." sibling for spoiler mode)
 		const vsScore = querySelector(header, 'div.match-header-vs-score');
 		let liveScore1: number | undefined;
 		let liveScore2: number | undefined;
 		if (scoreWinner === undefined && vsScore) {
 			const innerScoreDiv = querySelector(vsScore, 'div.match-header-vs-score');
 			const spoilerDiv = innerScoreDiv
-				? querySelector(innerScoreDiv, 'div.js-spoiler')
+				? querySelector(innerScoreDiv, 'div.sp-hide')
 				: null;
 			if (spoilerDiv) {
 				const spans = querySelectorAll(spoilerDiv, 'span');
@@ -410,8 +411,8 @@ export function parseMapGame({
 		team1Score.ot = 0;
 	}
 
-	// Player stats — two tables per map (one per team)
-	const tables = querySelectorAll(gameEl, 'table.mod-overview');
+	// Player stats — two overview tables per map (one per team)
+	const tables = querySelectorAll(gameEl, 'div.ovw-table');
 	const playerStats = new Array<ParsedPlayerMapStats>();
 
 	for (let tableIdx = 0; tableIdx < tables.length; tableIdx++) {
@@ -419,12 +420,12 @@ export function parseMapGame({
 		if (!table) continue;
 
 		const teamForTable = tableIdx === 0 ? team1 : team2;
-		const rows = querySelectorAll(table, 'tr');
+		const rows = querySelectorAll(table, 'div.ovw-row');
 
-		// Skip header row (first tr is in thead)
+		// Skip the mod-head header row (it has no player cell)
 		for (const row of rows) {
-			const playerTd = querySelector(row, 'td.mod-player');
-			if (!playerTd) continue;
+			const playerCell = querySelector(row, 'div.ovw-cell.mod-player');
+			if (!playerCell) continue;
 
 			const stat = parsePlayerStatRow(row, teamForTable);
 			if (stat) playerStats.push(stat);
@@ -442,12 +443,13 @@ export function parseMapGame({
 }
 
 /**
- * Parses a single player's stats from a table row in a map overview.
+ * Parses a single player's stats from an overview row in a map overview.
  *
  * Reads player ID, name, agent, and stat values (ACS, K, D, A, +/-,
- * KAST, ADR, HS%, FK, FD) from the `mod-both` spans.
+ * KAST, ADR, HS%, FK, FD) from the `mod-both` spans, locating each
+ * stat cell by its `data-col` attribute.
  *
- * @param row - The `<tr>` element containing the player's stats.
+ * @param row - The `div.ovw-row` element containing the player's stats.
  * @param team - The team this player belongs to.
  *
  * @returns The parsed {@link ParsedPlayerMapStats}, or `null` if the row is invalid.
@@ -469,19 +471,18 @@ export function parsePlayerStatRow(
 	const playerName = normalizeText(getText(nameEl));
 
 	// Agent
-	const agentTd = querySelector(row, 'td.mod-agents');
-	const agentImg = agentTd ? querySelector(agentTd, 'img') : null;
+	const agentCell = querySelector(row, 'div.ovw-agents');
+	const agentImg = agentCell ? querySelector(agentCell, 'img') : null;
 	const agent = agentImg
 		? (getAttribute(agentImg, 'title') ?? getAttribute(agentImg, 'alt'))
 		: undefined;
 
-	// Stats - get all stat cells
-	const statCells = querySelectorAll(row, 'td.mod-stat');
-
-	// Order: Rating, ACS, K, D, A, +/-, KAST, ADR, HS%, FK, FD, FK+/-
-	// We want: ACS (index 1), K (2), D (3), A (4), +/- (5), KAST (6), ADR (7), HS% (8), FK (9), FD (10)
-	const getStatValue = (index: number): number | undefined => {
-		const cell = statCells[index];
+	// Stat cells carry a data-col attribute: plain stats sit on
+	// div.ovw-cell, while K/D/A sit on span.ovw-kda-stat inside the
+	// combined KDA cell. Both hold per-side spans, so [data-col="…"]
+	// resolves either shape.
+	const getStatValue = (col: string): number | undefined => {
+		const cell = querySelector(row, `[data-col="${col}"]`);
 		if (!cell) return undefined;
 		// Get the "mod-both" value (total, not per-side)
 		const bothEl = querySelector(cell, 'span.mod-both');
@@ -492,20 +493,20 @@ export function parsePlayerStatRow(
 	};
 
 	return {
-		acs: getStatValue(1),
-		adr: getStatValue(7),
+		acs: getStatValue('acs'),
+		adr: getStatValue('adr'),
 		agent,
-		assists: getStatValue(4),
-		deaths: getStatValue(3),
-		firstDeaths: getStatValue(10),
-		firstKills: getStatValue(9),
-		hsPercent: getStatValue(8),
-		kast: getStatValue(6),
-		kills: getStatValue(2),
+		assists: getStatValue('assists'),
+		deaths: getStatValue('deaths'),
+		firstDeaths: getStatValue('fd'),
+		firstKills: getStatValue('fb'),
+		hsPercent: getStatValue('hsp'),
+		kast: getStatValue('kast'),
+		kills: getStatValue('kills'),
 		playerId,
 		playerName,
 		playerUrl: normalizeUrl(playerHref),
-		plusMinus: getStatValue(5),
+		plusMinus: getStatValue('kd-diff'),
 		teamId: team.id,
 	};
 }

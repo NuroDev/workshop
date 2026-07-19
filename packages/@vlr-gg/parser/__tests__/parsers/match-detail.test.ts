@@ -145,11 +145,12 @@ describe('parseMatchDetail', () => {
 						<span class="match-header-vs-note mod-live">live</span>
 					</div>
 					<div class="match-header-vs-score">
-						<div class="js-spoiler">
+						<div class="sp-hide">
 							<span class="">1</span>
 							<span class="match-header-vs-score-colon">:</span>
 							<span class="">2</span>
 						</div>
+						<div class="sp-alt">vs.</div>
 					</div>
 					<div class="match-header-vs-note">Bo5</div>
 				</div>
@@ -252,7 +253,7 @@ describe('parseMatchDetail', () => {
 					</a>
 					<div class="match-header-vs-score">
 						<div class="match-header-vs-note">live</div>
-						<div class="js-spoiler">
+						<div class="sp-hide">
 							<span class="">1</span>
 							<span class="match-header-vs-score-colon">:</span>
 							<span class="">0</span>
@@ -289,16 +290,12 @@ describe('parseMatchDetail', () => {
 						<div class="score">12</div>
 					</div>
 				</div>
-				<table class="wf-table-inset mod-overview">
-					<tbody>
-						<tr><td class="mod-player">Player1</td></tr>
-					</tbody>
-				</table>
-				<table class="wf-table-inset mod-overview">
-					<tbody>
-						<tr><td class="mod-player">Player2</td></tr>
-					</tbody>
-				</table>
+				<div class="ovw-table">
+					<div class="ovw-row"><div class="ovw-cell mod-player">Player1</div></div>
+				</div>
+				<div class="ovw-table">
+					<div class="ovw-row"><div class="ovw-cell mod-player">Player2</div></div>
+				</div>
 			</div>
 		`;
 		const result = parseMatch(otHtml, 999, 'team-a-vs-team-b');
