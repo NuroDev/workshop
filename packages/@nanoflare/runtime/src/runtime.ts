@@ -1,0 +1,209 @@
+import { type ChildProcess, spawn } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import readline from 'node:readline';
+import { Readable } from 'node:stream';
+
+import { Result } from 'better-result';
+import { z } from 'zod';
+
+import {
+	WorkerdAddressInUseError,
+	WorkerdSpawnError,
+	WorkerdStartupError,
+	type WorkerdError,
+} from './errors';
+import { resolveWorkerd } from './workerd';
+import { HTTP_SOCKET_NAME } from './workerd-config';
+
+const ControlMessageSchema = z.object({
+	event: z.literal('listen'),
+	port: z.int(),
+	socket: z.string(),
+});
+
+export interface WorkerdRuntimeOptions {
+	/** Path to the workerd binary. Defaults to the bundled `workerd` package binary. */
+	binaryPath?: string;
+	/** workerd text-format config, e.g. from `generateWorkerdConfig`. */
+	config: string;
+	/** Host used to build {@link WorkerdRuntime.url}. Must match the config's socket address. */
+	host?: string;
+	/** Receives each line workerd writes to stderr. Defaults to `console.error`. */
+	onStderrLine?: (line: string) => void;
+	/** Receives each line workerd writes to stdout (incl. worker `console.log`). Defaults to `console.log`. */
+	onStdoutLine?: (line: string) => void;
+}
+
+interface StartedProcess {
+	controlPipe: Readable;
+	process: ChildProcess;
+	stateDir: string;
+}
+
+function waitForExit(process: ChildProcess): Promise<number | null> {
+	return new Promise((resolve) => {
+		process.once('exit', (code) => resolve(code));
+	});
+}
+
+/** Resolves with the HTTP socket's port, or `undefined` if the pipe ends first. */
+async function waitForListen(controlPipe: Readable): Promise<number | undefined> {
+	for await (const line of readline.createInterface(controlPipe)) {
+		const parsed = Result.try(() => JSON.parse(line) as unknown);
+		if (Result.isError(parsed)) continue;
+		const message = ControlMessageSchema.safeParse(parsed.value);
+		if (message.success && message.data.socket === HTTP_SOCKET_NAME) {
+			return message.data.port;
+		}
+	}
+	return undefined;
+}
+
+/**
+ * A single running workerd process serving one config. Hot reload is
+ * dispose-and-restart: the process is deliberately single-shot so every start
+ * reports readiness (or a startup error) through one code path.
+ */
+export class WorkerdRuntime {
+	readonly #exited: Promise<number | null>;
+	readonly #port: number;
+	readonly #process: ChildProcess;
+	readonly #url: URL;
+
+	private constructor(args: {
+		exited: Promise<number | null>;
+		host: string;
+		port: number;
+		process: ChildProcess;
+	}) {
+		this.#exited = args.exited;
+		this.#port = args.port;
+		this.#process = args.process;
+		this.#url = new URL(`http://${args.host}:${args.port}`);
+	}
+
+	/** Resolves with the exit code once the workerd process exits. */
+	get exited(): Promise<number | null> {
+		return this.#exited;
+	}
+
+	/** Port the HTTP socket is listening on. */
+	get port(): number {
+		return this.#port;
+	}
+
+	/** Base URL of the HTTP socket. */
+	get url(): URL {
+		return this.#url;
+	}
+
+	/**
+	 * Writes the config to a temp dir, spawns `workerd serve`, and resolves
+	 * once workerd reports its HTTP socket is listening. Every failure mode
+	 * surfaces as a tagged error in the `Result`.
+	 */
+	static async start(
+		options: WorkerdRuntimeOptions,
+	): Promise<Result<WorkerdRuntime, WorkerdError>> {
+		let binaryPath = options.binaryPath;
+		if (binaryPath === undefined) {
+			const resolved = resolveWorkerd();
+			if (Result.isError(resolved)) return Result.err(resolved.error);
+			binaryPath = resolved.value.binaryPath;
+		}
+		const host = options.host ?? 'localhost';
+
+		const started = await Result.tryPromise({
+			catch: (cause) => new WorkerdSpawnError({ cause }),
+			try: async (): Promise<StartedProcess> => {
+				const stateDir = await mkdtemp(`${tmpdir()}/nanoflare-`);
+				const configPath = `${stateDir}/config.capnp`;
+				await writeFile(configPath, options.config, 'utf8');
+
+				const process = spawn(
+					binaryPath,
+					['serve', configPath, '--experimental', '--control-fd=3'],
+					{ stdio: ['ignore', 'pipe', 'pipe', 'pipe'] },
+				);
+				const controlPipe = process.stdio[3];
+				if (!(controlPipe instanceof Readable)) {
+					process.kill('SIGKILL');
+					throw new Error('workerd control pipe (fd 3) is not readable');
+				}
+				return { controlPipe, process, stateDir };
+			},
+		});
+		if (Result.isError(started)) return Result.err(started.error);
+		const { controlPipe, process, stateDir } = started.value;
+
+		const exited = waitForExit(process);
+		// The temp config dir is removed on exit (not dispose) so crashes clean
+		// up too. Failures are ignored: the OS reclaims tmpdir eventually.
+		void exited.then(() =>
+			rm(stateDir, { force: true, recursive: true }).catch(() => {}),
+		);
+
+		const onStdoutLine =
+			options.onStdoutLine ?? ((line: string) => console.log(line));
+		const onStderrLine =
+			options.onStderrLine ?? ((line: string) => console.error(line));
+		const stderrBuffer: Array<string> = [];
+		let buffering = true;
+		readline
+			.createInterface(process.stdout as Readable)
+			.on('line', (line) => onStdoutLine(line));
+		readline.createInterface(process.stderr as Readable).on('line', (line) => {
+			if (buffering) stderrBuffer.push(line);
+			onStderrLine(line);
+		});
+
+		const spawnError = new Promise<WorkerdSpawnError>((resolve) => {
+			process.once('error', (cause) => resolve(new WorkerdSpawnError({ cause })));
+		});
+		const outcome = await Promise.race([
+			waitForListen(controlPipe).then((port) => ({
+				kind: 'listen' as const,
+				port,
+			})),
+			exited.then((exitCode) => ({ exitCode, kind: 'exit' as const })),
+			spawnError.then((error) => ({ error, kind: 'spawn-error' as const })),
+		]);
+		buffering = false;
+
+		if (outcome.kind === 'spawn-error') {
+			process.kill('SIGKILL');
+			return Result.err(outcome.error);
+		}
+		if (outcome.kind === 'exit' || outcome.port === undefined) {
+			const stderr = stderrBuffer.join('\n');
+			const exitCode = outcome.kind === 'exit' ? outcome.exitCode : await exited;
+			const addressInUse = stderr.match(
+				/Address already in use[^=]*= (?<address>\S+)/,
+			);
+			if (addressInUse?.groups?.address !== undefined) {
+				return Result.err(
+					new WorkerdAddressInUseError({
+						address: addressInUse.groups.address,
+					}),
+				);
+			}
+			return Result.err(new WorkerdStartupError({ exitCode, stderr }));
+		}
+
+		return Result.ok(
+			new WorkerdRuntime({ exited, host, port: outcome.port, process }),
+		);
+	}
+
+	/** Kills the workerd process and resolves once it has exited. */
+	async dispose(): Promise<void> {
+		for (const stream of this.#process.stdio) {
+			stream?.destroy();
+		}
+		// SIGKILL, like Miniflare: workerd has no graceful-shutdown handling
+		// worth waiting for in local dev, and SIGTERM can leave the port held.
+		this.#process.kill('SIGKILL');
+		await this.#exited;
+	}
+}

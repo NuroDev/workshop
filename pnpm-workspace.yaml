@@ -1,7 +1,9 @@
 packages:
     - ./crates/*
+    - ./examples/*
     - ./packages/*
     - ./packages/@discord/*
+    - ./packages/@nanoflare/*
     - ./packages/@result/*
     - ./packages/@vlr-gg/*
     - ./packages/@workers/*
@@ -40,16 +42,19 @@ catalog:
     '@vitest/coverage-v8': ^4.1.9
     better-result: ^2.10.0
     bumpp: ^11.0.1
+    citty: ^0.2.2
     cnfast: ^0.0.8
     drizzle-kit: ^0.31.10
     drizzle-orm: ^0.45.2
     hono: ^4.12.31
     msw: ^2.14.6
+    rolldown: ^1.2.0
     tailwindcss: ^4.3.3
     tsdown: ^0.22.13
     typescript: ^7.0.2
     vite: ^8.1.5
     vitest: ^4.1.9
+    workerd: ^1.20260721.1
     wrangler: ^4.113.0
     zod: ^4.4.2
 

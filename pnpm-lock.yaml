@@ -49,6 +49,9 @@ catalogs:
     better-result:
       specifier: ^2.10.0
       version: 2.10.0
+    citty:
+      specifier: ^0.2.2
+      version: 0.2.2
     cnfast:
       specifier: ^0.0.8
       version: 0.0.8
@@ -64,6 +67,9 @@ catalogs:
     msw:
       specifier: ^2.14.6
       version: 2.15.0
+    rolldown:
+      specifier: ^1.2.0
+      version: 1.2.0
     tailwindcss:
       specifier: ^4.3.3
       version: 4.3.3
@@ -79,6 +85,9 @@ catalogs:
     vitest:
       specifier: ^4.1.9
       version: 4.1.10
+    workerd:
+      specifier: ^1.20260721.1
+      version: 1.20260721.1
     wrangler:
       specifier: ^4.113.0
       version: 4.113.0
@@ -111,6 +120,22 @@ importers:
 
   crates/hello: {}
 
+  examples/hello-worker:
+    dependencies:
+      nanoflare:
+        specifier: workspace:*
+        version: link:../../packages/nanoflare
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
   packages/@discord/listener:
     dependencies:
       '@result/fetch':
@@ -135,6 +160,114 @@ importers:
       msw:
         specifier: 'catalog:'
         version: 2.15.0(@types/node@26.1.1)(typescript@7.0.2)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
+  packages/@nanoflare/cli:
+    dependencies:
+      '@nanoflare/config':
+        specifier: workspace:*
+        version: link:../config
+      '@nanoflare/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@nanoflare/worker-entry':
+        specifier: workspace:*
+        version: link:../worker-entry
+      better-result:
+        specifier: 'catalog:'
+        version: 2.10.0
+      citty:
+        specifier: 'catalog:'
+        version: 0.2.2
+      rolldown:
+        specifier: 'catalog:'
+        version: 1.2.0
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 4.1.10(vitest@4.1.10)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
+  packages/@nanoflare/config:
+    dependencies:
+      better-result:
+        specifier: 'catalog:'
+        version: 2.10.0
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 4.1.10(vitest@4.1.10)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
+  packages/@nanoflare/runtime:
+    dependencies:
+      better-result:
+        specifier: 'catalog:'
+        version: 2.10.0
+      workerd:
+        specifier: 'catalog:'
+        version: 1.20260721.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 4.1.10(vitest@4.1.10)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
+  packages/@nanoflare/worker-entry:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 4.1.10(vitest@4.1.10)
       tsdown:
         specifier: 'catalog:'
         version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
@@ -240,6 +373,31 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 4.1.10(vitest@4.1.10)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
+  packages/nanoflare:
+    dependencies:
+      '@nanoflare/cli':
+        specifier: workspace:*
+        version: link:../@nanoflare/cli
+      '@nanoflare/config':
+        specifier: workspace:*
+        version: link:../@nanoflare/config
+      '@nanoflare/runtime':
+        specifier: workspace:*
+        version: link:../@nanoflare/runtime
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
       tsdown:
         specifier: 'catalog:'
         version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)

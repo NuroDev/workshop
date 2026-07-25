@@ -14,6 +14,26 @@ Format:
 
 ---
 
+## 2026-07-25 — `examples/` tier for runnable consumer-style projects
+
+**Context**: nanoflare needed a demonstration that reads like an external user's project, not another workshop package, and that provably keeps working.
+
+**Decision**: Added an `examples/` workspace tier (glob `./examples/*`), starting with `@examples/hello-worker`: a plain worker project depending on `nanoflare: workspace:*` with a zero-config `pnpm dev` script. Examples are exempt from the plans convention (a `README.md` with run instructions instead of `CLAUDE.md` + `plans/`, no `~/` alias) but each ships a test proving it works, wired into the root Vitest projects.
+
+**Consequences**: `pnpm test` fails if an example rots. Examples double as integration tests for the packages they consume. Adding a second example is copy-the-pattern.
+
+---
+
+## 2026-07-25 — nanoflare: modular Miniflare/Wrangler-style dev toolkit
+
+**Context**: We want a modern, ESM-only local dev experience for Workers with a package per core component, eventually growing into a declarative, zero-config resource system.
+
+**Decision**: Added the `@nanoflare` scope (`packages/@nanoflare/*`: `config`, `runtime`, `worker-entry`, `cli`) plus a flat `nanoflare` umbrella package that re-exports the API and owns the `nanoflare` bin. The runtime wraps the `workerd` npm package directly (text-format capnp config in a temp file, readiness via `--control-fd=3`); the CLI bundles with Rolldown in watch mode and hot-reloads by dispose-and-restart; Miniflare's worker-per-component idea is retained as `@nanoflare/worker-*` packages (first: a request-logging entry worker). New catalog entries: `citty@^0.2.2`, `rolldown@^1.2.0`, `workerd@^1.20260721.1`. New workspace glob: `./packages/@nanoflare/*`. `.nanoflare/` (dev-server bundle output) is gitignored.
+
+**Consequences**: `nanoflare dev` gives zero-config local dev (entry auto-detection, ephemeral or fixed ports, request logs) without wrangler/miniflare. nanoflare package sources use relative imports instead of `~/` so sibling Vitest configs can alias `@nanoflare/*` to `src/` and tests run unbuilt; `tsc`/`tsdown` still consume built `dist` ordered by turbo. Per-package details live in each package's `plans/`.
+
+---
+
 ## 2026-07-25 — Renamed the `careers-watch` worker to `cf-careers-announcer`
 
 **Context**: `careers-watch` said nothing about whose careers it watches, and "watch" collides with the unrelated `odyssey-watch` worker. The worker is specifically a Cloudflare-careers Discord announcer.

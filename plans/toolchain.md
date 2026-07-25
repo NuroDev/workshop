@@ -81,6 +81,14 @@ UI mode: `stream` (parallel logs interleaved).
     - **`engines.node: "^24"`** in root `package.json` — documents the requirement for local dev / contributors.
     - See the 2026-05-23 decision for why Bun previously masked this (it ran the build natively, bypassing Node's TS loader).
 
+## nanoflare toolchain
+
+Deps used by the `nanoflare` packages (`packages/@nanoflare/*`, `packages/nanoflare`); see their per-package `plans/` for architecture.
+
+- `workerd@^1.20260721.1` (catalog) — the Workers runtime binary, wrapped by `@nanoflare/runtime`. Already in `allowBuilds` (its postinstall selects the platform binary).
+- `rolldown@^1.2.0` (catalog) — bundles worker entries in the `nanoflare dev` watch loop.
+- `citty@^0.2.2` (catalog) — CLI framework for the `nanoflare` bin.
+
 ## Cloudflare — wrangler
 
 - **Version**: `wrangler@^4.113.0` (catalog)

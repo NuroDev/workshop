@@ -3,7 +3,13 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	test: {
 		projects: [
+			'examples/hello-worker',
 			'packages/@discord/listener',
+			'packages/@nanoflare/cli',
+			'packages/@nanoflare/config',
+			'packages/@nanoflare/runtime',
+			'packages/@nanoflare/worker-entry',
+			'packages/nanoflare',
 			'packages/@vlr-gg/parser',
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',
