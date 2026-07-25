@@ -4,11 +4,13 @@
 
 - Maintain the four `parse*` functions against current VLR.gg HTML.
 - Drift-detection tests (`__tests__/drift/`) compare saved snapshots against live pages so selector breakage is caught early.
+- Watch the 2026-07-19 additions (vetoes, per-round results, team tags, `forfeited`/`cancelled` statuses) against real live matches — forfeit/cancel classification is substring-based and validated only against synthetic fixtures so far (no live example existed).
 
 ## Next
 
 - Keep fixture HTML in `__tests__/fixtures/html/` fresh as VLR.gg ships UI changes.
-- Expand player-stat coverage where the live page exposes new columns (e.g. agent picks, first-blood splits) the current parser drops.
+- Capture a real forfeited/cancelled match page as a fixture when one next appears, and tighten the note classifier against it.
+- Expand player-stat coverage where the live page exposes new columns (e.g. `rating2`, first-blood splits) the current parser drops.
 
 ## Later
 

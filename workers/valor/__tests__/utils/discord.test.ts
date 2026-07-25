@@ -19,6 +19,7 @@ function createMatch(overrides: Partial<Match> = {}): Match {
 		team1: { id: 10, logo: null, name: 'Team A', score: 0, url: '/team/10' },
 		team2: { id: 20, logo: null, name: 'Team B', score: 0, url: '/team/20' },
 		url: '/match/1/team-a-vs-team-b',
+		vetoes: [],
 		...overrides,
 	};
 }
@@ -69,6 +70,7 @@ describe('buildMatchStartEmbed', () => {
 						mapName: 'Lotus',
 						mapNumber: 1,
 						playerStats: [],
+						rounds: [],
 						team1Score: {},
 						team2Score: {},
 					},
@@ -133,6 +135,7 @@ describe('buildMatchStartEmbed', () => {
 						duration: null,
 						mapNumber: 2,
 						playerStats: [],
+						rounds: [],
 						team1Score: {},
 						team2Score: {},
 					},

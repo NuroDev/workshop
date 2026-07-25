@@ -33,7 +33,9 @@ interface DiscordEmbed {
 }
 
 const READABLE_EVENT_STATUS = {
+	cancelled: 'Match Cancelled',
 	completed: 'Match Complete',
+	forfeited: 'Match Forfeited',
 	live: 'Match Started',
 	upcoming: 'Upcoming Match',
 } satisfies Record<MatchStatus, string>;

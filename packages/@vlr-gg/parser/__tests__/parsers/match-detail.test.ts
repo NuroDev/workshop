@@ -178,6 +178,210 @@ describe('parseMatchDetail', () => {
 		});
 	});
 
+	it('should parse the map veto into structured actions', () => {
+		const result = parseMatch(
+			MATCH_DETAIL_HTML,
+			608883,
+			'mibr-academy-vs-2game-esports',
+		);
+		const match = result.unwrap();
+
+		expect(match.vetoes).toEqual([
+			{ action: 'ban', map: 'Split', teamShort: 'MIBR.AC' },
+			{ action: 'ban', map: 'Corrode', teamShort: '2G' },
+			{ action: 'pick', map: 'Breeze', teamShort: 'MIBR.AC' },
+			{ action: 'pick', map: 'Bind', teamShort: '2G' },
+			{ action: 'ban', map: 'Pearl', teamShort: 'MIBR.AC' },
+			{ action: 'ban', map: 'Abyss', teamShort: '2G' },
+			{ action: 'remains', map: 'Haven' },
+		]);
+	});
+
+	it('should parse round-by-round results from the rounds strip', () => {
+		const result = parseMatch(
+			MATCH_DETAIL_HTML,
+			608883,
+			'mibr-academy-vs-2game-esports',
+		);
+		const [map1] = result.unwrap().maps as [ParsedMatchMap];
+
+		// Breeze finished 10-13 → 23 played rounds
+		expect(map1.rounds).toHaveLength(23);
+
+		expect(map1.rounds[0]).toEqual({
+			method: 'elimination',
+			roundNumber: 1,
+			score: { team1: 0, team2: 1 },
+			side: 'attack',
+			winner: 'team2',
+		});
+
+		// Round 5 was won by spike detonation
+		expect(map1.rounds[4]).toMatchObject({
+			method: 'detonation',
+			roundNumber: 5,
+			winner: 'team2',
+		});
+
+		// Round 6 was team1's first round, won on defense
+		expect(map1.rounds[5]).toEqual({
+			method: 'elimination',
+			roundNumber: 6,
+			score: { team1: 1, team2: 5 },
+			side: 'defense',
+			winner: 'team1',
+		});
+
+		// Running score of the final round matches the map score
+		expect(map1.rounds[22]?.score).toEqual({ team1: 10, team2: 13 });
+	});
+
+	it('should extract team tags from the rounds-strip header', () => {
+		const result = parseMatch(
+			MATCH_DETAIL_HTML,
+			608883,
+			'mibr-academy-vs-2game-esports',
+		);
+		const match = result.unwrap();
+
+		expect(match.team1.tag).toBe('MIBR.AC');
+		expect(match.team2.tag).toBe('2G');
+	});
+
+	it('should assign scores positionally when team2 is the winner', () => {
+		// Spans render in team order; winner/loser classes only mark which
+		// side won (validated against live VLR: loser span can come first).
+		const html = `
+			<div class="match-header">
+				<a class="match-header-link wf-link-hover mod-1" href="/team/100/team-a">
+					<div class="match-header-link-name mod-1">
+						<div class="wf-title-med">Team A</div>
+					</div>
+				</a>
+				<div class="match-header-vs-score">
+					<div class="match-header-vs-note">final</div>
+					<div class="match-header-vs-score">
+						<div class="sp-hide">
+							<span class="match-header-vs-score-loser">0</span>
+							<span class="match-header-vs-score-colon">:</span>
+							<span class="match-header-vs-score-winner">2</span>
+						</div>
+						<div class="sp-alt">vs.</div>
+					</div>
+					<div class="match-header-vs-note">Bo3</div>
+				</div>
+				<a class="match-header-link wf-link-hover mod-2" href="/team/200/team-b">
+					<div class="match-header-link-name mod-2">
+						<div class="wf-title-med">Team B</div>
+					</div>
+				</a>
+			</div>
+		`;
+		const result = parseMatch(html, 999, 'team-a-vs-team-b');
+		expect(result.isOk()).toBe(true);
+
+		const match = result.unwrap();
+		expect(match).toMatchObject({
+			bestOf: 3,
+			status: 'completed',
+			team1: { score: 0 },
+			team2: { score: 2 },
+		});
+	});
+
+	it('should classify the countdown note span as upcoming', () => {
+		const html = `
+			<div class="match-header">
+				<a class="match-header-link wf-link-hover mod-1" href="/team/100/team-a">
+					<div class="match-header-link-name mod-1">
+						<div class="wf-title-med">Team A</div>
+					</div>
+				</a>
+				<div class="match-header-vs-score">
+					<span class="match-header-vs-note mod-upcoming">0h 5m</span>
+					<div class="match-header-vs-score">
+						<div class="sp-alt">vs.</div>
+					</div>
+					<div class="match-header-vs-note">Bo3</div>
+				</div>
+				<a class="match-header-link wf-link-hover mod-2" href="/team/200/team-b">
+					<div class="match-header-link-name mod-2">
+						<div class="wf-title-med">Team B</div>
+					</div>
+				</a>
+			</div>
+		`;
+		const result = parseMatch(html, 999, 'team-a-vs-team-b');
+		expect(result.isOk()).toBe(true);
+
+		const match = result.unwrap();
+		expect(match).toMatchObject({
+			bestOf: 3,
+			status: 'upcoming',
+		});
+		expect(match.vetoes).toEqual([]);
+	});
+
+	it.each([
+		['forfeited', 'Team A forfeited'],
+		['cancelled', 'Match cancelled'],
+	] as const)('should classify a %s match from its header note', (status, note) => {
+		const html = `
+			<div class="match-header">
+				<a class="match-header-link wf-link-hover mod-1" href="/team/100/team-a">
+					<div class="match-header-link-name mod-1">
+						<div class="wf-title-med">Team A</div>
+					</div>
+				</a>
+				<div class="match-header-vs-score">
+					<div class="match-header-vs-note">${note}</div>
+					<div class="match-header-vs-note">Bo3</div>
+				</div>
+				<a class="match-header-link wf-link-hover mod-2" href="/team/200/team-b">
+					<div class="match-header-link-name mod-2">
+						<div class="wf-title-med">Team B</div>
+					</div>
+				</a>
+			</div>
+		`;
+		const result = parseMatch(html, 999, 'team-a-vs-team-b');
+		expect(result.isOk()).toBe(true);
+		expect(result.unwrap().status).toBe(status);
+	});
+
+	it('should prefer forfeited over a coexisting final note', () => {
+		const html = `
+			<div class="match-header">
+				<a class="match-header-link wf-link-hover mod-1" href="/team/100/team-a">
+					<div class="match-header-link-name mod-1">
+						<div class="wf-title-med">Team A</div>
+					</div>
+				</a>
+				<div class="match-header-vs-score">
+					<div class="match-header-vs-note">final (forfeit)</div>
+					<div class="match-header-vs-score">
+						<div class="sp-hide">
+							<span class="match-header-vs-score-winner">1</span>
+							<span class="match-header-vs-score-colon">:</span>
+							<span class="match-header-vs-score-loser">0</span>
+						</div>
+					</div>
+				</div>
+				<a class="match-header-link wf-link-hover mod-2" href="/team/200/team-b">
+					<div class="match-header-link-name mod-2">
+						<div class="wf-title-med">Team B</div>
+					</div>
+				</a>
+			</div>
+		`;
+		const result = parseMatch(html, 999, 'team-a-vs-team-b');
+		expect(result.unwrap()).toMatchObject({
+			status: 'forfeited',
+			team1: { score: 1 },
+			team2: { score: 0 },
+		});
+	});
+
 	it('should return an empty streams array when there is no streams section', () => {
 		const result = parseMatch(
 			MATCH_DETAIL_HTML,
