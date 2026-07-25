@@ -10,8 +10,8 @@
 
 - `parseEvent(html, eventId, slug?)` — Event detail page: title, status, dates, prize pool, region, series/stages, logo.
 - `parseEvents(html)` — Event list page → array of event summaries.
-- `parseMatch(html, matchId, slug?)` — Match detail page: header (teams, scores, status, event info, patch, schedule), per-map results (scores, half-side breakdowns, overtime), per-player stats (ACS, K/D/A, KAST, ADR), and `streams` (server-rendered stream links — name + url). Streams collapsed behind "MORE STREAMS" are JS-hydrated and not visible to the parser.
-- `parseMatches(html)` — Match list/results page → array of match summaries.
+- `parseMatch(html, matchId, slug?)` — Match detail page: header (teams with scores + `tag` shorts, status, event info, patch, schedule), `vetoes` (structured map pick/ban/remains actions), per-map results (scores, half-side breakdowns, overtime, `rounds` with per-round winner/side/win-method/running score), per-player stats (ACS, K/D/A, KAST, ADR), and `streams` (server-rendered stream links — name + url). Streams collapsed behind "MORE STREAMS" are JS-hydrated and not visible to the parser.
+- `parseMatches(html)` — Match list/results page → array of match summaries, each carrying a `winningTeam` key (`'team1' | 'team2' | null`, from the `mod-winner` class on completed rows).
 
 DOM utilities (`querySelector`, `parseHtml`, etc.) and shared helpers (`normalizeUrl`, `parseVlrTimestamp`, `parseEventStatus`, `parseMatchStatus`, `parseEventDateRange`, `parseEventPrize`, `extractRegionFromFlag`) are intentionally **internal**.
 
@@ -21,7 +21,7 @@ Barrel re-export of the per-domain type modules in `src/types/`:
 
 - `event` — `ParsedEvent`, `ParsedEventSeries`, `ParsedEventStage`, `EventStatus`
 - `events` — `ParsedEventSummary`, `EventDateRange`
-- `match` — `ParsedMatch`, `ParsedMatchMap`, `ParsedMatchStream`, `ParsedPlayerStats`, `MatchStatus`
+- `match` — `ParsedMatch`, `ParsedMatchMap`, `ParsedMatchStream`, `ParsedPlayerStats`, `MatchStatus` (now including the terminal `forfeited` / `cancelled` states), `MatchVetoAction`, `ParsedMapRound`, `RoundWinMethod`
 - `matches` — `ParsedMatchSummary`
 - `team` — `ParsedTeam`
 

@@ -5,6 +5,7 @@ import {
 	extractSlugFromUrl,
 	getAttribute,
 	getText,
+	hasClass,
 	parseHtml,
 	querySelector,
 	querySelectorAll,
@@ -38,10 +39,24 @@ export function parseMatches(html: string): Result<Array<ParsedMatchesItem>, Err
 			// Status
 			const statusEl = querySelector(el, 'div.ml-status');
 			const statusText = getText(statusEl);
-			const status = parseMatchStatus(statusText);
+			const parsedStatus = parseMatchStatus(statusText);
 
 			// Teams
 			const [team1El, team2El] = querySelectorAll(el, 'div.match-item-vs-team');
+
+			// Winner marker (`mod-winner` on the team block, completed rows only)
+			const winningTeam = hasClass(team1El, 'mod-winner')
+				? ('team1' as const)
+				: hasClass(team2El, 'mod-winner')
+					? ('team2' as const)
+					: null;
+
+			// A marked winner means the row is decided even when the status
+			// text is missing or unrecognized.
+			const status =
+				parsedStatus === 'upcoming' && winningTeam !== null
+					? 'completed'
+					: parsedStatus;
 
 			const team1Name = team1El
 				? normalizeText(getText(querySelector(team1El, 'div.text-of')))
@@ -99,6 +114,7 @@ export function parseMatches(html: string): Result<Array<ParsedMatchesItem>, Err
 					score: (Number.isNaN(scoreTeam2) ? null : scoreTeam2) ?? null,
 				},
 				url: normalizeUrl(href) ?? href,
+				winningTeam,
 			});
 		}
 

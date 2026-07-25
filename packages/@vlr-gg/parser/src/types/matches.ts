@@ -52,4 +52,9 @@ export interface ParsedMatchesItem {
 	 * Absolute URL path to the match detail page on VLR.gg
 	 */
 	url: string;
+	/**
+	 * Which team VLR marks as the match winner (`mod-winner` on the team
+	 * block), or `null` while the match is live/upcoming or unmarked
+	 */
+	winningTeam: 'team1' | 'team2' | null;
 }

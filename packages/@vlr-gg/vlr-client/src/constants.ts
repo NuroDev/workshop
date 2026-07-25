@@ -1,9 +1,11 @@
 export const BASE_URL = 'https://www.vlr.gg';
 
+// The UA contact must stay real and reachable so VLR.gg can identify the
+// operator and get in touch instead of silently blocking the scraper.
 export const DEFAULT_HEADERS = {
 	Accept: 'text/html,application/xhtml+xml',
 	'Accept-Language': 'en-US,en;q=0.9',
-	'User-Agent': 'Mozilla/5.0 (compatible; Valor API/1.0; +https://github.com/valor-gg)',
+	'User-Agent': 'Mozilla/5.0 (compatible; valor/1.0; +https://github.com/NuroDev)',
 } satisfies HeadersInit;
 
 /**

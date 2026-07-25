@@ -1,9 +1,75 @@
 import type { ParsedTeam } from '~/types/team';
 
 /**
- * Lifecycle status of a match
+ * Lifecycle status of a match.
+ *
+ * `forfeited` and `cancelled` are terminal states detected from the match
+ * header notes; a cancelled match never produces a result, while a forfeited
+ * one resolves with a walkover score.
  */
-export type MatchStatus = 'upcoming' | 'live' | 'completed';
+export type MatchStatus = 'upcoming' | 'live' | 'completed' | 'forfeited' | 'cancelled';
+
+/**
+ * A single step of the map veto phase, parsed from the match header note
+ * (e.g. `"KRX ban Split; TS pick Haven; Sunset remains"`)
+ */
+export type MatchVetoAction =
+	| {
+			/**
+			 * Whether the team banned or picked the map
+			 */
+			action: 'ban' | 'pick';
+			/**
+			 * Map the action applies to (e.g. `"Split"`)
+			 */
+			map: string;
+			/**
+			 * Abbreviated team name as it appears in the veto note (e.g. `"KRX"`)
+			 */
+			teamShort: string;
+	  }
+	| {
+			/**
+			 * The leftover map that was never picked or banned
+			 */
+			action: 'remains';
+			/**
+			 * Map the action applies to (e.g. `"Sunset"`)
+			 */
+			map: string;
+	  };
+
+/**
+ * How a round was won, derived from the round-strip icon
+ */
+export type RoundWinMethod = 'defuse' | 'detonation' | 'elimination' | 'time';
+
+/**
+ * A single completed round parsed from a map's round strip
+ */
+export interface ParsedMapRound {
+	/**
+	 * How the round was won, or `null` when the icon is missing/unknown
+	 */
+	method: RoundWinMethod | null;
+	/**
+	 * 1-based round number within the map
+	 */
+	roundNumber: number;
+	/**
+	 * Running map score after this round (`title="4-2"` on the round column),
+	 * or `null` when the attribute is absent
+	 */
+	score: { team1: number; team2: number } | null;
+	/**
+	 * Side the winning team was playing (`mod-t` = attack, `mod-ct` = defense)
+	 */
+	side: 'attack' | 'defense';
+	/**
+	 * Which team won the round
+	 */
+	winner: 'team1' | 'team2';
+}
 
 /**
  * Team info as it appears on a match detail page, including their series score
@@ -13,6 +79,12 @@ export interface ParsedMatchTeam extends ParsedTeam {
 	 * Number of maps won in the series, if available
 	 */
 	score?: number;
+	/**
+	 * Abbreviated team name (e.g. `"KRX"`), sourced from the round-strip
+	 * header with a scoreboard player-tag fallback. Absent until a map has
+	 * data on the page.
+	 */
+	tag?: string;
 }
 
 /**
@@ -76,6 +148,11 @@ export interface ParsedMatch {
 	 * Relative URL path to the match detail page on VLR.gg
 	 */
 	url: string;
+	/**
+	 * Map veto steps in order, or an empty array when no veto note is present
+	 * (e.g. before the veto phase has happened)
+	 */
+	vetoes: Array<MatchVetoAction>;
 }
 
 /**
@@ -112,6 +189,11 @@ export interface ParsedMatchMap {
 	 * Individual player performance stats for this map
 	 */
 	playerStats: Array<ParsedPlayerMapStats>;
+	/**
+	 * Completed rounds in order, or an empty array for unplayed maps
+	 * (VLR pre-renders empty round grids before a map starts)
+	 */
+	rounds: Array<ParsedMapRound>;
 	/**
 	 * First team's round score breakdown for this map
 	 */

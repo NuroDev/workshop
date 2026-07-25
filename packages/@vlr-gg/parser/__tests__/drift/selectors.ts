@@ -74,6 +74,28 @@ const MATCH_DETAIL_SELECTORS = [
 		minCount: 10,
 		selector: 'div.ovw-agents',
 	},
+	{
+		selector: 'div.match-header-note',
+	},
+	{
+		children: ['div.vlr-rounds-row-col'],
+		minCount: 1,
+		selector: 'div.vlr-rounds',
+	},
+	{
+		children: ['div.rnd-num', 'div.rnd-sq'],
+		minCount: 10,
+		selector: 'div.vlr-rounds-row-col',
+	},
+	{
+		children: ['img'],
+		minCount: 10,
+		selector: 'div.rnd-sq.mod-win',
+	},
+	{
+		minCount: 10,
+		selector: 'div.ovw-player-tag',
+	},
 ] satisfies Array<SelectorExpectation>;
 
 /**
@@ -93,6 +115,10 @@ const MATCH_RESULTS_SELECTORS = [
 	{
 		minCount: 10,
 		selector: 'div.match-item-vs-team-score',
+	},
+	{
+		minCount: 5,
+		selector: 'div.match-item-vs-team.mod-winner',
 	},
 ] satisfies Array<SelectorExpectation>;
 

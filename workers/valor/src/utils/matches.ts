@@ -128,49 +128,101 @@ export async function selectTrackableMatches(
 }
 
 /**
+ * Maximum tracker instances (the initial seed plus re-seeds of dead ones)
+ * per match id. Bounds the probe loop and stops a crash-looping match from
+ * re-seeding forever.
+ */
+const MAX_TRACKER_SEEDS = 3;
+
+/**
  * Dispatches a tracking workflow per target, skipping any match that already
- * has a running tracker.
+ * has a live or finished tracker and re-seeding dead ones.
  *
  * A `MatchTrackerWorkflow` runs for up to 6h, so a match still live across an
  * hourly discovery boundary is re-selected with the same `match-<id>`. Since
- * `createBatch` rejects the entire batch on a duplicate id, the already-tracked
- * targets are filtered out first, leaving genuinely new matches to dispatch.
+ * `createBatch` rejects the entire batch on a duplicate id, each target's
+ * instance id is resolved first: already-tracked targets are filtered out,
+ * and a tracker that died mid-match (errored/terminated) is re-seeded under
+ * a `-r<n>` suffixed id (instance ids are permanent, so the original id
+ * cannot be reused).
  */
 export async function dispatchTrackers(targets: Array<DispatchTarget>): Promise<void> {
-	const untracked: Array<DispatchTarget> = [];
+	const dispatches: Array<DispatchTarget> = [];
 	for (const target of targets) {
-		if (await hasTracker(target.id)) {
+		const id = await resolveTrackerId(target.id);
+		if (id === null) {
 			console.debug(`[discovery] ${target.id} already tracked, skipping`);
 			continue;
 		}
-		untracked.push(target);
+		if (id !== target.id) {
+			console.debug(`[discovery] ${target.id} died, re-seeding as ${id}`);
+		}
+
+		dispatches.push({
+			id,
+			matchId: target.matchId,
+		});
 	}
 
-	if (untracked.length === 0) {
+	if (dispatches.length === 0) {
 		console.debug('[discovery] No new matches to dispatch');
 		return;
 	}
 
 	await env.MATCH_TRACKER.createBatch(
-		untracked.map((target) => ({
+		dispatches.map((target) => ({
 			id: target.id,
 			params: { matchId: target.matchId },
 		})),
 	);
 
-	console.debug(`[discovery] Dispatched ${untracked.length} trackers`);
+	console.debug(`[discovery] Dispatched ${dispatches.length} trackers`);
 }
 
 /**
- * Whether a tracker instance already exists for `id`. `Workflow.get` rejects
- * when the instance is unknown, which we treat as "not tracked".
+ * Resolves the instance id a tracker for `baseId` should be created under,
+ * or `null` when the match needs no new tracker.
+ *
+ * Probes `match-<id>`, then `match-<id>-r1`, … up to {@link MAX_TRACKER_SEEDS}
+ * slots: the first free slot is used, probing continues past dead
+ * (errored/terminated) instances, and any active or finished instance means
+ * the match is already handled.
  */
-async function hasTracker(id: string): Promise<boolean> {
+async function resolveTrackerId(baseId: string): Promise<string | null> {
+	for (let seed = 0; seed < MAX_TRACKER_SEEDS; seed++) {
+		const id = seed === 0 ? baseId : `${baseId}-r${seed}`;
+		const state = await getTrackerState(id);
+		if (state === 'none') return id;
+		if (state === 'active' || state === 'finished') return null;
+		// state === 'dead' — probe the next slot
+	}
+
+	console.warn(`[discovery] ${baseId} exhausted ${MAX_TRACKER_SEEDS} seeds, giving up`);
+	return null;
+}
+
+/**
+ * Classifies a tracker instance's lifecycle state. `Workflow.get` rejects
+ * when the instance is unknown, which we treat as "none".
+ */
+async function getTrackerState(
+	id: string,
+): Promise<'active' | 'dead' | 'finished' | 'none'> {
+	let instance: Awaited<ReturnType<typeof env.MATCH_TRACKER.get>>;
 	try {
-		await env.MATCH_TRACKER.get(id);
-		return true;
+		instance = await env.MATCH_TRACKER.get(id);
 	} catch {
-		return false;
+		return 'none';
+	}
+
+	try {
+		const { status } = await instance.status();
+		if (status === 'errored' || status === 'terminated') return 'dead';
+		if (status === 'complete') return 'finished';
+		return 'active';
+	} catch {
+		// Status unavailable — treat as active rather than risk a duplicate
+		return 'active';
 	}
 }
 
