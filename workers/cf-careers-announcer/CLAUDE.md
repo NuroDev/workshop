@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**careers-watch** is a Cloudflare Worker that watches Cloudflare's open roles (via the Greenhouse board API) and posts an interactive Discord notification when a **new** role appears in the **Trust & Safety** department based in **London**. Each notification has **Open listing** and **Ignore** buttons; Ignore permanently excludes the role.
+**cf-careers-announcer** is a Cloudflare Worker that watches Cloudflare's open roles (via the Greenhouse board API) and posts an interactive Discord notification when a **new** role appears in the **Trust & Safety** department based in **London**. Each notification has **Open listing** and **Ignore** buttons; Ignore permanently excludes the role.
 
 ## Critical rules
 
@@ -28,7 +28,7 @@
 Trigger a discovery run locally (with `wrangler dev` running):
 
 ```sh
-wrangler workflows trigger careers-watch-job-watch
+wrangler workflows trigger cf-careers-announcer-job-watch
 ```
 
 ## Plans

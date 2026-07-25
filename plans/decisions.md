@@ -14,6 +14,16 @@ Format:
 
 ---
 
+## 2026-07-25 — Renamed the `careers-watch` worker to `cf-careers-announcer`
+
+**Context**: `careers-watch` said nothing about whose careers it watches, and "watch" collides with the unrelated `odyssey-watch` worker. The worker is specifically a Cloudflare-careers Discord announcer.
+
+**Decision**: Rename the worker, its directory (`workers/cf-careers-announcer/`), its package (`@workers/cf-careers-announcer`), the root scripts (`build:`/`deploy:`/`versions:cf-careers-announcer`), and the Workflow binding name (`cf-careers-announcer-job-watch`).
+
+**Consequences**: The deployed Worker and Workflow are new resources under the new names — the old `careers-watch` Worker, its Workflow, and its `workers.dev` subdomain must be deleted manually, and the Discord app's Interactions Endpoint URL must be repointed to `https://cf-careers-announcer.<subdomain>.workers.dev/interactions` before the next deploy is useful. The `JOB_STATE` KV namespace is referenced by id, so ignored-role state carries over.
+
+---
+
 ## 2026-07-19 — Upgraded `@astrojs/preact` to v6
 
 **Context**: `workers/site` was pinned to `@astrojs/preact@^5.1.5`, below its latest major.

@@ -26,7 +26,7 @@ export class JobWatchWorkflow extends WorkflowEntrypoint<Env> {
 			return result.value.filter(matchesTrustSafetyLondon).map(toJobNotification);
 		});
 		if (matched.length === 0) {
-			console.debug('[careers-watch] No Trust & Safety London roles open');
+			console.debug('[cf-careers-announcer] No Trust & Safety London roles open');
 			return;
 		}
 
@@ -38,7 +38,7 @@ export class JobWatchWorkflow extends WorkflowEntrypoint<Env> {
 			return matched.filter((job) => !seen.has(job.id) && !ignored.has(job.id));
 		});
 		if (newJobs.length === 0) {
-			console.debug('[careers-watch] No new roles to notify');
+			console.debug('[cf-careers-announcer] No new roles to notify');
 			return;
 		}
 
