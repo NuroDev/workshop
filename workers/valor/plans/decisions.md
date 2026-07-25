@@ -15,8 +15,8 @@
 ## 2026-07-19 — Terminal match statuses and ops alerting for abnormal exits
 
 **Context**: Two gaps surfaced by the valo-tui comparison. (1) The parser now reports `forfeited`/`cancelled`, which the tracker previously kept polling until the stale/lifetime caps. (2) Abnormal exits (`stale`, `max_poll_overrun`, failure cap) died silently in logs — valo-tui's fetcher heartbeat (`meta:fetch` + a visible "fetch failing" indicator) is the pattern: record failures somewhere someone looks.
-**Decision**: Forfeited matches post the complete embed (footer "Match Forfeited") and exit `'forfeited'`; cancelled matches exit `'cancelled'` with no fan-facing embed. `_notifyOps` posts a plain-text note to the optional `OPS_WEBHOOK_URL` secret on every abnormal exit, falling back to `console.warn`; wrangler's `secrets` config only supports `required`, so the optional binding is typed via declaration merging in `src/env.d.ts`.
-**Consequences**: Cancelled/forfeited matches release their trackers immediately. Ops alerts require setting the secret in prod; until then they land in logs.
+**Decision**: Forfeited matches post the complete embed (footer "Match Forfeited") and exit `'forfeited'`; cancelled matches exit `'cancelled'` with no fan-facing embed. `_notifyOps` emits a consistently-shaped `console.warn` on every abnormal exit. A dedicated `OPS_WEBHOOK_URL` secret was prototyped and dropped: the worker already runs with `observability.logs`/`traces` enabled and each abnormal exit is a typed terminal `status` on the workflow instance, so a second webhook (plus its optional-secret `env.d.ts` declaration-merge workaround and a per-exit `step.do`) bought push delivery for an alert channel that was never provisioned.
+**Consequences**: Cancelled/forfeited matches release their trackers immediately. Abnormal exits are pull-based: they surface in Workers logs and the Workflows instance list, not as a ping. If that proves too passive in practice, add push alerting deliberately rather than as an unset optional secret.
 
 ## 2026-07-19 — Discovery re-seeds dead trackers under suffixed ids
 

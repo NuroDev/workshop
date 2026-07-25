@@ -8,7 +8,6 @@ import {
 	buildMatchStartEmbed,
 	editDiscordEmbed,
 	sendDiscordEmbed,
-	sendOpsMessage,
 } from '~/utils/discord';
 
 import { server } from '../mocks/server';
@@ -625,25 +624,5 @@ describe('editDiscordEmbed', () => {
 
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 		expect(errorSpy.mock.calls[0]?.[0]).toContain('404');
-	});
-});
-
-describe('sendOpsMessage', () => {
-	afterEach(() => {
-		vi.restoreAllMocks();
-	});
-
-	it('POSTs plain content without embeds', async () => {
-		let captured: { body: unknown } | null = null;
-		server.use(
-			http.post('https://discord.com/api/webhooks/ops', async ({ request }) => {
-				captured = { body: await request.json() };
-				return new HttpResponse(null, { status: 204 });
-			}),
-		);
-
-		await sendOpsMessage('https://discord.com/api/webhooks/ops', 'tracker died');
-
-		expect(captured).toEqual({ body: { content: 'tracker died' } });
 	});
 });

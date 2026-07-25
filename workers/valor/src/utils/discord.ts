@@ -427,31 +427,3 @@ export async function editDiscordEmbed(
 		console.error(message);
 	}
 }
-
-/**
- * Posts a plain-text operational message to a webhook (no embed, no pings).
- *
- * Used for tracker health alerts rather than fan-facing announcements.
- *
- * @param webhookUrl - The Discord webhook URL to post to.
- * @param content - The message text.
- *
- * @returns A promise that resolves once the webhook request completes.
- */
-export async function sendOpsMessage(webhookUrl: string, content: string): Promise<void> {
-	const result = await safeFetch(webhookUrl, {
-		body: JSON.stringify({ content }),
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		method: 'POST',
-	});
-
-	if (result.isErr()) {
-		const message = matchError(result.error, {
-			HttpError: (e) => `Ops webhook failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Ops webhook request failed: ${e.message}`,
-		});
-		console.error(message);
-	}
-}

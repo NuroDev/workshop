@@ -11,7 +11,7 @@ Valor is a Cloudflare Worker that tracks Valorant esports matches from VLR.gg an
 - `src/workflows/match-tracker.ts` — `MatchTrackerWorkflow`, a `WorkflowEntrypoint` that owns the per-match polling state machine and posts the Discord embeds inline. Tuning lives in module-level constants; no factory/options layer.
 - `src/utils/matches.ts` — discovery building blocks: `fetchTierEventNames()` (VCT events allow-set), `selectTrackableMatches()` (fetch + filter the match list to serializable dispatch targets), `dispatchTrackers()` (`env.MATCH_TRACKER.createBatch`, resolves each target's instance id first: active/finished trackers are skipped, dead (errored/terminated) ones are re-seeded under a `-r<n>` suffix up to `MAX_TRACKER_SEEDS = 3` slots, no-op on an empty set). `scheduleMatches()` is a thin composition of the three.
 - `src/utils/match-tracker-helpers.ts` — pure helpers used by `MatchTrackerWorkflow` (round counting, stale detection, smart upcoming-match sleep).
-- `src/utils/discord.ts` — embed builders (`buildMatchStartEmbed`, `buildLiveScoreboardEmbed`, `buildMapCompleteEmbed`, `buildMatchCompleteEmbed`) and webhook transport (`sendDiscordEmbed`, `editDiscordEmbed`, `sendOpsMessage`).
+- `src/utils/discord.ts` — embed builders (`buildMatchStartEmbed`, `buildLiveScoreboardEmbed`, `buildMapCompleteEmbed`, `buildMatchCompleteEmbed`) and webhook transport (`sendDiscordEmbed`, `editDiscordEmbed`).
 
 ## Request flow (cron only)
 
@@ -42,7 +42,7 @@ Key behaviours:
 - **Soft fetch**: in-loop fetches use `_fetchMatchDataSoft` which swallows errors and surfaces any upstream `Retry-After` (as `retryAfterMs`); the loop then sleeps `max(Retry-After, interval)` capped at 5 minutes instead of the fixed interval. After `MAX_CONSECUTIVE_FAILURES = 5` consecutive null fetches, the workflow exits with `status: 'max_poll_overrun'`.
 - **Terminal statuses**: the parser now reports `forfeited` and `cancelled`. Forfeited matches post the complete embed (footer "Match Forfeited") and exit `status: 'forfeited'`; cancelled matches exit `status: 'cancelled'` with an ops note and no fan-facing embed.
 - **Transitions**: `_onStart` / `_onComplete` / `_onDelayed` / `_onRoundUpdate` / `_onMapComplete` each wrap a `step.do` so they fire **at most once** (round update fires per round). `_onStart` posts the match-start embed with an `@here` ping and returns the created **message id** (`?wait=true`); `_onRoundUpdate` edits that message in place into a live scoreboard each round (no new messages); `_onMapComplete` posts a map-summary embed when the active map number advances (the final map is covered by `_onComplete` instead); `_onDelayed` is still **log-only** (see [roadmap](./roadmap.md)).
-- **Ops visibility**: abnormal exits (`stale`, `max_poll_overrun`, failure cap, `cancelled`) post a plain-text note to the optional `OPS_WEBHOOK_URL` webhook via `_notifyOps`, falling back to `console.warn` when unset — tracker deaths are no longer silent.
+- **Ops visibility**: abnormal exits (`stale`, `max_poll_overrun`, failure cap, `cancelled`) go through `_notifyOps`, which emits a consistently-shaped `console.warn` (surfaced by the worker's `observability.logs`). The workflow's terminal `status` is also readable on the instance itself. No separate alerting channel.
 
 ## Discord embeds
 
@@ -53,14 +53,13 @@ All embeds use the VLR.gg author block (event logo + name), brand colour `0xfe53
 - **Map complete** (`buildMapCompleteEmbed`): posted as a fresh message when a mid-series map finishes (detected by the active map number advancing). Description lines: map final score, series score, and the map's top performer by ACS (`Top: spidey — 25/10/2 (310 ACS)`). The final map posts no map-complete embed — the match-complete embed covers it. No ping.
 - **Match complete** (`buildMatchCompleteEmbed`): footer "Match Complete" (or "Match Forfeited"), fields show team scores side-by-side and a per-map row with `13-2`-style scoreline. No ping.
 
-`sendDiscordEmbed` POSTs the payload to a webhook with `?wait=true` and returns the created message id (`null` on failure); `editDiscordEmbed` PATCHes `<webhook>/messages/<id>` to update an embed in place; `sendOpsMessage` POSTs plain text (used by `_notifyOps`). All three log (do not throw) on non-2xx responses or network failures.
+`sendDiscordEmbed` POSTs the payload to a webhook with `?wait=true` and returns the created message id (`null` on failure); `editDiscordEmbed` PATCHes `<webhook>/messages/<id>` to update an embed in place. Both log (do not throw) on non-2xx responses or network failures.
 
 ## Cloudflare bindings
 
 Defined in `wrangler.jsonc`, typed in `worker-configuration.d.ts` (regenerate with `pnpm cf-typegen` after binding changes):
 
 - `DISCORD_WEBHOOK_URL` — required secret (declared under `secrets.required`).
-- `OPS_WEBHOOK_URL` — **optional** secret for abnormal-exit alerts (`_notifyOps` falls back to `console.warn` when unset). Wrangler's `secrets` config only supports `required`, so the optional typing lives in `src/env.d.ts` (merged into the generated `Env`).
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (workflow name `valor-match-discovery`). Carries the hourly `schedules: ["0 * * * *"]` cron; nothing calls the binding directly.
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow` (workflow name `valor-match-tracker`, `limits.steps: 25000`).
 

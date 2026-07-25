@@ -15,7 +15,6 @@ import {
 	buildMatchStartEmbed,
 	editDiscordEmbed,
 	sendDiscordEmbed,
-	sendOpsMessage,
 } from '~/utils/discord';
 import {
 	type ActiveRoundInfo,
@@ -187,7 +186,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 		if (isMatchStale(match, STALE_THRESHOLD_MS)) {
 			console.debug(`${this._tag} Match is stale, cancelling`);
-			await this._notifyOps(step, 'stale-initial', `went stale before tracking`);
+			this._notifyOps('went stale before tracking');
 			return { data: null, status: 'stale' };
 		}
 
@@ -202,7 +201,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 		if (match.status === 'cancelled') {
 			console.debug(`${this._tag} Match is cancelled, exiting`);
-			await this._notifyOps(step, 'cancelled-initial', `is cancelled on VLR.gg`);
+			this._notifyOps('is cancelled on VLR.gg');
 			return { data: match, status: 'cancelled' };
 		}
 
@@ -261,9 +260,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 					console.warn(
 						`${this._tag} Reached ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures, ending workflow`,
 					);
-					await this._notifyOps(
-						step,
-						`failures-${i}`,
+					this._notifyOps(
 						`gave up after ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures`,
 					);
 					return { data: null, status: 'max_poll_overrun' };
@@ -286,11 +283,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 			if (isMatchStale(latest, STALE_THRESHOLD_MS)) {
 				console.debug(`${this._tag} Poll ${i} — match is stale, cancelling`);
-				await this._notifyOps(
-					step,
-					`stale-${i}`,
-					`went stale (live >24h past schedule)`,
-				);
+				this._notifyOps('went stale (live >24h past schedule)');
 				return { data: null, status: 'stale' };
 			}
 
@@ -317,7 +310,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 			if (latest.status === 'cancelled') {
 				console.debug(`${this._tag} Match cancelled, exiting`);
-				await this._notifyOps(step, `cancelled-${i}`, `was cancelled on VLR.gg`);
+				this._notifyOps('was cancelled on VLR.gg');
 				return { data: latest, status: 'cancelled' };
 			}
 
@@ -373,9 +366,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		console.debug(
 			`${this._tag} Reached max poll iterations (${MAX_POLL_ITERATIONS}), ending workflow`,
 		);
-		await this._notifyOps(
-			step,
-			'overrun-final',
+		this._notifyOps(
 			`hit the ${MAX_LIFETIME_HOURS}h lifetime cap while still tracking`,
 		);
 
@@ -565,23 +556,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Posts an abnormal-exit note to the ops webhook when one is configured,
-	 * falling back to a log line. Trackers previously died silently in logs
-	 * (`stale` / `max_poll_overrun` / failure cap); this makes those exits
-	 * visible.
+	 * Logs an abnormal exit (`stale` / `max_poll_overrun` / failure cap /
+	 * `cancelled`) in a consistent shape. The workflow's terminal status is
+	 * also visible on the instance itself.
 	 */
-	private async _notifyOps(
-		step: WorkflowStep,
-		stepId: string,
-		summary: string,
-	): Promise<void> {
-		await step.do(`ops-${stepId}`, async () => {
-			const message = `⚠️ Tracker for match ${this.matchId} ${summary} — https://www.vlr.gg/${this.matchId}`;
-			if (env.OPS_WEBHOOK_URL) {
-				await sendOpsMessage(env.OPS_WEBHOOK_URL, message);
-				return;
-			}
-			console.warn(`${this._tag} [ops] ${message}`);
-		});
+	private _notifyOps(summary: string): void {
+		console.warn(
+			`${this._tag} [ops] Tracker for match ${this.matchId} ${summary} — https://www.vlr.gg/${this.matchId}`,
+		);
 	}
 }

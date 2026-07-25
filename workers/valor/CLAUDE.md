@@ -38,7 +38,6 @@ wrangler workflows trigger valor-match-discovery
 ## Bindings
 
 - `DISCORD_WEBHOOK_URL` — required secret (`wrangler secret put` in prod, `.dev.vars` locally).
-- `OPS_WEBHOOK_URL` — optional secret for abnormal-exit alerts; typed via `src/env.d.ts` (wrangler `secrets` config can only declare required ones). Falls back to `console.warn` when unset.
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow`; carries the hourly `schedules` cron.
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`.
 

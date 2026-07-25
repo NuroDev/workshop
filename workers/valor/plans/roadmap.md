@@ -8,7 +8,6 @@
 
 - Fix the broken `@/*` test alias in `vitest.config.ts` — point it at `__tests__/` or remove it entirely.
 - Wire `_onDelayed` to Discord (still log-only; needs a small "match delayed" embed).
-- Set `OPS_WEBHOOK_URL` in prod (`wrangler secret put`) so abnormal tracker exits alert instead of landing in `console.warn`.
 
 ## Later
 
