@@ -215,7 +215,7 @@ export async function postJobMessage(env: Env, job: JobNotification): Promise<vo
 			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
 			NetworkError: (e) => `Discord request failed: ${e.message}`,
 		});
-		console.error(`[careers-watch] ${message}`);
+		console.error(`[cf-careers-announcer] ${message}`);
 	}
 }
 
