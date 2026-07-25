@@ -115,6 +115,37 @@ describe('parseListing', () => {
 		).toMatch(/no embedded performance feed/);
 	});
 
+	it.each(['', ' ', 'lots'])(
+		'rejects a non-numeric seat count (%j) instead of reading it as sold out',
+		(value) => {
+			// `z.coerce.number()` would turn '' and whitespace into 0, silently
+			// reporting the screening as sold out.
+			const corrupted = buildListingHtml().replace('"84"', JSON.stringify(value));
+			const result = parseListing(corrupted);
+
+			expect(result.isErr()).toBe(true);
+			expect(
+				result.match({
+					err: (error) => error.message,
+					ok: () => 'unexpected Ok',
+				}),
+			).toMatch(/unexpected performance shape/);
+		},
+	);
+
+	it('leaves a comma inside a string value alone', () => {
+		// A value ending in `, ]` is what a blanket `/,(\s*])/g` trailing-comma
+		// strip would reach into. The result would still be valid JSON, so this
+		// asserts on the round-tripped value: checking only that parsing succeeded
+		// would pass either way, which is exactly what makes the corruption silent.
+		const withCommaBracket = buildListingHtml().replaceAll(
+			'"The Odyssey"',
+			'"The Odyssey, ]"',
+		);
+
+		expect(parseListing(withCommaBracket).unwrap()[0]!.title).toBe('The Odyssey, ]');
+	});
+
 	it('errors when a row is missing a field it needs', () => {
 		const withoutSeats = buildListingHtml().replace(
 			'"availability_num"',
@@ -152,7 +183,7 @@ describe('fetchPerformances', () => {
 		).toBe('1');
 	});
 
-	it('surfaces an upstream error status', async () => {
+	it('reports an upstream error status with the status in the message', async () => {
 		server.use(http.get(LISTING_PATH, () => new HttpResponse(null, { status: 503 })));
 
 		const result = await fetchPerformances();
@@ -160,11 +191,22 @@ describe('fetchPerformances', () => {
 		expect(result.isErr()).toBe(true);
 		expect(
 			result.match({ err: (error) => error.message, ok: () => 'unexpected Ok' }),
-		).toMatch(/BFI listing fetch failed/);
+		).toMatch(/BFI listing fetch failed: HTTP 503/);
 	});
 
-	it('surfaces a challenge served with a 200', async () => {
-		server.use(http.get(LISTING_PATH, () => HttpResponse.text(CHALLENGE_HTML)));
+	// A real Cloudflare challenge is *not* a 200 — a managed challenge is served
+	// with 403 and a JS challenge with 503. `safeFetch`'s default `acceptStatus`
+	// would reject those before the body was read, so the interstitial would never
+	// reach `isChallengePage` and the operator would get a generic HTTP error
+	// instead of the message the README tells them to look for.
+	it.each([
+		['a managed challenge (403)', 403],
+		['a JS challenge (503)', 503],
+		['a challenge served with a 200', 200],
+	])('surfaces %s', async (_label, status) => {
+		server.use(
+			http.get(LISTING_PATH, () => HttpResponse.text(CHALLENGE_HTML, { status })),
+		);
 
 		const result = await fetchPerformances();
 

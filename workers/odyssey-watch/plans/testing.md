@@ -36,6 +36,12 @@ Four parser tests defend the properties that matter most:
 - **Brackets inside strings** — a test rewrites `keywords` to `]] [[`, **deliberately unbalanced**. A _balanced_ pair proves nothing: it leaves the net depth unchanged, so the scanner terminates in the right place either way. This was caught by mutating `extractArrayLiteral` to stop tracking string literals and finding the suite still green; the unbalanced version fails it.
 - **Stopping at the right bracket** — parsing the fixture with `CONTEXT_TAIL` present must still yield exactly the fixture's performances.
 - **Trailing comma** — the feed is generated JavaScript, not strict JSON, so `parseArrayLiteral` tolerates `,]`.
+- **Commas inside strings** — a value ending `, ]` must round-trip unchanged. This one asserts on the parsed **value**, not merely that parsing succeeded: a blanket trailing-comma strip produces valid JSON either way, so a success-only assertion passes under the bug. (It did, until the assertion was tightened.)
+- **Non-numeric seat counts** — `''`, `' '` and `'lots'` must fail validation rather than coerce to `0`, which would read as "sold out".
+
+`fetchPerformances` covers the challenge at **403, 503 and 200**. The non-2xx cases are the point: `safeFetch`'s default `acceptStatus` rejects them before the body is read, so an earlier 200-only test passed while the real 403 path silently produced a generic HTTP error. The workflow-level challenge test serves 403 for the same reason.
+
+Fixes in this area were mutation-checked by reverting each one and confirming exactly the intended test failed.
 
 ## Bindings
 

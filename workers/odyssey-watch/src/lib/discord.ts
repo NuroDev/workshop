@@ -14,6 +14,15 @@ const BFI_PURPLE = 0x2e1a6e;
  */
 const MAX_LISTED = 20;
 
+/**
+ * Discord's embed title limit. The title carries the film name, which upstream
+ * is the `description` column (verified as `"The Odyssey"`, not a synopsis) — so
+ * this should never bind. It is enforced anyway because overshooting means a
+ * `400` from Discord, which fails the notify step and therefore the whole run,
+ * every hour, over a cosmetic field.
+ */
+const MAX_TITLE = 256;
+
 interface DiscordEmbed {
 	color?: number;
 	description?: string;
@@ -40,11 +49,13 @@ function buildAvailabilityEmbed(performances: Array<Performance>): DiscordEmbed 
 	const overflow = performances.length - listed.length;
 	if (overflow > 0) listed.push(`…and ${overflow} more screening(s)`);
 
+	const title = `🎟️ ${performances[0]!.title} — seats available`;
+
 	return {
 		color: BFI_PURPLE,
 		description: listed.join('\n'),
 		footer: { text: 'BFI IMAX · Waterloo' },
-		title: `🎟️ ${performances[0]!.title} — seats available`,
+		title: title.length > MAX_TITLE ? `${title.slice(0, MAX_TITLE - 1)}…` : title,
 		url: ARTICLE_URL,
 	};
 }

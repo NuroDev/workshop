@@ -27,7 +27,7 @@ GET https://whatson.bfi.org.uk/imax/Online/article/odyssey-the-film-imax-70mm-20
 ### Parsing (`src/lib/tnew.ts`)
 
 - `extractArrayLiteral(html, key)` finds `<key> : [ … ]` and returns its source, scanning with a **bracket-depth counter that skips string literals** — values such as `keywords` contain `[` and `]`, so a regex would mis-terminate.
-- `parseArrayLiteral` strips a trailing comma before `]` (the literal is generated JavaScript, not strict JSON) and `JSON.parse`s it.
+- `parseArrayLiteral` strips a trailing comma before the literal's **own final** `]` (it is generated JavaScript, not strict JSON) and `JSON.parse`s it. Deliberately not a blanket `/,(\s*])/g`: that reaches inside string values, and the result would still be valid JSON — a silently wrong cell rather than a loud failure.
 - `parseListing(html)` zips `searchNames` against each row into a record, then validates with `RawPerformanceSchema` (zod, single source of truth; `Performance` derived via `z.infer`). **Fields are looked up by name**, so an upstream column being added or reordered cannot silently shift the seat count onto the wrong field.
 - `fetchPerformances()` is the **swap seam**: it does the HTTP and hands the body to `parseListing`. See [The Cloudflare challenge](#the-cloudflare-challenge).
 
@@ -39,7 +39,9 @@ Times are kept as TNEW's own display string (`"Saturday 25 July 2026 15:15"`) ra
 
 The `/imax/Online/*` paths sit behind a **Cloudflare managed challenge**. A client that cannot execute the challenge script receives a `Just a moment…` interstitial (curl gets a `403`) instead of the listing.
 
-`isChallengePage()` detects it (`/cdn-cgi/challenge-platform/`, `Just a moment...`) so the run fails with an actionable error instead of a confusing "no feed found". If a plain Worker `fetch` from Cloudflare's edge turns out to be challenged too, the fix is confined to `fetchPerformances()`: fetch the page through **Cloudflare Browser Rendering** (a real Chromium, which runs the challenge as any browser does) and pass the resulting HTML to `parseListing()` unchanged. Nothing else in the worker knows how the HTML arrived.
+`fetchPerformances()` therefore passes `acceptStatus: () => true` and reads the body itself. This is load-bearing: `safeFetch`'s default only accepts 2xx, so a challenge would resolve to `Err(HttpError)` **before the body was read**, `isChallengePage()` would never run, and the operator would see a generic `HTTP 403` instead of the message the README tells them to look for. Order matters too — the challenge check runs _before_ the status check, since a challenge is itself a non-2xx response.
+
+`isChallengePage()` detects it (`/cdn-cgi/challenge-platform/`, `Just a moment...`) so the run fails with an actionable error instead of a confusing "no feed found". `CHALLENGE_MESSAGE` is shared between that path and `parseListing()`, so every route to a challenge produces the same string. If a plain Worker `fetch` from Cloudflare's edge turns out to be challenged too, the fix is confined to `fetchPerformances()`: fetch the page through **Cloudflare Browser Rendering** (a real Chromium, which runs the challenge as any browser does) and pass the resulting HTML to `parseListing()` unchanged. Nothing else in the worker knows how the HTML arrived.
 
 ## Availability rule (`src/lib/availability.ts`)
 

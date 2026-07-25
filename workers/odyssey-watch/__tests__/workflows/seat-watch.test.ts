@@ -156,7 +156,12 @@ describe('SeatWatchWorkflow', () => {
 	});
 
 	it('fails the run when the listing is behind a challenge', async () => {
-		server.use(http.get(LISTING_PATH, () => HttpResponse.text(CHALLENGE_HTML)));
+		// 403, as a real managed challenge is served — not 200.
+		server.use(
+			http.get(LISTING_PATH, () =>
+				HttpResponse.text(CHALLENGE_HTML, { status: 403 }),
+			),
+		);
 
 		await runWorkflow('run-challenged', 'errored');
 

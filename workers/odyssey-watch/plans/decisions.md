@@ -8,6 +8,14 @@
 
 **Consequences** One HTTP request per run, an exact seat count rather than a three-state label, and no headless browser. The feed is undocumented and could disappear in a TNEW upgrade, so `parseListing()` fails loudly (with a distinct message per failure mode) instead of degrading. Rows are keyed by `searchNames` rather than by column index, so column churn upstream surfaces as a validation error rather than a wrong number.
 
+## 2026-07-25 — Read the body on every status so the challenge is detectable
+
+**Context** Review of #26 caught that the challenge diagnostic this worker is built around could never fire. `safeFetch` defaults to accepting 2xx only, and a Cloudflare managed challenge arrives as a **403** — so it resolved to `Err(HttpError)` before the body was read, `isChallengePage()` never ran, and the run failed with `HTTP 403` rather than the message the README tells the operator to look for. The one test covering it served the interstitial with a 200, which is why CI was green.
+
+**Decision** Pass `acceptStatus: () => true`, read the body in `fetchPerformances()`, then branch: challenge check first, status check second, parse last. Share `CHALLENGE_MESSAGE` between that path and `parseListing()`. Test the challenge at 403, 503 and 200.
+
+**Consequences** The first-deploy verification now produces the signal it documents. `@result/fetch`'s own CLAUDE.md prescribes overriding `acceptStatus` rather than branching on `HttpError` after the fact, so this follows the grain of the library. The cost is that `fetchPerformances` reads and inspects bodies it used to discard, and owns its own HTTP-status error message; in exchange the status appears in that message, which it did not before. General lesson: a test that fakes an error condition with the wrong status code can hide the bug it is meant to catch.
+
 ## 2026-07-25 — Kept plain `fetch` behind a swap seam despite the Cloudflare challenge
 
 **Context** `/imax/Online/*` sits behind a Cloudflare managed challenge: curl gets `403` / `Just a moment…`, while a real browser passes. Whether a Worker `fetch` from Cloudflare's own edge is challenged could not be tested locally (`wrangler` was not authenticated), and spoofing a Chrome `User-Agent` was rejected as evasion rather than a fix.

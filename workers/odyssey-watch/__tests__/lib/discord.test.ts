@@ -105,6 +105,17 @@ describe('postAvailabilityMessage', () => {
 		expect(lines.at(-1)).toBe('…and 5 more screening(s)');
 	});
 
+	it('keeps the embed title within Discord’s 256-character limit', async () => {
+		const read = captureWebhook();
+
+		await postAvailabilityMessage(env, [{ ...limited, title: 'A'.repeat(400) }]);
+
+		// Overshooting would earn a 400 from Discord, failing the run every hour
+		// over a display field.
+		expect(read().embeds[0]!.title).toHaveLength(256);
+		expect(read().embeds[0]!.title.endsWith('…')).toBe(true);
+	});
+
 	it('reports a rejection from Discord', async () => {
 		captureWebhook(400);
 

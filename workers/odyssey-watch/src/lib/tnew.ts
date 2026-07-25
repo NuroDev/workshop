@@ -41,7 +41,13 @@ const USER_AGENT = 'odyssey-watch (Cloudflare Worker; +https://github.com/nurode
 const RawPerformanceSchema = z
 	.object({
 		additional_info: z.string(),
-		availability_num: z.coerce.number().int(),
+		// Not `z.coerce.number()`: `Number('')` and `Number(null)` are both `0`,
+		// which would read as "sold out" instead of failing. TNEW always sends a
+		// digit string, so anything else should be loud.
+		availability_num: z
+			.string()
+			.regex(/^-?\d+$/, 'expected an integer seat count')
+			.transform(Number),
 		availability_status: z.string(),
 		description: z.string(),
 		id: z.string(),
@@ -104,14 +110,21 @@ function extractArrayLiteral(html: string, key: string): string | null {
  * Parses an array literal emitted by TNEW as JSON.
  *
  * The literal is generated JavaScript rather than strict JSON, so a trailing
- * comma before a closing bracket is stripped first.
+ * comma before its closing bracket is stripped first. Only the comma before the
+ * literal's own final `]` is touched: a blanket `/,(\s*])/g` would also reach
+ * inside string values, and since `JSON.parse` would still succeed that would
+ * corrupt a cell silently — the opposite of how the rest of this parser fails.
  */
 function parseArrayLiteral(literal: string): Result<Array<unknown>, Error> {
 	return Result.try({
 		catch: (cause) =>
 			new Error(`malformed TNEW array literal: ${String(cause)}`, { cause }),
 		try: () => {
-			const parsed: unknown = JSON.parse(literal.replace(/,(\s*])/g, '$1'));
+			// `extractArrayLiteral` guarantees the last character is the closing
+			// bracket, and that it sits outside any string.
+			const normalized = `${literal.slice(0, -1).replace(/,\s*$/, '')}]`;
+
+			const parsed: unknown = JSON.parse(normalized);
 			if (!Array.isArray(parsed)) throw new Error('literal is not an array');
 			return parsed;
 		},
@@ -119,7 +132,15 @@ function parseArrayLiteral(literal: string): Result<Array<unknown>, Error> {
 }
 
 /**
- * Whether a response is Cloudflare's bot interstitial rather than the listing.
+ * The message the README and `plans/` tell an operator to look for on the first
+ * deploy, so it must be the error produced by *every* challenge path.
+ */
+const CHALLENGE_MESSAGE =
+	'blocked by a Cloudflare challenge — the listing needs a client that can run the challenge script';
+
+/**
+ * Whether a response body is Cloudflare's bot interstitial rather than the
+ * listing.
  *
  * The BFI ticketing paths sit behind a managed challenge, so a client that
  * cannot run the challenge script gets this page instead of the data. Detecting
@@ -145,12 +166,7 @@ function isChallengePage(html: string): boolean {
  *   page could not be read.
  */
 export function parseListing(html: string): Result<Array<Performance>, Error> {
-	if (isChallengePage(html))
-		return Result.err(
-			new Error(
-				'blocked by a Cloudflare challenge — the listing needs a client that can run the challenge script',
-			),
-		);
+	if (isChallengePage(html)) return Result.err(new Error(CHALLENGE_MESSAGE));
 
 	const namesLiteral = extractArrayLiteral(html, 'searchNames');
 	const resultsLiteral = extractArrayLiteral(html, 'searchResults');
@@ -198,8 +214,13 @@ export function parseListing(html: string): Result<Array<Performance>, Error> {
  * @returns `Ok` with the run's performances, or `Err` describing the failure.
  */
 export async function fetchPerformances(): Promise<Result<Array<Performance>, Error>> {
+	// `acceptStatus` deliberately accepts everything. Cloudflare serves its
+	// challenge with a non-2xx status (403 for a managed challenge), and the
+	// default 2xx-only check would resolve to `HttpError` *without reading the
+	// body* — so the interstitial would never reach `isChallengePage` and the
+	// operator would never see the message the README tells them to look for.
 	const result = await safeFetch(LISTING_URL, {
-		as: 'text',
+		acceptStatus: () => true,
 		headers: {
 			Accept: 'text/html',
 			'User-Agent': USER_AGENT,
@@ -212,5 +233,26 @@ export async function fetchPerformances(): Promise<Result<Array<Performance>, Er
 			}),
 		);
 
-	return parseListing(result.value);
+	const response = result.value;
+
+	const body = await Result.tryPromise({
+		catch: (cause) =>
+			new Error(`BFI listing body could not be read: ${String(cause)}`, { cause }),
+		try: () => response.text(),
+	});
+	if (body.isErr()) return Result.err(body.error);
+
+	// Challenge check comes before the status check: a challenge *is* a non-2xx
+	// response, so testing the status first would bury it under a generic
+	// HTTP error.
+	if (isChallengePage(body.value)) return Result.err(new Error(CHALLENGE_MESSAGE));
+
+	if (!response.ok)
+		return Result.err(
+			new Error(
+				`BFI listing fetch failed: HTTP ${response.status} ${response.statusText}`,
+			),
+		);
+
+	return parseListing(body.value);
 }
