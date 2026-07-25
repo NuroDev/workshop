@@ -3,7 +3,7 @@
 ## 2026-07-19 — User-Agent contact points at a real mailbox
 
 **Context**: The default User-Agent advertised `+https://github.com/valor-gg`, a URL that does not host this project — a dead contact link defeats the purpose of an identifiable scraper UA. The `valo-tui` project's practice (a real, reachable contact so the source site can talk to the operator instead of silently blocking) prompted the audit.
-**Decision**: `DEFAULT_HEADERS` now sends `Mozilla/5.0 (compatible; valor/1.0; +https://github.com/NuroDev/valor)`, pointing at the operator's real repository. The `Mozilla/5.0 (compatible; …)` shape is kept deliberately — VLR.gg has served this client under it since day one, and changing the UA _shape_ (not just the contact) risks different bot handling.
+**Decision**: `DEFAULT_HEADERS` now sends `Mozilla/5.0 (compatible; valor/1.0; +https://github.com/NuroDev)`, pointing at the operator's GitHub profile — a page that is guaranteed to exist regardless of where the code lives. The `Mozilla/5.0 (compatible; …)` shape is kept deliberately — VLR.gg has served this client under it since day one, and changing the UA _shape_ (not just the contact) risks different bot handling.
 **Consequences**: VLR.gg can identify the project and reach the operator through the repo.
 
 ## 2026-05-01 — Adopted plans/ structure
