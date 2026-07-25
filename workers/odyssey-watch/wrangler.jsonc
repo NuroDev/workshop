@@ -1,0 +1,47 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "odyssey-watch",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-06-16",
+	"compatibility_flags": ["nodejs_compat"],
+	"dev": {
+		"generate_types": true,
+	},
+	"kv_namespaces": [
+		{
+			"binding": "SEAT_STATE",
+			// Placeholder — replace with a real namespace id before deploying:
+			// `wrangler kv namespace create SEAT_STATE` (see README).
+			"id": "0000000000000000000000000000000000",
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+	},
+	"secrets": {
+		"required": ["DISCORD_WEBHOOK_URL"],
+	},
+	"vars": {
+		// Prefixed to the notification content. `@here` pings everyone online in
+		// the webhook's channel; `allowed_mentions.parse` is set accordingly in
+		// `src/lib/discord.ts`.
+		"DISCORD_MENTION": "@here",
+	},
+	// No public surface — the workflow is cron-driven and the `fetch` handler
+	// only ever 404s.
+	"workers_dev": false,
+	"workflows": [
+		{
+			"binding": "SEAT_WATCH",
+			"class_name": "SeatWatchWorkflow",
+			"name": "odyssey-watch-seat-watch",
+			"schedules": ["0 * * * *"], // Hourly, on the hour
+		},
+	],
+}

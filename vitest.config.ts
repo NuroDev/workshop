@@ -8,6 +8,7 @@ export default defineConfig({
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',
 			'workers/foundation',
+			'workers/odyssey-watch',
 			'workers/site',
 			'workers/valor',
 		],
