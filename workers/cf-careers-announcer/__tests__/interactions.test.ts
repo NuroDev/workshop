@@ -21,7 +21,7 @@ async function signedRequest(
 		keyPair.privateKey,
 		new TextEncoder().encode(timestamp + body),
 	);
-	return new Request('https://careers-watch.workers.dev/interactions', {
+	return new Request('https://cf-careers-announcer.workers.dev/interactions', {
 		body,
 		headers: {
 			'Content-Type': 'application/json',
@@ -49,7 +49,7 @@ beforeEach(async () => {
 describe('POST /interactions', () => {
 	it('rejects an unsigned request with 401', async () => {
 		const response = await app.fetch(
-			new Request('https://careers-watch.workers.dev/interactions', {
+			new Request('https://cf-careers-announcer.workers.dev/interactions', {
 				body: JSON.stringify({
 					type: 1,
 				}),

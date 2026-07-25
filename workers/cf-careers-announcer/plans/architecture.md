@@ -1,6 +1,6 @@
 # Architecture
 
-**careers-watch** watches Cloudflare's open roles and posts a Discord notification when a new role appears that is both in the **Trust & Safety** department and based in **London**. Each notification is an interactive message with **Open listing** and **Ignore** buttons; Ignore permanently excludes that role.
+**cf-careers-announcer** watches Cloudflare's open roles and posts a Discord notification when a new role appears that is both in the **Trust & Safety** department and based in **London**. Each notification is an interactive message with **Open listing** and **Ignore** buttons; Ignore permanently excludes that role.
 
 ## Two surfaces
 
@@ -67,4 +67,4 @@ The `POST /interactions` route validates the two signature headers (`X-Signature
 
 ## Discord application setup
 
-See [README](../README.md). In short: create a Discord application + bot, copy the public key + bot token, invite the bot to the server, deploy the worker, then set the app's **Interactions Endpoint URL** to `https://careers-watch.<subdomain>.workers.dev/interactions`.
+See [README](../README.md). In short: create a Discord application + bot, copy the public key + bot token, invite the bot to the server, deploy the worker, then set the app's **Interactions Endpoint URL** to `https://cf-careers-announcer.<subdomain>.workers.dev/interactions`.
