@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "careers-watch",
+	"name": "cf-careers-announcer",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-06-16",
 	"compatibility_flags": ["nodejs_compat"],
@@ -30,13 +30,13 @@
 		"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
 	},
 	// `workers.dev` route must stay enabled — Discord posts button clicks to the
-	// `/interactions` endpoint at `https://careers-watch.<subdomain>.workers.dev`.
+	// `/interactions` endpoint at `https://cf-careers-announcer.<subdomain>.workers.dev`.
 	"workers_dev": true,
 	"workflows": [
 		{
 			"binding": "JOB_WATCH",
 			"class_name": "JobWatchWorkflow",
-			"name": "careers-watch-job-watch",
+			"name": "cf-careers-announcer-job-watch",
 			"schedules": ["0 9 * * *"], // Daily at 09:00 UTC
 		},
 	],

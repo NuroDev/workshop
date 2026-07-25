@@ -40,7 +40,7 @@ export default defineConfig(async () => ({
 	},
 	test: {
 		include: ['__tests__/**/*.test.ts'],
-		name: '@workers/careers-watch',
+		name: '@workers/cf-careers-announcer',
 		setupFiles: ['__tests__/setup.ts'],
 	},
 }));
