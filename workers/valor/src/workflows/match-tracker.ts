@@ -9,9 +9,13 @@ import {
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
 import {
+	buildLiveScoreboardEmbed,
+	buildMapCompleteEmbed,
 	buildMatchCompleteEmbed,
 	buildMatchStartEmbed,
+	editDiscordEmbed,
 	sendDiscordEmbed,
+	sendOpsMessage,
 } from '~/utils/discord';
 import {
 	type ActiveRoundInfo,
@@ -22,9 +26,19 @@ import {
 } from '~/utils/match-tracker-helpers';
 
 /**
- * Milliseconds between poll iterations while a match is live
+ * Milliseconds between poll iterations while a match is live.
+ *
+ * 30s keeps start/complete notifications timely while staying polite to
+ * VLR.gg — the site itself doesn't refresh scores meaningfully faster,
+ * and each live tracker sustains this rate for hours.
  */
-const INTERVAL_MS = 15 * 1000;
+const INTERVAL_MS = 30 * 1000;
+
+/**
+ * Upper bound applied to an upstream `Retry-After` before it is used as a
+ * poll delay, so a hostile/buggy header can't stall a tracker for hours.
+ */
+const RETRY_AFTER_CAP_MS = 5 * 60 * 1000;
 
 /**
  * Maximum workflow lifetime in hours before force-stopping
@@ -74,7 +88,9 @@ const RETRY_CONFIG: WorkflowStepConfig = {
 };
 
 type MatchTrackerResult =
+	| { data: Match; status: 'cancelled' }
 	| { data: Match; status: 'complete' }
+	| { data: Match; status: 'forfeited' }
 	| { data: null; status: 'max_poll_overrun' }
 	| { data: null; status: 'stale' };
 
@@ -87,9 +103,34 @@ interface WorkflowParams {
  */
 interface PollState {
 	delayedCalled: boolean;
+	previousActiveMapNumber: number;
 	previousRoundCount: number;
 	previousStatus: MatchStatus;
 	startCalled: boolean;
+	startMessageId: string | null;
+}
+
+/**
+ * Result of a soft fetch: the parsed match, or `null` plus the upstream
+ * `Retry-After` delay (if any) when the fetch failed
+ */
+interface SoftFetchResult {
+	match: Match | null;
+	retryAfterMs: number | null;
+}
+
+/**
+ * HTTP failure from VLR.gg carrying the parsed `Retry-After` delay, so the
+ * poll loop can honour it instead of re-polling on the fixed interval.
+ */
+class VlrHttpError extends Error {
+	constructor(
+		message: string,
+		public readonly retryAfterMs: number | null,
+	) {
+		super(message);
+		this.name = 'VlrHttpError';
+	}
 }
 
 interface HandleUpcomingOptions {
@@ -97,6 +138,21 @@ interface HandleUpcomingOptions {
 	match: Match;
 	step: WorkflowStep;
 	stepName: string;
+}
+
+interface RoundUpdateOptions {
+	match: Match;
+	round: ActiveRoundInfo;
+	startMessageId: string | null;
+	step: WorkflowStep;
+	stepId: string | number;
+}
+
+interface MapCompleteOptions {
+	mapNumber: number;
+	match: Match;
+	step: WorkflowStep;
+	stepId: string | number;
 }
 
 /**
@@ -131,20 +187,33 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 		if (isMatchStale(match, STALE_THRESHOLD_MS)) {
 			console.debug(`${this._tag} Match is stale, cancelling`);
+			await this._notifyOps(step, 'stale-initial', `went stale before tracking`);
 			return { data: null, status: 'stale' };
 		}
 
-		if (match.status === 'completed') {
-			console.debug(`${this._tag} Match already completed`);
+		if (match.status === 'completed' || match.status === 'forfeited') {
+			console.debug(`${this._tag} Match already ${match.status}`);
 			await this._onComplete(step, 'initial', match);
-			return { data: match, status: 'complete' };
+			return {
+				data: match,
+				status: match.status === 'forfeited' ? 'forfeited' : 'complete',
+			};
+		}
+
+		if (match.status === 'cancelled') {
+			console.debug(`${this._tag} Match is cancelled, exiting`);
+			await this._notifyOps(step, 'cancelled-initial', `is cancelled on VLR.gg`);
+			return { data: match, status: 'cancelled' };
 		}
 
 		const state: PollState = {
 			delayedCalled: false,
+			previousActiveMapNumber:
+				match.status === 'live' ? (getActiveRoundInfo(match)?.mapNumber ?? 0) : 0,
 			previousRoundCount: match.status === 'live' ? totalRoundsPlayed(match) : 0,
 			previousStatus: match.status,
 			startCalled: false,
+			startMessageId: null,
 		};
 
 		if (match.status === 'upcoming') {
@@ -157,11 +226,9 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			return this._pollLoop(step, matchId, state);
 		}
 
-		if (match.status === 'live') {
-			console.debug(`${this._tag} Match is already live, starting polling...`);
-			await this._onStart(step, 'initial', match);
-			state.startCalled = true;
-		}
+		console.debug(`${this._tag} Match is already live, starting polling...`);
+		state.startMessageId = await this._onStart(step, 'initial', match);
+		state.startCalled = true;
 
 		return this._pollLoop(step, matchId, state);
 	}
@@ -178,8 +245,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		let consecutiveFailures = 0;
 
 		for (let i = 0; i < MAX_POLL_ITERATIONS; i++) {
-			const latest = await step.do(`fetch-${i}`, RETRY_CONFIG, async () =>
-				this._fetchMatchDataSoft(matchId),
+			const { match: latest, retryAfterMs } = await step.do(
+				`fetch-${i}`,
+				RETRY_CONFIG,
+				async () => this._fetchMatchDataSoft(matchId),
 			);
 
 			if (latest === null) {
@@ -192,10 +261,20 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 					console.warn(
 						`${this._tag} Reached ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures, ending workflow`,
 					);
+					await this._notifyOps(
+						step,
+						`failures-${i}`,
+						`gave up after ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures`,
+					);
 					return { data: null, status: 'max_poll_overrun' };
 				}
 
-				await step.sleep(`poll-${i}`, INTERVAL_MS);
+				// Honour the upstream Retry-After (capped) instead of the
+				// fixed interval when VLR.gg asked us to back off.
+				const backoffMs = retryAfterMs
+					? Math.min(Math.max(retryAfterMs, INTERVAL_MS), RETRY_AFTER_CAP_MS)
+					: INTERVAL_MS;
+				await step.sleep(`poll-${i}`, backoffMs);
 				continue;
 			}
 
@@ -207,6 +286,11 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 			if (isMatchStale(latest, STALE_THRESHOLD_MS)) {
 				console.debug(`${this._tag} Poll ${i} — match is stale, cancelling`);
+				await this._notifyOps(
+					step,
+					`stale-${i}`,
+					`went stale (live >24h past schedule)`,
+				);
 				return { data: null, status: 'stale' };
 			}
 
@@ -215,15 +299,26 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				latest.status === 'live' &&
 				!state.startCalled
 			) {
-				await this._onStart(step, i, latest);
+				state.startMessageId = await this._onStart(step, i, latest);
 				state.startCalled = true;
+				state.previousActiveMapNumber =
+					getActiveRoundInfo(latest)?.mapNumber ?? 0;
 				state.previousRoundCount = totalRoundsPlayed(latest);
 			}
 
-			if (latest.status === 'completed') {
-				console.debug(`${this._tag} Match completed`);
+			if (latest.status === 'completed' || latest.status === 'forfeited') {
+				console.debug(`${this._tag} Match ${latest.status}`);
 				await this._onComplete(step, i, latest);
-				return { data: latest, status: 'complete' };
+				return {
+					data: latest,
+					status: latest.status === 'forfeited' ? 'forfeited' : 'complete',
+				};
+			}
+
+			if (latest.status === 'cancelled') {
+				console.debug(`${this._tag} Match cancelled, exiting`);
+				await this._notifyOps(step, `cancelled-${i}`, `was cancelled on VLR.gg`);
+				return { data: latest, status: 'cancelled' };
 			}
 
 			if (latest.status === 'upcoming') {
@@ -237,13 +332,37 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				continue;
 			}
 
+			const activeRound = getActiveRoundInfo(latest);
+
+			// A new map going active means the previous one finished (the
+			// match-complete branch above already covers the final map).
+			if (
+				activeRound &&
+				state.previousActiveMapNumber > 0 &&
+				activeRound.mapNumber > state.previousActiveMapNumber
+			) {
+				await this._onMapComplete({
+					mapNumber: state.previousActiveMapNumber,
+					match: latest,
+					step,
+					stepId: i,
+				});
+			}
+			if (activeRound) state.previousActiveMapNumber = activeRound.mapNumber;
+
 			const currentRoundCount = totalRoundsPlayed(latest);
 			if (currentRoundCount > state.previousRoundCount) {
-				const activeRound = getActiveRoundInfo(latest);
 				console.debug(
 					`${this._tag} Round update — ${state.previousRoundCount} → ${currentRoundCount}`,
 				);
-				if (activeRound) await this._onRoundUpdate(step, i, activeRound);
+				if (activeRound)
+					await this._onRoundUpdate({
+						match: latest,
+						round: activeRound,
+						startMessageId: state.startMessageId,
+						step,
+						stepId: i,
+					});
 				state.previousRoundCount = currentRoundCount;
 			}
 
@@ -253,6 +372,11 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 		console.debug(
 			`${this._tag} Reached max poll iterations (${MAX_POLL_ITERATIONS}), ending workflow`,
+		);
+		await this._notifyOps(
+			step,
+			'overrun-final',
+			`hit the ${MAX_LIFETIME_HOURS}h lifetime cap while still tracking`,
 		);
 
 		return {
@@ -299,16 +423,23 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Fetches and parses the match, throwing on HTTP or parse failure
+	 * Fetches and parses the match, throwing on HTTP or parse failure.
+	 * HTTP failures throw {@link VlrHttpError} carrying any `Retry-After`.
 	 */
 	private async _fetchMatchData(matchId: number): Promise<Match> {
 		console.debug(`${this._tag} Fetching match`);
 
 		const response = await vlr('/:id', { id: String(matchId) });
-		if (!response.ok)
-			throw new Error(
-				`VLR.gg API error: ${response.status} ${response.statusText}`,
+		if (!response.ok) {
+			const retryAfterSeconds = Number.parseInt(
+				response.headers.get('Retry-After') ?? '',
+				10,
 			);
+			throw new VlrHttpError(
+				`VLR.gg API error: ${response.status} ${response.statusText}`,
+				Number.isNaN(retryAfterSeconds) ? null : retryAfterSeconds * 1000,
+			);
+		}
 
 		const html = await response.text();
 		console.debug(`${this._tag} Received ${html.length} bytes`);
@@ -320,31 +451,40 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Like `_fetchMatchData` but swallows errors and returns `null` instead
+	 * Like `_fetchMatchData` but swallows errors, returning a `null` match
+	 * plus the upstream `Retry-After` delay when one was sent
 	 */
-	private async _fetchMatchDataSoft(matchId: number): Promise<Match | null> {
+	private async _fetchMatchDataSoft(matchId: number): Promise<SoftFetchResult> {
 		try {
-			return await this._fetchMatchData(matchId);
+			return { match: await this._fetchMatchData(matchId), retryAfterMs: null };
 		} catch (err) {
 			console.warn(
 				`${this._tag} Fetch failed (will retry next poll): ${err instanceof Error ? err.message : String(err)}`,
 			);
-			return null;
+			return {
+				match: null,
+				retryAfterMs: err instanceof VlrHttpError ? err.retryAfterMs : null,
+			};
 		}
 	}
 
 	/**
 	 * Posts the match-start embed (with an `@here` ping).
+	 *
+	 * @returns The Discord message id, used to edit the embed in place as
+	 * the match progresses, or `null` when the send failed.
 	 */
 	private async _onStart(
 		step: WorkflowStep,
 		stepId: string | number,
 		match: Match,
-	): Promise<void> {
-		await step.do(`hook-start-${stepId}`, async () => {
+	): Promise<string | null> {
+		return step.do(`hook-start-${stepId}`, async () => {
 			console.debug(`${this._tag} Match started`);
 			const embed = buildMatchStartEmbed(match);
-			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed, { pingHere: true });
+			return sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed, {
+				pingHere: true,
+			});
 		});
 	}
 
@@ -382,19 +522,66 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Log-only round-update hook. Fires once per completed round during live play.
-	 *
-	 * TODO(@ben): wire to a Discord embed once one exists (see plans/roadmap.md).
+	 * Round-update hook. Fires once per completed round during live play and
+	 * edits the match-start message into a live scoreboard (a new message per
+	 * round would spam the channel; an in-place edit keeps one message fresh).
+	 * Falls back to log-only when the start message id is unknown.
 	 */
-	private async _onRoundUpdate(
-		step: WorkflowStep,
-		stepId: string | number,
-		round: ActiveRoundInfo,
-	): Promise<void> {
+	private async _onRoundUpdate({
+		match,
+		round,
+		startMessageId,
+		step,
+		stepId,
+	}: RoundUpdateOptions): Promise<void> {
 		await step.do(`hook-round-${stepId}`, async () => {
 			console.debug(
 				`${this._tag} Round update — map ${round.mapNumber}, round ${round.roundNumber}, total ${round.totalRounds}`,
 			);
+			if (!startMessageId) return;
+
+			const embed = buildLiveScoreboardEmbed(match, round);
+			await editDiscordEmbed(env.DISCORD_WEBHOOK_URL, startMessageId, embed);
+		});
+	}
+
+	/**
+	 * Posts the map-complete embed when a mid-series map finishes (no ping).
+	 * The final map is covered by the match-complete embed instead.
+	 */
+	private async _onMapComplete({
+		mapNumber,
+		match,
+		step,
+		stepId,
+	}: MapCompleteOptions): Promise<void> {
+		await step.do(`hook-map-${stepId}`, async () => {
+			console.debug(`${this._tag} Map ${mapNumber} complete`);
+			const embed = buildMapCompleteEmbed(match, mapNumber);
+			if (!embed) return;
+
+			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
+		});
+	}
+
+	/**
+	 * Posts an abnormal-exit note to the ops webhook when one is configured,
+	 * falling back to a log line. Trackers previously died silently in logs
+	 * (`stale` / `max_poll_overrun` / failure cap); this makes those exits
+	 * visible.
+	 */
+	private async _notifyOps(
+		step: WorkflowStep,
+		stepId: string,
+		summary: string,
+	): Promise<void> {
+		await step.do(`ops-${stepId}`, async () => {
+			const message = `⚠️ Tracker for match ${this.matchId} ${summary} — https://www.vlr.gg/${this.matchId}`;
+			if (env.OPS_WEBHOOK_URL) {
+				await sendOpsMessage(env.OPS_WEBHOOK_URL, message);
+				return;
+			}
+			console.warn(`${this._tag} [ops] ${message}`);
 		});
 	}
 }

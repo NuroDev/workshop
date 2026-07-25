@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-**Valor** is a Cloudflare Worker that tracks VCT (Valorant esports) matches from VLR.gg and posts Discord webhook notifications on match start / complete. It runs entirely from Workflows — an hourly cron-triggered `MatchDiscoveryWorkflow` plus a per-match `MatchTrackerWorkflow`. There is no HTTP surface, no database, and no fetch/scheduled handler.
+**Valor** is a Cloudflare Worker that tracks VCT (Valorant esports) matches from VLR.gg and posts Discord webhook notifications: match start (edited in place into a live scoreboard as rounds complete), per-map summaries, and match complete/forfeit. It runs entirely from Workflows — an hourly cron-triggered `MatchDiscoveryWorkflow` plus a per-match `MatchTrackerWorkflow`. There is no HTTP surface, no database, and no fetch/scheduled handler.
 
 ## Critical rules
 
@@ -38,6 +38,7 @@ wrangler workflows trigger valor-match-discovery
 ## Bindings
 
 - `DISCORD_WEBHOOK_URL` — required secret (`wrangler secret put` in prod, `.dev.vars` locally).
+- `OPS_WEBHOOK_URL` — optional secret for abnormal-exit alerts; typed via `src/env.d.ts` (wrangler `secrets` config can only declare required ones). Falls back to `console.warn` when unset.
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow`; carries the hourly `schedules` cron.
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`.
 

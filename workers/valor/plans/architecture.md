@@ -37,10 +37,12 @@ Key behaviours:
 
 - **Polling loop** uses `step.do(`fetch-${i}`, ...)` and `step.sleep(`poll-${i}`, INTERVAL_MS)` per iteration — step IDs **must stay unique per iteration** or workflow replay breaks. Per-transition step IDs are suffixed `initial` or the iteration index (`hook-start-${i}`, `check-delayed-${i}`, …).
 - **Smart upcoming sleep**: if the match is scheduled in the future, the workflow uses `step.sleepUntil` to skip to the start time rather than busy-polling.
-- **Constants**: 15s poll interval, 6h max lifetime → `MAX_POLL_ITERATIONS = floor((6h) / 15s) = 1440`. The `wrangler.jsonc` workflow `limits.steps` is set to `25000` to comfortably cover this.
+- **Constants**: 30s poll interval, 6h max lifetime → `MAX_POLL_ITERATIONS = floor((6h) / 30s) = 720`. The `wrangler.jsonc` workflow `limits.steps` is set to `25000` to comfortably cover this.
 - **Stale detection**: a `live` match still showing as such >24h after its scheduled start exits with `status: 'stale'`.
-- **Soft fetch**: in-loop fetches use `_fetchMatchDataSoft` which swallows errors. After `MAX_CONSECUTIVE_FAILURES = 5` consecutive null fetches, the workflow exits with `status: 'max_poll_overrun'`.
-- **Transitions**: `_onStart` / `_onComplete` / `_onDelayed` / `_onRoundUpdate` each wrap a `step.do` so they fire **at most once** (round update fires per round). `_onStart`/`_onComplete` post Discord embeds inline (`onStart` `@here`-pings); `_onDelayed`/`_onRoundUpdate` are currently **log-only** (see [roadmap](./roadmap.md)).
+- **Soft fetch**: in-loop fetches use `_fetchMatchDataSoft` which swallows errors and surfaces any upstream `Retry-After` (as `retryAfterMs`); the loop then sleeps `max(Retry-After, interval)` capped at 5 minutes instead of the fixed interval. After `MAX_CONSECUTIVE_FAILURES = 5` consecutive null fetches, the workflow exits with `status: 'max_poll_overrun'`.
+- **Terminal statuses**: the parser now reports `forfeited` and `cancelled`. Forfeited matches post the complete embed (footer "Match Forfeited") and exit `status: 'forfeited'`; cancelled matches exit `status: 'cancelled'` with an ops note and no fan-facing embed.
+- **Transitions**: `_onStart` / `_onComplete` / `_onDelayed` / `_onRoundUpdate` / `_onMapComplete` each wrap a `step.do` so they fire **at most once** (round update fires per round). `_onStart` posts the match-start embed with an `@here` ping and returns the created **message id** (`?wait=true`); `_onRoundUpdate` edits that message in place into a live scoreboard each round (no new messages); `_onMapComplete` posts a map-summary embed when the active map number advances (the final map is covered by `_onComplete` instead); `_onDelayed` is still **log-only** (see [roadmap](./roadmap.md)).
+- **Ops visibility**: abnormal exits (`stale`, `max_poll_overrun`, failure cap, `cancelled`) post a plain-text note to the optional `OPS_WEBHOOK_URL` webhook via `_notifyOps`, falling back to `console.warn` when unset — tracker deaths are no longer silent.
 
 ## Discord embeds
 
@@ -58,6 +60,7 @@ All embeds use the VLR.gg author block (event logo + name), brand colour `0xfe53
 Defined in `wrangler.jsonc`, typed in `worker-configuration.d.ts` (regenerate with `pnpm cf-typegen` after binding changes):
 
 - `DISCORD_WEBHOOK_URL` — required secret (declared under `secrets.required`).
+- `OPS_WEBHOOK_URL` — **optional** secret for abnormal-exit alerts (`_notifyOps` falls back to `console.warn` when unset). Wrangler's `secrets` config only supports `required`, so the optional typing lives in `src/env.d.ts` (merged into the generated `Env`).
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (workflow name `valor-match-discovery`). Carries the hourly `schedules: ["0 * * * *"]` cron; nothing calls the binding directly.
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow` (workflow name `valor-match-tracker`, `limits.steps: 25000`).
 
