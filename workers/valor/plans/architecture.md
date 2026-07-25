@@ -11,7 +11,7 @@ Valor is a Cloudflare Worker that tracks Valorant esports matches from VLR.gg an
 - `src/workflows/match-tracker.ts` — `MatchTrackerWorkflow`, a `WorkflowEntrypoint` that owns the per-match polling state machine and posts the Discord embeds inline. Tuning lives in module-level constants; no factory/options layer.
 - `src/utils/matches.ts` — discovery building blocks: `fetchTierEventNames()` (VCT events allow-set), `selectTrackableMatches()` (fetch + filter the match list to serializable dispatch targets), `dispatchTrackers()` (`env.MATCH_TRACKER.createBatch`, skips targets that already have a running tracker, no-op on an empty set). `scheduleMatches()` is a thin composition of the three.
 - `src/utils/match-tracker-helpers.ts` — pure helpers used by `MatchTrackerWorkflow` (round counting, stale detection, smart upcoming-match sleep).
-- `src/utils/discord.ts` — `buildMatchStartEmbed`, `buildMatchCompleteEmbed`, `sendDiscordEmbed`.
+- `src/utils/discord.ts` — embed builders (`buildMatchStartEmbed`, `buildLiveScoreboardEmbed`, `buildMapCompleteEmbed`, `buildMatchCompleteEmbed`) and webhook transport (`sendDiscordEmbed`, `editDiscordEmbed`, `sendOpsMessage`).
 
 ## Request flow (cron only)
 
@@ -44,12 +44,14 @@ Key behaviours:
 
 ## Discord embeds
 
-Both embeds use the VLR.gg author block (event logo + name), brand colour `0xfe5360`, and link back to the match page.
+All embeds use the VLR.gg author block (event logo + name), brand colour `0xfe5360`, and link back to the match page.
 
-- **Match start** (`buildMatchStartEmbed`): footer "Match Started", fields for best-of, scheduled time (`<t:unix:F>`), a `Stream` link, patch, and a per-map row showing the map name. Sent with `pingHere: true` so the channel `@here`s. The `Stream` field renders the first `twitch.tv` stream from `match.streams` as a markdown link, and is omitted when there is no Twitch stream.
-- **Match complete** (`buildMatchCompleteEmbed`): footer "Match Complete", fields show team scores side-by-side and a per-map row with `13-2`-style scoreline. No ping.
+- **Match start** (`buildMatchStartEmbed`): footer "Match Started", fields for best-of, scheduled time (`<t:unix:F>`), a `Stream` link, patch, a `Map Veto` field (one line per pick/ban/remains action, when the parser found the veto note), and per-map rows showing map names. The `Map N: TBD` rows are suppressed when no map name is known and the veto is present (they carry no information the veto doesn't). Sent with `pingHere: true` so the channel `@here`s. The `Stream` field renders the first `twitch.tv` stream from `match.streams` as a markdown link, and is omitted when there is no Twitch stream.
+- **Live scoreboard** (`buildLiveScoreboardEmbed`): replaces the match-start embed **in place** on every completed round (webhook message edit — a new message per round would spam the channel). Description is the series score using team tags (`**KRX 1 : 0 TS**`), fields are per-played-map scorelines with a 🔴 marker on the live map, footer `Live — Map N, Round M`.
+- **Map complete** (`buildMapCompleteEmbed`): posted as a fresh message when a mid-series map finishes (detected by the active map number advancing). Description lines: map final score, series score, and the map's top performer by ACS (`Top: spidey — 25/10/2 (310 ACS)`). The final map posts no map-complete embed — the match-complete embed covers it. No ping.
+- **Match complete** (`buildMatchCompleteEmbed`): footer "Match Complete" (or "Match Forfeited"), fields show team scores side-by-side and a per-map row with `13-2`-style scoreline. No ping.
 
-`sendDiscordEmbed` POSTs the payload to `DISCORD_WEBHOOK_URL` and logs (does not throw) on non-2xx responses or network failures.
+`sendDiscordEmbed` POSTs the payload to a webhook with `?wait=true` and returns the created message id (`null` on failure); `editDiscordEmbed` PATCHes `<webhook>/messages/<id>` to update an embed in place; `sendOpsMessage` POSTs plain text (used by `_notifyOps`). All three log (do not throw) on non-2xx responses or network failures.
 
 ## Cloudflare bindings
 
