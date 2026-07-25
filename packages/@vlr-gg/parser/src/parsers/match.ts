@@ -1,10 +1,14 @@
 import { Result } from 'better-result';
 import type { Document, Element } from 'domhandler';
 import type {
+	MatchStatus,
+	MatchVetoAction,
+	ParsedMapRound,
 	ParsedMatch,
 	ParsedMatchMap,
 	ParsedMatchStream,
 	ParsedPlayerMapStats,
+	RoundWinMethod,
 	TeamMapScore,
 } from '~/types/match';
 import type { ParsedTeam } from '~/types/team';
@@ -13,6 +17,7 @@ import {
 	getAttribute,
 	getChildren,
 	getText,
+	hasClass,
 	parseHtml,
 	parseIntSafe,
 	parseNumber,
@@ -111,19 +116,18 @@ export function parseMatch(
 			return Result.err(new Error('Could not parse teams from match header'));
 		}
 
-		// Match score - completed matches use winner/loser classes, live matches use plain <span>
-		// elements in team1:team2 order.
+		// Match score — the spans inside the spoiler-hidden div (`sp-hide`,
+		// with an `sp-alt` "vs." sibling for spoiler mode) render in team
+		// order on every match state; completed matches only add winner/loser
+		// classes to whichever side won. Assignment is therefore positional,
+		// which also keeps 0-map walkovers (forfeits) correct.
 		const scoreWinnerEl = querySelector(header, 'span.match-header-vs-score-winner');
-		const scoreLoserEl = querySelector(header, 'span.match-header-vs-score-loser');
-		const scoreWinner = parseIntSafe(getText(scoreWinnerEl));
-		const scoreLoser = parseIntSafe(getText(scoreLoserEl));
+		const hasDecidedScore = parseIntSafe(getText(scoreWinnerEl)) !== undefined;
 
-		// For live matches, scores are plain spans inside the spoiler-hidden
-		// div (`sp-hide`, with an `sp-alt` "vs." sibling for spoiler mode)
 		const vsScore = querySelector(header, 'div.match-header-vs-score');
-		let liveScore1: number | undefined;
-		let liveScore2: number | undefined;
-		if (scoreWinner === undefined && vsScore) {
+		let scoreTeam1: number | undefined;
+		let scoreTeam2: number | undefined;
+		if (vsScore) {
 			const innerScoreDiv = querySelector(vsScore, 'div.match-header-vs-score');
 			const spoilerDiv = innerScoreDiv
 				? querySelector(innerScoreDiv, 'div.sp-hide')
@@ -138,34 +142,30 @@ export function parseMatch(
 						),
 				);
 				if (nonColonSpans.length >= 2) {
-					liveScore1 = parseIntSafe(getText(nonColonSpans[0]));
-					liveScore2 = parseIntSafe(getText(nonColonSpans[1]));
+					scoreTeam1 = parseIntSafe(getText(nonColonSpans[0]));
+					scoreTeam2 = parseIntSafe(getText(nonColonSpans[1]));
 				}
 			}
 		}
 
-		// Determine status from the note
-		const noteElement = querySelector(header, 'div.match-header-vs-note');
-		const noteText = getText(noteElement).toLowerCase().trim();
-		let status: 'upcoming' | 'live' | 'completed' = 'upcoming';
-		if (noteText === 'final' || noteText === 'completed') {
-			status = 'completed';
-		} else if (noteText === 'live') {
-			status = 'live';
-		} else if (scoreWinner !== undefined) {
-			status = 'completed';
-		}
-
-		let scoreTeam1 = liveScore1;
-		let scoreTeam2 = liveScore2;
+		// Status + best-of from the header notes. Note order varies by match
+		// state (completed: ["final", "Bo3"]; upcoming: [countdown, "Bo3"])
+		// and the countdown renders as a <span>, so classify every note by
+		// content instead of trusting position or element tag.
+		const noteTexts = querySelectorAll(header, '.match-header-vs-note').map((el) =>
+			normalizeText(getText(el)),
+		);
+		const { bestOf, status: noteStatus } = classifyMatchNotes(noteTexts);
+		// Winner/loser-classed score spans mean a decided match even when no
+		// status note was recognized.
+		const status: MatchStatus =
+			noteStatus ?? (hasDecidedScore ? 'completed' : 'upcoming');
 
 		// Maps
 		const _mapNavItems = querySelectorAll(doc, 'div.vm-stats-gamesnav-item');
 		const gameElements = querySelectorAll(doc, 'div.vm-stats-game');
 
 		const maps = new Array<ParsedMatchMap>();
-		let team1MapWins = 0;
-		let team2MapWins = 0;
 
 		// Filter out "all" and only get individual map game elements
 		const perMapGames = gameElements.filter((el) => {
@@ -178,47 +178,11 @@ export function parseMatch(
 			if (!gameEl) continue;
 
 			const mapData = parseMapGame({ gameEl, mapNumber: i + 1, team1, team2 });
-			if (!mapData) continue;
-
-			maps.push(mapData);
-
-			// Count map wins
-			if (
-				mapData.team1Score.total !== undefined &&
-				mapData.team2Score.total !== undefined
-			) {
-				if (mapData.team1Score.total > mapData.team2Score.total) {
-					team1MapWins++;
-				} else if (mapData.team2Score.total > mapData.team1Score.total) {
-					team2MapWins++;
-				}
-			}
+			if (mapData) maps.push(mapData);
 		}
 
-		// Now fix the overall score assignment
-		if (scoreWinner !== undefined && scoreLoser !== undefined) {
-			if (team1MapWins >= team2MapWins) {
-				scoreTeam1 = scoreWinner;
-				scoreTeam2 = scoreLoser;
-			} else {
-				scoreTeam1 = scoreLoser;
-				scoreTeam2 = scoreWinner;
-			}
-		}
-
-		// Best of — parse from "bo3"/"bo5" note in header
-		let bestOf: number | undefined;
-		if (vsScore) {
-			const noteEls = querySelectorAll(vsScore, 'div.match-header-vs-note');
-			for (const noteEl of noteEls) {
-				const text = getText(noteEl).trim();
-				const boMatch = text.match(/^bo(\d+)$/i);
-				if (boMatch?.[1]) {
-					bestOf = Number.parseInt(boMatch[1], 10);
-					break;
-				}
-			}
-		}
+		// Team tags (shorts) from the first map that carries them
+		const { team1Tag, team2Tag } = parseTeamTags(perMapGames);
 
 		return Result.ok({
 			bestOf,
@@ -235,12 +199,15 @@ export function parseMatch(
 			team1: {
 				...team1,
 				score: scoreTeam1,
+				tag: team1Tag,
 			},
 			team2: {
 				...team2,
 				score: scoreTeam2,
+				tag: team2Tag,
 			},
 			url: normalizeUrl(`/${matchId}/${slug ?? ''}`) ?? `/${matchId}/${slug ?? ''}`,
+			vetoes: parseMatchVetoes(doc),
 		});
 	} catch (error) {
 		return Result.err(
@@ -316,10 +283,208 @@ export function parseMatchStreams(doc: Document): Array<ParsedMatchStream> {
 }
 
 /**
+ * Classifies the match header vs-notes into a best-of value and a status.
+ *
+ * Note order varies by match state (completed pages render `["final",
+ * "Bo3"]`, upcoming ones `[countdown, "Bo3"]`), so each note is matched
+ * by content: a `BoN` label sets the best-of, and status words are
+ * detected by substring with terminal states taking precedence.
+ *
+ * @param notes - The normalized text of every `.match-header-vs-note` element.
+ *
+ * @returns The best-of value (if any) and the classified status, or a `null`
+ * status when no note is recognizable.
+ */
+export function classifyMatchNotes(notes: Array<string>): {
+	bestOf?: number;
+	status: MatchStatus | null;
+} {
+	let bestOf: number | undefined;
+	for (const note of notes) {
+		const boMatch = note.match(/^bo(\d+)$/i);
+		if (boMatch?.[1]) {
+			bestOf = Number.parseInt(boMatch[1], 10);
+			break;
+		}
+	}
+
+	// "Postponed" is deliberately not terminal: the match keeps its ID and
+	// reschedules, so it stays `upcoming` and pollers pick up the new time.
+	const joined = notes.join(' ').toLowerCase();
+	let status: MatchStatus | null = null;
+	if (joined.includes('forfeit')) {
+		status = 'forfeited';
+	} else if (joined.includes('cancel')) {
+		status = 'cancelled';
+	} else if (joined.includes('final') || joined.includes('complet')) {
+		status = 'completed';
+	} else if (joined.includes('live')) {
+		status = 'live';
+	}
+
+	return {
+		bestOf,
+		status,
+	};
+}
+
+/**
+ * Parses the map veto note into structured actions.
+ *
+ * The note renders as semicolon-separated steps using team shorts, e.g.
+ * `"KRX ban Split; TS pick Haven; Sunset remains"`. Unrecognizable
+ * segments are skipped, and a missing note yields an empty array.
+ *
+ * @param doc - The parsed match detail {@link Document}.
+ *
+ * @returns The veto steps in page order.
+ */
+export function parseMatchVetoes(doc: Document): Array<MatchVetoAction> {
+	const noteEl = querySelector(doc, 'div.match-header-note');
+	if (!noteEl) return [];
+
+	const vetoes = new Array<MatchVetoAction>();
+	for (const segment of getText(noteEl).split(';')) {
+		const part = normalizeText(segment);
+		if (!part) continue;
+
+		const actionMatch = part.match(/^(.+?)\s+(ban|pick)s?\s+(.+)$/i);
+		if (actionMatch?.[1] && actionMatch[2] && actionMatch[3]) {
+			vetoes.push({
+				action: actionMatch[2].toLowerCase() === 'ban' ? 'ban' : 'pick',
+				map: actionMatch[3].trim(),
+				teamShort: actionMatch[1].trim(),
+			});
+			continue;
+		}
+
+		const remainsMatch = part.match(/^(.+?)\s+remains?$/i);
+		if (remainsMatch?.[1]) {
+			vetoes.push({ action: 'remains', map: remainsMatch[1].trim() });
+		}
+	}
+
+	return vetoes;
+}
+
+/**
+ * Maps a round-strip icon filename to a {@link RoundWinMethod}.
+ */
+const ROUND_METHOD_BY_ICON: Record<string, RoundWinMethod> = {
+	boom: 'detonation',
+	defuse: 'defuse',
+	elim: 'elimination',
+	time: 'time',
+};
+
+/**
+ * Parses the completed rounds from a map's `div.vlr-rounds` strip.
+ *
+ * Each round column holds one square per team; the winner's square
+ * carries `mod-win` plus a side class (`mod-t` attack / `mod-ct`
+ * defense) and a win-method icon. Columns without a `mod-win` square
+ * are unplayed (VLR pre-renders the full grid) and are skipped, as is
+ * the header column carrying the team shorts.
+ *
+ * @param gameEl - The `div.vm-stats-game` element for one map.
+ *
+ * @returns The completed rounds in order, or an empty array.
+ */
+export function parseMapRounds(gameEl: Element): Array<ParsedMapRound> {
+	const roundsEl = querySelector(gameEl, 'div.vlr-rounds');
+	if (!roundsEl) return [];
+
+	const rounds = new Array<ParsedMapRound>();
+	for (const col of querySelectorAll(roundsEl, 'div.vlr-rounds-row-col')) {
+		const roundNumber = parseIntSafe(getText(querySelector(col, 'div.rnd-num')));
+		if (roundNumber === undefined) continue;
+
+		const squares = querySelectorAll(col, 'div.rnd-sq');
+		const winnerIndex = squares.findIndex((sq) => hasClass(sq, 'mod-win'));
+		const winnerSquare = winnerIndex === -1 ? undefined : squares[winnerIndex];
+		if (!winnerSquare) continue;
+
+		const side: ParsedMapRound['side'] = hasClass(winnerSquare, 'mod-ct')
+			? 'defense'
+			: 'attack';
+
+		const iconSrc = getAttribute(querySelector(winnerSquare, 'img'), 'src') ?? '';
+		const iconMatch = iconSrc.match(/game\/round\/(\w+)\.webp/);
+		const method = iconMatch?.[1]
+			? (ROUND_METHOD_BY_ICON[iconMatch[1]] ?? null)
+			: null;
+
+		const scoreMatch = getAttribute(col, 'title')?.match(/^(\d+)-(\d+)$/);
+		const score =
+			scoreMatch?.[1] && scoreMatch[2]
+				? {
+						team1: Number.parseInt(scoreMatch[1], 10),
+						team2: Number.parseInt(scoreMatch[2], 10),
+					}
+				: null;
+
+		rounds.push({
+			method,
+			roundNumber,
+			score,
+			side,
+			winner: winnerIndex === 0 ? 'team1' : 'team2',
+		});
+	}
+
+	return rounds;
+}
+
+/**
+ * Extracts both teams' abbreviated names (e.g. `"KRX"`) from the first
+ * map that carries them.
+ *
+ * The round-strip header column (two `.team` cells) is the primary
+ * source; the first scoreboard player tag of each overview table is the
+ * fallback for maps without round data.
+ *
+ * @param gameEls - The per-map `div.vm-stats-game` elements.
+ *
+ * @returns The team tags, or an empty object when no map has them yet.
+ */
+export function parseTeamTags(gameEls: Array<Element>): {
+	team1Tag?: string;
+	team2Tag?: string;
+} {
+	for (const gameEl of gameEls) {
+		const roundsEl = querySelector(gameEl, 'div.vlr-rounds');
+		if (roundsEl) {
+			for (const col of querySelectorAll(roundsEl, 'div.vlr-rounds-row-col')) {
+				const teams = querySelectorAll(col, 'div.team');
+				if (teams.length !== 2) continue;
+
+				const team1Tag = normalizeText(getText(teams[0]));
+				const team2Tag = normalizeText(getText(teams[1]));
+				if (team1Tag && team2Tag) return { team1Tag, team2Tag };
+			}
+		}
+
+		const [table1, table2] = querySelectorAll(gameEl, 'div.ovw-table');
+		if (table1 && table2) {
+			const team1Tag = normalizeText(
+				getText(querySelector(table1, 'div.ovw-player-tag')),
+			);
+			const team2Tag = normalizeText(
+				getText(querySelector(table2, 'div.ovw-player-tag')),
+			);
+			if (team1Tag && team2Tag) return { team1Tag, team2Tag };
+		}
+	}
+
+	return {};
+}
+
+/**
  * Parses a single map's data from a `div.vm-stats-game` element.
  *
  * Extracts map name, duration, team scores (including half-side and
- * overtime breakdowns), and per-player stats from the overview tables.
+ * overtime breakdowns), round-by-round results, and per-player stats
+ * from the overview tables.
  *
  * @param options - The map element, its 1-based map number, and both teams' parsed info.
  *
@@ -437,6 +602,7 @@ export function parseMapGame({
 		mapName,
 		mapNumber,
 		playerStats,
+		rounds: parseMapRounds(gameEl),
 		team1Score,
 		team2Score,
 	};

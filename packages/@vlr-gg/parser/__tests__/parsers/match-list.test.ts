@@ -27,6 +27,7 @@ describe('parseMatchList', () => {
 				name: '2Game Esports',
 				score: 1,
 			},
+			winningTeam: 'team1',
 		});
 		expect(first.url).toContain('/608883/');
 
@@ -66,6 +67,36 @@ describe('parseMatchList', () => {
 				name: 'Azure Dragon Gaming',
 				score: 1,
 			},
+			winningTeam: null,
+		});
+	});
+
+	it('should fall back to completed when a winner is marked but the status text is unusable', () => {
+		const html = `
+			<a href="/700123/team-a-vs-team-b" class="wf-module-item match-item">
+				<div class="match-item-time">3:00 PM</div>
+				<div class="match-item-vs">
+					<div class="match-item-vs-team">
+						<div class="match-item-vs-team-name"><div class="text-of">Team A</div></div>
+						<div class="match-item-vs-team-score">0</div>
+					</div>
+					<div class="match-item-vs-team mod-winner">
+						<div class="match-item-vs-team-name"><div class="text-of">Team B</div></div>
+						<div class="match-item-vs-team-score">2</div>
+					</div>
+				</div>
+			</a>
+		`;
+		const result = parseMatches(html);
+		expect(result.isOk()).toBe(true);
+
+		const [match] = result.unwrap();
+		expect(match).toMatchObject({
+			id: 700123,
+			status: 'completed',
+			team1: { name: 'Team A' },
+			team2: { name: 'Team B' },
+			winningTeam: 'team2',
 		});
 	});
 

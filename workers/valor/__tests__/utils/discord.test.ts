@@ -1,9 +1,12 @@
-import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
+import type { ParsedMatch as Match, ParsedMatchMap } from '@vlr-gg/parser/types';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	buildLiveScoreboardEmbed,
+	buildMapCompleteEmbed,
 	buildMatchCompleteEmbed,
 	buildMatchStartEmbed,
+	editDiscordEmbed,
 	sendDiscordEmbed,
 } from '~/utils/discord';
 
@@ -19,6 +22,7 @@ function createMatch(overrides: Partial<Match> = {}): Match {
 		team1: { id: 10, logo: null, name: 'Team A', score: 0, url: '/team/10' },
 		team2: { id: 20, logo: null, name: 'Team B', score: 0, url: '/team/20' },
 		url: '/match/1/team-a-vs-team-b',
+		vetoes: [],
 		...overrides,
 	};
 }
@@ -69,6 +73,7 @@ describe('buildMatchStartEmbed', () => {
 						mapName: 'Lotus',
 						mapNumber: 1,
 						playerStats: [],
+						rounds: [],
 						team1Score: {},
 						team2Score: {},
 					},
@@ -133,6 +138,7 @@ describe('buildMatchStartEmbed', () => {
 						duration: null,
 						mapNumber: 2,
 						playerStats: [],
+						rounds: [],
 						team1Score: {},
 						team2Score: {},
 					},
@@ -142,6 +148,71 @@ describe('buildMatchStartEmbed', () => {
 		expect(embed.fields).toContainEqual(
 			expect.objectContaining({ name: 'Map 2', value: 'TBD' }),
 		);
+	});
+
+	it('renders the veto as one field with a line per action', () => {
+		const embed = buildMatchStartEmbed(
+			createMatch({
+				vetoes: [
+					{ action: 'ban', map: 'Split', teamShort: 'KRX' },
+					{ action: 'pick', map: 'Haven', teamShort: 'TS' },
+					{ action: 'remains', map: 'Sunset' },
+				],
+			}),
+		);
+
+		expect(embed.fields).toContainEqual(
+			expect.objectContaining({
+				name: 'Map Veto',
+				value: 'KRX ban Split\nTS pick Haven\nSunset remains',
+			}),
+		);
+	});
+
+	it('suppresses "Map N: TBD" fields when the veto is present and no map is named', () => {
+		const embed = buildMatchStartEmbed(
+			createMatch({
+				maps: [
+					{
+						duration: null,
+						mapName: 'TBD',
+						mapNumber: 1,
+						playerStats: [],
+						rounds: [],
+						team1Score: {},
+						team2Score: {},
+					},
+				],
+				vetoes: [{ action: 'ban', map: 'Split', teamShort: 'KRX' }],
+			}),
+		);
+
+		expect(embed.fields?.find((f) => f.name === 'Map 1')).toBeUndefined();
+		expect(embed.fields?.find((f) => f.name === 'Map Veto')).toBeDefined();
+	});
+
+	it('keeps per-map fields alongside the veto once a map name is known', () => {
+		const embed = buildMatchStartEmbed(
+			createMatch({
+				maps: [
+					{
+						duration: null,
+						mapName: 'Haven',
+						mapNumber: 1,
+						playerStats: [],
+						rounds: [],
+						team1Score: {},
+						team2Score: {},
+					},
+				],
+				vetoes: [{ action: 'pick', map: 'Haven', teamShort: 'TS' }],
+			}),
+		);
+
+		expect(embed.fields).toContainEqual(
+			expect.objectContaining({ name: 'Map 1', value: 'Haven' }),
+		);
+		expect(embed.fields?.find((f) => f.name === 'Map Veto')).toBeDefined();
 	});
 });
 
@@ -204,6 +275,157 @@ describe('buildMatchCompleteEmbed', () => {
 
 		expect(embed.fields?.[0]?.value).toBe('0');
 		expect(embed.fields?.[1]?.value).toBe('0');
+	});
+
+	it('sets the footer to "Match Forfeited" for forfeited matches', () => {
+		const embed = buildMatchCompleteEmbed(createMatch({ status: 'forfeited' }));
+		expect(embed.footer?.text).toBe('Match Forfeited');
+	});
+});
+
+function makeMap(overrides: Partial<ParsedMatchMap> = {}): ParsedMatchMap {
+	return {
+		duration: null,
+		mapNumber: 1,
+		playerStats: [],
+		rounds: [],
+		team1Score: {},
+		team2Score: {},
+		...overrides,
+	};
+}
+
+describe('buildLiveScoreboardEmbed', () => {
+	const round = { mapNumber: 2, roundNumber: 5, totalRounds: 27 };
+
+	it('shows the series score using team tags when available', () => {
+		const embed = buildLiveScoreboardEmbed(
+			createMatch({
+				team1: {
+					id: 10,
+					logo: null,
+					name: 'Kiwoom DRX',
+					score: 1,
+					tag: 'KRX',
+					url: '/team/10',
+				},
+				team2: {
+					id: 20,
+					logo: null,
+					name: 'Team Secret',
+					score: 0,
+					tag: 'TS',
+					url: '/team/20',
+				},
+			}),
+			round,
+		);
+
+		expect(embed.description).toBe('**KRX 1 : 0 TS**');
+	});
+
+	it('lists played maps with scores and marks the live one', () => {
+		const embed = buildLiveScoreboardEmbed(
+			createMatch({
+				maps: [
+					makeMap({
+						mapName: 'Ascent',
+						team1Score: { total: 13 },
+						team2Score: { total: 9 },
+					}),
+					makeMap({
+						mapName: 'Bind',
+						mapNumber: 2,
+						team1Score: { total: 3 },
+						team2Score: { total: 2 },
+					}),
+					makeMap({ mapName: 'Haven', mapNumber: 3 }),
+				],
+			}),
+			round,
+		);
+
+		expect(embed.fields).toContainEqual(
+			expect.objectContaining({ name: 'Ascent', value: '13-9' }),
+		);
+		expect(embed.fields).toContainEqual(
+			expect.objectContaining({ name: 'Bind 🔴', value: '3-2' }),
+		);
+		// Unplayed maps stay out of the scoreboard
+		expect(embed.fields?.find((f) => f.name.startsWith('Haven'))).toBeUndefined();
+	});
+
+	it('puts the live map and round in the footer', () => {
+		const embed = buildLiveScoreboardEmbed(createMatch(), round);
+		expect(embed.footer?.text).toBe('Live — Map 2, Round 5');
+	});
+});
+
+describe('buildMapCompleteEmbed', () => {
+	it('summarizes the map score, series score, and top performer', () => {
+		const embed = buildMapCompleteEmbed(
+			createMatch({
+				maps: [
+					makeMap({
+						mapName: 'Ascent',
+						playerStats: [
+							{
+								acs: 310,
+								assists: 2,
+								deaths: 10,
+								kills: 25,
+								playerId: 1,
+								playerName: 'spidey',
+								playerUrl: null,
+								teamId: 20,
+							},
+							{
+								acs: 250,
+								assists: 5,
+								deaths: 14,
+								kills: 18,
+								playerId: 2,
+								playerName: 'sanoj',
+								playerUrl: null,
+								teamId: 10,
+							},
+						],
+						team1Score: { total: 9 },
+						team2Score: { total: 13 },
+					}),
+				],
+				team1: {
+					id: 10,
+					logo: null,
+					name: 'Team A',
+					score: 0,
+					tag: 'A',
+					url: '/team/10',
+				},
+				team2: {
+					id: 20,
+					logo: null,
+					name: 'Team B',
+					score: 1,
+					tag: 'B',
+					url: '/team/20',
+				},
+			}),
+			1,
+		);
+
+		expect(embed?.description).toBe(
+			[
+				'**Ascent** — 9-13',
+				'Series: A 0 : 1 B',
+				'Top: spidey — 25/10/2 (310 ACS)',
+			].join('\n'),
+		);
+		expect(embed?.footer?.text).toBe('Map 1 Complete');
+	});
+
+	it('returns null when the map is not in the parse', () => {
+		expect(buildMapCompleteEmbed(createMatch(), 4)).toBeNull();
 	});
 });
 
@@ -302,5 +524,105 @@ describe('sendDiscordEmbed', () => {
 
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 		expect(errorSpy.mock.calls[0]?.[0]).toContain('429');
+	});
+
+	it('requests `wait=true` and returns the created message id', async () => {
+		let waitParam: string | null = null;
+		server.use(
+			http.post('https://discord.com/api/webhooks/test', ({ request }) => {
+				waitParam = new URL(request.url).searchParams.get('wait');
+				return HttpResponse.json({ id: '123456789' });
+			}),
+		);
+
+		const messageId = await sendDiscordEmbed(
+			'https://discord.com/api/webhooks/test',
+			{
+				title: 'Test',
+			},
+		);
+
+		expect(waitParam).toBe('true');
+		expect(messageId).toBe('123456789');
+	});
+
+	it('returns null when the response has no message id', async () => {
+		server.use(
+			http.post('https://discord.com/api/webhooks/test', () =>
+				HttpResponse.json({}),
+			),
+		);
+
+		const messageId = await sendDiscordEmbed(
+			'https://discord.com/api/webhooks/test',
+			{
+				title: 'Test',
+			},
+		);
+
+		expect(messageId).toBeNull();
+	});
+
+	it('returns null when the send fails', async () => {
+		server.use(
+			http.post('https://discord.com/api/webhooks/test', () =>
+				HttpResponse.text('nope', { status: 500 }),
+			),
+		);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		const messageId = await sendDiscordEmbed(
+			'https://discord.com/api/webhooks/test',
+			{
+				title: 'Test',
+			},
+		);
+
+		expect(messageId).toBeNull();
+	});
+});
+
+describe('editDiscordEmbed', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('PATCHes the embed to the message endpoint', async () => {
+		let captured: { body: unknown; method: string } | null = null;
+		server.use(
+			http.patch(
+				'https://discord.com/api/webhooks/test/messages/123456789',
+				async ({ request }) => {
+					captured = {
+						body: await request.json(),
+						method: request.method,
+					};
+					return HttpResponse.json({ id: '123456789' });
+				},
+			),
+		);
+
+		await editDiscordEmbed('https://discord.com/api/webhooks/test', '123456789', {
+			title: 'Updated',
+		});
+
+		expect(captured).toEqual({
+			body: { embeds: [{ title: 'Updated' }] },
+			method: 'PATCH',
+		});
+	});
+
+	it('logs an error when the edit fails', async () => {
+		server.use(
+			http.patch('https://discord.com/api/webhooks/test/messages/123456789', () =>
+				HttpResponse.text('gone', { status: 404, statusText: 'Not Found' }),
+			),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await editDiscordEmbed('https://discord.com/api/webhooks/test', '123456789', {});
+
+		expect(errorSpy).toHaveBeenCalledTimes(1);
+		expect(errorSpy.mock.calls[0]?.[0]).toContain('404');
 	});
 });

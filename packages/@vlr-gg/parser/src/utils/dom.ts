@@ -204,6 +204,24 @@ export function getAttribute(
 }
 
 /**
+ * Checks whether an element's class list contains a class name.
+ *
+ * Matches whole class names only (`mod-win` does not match
+ * `mod-winner`). Returns `false` for `null`/`undefined` input.
+ *
+ * @param node - The node to check.
+ * @param className - The exact class name to look for.
+ *
+ * @returns `true` if the class is present.
+ */
+export function hasClass(node: AnyNode | null | undefined, className: string): boolean {
+	if (!node) return false;
+	const classAttr = getAttribute(node, 'class');
+	if (!classAttr) return false;
+	return classAttr.split(/\s+/).includes(className);
+}
+
+/**
  * Gets the direct children of a node that are elements.
  *
  * Filters out text nodes, comments, and other non-element children.
