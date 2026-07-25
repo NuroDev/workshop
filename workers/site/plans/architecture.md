@@ -1,6 +1,6 @@
 # Architecture
 
-Personal portfolio/blog site for `nuro.dev`, built with Astro 6 + Preact + TailwindCSS v4 and deployed as a Cloudflare Worker via the Astro Cloudflare adapter.
+Personal portfolio/blog site for `nuro.dev`, built with Astro 7 + Preact + TailwindCSS v4 and deployed as a Cloudflare Worker via the Astro Cloudflare adapter.
 
 ## Rendering model
 
