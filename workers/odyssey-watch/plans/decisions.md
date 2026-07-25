@@ -26,7 +26,7 @@
 
 ## 2026-07-25 — Availability state is an overwritten snapshot, not a growing "seen" set
 
-**Context** careers-watch stores `seen-job-ids` as a union that only grows, because a job posting is announced once and never again. Seats behave differently: a screening can sell out and reopen repeatedly as tickets are returned or holds are released.
+**Context** cf-careers-announcer stores `seen-job-ids` as a union that only grows, because a job posting is announced once and never again. Seats behave differently: a screening can sell out and reopen repeatedly as tickets are returned or holds are released.
 
 **Decision** Store a single key, `available-performance-ids`, and **overwrite** it each run with the ids that are available right now. Announce any performance that is available and absent from the previous snapshot.
 
@@ -34,7 +34,7 @@
 
 ## 2026-07-25 — Notify before persisting, and fail the step if Discord rejects
 
-**Context** careers-watch logs Discord failures rather than throwing, because it posts one message per role and a retry would re-post the others. This worker posts a single message per run, and missing an alert defeats its purpose.
+**Context** cf-careers-announcer logs Discord failures rather than throwing, because it posts one message per role and a retry would re-post the others. This worker posts a single message per run, and missing an alert defeats its purpose.
 
 **Decision** `postAvailabilityMessage` returns a `Result`; the `notify` step throws on `Err`, and `save-available` runs only after it succeeds.
 
@@ -42,8 +42,8 @@
 
 ## 2026-07-25 — Webhook delivery, no bot and no public route
 
-**Context** careers-watch needs a Discord application: its `Ignore` button posts interactions back to a `/interactions` endpoint, which forces a bot token, an Ed25519 signature check, and a `workers.dev` route. This watcher only needs to say "seats are available, go book".
+**Context** cf-careers-announcer needs a Discord application: its `Ignore` button posts interactions back to a `/interactions` endpoint, which forces a bot token, an Ed25519 signature check, and a `workers.dev` route. This watcher only needs to say "seats are available, go book".
 
 **Decision** Deliver through an incoming webhook (`DISCORD_WEBHOOK_URL`), with `@here` supplied by the `DISCORD_MENTION` var. Set `workers_dev: false` and have the `fetch` handler return 404 for everything.
 
-**Consequences** One secret, no Discord application, no signature verification, no reachable surface to secure. Buttons and message editing are off the table; adding either later would mean introducing an application and an interactions endpoint, at which point careers-watch is the template.
+**Consequences** One secret, no Discord application, no signature verification, no reachable surface to secure. Buttons and message editing are off the table; adding either later would mean introducing an application and an interactions endpoint, at which point cf-careers-announcer is the template.

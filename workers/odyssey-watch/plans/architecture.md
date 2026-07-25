@@ -8,7 +8,7 @@
 | --------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------- |
 | `SeatWatchWorkflow` (`src/workflows/seat-watch.ts`) | Cron `schedules: ["0 * * * *"]` on the `SEAT_WATCH` binding | Read the run's live seat counts, announce anything newly bookable |
 
-`src/index.ts` exports the workflow class (for the binding) plus a `fetch` handler that only ever 404s. `workers_dev` is off: unlike careers-watch there are no Discord interactions to receive, so the worker has no public surface. The handler exists solely because a Worker needs one.
+`src/index.ts` exports the workflow class (for the binding) plus a `fetch` handler that only ever 404s. `workers_dev` is off: unlike cf-careers-announcer there are no Discord interactions to receive, so the worker has no public surface. The handler exists solely because a Worker needs one.
 
 ## Data source
 
@@ -53,7 +53,7 @@ The `/imax/Online/*` paths sit behind a **Cloudflare managed challenge**. A clie
 
 A single key, `available-performance-ids` (`src/lib/state.ts`), holding a JSON array of the performance ids that had seats on the previous run.
 
-It is a **snapshot, overwritten every run** — deliberately unlike careers-watch's monotonic `seen-job-ids` union. A performance that sells out drops out of the snapshot, so if seats reappear later it is announced again, which is exactly the event worth knowing about. A missing or malformed value reads as an empty set, so a first run is never an error.
+It is a **snapshot, overwritten every run** — deliberately unlike cf-careers-announcer's monotonic `seen-job-ids` union. A performance that sells out drops out of the snapshot, so if seats reappear later it is announced again, which is exactly the event worth knowing about. A missing or malformed value reads as an empty set, so a first run is never an error.
 
 A brand-new date going on sale needs no special handling: its id is absent from the snapshot, so the same rule announces it.
 
