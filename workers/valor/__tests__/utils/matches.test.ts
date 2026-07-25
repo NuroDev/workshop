@@ -176,6 +176,179 @@ describe('scheduleMatches', () => {
 		]);
 	});
 
+	it('re-seeds a dead tracker under a suffixed id', async () => {
+		const handler = spyCreateBatch();
+		vi.spyOn(env.MATCH_TRACKER, 'get').mockImplementation(async (id) => {
+			if (id === 'match-700')
+				return {
+					status: async () => ({ status: 'errored' }),
+				} as unknown as Awaited<ReturnType<typeof env.MATCH_TRACKER.get>>;
+			throw new Error('instance.not_found');
+		});
+		server.use(
+			http.get('https://www.vlr.gg/events', () =>
+				HttpResponse.html(
+					eventsHtml([
+						{
+							id: 1,
+							slug: 'a',
+							status: 'ongoing',
+							title: 'VCT 2026: Masters',
+						},
+					]),
+				),
+			),
+			http.get('https://www.vlr.gg/matches', () =>
+				HttpResponse.html(
+					matchesHtml([
+						{
+							eventName: 'VCT 2026: Masters',
+							id: 700,
+							status: 'live',
+							team1: 'A',
+							team2: 'B',
+						},
+					]),
+				),
+			),
+		);
+
+		await scheduleMatches();
+
+		expect(handler).toHaveBeenCalledWith([
+			{ id: 'match-700-r1', params: { matchId: 700 } },
+		]);
+	});
+
+	it('does not re-seed when a previous re-seed is still running', async () => {
+		const handler = spyCreateBatch();
+		vi.spyOn(env.MATCH_TRACKER, 'get').mockImplementation(async (id) => {
+			const statuses: Record<string, string> = {
+				'match-700': 'errored',
+				'match-700-r1': 'running',
+			};
+			const status = statuses[String(id)];
+			if (!status) throw new Error('instance.not_found');
+			return {
+				status: async () => ({ status }),
+			} as unknown as Awaited<ReturnType<typeof env.MATCH_TRACKER.get>>;
+		});
+		server.use(
+			http.get('https://www.vlr.gg/events', () =>
+				HttpResponse.html(
+					eventsHtml([
+						{
+							id: 1,
+							slug: 'a',
+							status: 'ongoing',
+							title: 'VCT 2026: Masters',
+						},
+					]),
+				),
+			),
+			http.get('https://www.vlr.gg/matches', () =>
+				HttpResponse.html(
+					matchesHtml([
+						{
+							eventName: 'VCT 2026: Masters',
+							id: 700,
+							status: 'live',
+							team1: 'A',
+							team2: 'B',
+						},
+					]),
+				),
+			),
+		);
+
+		await scheduleMatches();
+
+		expect(handler).not.toHaveBeenCalled();
+	});
+
+	it('gives up re-seeding after every slot has died', async () => {
+		const handler = spyCreateBatch();
+		vi.spyOn(env.MATCH_TRACKER, 'get').mockImplementation(
+			async () =>
+				({
+					status: async () => ({ status: 'errored' }),
+				}) as unknown as Awaited<ReturnType<typeof env.MATCH_TRACKER.get>>,
+		);
+		server.use(
+			http.get('https://www.vlr.gg/events', () =>
+				HttpResponse.html(
+					eventsHtml([
+						{
+							id: 1,
+							slug: 'a',
+							status: 'ongoing',
+							title: 'VCT 2026: Masters',
+						},
+					]),
+				),
+			),
+			http.get('https://www.vlr.gg/matches', () =>
+				HttpResponse.html(
+					matchesHtml([
+						{
+							eventName: 'VCT 2026: Masters',
+							id: 700,
+							status: 'live',
+							team1: 'A',
+							team2: 'B',
+						},
+					]),
+				),
+			),
+		);
+
+		await scheduleMatches();
+
+		expect(handler).not.toHaveBeenCalled();
+	});
+
+	it('skips matches whose tracker already finished', async () => {
+		const handler = spyCreateBatch();
+		vi.spyOn(env.MATCH_TRACKER, 'get').mockImplementation(async (id) => {
+			if (id === 'match-700')
+				return {
+					status: async () => ({ status: 'complete' }),
+				} as unknown as Awaited<ReturnType<typeof env.MATCH_TRACKER.get>>;
+			throw new Error('instance.not_found');
+		});
+		server.use(
+			http.get('https://www.vlr.gg/events', () =>
+				HttpResponse.html(
+					eventsHtml([
+						{
+							id: 1,
+							slug: 'a',
+							status: 'ongoing',
+							title: 'VCT 2026: Masters',
+						},
+					]),
+				),
+			),
+			http.get('https://www.vlr.gg/matches', () =>
+				HttpResponse.html(
+					matchesHtml([
+						{
+							eventName: 'VCT 2026: Masters',
+							id: 700,
+							status: 'live',
+							team1: 'A',
+							team2: 'B',
+						},
+					]),
+				),
+			),
+		);
+
+		await scheduleMatches();
+
+		expect(handler).not.toHaveBeenCalled();
+	});
+
 	it('drops matches with a TBD team', async () => {
 		const handler = spyCreateBatch();
 		server.use(

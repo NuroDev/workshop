@@ -18,6 +18,16 @@
 **Decision**: Forfeited matches post the complete embed (footer "Match Forfeited") and exit `'forfeited'`; cancelled matches exit `'cancelled'` with no fan-facing embed. `_notifyOps` posts a plain-text note to the optional `OPS_WEBHOOK_URL` secret on every abnormal exit, falling back to `console.warn`; wrangler's `secrets` config only supports `required`, so the optional binding is typed via declaration merging in `src/env.d.ts`.
 **Consequences**: Cancelled/forfeited matches release their trackers immediately. Ops alerts require setting the secret in prod; until then they land in logs.
 
+## 2026-07-19 — Discovery re-seeds dead trackers under suffixed ids
+
+**Context**: `dispatchTrackers` skipped any match whose instance id already existed, so a tracker that crashed mid-match was never replaced and the match went untracked until it ended (a `plans/roadmap.md` open question). Workflow instance ids are permanent, so the original id cannot be reused for a fresh run.
+**Decision**: `resolveTrackerId` probes `match-<id>`, `-r1`, `-r2` (`MAX_TRACKER_SEEDS = 3`): the first free slot is dispatched, probing continues past dead (errored/terminated) instances, and any active or _finished_ instance skips the match. `getTrackerState` treats an unreadable status as active rather than risk a duplicate tracker.
+**Consequences**: A crashed tracker is picked up on the next hourly discovery run. A crash-looping match re-seeds at most twice more, then gives up loudly. Finished-but-unsuccessful trackers (`stale`/overrun output on a `complete` instance) are still not re-seeded — kept as an open question.
+
+**Context**: `selectTrackableMatches` keeps `status === 'live'` as well as `'upcoming'` (so a match first observed while already live still gets a tracker — `MatchTrackerWorkflow.run` handles a `live` seed). But a `MatchTrackerWorkflow` runs up to 6h, so a match still live across an hourly discovery boundary is re-selected with the same `match-<id>`. `createBatch` throws on a duplicate id and, being a batch, takes the whole call down — so genuinely new matches in the same run also fail to dispatch. Because `dispatch-trackers` is a retrying workflow step, that burned the retries and errored the discovery run every hour while any tracked match was live.
+**Decision**: `dispatchTrackers` filters out targets that already have a running instance (via `env.MATCH_TRACKER.get(id)`, which rejects when unknown) before calling `createBatch`. Seed-on-live is preserved for genuinely new live matches; already-tracked matches are skipped rather than re-dispatched.
+**Consequences**: Discovery no longer errors on the expected "already tracked" condition. A tracker that died/errored is **not** auto-recovered (its instance id still exists, so it's skipped) — left as an open question in `plans/roadmap.md` if recovery is wanted later.
+
 ## 2026-06-18 — Discovery runs as a cron-triggered Workflow
 
 **Context**: Hourly discovery ran in a plain `scheduled` handler (`ScheduleController.task` from `@workers/utils`). A `scheduled` handler does **not** retry, so a VLR.gg outage at the top of the hour silently dropped that hour's discovery — a match starting before the next tick could miss its `onStart` ping. Cloudflare shipped cron Workflows on 2026-06-02 (`schedules` on a Workflow binding).

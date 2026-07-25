@@ -24,4 +24,5 @@
 
 - Should `MAX_CONSECUTIVE_FAILURES = 5` be lower for live matches so dead webhooks abort faster?
 - Is the 6h `MAX_POLL_ITERATIONS` ceiling enough for long bo5s with extended pauses?
+- Re-seeding only covers **dead** (errored/terminated) trackers. A tracker that _finished_ with `stale`/`max_poll_overrun` output leaves a `complete` instance, so its match is never re-tracked — same for a postponed match whose tracker exited before the reschedule. Worth inspecting the finished instance's output status in `resolveTrackerId`?
 - Discord rate limits on the per-round scoreboard edit (one PATCH per completed round, ~every 1–2 min per live match) look comfortably inside webhook limits — verify during the first live bo5.
