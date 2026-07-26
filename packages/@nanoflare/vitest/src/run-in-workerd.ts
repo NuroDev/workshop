@@ -1,11 +1,23 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { bundleWorker } from '@nanoflare/bundle';
 import { serve } from '@nanoflare/runtime';
 import { Result, TaggedError } from 'better-result';
 
-import { createHarnessSource, type HarnessRunResult } from './runner-harness';
+import { resolveHarnessPath, TEST_FILE_SPECIFIER } from './harness-path';
+
+/** Result of a single test, flattened out of the runner's task tree. */
+export interface HarnessTestResult {
+	/** Failure message, when the test did not pass. */
+	error?: string;
+	/** Full name including enclosing suites, e.g. `math > adds up`. */
+	name: string;
+	state: string;
+}
+
+export interface HarnessRunResult {
+	results: Array<HarnessTestResult>;
+}
 
 /** Running a test file inside workerd failed before any test could report. */
 export class TestRunError extends TaggedError('TestRunError')<{
@@ -47,63 +59,44 @@ export async function runTestFileInWorkerd(
 	const cwd = options.cwd ?? process.cwd();
 	const testFilePath = fileURLToPath(new URL(options.entry, pathToFileURL(`${cwd}/`)));
 
-	// The harness entry lives beside this package so `@vitest/runner` resolves
-	// from our own dependencies rather than the user's project, while the test
-	// file (imported by absolute path) still resolves its own imports.
-	const harnessDir = await Result.tryPromise({
-		catch: (cause) => new TestRunError({ cause, stage: 'preparing harness' }),
-		try: () => mkdtemp(fileURLToPath(new URL('../.harness-', import.meta.url))),
+	// One bundle for harness + test file, so there is exactly one
+	// `@vitest/runner` instance and the collector state is shared. The harness
+	// is bundled from this package so `@vitest/runner` resolves from our own
+	// dependencies, while the test file is injected by alias.
+	const bundled = await bundleWorker({
+		alias: { [TEST_FILE_SPECIFIER]: testFilePath },
+		cwd,
+		entry: resolveHarnessPath(),
 	});
-	if (Result.isError(harnessDir)) return Result.err(harnessDir.error);
+	if (Result.isError(bundled)) {
+		return Result.err(new TestRunError({ cause: bundled.error, stage: 'bundling' }));
+	}
+
+	const started = await serve({
+		onStderrLine: () => {},
+		onStdoutLine: () => {},
+		workers: [
+			{
+				compatibilityFlags: options.compatibilityFlags ?? ['nodejs_compat'],
+				name: 'nanoflare:test-runner',
+				source: bundled.value,
+			},
+		],
+	});
+	if (Result.isError(started)) {
+		return Result.err(new TestRunError({ cause: started.error, stage: 'startup' }));
+	}
+	const runtime = started.value;
 
 	try {
-		const harnessPath = `${harnessDir.value}/harness.mjs`;
-		const written = await Result.tryPromise({
-			catch: (cause) => new TestRunError({ cause, stage: 'preparing harness' }),
-			try: () => writeFile(harnessPath, createHarnessSource(testFilePath), 'utf8'),
+		return await Result.tryPromise({
+			catch: (cause) => new TestRunError({ cause, stage: 'collecting results' }),
+			try: async () => {
+				const response = await fetch(runtime.url);
+				return (await response.json()) as HarnessRunResult;
+			},
 		});
-		if (Result.isError(written)) return Result.err(written.error);
-
-		// One bundle for harness + test file, so there is exactly one
-		// `@vitest/runner` instance and the collector state is shared.
-		const bundled = await bundleWorker({ cwd, entry: harnessPath });
-		if (Result.isError(bundled)) {
-			return Result.err(
-				new TestRunError({ cause: bundled.error, stage: 'bundling' }),
-			);
-		}
-
-		const started = await serve({
-			onStderrLine: () => {},
-			onStdoutLine: () => {},
-			workers: [
-				{
-					compatibilityFlags: options.compatibilityFlags ?? ['nodejs_compat'],
-					name: 'nanoflare:test-runner',
-					source: bundled.value,
-				},
-			],
-		});
-		if (Result.isError(started)) {
-			return Result.err(
-				new TestRunError({ cause: started.error, stage: 'startup' }),
-			);
-		}
-		const runtime = started.value;
-
-		try {
-			return await Result.tryPromise({
-				catch: (cause) =>
-					new TestRunError({ cause, stage: 'collecting results' }),
-				try: async () => {
-					const response = await fetch(runtime.url);
-					return (await response.json()) as HarnessRunResult;
-				},
-			});
-		} finally {
-			await runtime.dispose();
-		}
 	} finally {
-		await rm(harnessDir.value, { force: true, recursive: true }).catch(() => {});
+		await runtime.dispose();
 	}
 }

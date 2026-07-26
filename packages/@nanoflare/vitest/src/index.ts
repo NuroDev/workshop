@@ -1,9 +1,7 @@
+export { resolveHarnessPath, TEST_FILE_SPECIFIER } from './harness-path';
 export {
-	createHarnessSource,
 	type HarnessRunResult,
 	type HarnessTestResult,
-} from './runner-harness';
-export {
 	type RunTestFileOptions,
 	runTestFileInWorkerd,
 	TestRunError,
