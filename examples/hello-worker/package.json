@@ -13,6 +13,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
+		"better-result": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

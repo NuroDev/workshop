@@ -1,5 +1,6 @@
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { Result } from 'better-result';
 import type { Plugin } from 'rolldown';
 
 import { bundleWorker } from './bundle';
@@ -29,15 +30,20 @@ export function workerSource(): Plugin {
 			if (!id.endsWith(WORKER_SOURCE_SUFFIX)) return null;
 			const entry = id.slice(0, -WORKER_SOURCE_SUFFIX.length);
 			const bundled = await bundleWorker({ entry });
-			if (bundled.isErr()) throw bundled.error;
+			if (Result.isError(bundled)) throw bundled.error;
 			return `export default ${JSON.stringify(bundled.value)};`;
 		},
 		name: 'nanoflare:worker-source',
-		resolveId: (source, importer) => {
+		resolveId: async function (source, importer) {
 			if (!source.endsWith(WORKER_SOURCE_SUFFIX)) return null;
 			const specifier = source.slice(0, -WORKER_SOURCE_SUFFIX.length);
-			// Resolve relative to the importer so the nested bundle gets an
-			// absolute entry path, independent of the build's cwd.
+			// Defer to the bundler's own resolution so bare package specifiers
+			// (`@nanoflare/worker-entry`) go through the exports map, exactly
+			// like relative paths do.
+			const resolved = await this.resolve(specifier, importer, { skipSelf: true });
+			if (resolved !== null) return `${resolved.id}${WORKER_SOURCE_SUFFIX}`;
+			// Fall back to URL resolution for relative paths the resolver
+			// declined (e.g. an extensionless entry outside the module graph).
 			const base =
 				importer === undefined
 					? pathToFileURL(`${process.cwd()}/`)

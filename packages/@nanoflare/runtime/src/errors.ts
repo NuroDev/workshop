@@ -88,10 +88,35 @@ export class WorkerdConfigError extends TaggedError('WorkerdConfigError')<{
 	}
 }
 
-/** Union of every failure mode of {@link WorkerdRuntime.start}. */
-export type WorkerdError =
+/** No socket with the requested name is listening. */
+export class WorkerdSocketNotFoundError extends TaggedError(
+	'WorkerdSocketNotFoundError',
+)<{
+	knownSockets: Array<string>;
+	message: string;
+	socketName: string;
+}>() {
+	constructor(args: { knownSockets: Array<string>; socketName: string }) {
+		super({
+			knownSockets: args.knownSockets,
+			message: `No socket named "${args.socketName}" is listening. Known sockets: ${
+				args.knownSockets.join(', ') || '(none)'
+			}.`,
+			socketName: args.socketName,
+		});
+	}
+}
+
+/**
+ * Failure modes of {@link WorkerdRuntime.start} specifically. Kept separate
+ * from {@link WorkerdError} so exhaustive matching on `start()` has no
+ * provably dead branches.
+ */
+export type WorkerdStartError =
 	| WorkerdAddressInUseError
-	| WorkerdConfigError
 	| WorkerdResolveError
 	| WorkerdSpawnError
 	| WorkerdStartupError;
+
+/** Every failure mode of the runtime, including config composition in `serve`. */
+export type WorkerdError = WorkerdConfigError | WorkerdStartError;

@@ -1,14 +1,33 @@
-import bundledEntryWorker from './workers/entry.worker.ts?worker-source';
-
 /**
- * Name of the service binding through which the entry worker reaches the
- * user's worker.
+ * The dev-server entry worker: sits in front of the user's worker inside
+ * workerd, proxies every request through the `USER` service binding, and logs
+ * one `METHOD /path status (ms)` line per request.
+ *
+ * This package **is** the worker — its default export is a workerd module, not
+ * a string. Consumers that need it as already-bundled source import it through
+ * `@nanoflare/bundle`'s plugin:
+ *
+ * ```ts
+ * import entrySource from '@nanoflare/worker-entry?worker-source';
+ * ```
+ *
+ * Only handlers may be exported from this module at runtime (workerd reads
+ * named exports as entrypoints); the binding name lives in `./binding`.
  */
-export const USER_SERVICE_BINDING = 'USER';
 
-/**
- * Bundled source of the entry worker, ready to pass to `@nanoflare/runtime`
- * as a `WorkerSource`. Authored as real TypeScript in
- * `src/workers/entry.worker.ts` and inlined at build time.
- */
-export const entryWorkerSource: string = bundledEntryWorker;
+/** The subset of `env` this worker needs. */
+export interface EntryEnv {
+	USER: { fetch(request: Request): Promise<Response> };
+}
+
+export default {
+	async fetch(request: Request, env: EntryEnv): Promise<Response> {
+		const started = Date.now();
+		const response = await env.USER.fetch(request);
+		const { pathname } = new URL(request.url);
+		console.log(
+			`${request.method} ${pathname} ${response.status} (${Date.now() - started}ms)`,
+		);
+		return response;
+	},
+};

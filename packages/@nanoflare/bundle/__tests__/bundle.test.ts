@@ -58,7 +58,10 @@ describe('bundleWorker', () => {
 			'index.ts': 'export default { fetch: () => new Response("x") };',
 		});
 
-		await bundleWorker({ cwd: dir, entry: 'index.ts' });
+		const result = await bundleWorker({ cwd: dir, entry: 'index.ts' });
+		// Assert success: a failed bundle also writes nothing, so without this
+		// the test would pass for the wrong reason.
+		expect(Result.isOk(result), JSON.stringify(result)).toBe(true);
 
 		const { readdir } = await import('node:fs/promises');
 		expect((await readdir(dir)).sort()).toStrictEqual(['index.ts']);

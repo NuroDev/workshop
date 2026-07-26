@@ -8,6 +8,7 @@
 	"type": "module",
 	"exports": {
 		".": "./dist/index.mjs",
+		"./binding": "./dist/binding.mjs",
 		"./package.json": "./package.json"
 	},
 	"scripts": {
@@ -19,7 +20,6 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
-		"@nanoflare/bundle": "workspace:*",
 		"@types/node": "catalog:",
 		"@vitest/coverage-v8": "catalog:",
 		"tsdown": "catalog:",

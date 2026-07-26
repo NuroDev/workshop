@@ -75,7 +75,12 @@ export const dev = defineCommand({
 		}
 
 		const shutdown = (): void => {
-			void server.value.dispose().then(() => process.exit(0));
+			// Exit even if disposal fails, so Ctrl-C never leaves a process
+			// holding the port.
+			void server.value.dispose().then(
+				() => process.exit(0),
+				() => process.exit(1),
+			);
 		};
 		process.once('SIGINT', shutdown);
 		process.once('SIGTERM', shutdown);

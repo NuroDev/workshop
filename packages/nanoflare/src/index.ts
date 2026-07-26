@@ -28,7 +28,9 @@ export {
 	WorkerdResolveError,
 	WorkerdRuntime,
 	type WorkerdRuntimeOptions,
+	WorkerdSocketNotFoundError,
 	WorkerdSpawnError,
+	type WorkerdStartError,
 	WorkerdStartupError,
 	type WorkerdWorker,
 } from '@nanoflare/runtime';

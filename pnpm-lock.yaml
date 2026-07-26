@@ -129,6 +129,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.1.1
+      better-result:
+        specifier: 'catalog:'
+        version: 2.10.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -290,9 +293,6 @@ importers:
 
   packages/@nanoflare/worker-entry:
     devDependencies:
-      '@nanoflare/bundle':
-        specifier: workspace:*
-        version: link:../bundle
       '@types/node':
         specifier: 'catalog:'
         version: 26.1.1

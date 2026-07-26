@@ -138,6 +138,32 @@ describe('startDevServer', () => {
 		expect(await (await fetch(server.url)).text()).toBe('version two');
 	});
 
+	it('settles rather than hanging when an onEvent handler throws', async () => {
+		const projectDir = await makeTempDir('nanoflare-project-');
+		await mkdir(`${projectDir}/src`, { recursive: true });
+		await writeFile(
+			`${projectDir}/src/index.ts`,
+			'export default { fetch: () => new Response("ok") };',
+		);
+
+		// `ready` is emitted from inside the restart queue. An unguarded throw
+		// there used to leave `startDevServer` pending forever and poison the
+		// queue for every later rebuild.
+		const started = await startDevServer({
+			config: testConfig(),
+			cwd: projectDir,
+			onEvent: (event) => {
+				if (event.type === 'ready') throw new Error('handler blew up');
+			},
+			outDir: await makeTempDir('nanoflare-out-'),
+		});
+
+		expect(Result.isError(started)).toBe(true);
+		if (Result.isError(started)) {
+			expect(started.error.message).toContain('handler blew up');
+		}
+	});
+
 	it('returns a BundleError when the entry cannot be bundled', async () => {
 		const projectDir = await makeTempDir('nanoflare-project-');
 		await mkdir(`${projectDir}/src`, { recursive: true });

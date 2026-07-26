@@ -75,17 +75,28 @@ export async function serve(
 		},
 	];
 
-	const config = generateWorkerdConfig({
-		sockets,
-		workers: options.workers.map((worker) => ({
-			...worker,
-			compatibilityDate: worker.compatibilityDate ?? fallbackDate,
-		})),
+	// `generateWorkerdConfig` throws on inputs that still typecheck (an empty
+	// module list, binary content on a text module kind), so it is guarded
+	// rather than left to reject out of a `Result`-returning function.
+	const config = Result.try({
+		catch: (cause) =>
+			new WorkerdConfigError({
+				message: cause instanceof Error ? cause.message : String(cause),
+			}),
+		try: () =>
+			generateWorkerdConfig({
+				sockets,
+				workers: options.workers.map((worker) => ({
+					...worker,
+					compatibilityDate: worker.compatibilityDate ?? fallbackDate,
+				})),
+			}),
 	});
+	if (Result.isError(config)) return Result.err(config.error);
 
 	return WorkerdRuntime.start({
 		binaryPath: options.binaryPath ?? workerd.binaryPath,
-		config,
+		config: config.value,
 		host,
 		onStderrLine: options.onStderrLine,
 		onStdoutLine: options.onStdoutLine,

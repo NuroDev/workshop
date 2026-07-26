@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
+import { Result } from 'better-result';
 import { type DevServer, parseConfig, startDevServer } from 'nanoflare';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -19,16 +20,16 @@ describe('hello-worker example', () => {
 			name: 'hello-worker',
 			port: 0,
 		});
-		expect(config.isOk()).toBe(true);
-		if (!config.isOk()) return;
+		expect(Result.isOk(config)).toBe(true);
+		if (!Result.isOk(config)) return;
 
 		const started = await startDevServer({
 			config: config.value,
 			cwd: EXAMPLE_DIR,
 			onEvent: () => {},
 		});
-		expect(started.isOk(), JSON.stringify(started)).toBe(true);
-		if (!started.isOk()) return;
+		expect(Result.isOk(started), JSON.stringify(started)).toBe(true);
+		if (!Result.isOk(started)) return;
 		server = started.value;
 
 		const text = await fetch(new URL('/nanoflare', server.url));

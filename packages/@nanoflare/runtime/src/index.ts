@@ -3,7 +3,9 @@ export {
 	WorkerdConfigError,
 	type WorkerdError,
 	WorkerdResolveError,
+	WorkerdSocketNotFoundError,
 	WorkerdSpawnError,
+	type WorkerdStartError,
 	WorkerdStartupError,
 } from './errors';
 export { WorkerdRuntime, type WorkerdRuntimeOptions } from './runtime';

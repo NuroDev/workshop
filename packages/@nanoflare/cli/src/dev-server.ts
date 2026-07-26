@@ -10,7 +10,8 @@ import {
 	type WorkerdError,
 	WorkerdRuntime,
 } from '@nanoflare/runtime';
-import { entryWorkerSource, USER_SERVICE_BINDING } from '@nanoflare/worker-entry';
+import entryWorkerSource from '@nanoflare/worker-entry?worker-source';
+import { USER_SERVICE_BINDING } from '@nanoflare/worker-entry/binding';
 import { Result, TaggedError } from 'better-result';
 import { watch } from 'rolldown';
 
@@ -30,13 +31,33 @@ export class BundleError extends TaggedError('BundleError')<{
 	}
 }
 
+/**
+ * Reading or preparing the bundle output directory failed. Distinct from
+ * {@link BundleError} so a permissions problem is not reported as a build
+ * failure.
+ */
+export class BundleOutputError extends TaggedError('BundleOutputError')<{
+	cause: unknown;
+	message: string;
+}>() {
+	constructor(args: { cause: unknown }) {
+		const causeMessage =
+			args.cause instanceof Error ? args.cause.message : String(args.cause);
+		super({
+			cause: args.cause,
+			message: `Bundle output unavailable: ${causeMessage}`,
+		});
+	}
+}
+
 /** Union of every failure mode of {@link startDevServer}. */
-export type DevServerError = BundleError | WorkerdError;
+export type DevServerError = BundleError | BundleOutputError | WorkerdError;
 
 /** Everything the dev server does is reported as one of these events. */
 export type DevServerEvent =
 	| { durationMs: number; type: 'bundle-end' }
 	| { error: BundleError; type: 'bundle-error' }
+	| { error: BundleOutputError; type: 'output-error' }
 	| { error: WorkerdError; type: 'runtime-error' }
 	| { line: string; type: 'runtime-stderr' }
 	| { line: string; type: 'runtime-stdout' }
@@ -68,6 +89,7 @@ function logEventToConsole(event: DevServerEvent): void {
 			console.log(`[nanoflare] bundled in ${event.durationMs}ms`);
 			break;
 		case 'bundle-error':
+		case 'output-error':
 		case 'runtime-error':
 			console.error(`[nanoflare] ${event.error.message}`);
 			break;
@@ -86,6 +108,12 @@ function logEventToConsole(event: DevServerEvent): void {
 		default:
 			break;
 	}
+}
+
+function toErrorEvent(error: DevServerError): DevServerEvent {
+	if (error instanceof BundleError) return { error, type: 'bundle-error' };
+	if (error instanceof BundleOutputError) return { error, type: 'output-error' };
+	return { error, type: 'runtime-error' };
 }
 
 /**
@@ -113,7 +141,7 @@ export async function startDevServer(
 	const userService = `user:${config.name}`;
 
 	const prepared = await Result.tryPromise({
-		catch: (cause) => new BundleError({ cause }),
+		catch: (cause) => new BundleOutputError({ cause }),
 		try: () => mkdir(outDir, { recursive: true }),
 	});
 	if (Result.isError(prepared)) return Result.err(prepared.error);
@@ -140,7 +168,7 @@ export async function startDevServer(
 		Result<{ changed: boolean; url: URL }, DevServerError>
 	> {
 		const code = await Result.tryPromise({
-			catch: (cause) => new BundleError({ cause }),
+			catch: (cause) => new BundleOutputError({ cause }),
 			try: () => readFile(`${outDir}/${BUNDLE_FILE_NAME}`, 'utf8'),
 		});
 		if (Result.isError(code)) return Result.err(code.error);
@@ -200,39 +228,52 @@ export async function startDevServer(
 		generation += 1;
 		const current = generation;
 		queue = queue.then(async () => {
-			if (current !== generation) return;
-			const restarted = await restart();
-			if (Result.isError(restarted)) {
-				onEvent(
-					restarted.error instanceof BundleError
-						? { error: restarted.error, type: 'bundle-error' }
-						: { error: restarted.error, type: 'runtime-error' },
-				);
-				settle(Result.err(restarted.error));
-				return;
+			const guarded = await Result.tryPromise({
+				catch: (cause) => new BundleError({ cause }),
+				try: async () => {
+					if (current !== generation) return;
+					const restarted = await restart();
+					if (Result.isError(restarted)) {
+						onEvent(toErrorEvent(restarted.error));
+						settle(Result.err(restarted.error));
+						return;
+					}
+					const isFirst = url === undefined;
+					url = restarted.value.url;
+					if (isFirst) {
+						onEvent({ type: 'ready', url });
+					} else if (restarted.value.changed) {
+						onEvent({ type: 'reload', url });
+					}
+					settle(Result.ok(url));
+				},
+			});
+			// A throw here (e.g. from a user `onEvent` handler) would otherwise
+			// leave `first` pending forever and poison the queue for every
+			// subsequent rebuild.
+			if (Result.isError(guarded)) {
+				settle(Result.err(guarded.error));
 			}
-			const isFirst = url === undefined;
-			url = restarted.value.url;
-			if (isFirst) {
-				onEvent({ type: 'ready', url });
-			} else if (restarted.value.changed) {
-				onEvent({ type: 'reload', url });
-			}
-			settle(Result.ok(url));
 		});
 	}
 
-	const watcher = watch({
-		// Same module resolution as a one-shot `bundleWorker`, but written to
-		// disk so each rebuild can be read back and served.
-		...workerInputOptions({ cwd, entry: config.entry }),
-		output: {
-			codeSplitting: false,
-			dir: outDir,
-			entryFileNames: BUNDLE_FILE_NAME,
-			format: 'esm',
-		},
+	const started = Result.try({
+		catch: (cause) => new BundleError({ cause }),
+		try: () =>
+			watch({
+				// Same module resolution as a one-shot `bundleWorker`, but written
+				// to disk so each rebuild can be read back and served.
+				...workerInputOptions({ cwd, entry: config.entry }),
+				output: {
+					codeSplitting: false,
+					dir: outDir,
+					entryFileNames: BUNDLE_FILE_NAME,
+					format: 'esm',
+				},
+			}),
 	});
+	if (Result.isError(started)) return Result.err(started.error);
+	const watcher = started.value;
 
 	watcher.on('event', async (event) => {
 		if (event.code === 'BUNDLE_START') {
@@ -250,8 +291,14 @@ export async function startDevServer(
 
 	const firstResult = await first;
 	if (Result.isError(firstResult)) {
-		await watcher.close();
-		await runtime?.dispose();
+		// Best-effort cleanup: a failure here must not mask the real error.
+		await Result.tryPromise({
+			catch: (cause) => new BundleError({ cause }),
+			try: async () => {
+				await watcher.close();
+				await runtime?.dispose();
+			},
+		});
 		return Result.err(firstResult.error);
 	}
 	const firstUrl = firstResult.value;

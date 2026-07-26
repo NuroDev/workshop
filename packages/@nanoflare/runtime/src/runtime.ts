@@ -9,8 +9,9 @@ import { z } from 'zod';
 
 import {
 	WorkerdAddressInUseError,
-	type WorkerdError,
+	WorkerdSocketNotFoundError,
 	WorkerdSpawnError,
+	type WorkerdStartError,
 	WorkerdStartupError,
 } from './errors';
 import { resolveWorkerd } from './workerd';
@@ -124,7 +125,7 @@ export class WorkerdRuntime {
 	 */
 	static async start(
 		options: WorkerdRuntimeOptions,
-	): Promise<Result<WorkerdRuntime, WorkerdError>> {
+	): Promise<Result<WorkerdRuntime, WorkerdStartError>> {
 		let binaryPath = options.binaryPath;
 		if (binaryPath === undefined) {
 			const resolved = resolveWorkerd();
@@ -157,76 +158,92 @@ export class WorkerdRuntime {
 		if (Result.isError(started)) return Result.err(started.error);
 		const { controlPipe, process, stateDir } = started.value;
 
-		const exited = waitForExit(process);
-		// The temp config dir is removed on exit (not dispose) so crashes clean
-		// up too. Failures are ignored: the OS reclaims tmpdir eventually.
-		void exited.then(() =>
-			rm(stateDir, { force: true, recursive: true }).catch(() => {}),
-		);
-
-		const onStdoutLine =
-			options.onStdoutLine ?? ((line: string) => console.log(line));
-		const onStderrLine =
-			options.onStderrLine ?? ((line: string) => console.error(line));
-		const stderrBuffer: Array<string> = [];
-		let buffering = true;
-		readline
-			.createInterface(process.stdout as Readable)
-			.on('line', (line) => onStdoutLine(line));
-		readline.createInterface(process.stderr as Readable).on('line', (line) => {
-			if (buffering) stderrBuffer.push(line);
-			onStderrLine(line);
-		});
-
-		const spawnError = new Promise<WorkerdSpawnError>((resolve) => {
-			process.once('error', (cause) => resolve(new WorkerdSpawnError({ cause })));
-		});
-		const outcome = await Promise.race([
-			waitForListen(controlPipe, requiredSockets).then((ports) => ({
-				kind: 'listen' as const,
-				ports,
-			})),
-			exited.then((exitCode) => ({ exitCode, kind: 'exit' as const })),
-			spawnError.then((error) => ({ error, kind: 'spawn-error' as const })),
-		]);
-		buffering = false;
-
-		if (outcome.kind === 'spawn-error') {
-			process.kill('SIGKILL');
-			return Result.err(outcome.error);
-		}
-		if (outcome.kind === 'exit' || outcome.ports === undefined) {
-			const stderr = stderrBuffer.join('\n');
-			const exitCode = outcome.kind === 'exit' ? outcome.exitCode : await exited;
-			const addressInUse = stderr.match(
-				/Address already in use[^=]*= (?<address>\S+)/,
-			);
-			if (addressInUse?.groups?.address !== undefined) {
-				return Result.err(
-					new WorkerdAddressInUseError({
-						address: addressInUse.groups.address,
-					}),
+		const settled = await Result.tryPromise({
+			catch: (cause) => new WorkerdSpawnError({ cause }),
+			try: async (): Promise<Result<WorkerdRuntime, WorkerdStartError>> => {
+				const exited = waitForExit(process);
+				// The temp config dir is removed on exit (not dispose) so crashes clean
+				// up too. Failures are ignored: the OS reclaims tmpdir eventually.
+				void exited.then(() =>
+					rm(stateDir, { force: true, recursive: true }).catch(() => {}),
 				);
-			}
-			return Result.err(new WorkerdStartupError({ exitCode, stderr }));
-		}
 
-		return Result.ok(
-			new WorkerdRuntime({ exited, host, ports: outcome.ports, process }),
-		);
+				const onStdoutLine =
+					options.onStdoutLine ?? ((line: string) => console.log(line));
+				const onStderrLine =
+					options.onStderrLine ?? ((line: string) => console.error(line));
+				const stderrBuffer: Array<string> = [];
+				let buffering = true;
+				readline
+					.createInterface(process.stdout as Readable)
+					.on('line', (line) => onStdoutLine(line));
+				readline
+					.createInterface(process.stderr as Readable)
+					.on('line', (line) => {
+						if (buffering) stderrBuffer.push(line);
+						onStderrLine(line);
+					});
+
+				const spawnError = new Promise<WorkerdSpawnError>((resolve) => {
+					process.once('error', (cause) =>
+						resolve(new WorkerdSpawnError({ cause })),
+					);
+				});
+				const outcome = await Promise.race([
+					waitForListen(controlPipe, requiredSockets).then((ports) => ({
+						kind: 'listen' as const,
+						ports,
+					})),
+					exited.then((exitCode) => ({ exitCode, kind: 'exit' as const })),
+					spawnError.then((error) => ({ error, kind: 'spawn-error' as const })),
+				]);
+				buffering = false;
+
+				if (outcome.kind === 'spawn-error') {
+					process.kill('SIGKILL');
+					return Result.err(outcome.error);
+				}
+				if (outcome.kind === 'exit' || outcome.ports === undefined) {
+					const stderr = stderrBuffer.join('\n');
+					const exitCode =
+						outcome.kind === 'exit' ? outcome.exitCode : await exited;
+					const addressInUse = stderr.match(
+						/Address already in use[^=]*= (?<address>\S+)/,
+					);
+					if (addressInUse?.groups?.address !== undefined) {
+						return Result.err(
+							new WorkerdAddressInUseError({
+								address: addressInUse.groups.address,
+							}),
+						);
+					}
+					return Result.err(new WorkerdStartupError({ exitCode, stderr }));
+				}
+
+				return Result.ok(
+					new WorkerdRuntime({ exited, host, ports: outcome.ports, process }),
+				);
+			},
+		});
+		if (Result.isError(settled)) {
+			process.kill('SIGKILL');
+			return Result.err(settled.error);
+		}
+		return settled.value;
 	}
 
 	/** Base URL of a named socket. */
-	urlFor(socketName: string): URL {
+	urlFor(socketName: string): Result<URL, WorkerdSocketNotFoundError> {
 		const port = this.#ports.get(socketName);
 		if (port === undefined) {
-			throw new Error(
-				`No socket named "${socketName}" is listening. Known sockets: ${
-					[...this.#ports.keys()].join(', ') || '(none)'
-				}.`,
+			return Result.err(
+				new WorkerdSocketNotFoundError({
+					knownSockets: [...this.#ports.keys()],
+					socketName,
+				}),
 			);
 		}
-		return new URL(`http://${this.#host}:${port}`);
+		return Result.ok(new URL(`http://${this.#host}:${port}`));
 	}
 
 	/** Kills the workerd process and resolves once it has exited. */
