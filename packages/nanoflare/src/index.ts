@@ -32,6 +32,7 @@ export {
 	type WorkerModuleType,
 	type WorkerSource,
 	type WorkerdBinding,
+	type WorkerdBindings,
 	WorkerdAddressInUseError,
 	WorkerdConfigError,
 	type WorkerdConfigOptions,

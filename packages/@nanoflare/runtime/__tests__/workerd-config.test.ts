@@ -174,30 +174,18 @@ describe('generateWorkerdConfig', () => {
 		expect(config).toContain('data = 0x"41 42"');
 	});
 
-	it('renders each binding kind', () => {
+	it('renders each binding kind, keyed by binding name', () => {
 		const config = generateWorkerdConfig({
 			sockets: [socket],
 			workers: [
 				{
 					...baseWorker,
-					bindings: [
-						{
-							name: 'USER',
-							service: 'user:other',
-						},
-						{
-							kvNamespace: 'nanoflare:kv:demo',
-							name: 'KV',
-						},
-						{
-							name: 'GREETING',
-							text: 'hello',
-						},
-						{
-							json: '{"a":1}',
-							name: 'CONFIG',
-						},
-					],
+					bindings: {
+						CONFIG: { json: '{"a":1}' },
+						GREETING: { text: 'hello' },
+						KV: { kvNamespace: 'nanoflare:kv:demo' },
+						USER: { service: 'user:other' },
+					},
 				},
 			],
 		});
@@ -208,14 +196,55 @@ describe('generateWorkerdConfig', () => {
 		expect(config).toContain('( name = "CONFIG", json = "{\\"a\\":1}" )');
 	});
 
-	it('omits compatibilityFlags and bindings when empty', () => {
+	it('renders bindings in declaration order', () => {
 		const config = generateWorkerdConfig({
 			sockets: [socket],
-			workers: [{ ...baseWorker, bindings: [], compatibilityFlags: [] }],
+			workers: [
+				{
+					...baseWorker,
+					// Deliberately unsorted: the point is that declaration order
+					// survives, not alphabetical order.
+					// eslint-disable-next-line sort-keys
+					bindings: { ZEBRA: { text: 'z' }, ALPHA: { text: 'a' } },
+				},
+			],
+		});
+
+		expect(config.indexOf('"ZEBRA"')).toBeLessThan(config.indexOf('"ALPHA"'));
+	});
+
+	it('escapes binding names and values', () => {
+		const config = generateWorkerdConfig({
+			sockets: [socket],
+			workers: [
+				{
+					...baseWorker,
+					bindings: { 'ODD "NAME"': { text: 'say "hi"\nbye' } },
+				},
+			],
+		});
+
+		expect(config).toContain(
+			'( name = "ODD \\"NAME\\"", text = "say \\"hi\\"\\nbye" )',
+		);
+	});
+
+	it('omits the bindings block for an empty object', () => {
+		const config = generateWorkerdConfig({
+			sockets: [socket],
+			workers: [{ ...baseWorker, bindings: {} }],
+		});
+
+		expect(config).not.toContain('bindings');
+	});
+
+	it('omits compatibilityFlags when empty', () => {
+		const config = generateWorkerdConfig({
+			sockets: [socket],
+			workers: [{ ...baseWorker, compatibilityFlags: [] }],
 		});
 
 		expect(config).not.toContain('compatibilityFlags');
-		expect(config).not.toContain('bindings');
 	});
 
 	it('renders multiple sockets', () => {

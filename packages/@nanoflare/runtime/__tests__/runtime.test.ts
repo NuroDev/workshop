@@ -4,6 +4,7 @@ import { Result } from 'better-result';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WorkerdAddressInUseError, WorkerdStartupError } from '~/errors';
 import { WorkerdRuntime } from '~/runtime';
+import { serve } from '~/serve';
 import { defaultCompatibilityDate, resolveWorkerd } from '~/workerd';
 import { generateWorkerdConfig } from '~/workerd-config';
 
@@ -149,5 +150,54 @@ describe('WorkerdRuntime', () => {
 		if (Result.isError(started)) {
 			expect(started.error).toBeInstanceOf(WorkerdAddressInUseError);
 		}
+	});
+});
+
+describe('bindings', () => {
+	let runtime: WorkerdRuntime | undefined;
+
+	afterEach(async () => {
+		await runtime?.dispose();
+		runtime = undefined;
+	});
+
+	it('exposes every binding kind on env inside workerd', async () => {
+		const started = await serve({
+			onStderrLine: () => {},
+			onStdoutLine: () => {},
+			port: 0,
+			workers: [
+				{
+					bindings: {
+						CONFIG: { json: '{"nested":{"a":1}}' },
+						GREETING: { text: 'hei' },
+						PEER: { service: 'peer' },
+					},
+					name: 'main',
+					source: `export default { async fetch(request, env) {
+							return Response.json({
+								config: env.CONFIG,
+								greeting: env.GREETING,
+								peer: await (await env.PEER.fetch(request)).text(),
+							});
+						} };`,
+				},
+				{
+					name: 'peer',
+					source: 'export default { fetch: () => new Response("from peer") };',
+				},
+			],
+		});
+
+		expect(Result.isOk(started), JSON.stringify(started)).toBe(true);
+		if (!Result.isOk(started)) return;
+		runtime = started.value;
+
+		expect(await (await fetch(runtime.url)).json()).toStrictEqual({
+			// `json` bindings arrive parsed, `text` bindings as strings.
+			config: { nested: { a: 1 } },
+			greeting: 'hei',
+			peer: 'from peer',
+		});
 	});
 });

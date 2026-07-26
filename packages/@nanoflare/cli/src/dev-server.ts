@@ -194,7 +194,7 @@ export async function startDevServer(
 			],
 			workers: [
 				{
-					bindings: [{ name: USER_SERVICE_BINDING, service: userService }],
+					bindings: { [USER_SERVICE_BINDING]: { service: userService } },
 					compatibilityDate,
 					name: ENTRY_SERVICE,
 					source: entryWorkerSource,

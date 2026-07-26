@@ -28,6 +28,7 @@ export {
 	generateWorkerdConfig,
 	HTTP_SOCKET_NAME,
 	type WorkerdBinding,
+	type WorkerdBindings,
 	type WorkerdConfigOptions,
 	type WorkerdSocket,
 	type WorkerdWorker,

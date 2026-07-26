@@ -25,20 +25,28 @@ const MODULE_FIELDS = {
 } as const satisfies Record<WorkerModuleType, { binary: boolean; field: string }>;
 
 /**
- * A binding exposed on the worker's `env`.
+ * What a binding points at.
  *
  * `service` and `kvNamespace` designate another service in the same config;
  * `text` and `json` are inline values.
  */
 export type WorkerdBinding =
-	| { json: string; name: string }
-	| { kvNamespace: string; name: string }
-	| { name: string; service: string }
-	| { name: string; text: string };
+	| { json: string }
+	| { kvNamespace: string }
+	| { service: string }
+	| { text: string };
+
+/**
+ * Bindings exposed on the worker's `env`, keyed by binding name.
+ *
+ * An object rather than a list so a name can only ever point at one
+ * resource — the shape enforces it instead of a convention.
+ */
+export type WorkerdBindings = Record<string, WorkerdBinding>;
 
 /** One worker service in the generated config. */
 export interface WorkerdWorker {
-	bindings?: Array<WorkerdBinding>;
+	bindings?: WorkerdBindings;
 	compatibilityDate: string;
 	compatibilityFlags?: Array<string>;
 	name: string;
@@ -129,7 +137,7 @@ function renderModule(module: WorkerModule): string {
 	return `\t\t\t\t( name = ${text(module.name)}, ${field} = ${text(module.content)} ),`;
 }
 
-function renderBinding(binding: WorkerdBinding): string {
+function renderBinding(name: string, binding: WorkerdBinding): string {
 	const target =
 		'service' in binding
 			? `service = ${text(binding.service)}`
@@ -138,7 +146,7 @@ function renderBinding(binding: WorkerdBinding): string {
 				: 'json' in binding
 					? `json = ${text(binding.json)}`
 					: `text = ${text(binding.text)}`;
-	return `\t\t\t\t( name = ${text(binding.name)}, ${target} ),`;
+	return `\t\t\t\t( name = ${text(name)}, ${target} ),`;
 }
 
 function renderWorker(worker: WorkerdWorker): string {
@@ -155,10 +163,11 @@ function renderWorker(worker: WorkerdWorker): string {
 		lines.push(renderModule(module));
 	}
 	lines.push('\t\t\t],');
-	if (worker.bindings !== undefined && worker.bindings.length > 0) {
+	const bindings = Object.entries(worker.bindings ?? {});
+	if (bindings.length > 0) {
 		lines.push('\t\t\tbindings = [');
-		for (const binding of worker.bindings) {
-			lines.push(renderBinding(binding));
+		for (const [name, binding] of bindings) {
+			lines.push(renderBinding(name, binding));
 		}
 		lines.push('\t\t\t],');
 	}
