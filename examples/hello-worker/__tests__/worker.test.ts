@@ -2,7 +2,7 @@
 // reached over HTTP, so its handler is exercised in the real runtime.
 import { describe, test } from '@vitest/runner';
 
-import worker from '../../src/index';
+import worker from '../src/index';
 
 async function bodyOf(path: string): Promise<string> {
 	const response = await worker.fetch(new Request(`http://example.test${path}`));

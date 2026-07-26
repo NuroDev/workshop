@@ -32,14 +32,9 @@ Each request is logged by the dev server's entry worker (`GET /nanoflare 200 (1m
 
 ## Prove it
 
-`pnpm test` runs two suites, because a Vitest project gets exactly one pool:
-
-| Suite                         | Config                     | Where it runs                                                                         |
-| ----------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
-| `__tests__/*.test.ts`         | `vitest.config.ts`         | **Node** — starts the dev server on an ephemeral port and drives the worker over HTTP |
-| `__tests__/workerd/*.test.ts` | `vitest.workerd.config.ts` | **Inside workerd** — imports the worker module and calls its handler directly         |
-
-The second is what the `nanoflareTest()` plugin enables:
+`pnpm test` runs the test suite **inside workerd** — the runtime the worker
+actually ships to — rather than in Node. That is what the `nanoflareTest()`
+plugin does:
 
 ```ts
 import { nanoflareTest } from '@nanoflare/vitest';
@@ -47,8 +42,19 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [nanoflareTest()],
-	test: { include: ['__tests__/workerd/**/*.test.ts'] },
+	test: { include: ['__tests__/**/*.test.ts'] },
 });
 ```
 
-Tests there import `describe`/`test` from `@vitest/runner` and assert by throwing: `expect` is not wired up inside workerd yet. Both suites run as part of the repo-wide `pnpm test`.
+Because the tests run in the runtime, they import the worker module and call
+its handler directly instead of going over HTTP:
+
+```ts
+import worker from '../src/index';
+
+const response = await worker.fetch(new Request('http://example.test/json'));
+```
+
+Tests import `describe`/`test` from `@vitest/runner` and assert by throwing:
+`expect` is not wired up inside workerd yet. The suite runs as part of the
+repo-wide `pnpm test`.

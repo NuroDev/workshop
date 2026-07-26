@@ -1,13 +1,13 @@
+import { nanoflareTest } from '@nanoflare/vitest';
 import { defineConfig } from 'vitest/config';
 
-// No workspace-source aliases here on purpose: an example should resolve
-// `nanoflare` exactly the way an external consumer does, through the package
-// exports map. That means the packages must be built first — `turbo run test`
-// orders this via the `build` dependency.
+// Tests run inside workerd, not Node: a worker should be exercised in the
+// runtime it actually ships to. The plugin swaps Vitest's pool for one that
+// bundles each test file with the worker and runs it in workerd.
 export default defineConfig({
+	plugins: [nanoflareTest()],
 	test: {
-		// Top level only: `__tests__/workerd/` belongs to the workerd project.
-		include: ['__tests__/*.test.ts'],
+		include: ['__tests__/**/*.test.ts'],
 		name: '@examples/hello-worker',
 		testTimeout: 60_000,
 	},
