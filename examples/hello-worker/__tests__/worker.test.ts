@@ -4,9 +4,15 @@ import { describe, test } from '@vitest/runner';
 
 import worker from '../src/index';
 
+const ctx = { waitUntil: () => {} };
+
 describe('hello worker', () => {
 	test('greets using the request path', async () => {
-		const response = await worker.fetch(new Request('http://example.test/nanoflare'));
+		const response = await worker.fetch(
+			new Request('http://example.test/nanoflare'),
+			{},
+			ctx,
+		);
 		const body = await response.text();
 
 		// `expect` is not wired up inside workerd yet, so assertions throw
@@ -17,7 +23,11 @@ describe('hello worker', () => {
 	});
 
 	test('serves JSON on /json', async () => {
-		const response = await worker.fetch(new Request('http://example.test/json'));
+		const response = await worker.fetch(
+			new Request('http://example.test/json'),
+			{},
+			ctx,
+		);
 		const body = await response.text();
 
 		if (body !== '{"ok":true,"runtime":"workerd"}') {

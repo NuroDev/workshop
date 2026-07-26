@@ -22,6 +22,8 @@ export interface HarnessNode {
 }
 
 export interface HarnessRunResult {
+	/** Set when the file itself failed to import or collect. */
+	error?: string;
 	tasks: Array<HarnessNode>;
 }
 

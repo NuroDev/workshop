@@ -12,6 +12,7 @@
 		"nanoflare": "workspace:*"
 	},
 	"devDependencies": {
+		"@nanoflare/resources": "workspace:*",
 		"@nanoflare/vitest": "workspace:*",
 		"@types/node": "catalog:",
 		"@vitest/runner": "^4.1.10",

@@ -177,6 +177,13 @@ function createPoolWorker(
 				errors: [{ message: outcome.error.message, name: 'TestRunError' }],
 				state: 'fail',
 			};
+		} else if (outcome.value.error !== undefined) {
+			// The file never collected, so report the load failure rather than
+			// an empty, passing module.
+			file.result = {
+				errors: [{ message: outcome.value.error, name: 'Error' }],
+				state: 'fail',
+			};
 		} else {
 			file.tasks = buildTasks(outcome.value.tasks, file, file);
 			// Without a file result the module is not counted in `Test Files`.

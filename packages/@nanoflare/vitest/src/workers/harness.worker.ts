@@ -79,6 +79,15 @@ function toNodes(tasks: Array<Task>): Array<HarnessNode> {
 export default {
 	async fetch(): Promise<Response> {
 		const files = await startTests([TEST_FILE_ID], runner);
-		return Response.json({ tasks: toNodes(files[0]?.tasks ?? []) });
+		const file = files[0];
+		return Response.json({
+			// A file that fails to import or collect has no tasks, so without
+			// this the run would report zero tests and a green file.
+			error:
+				file?.result?.state === 'fail'
+					? (file.result.errors?.[0]?.message ?? 'the test file failed to load')
+					: undefined,
+			tasks: toNodes(file?.tasks ?? []),
+		});
 	},
 };
