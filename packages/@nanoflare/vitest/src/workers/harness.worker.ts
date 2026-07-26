@@ -9,7 +9,7 @@
  * harness and test share a single `@vitest/runner` instance.
  */
 
-import { startTests } from '@vitest/runner';
+import { startTests, type Task, type VitestRunner } from '@vitest/runner';
 
 /**
  * Placeholder id for the spec; the Node side knows the real path.
@@ -20,32 +20,43 @@ import { startTests } from '@vitest/runner';
  */
 const TEST_FILE_ID = 'nanoflare-test-file';
 
+const TIMEOUT_MS = 10_000;
+
 interface HarnessTaskResult {
 	error?: string;
 	name: string;
 	state: string;
 }
 
-interface RunnerTask {
-	name: string;
-	result?: { errors?: Array<{ message?: string }>; state?: string };
-	tasks?: Array<RunnerTask>;
-	type: string;
-}
-
-const runner = {
+/**
+ * `VitestRunnerConfig` is fully specified rather than cast: every field is
+ * required by the type, and writing them out documents exactly which runner
+ * behaviour the harness opts into.
+ */
+const runner: VitestRunner = {
 	config: {
-		hookTimeout: 10_000,
+		allowOnly: true,
+		chaiConfig: {},
+		hookTimeout: TIMEOUT_MS,
+		includeTaskLocation: false,
 		maxConcurrency: 1,
+		name: 'nanoflare',
+		passWithNoTests: true,
 		retry: 0,
-		sequence: {},
-		testTimeout: 10_000,
+		root: '/',
+		sequence: { hooks: 'stack', seed: 0, setupFiles: 'list' },
+		setupFiles: [],
+		strictTags: false,
+		tags: [],
+		tagsFilter: undefined,
+		testNamePattern: undefined,
+		testTimeout: TIMEOUT_MS,
 	},
-	importFile: (): Promise<unknown> => import('nanoflare-test-file'),
+	importFile: () => import('nanoflare-test-file'),
 };
 
 function flatten(
-	tasks: Array<RunnerTask>,
+	tasks: Array<Task>,
 	prefix: string,
 	out: Array<HarnessTaskResult>,
 ): void {
@@ -57,7 +68,7 @@ function flatten(
 				name,
 				state: task.result?.state ?? 'skip',
 			});
-		} else if (Array.isArray(task.tasks)) {
+		} else if (task.type === 'suite') {
 			flatten(task.tasks, name, out);
 		}
 	}
@@ -65,9 +76,9 @@ function flatten(
 
 export default {
 	async fetch(): Promise<Response> {
-		const files = await startTests([TEST_FILE_ID], runner as never);
+		const files = await startTests([TEST_FILE_ID], runner);
 		const results: Array<HarnessTaskResult> = [];
-		flatten((files[0]?.tasks ?? []) as Array<RunnerTask>, '', results);
+		flatten(files[0]?.tasks ?? [], '', results);
 		return Response.json({ results });
 	},
 };
