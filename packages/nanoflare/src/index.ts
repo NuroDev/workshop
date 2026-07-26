@@ -1,4 +1,16 @@
 export {
+	cf,
+	type ExecutionContextLike,
+	getWorkerDefinition,
+	isNanoflareWorker,
+	type NanoflareWorker,
+	WORKER_DEFINITION,
+	worker,
+	type WorkerDefinition,
+	type WorkerFetchHandler,
+	type WorkerOptions,
+} from '@nanoflare/resources';
+export {
 	BundleError,
 	type DevServer,
 	type DevServerError,

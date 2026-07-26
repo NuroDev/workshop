@@ -24,6 +24,7 @@
 	"dependencies": {
 		"@nanoflare/cli": "workspace:*",
 		"@nanoflare/config": "workspace:*",
+		"@nanoflare/resources": "workspace:*",
 		"@nanoflare/runtime": "workspace:*"
 	},
 	"devDependencies": {

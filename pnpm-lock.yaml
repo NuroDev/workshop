@@ -266,6 +266,34 @@ importers:
         specifier: 'catalog:'
         version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
 
+  packages/@nanoflare/resources:
+    dependencies:
+      '@nanoflare/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+    devDependencies:
+      '@nanoflare/bundle':
+        specifier: workspace:*
+        version: link:../bundle
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.1.1
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 4.1.10(vitest@4.1.10)
+      better-result:
+        specifier: 'catalog:'
+        version: 2.10.0
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.13(@volar/typescript@2.4.28)(tsx@4.23.0)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@26.1.1)(@vitest/coverage-v8@4.1.10)(msw@2.15.0(@types/node@26.1.1)(typescript@7.0.2))(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
+
   packages/@nanoflare/runtime:
     dependencies:
       better-result:
@@ -456,6 +484,9 @@ importers:
       '@nanoflare/config':
         specifier: workspace:*
         version: link:../@nanoflare/config
+      '@nanoflare/resources':
+        specifier: workspace:*
+        version: link:../@nanoflare/resources
       '@nanoflare/runtime':
         specifier: workspace:*
         version: link:../@nanoflare/runtime

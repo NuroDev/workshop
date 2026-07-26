@@ -8,6 +8,7 @@ export default defineConfig({
 			'packages/@nanoflare/bundle',
 			'packages/@nanoflare/cli',
 			'packages/@nanoflare/config',
+			'packages/@nanoflare/resources',
 			'packages/@nanoflare/runtime',
 			'packages/@nanoflare/vitest',
 			'packages/@nanoflare/worker-entry',
