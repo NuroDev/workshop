@@ -9,18 +9,18 @@ import { generateWorkerdConfig } from '~/workerd-config';
 
 function helloConfig(body: string, port = 0): string {
 	return generateWorkerdConfig({
-		address: `localhost:${port}`,
-		entryService: 'user:hello',
+		sockets: [
+			{
+				address: `localhost:${port}`,
+				name: 'http',
+				service: 'user:hello',
+			},
+		],
 		workers: [
 			{
 				compatibilityDate: '2026-07-21',
-				modules: [
-					{
-						esModule: `export default { fetch() { return new Response(${JSON.stringify(body)}); } };`,
-						name: 'index.mjs',
-					},
-				],
 				name: 'user:hello',
+				source: `export default { fetch() { return new Response(${JSON.stringify(body)}); } };`,
 			},
 		],
 	});

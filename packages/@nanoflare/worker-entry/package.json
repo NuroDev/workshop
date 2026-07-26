@@ -19,6 +19,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
+		"@nanoflare/bundle": "workspace:*",
 		"@types/node": "catalog:",
 		"@vitest/coverage-v8": "catalog:",
 		"tsdown": "catalog:",

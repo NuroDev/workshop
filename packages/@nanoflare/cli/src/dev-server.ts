@@ -1,14 +1,16 @@
 import { mkdir, readFile } from 'node:fs/promises';
 
+import { workerInputOptions } from '@nanoflare/bundle';
 import type { NanoflareConfig } from '@nanoflare/config';
 import {
 	defaultCompatibilityDate,
 	generateWorkerdConfig,
+	HTTP_SOCKET_NAME,
 	resolveWorkerd,
 	type WorkerdError,
 	WorkerdRuntime,
 } from '@nanoflare/runtime';
-import { entryWorkerModule, USER_SERVICE_BINDING } from '@nanoflare/worker-entry';
+import { entryWorkerSource, USER_SERVICE_BINDING } from '@nanoflare/worker-entry';
 import { Result, TaggedError } from 'better-result';
 import { watch } from 'rolldown';
 
@@ -155,25 +157,25 @@ export async function startDevServer(
 		}
 
 		const workerdConfig = generateWorkerdConfig({
-			address: `${config.host}:${port}`,
-			entryService: ENTRY_SERVICE,
+			sockets: [
+				{
+					address: `${config.host}:${port}`,
+					name: HTTP_SOCKET_NAME,
+					service: ENTRY_SERVICE,
+				},
+			],
 			workers: [
 				{
 					bindings: [{ name: USER_SERVICE_BINDING, service: userService }],
 					compatibilityDate,
-					modules: [
-						{
-							esModule: entryWorkerModule.esModule,
-							name: entryWorkerModule.name,
-						},
-					],
 					name: ENTRY_SERVICE,
+					source: entryWorkerSource,
 				},
 				{
 					compatibilityDate,
 					compatibilityFlags: config.compatibilityFlags,
-					modules: [{ esModule: code.value, name: USER_MODULE_NAME }],
 					name: userService,
+					source: { content: code.value, name: USER_MODULE_NAME },
 				},
 			],
 		});
@@ -221,18 +223,14 @@ export async function startDevServer(
 	}
 
 	const watcher = watch({
-		cwd,
-		external: [/^cloudflare:/, /^node:/],
-		input: config.entry,
+		// Same module resolution as a one-shot `bundleWorker`, but written to
+		// disk so each rebuild can be read back and served.
+		...workerInputOptions({ cwd, entry: config.entry }),
 		output: {
 			codeSplitting: false,
 			dir: outDir,
 			entryFileNames: BUNDLE_FILE_NAME,
 			format: 'esm',
-		},
-		platform: 'neutral',
-		resolve: {
-			conditionNames: ['workerd', 'worker', 'browser', 'import', 'default'],
 		},
 	});
 

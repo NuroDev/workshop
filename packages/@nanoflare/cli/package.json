@@ -23,6 +23,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@nanoflare/bundle": "workspace:*",
 		"@nanoflare/config": "workspace:*",
 		"@nanoflare/runtime": "workspace:*",
 		"@nanoflare/worker-entry": "workspace:*",

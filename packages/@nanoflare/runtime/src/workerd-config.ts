@@ -4,40 +4,63 @@
  * capnp serializer and makes the generated config trivially debuggable.
  */
 
-/** Name of the single HTTP socket in generated configs. */
+import {
+	normaliseWorkerSource,
+	type WorkerModule,
+	type WorkerModuleType,
+	type WorkerSource,
+} from './worker-source';
+
+/** Default socket name when a socket is declared without one. */
 export const HTTP_SOCKET_NAME = 'http';
 
-/** An ES module embedded into the config as inline source code. */
-export interface WorkerdModule {
-	esModule: string;
-	name: string;
-}
+/** capnp union field backing each module type (see `workerd.capnp`). */
+const MODULE_FIELDS = {
+	commonjs: { binary: false, field: 'commonJsModule' },
+	data: { binary: true, field: 'data' },
+	esm: { binary: false, field: 'esModule' },
+	json: { binary: false, field: 'json' },
+	text: { binary: false, field: 'text' },
+	wasm: { binary: true, field: 'wasm' },
+} as const satisfies Record<WorkerModuleType, { binary: boolean; field: string }>;
 
-/** A service binding exposed on the worker's `env`. */
-export interface WorkerdServiceBinding {
-	name: string;
-	/** Name of the target service in the same config. */
-	service: string;
-}
+/**
+ * A binding exposed on the worker's `env`.
+ *
+ * `service` and `kvNamespace` designate another service in the same config;
+ * `text` and `json` are inline values.
+ */
+export type WorkerdBinding =
+	| { json: string; name: string }
+	| { kvNamespace: string; name: string }
+	| { name: string; service: string }
+	| { name: string; text: string };
 
 /** One worker service in the generated config. */
 export interface WorkerdWorker {
-	bindings?: Array<WorkerdServiceBinding>;
+	bindings?: Array<WorkerdBinding>;
 	compatibilityDate: string;
 	compatibilityFlags?: Array<string>;
-	/** The first module is the main module. */
-	modules: Array<WorkerdModule>;
 	name: string;
+	/** Already-bundled worker code; the first module is the main module. */
+	source: WorkerSource;
+}
+
+/** A socket workerd listens on, forwarding requests to `service`. */
+export interface WorkerdSocket {
+	/**
+	 * Address to listen on, e.g. `localhost:8787`. Port `0` makes workerd pick
+	 * an ephemeral port, reported via its control pipe.
+	 */
+	address: string;
+	/** Unique socket name; the control pipe reports readiness under it. */
+	name: string;
+	/** Name of the service that handles requests on this socket. */
+	service: string;
 }
 
 export interface WorkerdConfigOptions {
-	/**
-	 * Address of the HTTP socket, e.g. `localhost:8787`. Port `0` makes
-	 * workerd pick an ephemeral port, reported via its control pipe.
-	 */
-	address: string;
-	/** Name of the service that receives requests from the HTTP socket. */
-	entryService: string;
+	sockets: Array<WorkerdSocket>;
 	workers: Array<WorkerdWorker>;
 }
 
@@ -70,12 +93,52 @@ export function escapeCapnpText(value: string): string {
 	return escaped;
 }
 
+/**
+ * Encodes bytes as a Cap'n Proto `Data` literal (`0x"aa bb"`). Verified
+ * against workerd: such a literal arrives in the worker as an `ArrayBuffer`.
+ */
+export function encodeCapnpData(bytes: Uint8Array): string {
+	const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join(' ');
+	return `0x"${hex}"`;
+}
+
 function text(value: string): string {
 	return `"${escapeCapnpText(value)}"`;
 }
 
 function textList(values: Array<string>): string {
 	return `[${values.map(text).join(', ')}]`;
+}
+
+function renderModule(module: WorkerModule): string {
+	const { binary, field } = MODULE_FIELDS[module.type ?? 'esm'];
+	if (binary) {
+		const bytes =
+			typeof module.content === 'string'
+				? new TextEncoder().encode(module.content)
+				: module.content;
+		return `\t\t\t\t( name = ${text(module.name)}, ${field} = ${encodeCapnpData(bytes)} ),`;
+	}
+
+	if (typeof module.content !== 'string') {
+		throw new TypeError(
+			`Module "${module.name}" has type "${module.type ?? 'esm'}", which needs string content.`,
+		);
+	}
+
+	return `\t\t\t\t( name = ${text(module.name)}, ${field} = ${text(module.content)} ),`;
+}
+
+function renderBinding(binding: WorkerdBinding): string {
+	const target =
+		'service' in binding
+			? `service = ${text(binding.service)}`
+			: 'kvNamespace' in binding
+				? `kvNamespace = ${text(binding.kvNamespace)}`
+				: 'json' in binding
+					? `json = ${text(binding.json)}`
+					: `text = ${text(binding.text)}`;
+	return `\t\t\t\t( name = ${text(binding.name)}, ${target} ),`;
 }
 
 function renderWorker(worker: WorkerdWorker): string {
@@ -88,18 +151,14 @@ function renderWorker(worker: WorkerdWorker): string {
 		lines.push(`\t\t\tcompatibilityFlags = ${textList(worker.compatibilityFlags)},`);
 	}
 	lines.push('\t\t\tmodules = [');
-	for (const module of worker.modules) {
-		lines.push(
-			`\t\t\t\t( name = ${text(module.name)}, esModule = ${text(module.esModule)} ),`,
-		);
+	for (const module of normaliseWorkerSource(worker.source)) {
+		lines.push(renderModule(module));
 	}
 	lines.push('\t\t\t],');
 	if (worker.bindings !== undefined && worker.bindings.length > 0) {
 		lines.push('\t\t\tbindings = [');
 		for (const binding of worker.bindings) {
-			lines.push(
-				`\t\t\t\t( name = ${text(binding.name)}, service = ${text(binding.service)} ),`,
-			);
+			lines.push(renderBinding(binding));
 		}
 		lines.push('\t\t\t],');
 	}
@@ -107,7 +166,13 @@ function renderWorker(worker: WorkerdWorker): string {
 	return lines.join('\n');
 }
 
-/** Renders a complete workerd text config for the given workers and socket. */
+function renderSocket(socket: WorkerdSocket): string {
+	return `\t\t( name = ${text(socket.name)}, address = ${text(socket.address)}, http = (), service = ${text(
+		socket.service,
+	)} ),`;
+}
+
+/** Renders a complete workerd text config for the given workers and sockets. */
 export function generateWorkerdConfig(options: WorkerdConfigOptions): string {
 	return [
 		'using Workerd = import "/workerd/workerd.capnp";',
@@ -117,7 +182,7 @@ export function generateWorkerdConfig(options: WorkerdConfigOptions): string {
 		...options.workers.map(renderWorker),
 		'\t],',
 		'\tsockets = [',
-		`\t\t( name = ${text(HTTP_SOCKET_NAME)}, address = ${text(options.address)}, http = (), service = ${text(options.entryService)} ),`,
+		...options.sockets.map(renderSocket),
 		'\t],',
 		');',
 		'',

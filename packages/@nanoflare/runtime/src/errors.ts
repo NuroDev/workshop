@@ -75,9 +75,23 @@ export class WorkerdStartupError extends TaggedError('WorkerdStartupError')<{
 	}
 }
 
+/**
+ * The requested configuration is not runnable, e.g. no workers were supplied.
+ * Reported as a `Result` rather than thrown so callers keep a single error
+ * channel.
+ */
+export class WorkerdConfigError extends TaggedError('WorkerdConfigError')<{
+	message: string;
+}>() {
+	constructor(args: { message: string }) {
+		super({ message: args.message });
+	}
+}
+
 /** Union of every failure mode of {@link WorkerdRuntime.start}. */
 export type WorkerdError =
 	| WorkerdAddressInUseError
+	| WorkerdConfigError
 	| WorkerdResolveError
 	| WorkerdSpawnError
 	| WorkerdStartupError;

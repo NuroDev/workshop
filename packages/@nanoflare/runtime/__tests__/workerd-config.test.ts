@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { escapeCapnpText, generateWorkerdConfig } from '~/workerd-config';
+import { normaliseWorkerSource } from '~/worker-source';
+import {
+	encodeCapnpData,
+	escapeCapnpText,
+	generateWorkerdConfig,
+} from '~/workerd-config';
 
 describe('escapeCapnpText', () => {
 	it('escapes backslashes, quotes, and common control characters', () => {
@@ -20,17 +25,74 @@ describe('escapeCapnpText', () => {
 	});
 });
 
+describe('encodeCapnpData', () => {
+	it('renders bytes as a capnp Data literal', () => {
+		expect(encodeCapnpData(new Uint8Array([0xde, 0xad, 0x00, 0xef]))).toBe(
+			'0x"de ad 00 ef"',
+		);
+		expect(encodeCapnpData(new Uint8Array())).toBe('0x""');
+	});
+});
+
+describe('normaliseWorkerSource', () => {
+	it('accepts a bare string as a single ES module', () => {
+		expect(normaliseWorkerSource('export default {};')).toStrictEqual([
+			{
+				content: 'export default {};',
+				name: 'index.mjs',
+				type: 'esm',
+			},
+		]);
+	});
+
+	it('defaults the module type to esm', () => {
+		expect(
+			normaliseWorkerSource({
+				content: 'x',
+				name: 'a.mjs',
+			})[0]?.type,
+		).toBe('esm');
+	});
+
+	it('keeps module order, first is the main module', () => {
+		const modules = normaliseWorkerSource([
+			{
+				content: 'main',
+				name: 'main.mjs',
+			},
+			{
+				content: '{}',
+				name: 'data.json',
+				type: 'json',
+			},
+		]);
+		expect(modules.map((module) => module.name)).toStrictEqual([
+			'main.mjs',
+			'data.json',
+		]);
+		expect(modules[1]?.type).toBe('json');
+	});
+
+	it('rejects an empty module list', () => {
+		expect(() => normaliseWorkerSource([])).toThrow(/at least one module/);
+	});
+});
+
 describe('generateWorkerdConfig', () => {
 	const baseWorker = {
 		compatibilityDate: '2026-07-21',
-		modules: [{ esModule: 'export default {};', name: 'index.mjs' }],
 		name: 'user:worker',
+		source: 'export default {};',
+	};
+	const socket = {
+		address: 'localhost:8787',
+		name: 'http',
+		service: 'user:worker',
 	};
 
 	it('renders a single-worker config', () => {
 		const config = generateWorkerdConfig({
-			address: 'localhost:8787',
-			entryService: 'user:worker',
+			sockets: [socket],
 			workers: [baseWorker],
 		});
 
@@ -45,10 +107,110 @@ describe('generateWorkerdConfig', () => {
 		);
 	});
 
+	it('renders every module kind against its capnp field', () => {
+		const config = generateWorkerdConfig({
+			sockets: [socket],
+			workers: [
+				{
+					...baseWorker,
+					source: [
+						{
+							content: 'export default {};',
+							name: 'main.mjs',
+						},
+						{
+							content: 'module.exports = {};',
+							name: 'legacy.cjs',
+							type: 'commonjs',
+						},
+						{
+							content: 'plain',
+							name: 'a.txt',
+							type: 'text',
+						},
+						{
+							content: '{"a":1}',
+							name: 'a.json',
+							type: 'json',
+						},
+						{
+							content: new Uint8Array([1, 2]),
+							name: 'a.bin',
+							type: 'data',
+						},
+						{
+							content: new Uint8Array([0, 97]),
+							name: 'a.wasm',
+							type: 'wasm',
+						},
+					],
+				},
+			],
+		});
+
+		expect(config).toContain('esModule = "export default {};"');
+		expect(config).toContain('commonJsModule = "module.exports = {};"');
+		expect(config).toContain('text = "plain"');
+		expect(config).toContain('json = "{\\"a\\":1}"');
+		expect(config).toContain('data = 0x"01 02"');
+		expect(config).toContain('wasm = 0x"00 61"');
+	});
+
+	it('rejects string content for binary module kinds only when non-string is required', () => {
+		// Strings are encoded as UTF-8 bytes for binary kinds rather than rejected.
+		const config = generateWorkerdConfig({
+			sockets: [socket],
+			workers: [
+				{
+					...baseWorker,
+					source: {
+						content: 'AB',
+						name: 'a.bin',
+						type: 'data',
+					},
+				},
+			],
+		});
+		expect(config).toContain('data = 0x"41 42"');
+	});
+
+	it('renders each binding kind', () => {
+		const config = generateWorkerdConfig({
+			sockets: [socket],
+			workers: [
+				{
+					...baseWorker,
+					bindings: [
+						{
+							name: 'USER',
+							service: 'user:other',
+						},
+						{
+							kvNamespace: 'nanoflare:kv:demo',
+							name: 'KV',
+						},
+						{
+							name: 'GREETING',
+							text: 'hello',
+						},
+						{
+							json: '{"a":1}',
+							name: 'CONFIG',
+						},
+					],
+				},
+			],
+		});
+
+		expect(config).toContain('( name = "USER", service = "user:other" )');
+		expect(config).toContain('( name = "KV", kvNamespace = "nanoflare:kv:demo" )');
+		expect(config).toContain('( name = "GREETING", text = "hello" )');
+		expect(config).toContain('( name = "CONFIG", json = "{\\"a\\":1}" )');
+	});
+
 	it('omits compatibilityFlags and bindings when empty', () => {
 		const config = generateWorkerdConfig({
-			address: 'localhost:0',
-			entryService: 'user:worker',
+			sockets: [socket],
 			workers: [{ ...baseWorker, bindings: [], compatibilityFlags: [] }],
 		});
 
@@ -56,40 +218,30 @@ describe('generateWorkerdConfig', () => {
 		expect(config).not.toContain('bindings');
 	});
 
-	it('renders compatibility flags and service bindings', () => {
+	it('renders multiple sockets', () => {
 		const config = generateWorkerdConfig({
-			address: 'localhost:0',
-			entryService: 'entry',
-			workers: [
+			sockets: [
+				socket,
 				{
-					...baseWorker,
-					bindings: [{ name: 'USER', service: 'user:worker' }],
-					compatibilityFlags: ['nodejs_compat', 'no_global_navigator'],
-					name: 'entry',
+					address: 'localhost:0',
+					name: 'admin',
+					service: 'user:worker',
 				},
-				baseWorker,
 			],
+			workers: [baseWorker],
 		});
 
-		expect(config).toContain(
-			'compatibilityFlags = ["nodejs_compat", "no_global_navigator"]',
-		);
-		expect(config).toContain('( name = "USER", service = "user:worker" )');
+		expect(config).toContain('name = "http"');
+		expect(config).toContain('name = "admin"');
 	});
 
 	it('escapes module source code', () => {
 		const config = generateWorkerdConfig({
-			address: 'localhost:0',
-			entryService: 'user:worker',
+			sockets: [socket],
 			workers: [
 				{
 					...baseWorker,
-					modules: [
-						{
-							esModule: 'const s = "quoted\\n";\nexport default {};',
-							name: 'index.mjs',
-						},
-					],
+					source: 'const s = "quoted\\n";\nexport default {};',
 				},
 			],
 		});

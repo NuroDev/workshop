@@ -9,9 +9,9 @@ import { z } from 'zod';
 
 import {
 	WorkerdAddressInUseError,
+	type WorkerdError,
 	WorkerdSpawnError,
 	WorkerdStartupError,
-	type WorkerdError,
 } from './errors';
 import { resolveWorkerd } from './workerd';
 import { HTTP_SOCKET_NAME } from './workerd-config';
@@ -27,12 +27,17 @@ export interface WorkerdRuntimeOptions {
 	binaryPath?: string;
 	/** workerd text-format config, e.g. from `generateWorkerdConfig`. */
 	config: string;
-	/** Host used to build {@link WorkerdRuntime.url}. Must match the config's socket address. */
+	/** Host used to build socket URLs. Must match the config's socket addresses. */
 	host?: string;
 	/** Receives each line workerd writes to stderr. Defaults to `console.error`. */
 	onStderrLine?: (line: string) => void;
 	/** Receives each line workerd writes to stdout (incl. worker `console.log`). Defaults to `console.log`. */
 	onStdoutLine?: (line: string) => void;
+	/**
+	 * Socket names to await before the runtime is considered ready. Defaults
+	 * to a single `http` socket.
+	 */
+	sockets?: Array<string>;
 }
 
 interface StartedProcess {
@@ -47,15 +52,24 @@ function waitForExit(process: ChildProcess): Promise<number | null> {
 	});
 }
 
-/** Resolves with the HTTP socket's port, or `undefined` if the pipe ends first. */
-async function waitForListen(controlPipe: Readable): Promise<number | undefined> {
+/**
+ * Resolves once every required socket has reported a port, or `undefined` if
+ * the control pipe ends first (i.e. workerd exited).
+ */
+async function waitForListen(
+	controlPipe: Readable,
+	requiredSockets: Array<string>,
+): Promise<Map<string, number> | undefined> {
+	const pending = new Set(requiredSockets);
+	const ports = new Map<string, number>();
 	for await (const line of readline.createInterface(controlPipe)) {
 		const parsed = Result.try(() => JSON.parse(line) as unknown);
 		if (Result.isError(parsed)) continue;
 		const message = ControlMessageSchema.safeParse(parsed.value);
-		if (message.success && message.data.socket === HTTP_SOCKET_NAME) {
-			return message.data.port;
-		}
+		if (!message.success || !pending.has(message.data.socket)) continue;
+		ports.set(message.data.socket, message.data.port);
+		pending.delete(message.data.socket);
+		if (pending.size === 0) return ports;
 	}
 	return undefined;
 }
@@ -67,20 +81,20 @@ async function waitForListen(controlPipe: Readable): Promise<number | undefined>
  */
 export class WorkerdRuntime {
 	readonly #exited: Promise<number | null>;
-	readonly #port: number;
+	readonly #host: string;
+	readonly #ports: ReadonlyMap<string, number>;
 	readonly #process: ChildProcess;
-	readonly #url: URL;
 
 	private constructor(args: {
 		exited: Promise<number | null>;
 		host: string;
-		port: number;
+		ports: ReadonlyMap<string, number>;
 		process: ChildProcess;
 	}) {
 		this.#exited = args.exited;
-		this.#port = args.port;
+		this.#host = args.host;
+		this.#ports = args.ports;
 		this.#process = args.process;
-		this.#url = new URL(`http://${args.host}:${args.port}`);
 	}
 
 	/** Resolves with the exit code once the workerd process exits. */
@@ -88,20 +102,25 @@ export class WorkerdRuntime {
 		return this.#exited;
 	}
 
-	/** Port the HTTP socket is listening on. */
+	/** Port of the first (or only) socket. */
 	get port(): number {
-		return this.#port;
+		return this.#firstPort();
 	}
 
-	/** Base URL of the HTTP socket. */
+	/** Listening port per socket name, resolved even for ephemeral `0`. */
+	get ports(): ReadonlyMap<string, number> {
+		return this.#ports;
+	}
+
+	/** Base URL of the first (or only) socket. */
 	get url(): URL {
-		return this.#url;
+		return new URL(`http://${this.#host}:${this.#firstPort()}`);
 	}
 
 	/**
 	 * Writes the config to a temp dir, spawns `workerd serve`, and resolves
-	 * once workerd reports its HTTP socket is listening. Every failure mode
-	 * surfaces as a tagged error in the `Result`.
+	 * once every required socket is listening. Every failure mode surfaces as
+	 * a tagged error in the `Result`.
 	 */
 	static async start(
 		options: WorkerdRuntimeOptions,
@@ -113,6 +132,7 @@ export class WorkerdRuntime {
 			binaryPath = resolved.value.binaryPath;
 		}
 		const host = options.host ?? 'localhost';
+		const requiredSockets = options.sockets ?? [HTTP_SOCKET_NAME];
 
 		const started = await Result.tryPromise({
 			catch: (cause) => new WorkerdSpawnError({ cause }),
@@ -162,9 +182,9 @@ export class WorkerdRuntime {
 			process.once('error', (cause) => resolve(new WorkerdSpawnError({ cause })));
 		});
 		const outcome = await Promise.race([
-			waitForListen(controlPipe).then((port) => ({
+			waitForListen(controlPipe, requiredSockets).then((ports) => ({
 				kind: 'listen' as const,
-				port,
+				ports,
 			})),
 			exited.then((exitCode) => ({ exitCode, kind: 'exit' as const })),
 			spawnError.then((error) => ({ error, kind: 'spawn-error' as const })),
@@ -175,7 +195,7 @@ export class WorkerdRuntime {
 			process.kill('SIGKILL');
 			return Result.err(outcome.error);
 		}
-		if (outcome.kind === 'exit' || outcome.port === undefined) {
+		if (outcome.kind === 'exit' || outcome.ports === undefined) {
 			const stderr = stderrBuffer.join('\n');
 			const exitCode = outcome.kind === 'exit' ? outcome.exitCode : await exited;
 			const addressInUse = stderr.match(
@@ -192,8 +212,21 @@ export class WorkerdRuntime {
 		}
 
 		return Result.ok(
-			new WorkerdRuntime({ exited, host, port: outcome.port, process }),
+			new WorkerdRuntime({ exited, host, ports: outcome.ports, process }),
 		);
+	}
+
+	/** Base URL of a named socket. */
+	urlFor(socketName: string): URL {
+		const port = this.#ports.get(socketName);
+		if (port === undefined) {
+			throw new Error(
+				`No socket named "${socketName}" is listening. Known sockets: ${
+					[...this.#ports.keys()].join(', ') || '(none)'
+				}.`,
+			);
+		}
+		return new URL(`http://${this.#host}:${port}`);
 	}
 
 	/** Kills the workerd process and resolves once it has exited. */
@@ -205,5 +238,12 @@ export class WorkerdRuntime {
 		// worth waiting for in local dev, and SIGTERM can leave the port held.
 		this.#process.kill('SIGKILL');
 		await this.#exited;
+	}
+
+	#firstPort(): number {
+		const first = this.#ports.values().next();
+		if (first.done === true)
+			throw new Error('The workerd runtime has no listening sockets.');
+		return first.value;
 	}
 }

@@ -5,6 +5,7 @@ export default defineConfig({
 		projects: [
 			'examples/hello-worker',
 			'packages/@discord/listener',
+			'packages/@nanoflare/bundle',
 			'packages/@nanoflare/cli',
 			'packages/@nanoflare/config',
 			'packages/@nanoflare/runtime',

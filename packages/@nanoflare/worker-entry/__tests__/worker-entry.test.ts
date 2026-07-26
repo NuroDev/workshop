@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { entryWorkerModule, USER_SERVICE_BINDING } from '~/index';
+import { entryWorkerSource, USER_SERVICE_BINDING } from '~/index';
 
-describe('entryWorkerModule', () => {
-	it('is an ES module with a default fetch handler', () => {
-		expect(entryWorkerModule.name).toMatch(/\.mjs$/);
-		expect(entryWorkerModule.esModule).toContain('export default');
-		expect(entryWorkerModule.esModule).toContain('async fetch(request, env)');
+describe('entryWorkerSource', () => {
+	it('is bundled ES module source with a default fetch handler', () => {
+		expect(entryWorkerSource).toBeTypeOf('string');
+		expect(entryWorkerSource).toContain('export ');
+		expect(entryWorkerSource).toContain('fetch');
 	});
 
 	it('proxies requests through the user service binding', () => {
-		expect(entryWorkerModule.esModule).toContain(
-			`env.${USER_SERVICE_BINDING}.fetch(request)`,
-		);
+		expect(entryWorkerSource).toContain(`${USER_SERVICE_BINDING}.fetch`);
+	});
+
+	it('is compiled from TypeScript, not shipped as one', () => {
+		// The `?worker-source` plugin must have bundled the real .ts file, so
+		// no TypeScript-only syntax may survive into the emitted string.
+		expect(entryWorkerSource).not.toContain('interface EntryEnv');
+		expect(entryWorkerSource).not.toContain(': Promise<Response>');
 	});
 });

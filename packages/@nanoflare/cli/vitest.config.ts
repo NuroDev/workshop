@@ -2,20 +2,13 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
+// Sibling `@nanoflare/*` packages resolve through their real exports maps (to
+// `dist`), not their sources: tests then exercise the same module graph a
+// consumer gets, including build-time transforms like `?worker-source`.
+// `turbo run test` builds dependencies first via `^build`.
 export default defineConfig({
 	resolve: {
 		alias: {
-			// Sibling workspace packages resolve to their sources so tests run
-			// without a prior build (their internal imports are relative, not `~`).
-			'@nanoflare/config': fileURLToPath(
-				new URL('../config/src/index.ts', import.meta.url),
-			),
-			'@nanoflare/runtime': fileURLToPath(
-				new URL('../runtime/src/index.ts', import.meta.url),
-			),
-			'@nanoflare/worker-entry': fileURLToPath(
-				new URL('../worker-entry/src/index.ts', import.meta.url),
-			),
 			'~': fileURLToPath(new URL('./src', import.meta.url)),
 		},
 	},
