@@ -9,6 +9,7 @@ export default defineConfig({
 			'packages/@nanoflare/cli',
 			'packages/@nanoflare/config',
 			'packages/@nanoflare/runtime',
+			'packages/@nanoflare/vitest',
 			'packages/@nanoflare/worker-entry',
 			'packages/nanoflare',
 			'packages/@vlr-gg/parser',

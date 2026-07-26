@@ -167,3 +167,6 @@ target/
 
 # /ship pipeline handoff files
 .pipeline/
+
+# nanoflare vitest harness scratch dirs
+.harness-*/

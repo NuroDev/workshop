@@ -19,12 +19,22 @@ export class BundleError extends TaggedError('BundleError')<{
 }
 
 export interface BundleWorkerOptions {
+	/**
+	 * Module specifiers to redirect, e.g. to replace a dependency that is
+	 * unusable inside workerd with a stub.
+	 */
+	alias?: Record<string, string>;
 	/** Directory the entry is resolved against. Defaults to `process.cwd()`. */
 	cwd?: string;
 	/** Entry module path, absolute or relative to `cwd`. */
 	entry: string;
 	/** Extra module specifiers to leave unbundled. */
 	external?: Array<RegExp | string>;
+	/**
+	 * Fields to fall back on for packages without an `exports` map. Defaults
+	 * to `['module', 'main']`.
+	 */
+	mainFields?: Array<string>;
 	/** Minify the output. Defaults to `false`. */
 	minify?: boolean;
 }
@@ -44,7 +54,13 @@ export function workerInputOptions(options: BundleWorkerOptions): InputOptions {
 		input: options.entry,
 		platform: 'neutral',
 		resolve: {
+			alias: options.alias,
 			conditionNames: ['workerd', 'worker', 'browser', 'import', 'default'],
+			// The `neutral` platform ignores legacy entry fields, so any
+			// dependency without an `exports` map would silently go unresolved
+			// and be externalised — which only surfaces as a missing module at
+			// runtime inside workerd.
+			mainFields: options.mainFields ?? ['module', 'main'],
 		},
 	};
 }
