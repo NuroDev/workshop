@@ -6,17 +6,23 @@ import { Result, TaggedError } from 'better-result';
 
 import { resolveHarnessPath, TEST_FILE_SPECIFIER } from './harness-path';
 
-/** Result of a single test, flattened out of the runner's task tree. */
-export interface HarnessTestResult {
-	/** Failure message, when the test did not pass. */
+/**
+ * A node in the collected task tree, free of the circular back-references
+ * `@vitest/runner` puts on real tasks so it can cross the wire as JSON.
+ */
+export interface HarnessNode {
+	/** Failure message, when a test did not pass. */
 	error?: string;
-	/** Full name including enclosing suites, e.g. `math > adds up`. */
 	name: string;
-	state: string;
+	/** Present on tests only. */
+	state?: string;
+	/** Present on suites only. */
+	tasks?: Array<HarnessNode>;
+	type: 'suite' | 'test';
 }
 
 export interface HarnessRunResult {
-	results: Array<HarnessTestResult>;
+	tasks: Array<HarnessNode>;
 }
 
 /** Running a test file inside workerd failed before any test could report. */

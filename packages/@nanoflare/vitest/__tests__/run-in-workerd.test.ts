@@ -16,12 +16,20 @@ describe('runTestFileInWorkerd', () => {
 		expect(Result.isOk(result), JSON.stringify(result)).toBe(true);
 		if (!Result.isOk(result)) return;
 
-		const byName = new Map(
-			result.value.results.map((entry) => [entry.name, entry.state]),
-		);
-		expect(byName.get('math > adds up')).toBe('pass');
-		expect(byName.get('math > reports failures')).toBe('fail');
-		expect(byName.get('runs at top level')).toBe('pass');
+		// The harness returns a tree; flatten it for assertions.
+		const states = new Map<string, string | undefined>();
+		const walk = (nodes: typeof result.value.tasks, prefix: string): void => {
+			for (const node of nodes) {
+				const name = prefix ? `${prefix} > ${node.name}` : node.name;
+				if (node.type === 'test') states.set(name, node.state);
+				else walk(node.tasks ?? [], name);
+			}
+		};
+		walk(result.value.tasks, '');
+
+		expect(states.get('math > adds up')).toBe('pass');
+		expect(states.get('math > reports failures')).toBe('fail');
+		expect(states.get('runs at top level')).toBe('pass');
 	});
 
 	it('reports a TestRunError when the test file cannot be bundled', async () => {

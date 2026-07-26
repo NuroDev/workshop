@@ -22,10 +22,16 @@ const TEST_FILE_ID = 'nanoflare-test-file';
 
 const TIMEOUT_MS = 10_000;
 
-interface HarnessTaskResult {
+/**
+ * A node in the collected task tree, mirroring `@vitest/runner`'s shape but
+ * free of the circular `file`/`suite` back-references, so it survives JSON.
+ */
+interface HarnessNode {
 	error?: string;
 	name: string;
-	state: string;
+	state?: string;
+	tasks?: Array<HarnessNode>;
+	type: 'suite' | 'test';
 }
 
 /**
@@ -55,30 +61,24 @@ const runner: VitestRunner = {
 	importFile: () => import('nanoflare-test-file'),
 };
 
-function flatten(
-	tasks: Array<Task>,
-	prefix: string,
-	out: Array<HarnessTaskResult>,
-): void {
-	for (const task of tasks) {
-		const name = prefix ? `${prefix} > ${task.name}` : task.name;
-		if (task.type === 'test') {
-			out.push({
-				error: task.result?.errors?.[0]?.message,
-				name,
-				state: task.result?.state ?? 'skip',
-			});
-		} else if (task.type === 'suite') {
-			flatten(task.tasks, name, out);
+/** Converts the runner's task tree into a serialisable one. */
+function toNodes(tasks: Array<Task>): Array<HarnessNode> {
+	return tasks.map((task) => {
+		if (task.type === 'suite') {
+			return { name: task.name, tasks: toNodes(task.tasks), type: 'suite' };
 		}
-	}
+		return {
+			error: task.result?.errors?.[0]?.message,
+			name: task.name,
+			state: task.result?.state ?? 'skip',
+			type: 'test',
+		};
+	});
 }
 
 export default {
 	async fetch(): Promise<Response> {
 		const files = await startTests([TEST_FILE_ID], runner);
-		const results: Array<HarnessTaskResult> = [];
-		flatten(files[0]?.tasks ?? [], '', results);
-		return Response.json({ results });
+		return Response.json({ tasks: toNodes(files[0]?.tasks ?? []) });
 	},
 };
