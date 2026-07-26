@@ -5,14 +5,16 @@
 	"type": "module",
 	"scripts": {
 		"dev": "nanoflare dev",
-		"test": "vitest run",
+		"test": "vitest run && vitest run --config vitest.workerd.config.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"nanoflare": "workspace:*"
 	},
 	"devDependencies": {
+		"@nanoflare/vitest": "workspace:*",
 		"@types/node": "catalog:",
+		"@vitest/runner": "^4.1.10",
 		"better-result": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

@@ -1,12 +1,28 @@
+import type {
+	File,
+	Suite,
+	Task,
+	TaskEventPack,
+	TaskResultPack,
+	Test,
+} from '@vitest/runner';
 import { calculateSuiteHash, createFileTask } from '@vitest/runner/utils';
 import { Result } from 'better-result';
+import type {
+	PoolOptions,
+	PoolRunnerInitializer,
+	PoolWorker,
+	WorkerRequest,
+	WorkerResponse,
+} from 'vitest/node';
 
 import { type HarnessNode, runTestFileInWorkerd } from './run-in-workerd';
 
 /**
- * A birpc request frame. Vitest's pool creates the RPC channel and pipes it
- * through `PoolWorker.send` / the worker's `message` events, so the pool can
- * call `RuntimeRPC` methods simply by emitting frames of this shape.
+ * A birpc request frame. Vitest creates the RPC channel and pipes it through
+ * `PoolWorker.send` / the worker's `message` events, so the pool can call
+ * `RuntimeRPC` methods by emitting frames of this shape. The wire format is
+ * internal to Vitest, hence the local types.
  */
 interface RpcRequest {
 	a: Array<unknown>;
@@ -22,7 +38,7 @@ interface RpcResponse {
 	t: 's';
 }
 
-type Listener = (arg: unknown) => void;
+type Listener = (arg: never) => void;
 
 export interface NanoflareTestOptions {
 	/** Workers compatibility flags for the test worker. */
@@ -32,24 +48,20 @@ export interface NanoflareTestOptions {
 /** Name Vitest knows this pool by. Must not collide with a built-in. */
 const POOL_NAME = 'nanoflare';
 
-function isTest(node: HarnessNode): boolean {
-	return node.type === 'test';
-}
-
 /**
- * Rebuilds `@vitest/runner` task objects from the harness's serialisable
- * tree. Ids come from the runner's own helpers: Vitest looks the file up in
- * `state.idMap` by a hash it computes independently, so a mismatch makes the
- * module invisible to the summary and the exit code.
+ * Rebuilds `@vitest/runner` tasks from the harness's serialisable tree.
+ *
+ * `id` is left blank here: ids are positional and derived from the parent, so
+ * `calculateSuiteHash` assigns them once the whole tree exists.
  */
 function buildTasks(
 	nodes: Array<HarnessNode>,
-	file: ReturnType<typeof createFileTask>,
-	parent: unknown,
-) {
-	return nodes.map((node) => {
-		if (isTest(node)) {
-			return {
+	file: File,
+	parent: File | Suite,
+): Array<Task> {
+	return nodes.map((node): Task => {
+		if (node.type === 'test') {
+			const test = {
 				annotations: [],
 				artifacts: [],
 				context: {},
@@ -68,10 +80,12 @@ function buildTasks(
 				// Reporters build the displayed name by walking `suite`, so
 				// without this the enclosing `describe` is dropped.
 				suite: parent,
+				timeout: 0,
 				type: 'test',
-			};
+			} as unknown as Test;
+			return test;
 		}
-		const suite: Record<string, unknown> = {
+		const suite = {
 			file,
 			id: '',
 			meta: {},
@@ -80,7 +94,7 @@ function buildTasks(
 			suite: parent,
 			tasks: [],
 			type: 'suite',
-		};
+		} as unknown as Suite;
 		suite.tasks = buildTasks(node.tasks ?? [], file, suite);
 		return suite;
 	});
@@ -89,15 +103,18 @@ function buildTasks(
 /** True when any test in the tree failed. */
 function hasFailure(nodes: Array<HarnessNode>): boolean {
 	return nodes.some((node) =>
-		isTest(node) ? node.state === 'fail' : hasFailure(node.tasks ?? []),
+		node.type === 'test' ? node.state === 'fail' : hasFailure(node.tasks ?? []),
 	);
 }
 
-/** Walks a built tree emitting the packs and events Vitest's reporters expect. */
+/**
+ * Walks a built tree emitting the packs and events Vitest's reporters expect,
+ * mirroring Vitest's own `convertTasksToEvents`.
+ */
 function collectUpdates(
-	tasks: Array<Record<string, unknown>>,
-	packs: Array<unknown>,
-	events: Array<unknown>,
+	tasks: Array<Task>,
+	packs: Array<TaskResultPack>,
+	events: Array<TaskEventPack>,
 ): void {
 	for (const task of tasks) {
 		if (task.type === 'test') {
@@ -106,55 +123,27 @@ function collectUpdates(
 			events.push([task.id, 'test-finished', undefined]);
 		} else {
 			events.push([task.id, 'suite-prepare', undefined]);
-			collectUpdates(task.tasks as Array<Record<string, unknown>>, packs, events);
+			collectUpdates(task.tasks, packs, events);
 			events.push([task.id, 'suite-finished', undefined]);
 		}
 	}
 }
 
-/**
- * Vitest plugin that runs test files inside workerd.
- *
- * ```ts
- * import { nanoflareTest } from '@nanoflare/vitest';
- * import { defineConfig } from 'vitest/config';
- *
- * export default defineConfig({ plugins: [nanoflareTest()] });
- * ```
- */
-export function nanoflareTest(options: NanoflareTestOptions = {}): {
-	configureVitest: (context: { project: { config: Record<string, unknown> } }) => void;
-	name: string;
-} {
-	return {
-		configureVitest(context) {
-			const initializer = {
-				createPoolWorker: (poolOptions: {
-					project: { config: { name?: string; root: string } };
-				}) => createNanoflarePoolWorker(poolOptions, options),
-				name: POOL_NAME,
-			};
-			context.project.config.poolRunner = initializer;
-			context.project.config.pool = POOL_NAME;
-		},
-		name: 'nanoflare:vitest',
-	};
-}
-
-function createNanoflarePoolWorker(
-	poolOptions: { project: { config: { name?: string; root: string } } },
+function createPoolWorker(
+	poolOptions: PoolOptions,
 	options: NanoflareTestOptions,
-) {
+): PoolWorker {
 	const listeners = new Map<string, Set<Listener>>();
 	const pending = new Map<string, (response: RpcResponse) => void>();
 	let nextId = 0;
 
 	function emit(event: string, arg: unknown): void {
-		for (const listener of listeners.get(event) ?? []) listener(arg);
+		for (const listener of listeners.get(event) ?? [])
+			(listener as (a: unknown) => void)(arg);
 	}
 
-	function respond(type: string, error?: unknown): void {
-		emit('message', { __vitest_worker_response__: true, error, type });
+	function respond(response: WorkerResponse): void {
+		emit('message', response);
 	}
 
 	/** Calls a `RuntimeRPC` method on Vitest and waits for its acknowledgement. */
@@ -163,6 +152,7 @@ function createNanoflarePoolWorker(
 		const id = `nanoflare-${nextId}`;
 		return new Promise((resolve, reject) => {
 			pending.set(id, (response) => {
+				pending.delete(id);
 				if (response.e === undefined) resolve();
 				else reject(response.e);
 			});
@@ -178,6 +168,9 @@ function createNanoflarePoolWorker(
 			entry: filepath,
 		});
 
+		// Ids must come from the runner's own helpers: Vitest recomputes the
+		// same hash to find the module, and a mismatch makes it invisible to
+		// both the summary and the exit code.
 		const file = createFileTask(filepath, config.root, config.name, POOL_NAME);
 		if (Result.isError(outcome)) {
 			file.result = {
@@ -185,32 +178,20 @@ function createNanoflarePoolWorker(
 				state: 'fail',
 			};
 		} else {
-			file.tasks = buildTasks(
-				outcome.value.tasks,
-				file,
-				file,
-			) as unknown as typeof file.tasks;
-			// Without a file result the module is not counted in the summary.
-			file.result = {
-				state: hasFailure(outcome.value.tasks) ? 'fail' : 'pass',
-			} as typeof file.result;
+			file.tasks = buildTasks(outcome.value.tasks, file, file);
+			// Without a file result the module is not counted in `Test Files`.
+			file.result = { state: hasFailure(outcome.value.tasks) ? 'fail' : 'pass' };
 		}
-		// Ids are positional and derived from the parent, so hashing must happen
-		// after the tree is fully assembled.
 		calculateSuiteHash(file);
 
 		// Register the module before reporting results: Vitest asserts that
-		// every event id is known, and throws otherwise.
+		// every event id is known and throws otherwise.
 		await rpc('onCollected', [[file]]);
 
-		const packs: Array<unknown> = [];
-		const events: Array<unknown> = [];
+		const packs: Array<TaskResultPack> = [];
+		const events: Array<TaskEventPack> = [];
 		events.push([file.id, 'suite-prepare', undefined]);
-		collectUpdates(
-			file.tasks as unknown as Array<Record<string, unknown>>,
-			packs,
-			events,
-		);
+		collectUpdates(file.tasks, packs, events);
 		packs.push([file.id, file.result, file.meta]);
 		events.push([file.id, 'suite-finished', undefined]);
 		await rpc('onTaskUpdate', [packs, events]);
@@ -227,38 +208,75 @@ function createNanoflarePoolWorker(
 			set.add(callback);
 			listeners.set(event, set);
 		},
-		send(message: unknown) {
-			const frame = message as Record<string, unknown>;
-			// Anything without the request marker is a birpc frame; the only
-			// ones we care about are acknowledgements of our own calls.
+		send(message: WorkerRequest) {
+			// Vitest also routes raw birpc frames through `send`, so the
+			// declared type is narrower than what actually arrives.
+			const frame = message as unknown as Record<string, unknown>;
 			if (frame.__vitest_worker_request__ !== true) {
-				if (frame.t === 's')
+				if (frame.t === 's') {
 					pending.get(frame.i as string)?.(frame as unknown as RpcResponse);
+				}
 				return;
 			}
-			if (frame.type === 'start') {
-				respond('started');
+			if (message.type === 'start') {
+				respond({ __vitest_worker_response__: true, type: 'started' });
 				return;
 			}
-			if (frame.type === 'stop') {
-				respond('stopped');
+			if (message.type === 'stop') {
+				respond({ __vitest_worker_response__: true, type: 'stopped' });
 				return;
 			}
-			if (frame.type === 'run' || frame.type === 'collect') {
-				const context = frame.context as { files: Array<{ filepath: string }> };
+			if (message.type === 'run' || message.type === 'collect') {
+				const { files } = message.context;
 				void (async () => {
 					try {
-						for (const spec of context.files) await runFile(spec.filepath);
-						// Only after every RPC settles: reporting completion with
+						for (const spec of files) await runFile(spec.filepath);
+						// Only once every RPC has settled: reporting completion with
 						// calls in flight makes Vitest close the channel and lose them.
-						respond('testfileFinished');
+						respond({
+							__vitest_worker_response__: true,
+							type: 'testfileFinished',
+						});
 					} catch (error) {
-						respond('testfileFinished', error);
+						respond({
+							__vitest_worker_response__: true,
+							error,
+							type: 'testfileFinished',
+						});
 					}
 				})();
 			}
 		},
 		start: () => Promise.resolve(),
 		stop: () => Promise.resolve(),
+	};
+}
+
+/**
+ * Vitest plugin that runs test files inside workerd.
+ *
+ * ```ts
+ * import { nanoflareTest } from '@nanoflare/vitest';
+ * import { defineConfig } from 'vitest/config';
+ *
+ * export default defineConfig({ plugins: [nanoflareTest()] });
+ * ```
+ */
+export function nanoflareTest(options: NanoflareTestOptions = {}): {
+	configureVitest: (context: {
+		project: { config: { pool?: unknown; poolRunner?: unknown } };
+	}) => void;
+	name: string;
+} {
+	const initializer: PoolRunnerInitializer = {
+		createPoolWorker: (poolOptions) => createPoolWorker(poolOptions, options),
+		name: POOL_NAME,
+	};
+	return {
+		configureVitest(context) {
+			context.project.config.poolRunner = initializer;
+			context.project.config.pool = POOL_NAME;
+		},
+		name: 'nanoflare:vitest',
 	};
 }

@@ -4,6 +4,7 @@ export default defineConfig({
 	test: {
 		projects: [
 			'examples/hello-worker',
+			'examples/hello-worker/vitest.workerd.config.ts',
 			'packages/@discord/listener',
 			'packages/@nanoflare/bundle',
 			'packages/@nanoflare/cli',

@@ -6,7 +6,8 @@ import { defineConfig } from 'vitest/config';
 // orders this via the `build` dependency.
 export default defineConfig({
 	test: {
-		include: ['__tests__/**/*.test.ts'],
+		// Top level only: `__tests__/workerd/` belongs to the workerd project.
+		include: ['__tests__/*.test.ts'],
 		name: '@examples/hello-worker',
 		testTimeout: 60_000,
 	},

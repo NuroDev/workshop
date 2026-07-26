@@ -32,4 +32,23 @@ Each request is logged by the dev server's entry worker (`GET /nanoflare 200 (1m
 
 ## Prove it
 
-`pnpm test` starts the dev server programmatically (via nanoflare's API on an ephemeral port), fetches both routes, and asserts the responses. The same test runs as part of the repo-wide `pnpm test`.
+`pnpm test` runs two suites, because a Vitest project gets exactly one pool:
+
+| Suite                         | Config                     | Where it runs                                                                         |
+| ----------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `__tests__/*.test.ts`         | `vitest.config.ts`         | **Node** — starts the dev server on an ephemeral port and drives the worker over HTTP |
+| `__tests__/workerd/*.test.ts` | `vitest.workerd.config.ts` | **Inside workerd** — imports the worker module and calls its handler directly         |
+
+The second is what the `nanoflareTest()` plugin enables:
+
+```ts
+import { nanoflareTest } from '@nanoflare/vitest';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+	plugins: [nanoflareTest()],
+	test: { include: ['__tests__/workerd/**/*.test.ts'] },
+});
+```
+
+Tests there import `describe`/`test` from `@vitest/runner` and assert by throwing: `expect` is not wired up inside workerd yet. Both suites run as part of the repo-wide `pnpm test`.
