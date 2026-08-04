@@ -43,7 +43,7 @@ catalog:
     cnfast: ^0.0.8
     drizzle-kit: ^0.31.10
     drizzle-orm: ^0.45.2
-    hono: ^4.12.31
+    hono: ^4.12.34
     msw: ^2.14.6
     tailwindcss: ^4.3.3
     tsdown: ^0.22.13
