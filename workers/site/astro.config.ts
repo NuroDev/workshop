@@ -40,6 +40,9 @@ export default defineConfig({
 	devToolbar: {
 		enabled: false,
 	},
+	experimental: {
+		incrementalBuild: true,
+	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',

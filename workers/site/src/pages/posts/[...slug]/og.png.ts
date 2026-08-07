@@ -33,6 +33,7 @@ export async function getStaticPaths(): Promise<
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			// Map to paths
 			.map((props) => ({
+				cacheKey: props.digest,
 				params: { slug: props.id },
 				props,
 			}))
