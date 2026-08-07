@@ -16,7 +16,7 @@ allowBuilds:
 # Supply-chain hardening
 blockExoticSubdeps: true
 dangerouslyAllowAllBuilds: false
-minimumReleaseAge: 4320 # 3 days, in minutes
+minimumReleaseAge: 1440 # 1 day, in minutes
 minimumReleaseAgeExclude:
   - '@astrojs/cloudflare@14.0.0'
   - '@astrojs/markdown-satteri@0.3.2'
