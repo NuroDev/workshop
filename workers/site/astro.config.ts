@@ -65,6 +65,7 @@ export default defineConfig({
 	server: {
 		allowedHosts: ['astro.dev.local'],
 	},
+	session: false,
 	site: 'https://nuro.dev',
 	vite: {
 		css: {
