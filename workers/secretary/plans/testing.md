@@ -1,31 +1,27 @@
 # Testing
 
-Vitest on the Workers pool (`@cloudflare/vitest-pool-workers`), so code runs in Miniflare with real `CAREERS_STATE` KV and the `CAREERS_WATCH` workflow binding — not Node shims.
+Vitest runs on `@cloudflare/vitest-pool-workers`, with local KV namespaces and Workflow bindings.
 
-## Layout
+## Coverage
 
-- `__tests__/fixtures/greenhouse-jobs.ts` — a trimmed Greenhouse response with one role per filter branch (ids 1001 + 1005 match).
-- `__tests__/interactions.test.ts` — the Hono `/interactions` route.
-- `__tests__/lib/*.test.ts` — `greenhouse` (schema), `filter` (predicate truth table), `verify` (Ed25519).
-- `__tests__/mocks/server.ts` — empty MSW server; handlers are registered per-test with `server.use(...)`.
-- `__tests__/setup.ts` — starts the MSW server (`onUnhandledRequest: 'bypass'`).
-- `__tests__/workflows/careers-watch.test.ts` — end-to-end workflow via `introspectWorkflowInstance`.
+- `__tests__/interactions.test.ts`: signed Discord interaction handling.
+- `__tests__/lib/filter.test.ts`: career filter branches.
+- `__tests__/lib/greenhouse.test.ts`: Greenhouse fetch and schema validation.
+- `__tests__/lib/local-events.test.ts`: AI request localization, response validation, date bounds, canonical ids, and deduplication.
+- `__tests__/lib/verify.test.ts`: Ed25519 verification.
+- `__tests__/workflows/careers-watch.test.ts`: career notification and KV lifecycle.
+- `__tests__/workflows/local-events.test.ts`: event digest and notify-once behavior.
 
-Use **relative imports** in tests (`../../src/...`); only the `~` → `src` alias is configured for vitest.
+## External calls
 
-## HTTP mocking
-
-External calls are mocked with MSW: the Greenhouse `/jobs` endpoint and Discord's `POST /channels/:channelId/messages`. The Discord handler reads the request body to capture posted role titles, which the workflow tests assert on (and use to prove notify-once across two runs).
-
-## Signatures
-
-`verify.test.ts` and `interactions.test.ts` generate a real Ed25519 keypair with `crypto.subtle.generateKey` and sign `timestamp + body`. `interactions.test.ts` passes a custom `env` (with the generated public key) into `app.fetch(request, env)`, so the signed request verifies against a key whose private half the test controls.
+Greenhouse and Discord HTTP calls are mocked with MSW. The local-events unit test spies on `env.AI.run`; the Workflow tests use `mockStepResult` for `search-local-events`. `remoteBindings: false` prevents tests from reaching chargeable Workers AI services.
 
 ## State isolation
 
-KV persists within a test file, so `beforeEach` deletes `seen-job-ids` / `ignored-job-ids` to keep cases independent. Each workflow run uses a distinct instance id.
+KV persists within a test file, so each suite deletes its keys in `beforeEach`. Every Workflow run uses a unique instance id.
 
 ## Gotchas
 
-- `step.do()` returns are JSON-serialized — pass plain arrays/objects across boundaries, never a `Set`.
-- MSW matches by path; the `?content=true` query on the Greenhouse URL is ignored by the handler, which is fine.
+- Workflow step results cross a JSON boundary. Return plain arrays and objects, never a `Set`.
+- The AI binding has no local simulator. Keep it mocked in automated tests.
+- Discord permits at most ten embeds in one message, matching the local-event response limit.

@@ -1,41 +1,43 @@
 # CLAUDE.md
 
-**secretary** is a Cloudflare Worker that watches Cloudflare's open roles (via the Greenhouse board API) and posts an interactive Discord notification when a **new** role appears in the **Trust & Safety** department based in **London**. Each notification has **Open listing** and **Ignore** buttons; Ignore permanently excludes the role.
+**secretary** is a Cloudflare Worker with two scheduled Workflows. It watches Cloudflare Trust & Safety careers roles in London and searches for public activities near Stotfold, Bedfordshire. Both send Discord notifications through one bot application.
 
 ## Critical rules
 
-- **Two surfaces, one worker**: a cron `CareersWatchWorkflow` (daily `0 9 * * *` via `schedules` on the `CAREERS_WATCH` binding) does discovery; a Hono `fetch` handler at `POST /interactions` handles the Discord `Ignore` button. `src/index.ts` exports the workflow class **and** the `fetch` handler — keep both.
-- **Data comes from Greenhouse JSON, not the careers HTML** (`boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true`). The page is client-rendered; do not try to DOM-scrape it.
-- **`step.do()` returns are JSON-serialized** — pass plain arrays/objects across step boundaries, never a `Set`.
-- **Two KV keys** in `CAREERS_STATE`: `seen-job-ids` (notify-once, written by the workflow) and `ignored-job-ids` (written by the interactions handler). A role notifies only if matched and in neither.
-- **Interactions must be signature-verified** — `src/router.ts` validates the signature headers with `@hono/zod-validator`, then `verifyDiscordSignature` (WebCrypto Ed25519) checks `timestamp + rawBody`; missing/invalid → 401. Read the raw body before parsing.
-- **The `/interactions` route returns JSON only** — both interaction payloads and `{ error }` responses. Keep it that way; don't mix in `c.text(...)`.
-- **Discord posts go through the bot** (`Authorization: Bot …`), not a webhook — interactive buttons require an application.
-- **Filter constants** (`trust & safety`, `london`) live in `src/lib/filter.ts`.
-- **Use relative imports in tests**; only `~` → `src` is aliased for vitest. Run `check` / `format` / `lint` from the monorepo **root**.
-- **`CAREERS_STATE` id and the Discord vars/secret are placeholders** in `wrangler.jsonc` — fill them in before deploying (see README).
+- **Three surfaces, one Worker**: `CareersWatchWorkflow`, `LocalEventsWorkflow`, and the Hono `POST /interactions` handler. `src/index.ts` must export both Workflow classes and the `fetch` handler.
+- **Careers use Greenhouse JSON**, not the client-rendered careers HTML.
+- **Local events use the `AI` binding** with Alibaba Qwen native web search through AI Gateway. Do not make unmocked AI calls in tests.
+- **Workflow step returns are JSON-serialized**. Pass plain arrays and objects, never a `Set`.
+- **State is separated**: career seen/ignored ids in `CAREERS_STATE`, event ids in `EVENT_STATE`.
+- **Discord interactions must be signature-verified** against the raw request body before parsing.
+- **The `/interactions` route returns JSON only** for success and error responses.
+- **Discord posts use the bot**, not an incoming webhook. Careers and local events use separate channel ids.
+- **Event results require strict validation**: concrete date, source URL, location, and date within the 14-day window.
+- **Use relative imports in tests**. Only `~` to `src` is aliased for Vitest.
+- Run checks from the monorepo root and update `plans/` with behavior changes.
 
 ## Commands
 
-| Command           | Description                                      |
-| ----------------- | ------------------------------------------------ |
-| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts`           |
-| `pnpm deploy`     | Deploy to Cloudflare                             |
-| `pnpm dev`        | Local dev with `wrangler dev`                    |
-| `pnpm test`       | Run vitest once                                  |
-| `pnpm typecheck`  | Type-check via `tsc` (tsconfig + tests tsconfig) |
+| Command           | Description                            |
+| ----------------- | -------------------------------------- |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` |
+| `pnpm deploy`     | Deploy to Cloudflare                   |
+| `pnpm dev`        | Start local Wrangler development       |
+| `pnpm test`       | Run Vitest once                        |
+| `pnpm typecheck`  | Type-check source and tests            |
 
-Trigger a discovery run locally (with `wrangler dev` running):
+Trigger Workflows with `wrangler dev` running:
 
 ```sh
 wrangler workflows trigger secretary-careers-watch
+wrangler workflows trigger secretary-local-events
 ```
 
 ## Plans
 
-- [Architecture](./plans/architecture.md) — surfaces, data source, filter, state, workflow steps, Discord, bindings.
-- [Roadmap](./plans/roadmap.md) — Now / Next / Later / Open questions.
-- [Testing](./plans/testing.md) — Vitest + Miniflare, MSW, Ed25519 signing, KV isolation.
-- [Decisions](./plans/decisions.md) — architectural decisions log.
+- [Architecture](./plans/architecture.md)
+- [Roadmap](./plans/roadmap.md)
+- [Testing](./plans/testing.md)
+- [Decisions](./plans/decisions.md)
 
 For workshop-wide conventions, see [../../plans/style-guide.md](../../plans/style-guide.md) and [../../plans/toolchain.md](../../plans/toolchain.md).

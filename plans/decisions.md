@@ -26,11 +26,11 @@ Format:
 
 ## 2026-08-08: Expanded `cf-careers-announcer` into `secretary`
 
-**Context**: The Worker is intended to own more personal-assistant jobs than Cloudflare career announcements.
+**Context**: The Worker now owns more than Cloudflare career announcements. It also discovers local activities near Stotfold and may gain other personal-assistant jobs later.
 
-**Decision**: Rename the directory, package, root scripts, Worker, and careers Workflow to `secretary` naming. Keep purpose-specific Workflow class and binding names so other jobs can be added later.
+**Decision**: Rename the directory, package, root scripts, Worker, and careers Workflow to `secretary` naming. Keep purpose-specific Workflow class and binding names, then add `LocalEventsWorkflow` alongside the careers Workflow.
 
-**Consequences**: Deploying creates a new `secretary` Worker and `secretary-careers-watch` Workflow resource. Repoint Discord to `https://secretary.<subdomain>.workers.dev/interactions`, then manually remove the old Worker and Workflow resources after cutover. The existing careers KV namespace id carries over.
+**Consequences**: Deploying creates a new `secretary` Worker plus `secretary-careers-watch` and `secretary-local-events` Workflow resources. Repoint Discord to `https://secretary.<subdomain>.workers.dev/interactions`, then manually remove the old Worker and Workflow resources after cutover. The existing careers KV namespace id carries over.
 
 ---
 

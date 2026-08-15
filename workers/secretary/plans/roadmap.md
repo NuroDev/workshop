@@ -2,18 +2,23 @@
 
 ## Now
 
-- Initial release: daily Trust & Safety + London watch, interactive Discord notifications with Open / Ignore.
+- Daily Cloudflare Trust & Safety careers watch for London.
+- Thursday local-activities digest for Stotfold and nearby towns.
 
 ## Next
 
-- Surface ignored roles somewhere (a `/listings` command or a log) so an accidental Ignore can be undone without editing KV by hand.
+- Review the first live event digests for source quality, travel distance, and useful category coverage.
+- Add feedback controls so unwanted event categories can shape later searches.
+- Surface ignored careers roles so accidental exclusions can be undone without editing KV.
 
 ## Later
 
-- Make the filter configurable (department, city, board token) instead of hardcoded constants in `src/lib/filter.ts`, so the worker can watch other roles or companies.
-- Detect and announce when a previously-seen matching role is **removed** (closed), not just added.
+- Consider Flue when secretary needs conversational Discord commands, durable preference history, or several agent tools.
+- Make career filters and local-event preferences configurable.
+- Detect when a previously seen matching career closes.
 
 ## Open questions
 
-- Greenhouse's board API is public but undocumented. If its shape changes, the zod schema turns the break into a loud validation error (step retry + logs) rather than silent data loss. No SLA — worth a periodic check that the feed still resolves.
-- First run posts every currently-open match (e.g. `Litigation Counsel`). Acceptable while the match count is tiny; revisit if the filter is ever widened.
+- The useful meaning of "near Stotfold" is intentionally prompt-based rather than a precise radius. Tighten it after observing results.
+- Greenhouse's public board API is undocumented. Zod validation makes shape drift fail loudly.
+- AI search can still miss events. Monitor source diversity before adding browser rendering or curated source crawlers.
