@@ -1,6 +1,6 @@
 # Testing
 
-Vitest on the Workers pool (`@cloudflare/vitest-pool-workers`), so code runs in Miniflare with real `JOB_STATE` KV and the `JOB_WATCH` workflow binding — not Node shims.
+Vitest on the Workers pool (`@cloudflare/vitest-pool-workers`), so code runs in Miniflare with real `CAREERS_STATE` KV and the `CAREERS_WATCH` workflow binding — not Node shims.
 
 ## Layout
 
@@ -9,7 +9,7 @@ Vitest on the Workers pool (`@cloudflare/vitest-pool-workers`), so code runs in 
 - `__tests__/lib/*.test.ts` — `greenhouse` (schema), `filter` (predicate truth table), `verify` (Ed25519).
 - `__tests__/mocks/server.ts` — empty MSW server; handlers are registered per-test with `server.use(...)`.
 - `__tests__/setup.ts` — starts the MSW server (`onUnhandledRequest: 'bypass'`).
-- `__tests__/workflows/job-watch.test.ts` — end-to-end workflow via `introspectWorkflowInstance`.
+- `__tests__/workflows/careers-watch.test.ts` — end-to-end workflow via `introspectWorkflowInstance`.
 
 Use **relative imports** in tests (`../../src/...`); only the `~` → `src` alias is configured for vitest.
 

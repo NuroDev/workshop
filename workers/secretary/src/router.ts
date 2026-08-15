@@ -62,10 +62,10 @@ export const app = new Hono<{ Bindings: Env }>()
 				if (customId.startsWith(IGNORE_CUSTOM_ID_PREFIX)) {
 					const jobId = customId.slice(IGNORE_CUSTOM_ID_PREFIX.length);
 
-					const ignored = await loadIds(c.env.JOB_STATE, IGNORED_KEY);
+					const ignored = await loadIds(c.env.CAREERS_STATE, IGNORED_KEY);
 					ignored.add(jobId);
 
-					await saveIds(c.env.JOB_STATE, IGNORED_KEY, ignored);
+					await saveIds(c.env.CAREERS_STATE, IGNORED_KEY, ignored);
 
 					return c.json(buildIgnoredResponse(interaction));
 				}

@@ -1,13 +1,13 @@
 # Architecture
 
-**cf-careers-announcer** watches Cloudflare's open roles and posts a Discord notification when a new role appears that is both in the **Trust & Safety** department and based in **London**. Each notification is an interactive message with **Open listing** and **Ignore** buttons; Ignore permanently excludes that role.
+**secretary** watches Cloudflare's open roles and posts a Discord notification when a new role appears that is both in the **Trust & Safety** department and based in **London**. Each notification is an interactive message with **Open listing** and **Ignore** buttons; Ignore permanently excludes that role.
 
 ## Two surfaces
 
-| Surface                                           | Trigger                                                    | Responsibility                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| `JobWatchWorkflow` (`src/workflows/job-watch.ts`) | Cron `schedules: ["0 9 * * *"]` on the `JOB_WATCH` binding | Discover new matching roles, post them to Discord                  |
-| HTTP handler (`src/router.ts`, Hono)              | Discord POST to `/interactions`                            | Handle the `Ignore` button: persist an exclusion, edit the message |
+| Surface                                                   | Trigger                                                        | Responsibility                                                     |
+| --------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `CareersWatchWorkflow` (`src/workflows/careers-watch.ts`) | Cron `schedules: ["0 9 * * *"]` on the `CAREERS_WATCH` binding | Discover new matching roles, post them to Discord                  |
+| HTTP handler (`src/router.ts`, Hono)                      | Discord POST to `/interactions`                                | Handle the `Ignore` button: persist an exclusion, edit the message |
 
 `src/index.ts` exports the workflow class (for the binding) and a `fetch` handler delegating to the Hono app. There is no other route.
 
@@ -29,7 +29,7 @@ GET https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true
 - **London**: an `offices[].name` containing `london`.
 - `normalize()` lowercases, maps the word `and` → `&`, and collapses whitespace, so `Trust and Safety` ≡ `Trust & Safety`.
 
-## State (`JOB_STATE` KV)
+## State (`CAREERS_STATE` KV)
 
 `src/lib/state.ts` manages two JSON-array keys:
 
@@ -38,7 +38,7 @@ GET https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true
 
 A role is notified only when it matches **and** its id is in neither set.
 
-## Workflow steps (`JobWatchWorkflow.run`)
+## Workflow steps (`CareersWatchWorkflow.run`)
 
 1. `fetch-and-filter` — fetch Greenhouse, keep matches, project to the serializable `JobNotification` shape (`toJobNotification`). Throws on fetch/validation error so the step retries.
 2. `select-new` — load both KV sets, drop seen/ignored ids.
@@ -49,7 +49,7 @@ Step returns cross a JSON boundary, so only plain values are passed.
 
 ## Discord (`src/lib/discord.ts`)
 
-- `postJobMessage(env, job)` — `POST /channels/{DISCORD_CHANNEL_ID}/messages` as the bot (`Authorization: Bot …`) with an embed + action row (`Open listing` link button, `Ignore` danger button `custom_id: ignore:<jobId>`). Failures are logged, not thrown (avoids double-posting on retry).
+- `postJobMessage(env, job)` — `POST /channels/{DISCORD_CAREERS_CHANNEL_ID}/messages` as the bot (`Authorization: Bot …`) with an embed + action row (`Open listing` link button, `Ignore` danger button `custom_id: ignore:<jobId>`). Failures are logged, not thrown (avoids double-posting on retry).
 - `buildIgnoredResponse(interaction)` — the `UPDATE_MESSAGE` (type 7) response: greys the embed, marks it `🚫 Ignored`, removes the buttons.
 
 ## Interaction request handling (`src/router.ts`, `src/lib/verify.ts`)
@@ -61,10 +61,10 @@ The `POST /interactions` route validates the two signature headers (`X-Signature
 ## Bindings
 
 - `DISCORD_BOT_TOKEN` — required secret; posts messages.
-- `DISCORD_PUBLIC_KEY`, `DISCORD_CHANNEL_ID` — non-secret `vars`.
-- `JOB_STATE` — KV namespace for the seen/ignored sets.
-- `JOB_WATCH` — Workflow binding for `JobWatchWorkflow`; carries the daily cron.
+- `DISCORD_PUBLIC_KEY`, `DISCORD_CAREERS_CHANNEL_ID` — non-secret `vars`.
+- `CAREERS_STATE` — KV namespace for the seen/ignored sets.
+- `CAREERS_WATCH` — Workflow binding for `CareersWatchWorkflow`; carries the daily cron.
 
 ## Discord application setup
 
-See [README](../README.md). In short: create a Discord application + bot, copy the public key + bot token, invite the bot to the server, deploy the worker, then set the app's **Interactions Endpoint URL** to `https://cf-careers-announcer.<subdomain>.workers.dev/interactions`.
+See [README](../README.md). In short: create a Discord application + bot, copy the public key + bot token, invite the bot to the server, deploy the worker, then set the app's **Interactions Endpoint URL** to `https://secretary.<subdomain>.workers.dev/interactions`.

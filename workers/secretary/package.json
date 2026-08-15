@@ -1,5 +1,5 @@
 {
-	"name": "@workers/cf-careers-announcer",
+	"name": "@workers/secretary",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",

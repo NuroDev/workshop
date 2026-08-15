@@ -24,6 +24,16 @@ Format:
 
 ---
 
+## 2026-08-08: Expanded `cf-careers-announcer` into `secretary`
+
+**Context**: The Worker is intended to own more personal-assistant jobs than Cloudflare career announcements.
+
+**Decision**: Rename the directory, package, root scripts, Worker, and careers Workflow to `secretary` naming. Keep purpose-specific Workflow class and binding names so other jobs can be added later.
+
+**Consequences**: Deploying creates a new `secretary` Worker and `secretary-careers-watch` Workflow resource. Repoint Discord to `https://secretary.<subdomain>.workers.dev/interactions`, then manually remove the old Worker and Workflow resources after cutover. The existing careers KV namespace id carries over.
+
+---
+
 ## 2026-07-19 — Upgraded `@astrojs/preact` to v6
 
 **Context**: `workers/site` was pinned to `@astrojs/preact@^5.1.5`, below its latest major.

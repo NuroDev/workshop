@@ -21,7 +21,7 @@ async function signedRequest(
 		keyPair.privateKey,
 		new TextEncoder().encode(timestamp + body),
 	);
-	return new Request('https://cf-careers-announcer.workers.dev/interactions', {
+	return new Request('https://secretary.workers.dev/interactions', {
 		body,
 		headers: {
 			'Content-Type': 'application/json',
@@ -43,13 +43,13 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-	await env.JOB_STATE.delete(IGNORED_KEY);
+	await env.CAREERS_STATE.delete(IGNORED_KEY);
 });
 
 describe('POST /interactions', () => {
 	it('rejects an unsigned request with 401', async () => {
 		const response = await app.fetch(
-			new Request('https://cf-careers-announcer.workers.dev/interactions', {
+			new Request('https://secretary.workers.dev/interactions', {
 				body: JSON.stringify({
 					type: 1,
 				}),
@@ -82,7 +82,7 @@ describe('POST /interactions', () => {
 		const body = (await response.json()) as { type: number };
 		expect(body.type).toBe(7);
 
-		const ignored = await env.JOB_STATE.get(IGNORED_KEY, 'json');
+		const ignored = await env.CAREERS_STATE.get(IGNORED_KEY, 'json');
 		expect(ignored).toEqual(['1001']);
 	});
 });

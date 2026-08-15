@@ -10,14 +10,14 @@ import { fetchCloudflareJobs } from '~/lib/greenhouse';
 import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '~/lib/state';
 
 /**
- * Daily careers watch, triggered by the `schedules` cron on the `JOB_WATCH`
+ * Daily careers watch, triggered by the `schedules` cron on the `CAREERS_WATCH`
  * binding (see `wrangler.jsonc`).
  *
  * Fetches Cloudflare's open roles, keeps the Trust & Safety roles based in
  * London, and posts a Discord notification for any that are both new (never
  * seen) and not user-ignored. Each step retries independently.
  */
-export class JobWatchWorkflow extends WorkflowEntrypoint<Env> {
+export class CareersWatchWorkflow extends WorkflowEntrypoint<Env> {
 	async run(_event: WorkflowEvent<unknown>, step: WorkflowStep): Promise<void> {
 		const matched = await step.do('fetch-and-filter', async () => {
 			const result = await fetchCloudflareJobs();
@@ -26,19 +26,19 @@ export class JobWatchWorkflow extends WorkflowEntrypoint<Env> {
 			return result.value.filter(matchesTrustSafetyLondon).map(toJobNotification);
 		});
 		if (matched.length === 0) {
-			console.debug('[cf-careers-announcer] No Trust & Safety London roles open');
+			console.debug('[secretary] No Trust & Safety London roles open');
 			return;
 		}
 
 		const newJobs = await step.do('select-new', async () => {
 			const [seen, ignored] = await Promise.all([
-				loadIds(env.JOB_STATE, SEEN_KEY),
-				loadIds(env.JOB_STATE, IGNORED_KEY),
+				loadIds(env.CAREERS_STATE, SEEN_KEY),
+				loadIds(env.CAREERS_STATE, IGNORED_KEY),
 			]);
 			return matched.filter((job) => !seen.has(job.id) && !ignored.has(job.id));
 		});
 		if (newJobs.length === 0) {
-			console.debug('[cf-careers-announcer] No new roles to notify');
+			console.debug('[secretary] No new roles to notify');
 			return;
 		}
 
@@ -49,9 +49,9 @@ export class JobWatchWorkflow extends WorkflowEntrypoint<Env> {
 		});
 
 		await step.do('save-seen', async () => {
-			const seen = await loadIds(env.JOB_STATE, SEEN_KEY);
+			const seen = await loadIds(env.CAREERS_STATE, SEEN_KEY);
 			for (const job of newJobs) seen.add(job.id);
-			await saveIds(env.JOB_STATE, SEEN_KEY, seen);
+			await saveIds(env.CAREERS_STATE, SEEN_KEY, seen);
 		});
 	}
 }

@@ -191,12 +191,12 @@ function buildJobComponents(job: JobNotification): Array<DiscordActionRow> {
  * Failures are logged, not thrown: a single Discord hiccup should not fail the
  * whole workflow step (and re-running would double-post the other roles).
  *
- * @param env - Worker bindings (`DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID`).
+ * @param env - Worker bindings (`DISCORD_BOT_TOKEN`, `DISCORD_CAREERS_CHANNEL_ID`).
  * @param job - The role to announce.
  */
 export async function postJobMessage(env: Env, job: JobNotification): Promise<void> {
 	const result = await safeFetch(
-		`${DISCORD_API}/channels/${env.DISCORD_CHANNEL_ID}/messages`,
+		`${DISCORD_API}/channels/${env.DISCORD_CAREERS_CHANNEL_ID}/messages`,
 		{
 			body: JSON.stringify({
 				components: buildJobComponents(job),
@@ -215,7 +215,7 @@ export async function postJobMessage(env: Env, job: JobNotification): Promise<vo
 			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
 			NetworkError: (e) => `Discord request failed: ${e.message}`,
 		});
-		console.error(`[cf-careers-announcer] ${message}`);
+		console.error(`[secretary] ${message}`);
 	}
 }
 
