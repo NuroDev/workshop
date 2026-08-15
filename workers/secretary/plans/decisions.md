@@ -39,3 +39,21 @@
 **Decision:** Two `JOB_STATE` keys: `seen-job-ids` (written by the workflow after posting) and `ignored-job-ids` (written by the Ignore handler). A role notifies only if matched and in neither set.
 
 **Consequences:** Simple, transparent, and trivially testable with Miniflare KV. No D1/migrations needed for what is just two id sets.
+
+## 2026-08-08: Direct AI binding for local-event discovery
+
+**Context:** Secretary needs to find activities scattered across local websites near Stotfold. Flue was considered for web search and Discord integration.
+
+**Decision:** Add `LocalEventsWorkflow` using `env.AI.run()` with Alibaba Qwen's native web search through Cloudflare AI Gateway. Validate a strict JSON event shape, date-bound and deduplicate results, then post one weekly Discord digest. Keep the existing Discord REST and interaction implementation. Do not add Flue.
+
+**Consequences:** The feature needs no new package dependency or agent Durable Objects. AI Gateway Unified Billing and a dedicated Discord channel are required. Flue remains an option if secretary later needs conversational sessions, persistent preferences, or multiple agent tools.
+
+Kimi was considered because it is Cloudflare-hosted, but Workers AI models do not currently receive a native web-search tool through AI Gateway. Qwen preserves native search at lower inference pricing than Claude Haiku 4.5 without adding a separate search provider.
+
+## 2026-08-08: Separate career and local-event state
+
+**Context:** Career roles have permanent ignore state, while local-event occurrences only need notify-once state.
+
+**Decision:** Rename the existing `JOB_STATE` binding to `CAREERS_STATE` without changing its KV namespace id. Add a separate auto-provisioned `EVENT_STATE` namespace containing `seen-local-event-ids`.
+
+**Consequences:** Existing ignored and seen career ids survive the Worker rename. Event state can evolve or be cleared independently.

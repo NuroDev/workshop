@@ -1,70 +1,67 @@
 # Architecture
 
-**secretary** watches Cloudflare's open roles and posts a Discord notification when a new role appears that is both in the **Trust & Safety** department and based in **London**. Each notification is an interactive message with **Open listing** and **Ignore** buttons; Ignore permanently excludes that role.
+**secretary** runs two scheduled discovery jobs and one Discord interaction endpoint.
 
-## Two surfaces
+## Surfaces
 
-| Surface                                                   | Trigger                                                        | Responsibility                                                     |
-| --------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `CareersWatchWorkflow` (`src/workflows/careers-watch.ts`) | Cron `schedules: ["0 9 * * *"]` on the `CAREERS_WATCH` binding | Discover new matching roles, post them to Discord                  |
-| HTTP handler (`src/router.ts`, Hono)                      | Discord POST to `/interactions`                                | Handle the `Ignore` button: persist an exclusion, edit the message |
+| Surface                                                   | Trigger                                         | Responsibility                                                           |
+| --------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `CareersWatchWorkflow` (`src/workflows/careers-watch.ts`) | Daily `0 9 * * *` schedule on `CAREERS_WATCH`   | Discover new Cloudflare Trust & Safety roles in London                   |
+| `LocalEventsWorkflow` (`src/workflows/local-events.ts`)   | Thursday `0 9 * * 4` schedule on `LOCAL_EVENTS` | Find and announce verified activities near Stotfold for the next 14 days |
+| HTTP handler (`src/router.ts`)                            | Discord `POST /interactions`                    | Verify and handle career **Ignore** buttons                              |
 
-`src/index.ts` exports the workflow class (for the binding) and a `fetch` handler delegating to the Hono app. There is no other route.
+`src/index.ts` exports both Workflow classes plus the Hono `fetch` handler.
 
-## Data source
+## Careers discovery
 
-Cloudflare's careers page renders roles client-side, so the static HTML has no data. It is backed by **Greenhouse's public JSON API** — we read that directly instead of scraping or running a browser:
+Cloudflare's client-rendered careers page is backed by Greenhouse's public JSON API:
 
-```
+```text
 GET https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true
 ```
 
-`src/lib/greenhouse.ts` defines the zod schema (single source of truth, `GreenhouseJob` derived via `z.infer`) and `fetchCloudflareJobs()` (fetch + validate via `@result/fetch`'s `safeFetch`, returning a `Result`).
+`src/lib/greenhouse.ts` fetches and validates the response. `src/lib/filter.ts` matches a normalized department containing `trust & safety` and an office containing `london`.
 
-## Filter
+`CAREERS_STATE` reuses the original KV namespace id:
 
-`src/lib/filter.ts` — `matchesTrustSafetyLondon(job)`:
+- `seen-job-ids`: roles already announced.
+- `ignored-job-ids`: roles excluded through the Discord button.
 
-- **Trust & Safety**: a `departments[].name` whose normalized form contains `trust & safety` (covers `Legal, Policy, Trust & Safety`).
-- **London**: an `offices[].name` containing `london`.
-- `normalize()` lowercases, maps the word `and` → `&`, and collapses whitespace, so `Trust and Safety` ≡ `Trust & Safety`.
+`CareersWatchWorkflow` runs four retryable steps: `fetch-and-filter`, `select-new`, `notify`, and `save-seen`.
 
-## State (`CAREERS_STATE` KV)
+## Local-event discovery
 
-`src/lib/state.ts` manages two JSON-array keys:
+`src/lib/local-events.ts` calls `env.AI.run('alibaba/qwen3.5-397b-a17b', ...)` through the `default` Cloudflare AI Gateway. The request enables Alibaba's native web search with `enable_search: true` and prompts for:
 
-- `seen-job-ids` — every role already notified about → **notify-once**. Written by the workflow's `save-seen` step.
-- `ignored-job-ids` — roles the user pressed **Ignore** on → permanent exclusion. Written by the interactions handler.
+- Approximate location `Stotfold, Bedfordshire`, country `GB`, timezone `Europe/London`.
+- A maximum of six searches.
+- A date window from the run date through 14 days later.
+- A prompt requiring a verified source URL, date, location, and concise description.
+- At most ten results.
 
-A role is notified only when it matches **and** its id is in neither set.
+The response is parsed as a strict Zod schema. Code rejects dates outside the window, canonicalizes source URLs, removes tracking parameters, deduplicates results by occurrence date plus canonical URL, and orders them by date.
 
-## Workflow steps (`CareersWatchWorkflow.run`)
+`EVENT_STATE` stores `seen-local-event-ids`. The separate namespace keeps the event lifecycle independent from career state.
 
-1. `fetch-and-filter` — fetch Greenhouse, keep matches, project to the serializable `JobNotification` shape (`toJobNotification`). Throws on fetch/validation error so the step retries.
-2. `select-new` — load both KV sets, drop seen/ignored ids.
-3. `notify` — `postJobMessage` per new role (skipped when none).
-4. `save-seen` — union the new ids into `seen-job-ids`.
+`LocalEventsWorkflow` runs four retryable steps: `search-local-events`, `select-new-events`, `notify-local-events`, and `save-seen-events`. New events are sent as one Discord digest with one embed per event.
 
-Step returns cross a JSON boundary, so only plain values are passed.
+## Discord
 
-## Discord (`src/lib/discord.ts`)
+`src/lib/discord.ts` posts through Discord REST as the bot:
 
-- `postJobMessage(env, job)` — `POST /channels/{DISCORD_CAREERS_CHANNEL_ID}/messages` as the bot (`Authorization: Bot …`) with an embed + action row (`Open listing` link button, `Ignore` danger button `custom_id: ignore:<jobId>`). Failures are logged, not thrown (avoids double-posting on retry).
-- `buildIgnoredResponse(interaction)` — the `UPDATE_MESSAGE` (type 7) response: greys the embed, marks it `🚫 Ignored`, removes the buttons.
+- Career messages go to `DISCORD_CAREERS_CHANNEL_ID` and include **Open listing** and **Ignore** buttons.
+- Local-event digests go to `DISCORD_EVENTS_CHANNEL_ID`.
 
-## Interaction request handling (`src/router.ts`, `src/lib/verify.ts`)
-
-The `POST /interactions` route validates the two signature headers (`X-Signature-Ed25519`, `X-Signature-Timestamp`) up front with `@hono/zod-validator` (`zValidator('header', …)`); a missing/malformed header short-circuits to a `401` before the handler runs. `verifyDiscordSignature()` then verifies the signature over the raw body using **Ed25519 via WebCrypto** (`crypto.subtle`), which the Workers runtime supports natively — no signing library. The verified body is then parsed with `DiscordInteractionSchema.parse(...)` (`src/lib/discord.ts`, `DiscordInteraction` derived via `z.infer`) rather than cast — `type` stays a plain `number` (not narrowed to `INTERACTION_TYPE`) so interaction types this worker doesn't handle still parse and reach the existing "unhandled interaction" `400`.
-
-**The route only ever returns JSON** — success responses (Discord interaction payloads) and error responses (`{ error }` with a `401`/`400`) alike, so the content type is consistent.
+`POST /interactions` validates signature headers with Zod, verifies `timestamp + rawBody` with WebCrypto Ed25519, and returns JSON for every response. The **Ignore** handler records the role id and returns an updated grey embed without buttons.
 
 ## Bindings
 
-- `DISCORD_BOT_TOKEN` — required secret; posts messages.
-- `DISCORD_PUBLIC_KEY`, `DISCORD_CAREERS_CHANNEL_ID` — non-secret `vars`.
-- `CAREERS_STATE` — KV namespace for the seen/ignored sets.
-- `CAREERS_WATCH` — Workflow binding for `CareersWatchWorkflow`; carries the daily cron.
+- `AI`: Workers AI and AI Gateway binding.
+- `CAREERS_STATE`: existing careers KV namespace.
+- `EVENT_STATE`: auto-provisioned local-event KV namespace.
+- `CAREERS_WATCH`: `CareersWatchWorkflow` with the daily schedule.
+- `LOCAL_EVENTS`: `LocalEventsWorkflow` with the Thursday schedule.
+- `DISCORD_BOT_TOKEN`: required secret.
+- `DISCORD_CAREERS_CHANNEL_ID`, `DISCORD_EVENTS_CHANNEL_ID`, `DISCORD_PUBLIC_KEY`: non-secret variables.
 
-## Discord application setup
-
-See [README](../README.md). In short: create a Discord application + bot, copy the public key + bot token, invite the bot to the server, deploy the worker, then set the app's **Interactions Endpoint URL** to `https://secretary.<subdomain>.workers.dev/interactions`.
+The `workers.dev` route stays enabled because Discord sends interactions to `https://secretary.<subdomain>.workers.dev/interactions`.

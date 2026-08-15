@@ -1,63 +1,65 @@
 # secretary
 
-A Cloudflare Worker that watches Cloudflare's open roles and posts an interactive Discord notification when a **new** **Trust & Safety** role based in **London** appears. Each notification has an **Open listing** link button and an **Ignore** button that excludes the role from future notifications.
+A Cloudflare Worker with two scheduled jobs:
 
-Roles come from Cloudflare's public Greenhouse board API; discovery runs daily (`0 9 * * *`) as a cron-scheduled Workflow.
+- A daily Cloudflare careers watch for new Trust & Safety roles based in London. Career notifications include **Open listing** and **Ignore** buttons.
+- A Thursday digest of verified public activities near **Stotfold, Bedfordshire** during the next 14 days.
+
+Career data comes from Cloudflare's public Greenhouse board API. Local events come from Alibaba Qwen's native web search through the Cloudflare AI binding and AI Gateway.
 
 ## Setup
 
-### 1. Create the Discord application
+### 1. Configure Discord
 
-1. In the [Discord Developer Portal](https://discord.com/developers/applications), create a **New Application**.
-2. On **General Information**, copy the **Public Key** → `DISCORD_PUBLIC_KEY`.
-3. On **Bot**, add a bot and copy its **Token** → `DISCORD_BOT_TOKEN`.
-4. Invite the bot to your server with the **Send Messages** permission (OAuth2 URL Generator → scopes `bot`).
-5. Enable Developer Mode in Discord, right-click the target channel → **Copy Channel ID** → `DISCORD_CAREERS_CHANNEL_ID`.
+1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Copy its **Public Key** into `DISCORD_PUBLIC_KEY` in `wrangler.jsonc`.
+3. Create a bot and save its token as the `DISCORD_BOT_TOKEN` Worker secret.
+4. Invite the bot with the **Send Messages** permission.
+5. Copy the careers channel id into `DISCORD_CAREERS_CHANNEL_ID`.
+6. Create a local-events channel and copy its id into `DISCORD_EVENTS_CHANNEL_ID`.
 
-### 2. Configure the worker
-
-Put the two non-secret values in `wrangler.jsonc` `vars` (`DISCORD_PUBLIC_KEY`, `DISCORD_CAREERS_CHANNEL_ID`) and set the bot token as a secret:
+Set the bot token:
 
 ```sh
 pnpm wrangler secret put DISCORD_BOT_TOKEN --cwd workers/secretary
 ```
 
-For local dev, copy `.env.example` to `.env` and fill in the values.
+For local development, copy `.env.example` to `.env` and fill in the token.
 
-### 3. Create the KV namespace
+### 2. Configure storage and AI Gateway
 
-```sh
-pnpm wrangler kv namespace create CAREERS_STATE --cwd workers/secretary
-```
+`CAREERS_STATE` keeps the existing KV namespace id so career seen/ignored state survives the rename. `EVENT_STATE` has no id initially, so Wrangler automatically provisions it on the first deploy and writes the id into `wrangler.jsonc`.
 
-Paste the returned `id` into the `kv_namespaces` entry in `wrangler.jsonc`.
+The local-events workflow calls `alibaba/qwen3.5-397b-a17b` through the `AI` binding and the `default` AI Gateway. Enable Unified Billing and add credits before triggering it.
 
-### 4. Deploy, then register the interactions endpoint
+### 3. Deploy and register interactions
 
 ```sh
 pnpm deploy:secretary
 ```
 
-Back in the Developer Portal → **General Information** → **Interactions Endpoint URL**, set:
+Set the Discord application's **Interactions Endpoint URL** to:
 
-```
+```text
 https://secretary.<your-subdomain>.workers.dev/interactions
 ```
 
-Discord sends a validation PING on save; the worker answers it. Once saved, the **Ignore** button works.
+Discord sends a validation PING when the endpoint is saved.
 
 ## Development
 
 ```sh
-pnpm --filter @workers/secretary test       # vitest
-pnpm --filter @workers/secretary typecheck   # tsc
-pnpm dev                                          # wrangler dev (from this dir)
+pnpm --filter @workers/secretary test
+pnpm --filter @workers/secretary typecheck
 ```
 
-Trigger a discovery run locally (with `wrangler dev` running):
+Trigger either Workflow with `wrangler dev` running:
 
 ```sh
 wrangler workflows trigger secretary-careers-watch
+wrangler workflows trigger secretary-local-events
 ```
 
-See [`plans/`](./plans) for architecture, testing, and decisions.
+The tests mock the AI binding, so they do not make chargeable web-search requests.
+
+See [`plans/`](./plans) for architecture, testing, decisions, and roadmap.
