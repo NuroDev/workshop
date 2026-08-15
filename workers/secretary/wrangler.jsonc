@@ -4,6 +4,9 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2026-06-16",
 	"compatibility_flags": ["nodejs_compat"],
+	"ai": {
+		"binding": "AI",
+	},
 	"dev": {
 		"generate_types": true,
 	},
@@ -11,6 +14,9 @@
 		{
 			"binding": "CAREERS_STATE",
 			"id": "a24815bf2b1d4df6b2edf8ca1fed3656",
+		},
+		{
+			"binding": "EVENT_STATE",
 		},
 	],
 	"observability": {
@@ -27,6 +33,7 @@
 	},
 	"vars": {
 		"DISCORD_CAREERS_CHANNEL_ID": "1299680705860866149",
+		"DISCORD_EVENTS_CHANNEL_ID": "REPLACE_WITH_EVENTS_CHANNEL_ID",
 		"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
 	},
 	// `workers.dev` route must stay enabled — Discord posts button clicks to the
@@ -38,6 +45,12 @@
 			"class_name": "CareersWatchWorkflow",
 			"name": "secretary-careers-watch",
 			"schedules": ["0 9 * * *"], // Daily at 09:00 UTC
+		},
+		{
+			"binding": "LOCAL_EVENTS",
+			"class_name": "LocalEventsWorkflow",
+			"name": "secretary-local-events",
+			"schedules": ["0 9 * * 4"], // Thursdays at 09:00 UTC
 		},
 	],
 }

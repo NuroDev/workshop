@@ -16,6 +16,7 @@ export default defineConfig(async () => ({
 				bindings: {
 					DISCORD_BOT_TOKEN: 'test-bot-token',
 					DISCORD_CAREERS_CHANNEL_ID: '123456789',
+					DISCORD_EVENTS_CHANNEL_ID: '987654321',
 					DISCORD_PUBLIC_KEY: '00',
 				},
 				compatibilityFlags: [
@@ -26,8 +27,9 @@ export default defineConfig(async () => ({
 					'enable_nodejs_tty_module',
 					'enable_nodejs_v8_module',
 				],
-				kvNamespaces: ['CAREERS_STATE'],
+				kvNamespaces: ['CAREERS_STATE', 'EVENT_STATE'],
 			},
+			remoteBindings: false,
 			wrangler: {
 				configPath: './wrangler.jsonc',
 			},
