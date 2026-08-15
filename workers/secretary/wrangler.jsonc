@@ -13,10 +13,11 @@
 	"kv_namespaces": [
 		{
 			"binding": "CAREERS_STATE",
-			"id": "a24815bf2b1d4df6b2edf8ca1fed3656",
+			"id": "488bae29f0f4497fb343b3c3040019f0",
 		},
 		{
 			"binding": "EVENT_STATE",
+			"id": "bdf2f913a41e41708bf3b9b8f3f90f82",
 		},
 	],
 	"observability": {
@@ -33,7 +34,7 @@
 	},
 	"vars": {
 		"DISCORD_CAREERS_CHANNEL_ID": "1299680705860866149",
-		"DISCORD_EVENTS_CHANNEL_ID": "REPLACE_WITH_EVENTS_CHANNEL_ID",
+		"DISCORD_EVENTS_CHANNEL_ID": "1538277009975943338",
 		"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
 	},
 	// `workers.dev` route must stay enabled — Discord posts button clicks to the
