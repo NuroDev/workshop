@@ -17,8 +17,7 @@ const GREENHOUSE_BOARD = 'cloudflare';
  */
 const JOBS_URL = `https://boards-api.greenhouse.io/v1/boards/${GREENHOUSE_BOARD}/jobs?content=true`;
 
-const USER_AGENT =
-	'cf-careers-announcer (Cloudflare Worker; +https://github.com/nurodev)';
+const USER_AGENT = 'secretary (Cloudflare Worker; +https://github.com/nurodev)';
 
 /**
  * A named `{ name }` entry (departments, offices, location all share this shape)

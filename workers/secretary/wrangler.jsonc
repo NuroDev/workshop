@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "cf-careers-announcer",
+	"name": "secretary",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-06-16",
 	"compatibility_flags": ["nodejs_compat"],
@@ -9,7 +9,7 @@
 	},
 	"kv_namespaces": [
 		{
-			"binding": "JOB_STATE",
+			"binding": "CAREERS_STATE",
 			"id": "a24815bf2b1d4df6b2edf8ca1fed3656",
 		},
 	],
@@ -26,17 +26,17 @@
 		"required": ["DISCORD_BOT_TOKEN"],
 	},
 	"vars": {
-		"DISCORD_CHANNEL_ID": "1299680705860866149",
+		"DISCORD_CAREERS_CHANNEL_ID": "1299680705860866149",
 		"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
 	},
 	// `workers.dev` route must stay enabled — Discord posts button clicks to the
-	// `/interactions` endpoint at `https://cf-careers-announcer.<subdomain>.workers.dev`.
+	// `/interactions` endpoint at `https://secretary.<subdomain>.workers.dev`.
 	"workers_dev": true,
 	"workflows": [
 		{
-			"binding": "JOB_WATCH",
-			"class_name": "JobWatchWorkflow",
-			"name": "cf-careers-announcer-job-watch",
+			"binding": "CAREERS_WATCH",
+			"class_name": "CareersWatchWorkflow",
+			"name": "secretary-careers-watch",
 			"schedules": ["0 9 * * *"], // Daily at 09:00 UTC
 		},
 	],

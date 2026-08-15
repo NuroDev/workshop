@@ -37,54 +37,57 @@ function mockUpstreams(): {
 	};
 }
 
-describe('JobWatchWorkflow', () => {
+describe('CareersWatchWorkflow', () => {
 	beforeEach(async () => {
-		await env.JOB_STATE.delete(SEEN_KEY);
-		await env.JOB_STATE.delete(IGNORED_KEY);
+		await env.CAREERS_STATE.delete(SEEN_KEY);
+		await env.CAREERS_STATE.delete(IGNORED_KEY);
 	});
 
 	it('notifies new Trust & Safety London roles and records them as seen', async () => {
 		const { posted } = mockUpstreams();
 
-		await using instance = await introspectWorkflowInstance(env.JOB_WATCH, 'run-new');
-		await env.JOB_WATCH.create({ id: 'run-new' });
+		await using instance = await introspectWorkflowInstance(
+			env.CAREERS_WATCH,
+			'run-new',
+		);
+		await env.CAREERS_WATCH.create({ id: 'run-new' });
 		await instance.waitForStatus('complete');
 
 		expect(posted).toEqual(['Litigation Counsel', 'Trust & Safety Analyst']);
 
-		const seen = await env.JOB_STATE.get(SEEN_KEY, 'json');
+		const seen = await env.CAREERS_STATE.get(SEEN_KEY, 'json');
 		expect(seen).toEqual(['1001', '1005']);
 	});
 
 	it('does not re-notify roles already seen on a later run', async () => {
 		const first = mockUpstreams();
-		await using a = await introspectWorkflowInstance(env.JOB_WATCH, 'run-seed');
-		await env.JOB_WATCH.create({ id: 'run-seed' });
+		await using a = await introspectWorkflowInstance(env.CAREERS_WATCH, 'run-seed');
+		await env.CAREERS_WATCH.create({ id: 'run-seed' });
 		await a.waitForStatus('complete');
 		expect(first.posted).toHaveLength(2);
 
 		const second = mockUpstreams();
-		await using b = await introspectWorkflowInstance(env.JOB_WATCH, 'run-again');
-		await env.JOB_WATCH.create({ id: 'run-again' });
+		await using b = await introspectWorkflowInstance(env.CAREERS_WATCH, 'run-again');
+		await env.CAREERS_WATCH.create({ id: 'run-again' });
 		await b.waitForStatus('complete');
 
 		expect(second.posted).toEqual([]);
 	});
 
 	it('never notifies a role the user has ignored', async () => {
-		await env.JOB_STATE.put(IGNORED_KEY, JSON.stringify(['1001']));
+		await env.CAREERS_STATE.put(IGNORED_KEY, JSON.stringify(['1001']));
 		const { posted } = mockUpstreams();
 
 		await using instance = await introspectWorkflowInstance(
-			env.JOB_WATCH,
+			env.CAREERS_WATCH,
 			'run-ignored',
 		);
-		await env.JOB_WATCH.create({ id: 'run-ignored' });
+		await env.CAREERS_WATCH.create({ id: 'run-ignored' });
 		await instance.waitForStatus('complete');
 
 		expect(posted).toEqual(['Trust & Safety Analyst']);
 
-		const seen = await env.JOB_STATE.get(SEEN_KEY, 'json');
+		const seen = await env.CAREERS_STATE.get(SEEN_KEY, 'json');
 		expect(seen).toEqual(['1005']);
 	});
 });

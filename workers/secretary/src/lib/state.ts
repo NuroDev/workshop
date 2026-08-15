@@ -18,7 +18,7 @@ export const IGNORED_KEY = 'ignored-job-ids';
  * A missing or malformed value reads as an empty set, so a first run
  * (or a hand-cleared key) is never an error.
  *
- * @param kv - The `JOB_STATE` namespace.
+ * @param kv - The KV namespace containing the id set.
  * @param key - {@link SEEN_KEY} or {@link IGNORED_KEY}.
  *
  * @returns The stored ids as a `Set`.
@@ -32,7 +32,7 @@ export async function loadIds(kv: KVNamespace, key: string): Promise<Set<string>
 /**
  * Persists a set of job ids back to KV as a JSON array.
  *
- * @param kv - The `JOB_STATE` namespace.
+ * @param kv - The KV namespace containing the id set.
  * @param key - {@link SEEN_KEY} or {@link IGNORED_KEY}.
  * @param ids - The ids to store.
  */

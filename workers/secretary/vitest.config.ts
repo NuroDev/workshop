@@ -15,7 +15,7 @@ export default defineConfig(async () => ({
 			miniflare: {
 				bindings: {
 					DISCORD_BOT_TOKEN: 'test-bot-token',
-					DISCORD_CHANNEL_ID: '123456789',
+					DISCORD_CAREERS_CHANNEL_ID: '123456789',
 					DISCORD_PUBLIC_KEY: '00',
 				},
 				compatibilityFlags: [
@@ -26,7 +26,7 @@ export default defineConfig(async () => ({
 					'enable_nodejs_tty_module',
 					'enable_nodejs_v8_module',
 				],
-				kvNamespaces: ['JOB_STATE'],
+				kvNamespaces: ['CAREERS_STATE'],
 			},
 			wrangler: {
 				configPath: './wrangler.jsonc',
@@ -40,7 +40,7 @@ export default defineConfig(async () => ({
 	},
 	test: {
 		include: ['__tests__/**/*.test.ts'],
-		name: '@workers/cf-careers-announcer',
+		name: '@workers/secretary',
 		setupFiles: ['__tests__/setup.ts'],
 	},
 }));
