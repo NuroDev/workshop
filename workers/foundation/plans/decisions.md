@@ -1,5 +1,18 @@
 # Decisions
 
+## 2026-08-18 - Compile Zod schemas during Vite builds
+
+**Context**: Foundation validates request, route, action, and form data with
+Zod. Runtime interpretation adds validation overhead on latency-sensitive
+Cloudflare Worker paths.
+**Decision**: Run `zod-compiler` in automatic mode through its Vite plugin.
+Keep the plugin after the existing Cloudflare, TanStack Start, React, SVGR, and
+Tailwind plugins so their load-bearing relative order is unchanged.
+**Consequences**: Vite builds and Vitest runs compile supported schemas ahead
+of time without source changes. Unsupported schema features retain Zod's
+runtime behaviour. Schema modules may execute during build-time discovery, so
+new modules with side effects must be reviewed before exporting Zod schemas.
+
 ## 2026-05-01 — Adopted plans/ structure
 
 **Context**: Per the workshop-wide convention adopted on 2026-05-01.

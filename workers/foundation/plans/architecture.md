@@ -11,13 +11,16 @@ Custom domain: `foundation.nuro.dev`.
 
 - **Framework**: TanStack Start (`@tanstack/react-start`) — NOT the older Vinxi
   version
-- **Build**: Vite 8 with `@cloudflare/vite-plugin`
+- **Build**: Vite 8 with `@cloudflare/vite-plugin` and build-time Zod schema
+  compilation via `zod-compiler`
 - **Database**: Cloudflare D1 via Drizzle ORM (`src/db/`)
 - **Storage**: Cloudflare R2 (`BLOB_ASSETS`) for avatars and export zips
 - **Auth**: Better Auth with email+password, passkeys (`@better-auth/passkey`),
   and TOTP two-factor
 - **UI**: Base UI (`@base-ui/react`) styled with Tailwind CSS v4
 - **API**: Hono + `@hono/zod-openapi` exposed via a `WorkerEntrypoint` class
+- **Validation**: Zod 4 schemas are compiled automatically during Vite builds
+  and Vitest runs; unsupported schema features fall back to Zod
 - **Workflows**: Cloudflare Workflows for asynchronous data export
 
 ## Entry points

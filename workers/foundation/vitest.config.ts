@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-pool-workers';
 import { defineConfig } from 'vitest/config';
+import zodCompiler from 'zod-compiler/vite';
 
 // TODO: Vitest isn't automatically resolving these TSS imports
 const tssClientCoreDistUrl = new URL(
@@ -43,6 +44,7 @@ export default defineConfig(async () => {
 					configPath: './wrangler.jsonc',
 				},
 			}),
+			zodCompiler(),
 		],
 		resolve: {
 			alias: {

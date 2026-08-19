@@ -6,6 +6,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import svgr from 'vite-plugin-svgr';
+import zodCompiler from 'zod-compiler/vite';
 
 export default defineConfig({
 	plugins: [
@@ -18,6 +19,7 @@ export default defineConfig({
 		react(),
 		svgr(),
 		tailwindcss(),
+		zodCompiler(),
 	],
 	resolve: {
 		alias: {
