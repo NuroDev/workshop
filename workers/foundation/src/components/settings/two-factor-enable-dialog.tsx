@@ -53,7 +53,7 @@ export function TwoFactorEnableDialog({
 		setError('');
 		setLoading(true);
 
-		const result = await twoFactorActions.enable({ password });
+		const result = await twoFactorActions.enable({ method: 'totp', password });
 
 		setLoading(false);
 
@@ -62,11 +62,11 @@ export function TwoFactorEnableDialog({
 			return;
 		}
 
-		const uri = result.data?.totpURI;
-		if (!uri) {
+		if (result.data?.method !== 'totp') {
 			setError('Failed to generate TOTP URI');
 			return;
 		}
+		const uri = result.data.totpURI;
 
 		setTotpUri(uri);
 
