@@ -24,6 +24,7 @@
 		"test": "vitest run",
 		"test:rust": "turbo run --filter '@crates/*' test",
 		"typecheck": "turbo run typecheck",
+		"valorant:matches": "pnpm --filter '@scripts/valorant-matches' start",
 		"versions:foundation": "wrangler versions upload --cwd ./workers/foundation/",
 		"versions:ios-app-landing": "wrangler versions upload --cwd ./workers/ios-app-landing/",
 		"versions:pds": "wrangler versions upload --cwd ./workers/pds/",
