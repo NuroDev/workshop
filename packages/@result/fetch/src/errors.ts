@@ -23,7 +23,7 @@ export class NetworkError extends TaggedError('NetworkError')<{
 	cause: unknown;
 	message: string;
 	url: string;
-}>() {
+}> {
 	/**
 	 * @param args.cause - The error thrown by `fetch` (typically a `TypeError`).
 	 * @param args.url   - The request URL.
@@ -53,7 +53,7 @@ export class TimeoutError extends TaggedError('TimeoutError')<{
 	message: string;
 	timeoutMs: number;
 	url: string;
-}>() {
+}> {
 	/**
 	 * @param args.timeoutMs - The configured timeout in milliseconds.
 	 * @param args.url       - The request URL.
@@ -80,7 +80,7 @@ export class TimeoutError extends TaggedError('TimeoutError')<{
 export class AbortError extends TaggedError('AbortError')<{
 	message: string;
 	url: string;
-}>() {
+}> {
 	/**
 	 * @param args.url - The request URL.
 	 */
@@ -113,7 +113,7 @@ export class HttpError extends TaggedError('HttpError')<{
 	status: number;
 	statusText: string;
 	url: string;
-}>() {
+}> {
 	/**
 	 * @param args.response - The original {@link Response} (body unconsumed).
 	 * @param args.url      - The request URL.
@@ -147,7 +147,7 @@ export class ParseError extends TaggedError('ParseError')<{
 	cause: unknown;
 	message: string;
 	url: string;
-}>() {
+}> {
 	/**
 	 * @param args.as    - Which body reader was invoked.
 	 * @param args.cause - The error thrown by the body reader.
@@ -185,7 +185,7 @@ export class ValidationError extends TaggedError('ValidationError')<{
 	cause: unknown;
 	message: string;
 	url: string;
-}>() {
+}> {
 	/**
 	 * @param args.cause - The error thrown by `schema.parse`.
 	 * @param args.url   - The request URL.
