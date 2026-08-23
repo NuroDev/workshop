@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
-import { cloudflareTest } from '@cloudflare/vitest-pool-workers';
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
 // `wrangler.jsonc` marks `DISCORD_BOT_TOKEN` as a required secret, which the
