@@ -17,15 +17,15 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.7.0",
-		"@better-auth/passkey": "^1.7.0",
+		"@better-auth/passkey": "^1.7.1",
 		"@hono/zod-openapi": "catalog:",
 		"@react-email/render": "^2.1.0",
 		"@tanstack/react-form": "^1.33.5",
 		"@tanstack/react-query": "^5.101.4",
-		"@tanstack/react-router": "^1.170.29",
-		"@tanstack/react-start": "^1.168.46",
+		"@tanstack/react-router": "^1.170.31",
+		"@tanstack/react-start": "^1.168.48",
 		"@workers/utils": "workspace:*",
-		"better-auth": "^1.7.0",
+		"better-auth": "^1.7.1",
 		"better-result": "catalog:",
 		"cnfast": "catalog:",
 		"drizzle-orm": "catalog:",
@@ -49,13 +49,13 @@
 		"@types/qrcode": "^1.5.6",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.4",
-		"@vitejs/plugin-react": "^6.0.5",
+		"@vitejs/plugin-react": "^6.1.0",
 		"drizzle-kit": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
 		"vitest": "catalog:",
 		"wrangler": "catalog:",
-		"zod-compiler": "^1.27.0"
+		"zod-compiler": "^1.28.0"
 	}
 }
