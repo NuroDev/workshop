@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 /**
  * Astro's Cloudflare adapter injects build-time virtual imports into
- * `src/worker.ts` that `@cloudflare/vitest-pool-workers` cannot resolve.
+ * `src/worker.ts` that `@cloudflare/vitest-plugin` cannot resolve.
  * We run tests in plain Node and scope coverage to runtime-agnostic utilities.
  * See `workers/site/plans/decisions.md` for the original rationale.
  */

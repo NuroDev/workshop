@@ -15,7 +15,7 @@
 		"skipLibCheck": true,
 		"strict": true,
 		"target": "ES2022",
-		"types": ["@cloudflare/vitest-pool-workers", "vite/client"]
+		"types": ["@cloudflare/vitest-plugin", "vite/client"]
 	},
 	"include": ["src/**/*", "*.config.ts", "worker-configuration.d.ts"]
 }

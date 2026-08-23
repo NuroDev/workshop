@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
  * The site worker uses Astro's Cloudflare adapter, which pulls build-time
  * virtual imports (e.g. `virtual:astro-cloudflare:config`) into `src/worker.ts`.
  *
- * Those break `@cloudflare/vitest-pool-workers` because the pool loads the
+ * Those break `@cloudflare/vitest-plugin` because the pool loads the
  * worker's main script at test start.
  *
  * Since the Durable Objects in `src/` cannot be exercised without that build step,
