@@ -7,14 +7,9 @@
 	],
 	"type": "module",
 	"exports": {
-		".": {
-			"types": "./dist/index.d.mts",
-			"import": "./dist/index.mjs"
-		},
-		"./types": {
-			"types": "./dist/types/index.d.mts",
-			"import": "./dist/types/index.mjs"
-		}
+		".": "./dist/index.mjs",
+		"./types": "./dist/types/index.mjs",
+		"./package.json": "./package.json"
 	},
 	"scripts": {
 		"build": "tsdown",
