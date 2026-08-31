@@ -11,7 +11,7 @@ const plugin = {
 		/**
 		 * Require JSDoc comments on exported functions and classes.
 		 *
-		 * Public APIs should have `/** ... *​/` documentation. Internal/unexported
+		 * Public APIs should have JSDoc documentation. Internal/unexported
 		 * functions are not flagged.
 		 */
 		'require-export-jsdoc': {
