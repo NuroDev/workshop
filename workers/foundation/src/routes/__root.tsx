@@ -7,7 +7,7 @@ import {
 	createRootRouteWithContext,
 } from '@tanstack/react-router';
 import { cn } from 'cnfast';
-import { type JSX, useEffect, useState } from 'react';
+import { type JSX, useSyncExternalStore } from 'react';
 import { getSession } from '~/actions/auth.action';
 import { getAccentColor, getThemePreference } from '~/actions/theme.action';
 import { NavBar } from '~/components/layout/nav-bar';
@@ -22,6 +22,23 @@ interface RootContext {
 	queryClient: QueryClient;
 	session: Awaited<ReturnType<typeof getSession>> | null;
 	theme: string;
+}
+
+const DARK_MODE_QUERY = '(prefers-color-scheme: dark)';
+
+function getIsSystemDark(): boolean {
+	return window.matchMedia(DARK_MODE_QUERY).matches;
+}
+
+function getServerIsSystemDark(): boolean {
+	return false;
+}
+
+function subscribeToSystemTheme(onStoreChange: () => void): () => void {
+	const query = window.matchMedia(DARK_MODE_QUERY);
+	query.addEventListener('change', onStoreChange);
+
+	return () => query.removeEventListener('change', onStoreChange);
 }
 
 export const Route = createRootRouteWithContext<RootContext>()({
@@ -72,29 +89,12 @@ function RootComponent(): JSX.Element {
 
 	useGlobalKeybindings({ enabled: session !== null });
 
-	const [isDark, setIsDark] = useState<boolean>(() => theme === 'dark');
-
-	useEffect(() => {
-		switch (theme) {
-			case 'light': {
-				setIsDark(false);
-				return;
-			}
-			case 'dark': {
-				setIsDark(true);
-				return;
-			}
-			case 'system': {
-				const mq = window.matchMedia('(prefers-color-scheme: dark)');
-				setIsDark(mq.matches);
-
-				const handler = (e: MediaQueryListEvent): void => setIsDark(e.matches);
-				mq.addEventListener('change', handler);
-
-				return () => mq.removeEventListener('change', handler);
-			}
-		}
-	}, [theme]);
+	const isSystemDark = useSyncExternalStore(
+		subscribeToSystemTheme,
+		getIsSystemDark,
+		getServerIsSystemDark,
+	);
+	const isDark = theme === 'dark' || (theme === 'system' && isSystemDark);
 
 	return (
 		<QueryClientProvider client={queryClient}>

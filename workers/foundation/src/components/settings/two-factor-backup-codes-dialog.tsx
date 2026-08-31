@@ -1,4 +1,4 @@
-import { type JSX, type SubmitEvent, useEffect, useState } from 'react';
+import { type JSX, type SubmitEvent, useState } from 'react';
 import DownloadIcon from '~/assets/icons/download.svg?react';
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogClose } from '~/components/ui/dialog';
@@ -24,15 +24,17 @@ export function TwoFactorBackupCodesDialog({
 	const [password, setPassword] = useState<string>('');
 	const [step, setStep] = useState<'codes' | 'password'>('password');
 
-	useEffect(() => {
-		if (!open) {
-			setPassword('');
+	function handleOpenChange(nextOpen: boolean): void {
+		if (!nextOpen) {
 			setCodes([]);
 			setError('');
 			setLoading(false);
+			setPassword('');
 			setStep('password');
 		}
-	}, [open]);
+
+		onOpenChange(nextOpen);
+	}
 
 	async function handleGenerate(e: SubmitEvent<HTMLFormElement>): Promise<void> {
 		e.preventDefault();
@@ -59,7 +61,7 @@ export function TwoFactorBackupCodesDialog({
 					? 'Enter your password to generate new backup codes. This will invalidate any existing codes.'
 					: 'Store these codes somewhere safe. Each code can only be used once.'
 			}
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 			open={open}
 			title={step === 'password' ? 'Generate backup codes' : 'Your backup codes'}>
 			{step === 'password' && (

@@ -1,4 +1,4 @@
-import { type JSX, type SubmitEvent, useEffect, useState } from 'react';
+import { type JSX, type SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogClose } from '~/components/ui/dialog';
 import { InputField } from '~/components/ui/input';
@@ -23,13 +23,15 @@ export function TwoFactorDisableDialog({
 	const [loading, setLoading] = useState<boolean>(false);
 	const [password, setPassword] = useState<string>('');
 
-	useEffect(() => {
-		if (!open) {
-			setPassword('');
+	function handleOpenChange(nextOpen: boolean): void {
+		if (!nextOpen) {
 			setError('');
 			setLoading(false);
+			setPassword('');
 		}
-	}, [open]);
+
+		onOpenChange(nextOpen);
+	}
 
 	async function handleDisable(e: SubmitEvent<HTMLFormElement>): Promise<void> {
 		e.preventDefault();
@@ -50,13 +52,13 @@ export function TwoFactorDisableDialog({
 			type: 'success',
 		});
 		onSuccess();
-		onOpenChange(false);
+		handleOpenChange(false);
 	}
 
 	return (
 		<Dialog
 			description='This will remove two-factor authentication from your account. You can re-enable it at any time.'
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 			open={open}
 			title='Disable two-factor authentication'>
 			<form

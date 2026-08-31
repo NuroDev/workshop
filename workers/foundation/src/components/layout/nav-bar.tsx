@@ -5,7 +5,7 @@ import {
 	useRouteContext,
 	useRouterState,
 } from '@tanstack/react-router';
-import { useEffect, useState, type JSX } from 'react';
+import { useState, type JSX } from 'react';
 import HomeIcon from '~/assets/icons/home.svg?react';
 import LeafIcon from '~/assets/icons/leaf.svg?react';
 import LogOutIcon from '~/assets/icons/logout.svg?react';
@@ -20,21 +20,21 @@ import { signOut, useSession } from '~/lib/auth/client';
  * Top navigation bar with responsive desktop links and a collapsible mobile menu.
  */
 export function NavBar(): JSX.Element {
-	const { session: serverSession } = useRouteContext({ from: '__root__' });
-	const { data: clientSession } = useSession();
-	const navigate = useNavigate();
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
 
+	return <NavBarContent key={pathname} />;
+}
+
+function NavBarContent(): JSX.Element {
+	const { session: serverSession } = useRouteContext({ from: '__root__' });
+	const { data: clientSession } = useSession();
+	const navigate = useNavigate();
+
 	const session = clientSession ?? serverSession;
 
 	const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
-
-	// Close the mobile menu when the route changes.
-	useEffect(() => {
-		setIsMobileOpen(false);
-	}, [pathname]);
 
 	async function handleMobileSignOut(): Promise<void> {
 		setIsMobileOpen(false);

@@ -4,7 +4,6 @@ import {
 	type KeyboardEvent,
 	type PointerEvent,
 	type ReactNode,
-	useCallback,
 	useEffect,
 	useRef,
 	useState,
@@ -79,21 +78,21 @@ export function HoldButton({
 	const [loading, setLoading] = useState<boolean>(false);
 	const [progress, setProgress] = useState<number>(0);
 
-	const applyProgress = useCallback((value: number): void => {
+	function applyProgress(value: number): void {
 		progressRef.current = value;
 		setProgress(value);
-	}, []);
+	}
 
-	const stopFrame = useCallback((): void => {
+	function stopFrame(): void {
 		if (frameRef.current !== null) {
 			cancelAnimationFrame(frameRef.current);
 			frameRef.current = null;
 		}
 
 		animStartRef.current = null;
-	}, []);
+	}
 
-	const fire = useCallback(async (): Promise<void> => {
+	async function fire(): Promise<void> {
 		if (firedRef.current) return;
 
 		firedRef.current = true;
@@ -104,57 +103,51 @@ export function HoldButton({
 		} finally {
 			if (mountedRef.current) setLoading(false);
 		}
-	}, [onConfirm]);
+	}
 
-	const fillTick = useCallback(
-		(timestamp: number): void => {
-			if (animStartRef.current === null) animStartRef.current = timestamp;
+	function fillTick(timestamp: number): void {
+		if (animStartRef.current === null) animStartRef.current = timestamp;
 
-			const elapsed = timestamp - animStartRef.current;
-			const ratio = Math.min(animFromRef.current + elapsed / durationMs, 1);
-			applyProgress(ratio);
+		const elapsed = timestamp - animStartRef.current;
+		const ratio = Math.min(animFromRef.current + elapsed / durationMs, 1);
+		applyProgress(ratio);
 
-			if (ratio >= 1) {
-				frameRef.current = null;
-				animStartRef.current = null;
-				void fire();
-				return;
-			}
+		if (ratio >= 1) {
+			frameRef.current = null;
+			animStartRef.current = null;
+			void fire();
+			return;
+		}
 
-			frameRef.current = requestAnimationFrame(fillTick);
-		},
-		[applyProgress, durationMs, fire],
-	);
+		frameRef.current = requestAnimationFrame(fillTick);
+	}
 
-	const recedeTick = useCallback(
-		(timestamp: number): void => {
-			if (animStartRef.current === null) animStartRef.current = timestamp;
+	function recedeTick(timestamp: number): void {
+		if (animStartRef.current === null) animStartRef.current = timestamp;
 
-			const elapsed = timestamp - animStartRef.current;
-			const delta = elapsed / RECEDE_DURATION_MS;
-			const next = Math.max(animFromRef.current - delta, 0);
-			applyProgress(next);
+		const elapsed = timestamp - animStartRef.current;
+		const delta = elapsed / RECEDE_DURATION_MS;
+		const next = Math.max(animFromRef.current - delta, 0);
+		applyProgress(next);
 
-			if (next <= 0) {
-				frameRef.current = null;
-				animStartRef.current = null;
-				return;
-			}
+		if (next <= 0) {
+			frameRef.current = null;
+			animStartRef.current = null;
+			return;
+		}
 
-			frameRef.current = requestAnimationFrame(recedeTick);
-		},
-		[applyProgress],
-	);
+		frameRef.current = requestAnimationFrame(recedeTick);
+	}
 
-	const begin = useCallback((): void => {
+	function begin(): void {
 		if (disabled || firedRef.current || loading) return;
 
 		stopFrame();
 		animFromRef.current = progressRef.current;
 		frameRef.current = requestAnimationFrame(fillTick);
-	}, [disabled, fillTick, loading, stopFrame]);
+	}
 
-	const release = useCallback((): void => {
+	function release(): void {
 		if (firedRef.current || loading) return;
 
 		if (progressRef.current <= 0) {
@@ -165,14 +158,17 @@ export function HoldButton({
 		stopFrame();
 		animFromRef.current = progressRef.current;
 		frameRef.current = requestAnimationFrame(recedeTick);
-	}, [loading, recedeTick, stopFrame]);
+	}
 
 	useEffect(
-		() => () => {
+		() => (): void => {
 			mountedRef.current = false;
-			stopFrame();
+
+			if (frameRef.current !== null) {
+				cancelAnimationFrame(frameRef.current);
+			}
 		},
-		[stopFrame],
+		[],
 	);
 
 	function handlePointerDown(event: PointerEvent<HTMLButtonElement>): void {

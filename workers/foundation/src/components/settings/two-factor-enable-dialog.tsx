@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { type JSX, type SubmitEvent, useEffect, useState } from 'react';
+import { type JSX, type SubmitEvent, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogClose } from '~/components/ui/dialog';
 import { InputField } from '~/components/ui/input';
@@ -35,18 +35,20 @@ export function TwoFactorEnableDialog({
 	const [step, setStep] = useState<Step>('password');
 	const [totpUri, setTotpUri] = useState<string>('');
 
-	useEffect(() => {
-		if (open) return;
+	function handleOpenChange(nextOpen: boolean): void {
+		if (!nextOpen) {
+			setBackupCodes([]);
+			setCode('');
+			setError('');
+			setLoading(false);
+			setPassword('');
+			setQrDataUrl('');
+			setStep('password');
+			setTotpUri('');
+		}
 
-		setStep('password');
-		setPassword('');
-		setTotpUri('');
-		setQrDataUrl('');
-		setCode('');
-		setBackupCodes([]);
-		setError('');
-		setLoading(false);
-	}, [open]);
+		onOpenChange(nextOpen);
+	}
 
 	async function handleEnable(e: SubmitEvent<HTMLFormElement>): Promise<void> {
 		e.preventDefault();
@@ -105,7 +107,7 @@ export function TwoFactorEnableDialog({
 				},
 			);
 			onSuccess();
-			onOpenChange(false);
+			handleOpenChange(false);
 			return;
 		}
 
@@ -144,7 +146,7 @@ export function TwoFactorEnableDialog({
 	return (
 		<Dialog
 			description={descriptions[step]}
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 			open={open}
 			title={titles[step]}>
 			{step === 'password' && (

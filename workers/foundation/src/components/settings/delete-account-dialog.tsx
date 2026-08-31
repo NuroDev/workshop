@@ -44,16 +44,25 @@ export function DeleteAccountDialog({
 		}
 	}
 
-	useEffect(() => {
-		if (open) return;
+	useEffect(
+		() => () => {
+			if (graceTimerRef.current !== null) {
+				clearTimeout(graceTimerRef.current);
+			}
+		},
+		[],
+	);
 
-		clearGraceTimer();
-		setConfirmText('');
-		setError('');
-		setLoading(false);
-	}, [open]);
+	function handleOpenChange(nextOpen: boolean): void {
+		if (!nextOpen) {
+			clearGraceTimer();
+			setConfirmText('');
+			setError('');
+			setLoading(false);
+		}
 
-	useEffect(() => () => clearGraceTimer(), []);
+		onOpenChange(nextOpen);
+	}
 
 	async function handleDelete(): Promise<void> {
 		if (loading) return;
@@ -89,7 +98,7 @@ export function DeleteAccountDialog({
 			title: 'Account deleted',
 			type: 'success',
 		});
-		onOpenChange(false);
+		handleOpenChange(false);
 		await router.navigate({ to: '/login' });
 		router.invalidate();
 	}
@@ -99,7 +108,7 @@ export function DeleteAccountDialog({
 	return (
 		<Dialog
 			description='This will permanently delete your account, all your data, and sign you out. This action cannot be undone.'
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 			open={open}
 			title='Delete account'>
 			<div className='space-y-4'>

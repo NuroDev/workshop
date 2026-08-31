@@ -44,73 +44,76 @@ export function useUniverse(): {
 		[scheduleMeteorRemoval],
 	);
 
-	const connect = useCallback((): void => {
-		if (typeof window === 'undefined') return;
+	const connect = useCallback(
+		function connect(): void {
+			if (typeof window === 'undefined') return;
 
-		const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-		const url = `${protocol}//${window.location.host}/universe`;
+			const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+			const url = `${protocol}//${window.location.host}/universe`;
 
-		setStatus('connecting');
+			setStatus('connecting');
 
-		const socket = new WebSocket(url);
-		socketRef.current = socket;
+			const socket = new WebSocket(url);
+			socketRef.current = socket;
 
-		socket.addEventListener('open', (): void => {
-			setStatus('connected');
-			retriesRef.current = 0;
-		});
+			socket.addEventListener('open', (): void => {
+				setStatus('connected');
+				retriesRef.current = 0;
+			});
 
-		socket.addEventListener('message', (event): void => {
-			const data = JSON.parse(event.data as string) as UniversePayload;
+			socket.addEventListener('message', (event): void => {
+				const data = JSON.parse(event.data as string) as UniversePayload;
 
-			switch (data.op) {
-				case UniverseOpCode.Hello: {
-					if (heartbeatRef.current) {
-						clearInterval(heartbeatRef.current);
-					}
-
-					heartbeatRef.current = window.setInterval(() => {
-						if (socket.readyState === WebSocket.OPEN) {
-							socket.send(
-								JSON.stringify({
-									op: UniverseOpCode.Heartbeat,
-								}),
-							);
+				switch (data.op) {
+					case UniverseOpCode.Hello: {
+						if (heartbeatRef.current) {
+							clearInterval(heartbeatRef.current);
 						}
-					}, data.d.heartbeatInterval);
 
-					if (data.d.wave) {
-						handleWave(data.d.wave);
+						heartbeatRef.current = window.setInterval(() => {
+							if (socket.readyState === WebSocket.OPEN) {
+								socket.send(
+									JSON.stringify({
+										op: UniverseOpCode.Heartbeat,
+									}),
+								);
+							}
+						}, data.d.heartbeatInterval);
+
+						if (data.d.wave) {
+							handleWave(data.d.wave);
+						}
+						break;
 					}
-					break;
+					case UniverseOpCode.MeteorWave: {
+						handleWave(data.d);
+						break;
+					}
 				}
-				case UniverseOpCode.MeteorWave: {
-					handleWave(data.d);
-					break;
+			});
+
+			socket.addEventListener('close', (): void => {
+				setStatus('disconnected');
+
+				if (heartbeatRef.current) {
+					clearInterval(heartbeatRef.current);
+					heartbeatRef.current = null;
 				}
-			}
-		});
 
-		socket.addEventListener('close', (): void => {
-			setStatus('disconnected');
+				socketRef.current = null;
 
-			if (heartbeatRef.current) {
-				clearInterval(heartbeatRef.current);
-				heartbeatRef.current = null;
-			}
+				if (retriesRef.current < MAX_RETRIES) {
+					retriesRef.current += 1;
+					window.setTimeout(connect, RETRY_DELAY);
+				}
+			});
 
-			socketRef.current = null;
-
-			if (retriesRef.current < MAX_RETRIES) {
-				retriesRef.current += 1;
-				window.setTimeout(connect, RETRY_DELAY);
-			}
-		});
-
-		socket.addEventListener('error', (): void => {
-			setStatus('error');
-		});
-	}, [handleWave]);
+			socket.addEventListener('error', (): void => {
+				setStatus('error');
+			});
+		},
+		[handleWave],
+	);
 
 	useEffect(() => {
 		connect();

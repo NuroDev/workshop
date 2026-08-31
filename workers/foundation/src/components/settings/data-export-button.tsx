@@ -21,6 +21,7 @@ interface DataExportButtonProps {
 export function DataExportButton({ exports }: DataExportButtonProps): JSX.Element {
 	const router = useRouter();
 
+	const [now] = useState<number>(() => Date.now());
 	const [requesting, setRequesting] = useState<boolean>(false);
 
 	const latest = exports[0];
@@ -28,7 +29,7 @@ export function DataExportButton({ exports }: DataExportButtonProps): JSX.Elemen
 	const isReady =
 		latest?.status === 'ready' &&
 		latest.downloadUrl !== null &&
-		latest.expiresAt.getTime() > Date.now();
+		latest.expiresAt.getTime() > now;
 
 	async function handleRequest(): Promise<void> {
 		if (requesting) return;
@@ -73,7 +74,7 @@ export function DataExportButton({ exports }: DataExportButtonProps): JSX.Elemen
 	if (isReady && latest.downloadUrl) {
 		const daysLeft = Math.max(
 			1,
-			Math.ceil((latest.expiresAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000)),
+			Math.ceil((latest.expiresAt.getTime() - now) / (24 * 60 * 60 * 1000)),
 		);
 		return (
 			<div className='flex flex-col items-end gap-1'>
