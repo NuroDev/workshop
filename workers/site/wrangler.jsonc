@@ -16,12 +16,16 @@
 			},
 		],
 	},
-	"migrations": [
-		{
-			"tag": "v1",
-			"new_sqlite_classes": ["Dora", "Universe"],
+	"exports": {
+		"Dora": {
+			"storage": "sqlite",
+			"type": "durable-object",
 		},
-	],
+		"Universe": {
+			"storage": "sqlite",
+			"type": "durable-object",
+		},
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {

@@ -18,8 +18,8 @@
 	"durable_objects": {
 		"bindings": [],
 	},
+	"exports": {},
 	"kv_namespaces": [],
-	"migrations": [],
 	"observability": {
 		"enabled": true,
 		"logs": {
