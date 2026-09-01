@@ -6,6 +6,7 @@
 	"scripts": {
 		"build": "vite build",
 		"deploy": "wrangler deploy",
+		"deploy:preview": "wrangler preview",
 		"dev": "vite dev",
 		"pds": "pds",
 		"preview": "vite preview",
