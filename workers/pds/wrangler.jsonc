@@ -14,12 +14,12 @@
 			},
 		],
 	},
-	"migrations": [
-		{
-			"new_sqlite_classes": ["AccountDurableObject"],
-			"tag": "v1",
+	"exports": {
+		"AccountDurableObject": {
+			"storage": "sqlite",
+			"type": "durable-object",
 		},
-	],
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {
