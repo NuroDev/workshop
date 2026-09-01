@@ -19,6 +19,9 @@
 	"secrets": {
 		"required": ["DISCORD_WEBHOOK_URL"],
 	},
+	"triggers": {
+		"crons": [],
+	},
 	"workflows": [
 		{
 			"binding": "MATCH_DISCOVERY",
