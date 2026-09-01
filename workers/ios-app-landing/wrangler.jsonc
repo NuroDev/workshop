@@ -4,6 +4,9 @@
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"compatibility_date": "2026-05-01",
 	"compatibility_flags": ["nodejs_compat"],
+	"dev": {
+		"generate_types": true,
+	},
 	"observability": {
 		"enabled": true,
 		"logs": {
