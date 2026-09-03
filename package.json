@@ -40,8 +40,8 @@
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
-		"oxfmt": "^0.65.0",
-		"oxlint": "^1.80.0",
+		"oxfmt": "^0.66.0",
+		"oxlint": "^1.81.0",
 		"turbo": "^2.10.12",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
@@ -49,5 +49,5 @@
 	"engines": {
 		"node": "^24"
 	},
-	"packageManager": "pnpm@11.24.0"
+	"packageManager": "pnpm@11.25.0"
 }
