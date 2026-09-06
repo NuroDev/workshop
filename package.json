@@ -40,6 +40,7 @@
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
+		"cf": "catalog:",
 		"oxfmt": "^0.66.0",
 		"oxlint": "^1.81.0",
 		"turbo": "^2.10.12",
