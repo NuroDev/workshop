@@ -17,7 +17,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@base-ui/react": "^1.7.0",
+		"@base-ui/react": "^1.8.0",
 		"@better-auth/passkey": "^1.7.2",
 		"@hono/zod-openapi": "catalog:",
 		"@react-email/render": "^2.1.0",
@@ -49,7 +49,7 @@
 		"@types/node": "catalog:",
 		"@types/qrcode": "^1.5.6",
 		"@types/react": "^19.2.18",
-		"@types/react-dom": "^19.2.5",
+		"@types/react-dom": "^19.2.7",
 		"@vitejs/plugin-react": "^6.1.1",
 		"drizzle-kit": "catalog:",
 		"tailwindcss": "catalog:",
