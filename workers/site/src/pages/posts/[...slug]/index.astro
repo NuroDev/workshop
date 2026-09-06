@@ -11,11 +11,11 @@ import Head from '~/components/Head.astro';
 import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { filterPosts } from '~/utils/content';
+import { getLucideIcon } from '~/utils/lucide';
 
 import '~/styles/markdown.css';
 
 import type { CollectionEntry } from 'astro:content';
-import type { LucideIcon } from 'lucide-preact';
 
 export const prerender = true;
 
@@ -57,7 +57,7 @@ export type Props = CollectionEntry<'posts'>;
 const { data: post, id } = Astro.props;
 const { Content } = await render(Astro.props);
 
-const Icon = (await import('lucide-preact').then((res) => res[post.icon])) as LucideIcon;
+const Icon = getLucideIcon(post.icon);
 ---
 
 <Head
