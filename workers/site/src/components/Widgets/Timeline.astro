@@ -3,10 +3,9 @@ import { cn } from 'cnfast';
 import { FlagTriangleRight } from 'lucide-preact';
 
 import TimelineItem from '~/components/Item/Timeline.astro';
+import { getLucideIcon } from '~/utils/lucide';
 
 import type { CollectionEntry } from 'astro:content';
-
-import type { LucideIcon } from 'lucide-preact';
 
 type Event = CollectionEntry<'events'>;
 
@@ -27,8 +26,8 @@ const { class: className, events, id, title } = Astro.props;
 
 	{events.length > 0 ? (
 		<ul class="flow-root mt-6" role="list">
-			{events.map(async (event, index) => {
-				const Icon = await import('lucide-preact').then((res) => res[event.icon]) as LucideIcon;
+			{events.map((event, index) => {
+				const Icon = getLucideIcon(event.icon);
 
 				return (
 					<TimelineItem
