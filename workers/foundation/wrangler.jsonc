@@ -30,6 +30,7 @@
 		},
 	},
 	"preview_urls": true,
+	"previews": {},
 	"queues": {
 		"consumers": [],
 		"producers": [],
