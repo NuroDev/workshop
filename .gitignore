@@ -165,3 +165,6 @@ target/
 
 # /ship pipeline handoff files
 .pipeline/
+
+# pnpm
+.pnpm-store
