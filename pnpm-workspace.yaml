@@ -41,6 +41,7 @@ catalog:
     '@vitest/coverage-v8': ^4.1.11
     better-result: ^3.0.1
     bumpp: ^11.0.1
+    cf: ^0.9.0
     cnfast: ^0.2.0
     drizzle-kit: ^0.31.10
     drizzle-orm: ^0.45.2
