@@ -14,6 +14,14 @@ Format:
 
 ---
 
+## 2026-09-15: Upgraded pnpm to v12
+
+**Context**: The monorepo was pinned to pnpm 11.25.0 while pnpm 12.4.2 is the current stable release.
+
+**Decision**: Pin `packageManager` to `pnpm@12.4.2`. Keep Corepack responsible for provisioning the exact version and set `pmOnFail: ignore` so pnpm does not add a redundant package-manager bootstrap document to `pnpm-lock.yaml`.
+
+**Consequences**: The existing dependency lockfile remains unchanged and single-document. `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm typecheck`, and `pnpm test` all pass under pnpm 12.4.2.
+
 ## 2026-07-25 — Renamed the `careers-watch` worker to `cf-careers-announcer`
 
 **Context**: `careers-watch` said nothing about whose careers it watches, and "watch" collides with the unrelated `odyssey-watch` worker. The worker is specifically a Cloudflare-careers Discord announcer.
