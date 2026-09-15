@@ -4,14 +4,15 @@ The tools that build, check, test, and deploy the workshop monorepo.
 
 ## Package manager — pnpm
 
-- **Version**: `pnpm@11.2.2` (pinned via `packageManager` in root `package.json`; provisioned by Corepack)
+- **Version**: `pnpm@12.4.2` (pinned via `packageManager` in root `package.json`; provisioned by Corepack)
+- **Version management**: `pmOnFail: ignore` leaves the exact-version switch to Corepack and avoids a second package-manager bootstrap document in `pnpm-lock.yaml`
 - **Lockfile**: `pnpm-lock.yaml`
 - **Workspaces**: defined in `pnpm-workspace.yaml` under `packages`
 - **Dependency catalog**: shared versions live in the `catalog` block of `pnpm-workspace.yaml`; workspaces reference them with `"hono": "catalog:"`
 - **Named catalogs**: `catalogs.<name>` in `pnpm-workspace.yaml` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"vite": "catalog:astro"`. Current named catalogs:
     - `astro` — Astro 7 and the deps that must move with it. Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, and `vite`.
 - **Build scripts**: pnpm blocks dependency lifecycle scripts by default. Allowed ones are listed in the `allowBuilds` map of `pnpm-workspace.yaml` (`esbuild`, `msw`, `sharp`, `workerd`).
-- **Supply-chain settings** (in `pnpm-workspace.yaml`, since pnpm 11 only reads auth/registry settings from `.npmrc`):
+- **Supply-chain settings** (in `pnpm-workspace.yaml`; pnpm reads only auth/registry settings from `.npmrc`):
     - `minimumReleaseAge: 1440` — a 1-day cooldown; the lockfile won't resolve package versions younger than this. Expect dep bumps to lag the absolute latest.
     - `blockExoticSubdeps: true` — transitive deps may not use exotic specifiers (`git:`, tarball URLs); only direct deps can.
 

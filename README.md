@@ -9,7 +9,7 @@ pnpm + Turborepo monorepo for Cloudflare Workers and shared TypeScript/Rust pack
 pnpm install
 ```
 
-Requires [pnpm](https://pnpm.io/) 10+ and Node `^24`. The pinned pnpm version is provisioned automatically by [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`).
+Requires [pnpm](https://pnpm.io/) 12+ and Node `^24`. The pinned pnpm version is provisioned automatically by [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`).
 
 ## Project Structure
 
