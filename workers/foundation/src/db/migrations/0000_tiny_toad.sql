@@ -15,6 +15,40 @@ CREATE TABLE `account` (
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
+CREATE TABLE `session` (
+	`created_at` integer NOT NULL,
+	`expires_at` integer NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`ip_address` text,
+	`token` text NOT NULL,
+	`updated_at` integer NOT NULL,
+	`user_agent` text,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);--> statement-breakpoint
+CREATE TABLE `user` (
+	`created_at` integer NOT NULL,
+	`email` text NOT NULL,
+	`email_verified` integer DEFAULT false NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`image` text,
+	`name` text NOT NULL,
+	`two_factor_enabled` integer DEFAULT false,
+	`updated_at` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
+CREATE TABLE `verification` (
+	`created_at` integer,
+	`expires_at` integer NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`identifier` text NOT NULL,
+	`updated_at` integer,
+	`value` text NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE `data_export` (
 	`completed_at` integer,
 	`created_at` integer NOT NULL,
@@ -49,40 +83,17 @@ CREATE TABLE `passkey` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `passkey_credential_id_unique` ON `passkey` (`credential_id`);--> statement-breakpoint
-CREATE TABLE `session` (
-	`created_at` integer NOT NULL,
-	`expires_at` integer NOT NULL,
-	`id` text PRIMARY KEY NOT NULL,
-	`ip_address` text,
-	`token` text NOT NULL,
-	`updated_at` integer NOT NULL,
-	`user_agent` text,
-	`user_id` text NOT NULL,
-	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);--> statement-breakpoint
 CREATE TABLE `two_factor` (
 	`backup_codes` text NOT NULL,
+	`failed_verification_count` integer DEFAULT 0,
 	`id` text PRIMARY KEY NOT NULL,
+	`locked_until` integer,
 	`secret` text NOT NULL,
 	`user_id` text NOT NULL,
 	`verified` integer DEFAULT true,
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE TABLE `user` (
-	`created_at` integer NOT NULL,
-	`email` text NOT NULL,
-	`email_verified` integer DEFAULT false NOT NULL,
-	`id` text PRIMARY KEY NOT NULL,
-	`image` text,
-	`name` text NOT NULL,
-	`two_factor_enabled` integer DEFAULT false,
-	`updated_at` integer NOT NULL
-);
---> statement-breakpoint
-CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
 CREATE TABLE `user_settings` (
 	`accent_color` text DEFAULT 'blue' NOT NULL,
 	`created_at` integer NOT NULL,
@@ -93,12 +104,4 @@ CREATE TABLE `user_settings` (
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `user_settings_user_id_idx` ON `user_settings` (`user_id`);--> statement-breakpoint
-CREATE TABLE `verification` (
-	`created_at` integer,
-	`expires_at` integer NOT NULL,
-	`id` text PRIMARY KEY NOT NULL,
-	`identifier` text NOT NULL,
-	`updated_at` integer,
-	`value` text NOT NULL
-);
+CREATE UNIQUE INDEX `user_settings_user_id_idx` ON `user_settings` (`user_id`);

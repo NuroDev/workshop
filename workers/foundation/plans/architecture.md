@@ -74,7 +74,7 @@ Drizzle schema lives in `src/db/schema/`:
 
 - `auth.ts` — Better Auth core tables
 - `passkey.ts` — WebAuthn credentials
-- `two-factor.ts` — TOTP secrets / backup codes
+- `two-factor.ts` — TOTP secrets, backup codes, and verification lockout state
 - `user-settings.ts` — theme + accent colour preference
 - `data-export.ts` — async export job tracking
 
