@@ -1,0 +1,28 @@
+{
+	"name": "ponytail",
+	"version": "4.9.0",
+	"description": "Lazy senior developer mode that prefers the smallest correct solution.",
+	"author": {
+		"name": "Dietrich Gebert",
+		"url": "https://github.com/DietrichGebert"
+	},
+	"homepage": "https://github.com/DietrichGebert/ponytail",
+	"repository": "https://github.com/DietrichGebert/ponytail",
+	"license": "MIT",
+	"keywords": ["minimalism", "productivity", "yagni"],
+	"skills": "./skills/",
+	"interface": {
+		"displayName": "Ponytail",
+		"shortDescription": "Lazy senior developer mode",
+		"longDescription": "Prefer YAGNI, standard library features, and the smallest correct implementation.",
+		"developerName": "Dietrich Gebert",
+		"category": "Productivity",
+		"capabilities": ["Instructions"],
+		"websiteURL": "https://github.com/DietrichGebert/ponytail",
+		"defaultPrompt": [
+			"Use Ponytail mode for this task.",
+			"Review this diff for over-engineering.",
+			"Find the smallest correct implementation."
+		]
+	}
+}
