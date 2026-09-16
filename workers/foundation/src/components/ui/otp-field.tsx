@@ -1,57 +1,40 @@
-import { OTPField } from '@base-ui/react/otp-field';
-import { cn } from 'cnfast';
 import type { JSX } from 'react';
+import { InputField } from '~/components/ui/input';
 
 interface OtpFieldInputProps {
 	autoFocus?: boolean;
 	error?: string;
 	label: string;
 	length?: number;
-	onComplete?: (value: string) => void;
 	onChange?: (value: string) => void;
 	value?: string;
 }
 
 /**
- * Labeled segmented one-time-code input with optional error message.
+ * Labeled numeric one-time-code input with optional error message.
  */
 export function OtpFieldInput({
 	autoFocus,
 	error,
 	label,
 	length = 6,
-	onComplete,
 	onChange,
 	value,
 }: OtpFieldInputProps): JSX.Element {
+	// TODO(@nurodev): Restore Base UI's OTPField once password-manager autofill no longer fills a single slot with the entire code.
 	return (
-		<div className='space-y-1'>
-			<label className='text-text-secondary mb-1 block text-sm font-medium'>
-				{label}
-			</label>
-
-			<OTPField.Root
-				autoComplete='one-time-code'
-				length={length}
-				onValueChange={onChange}
-				onValueComplete={onComplete}
-				validationType='numeric'
-				value={value}>
-				<div className='flex items-center gap-2'>
-					{Array.from({ length }, (_, i) => (
-						<OTPField.Input
-							autoFocus={autoFocus && i === 0}
-							className={cn(
-								'focus-ring border-border bg-surface text-text-primary flex size-10 items-center justify-center rounded-lg border text-center text-sm font-medium tabular-nums',
-								error && 'border-danger',
-							)}
-							key={i}
-						/>
-					))}
-				</div>
-			</OTPField.Root>
-
-			{error && <p className='text-danger mt-1 text-sm'>{error}</p>}
-		</div>
+		<InputField
+			autoComplete='one-time-code'
+			autoFocus={autoFocus}
+			error={error}
+			inputMode='numeric'
+			label={label}
+			maxLength={length}
+			onChange={(event) =>
+				onChange?.(event.target.value.replace(/\D/g, '').slice(0, length))
+			}
+			pattern={`[0-9]{${length}}`}
+			value={value}
+		/>
 	);
 }
