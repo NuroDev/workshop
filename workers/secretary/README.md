@@ -62,4 +62,4 @@ wrangler workflows trigger secretary-local-events
 
 The tests mock the AI binding, so they do not make chargeable web-search requests.
 
-See [`plans/`](./plans) for architecture, testing, decisions, and roadmap.
+See the repository [architecture](../../ARCHITECTURE.md), [toolchain](../../TOOLCHAIN.md), and [style guide](../../STYLE_GUIDE.md).

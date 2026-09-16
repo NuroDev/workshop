@@ -4,7 +4,7 @@
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
-			"inputs": ["$TURBO_DEFAULT$", "!__tests__/**", "!plans/**", "!README.md"],
+			"inputs": ["$TURBO_DEFAULT$", "!__tests__/**", "!README.md"],
 			"outputs": ["build/**", "dist/**", "target/release/**"]
 		},
 		"cf-typegen": {

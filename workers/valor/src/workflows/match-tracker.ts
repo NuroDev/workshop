@@ -498,7 +498,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	 * Log-only delayed hook. Fires once when an upcoming match is past its
 	 * scheduled start.
 	 *
-	 * TODO(@ben): wire to a Discord embed once one exists (see plans/roadmap.md).
+	 * TODO(@nurodev): wire to a Discord embed once one exists.
 	 */
 	private async _onDelayed(
 		step: WorkflowStep,

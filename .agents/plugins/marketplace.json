@@ -1,0 +1,20 @@
+{
+	"name": "workshop",
+	"interface": {
+		"displayName": "Workshop"
+	},
+	"plugins": [
+		{
+			"name": "ponytail",
+			"source": {
+				"source": "local",
+				"path": "./.agents/plugins/ponytail"
+			},
+			"policy": {
+				"installation": "INSTALLED_BY_DEFAULT",
+				"authentication": "ON_INSTALL"
+			},
+			"category": "Productivity"
+		}
+	]
+}
