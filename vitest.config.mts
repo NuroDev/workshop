@@ -6,6 +6,8 @@ process.env.WRANGLER_LOG ??= 'error';
 
 export default defineConfig({
 	test: {
+		// Keep forked workers below Node's shared output-stream listener limit.
+		maxWorkers: 10,
 		projects: [
 			'packages/@discord/listener',
 			'packages/@vlr-gg/parser',
