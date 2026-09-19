@@ -32,14 +32,14 @@ verifyDepsBeforeRun: error
 verifyStoreIntegrity: true
 
 catalog:
-    '@cloudflare/vite-plugin': ^1.54.9
-    '@cloudflare/vitest-plugin': ^1.1.9
-    '@cloudflare/workers-types': ^5.20260915.1
+    '@cloudflare/vite-plugin': ^1.55.0
+    '@cloudflare/vitest-plugin': ^1.1.12
+    '@cloudflare/workers-types': ^5.20260918.1
     '@hono/zod-openapi': ^1.6.3
     '@hono/zod-validator': ^0.9.1
     '@tailwindcss/vite': ^4.3.3
-    '@types/node': ^26.5.1
-    '@vitest/coverage-v8': ^5.0.0
+    '@types/node': ^26.6.1
+    '@vitest/coverage-v8': ^4.1.11
     better-result: ^3.0.1
     bumpp: ^11.0.1
     cf: ^0.10.0
@@ -53,13 +53,13 @@ catalog:
     typescript: ^7.0.2
     vite: ^8.3.0
     vitest: ^4.1.11
-    wrangler: ^4.131.2
+    wrangler: ^4.134.0
     zod: ^4.6.5
 
 catalogs:
     astro:
         '@astrojs/check': ^0.9.10
-        '@astrojs/cloudflare': ^14.3.1
-        '@astrojs/compiler-rs': ^0.4.0
-        astro: ^7.3.2
+        '@astrojs/cloudflare': ^14.3.2
+        '@astrojs/compiler-rs': ^0.4.1
+        astro: ^7.3.3
         vite: ^8.3.0
