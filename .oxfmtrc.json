@@ -5,6 +5,7 @@
 	"bracketSpacing": true,
 	"endOfLine": "lf",
 	"ignorePatterns": [
+		".agents/skills/security-audit/**/*",
 		".astro/**/*",
 		".wrangler/",
 		"crates/**/*",
