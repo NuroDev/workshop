@@ -8,7 +8,6 @@ The tools that build, check, test, and deploy the workshop monorepo.
 - **Version management**: `pmOnFail: ignore` leaves the exact-version switch to Corepack and avoids a second package-manager bootstrap document in `pnpm-lock.yaml`
 - **Lockfile**: `pnpm-lock.yaml`
 - **Workspaces**: defined in `pnpm-workspace.yaml` under `packages`
-- **Cargo integration**: experimental pnpm support is enabled, so `pnpm install` also installs crates from `Cargo.lock` and configures Cargo to use pnpm's local vendor directory
 - **Dependency catalog**: shared versions live in the `catalog` block of `pnpm-workspace.yaml`; workspaces reference them with `"hono": "catalog:"`
 - **Named catalogs**: `catalogs.<name>` in `pnpm-workspace.yaml` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"vite": "catalog:astro"`. Current named catalogs:
     - `astro` — Astro 7 and the deps that must move with it. Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, and `vite`.

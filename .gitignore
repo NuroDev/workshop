@@ -164,5 +164,4 @@ target/
 .astro/
 
 # pnpm
-.pnpm/
 .pnpm-store
