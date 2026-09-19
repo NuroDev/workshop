@@ -19,6 +19,7 @@ export default defineConfig(async () => ({
 					'enable_nodejs_v8_module',
 				],
 			},
+			verbose: false,
 			wrangler: {
 				configPath: './wrangler.jsonc',
 			},

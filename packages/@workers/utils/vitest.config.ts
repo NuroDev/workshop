@@ -19,6 +19,7 @@ export default defineConfig({
 					'nodejs_compat',
 				],
 			},
+			verbose: false,
 		}),
 	],
 	resolve: {
