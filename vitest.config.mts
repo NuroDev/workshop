@@ -1,5 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
+// Hide repeated secret-source notices from each
+// test pool while preserving Wrangler errors.
+process.env.WRANGLER_LOG ??= 'error';
+
 export default defineConfig({
 	test: {
 		projects: [
@@ -11,5 +15,6 @@ export default defineConfig({
 			'workers/site',
 			'workers/valor',
 		],
+		silent: 'passed-only',
 	},
 });

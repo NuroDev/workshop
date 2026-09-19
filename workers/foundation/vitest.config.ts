@@ -16,6 +16,7 @@ export default defineConfig(async () => {
 	);
 
 	return {
+		logLevel: 'error' as const,
 		plugins: [
 			cloudflareTest({
 				miniflare: {
@@ -40,6 +41,7 @@ export default defineConfig(async () => {
 					},
 					r2Buckets: ['BLOB_ASSETS'],
 				},
+				verbose: false,
 				wrangler: {
 					configPath: './wrangler.jsonc',
 				},

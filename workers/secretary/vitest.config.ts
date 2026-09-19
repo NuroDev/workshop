@@ -30,6 +30,7 @@ export default defineConfig(async () => ({
 				kvNamespaces: ['CAREERS_STATE', 'EVENT_STATE'],
 			},
 			remoteBindings: false,
+			verbose: false,
 			wrangler: {
 				configPath: './wrangler.jsonc',
 			},
