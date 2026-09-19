@@ -14,6 +14,9 @@ allowBuilds:
     sharp: true
     workerd: true
 
+cargo:
+    enabled: true
+
 # Supply-chain hardening
 blockExoticSubdeps: true
 dangerouslyAllowAllBuilds: false
