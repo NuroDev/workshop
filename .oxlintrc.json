@@ -7,7 +7,11 @@
 	"globals": {
 		"Astro": "readonly"
 	},
-	"ignorePatterns": ["crates/**/*", "target/**/*"],
+	"ignorePatterns": [
+		".agents/skills/security-audit/**/*",
+		"crates/**/*",
+		"target/**/*"
+	],
 	"jsPlugins": ["./rules/plugin.mjs"],
 	"plugins": ["import", "jsx-a11y", "node", "oxc", "react", "typescript"],
 	"rules": {
