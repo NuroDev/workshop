@@ -1,0 +1,41 @@
+{
+	"name": "@workers/factory",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"cf-typegen": "vite build && wrangler types --config dist/software_factory/wrangler.json --include-runtime=false",
+		"deploy": "wrangler deploy --config dist/software_factory/wrangler.json",
+		"dev": "vite dev",
+		"preview": "wrangler preview --config dist/software_factory/wrangler.json",
+		"test": "vitest run --config vitest.config.ts",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"versions": "wrangler versions upload --config dist/software_factory/wrangler.json"
+	},
+	"dependencies": {
+		"@cloudflare/sandbox": "catalog:",
+		"@flue/github": "catalog:",
+		"@flue/runtime": "catalog:",
+		"@hono/standard-validator": "catalog:",
+		"@octokit/auth-app": "catalog:",
+		"@octokit/rest": "catalog:",
+		"@valibot/to-json-schema": "catalog:",
+		"better-result": "catalog:",
+		"hono": "catalog:",
+		"valibot": "catalog:"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "catalog:",
+		"@cloudflare/vitest-plugin": "catalog:",
+		"@cloudflare/workers-types": "catalog:",
+		"@flue/vite": "catalog:",
+		"@msw/cloudflare": "catalog:",
+		"@types/node": "catalog:",
+		"msw": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:",
+		"wrangler": "catalog:"
+	}
+}

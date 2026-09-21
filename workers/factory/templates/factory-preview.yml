@@ -1,0 +1,91 @@
+name: Factory preview release
+
+on:
+    workflow_dispatch:
+        inputs:
+            branch:
+                description: Factory candidate branch
+                required: true
+            issue:
+                description: Issue number
+                required: true
+            sha:
+                description: Exact candidate commit to build
+                required: true
+
+permissions: {}
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+            id-token: write
+        outputs:
+            packages: ${{ steps.collect.outputs.packages }}
+        steps:
+            - name: Validate candidate identity
+              env:
+                  HEAD_SHA: ${{ inputs.sha }}
+                  FIX_BRANCH: ${{ inputs.branch }}
+                  ISSUE: ${{ inputs.issue }}
+              run: |
+                  [[ "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+                  [[ "$ISSUE" =~ ^[0-9]+$ ]]
+                  [[ "$FIX_BRANCH" =~ ^factory/issue-${ISSUE}-[a-f0-9]{12}$ ]]
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  ref: ${{ inputs.sha }}
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+              with:
+                  node-version: 24
+            # Adapt these commands and package paths to the target repository.
+            # Candidate code runs with no repository write permissions or App secrets.
+            - run: npm ci
+            - run: npm run build
+            - run: npm test
+            - name: Publish preview
+              env:
+                  HEAD_SHA: ${{ inputs.sha }}
+                  FIX_BRANCH: ${{ inputs.branch }}
+              run: env GITHUB_SHA="$HEAD_SHA" GITHUB_REF="refs/heads/$FIX_BRANCH" npx --yes pkg-pr-new@0.0.88 publish --json /tmp/factory-packages.json --comment=off './packages/*'
+            - name: Collect packages
+              id: collect
+              run: |
+                  node --input-type=module <<'NODE'
+                  import { appendFileSync, readFileSync } from 'node:fs';
+                  const report = JSON.parse(readFileSync('/tmp/factory-packages.json', 'utf8'));
+                  const packages = report.packages.map(({ name, url }) => ({ name, url }));
+                  appendFileSync(process.env.GITHUB_OUTPUT, `packages=${JSON.stringify({ packages })}\n`);
+                  NODE
+
+    report:
+        runs-on: ubuntu-latest
+        needs: publish
+        if: always()
+        permissions:
+            checks: write
+        steps:
+            # Never check out or execute candidate code in this job.
+            - name: Report publication
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  HEAD_SHA: ${{ inputs.sha }}
+                  PACKAGES: ${{ needs.publish.outputs.packages }}
+                  RESULT: ${{ needs.publish.result }}
+              run: |
+                  node --input-type=module <<'NODE'
+                  import { writeFileSync } from 'node:fs';
+                  const { HEAD_SHA, PACKAGES, RESULT } = process.env;
+                  if (!/^[a-f0-9]{40}$/.test(HEAD_SHA)) throw new Error('Invalid commit');
+                  writeFileSync('/tmp/check.json', JSON.stringify({
+                    name: 'factory/preview-release',
+                    head_sha: HEAD_SHA,
+                    status: 'completed',
+                    conclusion: RESULT === 'success' ? 'success' : 'failure',
+                    output: { title: 'Factory preview release', summary: PACKAGES || '{"packages":[]}' },
+                  }));
+                  NODE
+                  gh api "repos/${GITHUB_REPOSITORY}/check-runs" --input /tmp/check.json

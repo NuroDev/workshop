@@ -1,0 +1,27 @@
+{
+	"$schema": "https://YOUR-WORKER.workers.dev/schema.json",
+	"commands": {
+		"enabled": true
+	},
+	"issues": {
+		"enabled": true,
+		"applyLabels": false,
+		"applyType": false,
+		"fix": {
+			"enabled": false,
+			"publish": false,
+			"workflow": "factory-preview.yml"
+		},
+		"reproduction": {
+			"enabled": true,
+			"upload": {
+				"enabled": false,
+				"retentionDays": 7
+			}
+		}
+	},
+	"model": "cloudflare/@cf/zai-org/glm-5.3-flash",
+	"pullRequests": {
+		"enabled": false
+	}
+}

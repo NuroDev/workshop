@@ -9,6 +9,12 @@
 	},
 	"ignorePatterns": ["crates/**/*", "target/**/*"],
 	"jsPlugins": ["./rules/plugin.mjs"],
+	"overrides": [
+		{
+			"files": ["workers/factory/src/agents/*.agent.ts"],
+			"rules": { "react/hooks": "off" }
+		}
+	],
 	"plugins": ["import", "jsx-a11y", "node", "oxc", "react", "typescript"],
 	"rules": {
 		"@typescript-eslint/no-deprecated": "warn",

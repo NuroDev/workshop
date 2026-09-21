@@ -1,0 +1,48 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "software-factory",
+	"compatibility_date": "2026-09-18",
+
+	"ai": {
+		"binding": "AI",
+		"remote": true,
+	},
+	"containers": [
+		{
+			"class_name": "Sandbox",
+			"image": "./Dockerfile",
+			"instance_type": "standard-1",
+			"max_instances": 5,
+		},
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "SANDBOX",
+				"class_name": "Sandbox",
+			},
+		],
+	},
+	"exports": {
+		"FlueFactoryAgent": { "type": "durable-object", "storage": "sqlite" },
+		"Sandbox": { "type": "durable-object", "storage": "sqlite" },
+	},
+	"observability": {
+		"enabled": true,
+		"logs": { "enabled": true },
+		"traces": { "enabled": true },
+	},
+	"r2_buckets": [
+		{
+			"binding": "REPRODUCTIONS",
+			"bucket_name": "software-factory-reproductions",
+		},
+	],
+	"secrets": {
+		"required": ["GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY", "GITHUB_WEBHOOK_SECRET"],
+	},
+	"vars": {
+		"FACTORY_MODEL": "cloudflare/@cf/zai-org/glm-5.3-flash",
+	},
+	"workers_dev": true,
+}
