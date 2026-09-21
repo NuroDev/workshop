@@ -40,6 +40,7 @@ catalog:
     '@tailwindcss/vite': ^4.3.3
     '@types/node': ^26.6.1
     '@vitest/coverage-v8': ^4.1.11
+    '@web-kits/audio': ^0.2.0
     better-result: ^3.0.1
     bumpp: ^11.0.1
     cf: ^0.10.0
