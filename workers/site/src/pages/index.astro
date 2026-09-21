@@ -22,7 +22,7 @@ const [events, posts, presenceData] = await Promise.all([
 			.map(({ data }) => data)
 			.filter((event) => event.hidden === false),
 	),
-	getCollection('posts', filterPosts({ archived: false })).then((p) =>
+	getCollection('posts', filterPosts).then((p) =>
 		p
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
@@ -34,20 +34,16 @@ const [events, posts, presenceData] = await Promise.all([
 <Head />
 
 <Document>
-	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
+	<main>
 		<Hero />
 
-		<div class="grid grid-cols-1 md:grid-cols-10 gap-6 z-10">
-			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" href="/posts" />
-			<Timeline class="md:col-span-4 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="events" events={events} title="Events" />
+		<div class="grid grid-cols-1 border-b border-gray-200 sm:grid-cols-2 dark:border-gray-800">
 			<Building client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
 			<Music client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
 		</div>
+		<List id="posts" items={posts.slice(0, 4)} title="Posts" href="/posts" />
+		<Timeline id="events" events={events} href="/events" title="Events" />
 	</main>
 
-	<Footer class="max-w-4xl">
-		<div class="mt-8 md:order-1 md:mt-0">
-			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
-		</div>
-	</Footer>
+	<Footer />
 </Document>

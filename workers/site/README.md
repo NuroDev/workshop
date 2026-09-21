@@ -35,8 +35,8 @@ src/
 │   ├── posts/           # Blog posts (MDX/MD)
 │   └── social-links/    # Social link entries (JSON)
 ├── durable-objects/
-│   └── universe.ts      # WebSocket Durable Object for meteor animations
-├── hooks/               # Preact hooks (universe, waid)
+│   └── dora.ts          # Discord presence Durable Object
+├── hooks/               # Preact hooks
 ├── layouts/
 ├── pages/
 │   ├── posts/           # Blog post pages + OG images
@@ -44,7 +44,7 @@ src/
 │   ├── 404.astro        # Not found page
 │   ├── og.png.ts        # Homepage OG image endpoint
 │   ├── rss.xml.ts       # RSS feed
-│   └── universe.ts      # WebSocket proxy to Universe DO
+│   └── presence.ts      # Discord presence endpoint
 ├── styles/
 ├── types/
 ├── utils/
@@ -54,16 +54,7 @@ src/
 
 ## Architecture
 
-The site is **statically prerendered** by default. Server-rendered endpoints (like the `/universe` WebSocket proxy) opt out with `export const prerender = false`.
-
-### Universe Durable Object
-
-A WebSocket-based [Durable Object](https://developers.cloudflare.com/durable-objects/) that broadcasts synchronized "meteor wave" animations to all connected clients:
-
-1. Client connects via the `useUniverse` hook, which hits the `/universe` API route
-2. The route proxies the WebSocket connection to the `Universe` Durable Object
-3. The DO sends an initial `Hello` message with wave data and heartbeat interval
-4. An alarm fires every 8 seconds to broadcast new meteor waves to all connections
+The site is **statically prerendered** by default. Server-rendered endpoints opt out with `export const prerender = false`.
 
 ### OG Image Generation
 
@@ -74,7 +65,7 @@ Dynamic Open Graph images are generated at build time using [@cf-wasm/og](https:
 Astro [content collections](https://docs.astro.build/en/guides/content-collections/) with glob loaders, defined in `src/content.config.ts`:
 
 - **events** — life/career timeline entries
-- **posts** — blog posts with frontmatter (publishedAt, description, icon, draft, archived)
+- **posts** — blog posts with frontmatter (publishedAt, description, icon, draft)
 - **socialLinks** — external profile links
 
 ## License

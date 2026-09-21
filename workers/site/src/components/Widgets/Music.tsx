@@ -2,7 +2,7 @@ import type { DoraPresenceData } from '@discord/listener';
 import type { JSX } from 'astro/jsx-runtime';
 import { Music as MusicIcon } from 'lucide-preact';
 import { Card } from '~/components/Card';
-import { Inactive } from '~/components/Inactive';
+import { WidgetIcon } from '~/components/WidgetIcon';
 import { useDora } from '~/hooks/dora';
 
 interface MusicProps {
@@ -15,42 +15,37 @@ interface MusicProps {
  */
 export function Music({ initial, userId }: MusicProps): JSX.Element {
 	const { data } = useDora<DoraPresenceData>(userId, { initial });
-
-	if (!data || data?.status.code === 'offline' || !data?.spotify)
-		return (
-			<Inactive
-				heading='Nothing right now'
-				icon={MusicIcon}
-				id='music'
-				subHeading="I'm not currently listening to any music"
-				title='Music'
-			/>
-		);
+	const spotify = data?.status.code === 'offline' ? undefined : data?.spotify;
 
 	return (
 		<Card
 			id='music'
 			title='Music'>
-			<div class='flex h-full w-full items-center px-2 pt-6 pb-2'>
+			<div class='flex w-full items-center'>
 				<a
-					class='default-transition default-focus flex w-full items-center justify-between space-x-3 rounded-md'
-					href={`https://open.spotify.com/track/${data.spotify.trackId}`}
+					class='default-transition default-focus flex w-full items-center'
+					href={
+						spotify
+							? `https://open.spotify.com/track/${spotify.trackId}`
+							: undefined
+					}
 					rel='noreferrer'
 					target='_blank'
-					title={`${data.spotify.song} - ${data.spotify.artist}`}>
-					<img
-						alt={`${data.spotify.album} album artwork`}
-						class='h-16 w-16 rounded-md'
-						src={data.spotify.artwork.url}
+					title={spotify ? `${spotify.song} - ${spotify.artist}` : undefined}>
+					<WidgetIcon
+						icon={MusicIcon}
+						imageAlt={spotify ? `${spotify.album} album artwork` : ''}
+						imageSrc={spotify?.artwork.url}
 					/>
 
-					<div class='flex grow flex-col truncate'>
-						<h1 class='line-clamp-1 text-lg font-bold text-gray-600 dark:text-white'>
-							{data.spotify.song}
-						</h1>
-						<h2 class='line-clamp-1 text-sm font-normal text-gray-400 dark:text-gray-600'>
-							{data.spotify.artist}
-						</h2>
+					<div class='flex min-w-0 grow flex-col px-4'>
+						<p class='line-clamp-1 text-sm font-semibold text-gray-700 dark:text-gray-200'>
+							{spotify?.song ?? 'Nothing right now'}
+						</p>
+						<p class='line-clamp-1 text-xs text-gray-500 dark:text-gray-400'>
+							{spotify?.artist ??
+								"I'm not currently listening to any music"}
+						</p>
 					</div>
 				</a>
 			</div>

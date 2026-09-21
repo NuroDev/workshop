@@ -20,7 +20,6 @@ const posts = defineCollection({
 	loader: glob({ base: './src/content/posts', pattern: '**/[^_]*.{md,mdx}' }),
 	schema: z
 		.object({
-			archived: z.boolean().optional().default(false),
 			description: z.string(),
 			draft: z.boolean().optional().default(false),
 			icon: z.string().default('Newspaper'),

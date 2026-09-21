@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowLeft } from 'lucide-preact';
+
+import Footer from '~/components/Footer.astro';
+import Head from '~/components/Head.astro';
+import Hero from '~/components/Hero.astro';
+import Timeline from '~/components/Widgets/Timeline.astro';
+import { SITE_TITLE } from '~/constants';
+import Document from '~/layouts/Document.astro';
+
+const events = await getCollection('events').then((entries) =>
+	entries
+		.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+		.map(({ data }) => data)
+		.filter((event) => event.hidden === false),
+);
+---
+
+<Head title={`${SITE_TITLE} ─ events`} />
+
+<Document>
+	<main>
+		<Hero />
+		<Timeline id='events' events={events} title='Events' />
+	</main>
+
+	<Footer>
+		<a aria-label='Back home' class='default-focus default-transition -ml-3 inline-flex h-10 w-10 items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-900/50' href='/'>
+			<ArrowLeft class='h-4 w-4' />
+		</a>
+	</Footer>
+</Document>

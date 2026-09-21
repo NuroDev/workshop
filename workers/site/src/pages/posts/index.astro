@@ -10,44 +10,24 @@ import { SITE_TITLE } from '~/constants';
 import Document from '~/layouts/Document.astro';
 import { filterPosts } from '~/utils/content';
 
-const [posts, archivedPosts] = await Promise.all([
-	getCollection('posts', filterPosts({ archived: false })).then((p) =>
-		p
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
-	),
-
-	getCollection('posts', (post) => post.data.archived).then((p) =>
-		p
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
-	),
-]);
+const posts = await getCollection('posts', filterPosts).then((entries) =>
+	entries
+		.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+		.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
+);
 ---
 
 <Head title={`${SITE_TITLE} ─ posts`} />
 
 <Document>
-	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
+	<main>
 		<Hero />
-
-		<div class="grid grid-cols-1 gap-6 z-10">
-			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" />
-			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80 scrollbar-hidden" id="archived" items={archivedPosts} title="Archived" />
-		</div>
+		<List id="posts" items={posts} title="Posts" />
 	</main>
 
-	<Footer class="max-w-4xl">
-		<div class="flex items-center justify-center mt-4 md:block md:order-1 md:mt-0">
-			<a
-				class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md px-3 py-1 text-sm font-semibold text-gray-400 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 hover:text-gray-500 dark:hover:text-gray-400'
-				href='/'
-			>
-				<ArrowLeft
-					class='w-4 h-4 default-transition transform group-hover:-translate-x-1 group-hover:text-gray-500 dark:group-hover:text-gray-400'
-				/>
-				<span>Go back</span>
-			</a>
-		</div>
+	<Footer>
+		<a aria-label='Back home' class='default-focus default-transition -ml-3 inline-flex h-10 w-10 items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-900/50' href='/'>
+			<ArrowLeft class='h-4 w-4' />
+		</a>
 	</Footer>
 </Document>
