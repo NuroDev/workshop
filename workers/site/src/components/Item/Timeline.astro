@@ -1,18 +1,16 @@
 ---
-import { cn } from 'cnfast';
 import { format } from 'date-fns';
 
 import type { LucideIcon } from 'lucide-preact';
 
 export interface Props {
-	connector: boolean;
 	href: string | undefined;
 	icon: LucideIcon;
 	timestamp: Date;
 	title: string;
 }
 
-const { connector, icon: Icon, href, timestamp, title } = Astro.props;
+const { icon: Icon, href, timestamp, title } = Astro.props;
 
 const hasUrl = !!href;
 const Component = hasUrl ? 'a' : 'div';
@@ -26,37 +24,21 @@ const anchorProps = hasUrl
 	: {};
 ---
 
-<li class="group relative pb-3">
-	{connector ? <span aria-hidden={true} class="absolute left-6 top-4 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-900 z-0" /> : null}
-	
+	<li class='block border-t border-gray-200 text-gray-700 transition-colors first:border-t-0 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-900'>
 	<Component
-		class="relative flex space-x-3 default-transition default-focus rounded-md px-2"
+		class='default-focus flex items-center gap-4 px-6 py-3 sm:px-7'
 		{...anchorProps}
 	>
-		<div class={cn(
-			"text-gray-400 group-hover:text-gray-500 dark:text-gray-300 dark:group-hover:text-white h-8 w-8 rounded-md flex items-center justify-center ring-2 ring-white dark:ring-gray-950 border-2 border-gray-100 dark:border-gray-900 bg-white dark:bg-gray-950 z-20 default-transition",
-			{ 'group-hover:border-gray-200 dark:group-hover:border-gray-800': hasUrl }
-		)}>
-			<Icon class="h-4 w-4" />
+		<div class='min-w-0 flex-1 space-y-1'>
+			<time
+				class='block text-[11px] text-gray-500 dark:text-gray-400'
+				datetime={timestamp.toISOString()}
+				title={format(timestamp, 'PPP')}
+			>
+				{format(timestamp, 'd MMM yyyy')}
+			</time>
+			<p class='font-medium leading-snug' title={title}>{title}</p>
 		</div>
-		
-		<div class={cn(
-			"text-gray-400 dark:text-gray-300 flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 default-transition",
-			{ 'group-hover:text-gray-500 dark:group-hover:text-white': hasUrl }
-		)}>
-			<div>
-				<p class="font-semibold text-xs line-clamp-1" title={title}>{title}</p>
-			</div>
-
-			<div class="whitespace-nowrap text-right text-sm">
-				<time
-					class="font-normal"
-					datetime={timestamp.toISOString()}
-					title={format(timestamp, 'PPP')}
-				>
-					{format(timestamp, 'dd-MM-yyyy')}
-				</time>
-			</div>
-		</div>
+		<Icon class='h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500' aria-hidden={true} />
 	</Component>
 </li>

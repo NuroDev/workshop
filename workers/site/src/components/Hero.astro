@@ -1,27 +1,23 @@
 ---
-import Avatar from '~/components/Avatar.astro';
 import { SLOGAN } from '~/constants';
+
+interface Props {
+	description?: string;
+	title?: string;
+}
+
+const { description, title } = Astro.props;
+const subtitle = description ?? (title ? undefined : Array.isArray(SLOGAN) ? SLOGAN.join('') : SLOGAN);
 ---
 
-<section class='sm:flex gap-8 space-y-4 sm:space-y-0 z-10' id='hero'>
-	<div
-		class='max-w-3xl space-y-4 font-semibold not-italic leading-9 tracking-tighter grow p-2 sm:p-0'
-	>
-		<h1 class='text-4xl text-black dark:text-white'>
-			Hey, I'm Ben ─ an engineer
-		</h1>
-
-		<h2 class='text-2xl text-gray-400 dark:text-gray-600'>
-			{Array.isArray(SLOGAN) ? SLOGAN.map((str, i) => (
-				<>
-					{str}
-					{i+1 !== SLOGAN.length ? <br class="hidden md:block" /> : null}
-				</>
-			)) : SLOGAN}
-		</h2>
-	</div>
-
-	<div class="hidden sm:block" transition:name='avatar'>
-		<Avatar className="h-24 w-24 lg:h-32 lg:w-32" />
+<section class='flex min-h-72 flex-col justify-center gap-1 border-b border-gray-200 px-6 py-12 sm:px-10 dark:border-gray-800' id='hero'>
+	<div class='flex items-center justify-between gap-6'>
+		<div class='min-w-0 flex-1 space-y-2'>
+			<h1 class='text-3xl font-semibold tracking-tight text-gray-900 dark:text-white'>
+				{title ?? "Hey, I'm Ben, an engineer."}
+			</h1>
+			{subtitle && <p class='max-w-lg text-base leading-relaxed text-gray-500 dark:text-gray-400'>{subtitle}</p>}
+		</div>
+		<slot name='icon' />
 	</div>
 </section>

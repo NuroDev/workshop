@@ -13,10 +13,6 @@
 				"name": "DORA",
 				"class_name": "Dora",
 			},
-			{
-				"name": "UNIVERSE",
-				"class_name": "Universe",
-			},
 		],
 	},
 	"exports": {
@@ -25,7 +21,7 @@
 			"type": "durable-object",
 		},
 		"Universe": {
-			"storage": "sqlite",
+			"state": "deleted",
 			"type": "durable-object",
 		},
 	},

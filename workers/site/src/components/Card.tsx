@@ -1,4 +1,5 @@
 import type { JSX } from 'astro/jsx-runtime';
+import { cn } from 'cnfast';
 
 export interface CardProps {
 	children: JSX.Element;
@@ -6,18 +7,17 @@ export interface CardProps {
 	id: string;
 }
 
-/**
- * Bordered section card with a floating title pill, used to frame widget content
- */
+/** Widget section shared by the building and music presence views. */
 export function Card({ children, id, title }: CardProps): JSX.Element {
 	return (
 		<section
-			class='max-h-24 min-h-24 overflow-hidden rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 md:col-span-5 dark:border-gray-900 dark:bg-gray-950'
+			aria-label={title}
+			class={cn(
+				'flex min-h-16 min-w-0 items-center',
+				id === 'building' &&
+					'border-b border-gray-200 sm:border-r sm:border-b-0 dark:border-gray-800',
+			)}
 			id={id}>
-			<h3 class='absolute mx-4 inline-flex -translate-y-3 transform-gpu items-center rounded-full border-2 border-gray-100 bg-white px-4 text-sm font-bold text-gray-600 dark:border-gray-900 dark:bg-gray-950 dark:text-white'>
-				{title}
-			</h3>
-
 			{children}
 		</section>
 	);

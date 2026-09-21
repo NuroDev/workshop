@@ -1,6 +1,6 @@
 ---
 import { cn } from 'cnfast';
-import { FlagTriangleRight } from 'lucide-preact';
+import { ArrowRight, FlagTriangleRight } from 'lucide-preact';
 
 import TimelineItem from '~/components/Item/Timeline.astro';
 import { getLucideIcon } from '~/utils/lucide';
@@ -12,26 +12,27 @@ type Event = CollectionEntry<'events'>;
 export interface Props {
 	class?: string;
 	events: Array<Event['data']>;
+	href?: string;
 	id: string;
 	title: string;
 }
 
-const { class: className, events, id, title } = Astro.props;
+const { class: className, events, href, id, title } = Astro.props;
 ---
 
-<section class={cn('bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-900 px-2 pb-2 overflow-auto', className)} id={id}>
-	<h3 class='absolute -translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm z-30'>
+<section class={cn('grid grid-cols-1 border-b border-gray-200 sm:grid-cols-[28%_1fr] dark:border-gray-800', className)} id={id}>
+	<h3 class='self-start border-b border-gray-200 px-6 py-6 text-base font-semibold text-gray-800 sm:border-b-0 sm:px-10 dark:border-gray-800 dark:text-gray-100' transition:name={`${id}-heading`}>
 		{title}
 	</h3>
 
+	<div class='min-w-0 sm:border-l dark:border-gray-800'>
 	{events.length > 0 ? (
-		<ul class="flow-root mt-6" role="list">
-			{events.map((event, index) => {
+		<ul role="list">
+			{(href ? events.slice(0, 2) : events).map((event) => {
 				const Icon = getLucideIcon(event.icon);
 
 				return (
 					<TimelineItem
-						connector={index+1 !== events.length}
 						href={event.url}
 						icon={Icon}
 						timestamp={event.date}
@@ -41,7 +42,7 @@ const { class: className, events, id, title } = Astro.props;
 			})}
 		</ul>
 	) : (
-		<div class="h-full flex items-center justify-center">
+		<div class="flex min-h-32 items-center justify-center p-6">
 			<div class="space-y-2 text-center">
 				<FlagTriangleRight class='mx-auto' />
 
@@ -55,4 +56,11 @@ const { class: className, events, id, title } = Astro.props;
 			</div>
 		</div>
 	)}
+	{href && (
+		<a class='default-focus group flex w-full cursor-pointer items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-4 text-sm text-gray-600 hover:bg-gray-100 sm:px-7 dark:border-gray-800 dark:bg-gray-900/50 dark:text-gray-300 dark:hover:bg-gray-900' href={href}>
+			<span>View more</span>
+			<ArrowRight class='h-4 w-4 text-gray-400 transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none dark:text-gray-500' aria-hidden={true} />
+		</a>
+	)}
+	</div>
 </section>

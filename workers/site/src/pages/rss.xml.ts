@@ -8,12 +8,7 @@ import { filterPosts } from '~/utils/content';
 export const prerender = true;
 
 export const GET: APIRoute = async (context) => {
-	const posts = await getCollection(
-		'posts',
-		filterPosts({
-			archived: true,
-		}),
-	);
+	const posts = await getCollection('posts', filterPosts);
 
 	const lastModifiedAtMap = new Map<string, string | null>();
 	await Promise.all(

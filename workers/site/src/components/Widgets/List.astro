@@ -1,6 +1,6 @@
 ---
 import { cn } from 'cnfast';
-import { Newspaper } from 'lucide-preact';
+import { ArrowRight, Newspaper } from 'lucide-preact';
 
 import ListItem from '~/components/Item/List.astro';
 import { getLucideIcon } from '~/utils/lucide';
@@ -20,51 +20,29 @@ export interface Props {
 }
 
 const { class: className, href, id, items, title } = Astro.props as Props;
-
-const hasUrl = !!href;
-const TitleComponent = hasUrl ? 'a' : 'h3';
-const anchorProps = hasUrl ? { href } : {};
 ---
 
-<section class={cn('bg-white dark:bg-gray-950 rounded-xl border-2 border-gray-100 dark:border-gray-900 px-2 pb-2 overflow-auto', className)} id={id}>
-	<TitleComponent
-		class={cn(
-			'absolute -translate-y-3 inline-flex transform-gpu items-center bg-white dark:bg-gray-950 rounded-full px-4 mx-4 border-2 border-gray-100 dark:border-gray-900 font-bold text-gray-600 dark:text-white text-sm',
-			hasUrl ? 'default-transition default-focus' : ''
-		)}
-		{...anchorProps}
-	>
-		{title}
-	</TitleComponent>
+<section class={cn('grid grid-cols-1 border-b border-gray-200 sm:grid-cols-[28%_1fr] dark:border-gray-800', className)} id={id}>
+	<h3 class='self-start border-b border-gray-200 px-6 py-6 text-base font-semibold text-gray-800 sm:border-b-0 sm:px-10 dark:border-gray-800 dark:text-gray-100' transition:name={`${id}-heading`}>{title}</h3>
 
+	<div class='min-w-0 sm:border-l dark:border-gray-800'>
 	{items.length > 0 ? (
-		<ul
-			class="flex flex-col space-y-2 dark:space-y-0 mt-3"
-			role="list"
-		>
-			{items.map((item, index) => {
+		<ul role="list">
+			{items.map((item) => {
 				const Icon = getLucideIcon(item.icon);
 				
 				return (
-					<>
-						<ListItem
-							href={item.href}
-							icon={Icon}
-							index={index}
-							title={item.title}
-							timestamp={item.publishedAt}
-						/>
-						{
-							index !== items.length - 1 && (
-								<hr class="border border-gray-100 dark:border-transparent mb-0" />
-							)
-						}
-					</>
+					<ListItem
+						href={item.href}
+						icon={Icon}
+						title={item.title}
+						timestamp={item.publishedAt}
+					/>
 				)
 			})}
 		</ul>
 	) : (
-		<div class="h-full flex items-center justify-center">
+		<div class="flex min-h-32 items-center justify-center p-6">
 			<div class="space-y-2 text-center">
 				<Newspaper class='mx-auto' />
 
@@ -78,4 +56,11 @@ const anchorProps = hasUrl ? { href } : {};
 			</div>
 		</div>
 	)}
+	{href && (
+		<a class='default-focus group flex w-full cursor-pointer items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-4 text-sm text-gray-600 hover:bg-gray-100 sm:px-7 dark:border-gray-800 dark:bg-gray-900/50 dark:text-gray-300 dark:hover:bg-gray-900' href={href}>
+			<span>View more</span>
+			<ArrowRight class='h-4 w-4 text-gray-400 transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none dark:text-gray-500' aria-hidden={true} />
+		</a>
+	)}
+	</div>
 </section>
