@@ -1,4 +1,6 @@
-/blog  /posts  307
+/blog  /#posts  307
+/posts  /#posts  307
+/events  /#events  307
 /contact  https://twitter.com/direct_messages/create/nurodev  307
 /cv  https://read.cv/nuro  307
 /github  https://github.com/nurodev  307

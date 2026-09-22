@@ -41,8 +41,8 @@ const [events, posts, presenceData] = await Promise.all([
 			<Building client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
 			<Music client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
 		</div>
-		<List id="posts" items={posts.slice(0, 4)} title="Posts" href="/posts" />
-		<Timeline id="events" events={events} href="/events" title="Events" />
+		<List id="posts" items={posts} title="Posts" />
+		<Timeline id="events" events={events} title="Events" />
 	</main>
 
 	<Footer />
