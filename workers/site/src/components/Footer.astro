@@ -15,14 +15,14 @@ const socialLinks = await getCollection('socialLinks').then((links) =>
 
 ---
 
-<footer class={cn('flex min-h-20 flex-wrap items-center justify-between gap-4 px-6 py-5 text-sm text-gray-400', className)}>
-	<div class='flex items-center gap-4'>
+<footer class={cn('flex min-h-16 items-center justify-between border-b border-gray-200 text-sm text-gray-400 dark:border-gray-800', className)}>
+	<div class='flex items-center'>
 		<slot />
-		<p>&copy; {new Date().getFullYear()} Ben</p>
+		<p class='flex h-16 items-center border-r border-gray-200 px-4 sm:px-6 dark:border-gray-800'>&copy; {new Date().getFullYear()} Ben</p>
 	</div>
-	<nav class='ml-auto flex items-center gap-1' aria-label='Social links'>
+	<nav class='ml-auto flex items-center' aria-label='Social links'>
 		{socialLinks.map(({ data: link }) => (
-			<a aria-label={link.name} class='default-focus default-transition inline-flex h-10 w-10 items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-900/50' href={link.url} rel='noreferrer' target='_blank' title={link.name}>
+			<a aria-label={link.name} class='default-focus inline-flex h-16 w-12 items-center justify-center border-l border-gray-200 transition-[background-color] duration-300 ease-in-out hover:bg-gray-50 sm:w-16 dark:border-gray-800 dark:hover:bg-gray-900/50' href={link.url} rel='noreferrer' target='_blank' title={link.name}>
 				<SimpleIcon class='h-4 w-4' name={link.icon} />
 			</a>
 		))}
