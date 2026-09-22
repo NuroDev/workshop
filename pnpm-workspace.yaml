@@ -32,20 +32,20 @@ verifyDepsBeforeRun: error
 verifyStoreIntegrity: true
 
 catalog:
-    '@cloudflare/vite-plugin': ^1.55.0
-    '@cloudflare/vitest-plugin': ^1.1.12
-    '@cloudflare/workers-types': ^5.20260918.1
+    '@cloudflare/vite-plugin': ^1.57.1
+    '@cloudflare/vitest-plugin': ^1.2.1
+    '@cloudflare/workers-types': ^5.20260921.1
     '@hono/zod-openapi': ^1.6.3
     '@hono/zod-validator': ^0.9.1
     '@tailwindcss/vite': ^4.3.3
-    '@types/node': ^26.6.1
+    '@types/node': ^26.6.2
     '@vitest/coverage-v8': ^4.1.11
     better-result: ^3.0.1
     bumpp: ^11.0.1
-    cf: ^0.10.0
+    cf: ^0.11.0
     cnfast: ^0.2.0
-    drizzle-kit: ^0.31.10
-    drizzle-orm: ^0.45.2
+    drizzle-kit: ^0.31.11
+    drizzle-orm: ^0.45.3
     hono: ^4.13.8
     msw: ^2.14.6
     tailwindcss: ^4.3.3
