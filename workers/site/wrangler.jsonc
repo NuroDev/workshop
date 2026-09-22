@@ -39,6 +39,23 @@
 		},
 	},
 	"preview_urls": true,
+	"previews": {
+		"durable_objects": {
+			"bindings": [
+				{
+					"name": "DORA",
+					"class_name": "Dora",
+				},
+				{
+					"name": "UNIVERSE",
+					"class_name": "Universe",
+				},
+			],
+		},
+		"vars": {
+			"DISCORD_USER_ID": "84300695947218944",
+		},
+	},
 	"route": {
 		"custom_domain": true,
 		"pattern": "nuro.dev",

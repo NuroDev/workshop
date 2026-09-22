@@ -29,6 +29,26 @@
 			"enabled": true,
 		},
 	},
+	"previews": {
+		"ai": {
+			"binding": "AI",
+		},
+		"kv_namespaces": [
+			{
+				"binding": "CAREERS_STATE",
+				"id": "627904d2536d428f9a6c26122db92e0a",
+			},
+			{
+				"binding": "EVENT_STATE",
+				"id": "42c87db8344a4d7190e53abe5ecb8f6f",
+			},
+		],
+		"vars": {
+			"DISCORD_CAREERS_CHANNEL_ID": "1299680705860866149",
+			"DISCORD_EVENTS_CHANNEL_ID": "1538277009975943338",
+			"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
+		},
+	},
 	"secrets": {
 		"required": ["DISCORD_BOT_TOKEN"],
 	},
