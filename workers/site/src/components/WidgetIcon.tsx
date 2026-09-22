@@ -30,12 +30,12 @@ export function WidgetIcon({
 			data-active={Boolean(imageSrc)}>
 			<Icon
 				aria-hidden={true}
-				class='h-6 w-6 text-gray-400 transition-[opacity,transform] duration-300 ease-in-out group-data-[active=true]:scale-[0.7] group-data-[active=true]:opacity-0 motion-reduce:transition-none dark:text-gray-200'
+				class='h-6 w-6 transform-gpu text-gray-400 transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] group-data-[active=true]:scale-85 group-data-[active=true]:opacity-0 motion-reduce:transition-none dark:text-gray-200'
 			/>
 			<img
 				alt={shownImage?.alt ?? ''}
 				aria-hidden={!imageSrc}
-				class='absolute h-10 w-10 scale-[0.7] opacity-0 transition-[opacity,transform] duration-300 ease-in-out group-data-[active=true]:scale-100 group-data-[active=true]:opacity-100 motion-reduce:transition-none'
+				class='absolute h-10 w-10 scale-85 transform-gpu opacity-0 transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] group-data-[active=true]:scale-100 group-data-[active=true]:opacity-100 motion-reduce:transition-none'
 				crossorigin={crossOrigin}
 				referrerpolicy='no-referrer'
 				src={shownImage?.src}

@@ -1,6 +1,6 @@
 ---
 import { cn } from 'cnfast';
-import { ArrowRight, FlagTriangleRight } from 'lucide-preact';
+import { FlagTriangleRight } from 'lucide-preact';
 
 import TimelineItem from '~/components/Item/Timeline.astro';
 import { getLucideIcon } from '~/utils/lucide';
@@ -9,15 +9,14 @@ import type { CollectionEntry } from 'astro:content';
 
 type Event = CollectionEntry<'events'>;
 
-export interface Props {
+	export interface Props {
 	class?: string;
 	events: Array<Event['data']>;
-	href?: string;
 	id: string;
 	title: string;
 }
 
-const { class: className, events, href, id, title } = Astro.props;
+const { class: className, events, id, title } = Astro.props;
 ---
 
 <section class={cn('grid grid-cols-1 border-b border-gray-200 sm:grid-cols-[28%_1fr] dark:border-gray-800', className)} id={id}>
@@ -28,7 +27,7 @@ const { class: className, events, href, id, title } = Astro.props;
 	<div class='min-w-0 sm:border-l dark:border-gray-800'>
 	{events.length > 0 ? (
 		<ul role="list">
-			{(href ? events.slice(0, 2) : events).map((event) => {
+			{events.map((event) => {
 				const Icon = getLucideIcon(event.icon);
 
 				return (
@@ -55,12 +54,6 @@ const { class: className, events, href, id, title } = Astro.props;
 				</p>
 			</div>
 		</div>
-	)}
-	{href && (
-		<a class='default-focus group flex w-full cursor-pointer items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-4 text-sm text-gray-600 hover:bg-gray-100 sm:px-7 dark:border-gray-800 dark:bg-gray-900/50 dark:text-gray-300 dark:hover:bg-gray-900' href={href}>
-			<span>View more</span>
-			<ArrowRight class='h-4 w-4 text-gray-400 transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none dark:text-gray-500' aria-hidden={true} />
-		</a>
 	)}
 	</div>
 </section>
