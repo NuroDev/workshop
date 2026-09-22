@@ -16,6 +16,7 @@
 			"enabled": true,
 		},
 	},
+	"previews": {},
 	"secrets": {
 		"required": ["DISCORD_WEBHOOK_URL"],
 	},
