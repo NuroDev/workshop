@@ -48,6 +48,20 @@
 			"DISCORD_EVENTS_CHANNEL_ID": "1538277009975943338",
 			"DISCORD_PUBLIC_KEY": "90efb64a1dee724eae12dcc32f9367555b9872be7905cbed672d49dbd8710c1a",
 		},
+		"workflows": [
+			{
+				"binding": "CAREERS_WATCH",
+				"class_name": "CareersWatchWorkflow",
+				"name": "secretary-careers-watch",
+				"schedules": ["0 9 * * *"], // Daily at 09:00 UTC
+			},
+			{
+				"binding": "LOCAL_EVENTS",
+				"class_name": "LocalEventsWorkflow",
+				"name": "secretary-local-events",
+				"schedules": ["0 9 * * 4"], // Thursdays at 09:00 UTC
+			},
+		],
 	},
 	"secrets": {
 		"required": ["DISCORD_BOT_TOKEN"],
