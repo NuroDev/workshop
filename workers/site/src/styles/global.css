@@ -9,7 +9,7 @@
 
 @theme {
 	--animate-confetti-effect: confetti 4s linear both;
-	--animate-hero-wave: hero-wave 3s ease-in-out infinite alternate;
+	--animate-hero-wave: hero-wave 1.25s ease-in-out infinite alternate;
 
 	--color-gray-50: theme(color.zinc.50);
 	--color-gray-100: theme(color.zinc.100);
