@@ -31,6 +31,7 @@ export default defineConfig({
 		},
 	],
 	output: 'static',
+	session: false,
 	vite: {
 		css: {
 			transformer: 'lightningcss',

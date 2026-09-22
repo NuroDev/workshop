@@ -32,6 +32,31 @@
 			"enabled": true,
 		},
 	},
+	"previews": {
+		"durable_objects": {
+			"bindings": [
+				{
+					"class_name": "AccountDurableObject",
+					"name": "ACCOUNT",
+				},
+			],
+		},
+		"r2_buckets": [
+			{
+				"binding": "BLOBS",
+				"bucket_name": "pds-preview-blobs",
+			},
+		],
+		"vars": {
+			"DATA_LOCATION": "eu",
+			"DID": "did:plc:qrn3aabiuek2nu2nb4nxtorp",
+			"EMAIL": "ben@nuro.dev",
+			"HANDLE": "nuro.dev",
+			"INITIAL_ACTIVE": "false",
+			"PDS_HOSTNAME": "preview.invalid",
+			"SIGNING_KEY_PUBLIC": "zQ3shhD8yw515d6KjtRVd82xLdPv9kyyRADLtNL5TnXJ5PH5z",
+		},
+	},
 	"r2_buckets": [
 		{
 			"binding": "BLOBS",
@@ -41,6 +66,7 @@
 	"routes": [
 		{
 			"pattern": "nuro.pds.nuro.dev",
+			"previews_enabled": true,
 			"custom_domain": true,
 		},
 	],
