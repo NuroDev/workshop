@@ -15,7 +15,7 @@ const socialLinks = await getCollection('socialLinks').then((links) =>
 
 ---
 
-<footer class={cn('flex min-h-20 flex-wrap items-center justify-between gap-4 px-6 py-5 text-sm text-gray-400 sm:px-10', className)}>
+<footer class={cn('flex min-h-20 flex-wrap items-center justify-between gap-4 px-6 py-5 text-sm text-gray-400', className)}>
 	<div class='flex items-center gap-4'>
 		<slot />
 		<p>&copy; {new Date().getFullYear()} Ben</p>
