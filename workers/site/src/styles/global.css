@@ -9,6 +9,7 @@
 
 @theme {
 	--animate-confetti-effect: confetti 4s linear both;
+	--animate-hero-wave: hero-wave 3s ease-in-out infinite alternate;
 
 	--color-gray-50: theme(color.zinc.50);
 	--color-gray-100: theme(color.zinc.100);
@@ -56,6 +57,15 @@
 					0
 				)
 				rotate(var(--confetti-spin, 540deg));
+		}
+	}
+
+	@keyframes hero-wave {
+		from {
+			transform: translateX(-32px) scale(1.25, 0.5);
+		}
+		to {
+			transform: translateX(32px) scale(1.25, 1.2);
 		}
 	}
 }

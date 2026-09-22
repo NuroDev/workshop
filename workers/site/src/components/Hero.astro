@@ -10,7 +10,7 @@ const { description, title } = Astro.props;
 const subtitle = description ?? (title ? undefined : Array.isArray(SLOGAN) ? SLOGAN.join('') : SLOGAN);
 ---
 
-<section class='flex min-h-72 flex-col justify-center gap-1 border-b border-gray-200 px-6 py-12 sm:px-10 dark:border-gray-800' id='hero'>
+<section class='relative flex min-h-72 flex-col justify-center gap-1 overflow-hidden border-b border-gray-200 px-6 py-12 sm:px-10 dark:border-gray-800' id='hero'>
 	<div class='flex items-center justify-between gap-6'>
 		<div class='min-w-0 flex-1 space-y-2'>
 			<h1 class='text-3xl font-semibold tracking-tight text-gray-900 dark:text-white'>
@@ -20,4 +20,10 @@ const subtitle = description ?? (title ? undefined : Array.isArray(SLOGAN) ? SLO
 		</div>
 		<slot name='icon' />
 	</div>
+	<svg class='pointer-events-none absolute inset-x-0 -bottom-6 h-12 w-full blur-[1.5px]' viewBox='0 0 600 60' preserveAspectRatio='none' aria-hidden='true'>
+		<path class='animate-hero-wave origin-center fill-blue-600 motion-reduce:animate-none dark:fill-blue-500' d='M0 30 C25 30 40 10 80 18 S135 29 170 20 S240 12 280 24 S350 28 390 16 S455 27 500 18 S560 22 600 30 L600 50 L0 50 Z' />
+		<path class='animate-hero-wave origin-center fill-pink-500 [animation-delay:-2s] [animation-duration:3.6s] motion-reduce:animate-none' d='M0 30 C35 28 50 19 90 24 S145 12 185 20 S250 27 290 15 S355 26 395 22 S465 9 510 20 S560 18 600 30 L600 50 L0 50 Z' />
+		<path class='animate-hero-wave origin-center fill-cyan-400 [animation-delay:-3s] [animation-duration:2.4s] motion-reduce:animate-none' d='M0 30 C30 30 70 13 110 24 S170 26 210 14 S280 25 320 22 S385 10 430 21 S495 27 535 16 S570 25 600 30 L600 50 L0 50 Z' />
+		<path class='animate-hero-wave origin-center fill-gray-200 [animation-delay:-1s] [animation-duration:3.3s] motion-reduce:animate-none dark:fill-white' d='M0 30 C30 30 60 22 105 25 S160 15 205 23 S275 20 310 18 S375 26 420 19 S480 16 525 24 S565 22 600 30 L600 50 L0 50 Z' />
+	</svg>
 </section>
