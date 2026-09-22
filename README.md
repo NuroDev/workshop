@@ -37,21 +37,20 @@ workshop/
 
 ## Commands
 
-| Command                  | Description                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| `pnpm build`             | Build all packages via Turborepo                                                  |
-| `pnpm build:<worker>`    | Build a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
-| `pnpm build:rust`        | Build Rust crates                                                                 |
-| `pnpm cf-typegen`        | Generate Cloudflare Worker type definitions                                       |
-| `pnpm check`             | Format check (oxfmt) + lint (oxlint)                                              |
-| `pnpm deploy:<worker>`   | Deploy a specific worker via Wrangler                                             |
-| `pnpm dev`               | Run dev servers for all packages                                                  |
-| `pnpm format`            | Auto-format with oxfmt                                                            |
-| `pnpm lint`              | Auto-fix lint issues with oxlint                                                  |
-| `pnpm test`              | Run tests with Vitest                                                             |
-| `pnpm test:rust`         | Run Rust crate tests                                                              |
-| `pnpm typecheck`         | TypeScript type checking across all packages                                      |
-| `pnpm versions:<worker>` | Upload a new Wrangler version for a worker without deploying                      |
+| Command                | Description                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `pnpm build`           | Build all packages via Turborepo                                                  |
+| `pnpm build:<worker>`  | Build a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
+| `pnpm build:rust`      | Build Rust crates                                                                 |
+| `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                       |
+| `pnpm check`           | Format check (oxfmt) + lint (oxlint)                                              |
+| `pnpm deploy:<worker>` | Deploy a specific worker via Wrangler                                             |
+| `pnpm dev`             | Run dev servers for all packages                                                  |
+| `pnpm format`          | Auto-format with oxfmt                                                            |
+| `pnpm lint`            | Auto-fix lint issues with oxlint                                                  |
+| `pnpm test`            | Run tests with Vitest                                                             |
+| `pnpm test:rust`       | Run Rust crate tests                                                              |
+| `pnpm typecheck`       | TypeScript type checking across all packages                                      |
 
 ## Toolchain
 
