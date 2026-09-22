@@ -11,7 +11,7 @@ const subtitle = description ?? (title ? undefined : Array.isArray(SLOGAN) ? SLO
 ---
 
 <section class='relative flex min-h-72 flex-col justify-center gap-1 overflow-hidden border-b border-gray-200 px-6 py-12 sm:px-10 dark:border-gray-800' id='hero'>
-	<div class='flex items-center justify-between gap-6'>
+	<div class='flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center'>
 		<div class='min-w-0 flex-1 space-y-2'>
 			<h1 class='text-3xl font-semibold tracking-tight text-gray-900 dark:text-white'>
 				{title ?? "Hey, I'm Ben, an engineer."}
