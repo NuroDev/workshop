@@ -1,10 +1,9 @@
 import type { JSX } from 'astro/jsx-runtime';
-import type { LucideIcon } from 'lucide-preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 
 interface WidgetIconProps {
 	crossOrigin?: 'anonymous';
-	icon: LucideIcon;
+	icon: JSX.Element;
 	imageAlt: string;
 	imageSrc?: string;
 }
@@ -12,7 +11,7 @@ interface WidgetIconProps {
 /** Crossfade the fallback icon and the latest available widget image. */
 export function WidgetIcon({
 	crossOrigin,
-	icon: Icon,
+	icon,
 	imageAlt,
 	imageSrc,
 }: WidgetIconProps): JSX.Element {
@@ -28,10 +27,9 @@ export function WidgetIcon({
 		<div
 			class='group relative flex h-16 w-16 shrink-0 items-center justify-center border-r border-gray-200 dark:border-gray-800'
 			data-active={Boolean(imageSrc)}>
-			<Icon
-				aria-hidden={true}
-				class='h-6 w-6 transform-gpu text-gray-400 transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] group-data-[active=true]:scale-85 group-data-[active=true]:opacity-0 motion-reduce:transition-none dark:text-gray-200'
-			/>
+			<span class='h-6 w-6 transform-gpu text-gray-400 transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] group-data-[active=true]:scale-85 group-data-[active=true]:opacity-0 motion-reduce:transition-none dark:text-gray-200 [&>*]:block [&>*]:h-full [&>*]:w-full'>
+				{icon}
+			</span>
 			<img
 				alt={shownImage?.alt ?? ''}
 				aria-hidden={!imageSrc}

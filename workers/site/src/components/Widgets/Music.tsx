@@ -1,7 +1,7 @@
 import type { DoraPresenceData } from '@discord/listener';
 import type { JSX } from 'astro/jsx-runtime';
-import { Music as MusicIcon } from 'lucide-preact';
 import { Card } from '~/components/Card';
+import { Icon } from '~/components/Icon';
 import { WidgetIcon } from '~/components/WidgetIcon';
 import { useDora } from '~/hooks/dora';
 
@@ -33,7 +33,7 @@ export function Music({ initial, userId }: MusicProps): JSX.Element {
 					target='_blank'
 					title={spotify ? `${spotify.song} - ${spotify.artist}` : undefined}>
 					<WidgetIcon
-						icon={MusicIcon}
+						icon={<Icon name='music-note-sparkle' />}
 						imageAlt={spotify ? `${spotify.album} album artwork` : ''}
 						imageSrc={spotify?.artwork.url}
 					/>

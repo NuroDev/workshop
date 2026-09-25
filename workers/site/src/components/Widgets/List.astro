@@ -2,8 +2,8 @@
 import { cn } from 'cnfast';
 import { ChevronDown, Newspaper } from 'lucide-preact';
 
+import { getContentIconName } from '~/components/Icon';
 import ListItem from '~/components/Item/List.astro';
-import { getLucideIcon } from '~/utils/lucide';
 
 import type { CollectionEntry } from 'astro:content';
 
@@ -30,12 +30,12 @@ const hiddenItems = items.slice(4);
 	{items.length > 0 ? (
 		<ul role="list">
 			{visibleItems.map((item) => {
-				const Icon = getLucideIcon(item.icon);
+				const icon = getContentIconName(item.icon);
 				
 				return (
 					<ListItem
 						href={item.href}
-						icon={Icon}
+						icon={icon}
 						title={item.title}
 						timestamp={item.publishedAt}
 					/>
@@ -66,12 +66,12 @@ const hiddenItems = items.slice(4);
 			</summary>
 			<ul class='order-1 border-t border-gray-200 dark:border-gray-800' role='list'>
 				{hiddenItems.map((item) => {
-					const Icon = getLucideIcon(item.icon);
+					const icon = getContentIconName(item.icon);
 
 					return (
 						<ListItem
 							href={item.href}
-							icon={Icon}
+							icon={icon}
 							title={item.title}
 							timestamp={item.publishedAt}
 						/>
