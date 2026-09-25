@@ -1,16 +1,16 @@
 ---
 import { format } from 'date-fns';
 
-import type { LucideIcon } from 'lucide-preact';
+import { Icon, type IconName } from '~/components/Icon';
 
 export interface Props {
 	href: string | undefined;
-	icon: LucideIcon;
+	icon: IconName;
 	timestamp: Date;
 	title: string;
 }
 
-const { icon: Icon, href, timestamp, title } = Astro.props;
+const { icon, href, timestamp, title } = Astro.props;
 
 const hasUrl = !!href;
 const Component = hasUrl ? 'a' : 'div';
@@ -29,7 +29,7 @@ const Component = hasUrl ? 'a' : 'div';
 			<p class='font-medium leading-snug' title={title}>{title}</p>
 		</div>
 		<span class='inline-flex h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500'>
-			<Icon class='h-4 w-4' aria-hidden={true} />
+			<Icon class='block h-4 w-4' name={icon} />
 		</span>
 	</Component>
 </li>

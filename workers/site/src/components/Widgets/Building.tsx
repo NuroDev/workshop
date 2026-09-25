@@ -1,7 +1,7 @@
 import type { DoraPresenceData } from '@discord/listener';
 import type { JSX } from 'astro/jsx-runtime';
-import { Hammer } from 'lucide-preact';
 import { Card } from '~/components/Card';
+import { Icon } from '~/components/Icon';
 import { WidgetIcon } from '~/components/WidgetIcon';
 import { useDora } from '~/hooks/dora';
 
@@ -28,7 +28,7 @@ export function Building({ initial, userId }: BuildingProps): JSX.Element {
 			<div class='flex w-full items-center'>
 				<WidgetIcon
 					crossOrigin='anonymous'
-					icon={Hammer}
+					icon={<Icon name='code-pull-request' />}
 					imageAlt='Visual Studio Code logo'
 					imageSrc={vscode?.logo.url}
 				/>

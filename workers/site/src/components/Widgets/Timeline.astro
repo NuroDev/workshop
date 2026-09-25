@@ -2,8 +2,8 @@
 import { cn } from 'cnfast';
 import { FlagTriangleRight } from 'lucide-preact';
 
+import { getContentIconName } from '~/components/Icon';
 import TimelineItem from '~/components/Item/Timeline.astro';
-import { getLucideIcon } from '~/utils/lucide';
 
 import type { CollectionEntry } from 'astro:content';
 
@@ -28,12 +28,12 @@ const { class: className, events, id, title } = Astro.props;
 	{events.length > 0 ? (
 		<ul role="list">
 			{events.map((event) => {
-				const Icon = getLucideIcon(event.icon);
+				const icon = getContentIconName(event.icon);
 
 				return (
 					<TimelineItem
 						href={event.url}
-						icon={Icon}
+						icon={icon}
 						timestamp={event.date}
 						title={event.title}
 					/>
