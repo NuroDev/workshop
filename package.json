@@ -37,7 +37,7 @@
 		"cf": "catalog:",
 		"oxfmt": "^0.70.0",
 		"oxlint": "^1.85.0",
-		"turbo": "^2.11.2",
+		"turbo": "^2.11.4",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	},
