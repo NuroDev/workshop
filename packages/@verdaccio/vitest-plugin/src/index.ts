@@ -21,7 +21,11 @@ export interface MockPackage {
 export interface MockRegistry {
 	addPackage(pkg: MockPackage): Promise<void>;
 	close(): Promise<void>;
+	getDistTags(name: string): Promise<Record<string, string>>;
 	listen(): Promise<void>;
+	removeDistTag(name: string, tag: string): Promise<void>;
+	removePackage(name: string): Promise<void>;
+	setDistTag(name: string, tag: string, version: string): Promise<void>;
 	url: string;
 }
 
@@ -49,6 +53,7 @@ export function createRegistry(): MockRegistry {
 				await current.close();
 			}
 		},
+		getDistTags: async (name) => getRunning().getDistTags(name),
 		listen: async () => {
 			if (running || starting) {
 				throw new Error('Registry is already listening');
@@ -60,15 +65,17 @@ export function createRegistry(): MockRegistry {
 				starting = undefined;
 			}
 		},
+		removeDistTag: async (name, tag) => getRunning().removeDistTag(name, tag),
+		removePackage: async (name) => getRunning().removePackage(name),
+		setDistTag: async (name, tag, version) =>
+			getRunning().setDistTag(name, tag, version),
 		get url() {
 			return getRunning().url;
 		},
 	};
 }
 
-async function startRegistry(): Promise<
-	Pick<MockRegistry, 'addPackage' | 'close' | 'url'>
-> {
+async function startRegistry(): Promise<Omit<MockRegistry, 'listen'>> {
 	const root = await mkdtemp(`${tmpdir()}/verdaccio-vitest-`);
 	const rootUrl = pathToFileURL(`${root}/`);
 	const packageRules = { access: '$all', publish: '$all', unpublish: '$all' };
@@ -97,6 +104,50 @@ async function startRegistry(): Promise<
 		return {
 			addPackage: async (pkg) => addPackage(root, url, pkg),
 			close: async () => closeRegistry(server, root),
+			getDistTags: async (name) => {
+				const response = await requestRegistry(
+					new URL(`-/package/${encodeURIComponent(name)}/dist-tags`, url),
+				);
+				return (await response.json()) as Record<string, string>;
+			},
+			removeDistTag: async (name, tag) => {
+				await requestRegistry(
+					new URL(
+						`-/package/${encodeURIComponent(name)}/dist-tags/${encodeURIComponent(tag)}`,
+						url,
+					),
+					{ method: 'DELETE' },
+				);
+			},
+			removePackage: async (name) => {
+				const metadata = await requestRegistry(
+					new URL(`${encodeURIComponent(name)}?write=true`, url),
+				);
+				const { _rev } = (await metadata.json()) as { _rev?: string };
+				if (!_rev) {
+					throw new Error(`Verdaccio did not return a revision for ${name}`);
+				}
+				await requestRegistry(
+					new URL(
+						`${encodeURIComponent(name)}/-rev/${encodeURIComponent(_rev)}`,
+						url,
+					),
+					{ method: 'DELETE' },
+				);
+			},
+			setDistTag: async (name, tag, version) => {
+				await requestRegistry(
+					new URL(
+						`-/package/${encodeURIComponent(name)}/dist-tags/${encodeURIComponent(tag)}`,
+						url,
+					),
+					{
+						body: JSON.stringify(version),
+						headers: { 'content-type': 'application/json' },
+						method: 'PUT',
+					},
+				);
+			},
 			url,
 		};
 	} catch (error) {
@@ -163,16 +214,21 @@ async function addPackage(root: string, url: string, pkg: MockPackage): Promise<
 			},
 		},
 	};
-	const response = await fetch(new URL(encodeURIComponent(pkg.name), url), {
+	await requestRegistry(new URL(encodeURIComponent(pkg.name), url), {
 		body: JSON.stringify(body),
 		headers: { 'content-type': 'application/json' },
 		method: 'PUT',
 	});
+}
+
+async function requestRegistry(url: URL, options?: RequestInit): Promise<Response> {
+	const response = await fetch(url, options);
 	if (!response.ok) {
 		throw new Error(
-			`Verdaccio rejected ${pkg.name}@${pkg.version}: ${response.status} ${await response.text()}`,
+			`Verdaccio rejected ${options?.method ?? 'GET'} ${url.pathname}: ${response.status} ${await response.text()}`,
 		);
 	}
+	return response;
 }
 
 async function closeRegistry(server: Server, root: string): Promise<void> {

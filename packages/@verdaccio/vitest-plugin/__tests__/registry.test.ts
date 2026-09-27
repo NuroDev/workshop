@@ -83,6 +83,38 @@ test('adds another version to an existing package', async () => {
 	expect(JSON.parse(stdout)).toEqual(['1.0.0', '2.0.0']);
 });
 
+test('sets, reads, and removes dist-tags for a scoped package', async () => {
+	const name = '@example/tagged';
+	await registry.addPackage({ name, version: '1.0.0' });
+	await registry.addPackage({ name, version: '2.0.0' });
+	await registry.setDistTag(name, 'stable', '1.0.0');
+
+	expect(await registry.getDistTags(name)).toEqual({
+		latest: '2.0.0',
+		stable: '1.0.0',
+	});
+	const { stdout } = await execFile('npm', [
+		'view',
+		`${name}@stable`,
+		'version',
+		`--registry=${registry.url}`,
+	]);
+	expect(stdout.trim()).toBe('1.0.0');
+
+	await registry.removeDistTag(name, 'stable');
+	expect(await registry.getDistTags(name)).toEqual({ latest: '2.0.0' });
+});
+
+test('removes an entire package', async () => {
+	const name = 'removed-example';
+	await registry.addPackage({ name, version: '1.0.0' });
+	await registry.removePackage(name);
+
+	const response = await fetch(new URL(name, registry.url));
+	expect(response.status).toBe(404);
+	await expect(registry.getDistTags(name)).rejects.toThrow('404');
+});
+
 test('does not proxy unknown packages to npmjs', async () => {
 	const response = await fetch(new URL('not-in-this-registry', registry.url));
 	expect(response.status).toBe(404);

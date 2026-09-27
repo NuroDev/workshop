@@ -35,3 +35,5 @@ test('resolves a mock package', async () => {
 ```
 
 Use `registry.url` with any npm-compatible client after `listen()` resolves. `addPackage` accepts `manifest` for package fields such as `dependencies`, and `files` for tarball contents. Use `beforeEach` and `afterEach` instead if every test needs a fresh registry. Existing package-manager lockfiles can contain fixed tarball URLs, so use a fresh temporary project when testing installs.
+
+After publishing versions, use `setDistTag(name, tag, version)`, `getDistTags(name)`, and `removeDistTag(name, tag)` to control which version a tag resolves to. `removePackage(name)` unpublishes every version of that package. These methods require a listening registry and reject when Verdaccio returns an error.
