@@ -52,7 +52,7 @@ All workspaces are private and never published; scopes are organisational only.
 | `workers/foundation`          | TanStack Start authentication and account-management app             |
 | `workers/ios-app-landing`     | Astro marketing site template for iOS apps                           |
 | `workers/pds`                 | Single-user AT Protocol PDS                                          |
-| `workers/secretary`           | Scheduled careers and local-events assistant                         |
+| `workers/secretary`           | Scheduled careers assistant                                          |
 | `workers/site`                | Personal Astro site with Discord presence and meteor Durable Objects |
 | `workers/valor`               | Workflow-driven VCT match tracker and Discord notifier               |
 
