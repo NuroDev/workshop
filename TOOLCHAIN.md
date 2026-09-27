@@ -64,9 +64,9 @@ UI mode: `stream` (parallel logs interleaved).
 
 ## Test runner — Vitest
 
-- **Version**: `vitest@^4.1.9` (catalog)
-- **Coverage**: `@vitest/coverage-v8@^4.1.9` (catalog)
-- **Workers pool**: `@cloudflare/vitest-pool-workers@^0.18.7` runs Worker tests in Miniflare with the real Workers runtime (not Node)
+- **Version**: `vitest@^5.0.2` (catalog)
+- **Coverage**: `@vitest/coverage-v8@^5.0.2` (catalog)
+- **Workers pool**: `@cloudflare/vitest-plugin@1.3.0` PR preview runs Worker tests in Miniflare with the real Workers runtime (not Node)
 - **Packages**: tests run in Node via Vitest's default pool
 - **HTTP mocking**: `msw@^2.14.6`
 - **Root config**: `vitest.config.ts`
