@@ -22,11 +22,15 @@ export const app = new Hono<{ Bindings: Env }>()
 				'x-signature-timestamp': z.string().min(1),
 			}),
 			(result, c) => {
-				if (!result.success)
+				if (!result.success) {
+					console.warn(
+						'[secretary] Rejected interaction: missing or malformed signature headers',
+					);
 					return c.json(
 						{ error: 'missing or malformed signature headers' },
 						401,
 					);
+				}
 			},
 		),
 		async (c) => {
@@ -42,13 +46,18 @@ export const app = new Hono<{ Bindings: Env }>()
 				signature,
 				timestamp,
 			});
-			if (!verified)
+			if (!verified) {
+				console.warn(
+					'[secretary] Rejected interaction: signature verification failed',
+					{ timestamp },
+				);
 				return c.json(
 					{
 						error: 'invalid request signature',
 					},
 					401,
 				);
+			}
 
 			// Discord validates the endpoint by sending a PING it expects a PONG to.
 			const interaction = DiscordInteractionSchema.parse(JSON.parse(body));
@@ -67,9 +76,16 @@ export const app = new Hono<{ Bindings: Env }>()
 
 					await saveIds(c.env.CAREERS_STATE, IGNORED_KEY, ignored);
 
+					console.info('[secretary] Job ignored by user', { jobId });
+
 					return c.json(buildIgnoredResponse(interaction));
 				}
 			}
+
+			console.warn('[secretary] Unhandled interaction', {
+				customId: interaction.data?.custom_id,
+				type: interaction.type,
+			});
 
 			return c.json(
 				{

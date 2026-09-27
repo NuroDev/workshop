@@ -136,6 +136,11 @@ export class DataExportWorkflow extends WorkflowEntrypoint<
 			);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
+			console.error('[data-export] Export failed', {
+				exportId,
+				message,
+				userId,
+			});
 			await db.client
 				.update(schema.dataExport)
 				.set({ errorMessage: message.slice(0, 500), status: 'failed' })
