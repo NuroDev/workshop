@@ -1,6 +1,6 @@
 # @verdaccio/vitest-plugin
 
-Isolated local npm registries for Vitest tests. Each test that uses the `registry` fixture gets a Verdaccio server on an available localhost port. Registries are offline and removed after the test.
+Local npm registries for Vitest tests. `createRegistry()` returns an instance that you start and stop with Vitest hooks. Each registry is offline, uses an available localhost port, and removes its temporary storage when closed.
 
 ## Setup
 
@@ -9,10 +9,16 @@ From the repository root, run `pnpm install`, then `pnpm --filter @verdaccio/vit
 ```ts
 import { execFileSync } from 'node:child_process';
 
-import { expect } from 'vitest';
-import { test } from '@verdaccio/vitest-plugin';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 
-test('resolves a mock package', async ({ registry }) => {
+import { createRegistry } from '@verdaccio/vitest-plugin';
+
+const registry = createRegistry();
+
+beforeAll(() => registry.listen());
+afterAll(() => registry.close());
+
+test('resolves a mock package', async () => {
 	await registry.addPackage({
 		name: 'example',
 		version: '1.0.0',
@@ -28,4 +34,4 @@ test('resolves a mock package', async ({ registry }) => {
 });
 ```
 
-Use `registry.url` with any npm-compatible client. `addPackage` accepts `manifest` for package fields such as `dependencies`, and `files` for tarball contents. `startRegistry()` is also available for manual lifecycle control. Existing package-manager lockfiles can contain fixed tarball URLs, so use a fresh temporary project when testing installs.
+Use `registry.url` with any npm-compatible client after `listen()` resolves. `addPackage` accepts `manifest` for package fields such as `dependencies`, and `files` for tarball contents. Use `beforeEach` and `afterEach` instead if every test needs a fresh registry. Existing package-manager lockfiles can contain fixed tarball URLs, so use a fresh temporary project when testing installs.

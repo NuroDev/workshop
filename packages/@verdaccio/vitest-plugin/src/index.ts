@@ -8,7 +8,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 import { runServer } from 'verdaccio';
-import { test as baseTest } from 'vitest';
 
 const execFile = promisify(execFileCallback);
 
@@ -22,11 +21,54 @@ export interface MockPackage {
 export interface MockRegistry {
 	addPackage(pkg: MockPackage): Promise<void>;
 	close(): Promise<void>;
+	listen(): Promise<void>;
 	url: string;
 }
 
-/** Start an isolated, offline Verdaccio registry on an available local port. */
-export async function startRegistry(): Promise<MockRegistry> {
+/** Create an offline registry that can be started and stopped in test hooks. */
+export function createRegistry(): MockRegistry {
+	let running: Awaited<ReturnType<typeof startRegistry>> | undefined;
+	let starting: ReturnType<typeof startRegistry> | undefined;
+
+	function getRunning(): Awaited<ReturnType<typeof startRegistry>> {
+		if (!running) {
+			throw new Error('Registry is not listening');
+		}
+		return running;
+	}
+
+	return {
+		addPackage: async (pkg: MockPackage) => getRunning().addPackage(pkg),
+		close: async () => {
+			if (starting) {
+				await starting;
+			}
+			if (running) {
+				const current = running;
+				running = undefined;
+				await current.close();
+			}
+		},
+		listen: async () => {
+			if (running || starting) {
+				throw new Error('Registry is already listening');
+			}
+			starting = startRegistry();
+			try {
+				running = await starting;
+			} finally {
+				starting = undefined;
+			}
+		},
+		get url() {
+			return getRunning().url;
+		},
+	};
+}
+
+async function startRegistry(): Promise<
+	Pick<MockRegistry, 'addPackage' | 'close' | 'url'>
+> {
 	const root = await mkdtemp(`${tmpdir()}/verdaccio-vitest-`);
 	const rootUrl = pathToFileURL(`${root}/`);
 	const packageRules = { access: '$all', publish: '$all', unpublish: '$all' };
@@ -62,18 +104,6 @@ export async function startRegistry(): Promise<MockRegistry> {
 		throw error;
 	}
 }
-
-/** Vitest test fixture with one registry per test and automatic cleanup. */
-export const test = baseTest.extend<{ registry: MockRegistry }>({
-	registry: async ({ task: _task }, use) => {
-		const registry = await startRegistry();
-		try {
-			await use(registry);
-		} finally {
-			await registry.close();
-		}
-	},
-});
 
 async function addPackage(root: string, url: string, pkg: MockPackage): Promise<void> {
 	const packageRoot = await mkdtemp(`${root}/package-`);

@@ -4,13 +4,17 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
-import { expect } from 'vitest';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 
-import { test } from '../src/index';
+import { createRegistry } from '../src/index';
 
 const execFile = promisify(execFileCallback);
+const registry = createRegistry();
 
-test('publishes a package that npm can resolve', async ({ registry }) => {
+beforeAll(() => registry.listen());
+afterAll(() => registry.close());
+
+test('publishes a package that npm can resolve', async () => {
 	await registry.addPackage({
 		files: { 'index.js': 'export const answer = 42;\n' },
 		name: 'mock-registry-example',
@@ -55,7 +59,7 @@ test('publishes a package that npm can resolve', async ({ registry }) => {
 	}
 });
 
-test('publishes a scoped package', async ({ registry }) => {
+test('publishes a scoped package', async () => {
 	await registry.addPackage({ name: '@example/scoped', version: '2.0.0' });
 	const { stdout } = await execFile('npm', [
 		'view',
@@ -66,7 +70,7 @@ test('publishes a scoped package', async ({ registry }) => {
 	expect(stdout.trim()).toBe('2.0.0');
 });
 
-test('adds another version to an existing package', async ({ registry }) => {
+test('adds another version to an existing package', async () => {
 	await registry.addPackage({ name: 'versioned-example', version: '1.0.0' });
 	await registry.addPackage({ name: 'versioned-example', version: '2.0.0' });
 	const { stdout } = await execFile('npm', [
@@ -79,14 +83,12 @@ test('adds another version to an existing package', async ({ registry }) => {
 	expect(JSON.parse(stdout)).toEqual(['1.0.0', '2.0.0']);
 });
 
-test('does not proxy unknown packages to npmjs', async ({ registry }) => {
+test('does not proxy unknown packages to npmjs', async () => {
 	const response = await fetch(new URL('not-in-this-registry', registry.url));
 	expect(response.status).toBe(404);
 });
 
-test('rejects package files outside the temporary package directory', async ({
-	registry,
-}) => {
+test('rejects package files outside the temporary package directory', async () => {
 	await expect(
 		registry.addPackage({
 			files: { '../outside.js': 'not allowed' },
@@ -94,4 +96,26 @@ test('rejects package files outside the temporary package directory', async ({
 			version: '1.0.0',
 		}),
 	).rejects.toThrow('Invalid package file path');
+});
+
+test('requires the registry to be listening before use', async () => {
+	const unstarted = createRegistry();
+	expect(() => unstarted.url).toThrow('Registry is not listening');
+	await expect(
+		unstarted.addPackage({ name: 'missing', version: '1.0.0' }),
+	).rejects.toThrow('Registry is not listening');
+});
+
+test('can stop and restart a registry instance', async () => {
+	const instance = createRegistry();
+	await instance.listen();
+	try {
+		expect(instance.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+		await instance.close();
+		expect(() => instance.url).toThrow('Registry is not listening');
+		await instance.listen();
+		expect(instance.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+	} finally {
+		await instance.close();
+	}
 });
