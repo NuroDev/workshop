@@ -6,3 +6,8 @@
 - Use semantic color tokens so system-driven dark mode continues to work.
 - Replace the bundled non-commercial phone mockup before any commercial deployment and regenerate its mask when the image changes.
 - Run `pnpm --filter @workers/ios-app-landing check`, `build`, and `test` after changes.
+
+## Cloudflare build watch paths
+
+- Include (repository-relative): `workers/ios-app-landing/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.json`.
+- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.
