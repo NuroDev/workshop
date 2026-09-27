@@ -2,7 +2,6 @@ import { safeFetch } from '@result/fetch';
 import { matchError } from 'better-result';
 import { z } from 'zod';
 import type { GreenhouseJob } from '~/lib/greenhouse';
-import type { LocalEvent } from '~/lib/local-events';
 
 const DISCORD_API = 'https://discord.com/api/v10';
 
@@ -10,11 +9,6 @@ const DISCORD_API = 'https://discord.com/api/v10';
  * Cloudflare brand orange, used for the embed accent
  */
 const CLOUDFLARE_ORANGE = 0xf6821f;
-
-/**
- * Green accent used for local-event embeds
- */
-const EVENT_GREEN = 0x57f287;
 
 /**
  * Muted grey applied to an embed once its role has been ignored
@@ -192,36 +186,6 @@ function buildJobComponents(job: JobNotification): Array<DiscordActionRow> {
 	];
 }
 
-function buildLocalEventEmbed(event: LocalEvent): DiscordEmbed {
-	const when = event.time ? `${event.date} · ${event.time}` : event.date;
-
-	return {
-		color: EVENT_GREEN,
-		description: event.description,
-		fields: [
-			{
-				name: 'When',
-				value: when,
-			},
-			{
-				name: 'Where',
-				value: event.location,
-			},
-			...(event.price
-				? [
-						{
-							name: 'Price',
-							value: event.price,
-						},
-					]
-				: []),
-		],
-		footer: { text: 'Local activities · Stotfold, Bedfordshire' },
-		title: event.title,
-		url: event.url,
-	};
-}
-
 async function sendDiscordMessage(
 	env: Env,
 	channelId: string,
@@ -259,22 +223,6 @@ export async function postJobMessage(env: Env, job: JobNotification): Promise<vo
 	await sendDiscordMessage(env, env.DISCORD_CAREERS_CHANNEL_ID, {
 		components: buildJobComponents(job),
 		embeds: [buildJobEmbed(job)],
-	});
-}
-
-/**
- * Posts one weekly digest containing up to ten verified local activities.
- *
- * @param env - Worker bindings for the Discord bot and events channel.
- * @param events - New local events to announce.
- */
-export async function postLocalEventsMessage(
-	env: Env,
-	events: Array<LocalEvent>,
-): Promise<void> {
-	await sendDiscordMessage(env, env.DISCORD_EVENTS_CHANNEL_ID, {
-		content: 'Things happening near Stotfold in the next two weeks:',
-		embeds: events.map(buildLocalEventEmbed),
 	});
 }
 
