@@ -10,6 +10,7 @@ export default defineConfig({
 		maxWorkers: 10,
 		projects: [
 			'packages/@discord/listener',
+			'packages/@verdaccio/vitest-plugin',
 			'packages/@vlr-gg/parser',
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',

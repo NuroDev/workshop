@@ -3,6 +3,7 @@ packages:
     - ./packages/*
     - ./packages/@discord/*
     - ./packages/@result/*
+    - ./packages/@verdaccio/*
     - ./packages/@vlr-gg/*
     - ./packages/@workers/*
     - ./scripts
@@ -51,6 +52,7 @@ catalog:
     tailwindcss: ^4.3.3
     tsdown: ^0.23.0
     typescript: ^7.0.2
+    verdaccio: ^6.10.4
     vite: ^8.3.1
     vitest: ^5.0.2
     wrangler: ^4.141.0
