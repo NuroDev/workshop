@@ -71,6 +71,7 @@ overrides:
     '@atproto/lex-cbor@0.0.0': 0.0.3
     '@atproto/lex-data@0.0.0': 0.0.3
     '@atproto/lex-json@0.0.0': 0.0.3
+    '@esbuild-kit/core-utils>esbuild': 0.25.12
     # TODO(@nurodev): Remove these overrides when `@cloudflare/vitest-plugin` 1.3.0 is released.
     '@cloudflare/vitest-plugin>miniflare': 5.20260925.0-alpha
     '@cloudflare/vitest-plugin>wrangler': 4.141.0
