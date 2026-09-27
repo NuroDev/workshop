@@ -32,7 +32,6 @@
 		"@tailwindcss/vite": "catalog:",
 		"astro": "catalog:astro",
 		"astro-robots-txt": "^1.0.0",
-		"astro-webmanifest": "^1.0.0",
 		"cnfast": "catalog:",
 		"date-fns": "^4.4.0",
 		"file-type": "^22.1.1",
