@@ -186,26 +186,38 @@ function buildJobComponents(job: JobNotification): Array<DiscordActionRow> {
 	];
 }
 
+interface DiscordMessageTarget {
+	channelId: string;
+	jobId: string;
+}
+
 async function sendDiscordMessage(
 	env: Env,
-	channelId: string,
+	target: DiscordMessageTarget,
 	body: Record<string, unknown>,
 ): Promise<void> {
-	const result = await safeFetch(`${DISCORD_API}/channels/${channelId}/messages`, {
-		body: JSON.stringify(body),
-		headers: {
-			Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
-			'Content-Type': 'application/json',
+	const result = await safeFetch(
+		`${DISCORD_API}/channels/${target.channelId}/messages`,
+		{
+			body: JSON.stringify(body),
+			headers: {
+				Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+				'Content-Type': 'application/json',
+			},
+			method: 'POST',
 		},
-		method: 'POST',
-	});
+	);
 
 	if (result.isErr()) {
 		const message = matchError(result.error, {
 			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
 			NetworkError: (e) => `Discord request failed: ${e.message}`,
 		});
-		console.error(`[secretary] ${message}`);
+		console.error('[secretary] Discord message failed', {
+			channelId: target.channelId,
+			jobId: target.jobId,
+			message,
+		});
 	}
 }
 
@@ -220,10 +232,14 @@ async function sendDiscordMessage(
  * @param job - The role to announce.
  */
 export async function postJobMessage(env: Env, job: JobNotification): Promise<void> {
-	await sendDiscordMessage(env, env.DISCORD_CAREERS_CHANNEL_ID, {
-		components: buildJobComponents(job),
-		embeds: [buildJobEmbed(job)],
-	});
+	await sendDiscordMessage(
+		env,
+		{ channelId: env.DISCORD_CAREERS_CHANNEL_ID, jobId: job.id },
+		{
+			components: buildJobComponents(job),
+			embeds: [buildJobEmbed(job)],
+		},
+	);
 }
 
 /**
