@@ -42,11 +42,6 @@
 		"typecheck": {
 			"dependsOn": ["^build"],
 			"outputs": []
-		},
-		"versions": {
-			"dependsOn": ["build", "typecheck"],
-			"cache": false,
-			"passThroughEnv": ["CLOUDFLARE_*", "WRANGLER_*"]
 		}
 	},
 	"ui": "stream"

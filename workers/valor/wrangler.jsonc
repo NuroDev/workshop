@@ -16,6 +16,27 @@
 			"enabled": true,
 		},
 	},
+	"previews": {
+		"secrets": {
+			"required": ["DISCORD_WEBHOOK_URL"],
+		},
+		"workflows": [
+			{
+				"binding": "MATCH_DISCOVERY",
+				"class_name": "MatchDiscoveryWorkflow",
+				"name": "valor-match-discovery",
+				"schedules": ["0 * * * *"], // Every hour
+			},
+			{
+				"binding": "MATCH_TRACKER",
+				"class_name": "MatchTrackerWorkflow",
+				"name": "valor-match-tracker",
+				"limits": {
+					"steps": 25000,
+				},
+			},
+		],
+	},
 	"secrets": {
 		"required": ["DISCORD_WEBHOOK_URL"],
 	},

@@ -10,8 +10,7 @@
 		"dev": "vite dev",
 		"preview": "wrangler preview --config dist/software_factory/wrangler.json",
 		"test": "vitest run --config vitest.config.ts",
-		"typecheck": "tsc --noEmit -p tsconfig.json",
-		"versions": "wrangler versions upload --config dist/software_factory/wrangler.json"
+		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"dependencies": {
 		"@cloudflare/sandbox": "catalog:",
