@@ -6,3 +6,8 @@
 - Preserve the Vite alias for `pino`.
 - Run operator workflows through `pnpm --filter @workers/pds pds -- <command>` and follow the repository runbooks.
 - Run `pnpm --filter @workers/pds build` after changes and `pnpm --filter @workers/pds types` after binding changes.
+
+## Cloudflare build watch paths
+
+- Include (repository-relative): `workers/pds/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.json`.
+- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.
