@@ -6,3 +6,8 @@
 - Keep career state in `CAREERS_STATE`.
 - Verify Discord signatures against the raw request body before parsing and return JSON from every interactions response.
 - Run `pnpm --filter @workers/secretary typecheck` and `test` after changes.
+
+## Cloudflare build watch paths
+
+- Include (repository-relative): `workers/secretary/*`, `packages/@result/fetch/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.json`.
+- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.

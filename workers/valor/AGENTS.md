@@ -7,3 +7,8 @@
 - Use relative imports in tests because the `@/*` alias points at the wrong directory; the `~/*` source alias works.
 - Keep `DISCORD_WEBHOOK_URL` in Wrangler secrets.
 - Run `pnpm --filter @workers/valor typecheck` and `test` after changes.
+
+## Cloudflare build watch paths
+
+- Include (repository-relative): `workers/valor/*`, `packages/@result/fetch/*`, `packages/@vlr-gg/parser/*`, `packages/@vlr-gg/vlr-client/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.json`.
+- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.
