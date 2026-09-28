@@ -12,7 +12,7 @@
 		"build:valor": "turbo run --filter '@workers/valor' build",
 		"cf-typegen": "turbo run cf-typegen",
 		"check": "oxfmt --check && oxlint",
-		"verify": "pnpm check && pnpm build && pnpm typecheck && pnpm test",
+		"verify": "pnpm check && pnpm build && pnpm typecheck && pnpm test && pnpm test:rust && pnpm --filter '@crates/*' check",
 		"deploy:foundation": "pnpm verify && wrangler deploy --cwd ./workers/foundation/",
 		"deploy:ios-app-landing": "pnpm verify && wrangler deploy --cwd ./workers/ios-app-landing/",
 		"deploy:pds": "pnpm verify && wrangler deploy --cwd ./workers/pds/",

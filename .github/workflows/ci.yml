@@ -30,15 +30,5 @@ jobs:
                   cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
-            - name: Check formatting and lint
-              run: pnpm check
-            - name: Build
-              run: pnpm build
-            - name: Typecheck
-              run: pnpm typecheck
-            - name: Test
-              run: pnpm test
-            - name: Test (Rust)
-              run: pnpm test:rust
-            - name: Check Rust formatting and lint
-              run: pnpm --filter '@crates/*' check
+            - name: Verify
+              run: pnpm verify
