@@ -152,8 +152,10 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 			});
 
 			socket.addEventListener('message', async (event): Promise<void> => {
+				let parsed = false;
 				try {
 					const payload = await RawGatewayPayloadSchema.parseAsync(event.data);
+					parsed = true;
 
 					// Update sequence number
 					if (typeof payload.s === 'number') this._lastSequence = payload.s;
@@ -273,26 +275,30 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 						}
 					}
 				} catch (error) {
-					// `RawGatewayPayloadSchema` models a strict subset of the frames
-					// Discord sends: the subscribed intents cover all of Guilds,
-					// GuildMembers and GuildPresences, and individual frames vary in
-					// shape, so a well-formed frame that does not match the model is
-					// expected rather than an error. Keep the sequence in sync and
-					// ignore it; only malformed input is reported.
-					const envelope = readGatewayEnvelope(event.data);
+					// Only a failed strict parse means the frame is one this listener
+					// does not model. `RawGatewayPayloadSchema` models a strict subset
+					// of the frames Discord sends (the subscribed intents cover all of
+					// Guilds, GuildMembers and GuildPresences, and individual frames
+					// vary in shape), so such a frame is expected rather than an
+					// error: keep the sequence in sync and ignore it at debug. Once
+					// the frame has parsed, any error comes from handling it and is
+					// reported.
+					if (!parsed) {
+						const envelope = readGatewayEnvelope(event.data);
 
-					if (envelope) {
-						if (typeof envelope.s === 'number')
-							this._lastSequence = envelope.s;
+						if (envelope) {
+							if (typeof envelope.s === 'number')
+								this._lastSequence = envelope.s;
 
-						log.debug(
-							'Ignoring a gateway frame the listener does not model',
-							{
-								op: envelope.op,
-								t: envelope.t ?? null,
-							},
-						);
-						return;
+							log.debug(
+								'Ignoring a gateway frame the listener does not model',
+								{
+									op: envelope.op,
+									t: envelope.t ?? null,
+								},
+							);
+							return;
+						}
 					}
 
 					log.error('Error handling message', error);
