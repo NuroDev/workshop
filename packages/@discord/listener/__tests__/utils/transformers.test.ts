@@ -238,4 +238,14 @@ describe('transformGuildMemberUpdateToDoraUser', () => {
 
 		expect(user.name).toBeNull();
 	});
+
+	it('returns a `null` avatar when the member has no custom avatar', () => {
+		const user = transformGuildMemberUpdateToDoraUser(
+			createGuildMemberUpdate({
+				avatar: null,
+			}),
+		);
+
+		expect(user.avatar).toBeNull();
+	});
 });

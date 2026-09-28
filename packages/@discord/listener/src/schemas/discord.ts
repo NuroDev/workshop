@@ -90,8 +90,8 @@ const DispatchGuildUpdateSchema = z.object({
 	// Note: There is a LOT more data available here but we don't need most of it right now.
 	d: z.object({
 		user: z.object({
-			avatar: z.string(),
-			global_name: z.string(),
+			avatar: z.string().nullable(),
+			global_name: z.string().nullable(),
 			id: z.string(),
 			username: z.string(),
 		}),
@@ -154,6 +154,33 @@ const GatewayDispatchPayloadSchema = z.discriminatedUnion('t', [
 	DispatchResumedSchema,
 ]);
 
+/**
+ * The dispatch events this listener models, kept in step with
+ * `GatewayDispatchPayloadSchema`.
+ *
+ * The subscribed intents (`Guilds | GuildMembers | GuildPresences`) make Discord
+ * send many more dispatch types than the ones `onDispatch` reacts to, so the
+ * strict union rejecting an unmodelled `t` is expected rather than an error.
+ */
+export const ModelledGatewayDispatchEvents = [
+	GatewayDispatchEvents.GuildCreate,
+	GatewayDispatchEvents.GuildMemberUpdate,
+	GatewayDispatchEvents.PresenceUpdate,
+	GatewayDispatchEvents.Ready,
+	GatewayDispatchEvents.Resumed,
+] as const;
+
+export type ModelledGatewayDispatchEvent = (typeof ModelledGatewayDispatchEvents)[number];
+
+/**
+ * Whether `type` is a dispatch event this listener models.
+ */
+export function isModelledGatewayDispatchEvent(
+	type: string,
+): type is ModelledGatewayDispatchEvent {
+	return (ModelledGatewayDispatchEvents as ReadonlyArray<string>).includes(type);
+}
+
 const GatewayHeartbeatPayloadSchema = z.object({
 	d: z.number().nullable(),
 	op: z.literal(GatewayOpcodes.Heartbeat),
@@ -202,3 +229,35 @@ const GatewayPayloadSchema = z.discriminatedUnion('op', [
 export const RawGatewayPayloadSchema = z
 	.string()
 	.pipe(z.transform((str: string) => JSON.parse(str)).pipe(GatewayPayloadSchema));
+
+/**
+ * The subset of a gateway frame that is shared by every opcode.
+ *
+ * `RawGatewayPayloadSchema` is a strict union of the frames this listener
+ * models, so it rejects the dispatch events Discord sends that `onDispatch`
+ * does not handle. This schema reads a frame's opcode, sequence and event name
+ * on its own, so a well-formed but unmodelled frame can be told apart from a
+ * malformed one.
+ */
+const GatewayEnvelopeSchema = z.object({
+	op: z.number().int(),
+	s: z.number().nullable(),
+	t: z.string().nullable(),
+});
+
+export type GatewayEnvelope = z.infer<typeof GatewayEnvelopeSchema>;
+
+/**
+ * Read the shared envelope of a raw gateway frame, or `null` when the frame is
+ * not a JSON object with a numeric opcode.
+ */
+export function readGatewayEnvelope(raw: unknown): GatewayEnvelope | null {
+	if (typeof raw !== 'string') return null;
+
+	try {
+		const result = GatewayEnvelopeSchema.safeParse(JSON.parse(raw));
+		return result.success ? result.data : null;
+	} catch {
+		return null;
+	}
+}

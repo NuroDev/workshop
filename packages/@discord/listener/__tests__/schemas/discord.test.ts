@@ -4,7 +4,10 @@ import {
 	ActivitySchema,
 	CustomStatusEmojiSchema,
 	DispatchPresenceUpdateSchema,
+	isModelledGatewayDispatchEvent,
+	ModelledGatewayDispatchEvents,
 	RawGatewayPayloadSchema,
+	readGatewayEnvelope,
 } from '~/schemas/discord';
 
 describe('CustomStatusEmojiSchema', () => {
@@ -133,5 +136,93 @@ describe('RawGatewayPayloadSchema', () => {
 
 	it('rejects non-JSON strings', () => {
 		expect(() => RawGatewayPayloadSchema.parse('{nope')).toThrow();
+	});
+
+	it('parses a GUILD_MEMBER_UPDATE whose user has no avatar or global name', () => {
+		const raw = JSON.stringify({
+			d: {
+				guild_id: 'g',
+				joined_at: '2026-01-01T00:00:00Z',
+				roles: [],
+				user: {
+					avatar: null,
+					discriminator: '0',
+					global_name: null,
+					id: '42',
+					username: 'test',
+				},
+			},
+			op: GatewayOpcodes.Dispatch,
+			s: 2,
+			t: GatewayDispatchEvents.GuildMemberUpdate,
+		});
+
+		const parsed = RawGatewayPayloadSchema.parse(raw);
+		expect(parsed).toMatchObject({
+			op: GatewayOpcodes.Dispatch,
+			t: GatewayDispatchEvents.GuildMemberUpdate,
+		});
+	});
+
+	it('rejects a dispatch event the union does not model', () => {
+		const raw = JSON.stringify({
+			d: { guild_id: 'g' },
+			op: GatewayOpcodes.Dispatch,
+			s: 3,
+			t: 'GUILD_UPDATE',
+		});
+
+		expect(() => RawGatewayPayloadSchema.parse(raw)).toThrow();
+	});
+});
+
+describe('isModelledGatewayDispatchEvent', () => {
+	it('accepts every event the dispatch union models', () => {
+		for (const event of ModelledGatewayDispatchEvents) {
+			expect(isModelledGatewayDispatchEvent(event)).toBe(true);
+		}
+	});
+
+	it('rejects dispatch events the listener does not model', () => {
+		expect(isModelledGatewayDispatchEvent('GUILD_UPDATE')).toBe(false);
+		expect(isModelledGatewayDispatchEvent('GUILD_MEMBER_ADD')).toBe(false);
+	});
+});
+
+describe('readGatewayEnvelope', () => {
+	it('reads the envelope of a dispatch event the union rejects', () => {
+		const raw = JSON.stringify({
+			d: { guild_id: 'g' },
+			op: GatewayOpcodes.Dispatch,
+			s: 7,
+			t: 'GUILD_UPDATE',
+		});
+
+		expect(readGatewayEnvelope(raw)).toEqual({
+			op: GatewayOpcodes.Dispatch,
+			s: 7,
+			t: 'GUILD_UPDATE',
+		});
+	});
+
+	it('reads the envelope of a control frame', () => {
+		const raw = JSON.stringify({
+			d: 1,
+			op: GatewayOpcodes.Heartbeat,
+			s: null,
+			t: null,
+		});
+
+		expect(readGatewayEnvelope(raw)).toMatchObject({
+			op: GatewayOpcodes.Heartbeat,
+			s: null,
+			t: null,
+		});
+	});
+
+	it('returns `null` for non-JSON or non-string frames', () => {
+		expect(readGatewayEnvelope('{nope')).toBeNull();
+		expect(readGatewayEnvelope(new ArrayBuffer(0))).toBeNull();
+		expect(readGatewayEnvelope(JSON.stringify({ op: 'zero' }))).toBeNull();
 	});
 });
