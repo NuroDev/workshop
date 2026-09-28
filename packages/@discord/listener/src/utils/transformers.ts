@@ -167,13 +167,19 @@ export async function transformPresenceUpdateToDora(
 export function transformGuildMemberUpdateToDoraUser(
 	data: GatewayGuildMemberUpdateDispatchData,
 ): DoraUser {
+	// `avatar` and `global_name` are `null` on the Discord user object when the
+	// member has not set a custom avatar or display name.
+	const { avatar } = data.user;
+
 	return {
-		avatar: {
-			height: 128,
-			mimeType: 'image/webp',
-			url: `https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.webp`,
-			width: 128,
-		},
+		avatar: avatar
+			? {
+					height: 128,
+					mimeType: 'image/webp',
+					url: `https://cdn.discordapp.com/avatars/${data.user.id}/${avatar}.webp`,
+					width: 128,
+				}
+			: null,
 		id: data.user.id,
 		name: data.user.global_name ?? null,
 		username: data.user.username,

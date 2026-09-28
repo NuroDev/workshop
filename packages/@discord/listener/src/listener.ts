@@ -5,7 +5,11 @@ import {
 	GatewayOpcodes,
 	type GatewaySendPayload,
 } from 'discord-api-types/v10';
-import { RawGatewayPayloadSchema } from '~/schemas/discord';
+import {
+	isModelledGatewayDispatchEvent,
+	RawGatewayPayloadSchema,
+	readGatewayEnvelope,
+} from '~/schemas/discord';
 import { GATEWAY_INTENTS } from '~/utils/constants';
 import { getGatewayUrl } from '~/utils/gateway';
 import { log } from '~/utils/log';
@@ -273,6 +277,23 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 						}
 					}
 				} catch (error) {
+					// Discord sends dispatch events beyond the ones this listener models
+					// (the subscribed intents cover all of Guilds, GuildMembers and
+					// GuildPresences), so an unmodelled `t` is expected. Keep the sequence
+					// in sync and ignore the frame rather than reporting an error.
+					const envelope = readGatewayEnvelope(event.data);
+					if (
+						envelope &&
+						envelope.op === GatewayOpcodes.Dispatch &&
+						envelope.t !== null &&
+						!isModelledGatewayDispatchEvent(envelope.t)
+					) {
+						if (envelope.s !== null) this._lastSequence = envelope.s;
+
+						log.debug('Ignoring unmodelled dispatch event', envelope.t);
+						return;
+					}
+
 					log.error('Error handling message', error);
 				}
 			});
