@@ -81,8 +81,21 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 
 			await this.onStartup();
 
-			await this._connect();
+			if (this.gatewayEnabled) await this._connect();
 		});
+	}
+
+	/**
+	 * Whether this listener should open and maintain a Discord Gateway
+	 * WebSocket connection.
+	 *
+	 * Subclasses override this to keep an environment from holding a gateway
+	 * session — for example Cloudflare Previews, which share the production
+	 * bot token and must not compete with the production listener for the
+	 * same gateway session.
+	 */
+	protected get gatewayEnabled(): boolean {
+		return true;
 	}
 
 	/**

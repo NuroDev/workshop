@@ -54,6 +54,7 @@
 		},
 		"vars": {
 			"DISCORD_USER_ID": "84300695947218944",
+			"ENVIRONMENT": "preview",
 		},
 	},
 	"route": {
@@ -65,5 +66,6 @@
 	},
 	"vars": {
 		"DISCORD_USER_ID": "84300695947218944",
+		"ENVIRONMENT": "production",
 	},
 }
