@@ -10,10 +10,12 @@ export default defineConfig({
 		maxWorkers: 10,
 		projects: [
 			'packages/@discord/listener',
+			'packages/@result/fetch',
 			'packages/@vlr-gg/parser',
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',
 			'workers/foundation',
+			'workers/secretary',
 			'workers/site',
 			'workers/valor',
 		],

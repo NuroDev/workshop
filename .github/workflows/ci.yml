@@ -20,7 +20,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
             - name: Set up pnpm
               uses: pnpm/action-setup@v4
             - name: Set up Node.js
@@ -38,3 +38,7 @@ jobs:
               run: pnpm typecheck
             - name: Test
               run: pnpm test
+            - name: Test (Rust)
+              run: pnpm test:rust
+            - name: Check Rust formatting and lint
+              run: pnpm --filter '@crates/*' check
