@@ -4,8 +4,6 @@ import {
 	ActivitySchema,
 	CustomStatusEmojiSchema,
 	DispatchPresenceUpdateSchema,
-	isModelledGatewayDispatchEvent,
-	ModelledGatewayDispatchEvents,
 	RawGatewayPayloadSchema,
 	readGatewayEnvelope,
 } from '~/schemas/discord';
@@ -174,18 +172,54 @@ describe('RawGatewayPayloadSchema', () => {
 
 		expect(() => RawGatewayPayloadSchema.parse(raw)).toThrow();
 	});
-});
 
-describe('isModelledGatewayDispatchEvent', () => {
-	it('accepts every event the dispatch union models', () => {
-		for (const event of ModelledGatewayDispatchEvents) {
-			expect(isModelledGatewayDispatchEvent(event)).toBe(true);
-		}
+	it('parses a RECONNECT frame, whose `s` is `null`', () => {
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify({
+				d: null,
+				op: GatewayOpcodes.Reconnect,
+				s: null,
+				t: null,
+			}),
+		);
+
+		expect(parsed.op).toBe(GatewayOpcodes.Reconnect);
 	});
 
-	it('rejects dispatch events the listener does not model', () => {
-		expect(isModelledGatewayDispatchEvent('GUILD_UPDATE')).toBe(false);
-		expect(isModelledGatewayDispatchEvent('GUILD_MEMBER_ADD')).toBe(false);
+	it('parses an INVALID_SESSION frame whose session is resumable', () => {
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify({
+				d: true,
+				op: GatewayOpcodes.InvalidSession,
+				s: null,
+				t: null,
+			}),
+		);
+
+		expect(parsed.op).toBe(GatewayOpcodes.InvalidSession);
+	});
+
+	it('rejects a modelled event whose shape the union does not model', () => {
+		// A non-Spotify `Listening` activity (type 2) is not modelled, so the
+		// strict union rejects the frame; `readGatewayEnvelope` still reads it.
+		const raw = JSON.stringify({
+			d: {
+				activities: [{ created_at: 1, id: 'app', name: 'Some App', type: 2 }],
+				client_status: {},
+				status: 'online',
+				user: { id: '1' },
+			},
+			op: GatewayOpcodes.Dispatch,
+			s: 4,
+			t: GatewayDispatchEvents.PresenceUpdate,
+		});
+
+		expect(() => RawGatewayPayloadSchema.parse(raw)).toThrow();
+		expect(readGatewayEnvelope(raw)).toMatchObject({
+			op: GatewayOpcodes.Dispatch,
+			s: 4,
+			t: GatewayDispatchEvents.PresenceUpdate,
+		});
 	});
 });
 
@@ -215,6 +249,21 @@ describe('readGatewayEnvelope', () => {
 
 		expect(readGatewayEnvelope(raw)).toMatchObject({
 			op: GatewayOpcodes.Heartbeat,
+			s: null,
+			t: null,
+		});
+	});
+
+	it('reads the envelope of a control frame', () => {
+		const raw = JSON.stringify({
+			d: null,
+			op: GatewayOpcodes.Reconnect,
+			s: null,
+			t: null,
+		});
+
+		expect(readGatewayEnvelope(raw)).toMatchObject({
+			op: GatewayOpcodes.Reconnect,
 			s: null,
 			t: null,
 		});

@@ -5,11 +5,7 @@ import {
 	GatewayOpcodes,
 	type GatewaySendPayload,
 } from 'discord-api-types/v10';
-import {
-	isModelledGatewayDispatchEvent,
-	RawGatewayPayloadSchema,
-	readGatewayEnvelope,
-} from '~/schemas/discord';
+import { RawGatewayPayloadSchema, readGatewayEnvelope } from '~/schemas/discord';
 import { GATEWAY_INTENTS } from '~/utils/constants';
 import { getGatewayUrl } from '~/utils/gateway';
 import { log } from '~/utils/log';
@@ -160,7 +156,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 					const payload = await RawGatewayPayloadSchema.parseAsync(event.data);
 
 					// Update sequence number
-					if (payload.s !== null) this._lastSequence = payload.s;
+					if (typeof payload.s === 'number') this._lastSequence = payload.s;
 
 					switch (payload.op) {
 						case GatewayOpcodes.Hello: {
@@ -277,20 +273,25 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 						}
 					}
 				} catch (error) {
-					// Discord sends dispatch events beyond the ones this listener models
-					// (the subscribed intents cover all of Guilds, GuildMembers and
-					// GuildPresences), so an unmodelled `t` is expected. Keep the sequence
-					// in sync and ignore the frame rather than reporting an error.
+					// `RawGatewayPayloadSchema` models a strict subset of the frames
+					// Discord sends: the subscribed intents cover all of Guilds,
+					// GuildMembers and GuildPresences, and individual frames vary in
+					// shape, so a well-formed frame that does not match the model is
+					// expected rather than an error. Keep the sequence in sync and
+					// ignore it; only malformed input is reported.
 					const envelope = readGatewayEnvelope(event.data);
-					if (
-						envelope &&
-						envelope.op === GatewayOpcodes.Dispatch &&
-						envelope.t !== null &&
-						!isModelledGatewayDispatchEvent(envelope.t)
-					) {
-						if (envelope.s !== null) this._lastSequence = envelope.s;
 
-						log.debug('Ignoring unmodelled dispatch event', envelope.t);
+					if (envelope) {
+						if (typeof envelope.s === 'number')
+							this._lastSequence = envelope.s;
+
+						log.debug(
+							'Ignoring a gateway frame the listener does not model',
+							{
+								op: envelope.op,
+								t: envelope.t ?? null,
+							},
+						);
 						return;
 					}
 

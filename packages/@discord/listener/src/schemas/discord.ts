@@ -154,33 +154,6 @@ const GatewayDispatchPayloadSchema = z.discriminatedUnion('t', [
 	DispatchResumedSchema,
 ]);
 
-/**
- * The dispatch events this listener models, kept in step with
- * `GatewayDispatchPayloadSchema`.
- *
- * The subscribed intents (`Guilds | GuildMembers | GuildPresences`) make Discord
- * send many more dispatch types than the ones `onDispatch` reacts to, so the
- * strict union rejecting an unmodelled `t` is expected rather than an error.
- */
-export const ModelledGatewayDispatchEvents = [
-	GatewayDispatchEvents.GuildCreate,
-	GatewayDispatchEvents.GuildMemberUpdate,
-	GatewayDispatchEvents.PresenceUpdate,
-	GatewayDispatchEvents.Ready,
-	GatewayDispatchEvents.Resumed,
-] as const;
-
-export type ModelledGatewayDispatchEvent = (typeof ModelledGatewayDispatchEvents)[number];
-
-/**
- * Whether `type` is a dispatch event this listener models.
- */
-export function isModelledGatewayDispatchEvent(
-	type: string,
-): type is ModelledGatewayDispatchEvent {
-	return (ModelledGatewayDispatchEvents as ReadonlyArray<string>).includes(type);
-}
-
 const GatewayHeartbeatPayloadSchema = z.object({
 	d: z.number().nullable(),
 	op: z.literal(GatewayOpcodes.Heartbeat),
@@ -206,7 +179,7 @@ const GatewayHelloPayloadSchema = z.object({
 });
 
 const GatewayInvalidSessionPayloadSchema = z.object({
-	d: z.literal(false),
+	d: z.boolean(),
 	op: z.literal(GatewayOpcodes.InvalidSession),
 	s: z.null(),
 	t: z.null(),
@@ -214,7 +187,7 @@ const GatewayInvalidSessionPayloadSchema = z.object({
 
 const GatewayReconnectPayloadSchema = z.object({
 	op: z.literal(GatewayOpcodes.Reconnect),
-	s: z.number(),
+	s: z.number().nullish(),
 });
 
 const GatewayPayloadSchema = z.discriminatedUnion('op', [
@@ -241,8 +214,8 @@ export const RawGatewayPayloadSchema = z
  */
 const GatewayEnvelopeSchema = z.object({
 	op: z.number().int(),
-	s: z.number().nullable(),
-	t: z.string().nullable(),
+	s: z.number().nullish(),
+	t: z.string().nullish(),
 });
 
 export type GatewayEnvelope = z.infer<typeof GatewayEnvelopeSchema>;

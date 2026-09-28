@@ -157,8 +157,9 @@ export async function transformPresenceUpdateToDora(
  * Project a Discord `GUILD_MEMBER_UPDATE` payload onto the cached
  * `DoraUser` shape used to enrich subsequent presence updates.
  *
- * Avatar URL is built against Discord's CDN and stored as a 128px webp
- * (`global_name` is preferred for display name; `null` if unset).
+ * Avatar URL is built against Discord's CDN and stored as a 128px webp, or
+ * `null` when the member has no custom avatar (`global_name` is preferred
+ * for display name; `null` if unset).
  *
  * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
  *
