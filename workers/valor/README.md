@@ -16,30 +16,31 @@ Create `.env` in this directory with the Discord webhook URL to use locally:
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
 ```
 
-For production: `wrangler secret put DISCORD_WEBHOOK_URL`.
+For production: `cf workers secrets update DISCORD_WEBHOOK_URL`.
 
 ## Commands
 
-| Command           | Action                                                       |
-| :---------------- | :----------------------------------------------------------- |
-| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` |
-| `pnpm deploy`     | Deploy to Cloudflare Workers via wrangler                    |
-| `pnpm dev`        | Local dev with `wrangler dev` (see below)                    |
-| `pnpm test`       | Run vitest once                                              |
-| `pnpm test:watch` | Run vitest in watch mode                                     |
-| `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)            |
+| Command           | Action                                                                |
+| :---------------- | :-------------------------------------------------------------------- |
+| `pnpm build`      | Build a Worker via cf using the Wrangler bundler                      |
+| `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
+| `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
+| `pnpm dev`        | Local dev with `cf dev` (see below).                                  |
+| `pnpm test`       | Run vitest once                                                       |
+| `pnpm test:watch` | Run vitest in watch mode                                              |
+| `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
 
 Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
 
 ### Triggering discovery locally
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `wrangler dev` running, kick off a run manually with:
+Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `cf dev` running, kick off a run manually with:
 
 ```sh
-wrangler workflows trigger valor-match-discovery
+cf workflows trigger valor-match-discovery
 ```
 
-Inspect runs with `wrangler workflows instances list valor-match-discovery`.
+Inspect runs with `cf workflows instances list valor-match-discovery`.
 
 ## Project Structure
 
@@ -102,7 +103,7 @@ The `data-utc-ts` attribute on match pages is **mislabeled** — it actually con
 
 ## Cloudflare Bindings
 
-Defined in `wrangler.jsonc`:
+Defined in `cloudflare.config.ts`:
 
 - `DISCORD_WEBHOOK_URL` — required secret
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
