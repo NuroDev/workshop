@@ -41,7 +41,7 @@ This prompts for:
 - **Handle** – The Bluesky username (e.g., `alice.example.com`)
 - **Password** – For logging in from Bluesky apps
 
-The wizard generates cryptographic keys and writes configuration to `.dev.vars` and `wrangler.jsonc`.
+The wizard generates cryptographic keys and writes configuration to `.dev.vars` and `cloudflare.config.ts`.
 
 ### 3. Run locally
 
@@ -148,7 +148,7 @@ Add `--dev` to target your local development server instead of production.
 
 ## Configuration
 
-### Public Variables (wrangler.jsonc)
+### Public Variables (cloudflare.config.ts)
 
 | Variable             | Description                             |
 | -------------------- | --------------------------------------- |
@@ -193,7 +193,7 @@ dig TXT _atproto.alice.example.com
 ```
 ├── src/
 │   └── index.ts          # Worker entry point (re-exports PDS)
-├── wrangler.jsonc        # Cloudflare Worker configuration
+├── cloudflare.config.ts  # Cloudflare Worker configuration
 ├── .dev.vars             # Local secrets (not committed)
 └── package.json
 ```
