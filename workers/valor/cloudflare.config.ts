@@ -4,7 +4,7 @@ const WORKER_NAME = 'valor';
 
 export default defineConfig((_ctx) => ({
 	worker: {
-		compatibilityDate: '2026-09-25',
+		compatibilityDate: '2026-09-01',
 		entrypoint: 'src/index.ts',
 		env: {
 			DISCORD_WEBHOOK_URL: bindings.secret(),
