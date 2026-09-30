@@ -12,6 +12,9 @@ process.env.DISCORD_BOT_TOKEN ??= 'test-bot-token';
 export default defineConfig(async () => ({
 	plugins: [
 		cloudflareTest({
+			experimental: {
+				newConfig: true,
+			},
 			main: './src/index.ts',
 			miniflare: {
 				bindings: {

@@ -6,6 +6,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(async () => ({
 	plugins: [
 		cloudflareTest({
+			experimental: {
+				newConfig: true,
+			},
 			main: './src/index.ts',
 			miniflare: {
 				bindings: {
