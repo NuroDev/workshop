@@ -32,7 +32,7 @@ verifyStoreIntegrity: true
 
 catalog:
     '@cloudflare/vite-plugin': beta
-    '@cloudflare/vitest-plugin': 'https://pkg.pr.new/@cloudflare/vitest-plugin@15500'
+    '@cloudflare/vitest-plugin': 'https://pkg.pr.new/cloudflare/workers-sdk/@cloudflare/vitest-plugin@160d3a445597e650500253831000f3dffc624fa8'
     '@cloudflare/workers-types': ^5.20260925.2
     '@hono/zod-openapi': ^1.6.3
     '@hono/zod-validator': ^0.9.1
