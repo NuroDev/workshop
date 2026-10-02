@@ -19,6 +19,9 @@ export default defineConfig(async () => {
 		logLevel: 'error' as const,
 		plugins: [
 			cloudflareTest({
+				experimental: {
+					newConfig: true,
+				},
 				miniflare: {
 					bindings: {
 						BETTER_AUTH_SECRET: 'test-secret-at-least-32-characters-long',
@@ -42,9 +45,6 @@ export default defineConfig(async () => {
 					r2Buckets: ['BLOB_ASSETS'],
 				},
 				verbose: false,
-				wrangler: {
-					configPath: './wrangler.jsonc',
-				},
 			}),
 			zodCompiler(),
 		],

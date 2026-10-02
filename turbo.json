@@ -5,11 +5,16 @@
 		"build": {
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", "!__tests__/**", "!README.md"],
-			"outputs": ["build/**", "dist/**", "target/release/**"]
+			"outputs": [
+				".cloudflare/output/**",
+				"build/**",
+				"dist/**",
+				"target/release/**"
+			]
 		},
 		"cf-typegen": {
 			"cache": false,
-			"outputs": ["worker-configuration.d.ts"]
+			"outputs": [".cloudflare/types/**"]
 		},
 		"check": {
 			"outputs": []
