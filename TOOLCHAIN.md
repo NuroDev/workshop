@@ -81,18 +81,18 @@ UI mode: `stream` (parallel logs interleaved).
     - **`.node-version`** (repo root) = `24` — Cloudflare Workers Builds reads this (it defaults to Node 22.16 and does **not** read `engines.node`). This is what fixes CI builds.
     - **`engines.node: "^24"`** in root `package.json` — documents the requirement for local dev / contributors.
 
-## Cloudflare — wrangler
+## Cloudflare CLI: `cf`
 
-- **Version**: `wrangler@^4.113.0` (catalog)
-- **Config format**: `wrangler.jsonc` per worker
-- **Generated types**: `worker-configuration.d.ts` via `pnpm cf-typegen`
-- **Local secrets**: `.dev.vars` (templated by `.dev.vars.example`)
-- **Deploy**: per-worker via `wrangler deploy --cwd ./workers/<name>/` (root scripts: `deploy:foundation`, `deploy:pds`, `deploy:site`, `deploy:valor`)
+- **Version**: `cf@^1.0.0-beta.12` (catalog)
+- **Config format**: `cloudflare.config.ts` per Worker
+- **Generated types**: `.cloudflare/types/index.d.ts` via `pnpm cf-typegen`
+- **Local secrets**: `.env` (templated by `.env.example`)
+- **Deploy**: per-worker via `pnpm --filter @workers/<name> deploy` (root scripts: `deploy:<worker>`)
 
 ## Vite plugin — `@cloudflare/vite-plugin`
 
-- **Version**: `^1.46.0` (catalog)
-- Used by Workers that ship a frontend (e.g. with TailwindCSS)
+- **Version**: `beta` (catalog)
+- Bundles Workers with Vite, directly or through their framework integration
 
 ## Tailwind
 

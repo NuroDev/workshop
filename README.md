@@ -61,7 +61,7 @@ workshop/
 - **Linter** — [oxlint](https://oxc.rs/)
 - **Build (libraries)** — [tsdown](https://tsdown.dev/)
 - **Test runner** — [Vitest](https://vitest.dev/) (Workers tests run in Miniflare via `@cloudflare/vitest-pool-workers`)
-- **Workers** — [Wrangler](https://developers.cloudflare.com/workers/wrangler/)
+- **Workers**: [Cloudflare CLI](https://developers.cloudflare.com/cf/) for deployment, [Vite with the Cloudflare plugin](https://developers.cloudflare.com/workers/vite-plugin/) for bundling
 
 ## Environment
 
