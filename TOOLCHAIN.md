@@ -29,7 +29,7 @@ Run any script with `pnpm <script>`.
 | Task         | Cached         | Depends on           | Notes                                                |
 | ------------ | -------------- | -------------------- | ---------------------------------------------------- |
 | `build`      | yes            | `^build`             | Outputs to `build/`, `dist/`, `target/release/`      |
-| `cf-typegen` | no             | —                    | Generates `worker-configuration.d.ts`                |
+| `cf-typegen` | no             | —                    | Generates `.cloudflare/types/index.d.ts`             |
 | `check`      | yes            | —                    | `oxfmt --check && oxlint`                            |
 | `deploy`     | no             | `build`, `typecheck` | Per-worker via `cf deploy --cwd`                     |
 | `dev`        | no, persistent | `^build`             | Long-running                                         |
