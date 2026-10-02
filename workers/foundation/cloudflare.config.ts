@@ -7,7 +7,7 @@ const WORKER_NAME = 'foundation';
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
-		domains: [`${WORKER_NAME}.nuro.dev`],
+		domains: ctx.isPreview ? [] : [`${WORKER_NAME}.nuro.dev`],
 		entrypoint,
 		env: {
 			BETTER_AUTH_SECRET: bindings.secret(),
