@@ -44,7 +44,7 @@ workshop/
 | `pnpm build:rust`      | Build Rust crates                                                                 |
 | `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                       |
 | `pnpm check`           | Format check (oxfmt) + lint (oxlint)                                              |
-| `pnpm deploy:<worker>` | Deploy a specific worker via Wrangler                                             |
+| `pnpm deploy:<worker>` | Deploy a specific worker via cf CLI                                               |
 | `pnpm dev`             | Run dev servers for all packages                                                  |
 | `pnpm format`          | Auto-format with oxfmt                                                            |
 | `pnpm lint`            | Auto-fix lint issues with oxlint                                                  |

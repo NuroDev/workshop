@@ -49,7 +49,6 @@
 		"@vitest/coverage-v8": "catalog:",
 		"cf": "catalog:",
 		"vite": "catalog:astro",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	}
 }

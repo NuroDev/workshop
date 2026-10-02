@@ -31,7 +31,7 @@ Run any script with `pnpm <script>`.
 | `build`      | yes            | `^build`             | Outputs to `build/`, `dist/`, `target/release/`      |
 | `cf-typegen` | no             | —                    | Generates `worker-configuration.d.ts`                |
 | `check`      | yes            | —                    | `oxfmt --check && oxlint`                            |
-| `deploy`     | no             | `build`, `typecheck` | Per-worker via `wrangler deploy --cwd`               |
+| `deploy`     | no             | `build`, `typecheck` | Per-worker via `cf deploy --cwd`                     |
 | `dev`        | no, persistent | `^build`             | Long-running                                         |
 | `format`     | yes            | —                    | `oxfmt`                                              |
 | `lint`       | yes            | —                    | `oxlint --fix`                                       |

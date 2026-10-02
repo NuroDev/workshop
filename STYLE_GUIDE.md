@@ -70,7 +70,7 @@ Pinned in the root `package.json` catalog so versions stay aligned across worksp
 | Styling (where applicable) | `tailwindcss` + `@tailwindcss/vite`                                                    |
 | Tests                      | `vitest` + `@cloudflare/vitest-pool-workers` for Workers                               |
 | Version bumping            | `bumpp`                                                                                |
-| Workers build/deploy       | `wrangler`                                                                             |
+| Workers build/deploy       | `cf`.                                                                                  |
 | Workers runtime types      | `@cloudflare/workers-types`                                                            |
 
 When you need a new shared dep, add it to the catalog rather than pinning a per-workspace version.

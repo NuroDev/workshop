@@ -15,7 +15,7 @@
 		"deploy:foundation": "pnpm --filter '@workers/foundation' run deploy",
 		"deploy:ios-app-landing": "pnpm --filter '@workers/ios-app-landing' run deploy",
 		"deploy:pds": "pnpm --filter '@workers/pds' run deploy",
-		"deploy:secretary": "wrangler deploy --cwd ./workers/secretary/",
+		"deploy:secretary": "pnpm --filter '@workers/secretary' run deploy",
 		"deploy:site": "pnpm --filter '@workers/site' run deploy",
 		"deploy:valor": "pnpm --filter '@workers/valor' run deploy",
 		"dev": "turbo run dev",
@@ -38,8 +38,7 @@
 		"oxfmt": "^0.70.0",
 		"oxlint": "^1.85.0",
 		"turbo": "^2.11.4",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	},
 	"engines": {
 		"node": "^24"
