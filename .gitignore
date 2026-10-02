@@ -147,6 +147,9 @@ vite.config.ts.timestamp-*
 !.env.example
 .wrangler/
 
+# Cloudflare
+.cloudflare/
+
 # Turborepo cache
 .turbo/
 

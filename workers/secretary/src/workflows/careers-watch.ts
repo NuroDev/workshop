@@ -11,7 +11,7 @@ import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '~/lib/state';
 
 /**
  * Daily careers watch, triggered by the `schedules` cron on the `CAREERS_WATCH`
- * binding (see `wrangler.jsonc`).
+ * binding (see `cloudflare.config.ts`).
  *
  * Fetches Cloudflare's open roles, keeps the Trust & Safety roles based in
  * London, and posts a Discord notification for any that are both new (never

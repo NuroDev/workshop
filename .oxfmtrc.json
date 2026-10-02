@@ -6,14 +6,14 @@
 	"endOfLine": "lf",
 	"ignorePatterns": [
 		".astro/**/*",
+		".cloudflare/**/*",
 		".wrangler/",
 		"crates/**/*",
 		"dist/**/*",
 		"node_modules/**/*",
 		"**/fixtures/html/snapshots/**",
 		"pnpm-lock.yaml",
-		"target/**/*",
-		"worker-configuration.d.ts"
+		"target/**/*"
 	],
 	"jsxSingleQuote": true,
 	"printWidth": 90,

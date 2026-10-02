@@ -44,7 +44,7 @@ workshop/
 | `pnpm build:rust`      | Build Rust crates                                                                 |
 | `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                       |
 | `pnpm check`           | Format check (oxfmt) + lint (oxlint)                                              |
-| `pnpm deploy:<worker>` | Deploy a specific worker via Wrangler                                             |
+| `pnpm deploy:<worker>` | Deploy a specific worker via cf CLI                                               |
 | `pnpm dev`             | Run dev servers for all packages                                                  |
 | `pnpm format`          | Auto-format with oxfmt                                                            |
 | `pnpm lint`            | Auto-fix lint issues with oxlint                                                  |
@@ -61,7 +61,7 @@ workshop/
 - **Linter** — [oxlint](https://oxc.rs/)
 - **Build (libraries)** — [tsdown](https://tsdown.dev/)
 - **Test runner** — [Vitest](https://vitest.dev/) (Workers tests run in Miniflare via `@cloudflare/vitest-pool-workers`)
-- **Workers** — [Wrangler](https://developers.cloudflare.com/workers/wrangler/)
+- **Workers**: [Cloudflare CLI](https://developers.cloudflare.com/cf/) for deployment, [Vite with the Cloudflare plugin](https://developers.cloudflare.com/workers/vite-plugin/) for bundling
 
 ## Environment
 
