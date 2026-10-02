@@ -45,11 +45,16 @@ Discord sends a validation PING when the endpoint is saved.
 ## Development
 
 ```sh
+pnpm --filter @workers/secretary dev
+pnpm build:secretary
+pnpm --filter @workers/secretary preview
 pnpm --filter @workers/secretary test
 pnpm --filter @workers/secretary typecheck
 ```
 
-Trigger the Workflow with `cf dev` running:
+Development and builds use Vite with the Cloudflare plugin. Deployment continues through `cf deploy`, which builds with Vite.
+
+Trigger the Workflow with `vite dev` running:
 
 ```sh
 cf workflows trigger secretary-careers-watch
