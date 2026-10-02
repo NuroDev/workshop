@@ -22,15 +22,18 @@ export default defineConfig((ctx) => ({
 				name: `${WORKER_NAME}-data-export`,
 				worker: WORKER_NAME,
 			}),
-			DB: bindings.d1({
-				id: ctx.isPreview
-					? '03d8d74e-90ab-4bf6-aca5-4d5f0e3e6a3a'
-					: '65f20388-f5c2-49dc-b5dc-6d48e282958c',
-				name: ctx.isPreview
-					? `${WORKER_NAME}-preview-data`
-					: `${WORKER_NAME}-data`,
-			}),
-			EMAIL: bindings.sendEmail({}),
+			DB: bindings.d1(
+				ctx.isPreview
+					? {
+							id: '03d8d74e-90ab-4bf6-aca5-4d5f0e3e6a3a',
+							name: `${WORKER_NAME}-preview-data`,
+						}
+					: {
+							id: '65f20388-f5c2-49dc-b5dc-6d48e282958c',
+							name: `${WORKER_NAME}-data`,
+						},
+			),
+			EMAIL: bindings.sendEmail(),
 			METADATA: bindings.versionMetadata(),
 		},
 		exports: {
@@ -41,12 +44,6 @@ export default defineConfig((ctx) => ({
 		name: WORKER_NAME,
 		observability: {
 			enabled: true,
-			logs: {
-				enabled: true,
-			},
-			traces: {
-				enabled: true,
-			},
 		},
 		previewUrls: true,
 	},

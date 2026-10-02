@@ -8,7 +8,7 @@ const HOSTNAME = `nuro.${WORKER_NAME}.${ROOT_DOMAIN}`;
 // Run `pnpm pds init` to configure, or `pnpm pds init --production` to deploy secrets
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-09-01',
+		compatibilityDate: '2026-10-01',
 		domains: ctx.isPreview ? [] : [HOSTNAME],
 		entrypoint: 'src/index.ts',
 		env: {

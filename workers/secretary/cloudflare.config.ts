@@ -4,7 +4,7 @@ const WORKER_NAME = 'secretary';
 
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-09-01',
+		compatibilityDate: '2026-10-01',
 		entrypoint: 'src/index.ts',
 		env: {
 			CAREERS_STATE: bindings.kv({

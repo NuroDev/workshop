@@ -8,7 +8,7 @@ export default defineConfig({
 		cloudflareTest({
 			main: fileURLToPath(new URL('./__tests__/test-worker.ts', import.meta.url)),
 			miniflare: {
-				compatibilityDate: '2026-04-01',
+				compatibilityDate: '2026-10-01',
 				compatibilityFlags: [
 					'enable_nodejs_fs_module',
 					'enable_nodejs_http_modules',

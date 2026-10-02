@@ -4,7 +4,7 @@ const WORKER_NAME = 'site';
 
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-09-01',
+		compatibilityDate: '2026-10-01',
 		domains: ctx.isPreview ? [] : ['nuro.dev'],
 		entrypoint: './src/worker.ts',
 		env: {
