@@ -6,6 +6,10 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(async () => ({
 	plugins: [
 		cloudflareTest({
+			experimental: {
+				newConfig: true,
+			},
+			main: './src/index.ts',
 			miniflare: {
 				bindings: {
 					DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/test/test',
@@ -20,9 +24,6 @@ export default defineConfig(async () => ({
 				],
 			},
 			verbose: false,
-			wrangler: {
-				configPath: './wrangler.jsonc',
-			},
 		}),
 	],
 	resolve: {
