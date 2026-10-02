@@ -10,6 +10,7 @@
 				".cloudflare/types/**",
 				"build/**",
 				"dist/**",
+				"src/routeTree.gen.ts",
 				"target/release/**"
 			]
 		},
@@ -41,6 +42,10 @@
 		},
 		"typecheck": {
 			"dependsOn": ["^build", "cf-typegen"],
+			"outputs": []
+		},
+		"@workers/foundation#typecheck": {
+			"dependsOn": ["build"],
 			"outputs": []
 		}
 	},
