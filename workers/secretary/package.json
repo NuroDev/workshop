@@ -23,7 +23,7 @@
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "catalog:",
 		"@types/node": "catalog:",
-		"cf": "1.0.0-beta.5",
+		"cf": "catalog:",
 		"msw": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:",

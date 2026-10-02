@@ -41,7 +41,7 @@ catalog:
     '@vitest/coverage-v8': ^5.0.2
     better-result: ^3.0.1
     bumpp: ^11.0.1
-    cf: ^1.0.0-beta.5
+    cf: ^1.0.0-beta.12
     cnfast: ^0.2.0
     drizzle-kit: ^0.31.11
     drizzle-orm: ^0.45.3
@@ -52,7 +52,7 @@ catalog:
     typescript: ^7.0.2
     vite: ^8.3.1
     vitest: ^5.0.2
-    wrangler: ^4.141.0
+    wrangler: ^4.146.0
     zod: ^4.6.5
 
 catalogs:
