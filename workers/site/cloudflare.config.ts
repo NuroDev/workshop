@@ -1,0 +1,32 @@
+import { bindings, defineConfig, exports } from 'cf/config';
+
+const WORKER_NAME = 'site';
+
+export default defineConfig((ctx) => ({
+	worker: {
+		compatibilityDate: '2026-10-01',
+		domains: ctx.isPreview ? [] : ['nuro.dev'],
+		entrypoint: './src/worker.ts',
+		env: {
+			DISCORD_USER_ID: bindings.text('84300695947218944'),
+			DORA: bindings.durableObject({
+				exportName: 'Dora',
+				worker: WORKER_NAME,
+			}),
+			DORA_DISCORD_BOT_TOKEN: bindings.secret(),
+		},
+		exports: {
+			Dora: exports.durableObject({
+				storage: 'sqlite',
+			}),
+			Universe: exports.durableObject({
+				state: 'deleted',
+			}),
+		},
+		name: WORKER_NAME,
+		observability: {
+			enabled: true,
+		},
+		previewUrls: true,
+	},
+}));

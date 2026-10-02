@@ -5,11 +5,18 @@
 		"build": {
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", "!__tests__/**", "!README.md"],
-			"outputs": ["build/**", "dist/**", "target/release/**"]
+			"outputs": [
+				".cloudflare/output/**",
+				".cloudflare/types/**",
+				"build/**",
+				"dist/**",
+				"src/routeTree.gen.ts",
+				"target/release/**"
+			]
 		},
 		"cf-typegen": {
 			"cache": false,
-			"outputs": ["worker-configuration.d.ts"]
+			"outputs": [".cloudflare/types/**"]
 		},
 		"check": {
 			"outputs": []
@@ -34,7 +41,11 @@
 			"cache": false
 		},
 		"typecheck": {
-			"dependsOn": ["^build"],
+			"dependsOn": ["^build", "cf-typegen"],
+			"outputs": []
+		},
+		"@workers/foundation#typecheck": {
+			"dependsOn": ["build"],
 			"outputs": []
 		}
 	},

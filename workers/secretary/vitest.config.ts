@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
-// `wrangler.jsonc` marks `DISCORD_BOT_TOKEN` as a required secret, which the
-// config loader warns about (once per parse) when it is not in the environment.
+// `cloudflare.config.ts` marks `DISCORD_BOT_TOKEN` as a required secret, which
+// the config loader warns about (once per parse) when it is not in the environment.
 // The worker reads its value from the Miniflare binding below; this just
 // satisfies the loader's check so the warning does not spam the test output.
 process.env.DISCORD_BOT_TOKEN ??= 'test-bot-token';
@@ -12,6 +12,10 @@ process.env.DISCORD_BOT_TOKEN ??= 'test-bot-token';
 export default defineConfig(async () => ({
 	plugins: [
 		cloudflareTest({
+			experimental: {
+				newConfig: true,
+			},
+			main: './src/index.ts',
 			miniflare: {
 				bindings: {
 					DISCORD_BOT_TOKEN: 'test-bot-token',
@@ -30,9 +34,6 @@ export default defineConfig(async () => ({
 			},
 			remoteBindings: false,
 			verbose: false,
-			wrangler: {
-				configPath: './wrangler.jsonc',
-			},
 		}),
 	],
 	resolve: {

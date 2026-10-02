@@ -6,10 +6,10 @@
 	"scripts": {
 		"astro": "astro",
 		"build": "astro build",
-		"cf-typegen": "wrangler types",
+		"cf-typegen": "cf workers types",
 		"check": "astro check",
-		"deploy": "wrangler deploy",
-		"deploy:preview": "wrangler preview",
+		"deploy": "cf deploy",
+		"deploy:preview": "cf previews deploy",
 		"dev": "astro dev",
 		"preview": "astro preview",
 		"test": "vitest run",
@@ -26,8 +26,8 @@
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
+		"cf": "catalog:",
 		"vite": "catalog:astro",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	}
 }
