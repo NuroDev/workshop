@@ -13,7 +13,7 @@ export default defineConfig((ctx) => ({
 				exportName: 'Dora',
 				worker: WORKER_NAME,
 			}),
-			...(ctx.isPreview ? {} : { DORA_DISCORD_BOT_TOKEN: bindings.secret() }),
+			DORA_DISCORD_BOT_TOKEN: bindings.secret(),
 			UNIVERSE: bindings.durableObject({
 				exportName: 'Universe',
 				worker: WORKER_NAME,
