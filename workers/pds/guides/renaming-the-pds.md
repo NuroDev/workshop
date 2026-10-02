@@ -25,15 +25,10 @@ purely a service endpoint update.
 
 ## Step 1: Add the new custom domain to the worker
 
-Edit `wrangler.jsonc` to add the new route alongside the old one:
+In `cloudflare.config.ts`, add the new hostname to `worker.domains` alongside the old one:
 
-```jsonc
-{
-	"routes": [
-		{ "pattern": "nuro.pds.nuro.dev", "custom_domain": true },
-		{ "pattern": "pds.nuro.dev", "custom_domain": true },
-	],
-}
+```ts
+domains: [HOSTNAME, 'pds.nuro.dev'],
 ```
 
 Keeping both during the transition prevents in-flight clients from breaking
@@ -41,14 +36,10 @@ while the PLC op propagates.
 
 ## Step 2: Update the worker env vars
 
-In `wrangler.jsonc`, change `PDS_HOSTNAME`:
+In `cloudflare.config.ts`, change `worker.env.PDS_HOSTNAME`, preserving preview isolation:
 
-```jsonc
-{
-	"vars": {
-		"PDS_HOSTNAME": "pds.nuro.dev",
-	},
-}
+```ts
+PDS_HOSTNAME: bindings.text(ctx.isPreview ? 'preview.invalid' : 'pds.nuro.dev'),
 ```
 
 This is what Cirrus uses when issuing service-auth JWTs (the `iss` claim) and
@@ -101,7 +92,7 @@ clients resolving your DID fresh will hit the new hostname.
 
 Once you're confident traffic has fully cut over (give it 24–48 hours):
 
-1. Remove the old route from `wrangler.jsonc`
+1. Set `HOSTNAME` to `'pds.nuro.dev'` in `cloudflare.config.ts`, restore `worker.domains` to `[HOSTNAME]`, and use `HOSTNAME` for the production `PDS_HOSTNAME` value
 2. Redeploy
 3. Optionally, remove the old DNS record
 
