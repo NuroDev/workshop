@@ -22,10 +22,11 @@ For production: `cf workers secrets update DISCORD_WEBHOOK_URL`.
 
 | Command           | Action                                                                |
 | :---------------- | :-------------------------------------------------------------------- |
-| `pnpm build`      | Build a Worker via cf using the Wrangler bundler                      |
+| `pnpm build`      | Bundle the Worker with Vite and the Cloudflare plugin                 |
 | `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
 | `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
-| `pnpm dev`        | Local dev with `cf dev` (see below).                                  |
+| `pnpm dev`        | Local dev with `vite dev` (see below)                                 |
+| `pnpm preview`    | Preview the built Worker locally with `vite preview`                  |
 | `pnpm test`       | Run vitest once                                                       |
 | `pnpm test:watch` | Run vitest in watch mode                                              |
 | `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
@@ -34,7 +35,7 @@ Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
 
 ### Triggering discovery locally
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `cf dev` running, kick off a run manually with:
+Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `vite dev` running, kick off a run manually with:
 
 ```sh
 cf workflows trigger valor-match-discovery

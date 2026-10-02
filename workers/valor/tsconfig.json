@@ -6,6 +6,6 @@
 			"~/*": ["./src/*"]
 		}
 	},
-	"include": ["src", ".cloudflare/types/index.d.ts"],
+	"include": ["src", "vite.config.ts", ".cloudflare/types/index.d.ts"],
 	"exclude": ["node_modules"]
 }
