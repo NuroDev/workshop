@@ -5,12 +5,12 @@
 	"type": "module",
 	"scripts": {
 		"astro": "astro",
-		"build": "cf build",
+		"build": "astro build",
 		"cf-typegen": "cf workers types",
 		"check": "astro check",
 		"deploy": "cf deploy",
 		"deploy:preview": "cf previews deploy",
-		"dev": "cf dev",
+		"dev": "astro dev",
 		"preview": "astro preview",
 		"test": "vitest run",
 		"test:watch": "vitest"
