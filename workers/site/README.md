@@ -18,7 +18,7 @@ pnpm install
 | `pnpm build`      | Build production site to `./dist/`                       |
 | `pnpm preview`    | Preview the production build locally                     |
 | `pnpm deploy`     | Deploy to Cloudflare Workers via cf CLI                  |
-| `pnpm check`      | Type-check Astro files                                   |
+| `pnpm typecheck`  | Type-check Astro files                                   |
 | `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from cf config |
 
 ## Project Structure

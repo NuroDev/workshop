@@ -21,13 +21,13 @@
 		"astro": "astro",
 		"build": "vp run task:build",
 		"cf-typegen": "vp run task:cf-typegen",
-		"check": "vp run task:check",
 		"deploy": "vp run task:deploy",
 		"deploy:preview": "vp run task:deploy:preview",
 		"dev": "vp run task:dev",
 		"preview": "vp run task:preview",
 		"test": "vp run task:test",
-		"test:watch": "vp run task:test:watch"
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
 		"@astrojs/check": "catalog:astro",
