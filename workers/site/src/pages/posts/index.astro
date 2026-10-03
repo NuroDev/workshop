@@ -2,13 +2,13 @@
 import { getCollection } from 'astro:content';
 import { ArrowLeft } from 'lucide-preact';
 
-import Footer from '~/components/Footer.astro';
-import Head from '~/components/Head.astro';
-import Hero from '~/components/Hero.astro';
-import List from '~/components/Widgets/List.astro';
-import { SITE_TITLE } from '~/constants';
-import Document from '~/layouts/Document.astro';
-import { filterPosts } from '~/utils/content';
+import Footer from '#components/Footer.astro';
+import Head from '#components/Head.astro';
+import Hero from '#components/Hero.astro';
+import List from '#components/Widgets/List.astro';
+import { SITE_TITLE } from '#constants';
+import Document from '#layouts/Document.astro';
+import { filterPosts } from '#utils/content';
 
 const [posts, archivedPosts] = await Promise.all([
 	getCollection('posts', filterPosts({ archived: false })).then((p) =>

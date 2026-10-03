@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { zip } from 'fflate';
-import type { db as DbClient } from '~/db';
-import * as schema from '~/db/schema';
+
+import type { db as DbClient } from '#db/index';
+import * as schema from '#db/schema/index';
 
 export const EXPORT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 7 Days
 export const EXPORT_RATE_LIMIT_MS = 24 * 60 * 60 * 1000; // 24 hours

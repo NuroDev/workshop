@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { env } from 'cloudflare:workers';
-import { ensureSession } from '~/actions/auth.action';
+
+import { ensureSession } from '#actions/auth.action';
 
 export const uploadAvatar = createServerFn({ method: 'POST' })
 	.validator((data: FormData) => data)

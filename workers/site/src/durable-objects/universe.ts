@@ -1,11 +1,12 @@
 import { DurableObject } from 'cloudflare:workers';
+
 import type {
 	HelloPayload,
 	Meteor,
 	MeteorWave,
 	MeteorWavePayload,
-} from '~/types/universe';
-import { UniverseOpCode } from '~/types/universe';
+} from '#types/universe';
+import { UniverseOpCode } from '#types/universe';
 
 const HEARTBEAT_INTERVAL = 30_000;
 const WAVE_INTERVAL = 8_000;

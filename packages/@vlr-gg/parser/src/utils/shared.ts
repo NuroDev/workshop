@@ -1,7 +1,8 @@
 import { BASE_URL } from '@vlr-gg/vlr-client/constants';
 import type { Element } from 'domhandler';
-import type { EventDateRange, EventPrize, EventStatus } from '~/types/events';
-import { extractIdFromUrl, getAttribute } from '~/utils/dom';
+
+import type { EventDateRange, EventPrize, EventStatus } from '#types/events';
+import { extractIdFromUrl, getAttribute } from '#utils/dom';
 
 /**
  * Normalizes a URL to an absolute form.

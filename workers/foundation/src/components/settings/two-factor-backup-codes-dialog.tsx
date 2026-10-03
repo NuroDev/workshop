@@ -1,9 +1,10 @@
 import { type JSX, type SubmitEvent, useState } from 'react';
-import DownloadIcon from '~/assets/icons/download.svg?react';
-import { Button } from '~/components/ui/button';
-import { Dialog, DialogClose } from '~/components/ui/dialog';
-import { InputField } from '~/components/ui/input';
-import { twoFactorActions } from '~/lib/auth/client';
+
+import DownloadIcon from '#assets/icons/download.svg?react';
+import { Button } from '#components/ui/button';
+import { Dialog, DialogClose } from '#components/ui/dialog';
+import { InputField } from '#components/ui/input';
+import { twoFactorActions } from '#lib/auth/client';
 
 interface TwoFactorBackupCodesDialogProps {
 	onOpenChange: (open: boolean) => void;

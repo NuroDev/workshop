@@ -1,7 +1,8 @@
 import { type JSX, type ReactNode, createContext, useContext, useState } from 'react';
-import DownloadIcon from '~/assets/icons/download.svg?react';
-import UnlockIcon from '~/assets/icons/unlock.svg?react';
-import { Button } from '~/components/ui/button';
+
+import DownloadIcon from '#assets/icons/download.svg?react';
+import UnlockIcon from '#assets/icons/unlock.svg?react';
+import { Button } from '#components/ui/button';
 
 import { TwoFactorBackupCodesDialog } from './two-factor-backup-codes-dialog';
 import { TwoFactorDisableDialog } from './two-factor-disable-dialog';

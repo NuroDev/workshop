@@ -1,5 +1,6 @@
 import { Result } from 'better-result';
 import type { Document, Element } from 'domhandler';
+
 import type {
 	MatchStatus,
 	MatchVetoAction,
@@ -10,8 +11,8 @@ import type {
 	ParsedPlayerMapStats,
 	RoundWinMethod,
 	TeamMapScore,
-} from '~/types/match';
-import type { ParsedTeam } from '~/types/team';
+} from '#types/match';
+import type { ParsedTeam } from '#types/team';
 import {
 	extractIdFromUrl,
 	getAttribute,
@@ -23,13 +24,13 @@ import {
 	parseNumber,
 	querySelector,
 	querySelectorAll,
-} from '~/utils/dom';
+} from '#utils/dom';
 import {
 	normalizeText,
 	normalizeUrl,
 	parseDuration,
 	parseVlrTimestamp,
-} from '~/utils/shared';
+} from '#utils/shared';
 
 /**
  * Parses a VLR.gg match detail page HTML into a {@link ParsedMatch}.

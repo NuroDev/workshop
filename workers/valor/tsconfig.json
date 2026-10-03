@@ -1,11 +1,8 @@
 {
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
-		"types": ["@types/node"],
-		"paths": {
-			"~/*": ["./src/*"]
-		}
+		"types": ["@types/node"]
 	},
-	"include": ["src", "worker-configuration.d.ts"],
+	"include": [".cloudflare/types/index.d.ts", "src", "vite.config.ts"],
 	"exclude": ["node_modules"]
 }

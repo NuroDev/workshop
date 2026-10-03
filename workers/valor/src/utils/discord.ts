@@ -5,7 +5,8 @@ import type {
 	ParsedMatch as Match,
 } from '@vlr-gg/parser/types';
 import { matchError } from 'better-result';
-import type { ActiveRoundInfo } from '~/utils/match-tracker-helpers';
+
+import type { ActiveRoundInfo } from '#utils/match-tracker-helpers';
 
 interface DiscordEmbedField {
 	inline?: boolean;

@@ -12,14 +12,14 @@ pnpm install
 
 ## Commands
 
-| Command           | Action                                                      |
-| :---------------- | :---------------------------------------------------------- |
-| `pnpm dev`        | Start Astro dev server at `localhost:4321`                  |
-| `pnpm build`      | Build production site to `./dist/`                          |
-| `pnpm preview`    | Preview the production build locally                        |
-| `pnpm deploy`     | Deploy to Cloudflare Workers via wrangler                   |
-| `pnpm check`      | Type-check Astro files                                      |
-| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` from wrangler config |
+| Command           | Action                                                   |
+| :---------------- | :------------------------------------------------------- |
+| `pnpm dev`        | Start Astro dev server at `localhost:4321`               |
+| `pnpm build`      | Build production site to `./dist/`                       |
+| `pnpm preview`    | Preview the production build locally                     |
+| `pnpm deploy`     | Deploy to Cloudflare Workers via cf CLI                  |
+| `pnpm typecheck`  | Type-check Astro files                                   |
+| `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from cf config |
 
 ## Project Structure
 

@@ -11,18 +11,18 @@ workshop/
 ├── STYLE_GUIDE.md            Coding conventions
 ├── TOOLCHAIN.md              Build, test, and deployment tools
 ├── crates/                  Rust crates (Cargo workspace members)
-├── packages/                Shared TypeScript libraries (built with tsdown)
+├── packages/                Shared TypeScript libraries (built with Vite+ Pack)
 │   ├── @discord/*           Discord integrations
 │   ├── @result/*            `better-result`-flavoured utilities
 │   ├── @vlr-gg/*             VALORANT esports libraries
 │   └── @workers/*           Worker utilities
-├── workers/                 Cloudflare Workers (deployed with wrangler)
+├── workers/                 Cloudflare Workers (deployed with cf)
 ├── patches/                 pnpm patch files (when present)
 ├── package.json             Root scripts + dev dependencies
 ├── pnpm-workspace.yaml      Workspace globs + dependency catalog
-├── turbo.json               Turborepo pipeline
+├── vite.config.ts           Vite+ tasks, lint, format, and test configuration
 ├── tsconfig.json            Base TS config inherited by workspaces
-└── vitest.config.ts         Root Vitest config
+└── pnpm-lock.yaml           Dependency lockfile
 ```
 
 ## Workspaces
@@ -41,40 +41,39 @@ All workspaces are private and never published; scopes are organisational only.
 
 ## Workspace map
 
-| Workspace                     | Role                                                                 |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `crates/hello`                | Rust greeting library and CLI                                        |
-| `packages/@discord/listener`  | Discord Gateway presence bridge for Durable Objects and WebSockets   |
-| `packages/@result/fetch`      | Non-throwing, typed `fetch` wrapper built on `better-result`         |
-| `packages/@vlr-gg/parser`     | VLR.gg HTML parser                                                   |
-| `packages/@vlr-gg/vlr-client` | Typed VLR.gg HTTP transport                                          |
-| `packages/@workers/utils`     | Shared Cloudflare Worker scheduling utilities                        |
-| `workers/foundation`          | TanStack Start authentication and account-management app             |
-| `workers/ios-app-landing`     | Astro marketing site template for iOS apps                           |
-| `workers/pds`                 | Single-user AT Protocol PDS                                          |
-| `workers/secretary`           | Scheduled careers assistant                                          |
-| `workers/site`                | Personal Astro site with Discord presence and meteor Durable Objects |
-| `workers/valor`               | Workflow-driven VCT match tracker and Discord notifier               |
+| Workspace                      | Role                                                                 |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `crates/hello`                 | Rust greeting library and CLI                                        |
+| `packages/@discord/listener`   | Discord Gateway presence bridge for Durable Objects and WebSockets   |
+| `packages/@result/fetch`       | Non-throwing, typed `fetch` wrapper built on `better-result`         |
+| `packages/@vlr-gg/parser`      | VLR.gg HTML parser                                                   |
+| `packages/@vlr-gg/vlr-client`  | Typed VLR.gg HTTP transport                                          |
+| `packages/@workers/utils`      | Shared Cloudflare Worker scheduling utilities                        |
+| `workers/foundation`           | TanStack Start authentication and account-management app             |
+| `workers/pds`                  | Single-user AT Protocol PDS                                          |
+| `workers/cf-careers-forwarder` | Scheduled Cloudflare careers forwarder                               |
+| `workers/site`                 | Personal Astro site with Discord presence and meteor Durable Objects |
+| `workers/valor`                | Workflow-driven VCT match tracker and Discord notifier               |
 
 ## Boundaries
 
 - `workers/` contains deployable Cloudflare applications.
 - `packages/` contains shared TypeScript libraries consumed through workspace package names, never cross-workspace relative imports.
-- `crates/` contains Rust workspace members exposed to pnpm through package scripts.
-- Turborepo runs dependency builds before consumers and coordinates repository-wide checks.
+- `crates/` contains Rust workspace members exposed to Vite+ through run tasks.
+- Vite+ runs dependency builds before consumers and coordinates repository-wide checks.
 
 ## Per-workspace conventions
 
 Every package and worker has:
 
 - Its own `package.json`, `tsconfig.json`, and `AGENTS.md`
-- `~/` path alias mapped to `./src/` via per-workspace `tsconfig.json`
+- Directory aliases such as `#components/*` mapped to `./src/components/*` through its package.json `imports` field
 - An `__tests__/` folder for `*.test.ts` files
 
 Workers additionally have:
 
-- `wrangler.jsonc` — Worker config (bindings, routes, compatibility flags)
-- `worker-configuration.d.ts` — generated by `pnpm cf-typegen`
+- `cloudflare.config.ts`: Worker config (bindings, domains, compatibility settings)
+- `.cloudflare/types/index.d.ts`: generated by `pnpm cf-typegen`
 - `.dev.vars` and `.dev.vars.example` for local secrets
 - `.env` and `.env.example` for non-secret config
 
