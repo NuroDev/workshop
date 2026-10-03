@@ -91,8 +91,8 @@ const DispatchGuildUpdateSchema = z.object({
 	// Note: There is a LOT more data available here but we don't need most of it right now.
 	d: z.object({
 		user: z.object({
-			avatar: z.string(),
-			global_name: z.string(),
+			avatar: z.string().nullable(),
+			global_name: z.string().nullable(),
 			id: z.string(),
 			username: z.string(),
 		}),
@@ -180,7 +180,7 @@ const GatewayHelloPayloadSchema = z.object({
 });
 
 const GatewayInvalidSessionPayloadSchema = z.object({
-	d: z.literal(false),
+	d: z.boolean(),
 	op: z.literal(GatewayOpcodes.InvalidSession),
 	s: z.null(),
 	t: z.null(),
@@ -188,7 +188,7 @@ const GatewayInvalidSessionPayloadSchema = z.object({
 
 const GatewayReconnectPayloadSchema = z.object({
 	op: z.literal(GatewayOpcodes.Reconnect),
-	s: z.number(),
+	s: z.number().nullish(),
 });
 
 const GatewayPayloadSchema = z.discriminatedUnion('op', [
@@ -203,3 +203,35 @@ const GatewayPayloadSchema = z.discriminatedUnion('op', [
 export const RawGatewayPayloadSchema = z
 	.string()
 	.pipe(z.transform((str: string) => JSON.parse(str)).pipe(GatewayPayloadSchema));
+
+/**
+ * The subset of a gateway frame that is shared by every opcode.
+ *
+ * `RawGatewayPayloadSchema` is a strict union of the frames this listener
+ * models, so it rejects the dispatch events Discord sends that `onDispatch`
+ * does not handle. This schema reads a frame's opcode, sequence and event name
+ * on its own, so a well-formed but unmodelled frame can be told apart from a
+ * malformed one.
+ */
+const GatewayEnvelopeSchema = z.object({
+	op: z.number().int(),
+	s: z.number().nullish(),
+	t: z.string().nullish(),
+});
+
+export type GatewayEnvelope = z.infer<typeof GatewayEnvelopeSchema>;
+
+/**
+ * Read the shared envelope of a raw gateway frame, or `null` when the frame is
+ * not a JSON object with a numeric opcode.
+ */
+export function readGatewayEnvelope(raw: unknown): GatewayEnvelope | null {
+	if (typeof raw !== 'string') return null;
+
+	try {
+		const result = GatewayEnvelopeSchema.safeParse(JSON.parse(raw));
+		return result.success ? result.data : null;
+	} catch {
+		return null;
+	}
+}
