@@ -1,7 +1,8 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { z } from 'zod';
-import { ResetPasswordForm } from '~/components/auth/reset-password-form';
+
+import { ResetPasswordForm } from '#components/auth/reset-password-form';
 
 const ResetPasswordSearch = z.object({
 	token: z.string().optional(),

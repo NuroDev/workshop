@@ -1,10 +1,11 @@
 import { useRouteContext } from '@tanstack/react-router';
 import { type ChangeEvent, type JSX, createContext, useContext, useState } from 'react';
-import { removeAvatar, uploadAvatar } from '~/actions/storage.action';
-import UploadIcon from '~/assets/icons/upload.svg?react';
-import { Button } from '~/components/ui/button';
-import { toast } from '~/components/ui/toast';
-import { authClient, useSession } from '~/lib/auth/client';
+
+import { removeAvatar, uploadAvatar } from '#actions/storage.action';
+import UploadIcon from '#assets/icons/upload.svg?react';
+import { Button } from '#components/ui/button';
+import { toast } from '#components/ui/toast';
+import { authClient, useSession } from '#lib/auth/client';
 
 interface AvatarState {
 	displayImage: string | null;

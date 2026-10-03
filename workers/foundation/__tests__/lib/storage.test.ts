@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { deleteUserAvatars, deleteUserDataExports } from '~/lib/storage';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
+
+import { deleteUserAvatars, deleteUserDataExports } from '#lib/storage';
 
 async function wipeBucket(): Promise<void> {
 	const list = await env.BLOB_ASSETS.list({});

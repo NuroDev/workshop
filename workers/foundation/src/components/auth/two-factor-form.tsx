@@ -1,10 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, type SubmitEvent, useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { InputField } from '~/components/ui/input';
-import { OtpFieldInput } from '~/components/ui/otp-field';
-import { toast } from '~/components/ui/toast';
-import { twoFactorActions } from '~/lib/auth/client';
+
+import { Button } from '#components/ui/button';
+import { InputField } from '#components/ui/input';
+import { OtpFieldInput } from '#components/ui/otp-field';
+import { toast } from '#components/ui/toast';
+import { twoFactorActions } from '#lib/auth/client';
 
 type Mode = 'backup' | 'totp';
 

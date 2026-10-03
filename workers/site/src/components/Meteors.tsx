@@ -1,8 +1,9 @@
 import type { JSX } from 'astro/jsx-runtime';
 import { cn } from 'cnfast';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { useUniverse } from '~/hooks/use-universe';
-import type { Meteor } from '~/types/universe';
+
+import { useUniverse } from '#hooks/use-universe';
+import type { Meteor } from '#types/universe';
 
 const FALLBACK_COUNT = 15;
 

@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { BIRTHDAY } from '~/constants';
-import { type BirthdayDate, isBirthday } from '~/utils/birthday';
+import { describe, expect, it } from 'vite-plus/test';
+
+import { BIRTHDAY } from '#constants';
+import { type BirthdayDate, isBirthday } from '#utils/birthday';
 
 // Dates are built with the numeric constructor (`new Date(year, monthIndex, day)`),
 // which is 0-based in the month position and interpreted in local time. This avoids

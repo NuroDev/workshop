@@ -4,16 +4,17 @@ import {
 	type WorkflowStep,
 } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
-import { db } from '~/db';
-import * as schema from '~/db/schema';
-import { DataExportReadyEmail } from '~/emails/data-export-ready';
+
+import { db } from '#db/index';
+import * as schema from '#db/schema/index';
+import { DataExportReadyEmail } from '#emails/data-export-ready';
 import {
 	buildExportZip,
 	buildR2KeyForExport,
 	gatherUserData,
 	signDownloadToken,
-} from '~/lib/data-export';
-import { sendEmail } from '~/lib/email';
+} from '#lib/data-export';
+import { sendEmail } from '#lib/email';
 
 export interface DataExportWorkflowParams {
 	exportId: string;
@@ -136,6 +137,11 @@ export class DataExportWorkflow extends WorkflowEntrypoint<
 			);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
+			console.error('[data-export] Export failed', {
+				exportId,
+				message,
+				userId,
+			});
 			await db.client
 				.update(schema.dataExport)
 				.set({ errorMessage: message.slice(0, 500), status: 'failed' })

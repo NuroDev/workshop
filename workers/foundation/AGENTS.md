@@ -8,3 +8,8 @@
 - Keep the seven-day R2 export lifecycle configured per environment.
 - Run `pnpm --filter @workers/foundation typecheck`, `build`, and `test` after changes.
 - Generate and apply schema migrations with the workspace `db:generate` and `db:migrate:*` scripts.
+
+## Cloudflare build watch paths
+
+- Include (repository-relative): `workers/foundation/*`, `packages/@workers/utils/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `vite.config.ts`, `tsconfig.json`.
+- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.

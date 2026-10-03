@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
+
 import {
 	normalizeText,
 	normalizeUrl,
@@ -7,7 +8,7 @@ import {
 	parseEventPrize,
 	parseMatchStatus,
 	parseVlrTimestamp,
-} from '~/utils/shared';
+} from '#utils/shared';
 
 describe('normalizeUrl', () => {
 	it('should prepend https: to protocol-relative URLs', () => {

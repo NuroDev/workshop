@@ -8,6 +8,7 @@ import {
 	type WorkflowStep,
 	type WorkflowStepConfig,
 } from 'cloudflare:workers';
+
 import {
 	buildLiveScoreboardEmbed,
 	buildMapCompleteEmbed,
@@ -15,14 +16,14 @@ import {
 	buildMatchStartEmbed,
 	editDiscordEmbed,
 	sendDiscordEmbed,
-} from '~/utils/discord';
+} from '#utils/discord';
 import {
 	type ActiveRoundInfo,
 	getActiveRoundInfo,
 	handleUpcomingMatch,
 	isMatchStale,
 	totalRoundsPlayed,
-} from '~/utils/match-tracker-helpers';
+} from '#utils/match-tracker-helpers';
 
 /**
  * Milliseconds between poll iterations while a match is live.

@@ -2,10 +2,11 @@ import type {
 	GatewayGuildMemberUpdateDispatchData,
 	GatewayPresenceUpdate,
 } from 'discord-api-types/v10';
-import type { DoraUser } from '~/schemas/dora';
-import type { DoraPresenceData } from '~/schemas/dora';
-import { ReadableStatusEnum, type Status } from '~/schemas/utils';
-import { getImageMetadata } from '~/utils/spotify';
+
+import type { DoraUser } from '#schemas/dora';
+import type { DoraPresenceData } from '#schemas/dora';
+import { ReadableStatusEnum, type Status } from '#schemas/utils';
+import { getImageMetadata } from '#utils/spotify';
 
 /**
  * Normalise a Discord `PRESENCE_UPDATE` payload into the Dora shape.

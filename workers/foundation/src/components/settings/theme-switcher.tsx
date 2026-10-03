@@ -1,10 +1,11 @@
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cnfast';
 import { type JSX, type ReactNode, useState } from 'react';
-import { type Theme, setThemePreference } from '~/actions/theme.action';
-import MonitorIcon from '~/assets/icons/monitor.svg?react';
-import MoonIcon from '~/assets/icons/moon.svg?react';
-import SunIcon from '~/assets/icons/sun.svg?react';
+
+import { type Theme, setThemePreference } from '#actions/theme.action';
+import MonitorIcon from '#assets/icons/monitor.svg?react';
+import MoonIcon from '#assets/icons/moon.svg?react';
+import SunIcon from '#assets/icons/sun.svg?react';
 
 const THEME_OPTIONS = [
 	{

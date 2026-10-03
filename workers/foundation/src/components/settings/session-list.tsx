@@ -1,9 +1,10 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
-import LogOutIcon from '~/assets/icons/logout.svg?react';
-import MonitorIcon from '~/assets/icons/monitor.svg?react';
-import { Button } from '~/components/ui/button';
-import { authClient, signOut } from '~/lib/auth/client';
+
+import LogOutIcon from '#assets/icons/logout.svg?react';
+import MonitorIcon from '#assets/icons/monitor.svg?react';
+import { Button } from '#components/ui/button';
+import { authClient, signOut } from '#lib/auth/client';
 
 interface Session {
 	createdAt: Date;

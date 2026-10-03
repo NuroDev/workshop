@@ -1,9 +1,10 @@
 import { type JSX, type SubmitEvent, useState } from 'react';
-import EditIcon from '~/assets/icons/edit.svg?react';
-import KeyIcon from '~/assets/icons/key.svg?react';
-import TrashIcon from '~/assets/icons/trash.svg?react';
-import { Button } from '~/components/ui/button';
-import { passkeyActions, useListPasskeys } from '~/lib/auth/client';
+
+import EditIcon from '#assets/icons/edit.svg?react';
+import KeyIcon from '#assets/icons/key.svg?react';
+import TrashIcon from '#assets/icons/trash.svg?react';
+import { Button } from '#components/ui/button';
+import { passkeyActions, useListPasskeys } from '#lib/auth/client';
 
 interface Passkey {
 	createdAt: Date;
