@@ -1,6 +1,6 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
-import * as entrypoint from './src/worker.ts' with { type: 'cf-worker' };
+import * as entrypoint from './src/worker' with { type: 'cf-worker' };
 
 const WORKER_NAME = 'foundation';
 
