@@ -9,6 +9,7 @@ const HOSTNAME = `nuro.${WORKER_NAME}.${ROOT_DOMAIN}`;
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
+		compatibilityFlags: ['nodejs_compat'],
 		domains: ctx.isPreview ? [] : [HOSTNAME],
 		entrypoint: 'src/index.ts',
 		env: {
