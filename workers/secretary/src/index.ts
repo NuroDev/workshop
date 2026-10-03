@@ -1,6 +1,6 @@
-import { app } from '~/router';
+import { app } from '#router';
 
-export { CareersWatchWorkflow } from '~/workflows/careers-watch';
+export { CareersWatchWorkflow } from '#workflows/careers-watch';
 
 export default {
 	fetch: app.fetch,

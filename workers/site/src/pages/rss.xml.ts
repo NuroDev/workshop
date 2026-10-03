@@ -2,8 +2,9 @@ import type { RSSFeedItem } from '@astrojs/rss';
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
-import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
-import { filterPosts } from '~/utils/content';
+
+import { SITE_DESCRIPTION, SITE_TITLE } from '#constants';
+import { filterPosts } from '#utils/content';
 
 export const prerender = true;
 

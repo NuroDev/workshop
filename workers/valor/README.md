@@ -25,7 +25,7 @@ For production: `cf workers secrets update DISCORD_WEBHOOK_URL`.
 | `pnpm build`      | Bundle the Worker with Vite and the Cloudflare plugin                 |
 | `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
 | `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
-| `pnpm dev`        | Local dev with `vite dev` (see below)                                 |
+| `pnpm dev`        | Local dev with `pnpm dev` (see below)                                 |
 | `pnpm preview`    | Preview the built Worker locally with `vite preview`                  |
 | `pnpm test`       | Run vitest once                                                       |
 | `pnpm test:watch` | Run vitest in watch mode                                              |
@@ -35,7 +35,7 @@ Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
 
 ### Triggering discovery locally
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `vite dev` running, kick off a run manually with:
+Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, kick off a run manually with:
 
 ```sh
 cf workflows trigger valor-match-discovery
@@ -112,7 +112,7 @@ Defined in `cloudflare.config.ts`:
 
 ## Testing
 
-- **Runner**: Vitest via `@cloudflare/vitest-pool-workers` (Miniflare)
+- **Runner**: Vite+ Test via `@cloudflare/vitest-plugin` (Miniflare)
 - **HTTP mocking**: MSW. `__tests__/setup.ts` calls `server.listen({ onUnhandledRequest: 'bypass' })` and resets handlers between tests.
 - **Workflow tests**: use `introspectWorkflowInstance` from `cloudflare:test` and `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`. Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states.
 

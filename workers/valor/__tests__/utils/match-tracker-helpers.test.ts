@@ -1,12 +1,13 @@
 import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
 import type { WorkflowStep } from 'cloudflare:workers';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
+
 import {
 	getActiveRoundInfo,
 	handleUpcomingMatch,
 	isMatchStale,
 	totalRoundsPlayed,
-} from '~/utils/match-tracker-helpers';
+} from '#utils/match-tracker-helpers';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const THIRTY_MIN_MS = 30 * 60 * 1000;

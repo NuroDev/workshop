@@ -1,4 +1,5 @@
 import { Result } from 'better-result';
+
 import {
 	AbortError,
 	HttpError,
@@ -8,7 +9,7 @@ import {
 	ValidationError,
 	type BodyFormat,
 	type FetchError,
-} from '~/errors';
+} from '#errors';
 
 /**
  * Maps a {@link BodyFormat} literal to the value returned by the matching

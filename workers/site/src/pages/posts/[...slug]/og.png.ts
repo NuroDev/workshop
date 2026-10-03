@@ -2,7 +2,8 @@ import { GoogleFont, ImageResponse } from '@cf-wasm/og/node';
 import type { APIRoute } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry } from 'astro:content';
-import { OGPost } from '~/components/OpenGraph/Post';
+
+import { OGPost } from '#components/OpenGraph/Post';
 
 export const prerender = true;
 

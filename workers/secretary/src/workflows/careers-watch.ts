@@ -4,10 +4,11 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
-import { postJobMessage, toJobNotification } from '~/lib/discord';
-import { matchesTrustSafetyLondon } from '~/lib/filter';
-import { fetchCloudflareJobs } from '~/lib/greenhouse';
-import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '~/lib/state';
+
+import { postJobMessage, toJobNotification } from '#lib/discord';
+import { matchesTrustSafetyLondon } from '#lib/filter';
+import { fetchCloudflareJobs } from '#lib/greenhouse';
+import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '#lib/state';
 
 /**
  * Daily careers watch, triggered by the `schedules` cron on the `CAREERS_WATCH`

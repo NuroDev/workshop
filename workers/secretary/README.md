@@ -54,7 +54,7 @@ pnpm --filter @workers/secretary typecheck
 
 Development and builds use Vite with the Cloudflare plugin. Deployment continues through `cf deploy`, which builds with Vite.
 
-Trigger the Workflow with `vite dev` running:
+Trigger the Workflow with `pnpm dev` running:
 
 ```sh
 cf workflows trigger secretary-careers-watch
