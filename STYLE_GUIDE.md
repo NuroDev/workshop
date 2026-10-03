@@ -16,7 +16,6 @@ Configured in the root `vite.config.ts` under `fmt`, run through Vite+.
 - **Print width**: 90
 - **Single attribute per line**: true (JSX)
 - **Sort imports**: `builtin → external → [internal, subpath] → [parent, sibling, index] → unknown`, with newlines between groups, alphabetical
-- **Internal pattern**: `~/*`, `@/*`
 - **Sort `package.json`**: yes
 - **Sort Tailwind classes** in `clsx`, `cn`, `cva`, `tw`
 
@@ -51,7 +50,7 @@ Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 - `strict` mode is on, plus `noUncheckedIndexedAccess` and `isolatedModules` (root `tsconfig.json`)
 - **Module resolution**: `bundler`
 - **No `any`**: prefer `unknown` and narrow
-- **Path alias**: `~/` → `./src/` (configured per-workspace)
+- **Local imports**: Directory aliases such as `#components/` and `#lib/` through each workspace's `package.json` `imports` field; omit TS/TSX extensions when the map supplies them, keep Astro and asset extensions
 - **`@total-typescript/ts-reset`** is loaded via `types`: be aware of its overrides (e.g. stricter `Array.includes`, no `any` from `JSON.parse`)
 
 ## Preferred libraries
@@ -81,7 +80,7 @@ When you need a new shared dep, add it to the catalog rather than pinning a per-
 - **Async functions**: prefer returning a `Result` from `better-result` over throwing
 - **Early returns**: prefer over nested conditionals
 - **Const over let**: always
-- **Imports**: use the `~/` alias inside a workspace; never reach across workspaces with relative paths
+- **Imports**: use directory package aliases inside a workspace and package names across workspaces
 - **Sorted keys**: object keys alphabetical where practical (lint rule `sort-keys: warn`); `package.json` uses its preferred ordering
 
 ## Comments & docs

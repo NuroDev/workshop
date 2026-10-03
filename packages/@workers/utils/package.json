@@ -6,6 +6,9 @@
 		"dist"
 	],
 	"type": "module",
+	"imports": {
+		"#schedule-controller": "./src/schedule-controller.ts"
+	},
 	"exports": {
 		".": "./dist/index.mjs",
 		"./package.json": "./package.json"

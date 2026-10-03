@@ -28,7 +28,7 @@ export interface ParsedEventStage {
 	url: string;
 }
 
-import type { EventDateRange, EventPrize } from '~/types/events';
+import type { EventDateRange, EventPrize } from '#types/events';
 
 /**
  * A fully parsed event detail page from VLR.gg

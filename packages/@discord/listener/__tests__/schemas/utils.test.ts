@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { ReadableStatusEnum, StatusEnum, UnixTimestampSchema } from '~/schemas/utils';
+
+import { ReadableStatusEnum, StatusEnum, UnixTimestampSchema } from '#schemas/utils';
 
 describe('UnixTimestampSchema', () => {
 	it('accepts non-negative integers', () => {

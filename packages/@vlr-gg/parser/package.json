@@ -6,6 +6,12 @@
 		"dist"
 	],
 	"type": "module",
+	"imports": {
+		"#parsers/*": "./src/parsers/*.ts",
+		"#types": "./src/types.ts",
+		"#types/*": "./src/types/*.ts",
+		"#utils/*": "./src/utils/*.ts"
+	},
 	"exports": {
 		".": "./dist/index.mjs",
 		"./types": "./dist/types/index.mjs",

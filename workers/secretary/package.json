@@ -3,6 +3,11 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*.ts",
+		"#router": "./src/router.ts",
+		"#workflows/*": "./src/workflows/*.ts"
+	},
 	"scripts": {
 		"build": "vp run task:build",
 		"cf-typegen": "vp run task:cf-typegen",

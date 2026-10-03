@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { getGatewayUrl } from '~/utils/gateway';
+
+import { getGatewayUrl } from '#utils/gateway';
 
 import { server } from '../mocks/server';
 

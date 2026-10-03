@@ -1,6 +1,7 @@
 import type { Result } from 'better-result';
 import { describe, expectTypeOf, it } from 'vite-plus/test';
 import { z } from 'zod';
+
 import type {
 	AbortError,
 	HttpError,
@@ -8,13 +9,13 @@ import type {
 	ParseError,
 	TimeoutError,
 	ValidationError,
-} from '~/index';
+} from '#index';
 import {
 	safeFetch,
 	type FetchError,
 	type FetchErrorFor,
 	type FetchSuccess,
-} from '~/index';
+} from '#index';
 
 const URL = 'https://api.example.com/x';
 

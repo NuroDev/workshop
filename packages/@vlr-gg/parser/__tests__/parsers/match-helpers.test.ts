@@ -1,8 +1,9 @@
 import type { Element } from 'domhandler';
 import { describe, expect, it } from 'vite-plus/test';
-import { parseMapGame, parsePlayerStatRow, parseTeamFromHeader } from '~/parsers/match';
-import type { ParsedTeam } from '~/types/team';
-import { parseHtml, querySelector } from '~/utils/dom';
+
+import { parseMapGame, parsePlayerStatRow, parseTeamFromHeader } from '#parsers/match';
+import type { ParsedTeam } from '#types/team';
+import { parseHtml, querySelector } from '#utils/dom';
 
 describe('parseTeamFromHeader', () => {
 	it('should parse team info from a valid header link', () => {

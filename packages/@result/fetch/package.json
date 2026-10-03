@@ -6,6 +6,11 @@
 		"dist"
 	],
 	"type": "module",
+	"imports": {
+		"#errors": "./src/errors.ts",
+		"#index": "./src/index.ts",
+		"#safe-fetch": "./src/safe-fetch.ts"
+	},
 	"exports": {
 		".": "./dist/index.mjs",
 		"./package.json": "./package.json"

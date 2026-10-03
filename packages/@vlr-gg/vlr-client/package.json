@@ -6,6 +6,10 @@
 		"dist"
 	],
 	"type": "module",
+	"imports": {
+		"#constants": "./src/constants.ts",
+		"#index": "./src/index.ts"
+	},
 	"exports": {
 		".": "./dist/index.mjs",
 		"./constants": "./dist/constants.mjs",

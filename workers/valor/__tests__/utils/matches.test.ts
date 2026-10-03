@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vite-plus/test';
-import { scheduleMatches } from '~/utils/matches';
+
+import { scheduleMatches } from '#utils/matches';
 
 import { server } from '../mocks/server';
 
