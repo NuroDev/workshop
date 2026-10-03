@@ -34,6 +34,12 @@ export default defineConfig((ctx) => ({
 		name: WORKER_NAME,
 		observability: {
 			enabled: true,
+			issues: {
+				enabled: true,
+			},
+			logs: {
+				enabled: true,
+			},
 		},
 		// `workers.dev` route must stay enabled.
 		// Discord posts button clicks to the `/interactions`
