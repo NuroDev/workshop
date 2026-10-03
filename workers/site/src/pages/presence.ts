@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { DORA_INSTANCE_NAME } from '~/utils/dora';
+
+import { DORA_INSTANCE_NAME } from '#utils/dora';
 
 export const prerender = false;
 

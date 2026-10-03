@@ -1,6 +1,7 @@
 import { Result } from 'better-result';
-import type { ParsedEvent, ParsedEventSeries, ParsedEventStage } from '~/types/event';
-import type { EventDateRange } from '~/types/events';
+
+import type { ParsedEvent, ParsedEventSeries, ParsedEventStage } from '#types/event';
+import type { EventDateRange } from '#types/events';
 import {
 	getAttribute,
 	getChildren,
@@ -8,14 +9,14 @@ import {
 	parseHtml,
 	querySelector,
 	querySelectorAll,
-} from '~/utils/dom';
+} from '#utils/dom';
 import {
 	extractRegionFromFlag,
 	normalizeText,
 	normalizeUrl,
 	parseEventDateRange,
 	parseEventPrize,
-} from '~/utils/shared';
+} from '#utils/shared';
 
 /**
  * Parses a VLR.gg event detail page HTML into a structured event object.

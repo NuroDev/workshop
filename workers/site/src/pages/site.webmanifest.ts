@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import type { Webmanifest } from 'astro-webmanifest';
-import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
+
+import { SITE_DESCRIPTION, SITE_TITLE } from '#constants';
 
 export const prerender = true;
 
@@ -17,4 +17,4 @@ export const GET: APIRoute = () =>
 		short_name: SITE_TITLE,
 		start_url: '/',
 		theme_color: '#ffffff',
-	} satisfies Webmanifest);
+	});

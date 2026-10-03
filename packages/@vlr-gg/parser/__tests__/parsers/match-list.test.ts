@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { parseMatches } from '~/parsers/matches';
-import type { ParsedMatchesItem } from '~/types/matches';
+import { describe, expect, it } from 'vite-plus/test';
+
+import { parseMatches } from '#parsers/matches';
+import type { ParsedMatchesItem } from '#types/matches';
 
 import MATCH_LIST_LIVE_HTML from '../fixtures/html/match-list-live.html?raw';
 import MATCH_LIST_RESULTS_HTML from '../fixtures/html/match-list-results.html?raw';

@@ -1,6 +1,7 @@
 import { safeFetch } from '@result/fetch';
 import { z } from 'zod';
-import { DEFAULT_GATEWAY_ENDPOINT, DISCORD_API_GATEWAY_URL } from '~/utils/constants';
+
+import { DEFAULT_GATEWAY_ENDPOINT, DISCORD_API_GATEWAY_URL } from '#utils/constants';
 
 const GatewayResponse = z.object({
 	url: z.string(),

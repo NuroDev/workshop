@@ -3,17 +3,31 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#assets/*": "./src/assets/*",
+		"#components/*": "./src/components/*.tsx",
+		"#components/*.astro": "./src/components/*.astro",
+		"#constants": "./src/constants.ts",
+		"#content/*": "./src/content/*",
+		"#durable-objects/*": "./src/durable-objects/*.ts",
+		"#hooks/*": "./src/hooks/*.ts",
+		"#layouts/*": "./src/layouts/*",
+		"#pages/*": "./src/pages/*",
+		"#styles/*": "./src/styles/*",
+		"#types/*": "./src/types/*.ts",
+		"#utils/*": "./src/utils/*.ts"
+	},
 	"scripts": {
 		"astro": "astro",
-		"build": "astro build",
-		"cf-typegen": "wrangler types",
-		"check": "astro check",
-		"deploy": "wrangler deploy",
-		"deploy:preview": "wrangler preview",
-		"dev": "astro dev",
-		"preview": "astro preview",
-		"test": "vitest run",
-		"test:watch": "vitest"
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"test": "vp run task:test",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
 		"@astrojs/check": "catalog:astro",
@@ -26,30 +40,29 @@
 		"@astrojs/sitemap": "^3.7.4",
 		"@cf-wasm/og": "^0.5.0",
 		"@discord/listener": "workspace:*",
-		"@iconify-json/simple-icons": "^1.2.97",
+		"@iconify-json/simple-icons": "^1.2.98",
 		"@iconify/utils": "^3.1.7",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "catalog:",
 		"astro": "catalog:astro",
 		"astro-robots-txt": "^1.0.0",
-		"astro-webmanifest": "^1.0.0",
 		"cnfast": "catalog:",
 		"date-fns": "^4.4.0",
 		"file-type": "^22.1.1",
-		"lucide-preact": "^1.48.0",
-		"preact": "^10.29.8",
+		"lucide-preact": "^1.50.0",
+		"preact": "^11.0.0",
 		"rehype-accessible-emojis": "^0.3.2",
 		"rehype-autolink-headings": "^7.1.0",
 		"rehype-external-links": "^3.0.0",
 		"rehype-pretty-code": "^0.14.5",
 		"rehype-slug": "^6.0.0",
 		"tailwindcss": "catalog:",
-		"typescript": "catalog:"
+		"typescript": "catalog:astro"
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
-		"vite": "catalog:astro",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"cf": "catalog:",
+		"vite": "catalog:",
+		"vite-plus": "catalog:"
 	}
 }

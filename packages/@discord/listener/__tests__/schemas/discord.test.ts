@@ -1,12 +1,13 @@
 import { GatewayDispatchEvents, GatewayOpcodes } from 'discord-api-types/v10';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
+
 import {
 	ActivitySchema,
 	CustomStatusEmojiSchema,
 	DispatchPresenceUpdateSchema,
 	RawGatewayPayloadSchema,
 	readGatewayEnvelope,
-} from '~/schemas/discord';
+} from '#schemas/discord';
 
 describe('CustomStatusEmojiSchema', () => {
 	it('accepts a well-formed emoji', () => {

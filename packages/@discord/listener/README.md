@@ -43,7 +43,7 @@ Connect to `/socket` with a WebSocket upgrade request. The server sends a `Hello
 
 | Command              | Description             |
 | -------------------- | ----------------------- |
-| `pnpm build`         | Build with tsdown       |
+| `pnpm build`         | Build with Vite+ Pack   |
 | `pnpm dev`           | Watch mode              |
 | `pnpm test`          | Run tests               |
 | `pnpm test:coverage` | Run tests with coverage |

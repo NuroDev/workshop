@@ -1,12 +1,7 @@
 {
 	"compilerOptions": {
-		"baseUrl": ".",
 		"jsx": "react-jsx",
-		"jsxImportSource": "preact",
-		"paths": {
-			"~/*": ["./src/*"]
-		},
-		"types": ["@total-typescript/ts-reset"]
+		"jsxImportSource": "preact"
 	},
 	"extends": ["astro/tsconfigs/strictest", "../../tsconfig.json"]
 }
