@@ -8,6 +8,12 @@ export default defineConfig({
 		name: 'ios-app-landing',
 		observability: {
 			enabled: true,
+			issues: {
+				enabled: true,
+			},
+			logs: {
+				enabled: true,
+			},
 		},
 		previewUrls: true,
 	},

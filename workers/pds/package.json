@@ -10,7 +10,8 @@
 		"deploy:preview": "vp run task:deploy:preview",
 		"dev": "vp run task:dev",
 		"pds": "pds",
-		"preview": "vp run task:preview"
+		"preview": "vp run task:preview",
+		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
 		"@getcirrus/pds": "^0.19.0"
@@ -19,6 +20,7 @@
 		"@cloudflare/vite-plugin": "catalog:",
 		"@types/node": "catalog:",
 		"cf": "catalog:",
+		"typescript": "catalog:",
 		"vite": "catalog:",
 		"vite-plus": "catalog:"
 	}

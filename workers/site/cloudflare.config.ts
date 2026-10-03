@@ -28,6 +28,12 @@ export default defineConfig((ctx) => ({
 		name: WORKER_NAME,
 		observability: {
 			enabled: true,
+			issues: {
+				enabled: true,
+			},
+			logs: {
+				enabled: true,
+			},
 		},
 		previewUrls: true,
 	},

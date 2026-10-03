@@ -423,6 +423,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.0.0-beta.12(@types/node@26.6.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@1.0.0(@types/node@26.6.3)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)'
