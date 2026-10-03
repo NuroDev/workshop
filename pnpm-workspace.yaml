@@ -35,26 +35,26 @@ verifyStoreIntegrity: true
 catalog:
     '@cloudflare/vite-plugin': beta
     '@cloudflare/vitest-plugin': 'https://pkg.pr.new/cloudflare/workers-sdk/@cloudflare/vitest-plugin@160d3a445597e650500253831000f3dffc624fa8'
-    '@cloudflare/workers-types': ^5.20260925.2
+    '@cloudflare/workers-types': ^5.20261003.1
     '@hono/zod-openapi': ^1.6.3
     '@hono/zod-validator': ^0.9.1
     '@tailwindcss/vite': ^4.3.3
-    '@types/node': ^26.6.2
+    '@types/node': ^26.6.4
     # Must match Vite+'s bundled Vitest version: https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages
-    '@vitest/coverage-v8': 5.0.1
+    '@vitest/coverage-v8': 5.0.3
     better-result: ^3.0.1
     bumpp: ^11.0.1
     cf: ^1.0.0-beta.12
     cnfast: ^0.2.0
     drizzle-kit: ^0.31.11
     drizzle-orm: ^0.45.3
-    hono: ^4.13.9
-    msw: ^2.14.6
+    hono: ^4.13.12
+    msw: ^3.0.1
     tailwindcss: ^4.3.3
     typescript: ^7.0.2
     vite: npm:@voidzero-dev/vite-plus-core@1.0.0
     vite-plus: 1.0.0
-    vitest: 5.0.1
+    vitest: 5.0.3
     zod: ^4.6.5
 
 catalogs:
