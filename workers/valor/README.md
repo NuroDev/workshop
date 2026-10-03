@@ -113,7 +113,7 @@ Defined in `cloudflare.config.ts`:
 ## Testing
 
 - **Runner**: Vite+ Test via `@cloudflare/vitest-plugin` (Miniflare)
-- **HTTP mocking**: MSW. `__tests__/setup.ts` calls `server.listen({ onUnhandledRequest: 'bypass' })` and resets handlers between tests.
+- **HTTP mocking**: MSW via `@msw/cloudflare`. `__tests__/setup.ts` configures `onUnhandledFrame: 'bypass'`, enables the network, and resets handlers between tests.
 - **Workflow tests**: use `introspectWorkflowInstance` from `cloudflare:test` and `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`. Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states.
 
 ## License

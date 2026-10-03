@@ -4,7 +4,7 @@ import { server } from './mocks/server';
 
 beforeAll(() => {
 	server.listen({
-		onUnhandledRequest: 'error',
+		onUnhandledFrame: 'error',
 	});
 });
 

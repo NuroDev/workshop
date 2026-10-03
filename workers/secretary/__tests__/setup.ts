@@ -3,9 +3,10 @@ import { afterAll, afterEach, beforeAll } from 'vite-plus/test';
 import { server } from './mocks/server';
 
 beforeAll(() => {
-	server.listen({
-		onUnhandledRequest: 'bypass',
+	server.configure({
+		onUnhandledFrame: 'bypass',
 	});
+	server.enable();
 });
 
 afterEach(() => {
@@ -13,5 +14,5 @@ afterEach(() => {
 });
 
 afterAll(() => {
-	server.close();
+	server.disable();
 });

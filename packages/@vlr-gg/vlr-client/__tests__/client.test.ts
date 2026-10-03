@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test';
 
@@ -9,7 +9,7 @@ const server = setupServer();
 
 beforeAll(() =>
 	server.listen({
-		onUnhandledRequest: 'error',
+		onUnhandledFrame: 'error',
 	}),
 );
 

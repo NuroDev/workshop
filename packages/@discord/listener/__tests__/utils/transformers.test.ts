@@ -4,7 +4,7 @@ import {
 	type GatewayPresenceUpdate,
 	PresenceUpdateStatus,
 } from 'discord-api-types/v10';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
