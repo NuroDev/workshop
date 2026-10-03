@@ -1,4 +1,4 @@
-import type { ParsedTeam } from '~/types/team';
+import type { ParsedTeam } from '#types/team';
 
 /**
  * Lifecycle status of a match.

@@ -86,7 +86,7 @@ goat account deactivate --pds-host https://nuro.pds.nuro.dev
 
 Options for the now-empty Cirrus worker:
 
-- **Delete it** — `wrangler delete` and remove the R2 bucket to free billing
+- **Delete it** — `cf workers delete <worker-id>` and remove the R2 bucket to free billing
 - **Keep it idle** — Workers + DOs only bill on requests, so it costs effectively
   nothing to leave dormant as a fallback
 

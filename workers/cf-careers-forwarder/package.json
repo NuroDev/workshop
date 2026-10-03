@@ -1,0 +1,41 @@
+{
+	"name": "@workers/cf-careers-forwarder",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*.ts",
+		"#router": "./src/router.ts",
+		"#workflows/*": "./src/workflows/*.ts"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"test": "vp run task:test",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@hono/zod-validator": "catalog:",
+		"@result/fetch": "workspace:*",
+		"better-result": "catalog:",
+		"hono": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "catalog:",
+		"@cloudflare/vitest-plugin": "catalog:",
+		"@msw/cloudflare": "catalog:",
+		"@types/node": "catalog:",
+		"cf": "catalog:",
+		"msw": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vite-plus": "catalog:",
+		"vitest": "catalog:"
+	}
+}

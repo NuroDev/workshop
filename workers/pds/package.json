@@ -4,13 +4,14 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "vite build",
-		"deploy": "wrangler deploy",
-		"deploy:preview": "wrangler preview",
-		"dev": "vite dev",
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
 		"pds": "pds",
-		"preview": "vite preview",
-		"types": "wrangler types"
+		"preview": "vp run task:preview",
+		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
 		"@getcirrus/pds": "^0.19.0"
@@ -18,7 +19,9 @@
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "catalog:",
 		"@types/node": "catalog:",
+		"cf": "catalog:",
+		"typescript": "catalog:",
 		"vite": "catalog:",
-		"wrangler": "catalog:"
+		"vite-plus": "catalog:"
 	}
 }

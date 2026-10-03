@@ -3,4 +3,4 @@ export {
 	ScheduleController,
 	type ScheduleHandler,
 	type ScheduleHandlerContext,
-} from '~/schedule-controller';
+} from '#schedule-controller';

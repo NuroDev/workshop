@@ -3,11 +3,12 @@ import {
 	type WorkflowEvent,
 	type WorkflowStep,
 } from 'cloudflare:workers';
+
 import {
 	dispatchTrackers,
 	fetchTierEventNames,
 	selectTrackableMatches,
-} from '~/utils/matches';
+} from '#utils/matches';
 
 /**
  * VLR.gg event tier discovery is scoped to a single competitive tier.
@@ -21,7 +22,7 @@ const LIMIT = 3;
 
 /**
  * Hourly match discovery, triggered by the `schedules` cron on the
- * `MATCH_DISCOVERY` binding (see `wrangler.jsonc`).
+ * `MATCH_DISCOVERY` binding (see `cloudflare.config.ts`).
  *
  * Each step retries independently, so a transient VLR.gg outage no longer
  * drops the whole run.
