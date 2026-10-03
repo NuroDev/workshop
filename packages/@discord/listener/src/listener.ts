@@ -289,14 +289,8 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 						}
 					}
 				} catch (error) {
-					// Only a failed strict parse means the frame is one this listener
-					// does not model. `RawGatewayPayloadSchema` models a strict subset
-					// of the frames Discord sends (the subscribed intents cover all of
-					// Guilds, GuildMembers and GuildPresences, and individual frames
-					// vary in shape), so such a frame is expected rather than an
-					// error: keep the sequence in sync and ignore it at debug. Once
-					// the frame has parsed, any error comes from handling it and is
-					// reported.
+					// Ignore unmodeled frames while keeping their sequence in sync.
+					// Errors from parsed frames are still reported.
 					if (!parsed) {
 						const envelope = readGatewayEnvelope(event.data);
 
