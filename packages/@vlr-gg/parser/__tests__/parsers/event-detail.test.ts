@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { parseEvent } from '~/parsers/event';
 
 import EVENT_DETAIL_HTML from '../fixtures/html/event-detail.html?raw';

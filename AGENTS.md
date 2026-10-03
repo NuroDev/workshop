@@ -1,6 +1,6 @@
 # Monorepo guidance
 
-This is a pnpm and Turborepo workspace for Cloudflare Workers and shared TypeScript and Rust libraries.
+This is a pnpm and Vite+ workspace for Cloudflare Workers and shared TypeScript and Rust libraries.
 
 Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_GUIDE.md`.
 

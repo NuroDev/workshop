@@ -5,5 +5,5 @@
 			"~/*": ["./src/*"]
 		}
 	},
-	"include": ["__tests__", "src"]
+	"include": ["__tests__", "src", "vite.config.ts"]
 }
