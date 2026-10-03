@@ -1,6 +1,6 @@
 import { app } from '#router';
 
-export { CareersWatchWorkflow } from '#workflows/careers-watch';
+export { CareersForwarderWorkflow } from '#workflows/careers-forwarder';
 
 export default {
 	fetch: app.fetch,

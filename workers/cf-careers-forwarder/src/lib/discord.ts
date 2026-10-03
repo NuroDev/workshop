@@ -214,7 +214,7 @@ async function sendDiscordMessage(
 			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
 			NetworkError: (e) => `Discord request failed: ${e.message}`,
 		});
-		console.error('[secretary] Discord message failed', {
+		console.error('[cf-careers-forwarder] Discord message failed', {
 			channelId: target.channelId,
 			jobId: target.jobId,
 			message,

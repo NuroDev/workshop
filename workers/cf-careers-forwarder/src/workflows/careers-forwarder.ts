@@ -11,14 +11,14 @@ import { fetchCloudflareJobs } from '#lib/greenhouse';
 import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '#lib/state';
 
 /**
- * Daily careers watch, triggered by the `schedules` cron on the `CAREERS_WATCH`
+ * Daily careers forwarding, triggered by the `schedules` cron on the `CAREERS_FORWARDER`
  * binding (see `cloudflare.config.ts`).
  *
  * Fetches Cloudflare's open roles, keeps the Trust & Safety roles based in
  * London, and posts a Discord notification for any that are both new (never
  * seen) and not user-ignored. Each step retries independently.
  */
-export class CareersWatchWorkflow extends WorkflowEntrypoint<Env> {
+export class CareersForwarderWorkflow extends WorkflowEntrypoint<Env> {
 	async run(_event: WorkflowEvent<unknown>, step: WorkflowStep): Promise<void> {
 		const matched = await step.do('fetch-and-filter', async () => {
 			const result = await fetchCloudflareJobs();
@@ -27,7 +27,7 @@ export class CareersWatchWorkflow extends WorkflowEntrypoint<Env> {
 			return result.value.filter(matchesTrustSafetyLondon).map(toJobNotification);
 		});
 		if (matched.length === 0) {
-			console.debug('[secretary] No Trust & Safety London roles open');
+			console.debug('[cf-careers-forwarder] No Trust & Safety London roles open');
 			return;
 		}
 
@@ -39,7 +39,7 @@ export class CareersWatchWorkflow extends WorkflowEntrypoint<Env> {
 			return matched.filter((job) => !seen.has(job.id) && !ignored.has(job.id));
 		});
 		if (newJobs.length === 0) {
-			console.debug('[secretary] No new roles to notify');
+			console.debug('[cf-careers-forwarder] No new roles to notify');
 			return;
 		}
 

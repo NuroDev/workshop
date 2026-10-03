@@ -37,7 +37,7 @@ function mockUpstreams(): {
 	};
 }
 
-describe('CareersWatchWorkflow', () => {
+describe('CareersForwarderWorkflow', () => {
 	beforeEach(async () => {
 		await env.CAREERS_STATE.delete(SEEN_KEY);
 		await env.CAREERS_STATE.delete(IGNORED_KEY);
@@ -47,10 +47,10 @@ describe('CareersWatchWorkflow', () => {
 		const { posted } = mockUpstreams();
 
 		await using instance = await introspectWorkflowInstance(
-			env.CAREERS_WATCH,
+			env.CAREERS_FORWARDER,
 			'run-new',
 		);
-		await env.CAREERS_WATCH.create({ id: 'run-new' });
+		await env.CAREERS_FORWARDER.create({ id: 'run-new' });
 		await instance.waitForStatus('complete');
 
 		expect(posted).toEqual(['Litigation Counsel', 'Trust & Safety Analyst']);
@@ -61,14 +61,20 @@ describe('CareersWatchWorkflow', () => {
 
 	it('does not re-notify roles already seen on a later run', async () => {
 		const first = mockUpstreams();
-		await using a = await introspectWorkflowInstance(env.CAREERS_WATCH, 'run-seed');
-		await env.CAREERS_WATCH.create({ id: 'run-seed' });
+		await using a = await introspectWorkflowInstance(
+			env.CAREERS_FORWARDER,
+			'run-seed',
+		);
+		await env.CAREERS_FORWARDER.create({ id: 'run-seed' });
 		await a.waitForStatus('complete');
 		expect(first.posted).toHaveLength(2);
 
 		const second = mockUpstreams();
-		await using b = await introspectWorkflowInstance(env.CAREERS_WATCH, 'run-again');
-		await env.CAREERS_WATCH.create({ id: 'run-again' });
+		await using b = await introspectWorkflowInstance(
+			env.CAREERS_FORWARDER,
+			'run-again',
+		);
+		await env.CAREERS_FORWARDER.create({ id: 'run-again' });
 		await b.waitForStatus('complete');
 
 		expect(second.posted).toEqual([]);
@@ -79,10 +85,10 @@ describe('CareersWatchWorkflow', () => {
 		const { posted } = mockUpstreams();
 
 		await using instance = await introspectWorkflowInstance(
-			env.CAREERS_WATCH,
+			env.CAREERS_FORWARDER,
 			'run-ignored',
 		);
-		await env.CAREERS_WATCH.create({ id: 'run-ignored' });
+		await env.CAREERS_FORWARDER.create({ id: 'run-ignored' });
 		await instance.waitForStatus('complete');
 
 		expect(posted).toEqual(['Trust & Safety Analyst']);

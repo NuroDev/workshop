@@ -41,19 +41,19 @@ All workspaces are private and never published; scopes are organisational only.
 
 ## Workspace map
 
-| Workspace                     | Role                                                                 |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `crates/hello`                | Rust greeting library and CLI                                        |
-| `packages/@discord/listener`  | Discord Gateway presence bridge for Durable Objects and WebSockets   |
-| `packages/@result/fetch`      | Non-throwing, typed `fetch` wrapper built on `better-result`         |
-| `packages/@vlr-gg/parser`     | VLR.gg HTML parser                                                   |
-| `packages/@vlr-gg/vlr-client` | Typed VLR.gg HTTP transport                                          |
-| `packages/@workers/utils`     | Shared Cloudflare Worker scheduling utilities                        |
-| `workers/foundation`          | TanStack Start authentication and account-management app             |
-| `workers/pds`                 | Single-user AT Protocol PDS                                          |
-| `workers/secretary`           | Scheduled careers assistant                                          |
-| `workers/site`                | Personal Astro site with Discord presence and meteor Durable Objects |
-| `workers/valor`               | Workflow-driven VCT match tracker and Discord notifier               |
+| Workspace                      | Role                                                                 |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `crates/hello`                 | Rust greeting library and CLI                                        |
+| `packages/@discord/listener`   | Discord Gateway presence bridge for Durable Objects and WebSockets   |
+| `packages/@result/fetch`       | Non-throwing, typed `fetch` wrapper built on `better-result`         |
+| `packages/@vlr-gg/parser`      | VLR.gg HTML parser                                                   |
+| `packages/@vlr-gg/vlr-client`  | Typed VLR.gg HTTP transport                                          |
+| `packages/@workers/utils`      | Shared Cloudflare Worker scheduling utilities                        |
+| `workers/foundation`           | TanStack Start authentication and account-management app             |
+| `workers/pds`                  | Single-user AT Protocol PDS                                          |
+| `workers/cf-careers-forwarder` | Scheduled Cloudflare careers forwarder                               |
+| `workers/site`                 | Personal Astro site with Discord presence and meteor Durable Objects |
+| `workers/valor`                | Workflow-driven VCT match tracker and Discord notifier               |
 
 ## Boundaries
 

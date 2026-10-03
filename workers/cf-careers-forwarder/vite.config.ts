@@ -114,7 +114,7 @@ export default defineConfig({
 	},
 	test: {
 		include: ['__tests__/**/*.test.ts'],
-		name: '@workers/secretary',
+		name: '@workers/cf-careers-forwarder',
 		setupFiles: ['__tests__/setup.ts'],
 	},
 });

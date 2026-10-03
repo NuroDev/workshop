@@ -1,5 +1,5 @@
 {
-	"name": "@workers/secretary",
+	"name": "@workers/cf-careers-forwarder",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",

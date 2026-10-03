@@ -2,22 +2,22 @@ import { bindings, defineConfig, exports } from 'cf/config';
 
 import * as entrypoint from './src/index' with { type: 'cf-worker' };
 
-const WORKER_NAME = 'secretary';
+const WORKER_NAME = 'cf-careers-forwarder';
 
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
 		entrypoint,
 		env: {
+			CAREERS_FORWARDER: bindings.workflow({
+				exportName: 'CareersForwarderWorkflow',
+				name: WORKER_NAME,
+				worker: WORKER_NAME,
+			}),
 			CAREERS_STATE: bindings.kv({
 				id: ctx.isPreview
 					? '627904d2536d428f9a6c26122db92e0a'
 					: '488bae29f0f4497fb343b3c3040019f0',
-			}),
-			CAREERS_WATCH: bindings.workflow({
-				exportName: 'CareersWatchWorkflow',
-				name: `${WORKER_NAME}-careers-watch`,
-				worker: WORKER_NAME,
 			}),
 			DISCORD_BOT_TOKEN: bindings.secret(),
 			DISCORD_CAREERS_CHANNEL_ID: bindings.text('1299680705860866149'),
@@ -26,8 +26,8 @@ export default defineConfig((ctx) => ({
 			),
 		},
 		exports: {
-			CareersWatchWorkflow: exports.workflow({
-				name: `${WORKER_NAME}-careers-watch`,
+			CareersForwarderWorkflow: exports.workflow({
+				name: WORKER_NAME,
 				schedules: ['0 9 * * *'], // Daily at 09:00 UTC
 			}),
 		},
@@ -43,7 +43,7 @@ export default defineConfig((ctx) => ({
 		},
 		// `workers.dev` route must stay enabled.
 		// Discord posts button clicks to the `/interactions`
-		// endpoint at `https://secretary.<subdomain>.workers.dev`.
+		// endpoint at `https://cf-careers-forwarder.<subdomain>.workers.dev`.
 		workersDev: true,
 	},
 }));
