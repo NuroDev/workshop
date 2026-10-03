@@ -1,6 +1,6 @@
 import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { IGNORED_KEY, SEEN_KEY } from '../../src/lib/state';
