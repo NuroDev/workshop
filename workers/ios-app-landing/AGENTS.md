@@ -5,7 +5,7 @@
 - Run tests in Node rather than the Cloudflare Workers pool.
 - Use semantic color tokens so system-driven dark mode continues to work.
 - Replace the bundled non-commercial phone mockup before any commercial deployment and regenerate its mask when the image changes.
-- Run `pnpm --filter @workers/ios-app-landing check`, `build`, and `test` after changes.
+- Run `pnpm --filter @workers/ios-app-landing typecheck`, `build`, and `test` after changes.
 
 ## Cloudflare build watch paths
 

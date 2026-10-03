@@ -35,13 +35,6 @@ export default defineConfig({
 				cache: false,
 				command: 'cf workers types',
 			},
-			'task:check': {
-				command: 'astro check',
-				dependsOn: [
-					'task:cf-typegen',
-					{ from: ['dependencies', 'devDependencies'], task: 'task:build' },
-				],
-			},
 			'task:deploy': {
 				cache: false,
 				command: 'cf deploy',
@@ -79,6 +72,13 @@ export default defineConfig({
 			'task:test:watch': {
 				cache: false,
 				command: 'vp test',
+			},
+			'task:typecheck': {
+				command: 'astro check',
+				dependsOn: [
+					'task:cf-typegen',
+					{ from: ['dependencies', 'devDependencies'], task: 'task:build' },
+				],
 			},
 		},
 	},
