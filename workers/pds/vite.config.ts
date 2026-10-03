@@ -63,6 +63,10 @@ export default defineConfig({
 					},
 				],
 			},
+			'task:typecheck': {
+				command: 'tsc --noEmit',
+				dependsOn: ['task:cf-typegen'],
+			},
 		},
 	},
 });
