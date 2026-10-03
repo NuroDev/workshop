@@ -1,10 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
 import { z } from 'zod/mini';
-import { Button } from '~/components/ui/button';
-import { useAppForm } from '~/components/ui/form';
-import { toast } from '~/components/ui/toast';
-import { signUp } from '~/lib/auth/client';
+
+import { Button } from '#components/ui/button';
+import { useAppForm } from '#components/ui/form';
+import { toast } from '#components/ui/toast';
+import { signUp } from '#lib/auth/client';
 
 const RegisterSchema = z
 	.object({

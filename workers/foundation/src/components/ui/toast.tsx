@@ -1,7 +1,8 @@
 import { Toast } from '@base-ui/react/toast';
 import type { JSX, ReactNode } from 'react';
-import CheckIcon from '~/assets/icons/check.svg?react';
-import XIcon from '~/assets/icons/x.svg?react';
+
+import CheckIcon from '#assets/icons/check.svg?react';
+import XIcon from '#assets/icons/x.svg?react';
 
 export const toastManager = Toast.createToastManager();
 

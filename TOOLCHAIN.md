@@ -55,9 +55,9 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 
 - **Version**: `typescript@^7.0.2`
 - **Native compiler**: TypeScript 7's `tsc` is the Go-ported native compiler (formerly the separate `@typescript/native-preview` package and `tsgo` binary, now merged into the mainline `typescript` package)
-- **Base config**: root `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`, `target: ESNext`
+- **Base config**: root `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`, `target: ESNext`. Typecheck tasks pass `--noEmit`; Vite+ emits build artifacts and declarations
 - **Reset types**: `@total-typescript/ts-reset` is loaded via `compilerOptions.types`
-- **Per-workspace**: each workspace extends the root and adds its own `paths` (typically `~/* → ./src/*`)
+- **Per-workspace**: Each top-level source directory gets its own `package.json` import map, such as `"#components/*": "./src/components/*.tsx"` or `"#lib/*": "./src/lib/*.ts"`. Referenced files at the source root get explicit entries, such as `"#constants": "./src/constants.ts"`. TypeScript and Vite+ resolve these maps natively. TS/TSX imports omit the extension supplied by the map, such as `#lib/theme` or `#db/index`; Astro and asset imports retain extensions. Directories with mixed extensions use more specific mappings where needed, such as `"#components/*.astro": "./src/components/*.astro"`. No TypeScript `paths` or Vite alias entry is needed. See [Node subpath patterns](https://nodejs.org/api/packages.html#subpath-patterns) and [TypeScript import-map resolution](https://www.typescriptlang.org/docs/handbook/modules/reference.html#packagejson-imports-and-self-name-imports).
 
 ## Formatting and linting
 
@@ -70,7 +70,7 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 ## Tests: Vite+ Test
 
 - Vite+ bundles `vitest@5.0.1`; `@vitest/coverage-v8` is pinned to the same version, following the [Vitest ecosystem migration rules](https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages).
-- Test code imports `vite-plus/test`. Test tasks have no build dependencies. Tests that consume workspace libraries resolve their TypeScript source through test aliases and Vite's native tsconfig paths, so no generated bundles are required.
+- Test code imports `vite-plus/test`. Test tasks have no build dependencies and consume workspace libraries through their built package exports. Run `pnpm build` before `pnpm test`, locally and in CI.
 - Cloudflare integrations retain a direct `vitest` dependency to satisfy their peer requirements.
 - The root `test.projects` includes every JavaScript workspace with tests, including Result Fetch, Secretary, and the iOS landing site.
 - Every workspace uses `vite.config.ts` for tasks and tests. Cloudflare Worker apps select test plugins, bindings, and migrations with `process.env.VITEST`; production plugins run otherwise. `lazyPlugins` skips plugin creation while Vite+ reads task, lint, or format configuration.

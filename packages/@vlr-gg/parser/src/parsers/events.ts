@@ -1,5 +1,6 @@
 import { Result } from 'better-result';
-import type { EventStatus, ParsedEventsItem } from '~/types/events';
+
+import type { EventStatus, ParsedEventsItem } from '#types/events';
 import {
 	extractIdFromUrl,
 	extractSlugFromUrl,
@@ -8,7 +9,7 @@ import {
 	parseHtml,
 	querySelector,
 	querySelectorAll,
-} from '~/utils/dom';
+} from '#utils/dom';
 import {
 	extractRegionFromFlag,
 	normalizeText,
@@ -16,7 +17,7 @@ import {
 	parseEventDateRange,
 	parseEventPrize,
 	parseEventStatus,
-} from '~/utils/shared';
+} from '#utils/shared';
 
 /**
  * Parses the VLR.gg `/events` page HTML into an array of event list items.

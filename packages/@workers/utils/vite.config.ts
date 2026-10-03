@@ -34,11 +34,6 @@ export default defineConfig({
 			verbose: false,
 		}),
 	],
-	resolve: {
-		alias: {
-			'~': fileURLToPath(new URL('./src', import.meta.url)),
-		},
-	},
 	run: {
 		tasks: {
 			'task:build': {

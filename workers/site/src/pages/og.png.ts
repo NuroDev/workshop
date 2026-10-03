@@ -1,6 +1,7 @@
 import { GoogleFont, ImageResponse } from '@cf-wasm/og/node';
 import type { APIRoute } from 'astro';
-import { OGHome } from '~/components/OpenGraph/Home';
+
+import { OGHome } from '#components/OpenGraph/Home';
 
 export const prerender = true;
 

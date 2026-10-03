@@ -8,14 +8,15 @@ import {
 } from '@tanstack/react-router';
 import { cn } from 'cnfast';
 import { type JSX, useSyncExternalStore } from 'react';
-import { getSession } from '~/actions/auth.action';
-import { getAccentColor, getThemePreference } from '~/actions/theme.action';
-import { NavBar } from '~/components/layout/nav-bar';
-import { ToastProvider } from '~/components/ui/toast';
-import { useGlobalKeybindings } from '~/hooks/use-global-keybindings';
-import { THEME_SCRIPT } from '~/lib/theme';
 
-import appCss from '~/app.css?url';
+import { getSession } from '#actions/auth.action';
+import { getAccentColor, getThemePreference } from '#actions/theme.action';
+import { NavBar } from '#components/layout/nav-bar';
+import { ToastProvider } from '#components/ui/toast';
+import { useGlobalKeybindings } from '#hooks/use-global-keybindings';
+import { THEME_SCRIPT } from '#lib/theme';
+
+import appCss from '#app.css?url';
 
 interface RootContext {
 	accentColor: string;

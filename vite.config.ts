@@ -25,9 +25,7 @@ export default defineConfig({
 		semi: true,
 		singleAttributePerLine: true,
 		singleQuote: true,
-		sortImports: {
-			internalPattern: ['~/*'],
-		},
+		sortImports: true,
 		sortTailwindcss: {
 			functions: ['clsx', 'cn', 'cva'],
 		},

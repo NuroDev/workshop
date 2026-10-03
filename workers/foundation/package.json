@@ -2,6 +2,21 @@
 	"name": "@workers/foundation",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#actions/*": "./src/actions/*.ts",
+		"#api": "./src/api.ts",
+		"#app.css": "./src/app.css",
+		"#assets/*": "./src/assets/*",
+		"#components/*": "./src/components/*.tsx",
+		"#db/*": "./src/db/*.ts",
+		"#emails/*": "./src/emails/*.tsx",
+		"#hooks/*": "./src/hooks/*.ts",
+		"#lib/*": "./src/lib/*.ts",
+		"#routeTree.gen": "./src/routeTree.gen.ts",
+		"#routes/*": "./src/routes/*",
+		"#scheduled": "./src/scheduled.ts",
+		"#workflows/*": "./src/workflows/*.ts"
+	},
 	"scripts": {
 		"build": "vp run task:build",
 		"cf-typegen": "vp run task:cf-typegen",

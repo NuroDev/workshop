@@ -4,7 +4,8 @@ import {
 	GatewayOpcodes,
 } from 'discord-api-types/v10';
 import { z } from 'zod';
-import { StatusEnum, UnixTimestampSchema } from '~/schemas/utils';
+
+import { StatusEnum, UnixTimestampSchema } from '#schemas/utils';
 
 export const CustomStatusEmojiSchema = z.object({
 	animated: z.boolean(),

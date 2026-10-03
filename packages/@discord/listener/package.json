@@ -6,6 +6,12 @@
 		"dist"
 	],
 	"type": "module",
+	"imports": {
+		"#listener": "./src/listener.ts",
+		"#schemas/*": "./src/schemas/*.ts",
+		"#utils/*": "./src/utils/*.ts",
+		"#websockets": "./src/websockets.ts"
+	},
 	"exports": {
 		".": "./dist/index.mjs",
 		"./listener": "./dist/listener.mjs",

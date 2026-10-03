@@ -6,15 +6,16 @@ import {
 	useRouterState,
 } from '@tanstack/react-router';
 import { useState, type JSX } from 'react';
-import HomeIcon from '~/assets/icons/home.svg?react';
-import LeafIcon from '~/assets/icons/leaf.svg?react';
-import LogOutIcon from '~/assets/icons/logout.svg?react';
-import MenuIcon from '~/assets/icons/menu.svg?react';
-import SettingsIcon from '~/assets/icons/settings.svg?react';
-import XIcon from '~/assets/icons/x.svg?react';
-import { UserMenu } from '~/components/layout/user-menu';
-import { Button } from '~/components/ui/button';
-import { signOut, useSession } from '~/lib/auth/client';
+
+import HomeIcon from '#assets/icons/home.svg?react';
+import LeafIcon from '#assets/icons/leaf.svg?react';
+import LogOutIcon from '#assets/icons/logout.svg?react';
+import MenuIcon from '#assets/icons/menu.svg?react';
+import SettingsIcon from '#assets/icons/settings.svg?react';
+import XIcon from '#assets/icons/x.svg?react';
+import { UserMenu } from '#components/layout/user-menu';
+import { Button } from '#components/ui/button';
+import { signOut, useSession } from '#lib/auth/client';
 
 /**
  * Top navigation bar with responsive desktop links and a collapsible mobile menu.

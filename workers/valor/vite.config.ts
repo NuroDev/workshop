@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
@@ -34,14 +32,6 @@ export default defineConfig({
 
 		return [cloudflare()];
 	}),
-	resolve: {
-		alias: {
-			...(process.env.VITEST
-				? { '@': fileURLToPath(new URL('./tests', import.meta.url)) }
-				: {}),
-			'~': fileURLToPath(new URL('./src', import.meta.url)),
-		},
-	},
 	run: {
 		tasks: {
 			'task:build': {
