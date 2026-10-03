@@ -50,7 +50,6 @@ All workspaces are private and never published; scopes are organisational only.
 | `packages/@vlr-gg/vlr-client` | Typed VLR.gg HTTP transport                                          |
 | `packages/@workers/utils`     | Shared Cloudflare Worker scheduling utilities                        |
 | `workers/foundation`          | TanStack Start authentication and account-management app             |
-| `workers/ios-app-landing`     | Astro marketing site template for iOS apps                           |
 | `workers/pds`                 | Single-user AT Protocol PDS                                          |
 | `workers/secretary`           | Scheduled careers assistant                                          |
 | `workers/site`                | Personal Astro site with Discord presence and meteor Durable Objects |
