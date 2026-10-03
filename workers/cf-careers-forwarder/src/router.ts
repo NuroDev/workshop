@@ -25,7 +25,7 @@ export const app = new Hono<{ Bindings: Env }>()
 			(result, c) => {
 				if (!result.success) {
 					console.warn(
-						'[secretary] Rejected interaction: missing or malformed signature headers',
+						'[cf-careers-forwarder] Rejected interaction: missing or malformed signature headers',
 					);
 					return c.json(
 						{ error: 'missing or malformed signature headers' },
@@ -49,7 +49,7 @@ export const app = new Hono<{ Bindings: Env }>()
 			});
 			if (!verified) {
 				console.warn(
-					'[secretary] Rejected interaction: signature verification failed',
+					'[cf-careers-forwarder] Rejected interaction: signature verification failed',
 					{ timestamp },
 				);
 				return c.json(
@@ -77,13 +77,13 @@ export const app = new Hono<{ Bindings: Env }>()
 
 					await saveIds(c.env.CAREERS_STATE, IGNORED_KEY, ignored);
 
-					console.info('[secretary] Job ignored by user', { jobId });
+					console.info('[cf-careers-forwarder] Job ignored by user', { jobId });
 
 					return c.json(buildIgnoredResponse(interaction));
 				}
 			}
 
-			console.warn('[secretary] Unhandled interaction', {
+			console.warn('[cf-careers-forwarder] Unhandled interaction', {
 				customId: interaction.data?.custom_id,
 				type: interaction.type,
 			});

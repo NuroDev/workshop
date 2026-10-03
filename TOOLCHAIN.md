@@ -72,7 +72,7 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 - Vite+ bundles `vitest@5.0.1`; `@vitest/coverage-v8` is pinned to the same version, following the [Vitest ecosystem migration rules](https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages).
 - Test code imports `vite-plus/test`. Test tasks have no build dependencies and consume workspace libraries through their built package exports. Run `pnpm build` before `pnpm test`, locally and in CI.
 - Cloudflare integrations retain a direct `vitest` dependency to satisfy their peer requirements.
-- The root `test.projects` includes every JavaScript workspace with tests, including Result Fetch and Secretary.
+- The root `test.projects` includes every JavaScript workspace with tests, including Result Fetch and CF Careers Forwarder.
 - Every workspace uses `vite.config.ts` for tasks and tests. Cloudflare Worker apps select test plugins, bindings, and migrations with `process.env.VITEST`; production plugins run otherwise. `lazyPlugins` skips plugin creation while Vite+ reads task, lint, or format configuration.
 - `@cloudflare/vitest-plugin` runs Worker tests in Miniflare; package and Astro utility tests use Node where appropriate.
 - HTTP mocking uses MSW. Tests live in `__tests__/` and use `*.test.ts` filenames.
