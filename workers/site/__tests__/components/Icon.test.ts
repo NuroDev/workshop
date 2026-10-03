@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import { describe, expect, it } from 'vitest';
-import { getContentIconName, ICON_PATHS } from '~/components/Icon';
+import { describe, expect, it } from 'vite-plus/test';
+
+import { getContentIconName, ICON_PATHS } from '#components/Icon';
 
 describe('Nucleo icons', () => {
 	it('has an SVG file for every supported icon', async () => {

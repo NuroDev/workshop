@@ -1,7 +1,8 @@
 import { safeFetch } from '@result/fetch';
 import { matchError } from 'better-result';
 import { z } from 'zod';
-import type { GreenhouseJob } from '~/lib/greenhouse';
+
+import type { GreenhouseJob } from '#lib/greenhouse';
 
 const DISCORD_API = 'https://discord.com/api/v10';
 

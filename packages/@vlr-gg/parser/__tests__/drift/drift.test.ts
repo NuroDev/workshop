@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { PAGE_MANIFESTS } from './selectors';
 import { assertSelectorsPresent, fetchPage, isOnline } from './utils';

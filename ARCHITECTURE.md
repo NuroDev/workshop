@@ -11,7 +11,7 @@ workshop/
 ├── STYLE_GUIDE.md            Coding conventions
 ├── TOOLCHAIN.md              Build, test, and deployment tools
 ├── crates/                  Rust crates (Cargo workspace members)
-├── packages/                Shared TypeScript libraries (built with tsdown)
+├── packages/                Shared TypeScript libraries (built with Vite+ Pack)
 │   ├── @discord/*           Discord integrations
 │   ├── @result/*            `better-result`-flavoured utilities
 │   ├── @vlr-gg/*             VALORANT esports libraries
@@ -20,9 +20,9 @@ workshop/
 ├── patches/                 pnpm patch files (when present)
 ├── package.json             Root scripts + dev dependencies
 ├── pnpm-workspace.yaml      Workspace globs + dependency catalog
-├── turbo.json               Turborepo pipeline
+├── vite.config.ts           Vite+ tasks, lint, format, and test configuration
 ├── tsconfig.json            Base TS config inherited by workspaces
-└── vitest.config.ts         Root Vitest config
+└── pnpm-lock.yaml           Dependency lockfile
 ```
 
 ## Workspaces
@@ -60,15 +60,15 @@ All workspaces are private and never published; scopes are organisational only.
 
 - `workers/` contains deployable Cloudflare applications.
 - `packages/` contains shared TypeScript libraries consumed through workspace package names, never cross-workspace relative imports.
-- `crates/` contains Rust workspace members exposed to pnpm through package scripts.
-- Turborepo runs dependency builds before consumers and coordinates repository-wide checks.
+- `crates/` contains Rust workspace members exposed to Vite+ through run tasks.
+- Vite+ runs dependency builds before consumers and coordinates repository-wide checks.
 
 ## Per-workspace conventions
 
 Every package and worker has:
 
 - Its own `package.json`, `tsconfig.json`, and `AGENTS.md`
-- `~/` path alias mapped to `./src/` via per-workspace `tsconfig.json`
+- Directory aliases such as `#components/*` mapped to `./src/components/*` through its package.json `imports` field
 - An `__tests__/` folder for `*.test.ts` files
 
 Workers additionally have:

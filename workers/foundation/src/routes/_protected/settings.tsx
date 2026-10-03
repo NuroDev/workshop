@@ -1,30 +1,31 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { cn } from 'cnfast';
 import type { JSX, ReactNode } from 'react';
-import { listPasskeys, listSessions } from '~/actions/auth.action';
-import { listRecentExports } from '~/actions/data-export.action';
-import ColorPaletteIcon from '~/assets/icons/color-palette.svg?react';
-import LockIcon from '~/assets/icons/lock.svg?react';
-import UserIcon from '~/assets/icons/user.svg?react';
-import WrenchIcon from '~/assets/icons/wrench.svg?react';
-import { PasskeyButton } from '~/components/auth/passkey-button';
-import { AccentColorPicker } from '~/components/settings/accent-color-picker';
+
+import { listPasskeys, listSessions } from '#actions/auth.action';
+import { listRecentExports } from '#actions/data-export.action';
+import ColorPaletteIcon from '#assets/icons/color-palette.svg?react';
+import LockIcon from '#assets/icons/lock.svg?react';
+import UserIcon from '#assets/icons/user.svg?react';
+import WrenchIcon from '#assets/icons/wrench.svg?react';
+import { PasskeyButton } from '#components/auth/passkey-button';
+import { AccentColorPicker } from '#components/settings/accent-color-picker';
 import {
 	AvatarButtons,
 	AvatarImage,
 	AvatarUpload,
-} from '~/components/settings/avatar-upload';
-import { DataExportButton } from '~/components/settings/data-export-button';
-import { DeleteAccountButton } from '~/components/settings/delete-account-button';
-import { PasskeyList } from '~/components/settings/passkey-list';
-import { ProfileEditor } from '~/components/settings/profile-editor';
-import { SessionList } from '~/components/settings/session-list';
-import { ThemeSwitcher } from '~/components/settings/theme-switcher';
+} from '#components/settings/avatar-upload';
+import { DataExportButton } from '#components/settings/data-export-button';
+import { DeleteAccountButton } from '#components/settings/delete-account-button';
+import { PasskeyList } from '#components/settings/passkey-list';
+import { ProfileEditor } from '#components/settings/profile-editor';
+import { SessionList } from '#components/settings/session-list';
+import { ThemeSwitcher } from '#components/settings/theme-switcher';
 import {
 	TwoFactorActions,
 	TwoFactorDescription,
 	TwoFactorSettings,
-} from '~/components/settings/two-factor-settings';
+} from '#components/settings/two-factor-settings';
 
 export const Route = createFileRoute('/_protected/settings')({
 	component: SettingsPage,

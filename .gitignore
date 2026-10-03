@@ -150,9 +150,6 @@ vite.config.ts.timestamp-*
 # Cloudflare
 .cloudflare/
 
-# Turborepo cache
-.turbo/
-
 # Tanstack Start
 routeTree.gen.ts
 
@@ -168,3 +165,4 @@ target/
 
 # pnpm
 .pnpm-store
+.vitest/

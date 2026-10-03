@@ -1,11 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
 import { z } from 'zod/mini';
-import { PasskeyButton } from '~/components/auth/passkey-button';
-import { Button } from '~/components/ui/button';
-import { useAppForm } from '~/components/ui/form';
-import { toast } from '~/components/ui/toast';
-import { signIn } from '~/lib/auth/client';
+
+import { PasskeyButton } from '#components/auth/passkey-button';
+import { Button } from '#components/ui/button';
+import { useAppForm } from '#components/ui/form';
+import { toast } from '#components/ui/toast';
+import { signIn } from '#lib/auth/client';
 
 const PasswordSchema = z.string().check(z.minLength(1, 'Password is required'));
 

@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
-import { InputField } from '~/components/ui/input';
+
+import { InputField } from '#components/ui/input';
 
 interface OtpFieldInputProps {
 	autoFocus?: boolean;

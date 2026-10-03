@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
-import { getImageMetadata } from '~/utils/spotify';
+import { describe, expect, it } from 'vite-plus/test';
+
+import { getImageMetadata } from '#utils/spotify';
 
 import { server } from '../mocks/server';
 

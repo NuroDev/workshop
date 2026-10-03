@@ -2,16 +2,16 @@
 import { getCollection } from 'astro:content';
 import { env } from 'cloudflare:workers';
 
-import { Building } from '~/components/Widgets/Building';
-import { filterPosts } from '~/utils/content';
-import { Music } from '~/components/Widgets/Music';
-import Document from '~/layouts/Document.astro';
-import Footer from '~/components/Footer.astro';
-import Head from '~/components/Head.astro';
-import Hero from '~/components/Hero.astro';
-import List from '~/components/Widgets/List.astro';
-import Timeline from '~/components/Widgets/Timeline.astro';
-import { fetchPresenceData } from '~/utils/dora';
+import { Building } from '#components/Widgets/Building';
+import { filterPosts } from '#utils/content';
+import { Music } from '#components/Widgets/Music';
+import Document from '#layouts/Document.astro';
+import Footer from '#components/Footer.astro';
+import Head from '#components/Head.astro';
+import Hero from '#components/Hero.astro';
+import List from '#components/Widgets/List.astro';
+import Timeline from '#components/Widgets/Timeline.astro';
+import { fetchPresenceData } from '#utils/dora';
 
 export const prerender = false;
 

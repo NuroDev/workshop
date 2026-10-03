@@ -1,7 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
 import { Link, createRouter as createTanStackRouter } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { routeTree } from '~/routeTree.gen';
+
+import { routeTree } from '#routeTree.gen';
 
 function DefaultNotFound(): JSX.Element {
 	return (

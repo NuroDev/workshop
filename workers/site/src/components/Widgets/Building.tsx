@@ -1,9 +1,10 @@
 import type { DoraPresenceData } from '@discord/listener';
 import type { JSX } from 'astro/jsx-runtime';
-import { Card } from '~/components/Card';
-import { Icon } from '~/components/Icon';
-import { WidgetIcon } from '~/components/WidgetIcon';
-import { useDora } from '~/hooks/dora';
+
+import { Card } from '#components/Card';
+import { Icon } from '#components/Icon';
+import { WidgetIcon } from '#components/WidgetIcon';
+import { useDora } from '#hooks/dora';
 
 interface BuildingProps {
 	initial?: DoraPresenceData | null;

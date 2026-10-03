@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { type DrizzleD1Database, drizzle } from 'drizzle-orm/d1';
-import * as schema from '~/db/schema';
+
+import * as schema from '#db/schema/index';
 
 /**
  * Creates a Drizzle instance bound to the test D1 database.

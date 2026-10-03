@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { ID_PREFIXES } from '~/lib/id-prefixes';
+import { describe, expect, it } from 'vite-plus/test';
+
+import { ID_PREFIXES } from '#lib/id-prefixes';
 
 describe('ID_PREFIXES', () => {
 	it('exposes a stable short prefix for every model', () => {

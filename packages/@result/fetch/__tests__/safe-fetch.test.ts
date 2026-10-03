@@ -1,6 +1,7 @@
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { z } from 'zod';
+
 import {
 	AbortError,
 	HttpError,
@@ -9,7 +10,7 @@ import {
 	TimeoutError,
 	ValidationError,
 	safeFetch,
-} from '~/index';
+} from '#index';
 
 import { server } from './mocks/server';
 

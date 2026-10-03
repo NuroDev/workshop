@@ -1,0 +1,59 @@
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+	pack: {
+		clean: false,
+		dts: true,
+		entry: {
+			constants: 'src/constants.ts',
+			index: 'src/index.ts',
+		},
+		format: 'esm',
+	},
+	run: {
+		tasks: {
+			'task:build': {
+				command: 'vp pack',
+				dependsOn: [
+					{
+						from: ['dependencies', 'devDependencies'],
+						task: 'task:build',
+					},
+				],
+			},
+			'task:dev': {
+				cache: false,
+				command: 'vp pack --watch --no-clean',
+				dependsOn: [
+					{
+						from: ['dependencies', 'devDependencies'],
+						task: 'task:build',
+					},
+				],
+			},
+			'task:test': {
+				command: 'vp test run',
+			},
+			'task:test:coverage': {
+				command: 'vp test run --coverage',
+			},
+			'task:typecheck': {
+				command: 'tsc --noEmit',
+				dependsOn: [
+					{
+						from: ['dependencies', 'devDependencies'],
+						task: 'task:build',
+					},
+				],
+			},
+		},
+	},
+	test: {
+		coverage: {
+			include: ['src/**/*.ts'],
+			provider: 'v8',
+		},
+		include: ['__tests__/**/*.test.ts'],
+		name: '@vlr-gg/vlr-client',
+	},
+});

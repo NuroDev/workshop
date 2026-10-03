@@ -4,7 +4,7 @@ Coding conventions for the workshop monorepo. Global agent instructions apply by
 
 ## Formatting (oxfmt)
 
-Configured in `.oxfmtrc.json` at the repo root.
+Configured in the root `vite.config.ts` under `fmt`, run through Vite+.
 
 - **Indentation**: tabs, width 4
 - **Quotes**: single (`'`); JSX also single
@@ -16,13 +16,12 @@ Configured in `.oxfmtrc.json` at the repo root.
 - **Print width**: 90
 - **Single attribute per line**: true (JSX)
 - **Sort imports**: `builtin → external → [internal, subpath] → [parent, sibling, index] → unknown`, with newlines between groups, alphabetical
-- **Internal pattern**: `~/*`, `@/*`
 - **Sort `package.json`**: yes
 - **Sort Tailwind classes** in `clsx`, `cn`, `cva`, `tw`
 
 ## Linting (oxlint)
 
-Configured in `.oxlintrc.json` at the repo root.
+Configured in the root `vite.config.ts` under `lint`, run through Vite+.
 
 Notable rules:
 
@@ -50,9 +49,9 @@ Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 
 - `strict` mode is on, plus `noUncheckedIndexedAccess` and `isolatedModules` (root `tsconfig.json`)
 - **Module resolution**: `bundler`
-- **No `any`** — prefer `unknown` and narrow
-- **Path alias**: `~/` → `./src/` (configured per-workspace)
-- **`@total-typescript/ts-reset`** is loaded via `types` — be aware of its overrides (e.g. stricter `Array.includes`, no `any` from `JSON.parse`)
+- **No `any`**: prefer `unknown` and narrow
+- **Local imports**: Directory aliases such as `#components/` and `#lib/` through each workspace's `package.json` `imports` field; omit TS/TSX extensions when the map supplies them, keep Astro and asset extensions
+- **`@total-typescript/ts-reset`** is loaded via `types`: be aware of its overrides (e.g. stricter `Array.includes`, no `any` from `JSON.parse`)
 
 ## Preferred libraries
 
@@ -63,7 +62,7 @@ Pinned in the root `package.json` catalog so versions stay aligned across worksp
 | Coverage                   | `@vitest/coverage-v8`                                                                  |
 | HTTP framework             | `hono` (`@hono/zod-openapi` for OpenAPI, `@hono/zod-validator` for request validation) |
 | HTTP mocking               | `msw`                                                                                  |
-| Library build              | `tsdown`                                                                               |
+| Library build              | Vite+ Pack                                                                             |
 | ORM                        | `drizzle-orm` + `drizzle-kit`                                                          |
 | Result/error handling      | `better-result`                                                                        |
 | Schema validation          | `zod`                                                                                  |
@@ -81,7 +80,7 @@ When you need a new shared dep, add it to the catalog rather than pinning a per-
 - **Async functions**: prefer returning a `Result` from `better-result` over throwing
 - **Early returns**: prefer over nested conditionals
 - **Const over let**: always
-- **Imports**: use the `~/` alias inside a workspace; never reach across workspaces with relative paths
+- **Imports**: use directory package aliases inside a workspace and package names across workspaces
 - **Sorted keys**: object keys alphabetical where practical (lint rule `sort-keys: warn`); `package.json` uses its preferred ordering
 
 ## Comments & docs
@@ -93,6 +92,6 @@ When you need a new shared dep, add it to the catalog rather than pinning a per-
 ## Don'ts
 
 - No `any`, no `console.log` in production paths, no callback nesting beyond two levels
-- No `rm -rf` — use `trash`
+- No `rm -rf`: use `trash`
 - Don't bypass `--no-verify` on git hooks
 - Don't add a dependency without a clear reason; prefer the catalog

@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { IGNORED_KEY } from '../src/lib/state';
 import { app } from '../src/router';
