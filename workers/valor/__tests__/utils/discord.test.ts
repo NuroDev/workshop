@@ -1,6 +1,6 @@
 import type { ParsedMatch as Match, ParsedMatchMap } from '@vlr-gg/parser/types';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
 	buildLiveScoreboardEmbed,
 	buildMapCompleteEmbed,

@@ -1,7 +1,7 @@
 import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { IGNORED_KEY, SEEN_KEY } from '../../src/lib/state';
 import { greenhouseJobsFixture } from '../fixtures/greenhouse-jobs';

@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { createTask, ScheduleController } from '~/schedule-controller';
 
 function createController(cron: string): ScheduledController {

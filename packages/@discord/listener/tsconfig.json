@@ -6,5 +6,5 @@
 		},
 		"types": ["@cloudflare/workers-types"]
 	},
-	"include": ["src", "__tests__"]
+	"include": ["__tests__", "src", "vite.config.ts"]
 }

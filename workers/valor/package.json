@@ -4,15 +4,15 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "vite build",
-		"cf-typegen": "cf workers types",
-		"deploy": "cf deploy",
-		"deploy:preview": "cf previews deploy",
-		"dev": "vite dev",
-		"preview": "vite preview",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"typecheck": "tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json"
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"test": "vp run task:test",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
 		"@result/fetch": "workspace:*",
@@ -28,6 +28,7 @@
 		"msw": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
+		"vite-plus": "catalog:",
 		"vitest": "catalog:"
 	}
 }

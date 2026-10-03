@@ -1,5 +1,5 @@
 import type { Result } from 'better-result';
-import { describe, expectTypeOf, it } from 'vitest';
+import { describe, expectTypeOf, it } from 'vite-plus/test';
 import { z } from 'zod';
 import type {
 	AbortError,

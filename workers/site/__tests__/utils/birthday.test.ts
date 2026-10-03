@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { BIRTHDAY } from '~/constants';
 import { type BirthdayDate, isBirthday } from '~/utils/birthday';
 
