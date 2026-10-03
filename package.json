@@ -4,7 +4,6 @@
 	"scripts": {
 		"build": "vp run -r --concurrency-limit 10 task:build",
 		"build:foundation": "vp run --filter '@workers/foundation' task:build",
-		"build:ios-app-landing": "vp run --filter '@workers/ios-app-landing' task:build",
 		"build:pds": "vp run --filter '@workers/pds' task:build",
 		"build:rust": "vp run --filter '@crates/*' task:build",
 		"build:secretary": "vp run --filter '@workers/secretary' task:build",
@@ -13,7 +12,6 @@
 		"cf-typegen": "vp run -r task:cf-typegen",
 		"check": "vp run repo:check",
 		"deploy:foundation": "vp run @workers/foundation#task:deploy",
-		"deploy:ios-app-landing": "vp run @workers/ios-app-landing#task:deploy",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
 		"deploy:secretary": "vp run @workers/secretary#task:deploy",
 		"deploy:site": "vp run @workers/site#task:deploy",
@@ -22,7 +20,6 @@
 		"format": "vp run repo:format",
 		"lint": "vp run repo:lint",
 		"preview:foundation": "vp run @workers/foundation#task:deploy:preview",
-		"preview:ios-app-landing": "vp run @workers/ios-app-landing#task:deploy:preview",
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
 		"preview:secretary": "vp run @workers/secretary#task:deploy:preview",
 		"preview:site": "vp run @workers/site#task:deploy:preview",
