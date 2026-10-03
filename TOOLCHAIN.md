@@ -93,7 +93,15 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 - **Local secrets**: `.env` (templated by `.env.example`)
 - **Deploy**: per-worker via `pnpm --filter @workers/<name> deploy` (root scripts: `deploy:<worker>`)
 
-`cf deploy` and `cf previews deploy` build automatically. In Cloudflare Workers Builds, append `--prebuilt --mode production` to the production deploy command (for example, `pnpm run deploy:pds --prebuilt --mode production`) to reuse the preceding build. The mode must match the recorded Build Output mode. Preview deployments let `cf` create a preview build; a production build cannot be uploaded as a preview with `--prebuilt`. See [Cloudflare’s prebuilt and preview deployment requirements](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build).
+`cf deploy` and `cf previews deploy` build automatically, and the current CLI delegates Vite projects to `vite build` rather than `vp build`. Use the preceding workspace build instead by configuring Workers Builds commands like this (replace `pds` with the Worker name):
+
+| Setting         | Command                                             |
+| --------------- | --------------------------------------------------- |
+| Build command   | `pnpm run build:pds`                                |
+| Deploy command  | `pnpm run deploy:pds --prebuilt --mode production`  |
+| Preview command | `pnpm run preview:pds --prebuilt --mode production` |
+
+Set the build variable `CLOUDFLARE_PREVIEW_BUILD=true` on the **preview trigger only**. Leave it unset for production. Worker build tasks include this variable in `cache.env`, so it reaches the build process and production and preview outputs are cached separately. Preview output uses the preview bindings from `cloudflare.config.ts`; a production build cannot be uploaded as a preview. The deploy mode must match the recorded Build Output mode. See [Cloudflare’s prebuilt and preview requirements](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build), [per-trigger build variables](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#manage-build-environment-variables), and [Vite+ task environment inputs](https://viteplus.dev/config/run#cacheenv).
 
 ## Vite plugin: `@cloudflare/vite-plugin`
 

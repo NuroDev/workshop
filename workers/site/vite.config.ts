@@ -22,6 +22,7 @@ export default defineConfig({
 		tasks: {
 			'task:build': {
 				cache: {
+					env: ['CLOUDFLARE_PREVIEW_BUILD'],
 					input: [
 						{ auto: true },
 						'!.astro/**',
