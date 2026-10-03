@@ -1,11 +1,12 @@
 import { useRouter } from '@tanstack/react-router';
 import { type ChangeEvent, type JSX, useEffect, useRef, useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { Dialog, DialogClose } from '~/components/ui/dialog';
-import { HoldButton } from '~/components/ui/hold-button';
-import { InputField } from '~/components/ui/input';
-import { toast } from '~/components/ui/toast';
-import { authClient, deleteUser } from '~/lib/auth/client';
+
+import { Button } from '#components/ui/button';
+import { Dialog, DialogClose } from '#components/ui/dialog';
+import { HoldButton } from '#components/ui/hold-button';
+import { InputField } from '#components/ui/input';
+import { toast } from '#components/ui/toast';
+import { authClient, deleteUser } from '#lib/auth/client';
 
 const CONFIRM_PHRASE = 'DELETE';
 

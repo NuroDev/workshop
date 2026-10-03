@@ -68,7 +68,7 @@ All workspaces are private and never published; scopes are organisational only.
 Every package and worker has:
 
 - Its own `package.json`, `tsconfig.json`, and `AGENTS.md`
-- `~/` path alias mapped to `./src/` via per-workspace `tsconfig.json`
+- Directory aliases such as `#components/*` mapped to `./src/components/*` through its package.json `imports` field
 - An `__tests__/` folder for `*.test.ts` files
 
 Workers additionally have:

@@ -2,15 +2,16 @@ import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vite-plus/test';
-import * as schema from '~/db/schema';
+
+import * as schema from '#db/schema/index';
 import {
 	buildExportZip,
 	buildR2KeyForExport,
 	gatherUserData,
 	signDownloadToken,
 	verifyDownloadToken,
-} from '~/lib/data-export';
-import { ID_PREFIXES } from '~/lib/id-prefixes';
+} from '#lib/data-export';
+import { ID_PREFIXES } from '#lib/id-prefixes';
 
 import { getTestDb, seedTestUser } from './helpers';
 

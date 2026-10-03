@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
@@ -11,11 +9,6 @@ export default defineConfig({
 		},
 		exports: true,
 		format: 'esm',
-	},
-	resolve: {
-		alias: {
-			'~': fileURLToPath(new URL('./src', import.meta.url)),
-		},
 	},
 	run: {
 		tasks: {

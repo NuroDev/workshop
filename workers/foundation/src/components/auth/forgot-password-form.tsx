@@ -1,8 +1,9 @@
 import { type JSX, type SubmitEvent, useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { InputField } from '~/components/ui/input';
-import { toast } from '~/components/ui/toast';
-import { authClient } from '~/lib/auth/client';
+
+import { Button } from '#components/ui/button';
+import { InputField } from '#components/ui/input';
+import { toast } from '#components/ui/toast';
+import { authClient } from '#lib/auth/client';
 
 /**
  * Form that requests a password-reset email for the entered address.

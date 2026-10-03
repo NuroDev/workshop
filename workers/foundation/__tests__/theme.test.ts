@@ -1,11 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
 import { z } from 'zod';
-import * as schema from '~/db/schema';
+
+import * as schema from '#db/schema/index';
 
 import { getTestDb, seedTestUser } from './helpers';
 
-// Duplicate the schema here to avoid importing ~/lib/theme which pulls in
+// Duplicate the schema here to avoid importing #lib/theme.ts which pulls in
 // @tanstack/react-start server functions that can't resolve in test runtime.
 const ThemeSchema = z.enum(['system', 'light', 'dark']);
 

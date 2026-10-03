@@ -5,13 +5,14 @@ import { twoFactor } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from 'cloudflare:workers';
 import { nanoid } from 'nanoid';
-import { db } from '~/db';
-import { ChangeEmail } from '~/emails/change-email';
-import { PasswordResetEmail } from '~/emails/password-reset';
-import { VerifyEmail } from '~/emails/verify-email';
-import { sendEmail } from '~/lib/email';
-import { ID_PREFIXES } from '~/lib/id-prefixes';
-import { deleteUserAvatars, deleteUserDataExports } from '~/lib/storage';
+
+import { db } from '#db/index';
+import { ChangeEmail } from '#emails/change-email';
+import { PasswordResetEmail } from '#emails/password-reset';
+import { VerifyEmail } from '#emails/verify-email';
+import { sendEmail } from '#lib/email';
+import { ID_PREFIXES } from '#lib/id-prefixes';
+import { deleteUserAvatars, deleteUserDataExports } from '#lib/storage';
 
 /* oxlint-disable explicit-function-return-type -- return type must stay inferred to preserve plugin-contributed endpoint types */
 /**

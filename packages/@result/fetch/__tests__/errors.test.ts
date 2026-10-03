@@ -1,5 +1,6 @@
 import { matchError } from 'better-result';
 import { describe, expect, it } from 'vite-plus/test';
+
 import {
 	AbortError,
 	HttpError,
@@ -8,7 +9,7 @@ import {
 	TimeoutError,
 	ValidationError,
 	type FetchError,
-} from '~/index';
+} from '#index';
 
 describe('tagged errors', () => {
 	it('NetworkError carries a derived message and cause', () => {

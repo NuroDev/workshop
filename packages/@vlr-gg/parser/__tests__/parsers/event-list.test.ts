@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { parseEvents } from '~/parsers/events';
-import type { ParsedEventsItem } from '~/types/events';
+
+import { parseEvents } from '#parsers/events';
+import type { ParsedEventsItem } from '#types/events';
 
 import EVENT_LIST_HTML from '../fixtures/html/event-list.html?raw';
 

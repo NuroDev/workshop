@@ -4,7 +4,7 @@
 - Configure discovery through the `MATCH_DISCOVERY` Workflow schedule and pass only JSON-serializable values across steps.
 - Keep Workflow step IDs unique per polling iteration.
 - Treat VLR's `data-utc-ts` as US Eastern time and propagate parser/client `Result` errors into Workflow retries.
-- Use relative imports in tests because the `@/*` alias points at the wrong directory; the `~/*` source alias works.
+- Use directory package imports such as `#utils/` and `#workflows/` within the workspace, including tests.
 - Keep `DISCORD_WEBHOOK_URL` in Cloudflare secrets.
 - Run `pnpm --filter @workers/valor typecheck` and `test` after changes.
 

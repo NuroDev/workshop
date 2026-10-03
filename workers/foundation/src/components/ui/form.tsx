@@ -1,6 +1,7 @@
 import { createFormHook, createFormHookContexts } from '@tanstack/react-form';
 import type { JSX } from 'react';
-import { InputField, type InputFieldProps } from '~/components/ui/input';
+
+import { InputField, type InputFieldProps } from '#components/ui/input';
 
 const { fieldContext, formContext, useFieldContext } = createFormHookContexts();
 

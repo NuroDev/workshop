@@ -2,8 +2,9 @@ import { createServerFn } from '@tanstack/react-start';
 import { getCookie, setCookie } from '@tanstack/react-start/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { getSession } from '~/actions/auth.action';
-import { db } from '~/db';
+
+import { getSession } from '#actions/auth.action';
+import { db } from '#db/index';
 
 const ACCENT_COLOR_COOKIE = 'accent-color';
 const THEME_COOKIE = 'theme';

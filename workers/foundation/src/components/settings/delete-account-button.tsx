@@ -1,6 +1,7 @@
 import { type JSX, useState } from 'react';
-import TrashIcon from '~/assets/icons/trash.svg?react';
-import { Button } from '~/components/ui/button';
+
+import TrashIcon from '#assets/icons/trash.svg?react';
+import { Button } from '#components/ui/button';
 
 import { DeleteAccountDialog } from './delete-account-dialog';
 

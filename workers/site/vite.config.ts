@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { defineConfig } from 'vite-plus';
 
 /**
@@ -13,11 +11,6 @@ import { defineConfig } from 'vite-plus';
  * we run tests in a plain Node environment and cover only runtime-agnostic utilities.
  */
 export default defineConfig({
-	resolve: {
-		alias: {
-			'~': fileURLToPath(new URL('./src', import.meta.url)),
-		},
-	},
 	run: {
 		tasks: {
 			'task:build': {

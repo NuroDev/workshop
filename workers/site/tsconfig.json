@@ -2,9 +2,6 @@
 	"compilerOptions": {
 		"jsx": "react-jsx",
 		"jsxImportSource": "preact",
-		"paths": {
-			"~/*": ["./src/*"]
-		},
 		"types": ["@total-typescript/ts-reset"]
 	},
 	"extends": ["astro/tsconfigs/strictest", "../../tsconfig.json"]

@@ -1,6 +1,7 @@
 import type { Element } from 'domhandler';
 import { parseDocument } from 'htmlparser2';
 import { describe, expect, it } from 'vite-plus/test';
+
 import {
 	extractIdFromUrl,
 	extractSlugFromUrl,
@@ -12,7 +13,7 @@ import {
 	parseNumber,
 	querySelector,
 	querySelectorAll,
-} from '~/utils/dom';
+} from '#utils/dom';
 
 describe('parseHtml', () => {
 	it('should return a document with children', () => {

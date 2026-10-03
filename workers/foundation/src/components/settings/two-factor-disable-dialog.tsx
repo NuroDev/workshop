@@ -1,9 +1,10 @@
 import { type JSX, type SubmitEvent, useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { Dialog, DialogClose } from '~/components/ui/dialog';
-import { InputField } from '~/components/ui/input';
-import { toast } from '~/components/ui/toast';
-import { twoFactorActions } from '~/lib/auth/client';
+
+import { Button } from '#components/ui/button';
+import { Dialog, DialogClose } from '#components/ui/dialog';
+import { InputField } from '#components/ui/input';
+import { toast } from '#components/ui/toast';
+import { twoFactorActions } from '#lib/auth/client';
 
 interface TwoFactorDisableDialogProps {
 	onOpenChange: (open: boolean) => void;

@@ -2,17 +2,18 @@ import {
 	GatewayDispatchEvents,
 	type GatewayDispatchPayload,
 } from 'discord-api-types/v10';
-import { DiscordGatewayListener } from '~/listener';
-import type { DoraPresenceData, DoraUser } from '~/schemas/dora';
-import { ListenerDispatchType, RawWebsocketPayloadSchema } from '~/schemas/websocket';
-import { log } from '~/utils/log';
+
+import { DiscordGatewayListener } from '#listener';
+import type { DoraPresenceData, DoraUser } from '#schemas/dora';
+import { ListenerDispatchType, RawWebsocketPayloadSchema } from '#schemas/websocket';
+import { log } from '#utils/log';
 import {
 	transformGuildMemberUpdateToDoraUser,
 	transformPresenceUpdateToDora,
-} from '~/utils/transformers';
-import { ListenerOpCodes, type ListenerPayload } from '~/websockets';
+} from '#utils/transformers';
+import { ListenerOpCodes, type ListenerPayload } from '#websockets';
 
-export type { DoraPresenceData } from '~/schemas/dora';
+export type { DoraPresenceData } from '#schemas/dora';
 
 const STORAGE_KEY_PREFIX = 'presence:dora:';
 

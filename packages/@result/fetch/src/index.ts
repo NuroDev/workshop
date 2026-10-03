@@ -7,11 +7,11 @@ export {
 	ValidationError,
 	type BodyFormat,
 	type FetchError,
-} from '~/errors';
+} from '#errors';
 export {
 	safeFetch,
 	type BodyFormatReturnType,
 	type FetchErrorFor,
 	type FetchSuccess,
 	type SafeFetchOptions,
-} from '~/safe-fetch';
+} from '#safe-fetch';

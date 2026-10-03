@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
-import * as schema from '~/db/schema';
+
+import * as schema from '#db/schema/index';
 
 import { getTestDb, seedTestUser } from './helpers';
 

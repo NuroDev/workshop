@@ -3,6 +3,20 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#assets/*": "./src/assets/*",
+		"#components/*": "./src/components/*.tsx",
+		"#components/*.astro": "./src/components/*.astro",
+		"#constants": "./src/constants.ts",
+		"#content/*": "./src/content/*",
+		"#durable-objects/*": "./src/durable-objects/*.ts",
+		"#hooks/*": "./src/hooks/*.ts",
+		"#layouts/*": "./src/layouts/*",
+		"#pages/*": "./src/pages/*",
+		"#styles/*": "./src/styles/*",
+		"#types/*": "./src/types/*.ts",
+		"#utils/*": "./src/utils/*.ts"
+	},
 	"scripts": {
 		"astro": "astro",
 		"build": "vp run task:build",
