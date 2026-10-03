@@ -1,5 +1,7 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
+import * as entrypoint from './src/index' with { type: 'cf-worker' };
+
 const WORKER_NAME = 'pds';
 const ROOT_DOMAIN = 'nuro.dev';
 const HOSTNAME = `nuro.${WORKER_NAME}.${ROOT_DOMAIN}`;
@@ -10,7 +12,7 @@ export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
 		domains: ctx.isPreview ? [] : [HOSTNAME],
-		entrypoint: 'src/index.ts',
+		entrypoint,
 		env: {
 			ACCOUNT: bindings.durableObject({
 				exportName: 'AccountDurableObject',

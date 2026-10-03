@@ -1,11 +1,13 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
+import * as entrypoint from './src/index' with { type: 'cf-worker' };
+
 const WORKER_NAME = 'secretary';
 
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
-		entrypoint: 'src/index.ts',
+		entrypoint,
 		env: {
 			CAREERS_STATE: bindings.kv({
 				id: ctx.isPreview
