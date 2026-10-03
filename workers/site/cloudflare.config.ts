@@ -1,12 +1,14 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
+import * as entrypoint from './src/worker' with { type: 'cf-worker' };
+
 const WORKER_NAME = 'site';
 
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
 		domains: ctx.isPreview ? [] : ['nuro.dev'],
-		entrypoint: './src/worker.ts',
+		entrypoint,
 		env: {
 			DISCORD_USER_ID: bindings.text('84300695947218944'),
 			DORA: bindings.durableObject({

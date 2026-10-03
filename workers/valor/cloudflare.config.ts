@@ -1,11 +1,13 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
+import * as entrypoint from './src/index' with { type: 'cf-worker' };
+
 const WORKER_NAME = 'valor';
 
 export default defineConfig((_ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
-		entrypoint: 'src/index.ts',
+		entrypoint,
 		env: {
 			DISCORD_WEBHOOK_URL: bindings.secret(),
 			MATCH_DISCOVERY: bindings.workflow({

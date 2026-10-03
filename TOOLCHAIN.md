@@ -93,6 +93,8 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 - **Local secrets**: `.env` (templated by `.env.example`)
 - **Deploy**: per-worker via `pnpm --filter @workers/<name> deploy` (root scripts: `deploy:<worker>`)
 
+`cf deploy` and `cf previews deploy` build automatically. In Cloudflare Workers Builds, append `--prebuilt --mode production` to the production deploy command (for example, `pnpm run deploy:pds --prebuilt --mode production`) to reuse the preceding build. The mode must match the recorded Build Output mode. Preview deployments let `cf` create a preview build; a production build cannot be uploaded as a preview with `--prebuilt`. See [Cloudflare’s prebuilt and preview deployment requirements](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build).
+
 ## Vite plugin: `@cloudflare/vite-plugin`
 
 - **Version**: `beta` (catalog)
