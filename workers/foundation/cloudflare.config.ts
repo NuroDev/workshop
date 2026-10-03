@@ -1,14 +1,12 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
-import * as entrypoint from './src/worker.ts' with { type: 'cf-worker' };
-
 const WORKER_NAME = 'foundation';
 
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate: '2026-10-01',
 		domains: ctx.isPreview ? [] : [`${WORKER_NAME}.nuro.dev`],
-		entrypoint,
+		entrypoint: './src/worker.ts',
 		env: {
 			BETTER_AUTH_SECRET: bindings.secret(),
 			BETTER_AUTH_URL: bindings.secret(),
