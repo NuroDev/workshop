@@ -16,6 +16,9 @@ export default defineConfig((ctx) => ({
 				worker: WORKER_NAME,
 			}),
 			DORA_DISCORD_BOT_TOKEN: bindings.secret(),
+			ENVIRONMENT: bindings.text(
+				ctx.isPreview ? 'preview' : (ctx.mode ?? 'production'),
+			),
 			UNIVERSE: bindings.durableObject({
 				exportName: 'Universe',
 				worker: WORKER_NAME,
