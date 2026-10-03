@@ -1,6 +1,6 @@
 import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
 import type { WorkflowStep } from 'cloudflare:workers';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import {
 	getActiveRoundInfo,
 	handleUpcomingMatch,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { ID_PREFIXES } from '~/lib/id-prefixes';
 
 describe('ID_PREFIXES', () => {

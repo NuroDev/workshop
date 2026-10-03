@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { createElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { sendEmail } from '~/lib/email';
 
 const template = createElement('div', null, 'Hello there');

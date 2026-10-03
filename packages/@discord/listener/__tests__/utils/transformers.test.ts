@@ -5,7 +5,7 @@ import {
 	PresenceUpdateStatus,
 } from 'discord-api-types/v10';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import {
 	transformGuildMemberUpdateToDoraUser,
 	transformPresenceUpdateToDora,

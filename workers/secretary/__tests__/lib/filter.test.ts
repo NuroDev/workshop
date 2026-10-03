@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { matchesTrustSafetyLondon } from '../../src/lib/filter';
 import { GreenhouseJobsSchema, type GreenhouseJob } from '../../src/lib/greenhouse';

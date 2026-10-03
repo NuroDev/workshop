@@ -1,6 +1,6 @@
 import type { Element } from 'domhandler';
 import { parseDocument } from 'htmlparser2';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import {
 	extractIdFromUrl,
 	extractSlugFromUrl,

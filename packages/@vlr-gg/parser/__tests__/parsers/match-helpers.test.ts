@@ -1,5 +1,5 @@
 import type { Element } from 'domhandler';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { parseMapGame, parsePlayerStatRow, parseTeamFromHeader } from '~/parsers/match';
 import type { ParsedTeam } from '~/types/team';
 import { parseHtml, querySelector } from '~/utils/dom';

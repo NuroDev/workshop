@@ -5,15 +5,15 @@
 	"type": "module",
 	"scripts": {
 		"astro": "astro",
-		"build": "astro build",
-		"cf-typegen": "cf workers types",
-		"check": "astro check",
-		"deploy": "cf deploy",
-		"deploy:preview": "cf previews deploy",
-		"dev": "astro dev",
-		"preview": "astro preview",
-		"test": "vitest run",
-		"test:watch": "vitest"
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"check": "vp run task:check",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"test": "vp run task:test",
+		"test:watch": "vp run task:test:watch"
 	},
 	"dependencies": {
 		"@astrojs/check": "catalog:astro",
@@ -22,12 +22,12 @@
 		"@tailwindcss/vite": "catalog:",
 		"astro": "catalog:astro",
 		"tailwindcss": "catalog:",
-		"typescript": "catalog:"
+		"typescript": "catalog:astro"
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
 		"cf": "catalog:",
-		"vite": "catalog:astro",
-		"vitest": "catalog:"
+		"vite": "catalog:",
+		"vite-plus": "catalog:"
 	}
 }
