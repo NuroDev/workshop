@@ -6,6 +6,7 @@ import {
 	CustomStatusEmojiSchema,
 	DispatchPresenceUpdateSchema,
 	RawGatewayPayloadSchema,
+	readGatewayEnvelope,
 } from '#schemas/discord';
 
 describe('CustomStatusEmojiSchema', () => {
@@ -134,5 +135,144 @@ describe('RawGatewayPayloadSchema', () => {
 
 	it('rejects non-JSON strings', () => {
 		expect(() => RawGatewayPayloadSchema.parse('{nope')).toThrow();
+	});
+
+	it('parses a GUILD_MEMBER_UPDATE whose user has no avatar or global name', () => {
+		const raw = JSON.stringify({
+			d: {
+				guild_id: 'g',
+				joined_at: '2026-01-01T00:00:00Z',
+				roles: [],
+				user: {
+					avatar: null,
+					discriminator: '0',
+					global_name: null,
+					id: '42',
+					username: 'test',
+				},
+			},
+			op: GatewayOpcodes.Dispatch,
+			s: 2,
+			t: GatewayDispatchEvents.GuildMemberUpdate,
+		});
+
+		const parsed = RawGatewayPayloadSchema.parse(raw);
+		expect(parsed).toMatchObject({
+			op: GatewayOpcodes.Dispatch,
+			t: GatewayDispatchEvents.GuildMemberUpdate,
+		});
+	});
+
+	it('rejects a dispatch event the union does not model', () => {
+		const raw = JSON.stringify({
+			d: { guild_id: 'g' },
+			op: GatewayOpcodes.Dispatch,
+			s: 3,
+			t: 'GUILD_UPDATE',
+		});
+
+		expect(() => RawGatewayPayloadSchema.parse(raw)).toThrow();
+	});
+
+	it('parses a RECONNECT frame, whose `s` is `null`', () => {
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify({
+				d: null,
+				op: GatewayOpcodes.Reconnect,
+				s: null,
+				t: null,
+			}),
+		);
+
+		expect(parsed.op).toBe(GatewayOpcodes.Reconnect);
+	});
+
+	it('parses an INVALID_SESSION frame whose session is resumable', () => {
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify({
+				d: true,
+				op: GatewayOpcodes.InvalidSession,
+				s: null,
+				t: null,
+			}),
+		);
+
+		expect(parsed.op).toBe(GatewayOpcodes.InvalidSession);
+	});
+
+	it('rejects a modelled event whose shape the union does not model', () => {
+		// A non-Spotify `Listening` activity (type 2) is not modelled, so the
+		// strict union rejects the frame; `readGatewayEnvelope` still reads it.
+		const raw = JSON.stringify({
+			d: {
+				activities: [{ created_at: 1, id: 'app', name: 'Some App', type: 2 }],
+				client_status: {},
+				status: 'online',
+				user: { id: '1' },
+			},
+			op: GatewayOpcodes.Dispatch,
+			s: 4,
+			t: GatewayDispatchEvents.PresenceUpdate,
+		});
+
+		expect(() => RawGatewayPayloadSchema.parse(raw)).toThrow();
+		expect(readGatewayEnvelope(raw)).toMatchObject({
+			op: GatewayOpcodes.Dispatch,
+			s: 4,
+			t: GatewayDispatchEvents.PresenceUpdate,
+		});
+	});
+});
+
+describe('readGatewayEnvelope', () => {
+	it('reads the envelope of a dispatch event the union rejects', () => {
+		const raw = JSON.stringify({
+			d: { guild_id: 'g' },
+			op: GatewayOpcodes.Dispatch,
+			s: 7,
+			t: 'GUILD_UPDATE',
+		});
+
+		expect(readGatewayEnvelope(raw)).toEqual({
+			op: GatewayOpcodes.Dispatch,
+			s: 7,
+			t: 'GUILD_UPDATE',
+		});
+	});
+
+	it('reads the envelope of a control frame', () => {
+		const raw = JSON.stringify({
+			d: 1,
+			op: GatewayOpcodes.Heartbeat,
+			s: null,
+			t: null,
+		});
+
+		expect(readGatewayEnvelope(raw)).toMatchObject({
+			op: GatewayOpcodes.Heartbeat,
+			s: null,
+			t: null,
+		});
+	});
+
+	it('reads the envelope of a control frame', () => {
+		const raw = JSON.stringify({
+			d: null,
+			op: GatewayOpcodes.Reconnect,
+			s: null,
+			t: null,
+		});
+
+		expect(readGatewayEnvelope(raw)).toMatchObject({
+			op: GatewayOpcodes.Reconnect,
+			s: null,
+			t: null,
+		});
+	});
+
+	it('returns `null` for non-JSON or non-string frames', () => {
+		expect(readGatewayEnvelope('{nope')).toBeNull();
+		expect(readGatewayEnvelope(new ArrayBuffer(0))).toBeNull();
+		expect(readGatewayEnvelope(JSON.stringify({ op: 'zero' }))).toBeNull();
 	});
 });

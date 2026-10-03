@@ -6,7 +6,7 @@ import {
 	type GatewaySendPayload,
 } from 'discord-api-types/v10';
 
-import { RawGatewayPayloadSchema } from '#schemas/discord';
+import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#schemas/discord';
 import { GATEWAY_INTENTS } from '#utils/constants';
 import { getGatewayUrl } from '#utils/gateway';
 import { log } from '#utils/log';
@@ -166,11 +166,13 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 			});
 
 			socket.addEventListener('message', async (event): Promise<void> => {
+				let parsed = false;
 				try {
 					const payload = await RawGatewayPayloadSchema.parseAsync(event.data);
+					parsed = true;
 
 					// Update sequence number
-					if (payload.s !== null) this._lastSequence = payload.s;
+					if (typeof payload.s === 'number') this._lastSequence = payload.s;
 
 					switch (payload.op) {
 						case GatewayOpcodes.Hello: {
@@ -287,6 +289,26 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 						}
 					}
 				} catch (error) {
+					// Ignore unmodeled frames while keeping their sequence in sync.
+					// Errors from parsed frames are still reported.
+					if (!parsed) {
+						const envelope = readGatewayEnvelope(event.data);
+
+						if (envelope) {
+							if (typeof envelope.s === 'number')
+								this._lastSequence = envelope.s;
+
+							log.debug(
+								'Ignoring a gateway frame the listener does not model',
+								{
+									op: envelope.op,
+									t: envelope.t ?? null,
+								},
+							);
+							return;
+						}
+					}
+
 					log.error('Error handling message', error);
 				}
 			});

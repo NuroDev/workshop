@@ -158,8 +158,9 @@ export async function transformPresenceUpdateToDora(
  * Project a Discord `GUILD_MEMBER_UPDATE` payload onto the cached
  * `DoraUser` shape used to enrich subsequent presence updates.
  *
- * Avatar URL is built against Discord's CDN and stored as a 128px webp
- * (`global_name` is preferred for display name; `null` if unset).
+ * Avatar URL is built against Discord's CDN and stored as a 128px webp, or
+ * `null` when the member has no custom avatar (`global_name` is preferred
+ * for display name; `null` if unset).
  *
  * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
  *
@@ -168,13 +169,19 @@ export async function transformPresenceUpdateToDora(
 export function transformGuildMemberUpdateToDoraUser(
 	data: GatewayGuildMemberUpdateDispatchData,
 ): DoraUser {
+	// `avatar` and `global_name` are `null` on the Discord user object when the
+	// member has not set a custom avatar or display name.
+	const { avatar } = data.user;
+
 	return {
-		avatar: {
-			height: 128,
-			mimeType: 'image/webp',
-			url: `https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.webp`,
-			width: 128,
-		},
+		avatar: avatar
+			? {
+					height: 128,
+					mimeType: 'image/webp',
+					url: `https://cdn.discordapp.com/avatars/${data.user.id}/${avatar}.webp`,
+					width: 128,
+				}
+			: null,
 		id: data.user.id,
 		name: data.user.global_name ?? null,
 		username: data.user.username,
