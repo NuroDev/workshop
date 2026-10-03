@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { Button } from '~/components/ui/button';
+
+import { Button } from '#components/ui/button';
 
 export const Route = createFileRoute('/')({
 	component: HomePage,

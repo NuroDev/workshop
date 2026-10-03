@@ -1,10 +1,11 @@
 import { useRouteContext } from '@tanstack/react-router';
 import type { SubmitEvent } from 'react';
 import { type JSX, useState } from 'react';
-import { Button } from '~/components/ui/button';
-import { InputField } from '~/components/ui/input';
-import { toast } from '~/components/ui/toast';
-import { authClient, useSession } from '~/lib/auth/client';
+
+import { Button } from '#components/ui/button';
+import { InputField } from '#components/ui/input';
+import { toast } from '#components/ui/toast';
+import { authClient, useSession } from '#lib/auth/client';
 
 /**
  * Form for editing the current user's display name and email.

@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { TwoFactorForm } from '~/components/auth/two-factor-form';
+
+import { TwoFactorForm } from '#components/auth/two-factor-form';
 
 export const Route = createFileRoute('/two-factor')({
 	beforeLoad: ({ context }) => {

@@ -5,10 +5,11 @@ import {
 	GatewayOpcodes,
 	type GatewaySendPayload,
 } from 'discord-api-types/v10';
-import { RawGatewayPayloadSchema } from '~/schemas/discord';
-import { GATEWAY_INTENTS } from '~/utils/constants';
-import { getGatewayUrl } from '~/utils/gateway';
-import { log } from '~/utils/log';
+
+import { RawGatewayPayloadSchema } from '#schemas/discord';
+import { GATEWAY_INTENTS } from '#utils/constants';
+import { getGatewayUrl } from '#utils/gateway';
+import { log } from '#utils/log';
 
 interface Session {
 	createdAt: number;

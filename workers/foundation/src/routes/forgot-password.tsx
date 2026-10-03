@@ -1,6 +1,7 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { ForgotPasswordForm } from '~/components/auth/forgot-password-form';
+
+import { ForgotPasswordForm } from '#components/auth/forgot-password-form';
 
 export const Route = createFileRoute('/forgot-password')({
 	beforeLoad: ({ context }) => {

@@ -1,6 +1,7 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { LoginForm } from '~/components/auth/login-form';
+
+import { LoginForm } from '#components/auth/login-form';
 
 export const Route = createFileRoute('/login')({
 	beforeLoad: ({ context }) => {

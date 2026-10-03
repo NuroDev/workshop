@@ -2,7 +2,7 @@
  * @see https://github.com/bombshell-dev/tools/blob/b0e4a9fbcc1989c9005e5e2ce186f184633f725d/rules/plugin.js
  */
 
-/** @type {import("oxlint").Plugin} */
+/** @type {import('vite-plus/lint/plugins').Plugin} */
 const plugin = {
 	meta: {
 		name: 'bombshell-dev',

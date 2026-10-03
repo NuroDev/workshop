@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { Meteor, MeteorWave, UniversePayload } from '~/types/universe';
-import { UniverseOpCode } from '~/types/universe';
+
+import type { Meteor, MeteorWave, UniversePayload } from '#types/universe';
+import { UniverseOpCode } from '#types/universe';
 
 type ConnectionStatus = 'connected' | 'connecting' | 'disconnected' | 'error';
 

@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
-import { db } from '~/db';
-import * as schema from '~/db/schema';
-import { verifyDownloadToken } from '~/lib/data-export';
+
+import { db } from '#db/index';
+import * as schema from '#db/schema/index';
+import { verifyDownloadToken } from '#lib/data-export';
 
 export const Route = createFileRoute('/api/export/$token')({
 	server: {

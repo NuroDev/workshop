@@ -1,10 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type JSX, useState } from 'react';
-import { getAuthenticatorName } from '~/actions/auth.action';
-import KeyIcon from '~/assets/icons/key.svg?react';
-import PlusIcon from '~/assets/icons/plus.svg?react';
-import { Button } from '~/components/ui/button';
-import { passkeyActions, signIn } from '~/lib/auth/client';
+
+import { getAuthenticatorName } from '#actions/auth.action';
+import KeyIcon from '#assets/icons/key.svg?react';
+import PlusIcon from '#assets/icons/plus.svg?react';
+import { Button } from '#components/ui/button';
+import { passkeyActions, signIn } from '#lib/auth/client';
 
 interface PasskeyButtonProps {
 	mode: 'register' | 'signin';

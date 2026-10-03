@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '~/constants';
+
+import { SITE_DESCRIPTION, SITE_TITLE } from '#constants';
 
 export const prerender = true;
 

@@ -16,30 +16,32 @@ Create `.env` in this directory with the Discord webhook URL to use locally:
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
 ```
 
-For production: `wrangler secret put DISCORD_WEBHOOK_URL`.
+For production: `cf workers secrets update DISCORD_WEBHOOK_URL`.
 
 ## Commands
 
-| Command           | Action                                                       |
-| :---------------- | :----------------------------------------------------------- |
-| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` |
-| `pnpm deploy`     | Deploy to Cloudflare Workers via wrangler                    |
-| `pnpm dev`        | Local dev with `wrangler dev` (see below)                    |
-| `pnpm test`       | Run vitest once                                              |
-| `pnpm test:watch` | Run vitest in watch mode                                     |
-| `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)            |
+| Command           | Action                                                                |
+| :---------------- | :-------------------------------------------------------------------- |
+| `pnpm build`      | Bundle the Worker with Vite and the Cloudflare plugin                 |
+| `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
+| `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
+| `pnpm dev`        | Local dev with `pnpm dev` (see below)                                 |
+| `pnpm preview`    | Preview the built Worker locally with `vite preview`                  |
+| `pnpm test`       | Run vitest once                                                       |
+| `pnpm test:watch` | Run vitest in watch mode                                              |
+| `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
 
 Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
 
 ### Triggering discovery locally
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `wrangler dev` running, kick off a run manually with:
+Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, kick off a run manually with:
 
 ```sh
-wrangler workflows trigger valor-match-discovery
+cf workflows trigger valor-match-discovery
 ```
 
-Inspect runs with `wrangler workflows instances list valor-match-discovery`.
+Inspect runs with `cf workflows instances list valor-match-discovery`.
 
 ## Project Structure
 
@@ -102,7 +104,7 @@ The `data-utc-ts` attribute on match pages is **mislabeled** — it actually con
 
 ## Cloudflare Bindings
 
-Defined in `wrangler.jsonc`:
+Defined in `cloudflare.config.ts`:
 
 - `DISCORD_WEBHOOK_URL` — required secret
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
@@ -110,8 +112,8 @@ Defined in `wrangler.jsonc`:
 
 ## Testing
 
-- **Runner**: Vitest via `@cloudflare/vitest-pool-workers` (Miniflare)
-- **HTTP mocking**: MSW. `__tests__/setup.ts` calls `server.listen({ onUnhandledRequest: 'bypass' })` and resets handlers between tests.
+- **Runner**: Vite+ Test via `@cloudflare/vitest-plugin` (Miniflare)
+- **HTTP mocking**: MSW via `@msw/cloudflare`. `__tests__/setup.ts` configures `onUnhandledFrame: 'bypass'`, enables the network, and resets handlers between tests.
 - **Workflow tests**: use `introspectWorkflowInstance` from `cloudflare:test` and `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`. Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states.
 
 ## License

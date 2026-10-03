@@ -1,6 +1,7 @@
 import type { JSX } from 'astro/jsx-runtime';
 import type { CollectionEntry } from 'astro:content';
-import avatarBase64 from '~/assets/avatar.jpg?base64';
+
+import avatarBase64 from '#assets/avatar.jpg?base64';
 
 interface OGPostProps {
 	post: CollectionEntry<'posts'>;
