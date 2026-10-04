@@ -4,7 +4,15 @@ export default defineConfig({
 	run: {
 		tasks: {
 			'task:build': {
-				cache: false,
+				cache: {
+					input: [
+						{
+							auto: true,
+						},
+						'!target/**',
+					],
+					output: ['target/release/**'],
+				},
 				command: 'cargo build --release --target-dir ./target -p hello',
 			},
 			'task:check': {
