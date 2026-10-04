@@ -4,7 +4,7 @@ The tools that build, check, test, and deploy the workshop monorepo.
 
 ## Package manager: pnpm
 
-- **Version**: `pnpm@12.8.1` (pinned via `packageManager` in root `package.json`; provisioned by Corepack)
+- **Version**: `pnpm@12.9.1` (pinned via `packageManager` in root `package.json`; provisioned by Corepack)
 - **Version management**: `pmOnFail: ignore` leaves the exact-version switch to Corepack and avoids a second package-manager bootstrap document in `pnpm-lock.yaml`
 - **Lockfile**: `pnpm-lock.yaml`
 - **Workspaces**: defined in `pnpm-workspace.yaml` under `packages`
