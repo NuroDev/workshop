@@ -2,7 +2,7 @@
 
 Personal Valorant esports tracker that monitors VLR.gg matches and posts updates to a Discord channel, deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
 
-This is **not** an HTTP API — there are no routes and no fetch handler. The worker runs entirely from [Cloudflare Workflows](https://developers.cloudflare.com/workflows/): an hourly cron-triggered `MatchDiscoveryWorkflow` that finds matches to track, and a `MatchTrackerWorkflow` per tracked match.
+HTTP requests return 404. The worker runs entirely from [Cloudflare Workflows](https://developers.cloudflare.com/workflows/): an hourly cron-triggered `MatchDiscoveryWorkflow` that finds matches to track, and a `MatchTrackerWorkflow` per tracked match.
 
 ## Setup
 
@@ -54,7 +54,7 @@ src/
 ├── workflows/
 │   ├── match-discovery.ts        # `MatchDiscoveryWorkflow` — hourly cron-triggered discovery
 │   └── match-tracker.ts          # `MatchTrackerWorkflow` — per-match polling state machine
-└── index.ts                      # Workflow class exports + empty default handler
+└── index.ts                      # Workflow class exports + 404 fetch handler
 ```
 
 ## Architecture

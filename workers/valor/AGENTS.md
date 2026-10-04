@@ -1,6 +1,6 @@
 # Valor Worker
 
-- Keep this Worker workflow-only. `src/index.ts` exports both Workflow classes and an empty default object, with no HTTP or scheduled handler.
+- Keep this Worker's application logic workflow-only. `src/index.ts` exports both Workflow classes and a default `fetch` handler that returns 404, with no scheduled handler.
 - Configure discovery through the `MATCH_DISCOVERY` Workflow schedule and pass only JSON-serializable values across steps.
 - Keep Workflow step IDs unique per polling iteration.
 - Treat VLR's `data-utc-ts` as US Eastern time and propagate parser/client `Result` errors into Workflow retries.
