@@ -44,6 +44,9 @@ describe('MatchTrackerWorkflow', () => {
 			http.get(`https://www.vlr.gg/${COMPLETED_MATCH_ID}`, () =>
 				HttpResponse.html(MATCH_DETAIL_HTML),
 			),
+			http.post('https://discord.com/api/webhooks/test/test', () =>
+				HttpResponse.json({ id: '42' }),
+			),
 		);
 
 		await using instance = await introspectWorkflowInstance(
@@ -91,7 +94,7 @@ describe('MatchTrackerWorkflow', () => {
 		expect(error.message).toMatch(/503/);
 	});
 
-	it('exits with status `forfeited` and posts the forfeit embed', async () => {
+	it('exits with status `forfeited` and posts the forfeit component message', async () => {
 		const matchId = 999_002;
 		const forfeitHtml = `
 			<!DOCTYPE html><html><body>
@@ -145,10 +148,153 @@ describe('MatchTrackerWorkflow', () => {
 		expect(output.data?.status).toBe('forfeited');
 
 		expect(webhookBodies).toHaveLength(1);
-		const embeds = webhookBodies[0]?.embeds as
-			| Array<{ footer: { text: string } }>
-			| undefined;
-		expect(embeds?.[0]?.footer.text).toBe('Match Forfeited');
+		expect(webhookBodies[0]).toMatchObject({
+			allowed_mentions: { parse: [] },
+			components: expect.any(Array),
+			flags: 32768,
+		});
+		expect(webhookBodies[0]).not.toHaveProperty('embeds');
+		expect(webhookBodies[0]).not.toHaveProperty('content');
+		expect(JSON.stringify(webhookBodies[0]?.components)).toContain('Match Forfeited');
+	});
+
+	it('posts component notifications and reuses the start message through a live lifecycle', async () => {
+		const matchId = 999_004;
+		function matchHtml(
+			map1Score: number,
+			map2Score: number,
+			completed = false,
+		): string {
+			const mapsHtml = [
+				{ name: 'Haven', team1: map1Score, team2: map1Score === 13 ? 2 : 0 },
+				{ name: 'Ascent', team1: map2Score, team2: completed ? 5 : 0 },
+			]
+				.map(
+					(map, index) => `
+						<div class="vm-stats-game" data-game-id="${index + 1}">
+							<div class="vm-stats-game-header">
+								<div class="map"><span>${map.name}</span></div>
+								<div class="team"><div class="score">${map.team1}</div></div>
+								<div class="team mod-right"><div class="score">${map.team2}</div></div>
+							</div>
+						</div>
+					`,
+				)
+				.join('');
+			return liveMatchHtml('')
+				.replace('>live</div>', completed ? '>final</div>' : '>live</div>')
+				.replace('</body>', `${mapsHtml}</body>`);
+		}
+
+		const snapshots = [
+			matchHtml(1, 0),
+			matchHtml(2, 0),
+			matchHtml(13, 1),
+			matchHtml(13, 13, true),
+		];
+		let fetches = 0;
+		const requests: Array<{
+			body: Record<string, unknown>;
+			method: string;
+			url: URL;
+		}> = [];
+		server.use(
+			http.get(`https://www.vlr.gg/${matchId}`, () => {
+				const html = snapshots[fetches++];
+				return html === undefined
+					? HttpResponse.html('unexpected poll', { status: 500 })
+					: HttpResponse.html(html);
+			}),
+			http.post(
+				'https://discord.com/api/webhooks/test/test',
+				async ({ request }) => {
+					requests.push({
+						body: (await request.json()) as Record<string, unknown>,
+						method: request.method,
+						url: new URL(request.url),
+					});
+					return HttpResponse.json({ id: '42' });
+				},
+			),
+			http.patch(
+				'https://discord.com/api/webhooks/test/test/messages/:messageId',
+				async ({ request }) => {
+					requests.push({
+						body: (await request.json()) as Record<string, unknown>,
+						method: request.method,
+						url: new URL(request.url),
+					});
+					return HttpResponse.json({ id: '42' });
+				},
+			),
+		);
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-component-lifecycle',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.disableRetryDelays();
+		});
+		await env.MATCH_TRACKER.create({
+			id: 'test-component-lifecycle',
+			params: { matchId },
+		});
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({
+			data: { id: matchId, status: 'completed' },
+			status: 'complete',
+		});
+		expect(fetches).toBe(4);
+		expect(requests.map((request) => request.method)).toEqual([
+			'POST',
+			'PATCH',
+			'POST',
+			'PATCH',
+			'POST',
+		]);
+		for (const request of requests) {
+			expect(request.url.searchParams.get('with_components')).toBe('true');
+			expect(request.body).toMatchObject({
+				components: expect.any(Array),
+				flags: 32768,
+			});
+		}
+
+		const posts = requests.filter((request) => request.method === 'POST');
+		expect(posts).toHaveLength(3);
+		expect(posts[0]?.body).toMatchObject({
+			allowed_mentions: { parse: ['everyone'] },
+			components: expect.arrayContaining([{ content: '@here', type: 10 }]),
+		});
+		expect(JSON.stringify(posts[0]?.body.components)).toContain('Match Started');
+		expect(JSON.stringify(posts[1]?.body.components)).toContain('Map 1 Complete');
+		expect(JSON.stringify(posts[2]?.body.components)).toContain('Match Complete');
+		for (const post of posts) {
+			expect(post.url.searchParams.get('wait')).toBe('true');
+			expect(post.body).not.toHaveProperty('content');
+			expect(post.body).not.toHaveProperty('embeds');
+		}
+		for (const post of posts.slice(1)) {
+			expect(post.body.allowed_mentions).toEqual({ parse: [] });
+			expect(JSON.stringify(post.body.components)).not.toContain('@here');
+		}
+
+		const patches = requests.filter((request) => request.method === 'PATCH');
+		expect(patches).toHaveLength(2);
+		expect(JSON.stringify(patches[0]?.body.components)).toContain('Map 1, Round 2');
+		expect(JSON.stringify(patches[1]?.body.components)).toContain('Map 2, Round 1');
+		for (const patch of patches) {
+			expect(patch.url.pathname).toBe('/api/webhooks/test/test/messages/42');
+			expect(patch.body).toMatchObject({
+				allowed_mentions: { parse: [] },
+				content: null,
+				embeds: null,
+			});
+			expect(JSON.stringify(patch.body.components)).not.toContain('@here');
+		}
 	});
 
 	it('recovers from a 429 with Retry-After and still completes', async () => {

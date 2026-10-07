@@ -102,6 +102,15 @@ export default defineConfig({
 		},
 	},
 	test: {
+		deps: {
+			optimizer: {
+				ssr: {
+					enabled: true,
+					// Bundle the ESM wrapper and CommonJS enum re-exports together.
+					include: ['discord-api-types/v10'],
+				},
+			},
+		},
 		include: ['__tests__/**/*.test.ts'],
 		name: '@workers/valor',
 		setupFiles: ['__tests__/setup.ts'],

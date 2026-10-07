@@ -48,7 +48,7 @@ Inspect runs with `cf workflows instances list valor-match-discovery`.
 ```text
 src/
 ├── utils/
-│   ├── discord.ts                # Embed builders + webhook sender
+│   ├── discord.ts                # Components V2 message builders + webhook transport
 │   ├── match-tracker-helpers.ts  # Stale detection, sleep helpers, round counting
 │   └── matches.ts                # Discovery building blocks (fetch / select / dispatch)
 ├── workflows/
@@ -80,16 +80,19 @@ The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. 
 | Hook            | Fires when                                                              |
 | :-------------- | :---------------------------------------------------------------------- |
 | `onStart`       | The match transitions `upcoming → live` (or starts already live)        |
-| `onComplete`    | The match transitions to `completed`                                    |
+| `onComplete`    | The match transitions to `completed` or `forfeited` (or starts there)   |
 | `onDelayed`     | An upcoming match's scheduled start is more than 30 minutes in the past |
 | `onRoundUpdate` | A new round completes (cumulative round count grows between polls)      |
+| `onMapComplete` | A later map becomes active, indicating the previous map has finished    |
 
-Each transition fires at most once per instance (round updates fire per round). `onStart`/`onComplete` post Discord embeds inline (start includes an `@here` ping); `onDelayed`/`onRoundUpdate` are currently **log-only**, pending dedicated embeds.
+Discord notifications use Components V2 messages with Containers and Text Displays, not embeds. `onStart` posts once with a top-level `@here` Text Display and saves the returned message ID. `onRoundUpdate` edits that same message into a live scoreboard when the cumulative round count grows between polls; it is log-only if the start message ID is unavailable. `onMapComplete` posts a separate, non-pinging notification when the next map becomes active. `onComplete` posts a separate, non-pinging completion or forfeit notification; it covers the final map instead of sending another map notification. `onDelayed` remains log-only.
+
+Webhook requests set `IS_COMPONENTS_V2` (`flags: 32768`), include `with_components=true`, and explicitly restrict `allowed_mentions`. Only the start POST permits the `@here` ping; subsequent POSTs and all edits disable mentions. Edits send `content: null` and `embeds: null` to convert legacy embed messages from in-flight workflows. This conversion is permanent: Discord does not allow removing the Components V2 flag or returning that message to content/embeds.
 
 Key behaviors:
 
-- **Polling**: 15 s default interval, 6 h max lifetime → up to 1 440 iterations per match.
-- **Smart upcoming sleep**: if the match is scheduled in the future, the workflow sleeps until the start time rather than busy-polling.
+- **Polling**: 30 s default interval, 6 h max lifetime → up to 720 iterations per match.
+- **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Recently passed starts are polled immediately.
 - **Stale detection**: a `live` match still showing as such >24 h after its scheduled start exits with `status: 'stale'`.
 - **Soft fetch**: in-loop fetch failures are swallowed and counted; after 5 consecutive nulls the workflow exits with `status: 'max_poll_overrun'`.
 
@@ -115,6 +118,11 @@ Defined in `cloudflare.config.ts`:
 - **Runner**: Vite+ Test via `@cloudflare/vitest-plugin` (Miniflare)
 - **HTTP mocking**: MSW via `@msw/cloudflare`. `__tests__/setup.ts` configures `onUnhandledFrame: 'bypass'`, enables the network, and resets handlers between tests.
 - **Workflow tests**: use `introspectWorkflowInstance` from `cloudflare:test` and `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`. Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states.
+- **Component lifecycle coverage**: a fully HTTP-mocked real tracker workflow parses HTML through initial live play, a round update, the second map, and completion. Sleeps and retry delays are disabled; assertions cover the single start ping, reused message ID, map/completion notifications, Components V2 flags, mention restrictions, and legacy-clearing edits.
+
+### Discord acceptance prerequisite
+
+Before deploying the Components V2 migration, use a webhook in a disposable Discord channel to verify desktop and mobile rendering of start, live scoreboard, map completion, match completion, and forfeit messages, including missing-logo layouts and link buttons. Confirm that only the start notification pings `@here`, later rounds edit the same message, and converting an existing legacy embed message clears its content/embeds and remains Components V2. Mocked HTTP tests cannot establish Discord's server-side acceptance or client rendering.
 
 ## License
 
