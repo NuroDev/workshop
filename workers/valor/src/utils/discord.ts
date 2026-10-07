@@ -50,8 +50,11 @@ interface SendDiscordMessageOptions {
 	pingHere?: boolean;
 }
 
+/**
+ * Collapses upstream whitespace and truncates to 120 characters before escaping
+ * Markdown and neutralizing mentions so text cannot introduce extra start pings.
+ */
 function escapeText(value: string): string {
-	// Upstream text must not introduce Markdown or extra start-message pings.
 	return value
 		.replace(/\s+/g, ' ')
 		.slice(0, 120)
@@ -59,6 +62,10 @@ function escapeText(value: string): string {
 		.replace(/@/g, '@\u200b');
 }
 
+/**
+ * Resolves a URL, optionally against a base, for a link button or thumbnail.
+ * Returns null for missing, invalid, non-HTTP(S), or over-512-character URLs.
+ */
 function httpUrl(value: string | undefined, base?: string): string | null {
 	if (!value) return null;
 	try {
@@ -70,23 +77,37 @@ function httpUrl(value: string | undefined, base?: string): string | null {
 	}
 }
 
+/** Formats a map veto line, escaping the map and team label from the parser. */
 function formatVetoAction(veto: MatchVetoAction): string {
 	if (veto.action === 'remains') return `${escapeText(veto.map)} remains`;
 	return `${escapeText(veto.teamShort)} ${veto.action} ${escapeText(veto.map)}`;
 }
 
+/** Returns the escaped team tag, falling back to its full name when absent. */
 function teamLabel(team: Match['team1']): string {
 	return escapeText(team.tag ?? team.name);
 }
 
+/** Formats the series score with compact team labels and zero for missing scores. */
 function seriesScore(match: Match): string {
 	return `${teamLabel(match.team1)} ${match.team1.score ?? 0} : ${match.team2.score ?? 0} ${teamLabel(match.team2)}`;
 }
 
+/** Formats map round totals as `13-2`, using `?` for either unknown total. */
 function formatMapScore(t1: { total?: number }, t2: { total?: number }): string {
 	return `${t1.total ?? '?'}-${t2.total ?? '?'}`;
 }
 
+/**
+ * Builds the shared Components V2 container with an optional event thumbnail,
+ * separated text groups, match/Twitch links, and a timestamped status footer.
+ * Truncates nonempty groups to leave room within Discord's 4,000-character limit.
+ *
+ * @param match - Parsed match supplying the header, logo, and link destinations.
+ * @param groups - Already-formatted Markdown groups; empty groups are omitted.
+ * @param status - Application-generated status text for the footer.
+ * @returns The component layout, without webhook flags or mention options.
+ */
 function buildMessage(
 	match: Match,
 	groups: Array<string>,
@@ -157,7 +178,13 @@ function buildMessage(
 	return { components: [{ accent_color: 0xfe5360, components, type: 17 }] };
 }
 
-/** Announces a start with schedule, vetoes and the known map lineup. */
+/**
+ * Builds a start announcement with schedule, patch, vetoes, and map lineup.
+ * Omits unknown-map rows when vetoes already describe the lineup.
+ *
+ * @param match - Parsed match that has just started.
+ * @returns The start layout; sending and the optional `@here` ping are separate.
+ */
 export function buildMatchStartMessage(match: Match): DiscordMessage {
 	const summary = new Array<string>();
 	if (match.bestOf) summary.push(`Best of ${match.bestOf}`);
@@ -184,7 +211,14 @@ export function buildMatchStartMessage(match: Match): DiscordMessage {
 	return buildMessage(match, [summary.join(' | '), veto, maps], 'Match Started');
 }
 
-/** Replaces the start layout with the current series and played-map scores. */
+/**
+ * Builds the live scoreboard layout used to replace the start message in place.
+ * Includes played-map scores and marks the active map as live.
+ *
+ * @param match - Latest parsed match state.
+ * @param round - Active map and round used for the live marker and status footer.
+ * @returns The current series and played-map score layout.
+ */
 export function buildLiveScoreboardMessage(
 	match: Match,
 	round: ActiveRoundInfo,
@@ -203,7 +237,14 @@ export function buildLiveScoreboardMessage(
 	);
 }
 
-/** Summarizes a finished map and its top performer, or returns null for a missing map. */
+/**
+ * Builds a finished-map summary with its score, series score, and the player with
+ * the highest known ACS, including their K/D/A when a top performer is available.
+ *
+ * @param match - Latest parsed match state.
+ * @param mapNumber - 1-based number of the finished map.
+ * @returns The map-completion layout, or null if the map is missing from the parse.
+ */
 export function buildMapCompleteMessage(
 	match: Match,
 	mapNumber: number,
@@ -230,7 +271,12 @@ export function buildMapCompleteMessage(
 	);
 }
 
-/** Announces the final series and map scores, including forfeits. */
+/**
+ * Builds the final series and per-map score layout, labeling forfeits separately.
+ *
+ * @param match - Parsed match that has completed or been forfeited.
+ * @returns The match-completion layout.
+ */
 export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 	const status = match.status === 'forfeited' ? 'Match Forfeited' : 'Match Complete';
 	const maps = match.maps
@@ -242,7 +288,17 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 	return buildMessage(match, [`## ${seriesScore(match)}\n**${status}**`, maps], status);
 }
 
-/** Posts a component message and returns its ID for later live-scoreboard edits. */
+/**
+ * Posts a Components V2 webhook message with `wait=true` and `with_components=true`
+ * while preserving existing query parameters. Mentions are disabled unless
+ * `pingHere` adds an explicit `@here` Text Display and permits everyone mentions.
+ *
+ * @param webhookUrl - Discord webhook URL to post to.
+ * @param message - Component layout to send.
+ * @param options - Optional `pingHere` setting, disabled by default.
+ * @returns The created message ID for {@link editDiscordMessage}, or null on a
+ * request failure, invalid JSON response, or missing/non-string ID.
+ */
 export async function sendDiscordMessage(
 	webhookUrl: string,
 	message: DiscordMessage,
@@ -279,7 +335,16 @@ export async function sendDiscordMessage(
 	}
 }
 
-/** Edits either a V2 scoreboard or a legacy start message without pinging. */
+/**
+ * Replaces a webhook message's components without allowing mentions. Sets the V2
+ * flag and clears legacy content/embeds so existing start messages can convert;
+ * that conversion cannot be undone. Logs request failures without throwing them.
+ *
+ * @param webhookUrl - Discord webhook URL that created the message.
+ * @param messageId - ID returned by {@link sendDiscordMessage}.
+ * @param message - Replacement component layout.
+ * @returns A promise that resolves after the edit request is handled.
+ */
 export async function editDiscordMessage(
 	webhookUrl: string,
 	messageId: string,
