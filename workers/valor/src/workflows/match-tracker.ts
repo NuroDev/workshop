@@ -10,12 +10,12 @@ import {
 } from 'cloudflare:workers';
 
 import {
-	buildLiveScoreboardEmbed,
-	buildMapCompleteEmbed,
-	buildMatchCompleteEmbed,
-	buildMatchStartEmbed,
-	editDiscordEmbed,
-	sendDiscordEmbed,
+	buildLiveScoreboardMessage,
+	buildMapCompleteMessage,
+	buildMatchCompleteMessage,
+	buildMatchStartMessage,
+	editDiscordMessage,
+	sendDiscordMessage,
 } from '#utils/discord';
 import {
 	type ActiveRoundInfo,
@@ -461,9 +461,9 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Posts the match-start embed (with an `@here` ping).
+	 * Posts the match-start component message (with an `@here` ping).
 	 *
-	 * @returns The Discord message id, used to edit the embed in place as
+	 * @returns The Discord message id, used to edit the components in place as
 	 * the match progresses, or `null` when the send failed.
 	 */
 	private async _onStart(
@@ -473,15 +473,15 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	): Promise<string | null> {
 		return step.do(`hook-start-${stepId}`, async () => {
 			console.debug(`${this._tag} Match started`);
-			const embed = buildMatchStartEmbed(match);
-			return sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed, {
+			const message = buildMatchStartMessage(match);
+			return sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message, {
 				pingHere: true,
 			});
 		});
 	}
 
 	/**
-	 * Posts the match-complete embed (no ping).
+	 * Posts the match-complete component message (no ping).
 	 */
 	private async _onComplete(
 		step: WorkflowStep,
@@ -490,8 +490,8 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	): Promise<void> {
 		await step.do(`hook-complete-${stepId}`, async () => {
 			console.debug(`${this._tag} Match complete`);
-			const embed = buildMatchCompleteEmbed(match);
-			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
+			const message = buildMatchCompleteMessage(match);
+			await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message);
 		});
 	}
 
@@ -499,7 +499,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	 * Log-only delayed hook. Fires once when an upcoming match is past its
 	 * scheduled start.
 	 *
-	 * TODO(@nurodev): wire to a Discord embed once one exists.
+	 * TODO(@nurodev): wire to a Discord component message once one exists.
 	 */
 	private async _onDelayed(
 		step: WorkflowStep,
@@ -532,14 +532,14 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			);
 			if (!startMessageId) return;
 
-			const embed = buildLiveScoreboardEmbed(match, round);
-			await editDiscordEmbed(env.DISCORD_WEBHOOK_URL, startMessageId, embed);
+			const message = buildLiveScoreboardMessage(match, round);
+			await editDiscordMessage(env.DISCORD_WEBHOOK_URL, startMessageId, message);
 		});
 	}
 
 	/**
-	 * Posts the map-complete embed when a mid-series map finishes (no ping).
-	 * The final map is covered by the match-complete embed instead.
+	 * Posts the map-complete component message when a mid-series map finishes (no ping).
+	 * The final map is covered by the match-complete message instead.
 	 */
 	private async _onMapComplete({
 		mapNumber,
@@ -549,10 +549,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}: MapCompleteOptions): Promise<void> {
 		await step.do(`hook-map-${stepId}`, async () => {
 			console.debug(`${this._tag} Map ${mapNumber} complete`);
-			const embed = buildMapCompleteEmbed(match, mapNumber);
-			if (!embed) return;
+			const message = buildMapCompleteMessage(match, mapNumber);
+			if (!message) return;
 
-			await sendDiscordEmbed(env.DISCORD_WEBHOOK_URL, embed);
+			await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message);
 		});
 	}
 

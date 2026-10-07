@@ -47,6 +47,7 @@ catalog:
     bumpp: ^11.0.1
     cf: ^1.0.0-beta.12
     cnfast: ^0.2.0
+    discord-api-types: 0.38.56
     drizzle-kit: ^0.31.11
     drizzle-orm: ^0.45.3
     hono: ^4.13.12
