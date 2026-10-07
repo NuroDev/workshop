@@ -22,7 +22,8 @@
 		"@result/fetch": "workspace:*",
 		"@vlr-gg/parser": "workspace:*",
 		"@vlr-gg/vlr-client": "workspace:*",
-		"better-result": "catalog:"
+		"better-result": "catalog:",
+		"discord-api-types": "catalog:"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "catalog:",

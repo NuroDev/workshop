@@ -1,49 +1,20 @@
 import { safeFetch } from '@result/fetch';
 import type { MatchVetoAction, ParsedMatch as Match } from '@vlr-gg/parser/types';
 import { matchError } from 'better-result';
+import {
+	type APIButtonComponentWithURL,
+	type APIContainerComponent,
+	type APITextDisplayComponent,
+	ButtonStyle,
+	ComponentType,
+	MessageFlags,
+	SeparatorSpacingSize,
+} from 'discord-api-types/v10';
 
 import type { ActiveRoundInfo } from '#utils/match-tracker-helpers';
 
-interface TextDisplay {
-	type: 10;
-	content: string;
-}
-
-interface LinkButton {
-	type: 2;
-	style: 5;
-	label: 'View Match' | 'Watch Stream';
-	url: string;
-}
-
-interface ActionRow {
-	type: 1;
-	components: Array<LinkButton>;
-}
-
-interface Section {
-	type: 9;
-	components: [TextDisplay];
-	accessory: {
-		type: 11;
-		media: { url: string };
-	};
-}
-
-interface Separator {
-	type: 14;
-	divider: true;
-	spacing: 1;
-}
-
-interface Container {
-	type: 17;
-	accent_color: number;
-	components: Array<TextDisplay | Section | Separator | ActionRow>;
-}
-
 interface DiscordMessage {
-	components: Array<Container | TextDisplay>;
+	components: Array<APIContainerComponent | APITextDisplayComponent>;
 }
 
 interface SendDiscordMessageOptions {
@@ -113,17 +84,17 @@ function buildMessage(
 	groups: Array<string>,
 	status: string,
 ): DiscordMessage {
-	const header: TextDisplay = {
+	const header: APITextDisplayComponent = {
 		content: `${escapeText(match.eventName ?? 'VLR.gg')}\n## ${escapeText(match.team1.name)} vs ${escapeText(match.team2.name)}`,
-		type: 10,
+		type: ComponentType.TextDisplay,
 	};
 	const logo = httpUrl(match.eventLogo);
-	const components: Container['components'] = [
+	const components: APIContainerComponent['components'] = [
 		logo
 			? {
-					accessory: { media: { url: logo }, type: 11 },
+					accessory: { media: { url: logo }, type: ComponentType.Thumbnail },
 					components: [header],
-					type: 9,
+					type: ComponentType.Section,
 				}
 			: header,
 	];
@@ -136,22 +107,26 @@ function buildMessage(
 	);
 	for (const group of nonemptyGroups) {
 		components.push(
-			{ divider: true, spacing: 1, type: 14 },
+			{
+				divider: true,
+				spacing: SeparatorSpacingSize.Small,
+				type: ComponentType.Separator,
+			},
 			{
 				content:
 					group.length > groupLimit
 						? `${group.slice(0, groupLimit - 3)}...`
 						: group,
-				type: 10,
+				type: ComponentType.TextDisplay,
 			},
 		);
 	}
 
-	const buttons: Array<LinkButton> = [
+	const buttons: Array<APIButtonComponentWithURL> = [
 		{
 			label: 'View Match',
-			style: 5,
-			type: 2,
+			style: ButtonStyle.Link,
+			type: ComponentType.Button,
 			url:
 				httpUrl(match.url, 'https://www.vlr.gg') ??
 				`https://www.vlr.gg/${match.id}`,
@@ -166,16 +141,24 @@ function buildMessage(
 	if (stream)
 		buttons.push({
 			label: 'Watch Stream',
-			style: 5,
-			type: 2,
+			style: ButtonStyle.Link,
+			type: ComponentType.Button,
 			url: new URL(stream.url).href,
 		});
 	components.push(
-		{ divider: true, spacing: 1, type: 14 },
-		{ components: buttons, type: 1 },
-		{ content: footer, type: 10 },
+		{
+			divider: true,
+			spacing: SeparatorSpacingSize.Small,
+			type: ComponentType.Separator,
+		},
+		{ components: buttons, type: ComponentType.ActionRow },
+		{ content: footer, type: ComponentType.TextDisplay },
 	);
-	return { components: [{ accent_color: 0xfe5360, components, type: 17 }] };
+	return {
+		components: [
+			{ accent_color: 0xfe5360, components, type: ComponentType.Container },
+		],
+	};
 }
 
 /**
@@ -307,9 +290,12 @@ export async function sendDiscordMessage(
 	const payload = {
 		allowed_mentions: { parse: options.pingHere ? ['everyone'] : [] },
 		components: options.pingHere
-			? [{ content: '@here', type: 10 }, ...message.components]
+			? [
+					{ content: '@here', type: ComponentType.TextDisplay },
+					...message.components,
+				]
 			: message.components,
-		flags: 32768,
+		flags: MessageFlags.IsComponentsV2,
 	};
 	const url = new URL(webhookUrl);
 	url.searchParams.set('wait', 'true');
@@ -360,7 +346,7 @@ export async function editDiscordMessage(
 			// Running trackers can still hold IDs belonging to legacy embed messages.
 			content: null,
 			embeds: null,
-			flags: 32768,
+			flags: MessageFlags.IsComponentsV2,
 		}),
 		headers: { 'Content-Type': 'application/json' },
 		method: 'PATCH',
