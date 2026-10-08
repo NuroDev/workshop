@@ -45,7 +45,7 @@ catalog:
     '@vitest/coverage-v8': 5.0.3
     better-result: ^3.0.1
     bumpp: ^11.0.1
-    cf: ^1.0.0-beta.12
+    cf: ^1.0.0-beta.13
     cnfast: ^0.2.0
     discord-api-types: 0.38.56
     drizzle-kit: ^0.31.11
