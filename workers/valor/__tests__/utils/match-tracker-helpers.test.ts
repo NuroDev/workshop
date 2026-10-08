@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 
 import {
 	getActiveRoundInfo,
+	getMapSlots,
+	getMapStatus,
 	handleUpcomingMatch,
 	isMatchStale,
 	totalRoundsPlayed,
@@ -27,6 +29,18 @@ function makeMatch(overrides: Partial<Match> = {}): Match {
 	};
 }
 
+function makeMap(overrides: Partial<Match['maps'][number]> = {}): Match['maps'][number] {
+	return {
+		duration: null,
+		mapNumber: 1,
+		playerStats: [],
+		rounds: [],
+		team1Score: {},
+		team2Score: {},
+		...overrides,
+	};
+}
+
 function makeStep(): WorkflowStep & {
 	do: ReturnType<typeof vi.fn>;
 	sleep: ReturnType<typeof vi.fn>;
@@ -46,6 +60,184 @@ function makeStep(): WorkflowStep & {
 		sleepUntil: ReturnType<typeof vi.fn>;
 	};
 }
+
+describe('getMapSlots', () => {
+	it.each([3, 5])(
+		'fills bestOf %i with ordered unnamed placeholders and preserves observed maps',
+		(bestOf) => {
+			const first = makeMap({
+				mapName: 'Ascent',
+				team1Score: { total: 13 },
+				team2Score: { total: 7 },
+			});
+			const third = makeMap({ mapName: 'Haven', mapNumber: 3 });
+			const match = makeMatch({ bestOf, maps: [third, first] });
+			const slots = getMapSlots(match);
+
+			expect(slots.map((map) => map.mapNumber)).toEqual(
+				Array.from({ length: bestOf }, (_, index) => index + 1),
+			);
+			expect(slots[0]).toBe(first);
+			expect(slots[2]).toBe(third);
+			for (const slot of slots.filter((map) => map !== first && map !== third)) {
+				expect(slot).toEqual(makeMap({ mapNumber: slot.mapNumber }));
+				expect(slot).not.toHaveProperty('mapName');
+			}
+			expect(match.maps).toEqual([third, first]);
+		},
+	);
+
+	it('uses only ordered observed slots when the format is unknown', () => {
+		const second = makeMap({ mapName: 'Bind', mapNumber: 2 });
+		const fifth = makeMap({ mapNumber: 5 });
+
+		expect(getMapSlots(makeMatch({ maps: [fifth, second] }))).toEqual([
+			second,
+			fifth,
+		]);
+		expect(getMapSlots(makeMatch())).toEqual([]);
+	});
+});
+
+describe('getMapStatus', () => {
+	it.each(['upcoming', 'live'] as const)(
+		'does not treat a map panel, empty scores, or 0-0 as play in a %s match',
+		(status) => {
+			const match = makeMatch({
+				bestOf: 3,
+				maps: [
+					makeMap({ mapName: 'Ascent' }),
+					makeMap({
+						mapNumber: 2,
+						team1Score: { total: 0 },
+						team2Score: { total: 0 },
+					}),
+				],
+				status,
+			});
+
+			expect([1, 2, 3].map((mapNumber) => getMapStatus(match, mapNumber))).toEqual([
+				'waiting',
+				'waiting',
+				'waiting',
+			]);
+		},
+	);
+
+	it.each([
+		[13, 12, 'live'],
+		[14, 13, 'live'],
+		[15, 13, 'complete'],
+		[12, 13, 'live'],
+		[13, 14, 'live'],
+		[13, 15, 'complete'],
+	] as const)('classifies %i-%i as %s', (team1, team2, expected) => {
+		const match = makeMatch({
+			maps: [
+				makeMap({
+					team1Score: { total: team1 },
+					team2Score: { total: team2 },
+				}),
+			],
+		});
+
+		expect(getMapStatus(match, 1)).toBe(expected);
+	});
+
+	it.each(['score', 'rounds'] as const)(
+		'keeps the highest played map live and completes earlier maps when later %s progress',
+		(evidence) => {
+			const later = makeMap({
+				mapNumber: 2,
+				...(evidence === 'score'
+					? { team1Score: { total: 1 } }
+					: {
+							rounds: [
+								{
+									method: null,
+									roundNumber: 1,
+									score: null,
+									side: 'attack',
+									winner: 'team1',
+								},
+							],
+						}),
+			});
+			const earlier = makeMap({
+				team1Score: { total: 8 },
+				team2Score: { total: 6 },
+			});
+			const unplayed = makeMap({ mapName: 'Haven', mapNumber: 3 });
+
+			expect(getMapStatus(makeMatch({ maps: [unplayed, earlier] }), 1)).toBe(
+				'live',
+			);
+			const match = makeMatch({ maps: [unplayed, later, earlier] });
+			expect(getMapStatus(match, 1)).toBe('complete');
+			expect(getMapStatus(match, 2)).toBe('live');
+			expect(getMapStatus(match, 3)).toBe('waiting');
+		},
+	);
+
+	it.each(['completed', 'forfeited', 'cancelled'] as const)(
+		'marks unplayed maps not-played in a %s match',
+		(status) => {
+			const match = makeMatch({
+				bestOf: 3,
+				maps: [
+					makeMap({ mapName: 'Ascent' }),
+					makeMap({
+						mapNumber: 2,
+						team1Score: { total: 0 },
+						team2Score: { total: 0 },
+					}),
+				],
+				status,
+			});
+
+			expect([1, 2, 3].map((mapNumber) => getMapStatus(match, mapNumber))).toEqual([
+				'not-played',
+				'not-played',
+				'not-played',
+			]);
+		},
+	);
+
+	it.each([
+		['completed', 'complete'],
+		['forfeited', 'interrupted'],
+		['cancelled', 'interrupted'],
+	] as const)('marks a partial played map in a %s match %s', (status, expected) => {
+		const match = makeMatch({
+			maps: [
+				makeMap({
+					team1Score: { total: 8 },
+					team2Score: { total: 6 },
+				}),
+			],
+			status,
+		});
+
+		expect(getMapStatus(match, 1)).toBe(expected);
+	});
+
+	it.each(['forfeited', 'cancelled'] as const)(
+		'keeps a score-won map complete in a %s match',
+		(status) => {
+			const match = makeMatch({
+				maps: [
+					makeMap({
+						team1Score: { total: 15 },
+						team2Score: { total: 13 },
+					}),
+				],
+				status,
+			});
+
+			expect(getMapStatus(match, 1)).toBe('complete');
+		},
+	);
+});
 
 describe('totalRoundsPlayed', () => {
 	it('returns 0 for a match with no maps', () => {

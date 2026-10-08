@@ -11,7 +11,7 @@ import {
 	SeparatorSpacingSize,
 } from 'discord-api-types/v10';
 
-import type { ActiveRoundInfo } from '#utils/match-tracker-helpers';
+import { getMapSlots, getMapStatus } from '#utils/match-tracker-helpers';
 
 interface DiscordMessage {
 	components: Array<APIContainerComponent | APITextDisplayComponent>;
@@ -19,6 +19,7 @@ interface DiscordMessage {
 
 interface SendDiscordMessageOptions {
 	pingHere?: boolean;
+	threadId?: string;
 }
 
 /**
@@ -161,14 +162,8 @@ function buildMessage(
 	};
 }
 
-/**
- * Builds a start announcement with schedule, patch, vetoes, and map lineup.
- * Omits unknown-map rows when vetoes already describe the lineup.
- *
- * @param match - Parsed match that has just started.
- * @returns The start layout; sending and the optional `@here` ping are separate.
- */
-export function buildMatchStartMessage(match: Match): DiscordMessage {
+/** Builds the channel's persistent summary, retaining event and series metadata. */
+export function buildMatchSummaryMessage(match: Match): DiscordMessage {
 	const summary = new Array<string>();
 	if (match.bestOf) summary.push(`Best of ${match.bestOf}`);
 	if (match.scheduledAt) {
@@ -179,61 +174,72 @@ export function buildMatchStartMessage(match: Match): DiscordMessage {
 	const veto = match.vetoes.length
 		? `**Map Veto**\n${match.vetoes.map(formatVetoAction).join('\n')}`
 		: '';
-	const hasKnownMap = match.maps.some(
-		(map) => map.mapName && map.mapName.toLowerCase() !== 'tbd',
-	);
-	const maps =
-		hasKnownMap || match.vetoes.length === 0
-			? match.maps
-					.map(
-						(map) =>
-							`Map ${map.mapNumber}: ${escapeText(map.mapName ?? 'TBD')}`,
-					)
-					.join('\n')
-			: '';
-	return buildMessage(match, [summary.join(' | '), veto, maps], 'Match Started');
-}
-
-/**
- * Builds the live scoreboard layout used to replace the start message in place.
- * Includes played-map scores and marks the active map as live.
- *
- * @param match - Latest parsed match state.
- * @param round - Active map and round used for the live marker and status footer.
- * @returns The current series and played-map score layout.
- */
-export function buildLiveScoreboardMessage(
-	match: Match,
-	round: ActiveRoundInfo,
-): DiscordMessage {
-	const maps = match.maps
-		.filter((map) => (map.team1Score.total ?? 0) + (map.team2Score.total ?? 0) > 0)
-		.map(
-			(map) =>
-				`${escapeText(map.mapName ?? `Map ${map.mapNumber}`)}: ${formatMapScore(map.team1Score, map.team2Score)}${map.mapNumber === round.mapNumber ? ' **LIVE**' : ''}`,
-		)
-		.join('\n');
 	return buildMessage(
 		match,
-		[`## ${seriesScore(match)}`, maps],
-		`Live | Map ${round.mapNumber}, Round ${round.roundNumber}`,
+		[
+			`## Match Summary\n${seriesScore(match)}`,
+			summary.join(' | '),
+			veto,
+			mapSummary(match),
+		],
+		matchStatus(match),
 	);
 }
 
+const MAP_STATUS_LABELS = {
+	complete: 'Complete',
+	interrupted: 'Interrupted',
+	live: 'LIVE',
+	'not-played': 'Not Played',
+	waiting: 'Waiting',
+};
+
+function matchStatus(match: Match): string {
+	if (match.status === 'forfeited') return 'Match Forfeited';
+	if (match.status === 'cancelled') return 'Match Cancelled';
+	if (match.status === 'completed') return 'Match Complete';
+	return match.status === 'live' ? 'Match Live' : 'Match Upcoming';
+}
+
+function mapSummary(match: Match): string {
+	return getMapSlots(match)
+		.map((map) => {
+			const status = getMapStatus(match, map.mapNumber);
+			const score =
+				status === 'waiting' || status === 'not-played'
+					? ''
+					: `${formatMapScore(map.team1Score, map.team2Score)} | `;
+			return `Map ${map.mapNumber}: ${escapeText(map.mapName ?? 'TBD')} | ${score}${MAP_STATUS_LABELS[status]}`;
+		})
+		.join('\n');
+}
+
 /**
- * Builds a finished-map summary with its score, series score, and the player with
+ * Builds a persistent map message with its score, status, and the player with
  * the highest known ACS, including their K/D/A when a top performer is available.
  *
  * @param match - Latest parsed match state.
- * @param mapNumber - 1-based number of the finished map.
- * @returns The map-completion layout, or null if the map is missing from the parse.
+ * @param mapNumber - 1-based number of the map slot.
+ * @returns The map layout, including a placeholder for unknown maps.
  */
-export function buildMapCompleteMessage(
-	match: Match,
-	mapNumber: number,
-): DiscordMessage | null {
-	const map = match.maps.find((candidate) => candidate.mapNumber === mapNumber);
-	if (!map) return null;
+export function buildMapMessage(match: Match, mapNumber: number): DiscordMessage {
+	const map = getMapSlots(match).find((candidate) => candidate.mapNumber === mapNumber);
+	const status = getMapStatus(match, mapNumber);
+	const label = MAP_STATUS_LABELS[status];
+	const title = `## Map ${mapNumber}: ${escapeText(map?.mapName ?? 'TBD')}`;
+	if (!map || status === 'waiting' || status === 'not-played') {
+		const conditional =
+			status === 'waiting' &&
+			match.bestOf &&
+			mapNumber > Math.ceil(match.bestOf / 2)
+				? ' (if needed)'
+				: '';
+		return buildMessage(
+			match,
+			[title, `**${label}**${conditional}`],
+			`Map ${mapNumber} ${label}`,
+		);
+	}
 	const topPerformer = map.playerStats.reduce<(typeof map.playerStats)[number] | null>(
 		(best, player) => {
 			if (player.acs === undefined) return best;
@@ -245,12 +251,12 @@ export function buildMapCompleteMessage(
 	return buildMessage(
 		match,
 		[
-			`## ${escapeText(map.mapName ?? `Map ${mapNumber}`)}: ${formatMapScore(map.team1Score, map.team2Score)}\nSeries: ${seriesScore(match)}`,
-			topPerformer
+			`${title}\n${formatMapScore(map.team1Score, map.team2Score)} | **${label}**`,
+			status === 'complete' && topPerformer
 				? `**Top Performer**\n${escapeText(topPerformer.playerName)} | ${topPerformer.kills ?? 0}/${topPerformer.deaths ?? 0}/${topPerformer.assists ?? 0} K/D/A (${topPerformer.acs} ACS)`
 				: '',
 		],
-		`Map ${mapNumber} Complete`,
+		`Map ${mapNumber} ${label}`,
 	);
 }
 
@@ -261,14 +267,62 @@ export function buildMapCompleteMessage(
  * @returns The match-completion layout.
  */
 export function buildMatchCompleteMessage(match: Match): DiscordMessage {
-	const status = match.status === 'forfeited' ? 'Match Forfeited' : 'Match Complete';
-	const maps = match.maps
-		.map(
-			(map) =>
-				`${escapeText(map.mapName ?? `Map ${map.mapNumber}`)}: ${formatMapScore(map.team1Score, map.team2Score)}`,
-		)
-		.join('\n');
-	return buildMessage(match, [`## ${seriesScore(match)}\n**${status}**`, maps], status);
+	const status = matchStatus(match);
+	return buildMessage(
+		match,
+		[`## ${seriesScore(match)}\n**${status}**`, mapSummary(match)],
+		status,
+	);
+}
+
+function discordWebhookUrl(webhookUrl: string, messageId?: string): URL {
+	try {
+		const url = new URL(webhookUrl);
+		if (messageId)
+			url.pathname = `${url.pathname.replace(/\/$/, '')}/messages/${messageId}`;
+		return url;
+	} catch {
+		throw new Error('Invalid Discord webhook URL');
+	}
+}
+
+async function discordRequest(
+	url: URL | string,
+	init: RequestInit,
+	operation: string,
+): Promise<Response> {
+	const result = await safeFetch(url, init);
+	if (result.isOk()) return result.value;
+	const error = await matchError(result.error, {
+		HttpError: async (failure) => {
+			if (failure.status === 429) {
+				const header = failure.response.headers.get('Retry-After');
+				let retryAfter = header === null ? NaN : Number(header);
+				try {
+					const body = (await failure.response.json()) as {
+						retry_after?: unknown;
+					} | null;
+					if (typeof body?.retry_after === 'number')
+						retryAfter = body.retry_after;
+				} catch {
+					// Discord can return a non-JSON response; retain the header delay.
+				}
+				// Workflow owns retries; avoid consuming its step timeout on long limits.
+				if (Number.isFinite(retryAfter) && retryAfter > 0)
+					await new Promise((resolve) =>
+						setTimeout(resolve, Math.min(retryAfter * 1000, 60_000)),
+					);
+			}
+			return `Discord ${operation} failed: HTTP ${failure.status}`;
+		},
+		// NetworkError contains the secret webhook URL, so never propagate it or its cause.
+		NetworkError: () => `Discord ${operation} request failed`,
+	});
+	throw new Error(error);
+}
+
+function isDiscordId(value: unknown): value is string {
+	return typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 }
 
 /**
@@ -278,15 +332,15 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
  *
  * @param webhookUrl - Discord webhook URL to post to.
  * @param message - Component layout to send.
- * @param options - Optional `pingHere` setting, disabled by default.
- * @returns The created message ID for {@link editDiscordMessage}, or null on a
- * request failure, invalid JSON response, or missing/non-string ID.
+ * @param options - Optional ping and thread target, overriding the URL's thread ID.
+ * @returns The created message ID for {@link editDiscordMessage}.
+ * @throws On request failure or an invalid response ID.
  */
 export async function sendDiscordMessage(
 	webhookUrl: string,
 	message: DiscordMessage,
 	options: SendDiscordMessageOptions = {},
-): Promise<string | null> {
+): Promise<string> {
 	const payload = {
 		allowed_mentions: { parse: options.pingHere ? ['everyone'] : [] },
 		components: options.pingHere
@@ -297,65 +351,128 @@ export async function sendDiscordMessage(
 			: message.components,
 		flags: MessageFlags.IsComponentsV2,
 	};
-	const url = new URL(webhookUrl);
+	const url = discordWebhookUrl(webhookUrl);
 	url.searchParams.set('wait', 'true');
 	url.searchParams.set('with_components', 'true');
-	const result = await safeFetch(url, {
-		body: JSON.stringify(payload),
-		headers: { 'Content-Type': 'application/json' },
-		method: 'POST',
-	});
-	if (result.isErr()) {
-		const error = matchError(result.error, {
-			HttpError: (e) => `Discord webhook failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord webhook request failed: ${e.message}`,
-		});
-		console.error(error);
-		return null;
-	}
+	if (options.threadId !== undefined)
+		url.searchParams.set('thread_id', options.threadId);
+	const response = await discordRequest(
+		url,
+		{
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		},
+		'webhook send',
+	);
 	try {
-		const response = (await result.value.json()) as { id?: unknown };
-		return typeof response.id === 'string' ? response.id : null;
+		const body = (await response.json()) as { id?: unknown } | null;
+		if (isDiscordId(body?.id)) return body.id;
 	} catch {
-		return null;
+		// Do not expose response bodies or parsing errors that could contain secrets.
 	}
+	throw new Error('Discord webhook send returned an invalid message ID');
 }
 
+/* oxlint-disable max-params -- Positional thread arguments are part of the transport contract. */
 /**
  * Replaces a webhook message's components without allowing mentions. Sets the V2
  * flag and clears legacy content/embeds so existing start messages can convert;
- * that conversion cannot be undone. Logs request failures without throwing them.
+ * that conversion cannot be undone. Request failures propagate to Workflow retries.
  *
  * @param webhookUrl - Discord webhook URL that created the message.
  * @param messageId - ID returned by {@link sendDiscordMessage}.
  * @param message - Replacement component layout.
+ * @param threadId - Optional thread target, overriding the URL's thread ID.
  * @returns A promise that resolves after the edit request is handled.
  */
 export async function editDiscordMessage(
 	webhookUrl: string,
 	messageId: string,
 	message: DiscordMessage,
+	threadId?: string,
 ): Promise<void> {
-	const url = new URL(webhookUrl);
-	url.pathname = `${url.pathname}/messages/${messageId}`;
+	const url = discordWebhookUrl(webhookUrl, messageId);
 	url.searchParams.set('with_components', 'true');
-	const result = await safeFetch(url, {
-		body: JSON.stringify({
-			allowed_mentions: { parse: [] },
-			components: message.components,
-			// Running trackers can still hold IDs belonging to legacy embed messages.
-			content: null,
-			embeds: null,
-			flags: MessageFlags.IsComponentsV2,
-		}),
-		headers: { 'Content-Type': 'application/json' },
-		method: 'PATCH',
-	});
-	if (result.isErr()) {
-		const error = matchError(result.error, {
-			HttpError: (e) => `Discord webhook edit failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord webhook edit request failed: ${e.message}`,
-		});
-		console.error(error);
-	}
+	if (threadId !== undefined) url.searchParams.set('thread_id', threadId);
+	await discordRequest(
+		url,
+		{
+			body: JSON.stringify({
+				allowed_mentions: { parse: [] },
+				components: message.components,
+				// Running trackers can still hold IDs belonging to legacy embed messages.
+				content: null,
+				embeds: null,
+				flags: MessageFlags.IsComponentsV2,
+			}),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PATCH',
+		},
+		'webhook edit',
+	);
 }
+
+/**
+ * Discovers the webhook message's channel and starts a public/announcement thread
+ * with bot authentication. An existing thread is reused after a lost response.
+ * Discord gives message-based threads the same ID as their source message.
+ *
+ * @param webhookUrl - Webhook URL that created the source message.
+ * @param botToken - Bot token with permission to create threads in the channel.
+ * @param messageId - Source message ID.
+ * @param name - Thread name, collapsed and limited to 1-100 characters.
+ * @returns The existing or newly created thread ID.
+ * @throws On request failure or invalid channel/thread response IDs.
+ */
+export async function createDiscordThread(
+	webhookUrl: string,
+	botToken: string,
+	messageId: string,
+	name: string,
+): Promise<string> {
+	if (!isDiscordId(messageId)) throw new Error('Invalid Discord source message ID');
+	const response = await discordRequest(
+		discordWebhookUrl(webhookUrl, messageId),
+		{ method: 'GET' },
+		'webhook message lookup',
+	);
+	let source: { channel_id?: unknown; thread?: { id?: unknown } | null } | null;
+	try {
+		source = await response.json();
+	} catch {
+		throw new Error('Discord webhook message lookup returned invalid JSON');
+	}
+	if (source?.thread !== undefined && source.thread !== null) {
+		if (isDiscordId(source.thread.id) && source.thread.id === messageId)
+			return source.thread.id;
+		throw new Error('Discord webhook message lookup returned an invalid thread ID');
+	}
+	if (!isDiscordId(source?.channel_id))
+		throw new Error('Discord webhook message lookup returned an invalid channel ID');
+	const thread = await discordRequest(
+		`https://discord.com/api/v10/channels/${source.channel_id}/messages/${messageId}/threads`,
+		{
+			body: JSON.stringify({
+				auto_archive_duration: 1440,
+				name:
+					name.replace(/\s+/g, ' ').trim().slice(0, 100).trim() ||
+					'Match discussion',
+			}),
+			headers: {
+				Authorization: `Bot ${botToken}`,
+				'Content-Type': 'application/json',
+			},
+			method: 'POST',
+		},
+		'thread creation',
+	);
+	try {
+		const body = (await thread.json()) as { id?: unknown } | null;
+		if (isDiscordId(body?.id) && body.id === messageId) return body.id;
+	} catch {
+		// A lost or malformed response is retryable via the source message lookup.
+	}
+	throw new Error('Discord thread creation returned an invalid thread ID');
+}
+/* oxlint-enable max-params */

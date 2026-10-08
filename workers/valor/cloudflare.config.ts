@@ -9,6 +9,7 @@ export default defineConfig((_ctx) => ({
 		compatibilityDate: '2026-10-01',
 		entrypoint,
 		env: {
+			DISCORD_BOT_TOKEN: bindings.secret(),
 			DISCORD_WEBHOOK_URL: bindings.secret(),
 			MATCH_DISCOVERY: bindings.workflow({
 				exportName: 'MatchDiscoveryWorkflow',

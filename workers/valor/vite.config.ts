@@ -13,6 +13,7 @@ export default defineConfig({
 					main: './src/index.ts',
 					miniflare: {
 						bindings: {
+							DISCORD_BOT_TOKEN: 'test-bot-token',
 							DISCORD_WEBHOOK_URL:
 								'https://discord.com/api/webhooks/test/test',
 						},

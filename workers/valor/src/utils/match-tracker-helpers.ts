@@ -1,7 +1,46 @@
-import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
+import type { ParsedMatch as Match, ParsedMatchMap } from '@vlr-gg/parser/types';
 import type { WorkflowStep } from 'cloudflare:workers';
 
 const SLOW_POLL_MS = 5 * 60 * 1000; // 5 mins
+
+/** Fills advertised map slots without guessing a format when bestOf is absent. */
+export function getMapSlots(match: Match): Array<ParsedMatchMap> {
+	const maps = new Map(match.maps.map((map) => [map.mapNumber, map]));
+	for (let mapNumber = 1; mapNumber <= (match.bestOf ?? 0); mapNumber++) {
+		if (!maps.has(mapNumber))
+			maps.set(mapNumber, {
+				duration: null,
+				mapNumber,
+				playerStats: [],
+				rounds: [],
+				team1Score: {},
+				team2Score: {},
+			});
+	}
+	return [...maps.values()].sort((a, b) => a.mapNumber - b.mapNumber);
+}
+
+export type MapStatus = 'waiting' | 'live' | 'complete' | 'not-played' | 'interrupted';
+
+/** Derives map progress from played rounds, winning scores and series lifecycle. */
+export function getMapStatus(match: Match, mapNumber: number): MapStatus {
+	const map = match.maps.find((candidate) => candidate.mapNumber === mapNumber);
+	const team1 = map?.team1Score.total ?? 0;
+	const team2 = map?.team2Score.total ?? 0;
+	const played = team1 + team2 > 0 || (map?.rounds.length ?? 0) > 0;
+	const terminal = ['completed', 'forfeited', 'cancelled'].includes(match.status);
+	if (!played) return terminal ? 'not-played' : 'waiting';
+	// Overtime requires a two-round lead; reaching 13 alone is not a win.
+	const won = Math.max(team1, team2) >= 13 && Math.abs(team1 - team2) >= 2;
+	const laterMapPlayed = match.maps.some(
+		(candidate) =>
+			candidate.mapNumber > mapNumber &&
+			((candidate.team1Score.total ?? 0) + (candidate.team2Score.total ?? 0) > 0 ||
+				candidate.rounds.length > 0),
+	);
+	if (won || laterMapPlayed || match.status === 'completed') return 'complete';
+	return terminal ? 'interrupted' : 'live';
+}
 
 /**
  * Total rounds played across every map in the series.
