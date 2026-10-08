@@ -53,7 +53,7 @@ catalogs:
       specifier: ^3.0.1
       version: 3.0.1
     cf:
-      specifier: ^1.0.0-beta.12
+      specifier: ^1.0.0-beta.13
       version: 1.0.0-beta.13
     cnfast:
       specifier: ^0.2.0
