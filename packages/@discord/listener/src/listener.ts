@@ -13,9 +13,9 @@ import { log } from '#utils/log';
 
 interface Session {
 	createdAt: number;
-	id: string;
 	lastSequence: number;
 	resumeUrl: string;
+	sessionId: string;
 }
 
 /**
@@ -49,7 +49,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 		this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
 			// Restore the previous session state from storage, if it exists and is still valid
 			const [previousSession, gatewayUrl] = await Promise.all([
-				this.ctx.storage.get<Session>('gateway:session'),
+				this.ctx.storage.get<Session>('session'),
 				getGatewayUrl(),
 			]);
 			if (previousSession) {
@@ -61,20 +61,25 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 				if (sessionAge < maxSessionAge) {
 					this._session = {
 						createdAt: previousSession.createdAt,
-						id: previousSession.id,
 						lastSequence: previousSession.lastSequence,
 						resumeUrl: previousSession.resumeUrl,
+						sessionId: previousSession.sessionId,
 					};
+
+					// Populate the fields the `Resume` handshake reads on `Hello`.
+					this._lastSequence = previousSession.lastSequence;
+					this._resumeUrl = previousSession.resumeUrl;
+					this._sessionId = previousSession.sessionId;
 
 					log.info('Restored session from storage', {
 						age: `${Math.round(sessionAge / 1000)}s`,
-						sessionId: this._session?.id,
+						sessionId: this._session.sessionId,
 					});
 				} else {
 					log.info('Session is too old. Creating a new session', {
 						age: `${Math.round(sessionAge / 1000)}s`,
 					});
-					await this.ctx.storage.delete('gateway:session');
+					await this.ctx.storage.delete('session');
 				}
 			}
 
