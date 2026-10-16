@@ -126,9 +126,8 @@ This system has become so popular that there are a huge number of plugins to let
 With all of those features all put together you end up with something that looks a little like this:
 
 ```ts title="next.config.ts"
-import TailwindCSS from 'next-plugin-windicss';
-
 import type { NextConfig } from 'next';
+import TailwindCSS from 'next-plugin-windicss';
 
 export default {
 	build: {

@@ -78,9 +78,8 @@ Astro normally expects a function to be exported with the name matching the HTTP
 Now, in our case we need to redirect all requests to Hono. This can be done by creating a new `ALL` export. So let's create a basic one of these that just returns some text for now:
 
 ```typescript title="src/pages/api/[...path].ts"
-import { Hono } from 'hono';
-
 import type { APIRoute } from 'astro';
+import { Hono } from 'hono';
 
 // ...
 
@@ -90,9 +89,8 @@ export const ALL: APIRoute = () => new Response('Hello World');
 Next up we can then access the `context` function parameter to access the incoming request & pass it to Hono's `fetch` method.
 
 ```typescript title="src/pages/api/[...path].ts"
-import { Hono } from 'hono';
-
 import type { APIRoute } from 'astro';
+import { Hono } from 'hono';
 
 // ...
 
@@ -112,9 +110,8 @@ To set this up is faily easy as all you will need to do export the type of your 
 First up, export the type of your Hono instance:
 
 ```typescript title="src/pages/api/[...path].ts"
-import { Hono } from 'hono';
-
 import type { APIRoute } from 'astro';
+import { Hono } from 'hono';
 
 // ...
 
