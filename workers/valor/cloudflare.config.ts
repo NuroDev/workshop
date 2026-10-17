@@ -33,6 +33,11 @@ export default defineConfig((_ctx) => ({
 				name: `${WORKER_NAME}-match-tracker`,
 			}),
 		},
+		// Long-lived trackers poll for hours; the 30s default CPU
+		// budget per invocation is too small for a full tracker life.
+		limits: {
+			cpuMs: 300_000,
+		},
 		name: WORKER_NAME,
 		observability: {
 			enabled: true,
