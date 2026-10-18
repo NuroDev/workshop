@@ -167,8 +167,9 @@ Installed upstream skills:
 
 - [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail): `ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`.
 - [`mattpocock/skills`](https://github.com/mattpocock/skills): `improve-codebase-architecture`, `grill-me`, `grill-with-docs`, plus required `codebase-design`, `domain-modeling`, and `grilling`.
+- [`emilkowalski/skills`](https://github.com/emilkowalski/skills): `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `emil-design-eng`, `find-animation-opportunities`, `improve-animations`, `mobile-native`, `pick-ui-library`, `prototype`, `review-animations`, and `write-swift`.
 
-Their MIT notices are preserved in `.agents/skills/LICENSE-ponytail` and `.agents/skills/LICENSE-mattpocock`, respectively.
+Their MIT notices are preserved in `.agents/skills/LICENSE-ponytail`, `.agents/skills/LICENSE-mattpocock`, and `.agents/skills/LICENSE-emilkowalski`, respectively.
 
 Ponytail remains active for coding tasks through the root `AGENTS.md` instruction.
 
