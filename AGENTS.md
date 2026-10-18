@@ -7,6 +7,7 @@ Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_
 ## Commands
 
 - `pnpm install`: install workspace dependencies.
+- `pnpm skills:update`: update installed upstream agent skills.
 - `pnpm build`: build every workspace in dependency order.
 - `pnpm check`: check formatting and linting.
 - `pnpm typecheck`: type-check every workspace.
@@ -24,7 +25,7 @@ Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_
 - Use directory package imports such as `#components/` and `#lib/` within a workspace and package names across workspaces.
 - Put Vitest tests in `__tests__/` and name them `*.test.ts` or `*.test.tsx`.
 - Do not hard-wrap generated Markdown. Let editors and renderers apply soft wrapping.
-- Keep repository-local skills, plugins, and marketplace metadata under `.agents/`.
+- Keep all project skills checked in under `.agents/skills/`. Use `npx skills` to install or update upstream skills as needed, and commit their files together with `skills-lock.json`.
 - Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before declaring coding work complete.
 
 <!-- polylane:start -->

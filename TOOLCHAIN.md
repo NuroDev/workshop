@@ -155,4 +155,21 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 ## Agent configuration
 
-Repository-local skills live in `.agents/skills/`, plugins live in `.agents/plugins/`, and marketplace metadata lives in `.agents/plugins/marketplace.json` (layout in [`ARCHITECTURE.md`](./ARCHITECTURE.md#agent-configuration)). Root and workspace instructions live in concise `AGENTS.md` files.
+All project skills are checked into `.agents/skills/` and ready to use after cloning. Use [`npx skills`](https://github.com/vercel-labs/skills) to install or update upstream skills as needed, with CLI version 1.7.2 pinned in the root update script. `skills-lock.json` records upstream sources and content hashes. Root and workspace instructions live in concise `AGENTS.md` files.
+
+```bash
+pnpm skills:update # Update upstream skills and skills-lock.json when needed
+```
+
+Review and commit changes to `.agents/skills/` and `skills-lock.json` together after installing or updating. The checked-in files preserve the selected versions. All files under `.agents/skills/` and the generated lockfile are excluded from repository formatting so their original contents and hashes stay intact.
+
+Installed upstream skills:
+
+- [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail): `ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`.
+- [`mattpocock/skills`](https://github.com/mattpocock/skills): `improve-codebase-architecture`, `grill-me`, `grill-with-docs`, plus required `codebase-design`, `domain-modeling`, and `grilling`.
+
+Their MIT notices are preserved in `.agents/skills/LICENSE-ponytail` and `.agents/skills/LICENSE-mattpocock`, respectively.
+
+Ponytail remains active for coding tasks through the root `AGENTS.md` instruction.
+
+To add a skill, run `npx --yes skills@1.7.2 add <owner/repo> --skill <name> --agent codex --yes`, include any skills it requires, and commit the skill files and updated lockfile.

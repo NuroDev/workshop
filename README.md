@@ -11,6 +11,8 @@ pnpm install
 
 Requires [pnpm](https://pnpm.io/) 12+ and Node `^24.11.0`. The pinned pnpm version is provisioned automatically by [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`).
 
+Agent skills are checked into `.agents/skills/` and ready to use after cloning. Use [`npx skills`](https://github.com/vercel-labs/skills) to add skills, or `pnpm skills:update` to update them as needed. Commit the skill files together with `skills-lock.json`. See [agent configuration](./TOOLCHAIN.md#agent-configuration) for the installed skills.
+
 ## Project Structure
 
 ```

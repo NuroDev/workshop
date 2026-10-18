@@ -6,7 +6,7 @@ How the workshop monorepo is laid out and the conventions that govern it.
 
 ```
 workshop/
-├── .agents/                 Repository-local agent skills and plugins
+├── .agents/                 Checked-in upstream and custom agent skills
 ├── ARCHITECTURE.md           Monorepo layout and boundaries
 ├── STYLE_GUIDE.md            Coding conventions
 ├── TOOLCHAIN.md              Build, test, and deployment tools
@@ -22,7 +22,8 @@ workshop/
 ├── pnpm-workspace.yaml      Workspace globs + dependency catalog
 ├── vite.config.ts           Vite+ tasks, lint, format, and test configuration
 ├── tsconfig.json            Base TS config inherited by workspaces
-└── pnpm-lock.yaml           Dependency lockfile
+├── pnpm-lock.yaml           Dependency lockfile
+└── skills-lock.json         Upstream agent skill sources and content hashes
 ```
 
 ## Workspaces
@@ -87,22 +88,22 @@ See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
 
 ## Agent configuration
 
-- `.agents/skills/<name>/SKILL.md`: repository-local skills, invoked as `/<name>`
-- `.agents/plugins/<name>/`: repository-local plugins
-- `.agents/plugins/marketplace.json`: repository plugin marketplace metadata
+- `.agents/skills/<name>/SKILL.md`: checked-in project skills, invoked as `/<name>`
+- `skills-lock.json`: upstream sources and content hashes managed by `npx skills`
+- `pnpm skills:update`: update upstream skills as needed, then commit skill files and lockfile together
 
 ## Where things live
 
-| Need                            | Location                                            |
-| ------------------------------- | --------------------------------------------------- |
-| Add a repository-local skill    | `.agents/skills/<name>/SKILL.md`                    |
-| Add a repository-local plugin   | `.agents/plugins/<name>/`                           |
-| Add a Rust crate                | `crates/<name>/`                                    |
-| Add a new shared library        | `packages/<scope>/<name>/`                          |
-| Patch a third-party package     | `patches/` + `package.json` → `patchedDependencies` |
-| Workspace-wide architecture     | `ARCHITECTURE.md`                                   |
-| Workspace-wide coding style     | `STYLE_GUIDE.md`                                    |
-| Build, test, and deployment     | `TOOLCHAIN.md`                                      |
-| Add a new Worker                | `workers/<name>/`                                   |
-| Pin a shared dependency version | `package.json` → `workspaces.catalog`               |
-| Workspace-specific commands     | that workspace's `AGENTS.md`                        |
+| Need                            | Location                                                   |
+| ------------------------------- | ---------------------------------------------------------- |
+| Install an upstream agent skill | `npx skills add <owner/repo> --skill <name> --agent codex` |
+| Add a custom agent skill        | `.agents/skills/<name>/SKILL.md`                           |
+| Add a Rust crate                | `crates/<name>/`                                           |
+| Add a new shared library        | `packages/<scope>/<name>/`                                 |
+| Patch a third-party package     | `patches/` + `package.json` → `patchedDependencies`        |
+| Workspace-wide architecture     | `ARCHITECTURE.md`                                          |
+| Workspace-wide coding style     | `STYLE_GUIDE.md`                                           |
+| Build, test, and deployment     | `TOOLCHAIN.md`                                             |
+| Add a new Worker                | `workers/<name>/`                                          |
+| Pin a shared dependency version | `package.json` → `workspaces.catalog`                      |
+| Workspace-specific commands     | that workspace's `AGENTS.md`                               |

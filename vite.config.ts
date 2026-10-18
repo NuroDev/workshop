@@ -10,6 +10,7 @@ export default defineConfig({
 		bracketSpacing: true,
 		endOfLine: 'lf',
 		ignorePatterns: [
+			'.agents/skills/**/*',
 			'.astro/**/*',
 			'.cloudflare/**/*',
 			'.wrangler/',
@@ -18,6 +19,7 @@ export default defineConfig({
 			'node_modules/**/*',
 			'**/fixtures/html/snapshots/**',
 			'pnpm-lock.yaml',
+			'skills-lock.json',
 			'target/**/*',
 		],
 		jsxSingleQuote: true,

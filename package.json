@@ -24,6 +24,7 @@
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
 		"preview:site": "vp run @workers/site#task:deploy:preview",
 		"preview:valor": "vp run @workers/valor#task:deploy:preview",
+		"skills:update": "npx --yes skills@1.7.2 update --project --yes",
 		"test": "vp run repo:test",
 		"test:rust": "vp run --filter '@crates/*' task:test",
 		"typecheck": "vp run -r task:typecheck",
