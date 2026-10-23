@@ -35,7 +35,7 @@ verifyStoreIntegrity: true
 
 catalog:
     '@cloudflare/vite-plugin': beta
-    '@cloudflare/vitest-plugin': 'https://pkg.pr.new/cloudflare/workers-sdk/@cloudflare/vitest-plugin@160d3a445597e650500253831000f3dffc624fa8'
+    '@cloudflare/vitest-plugin': ^1.4.7
     '@cloudflare/workers-types': ^5.20261016.1
     '@hono/zod-openapi': ^1.6.3
     '@hono/zod-validator': ^0.9.1
@@ -76,9 +76,6 @@ overrides:
     '@atproto/lex-data@0.0.0': 0.0.3
     '@atproto/lex-json@0.0.0': 0.0.3
     '@esbuild-kit/core-utils>esbuild': 0.25.12
-    # TODO(@nurodev): Remove these overrides when `@cloudflare/vitest-plugin` 1.3.0 is released.
-    '@cloudflare/vitest-plugin>miniflare': 5.20260925.0-alpha
-    '@cloudflare/vitest-plugin>wrangler': 4.141.0
     vite@*: 'catalog:'
     vitest@*: 'catalog:'
 
