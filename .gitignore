@@ -150,9 +150,6 @@ vite.config.ts.timestamp-*
 # Cloudflare
 .cloudflare/
 
-# Tanstack Start
-routeTree.gen.ts
-
 # macOS-specific files
 .DS_Store
 
