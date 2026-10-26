@@ -49,7 +49,6 @@ All workspaces are private and never published; scopes are organisational only.
 | `packages/@vlr-gg/parser`      | VLR.gg HTML parser                                                   |
 | `packages/@vlr-gg/vlr-client`  | Typed VLR.gg HTTP transport                                          |
 | `packages/@workers/utils`      | Shared Cloudflare Worker scheduling utilities                        |
-| `workers/foundation`           | TanStack Start authentication and account-management app             |
 | `workers/pds`                  | Single-user AT Protocol PDS                                          |
 | `workers/cf-careers-forwarder` | Scheduled Cloudflare careers forwarder                               |
 | `workers/site`                 | Personal Astro site with Discord presence and meteor Durable Objects |
