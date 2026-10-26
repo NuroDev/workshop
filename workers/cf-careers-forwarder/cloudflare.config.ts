@@ -16,8 +16,8 @@ export default defineConfig((ctx) => ({
 			}),
 			CAREERS_STATE: bindings.kv({
 				id: ctx.isPreview
-					? '627904d2536d428f9a6c26122db92e0a'
-					: '488bae29f0f4497fb343b3c3040019f0',
+					? '5c3e20598d0c443e80b5525abfb6a489'
+					: 'ec2b805821954b09b72fdab5fd7aa93f',
 			}),
 			DISCORD_BOT_TOKEN: bindings.secret(),
 			DISCORD_CAREERS_CHANNEL_ID: bindings.text('1299680705860866149'),
