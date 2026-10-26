@@ -33,9 +33,9 @@
 		"@astrojs/check": "catalog:astro",
 		"@astrojs/cloudflare": "catalog:astro",
 		"@astrojs/compiler-rs": "catalog:astro",
-		"@astrojs/markdown-remark": "^7.3.3",
-		"@astrojs/mdx": "^8.1.0",
-		"@astrojs/preact": "^6.1.0",
+		"@astrojs/markdown-remark": "^7.3.4",
+		"@astrojs/mdx": "^8.1.1",
+		"@astrojs/preact": "^6.1.1",
 		"@astrojs/rss": "^4.0.19",
 		"@astrojs/sitemap": "^3.7.4",
 		"@cf-wasm/og": "^0.5.0",
@@ -49,8 +49,8 @@
 		"cnfast": "catalog:",
 		"date-fns": "^4.4.0",
 		"file-type": "^22.2.0",
-		"lucide-preact": "^1.57.0",
-		"preact": "^11.0.1",
+		"lucide-preact": "^1.61.0",
+		"preact": "^11.0.2",
 		"rehype-accessible-emojis": "^0.3.2",
 		"rehype-autolink-headings": "^7.1.0",
 		"rehype-external-links": "^3.0.0",
@@ -62,6 +62,7 @@
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
 		"cf": "catalog:",
+		"sharp": "catalog:",
 		"vite": "catalog:",
 		"vite-plus": "catalog:"
 	}
