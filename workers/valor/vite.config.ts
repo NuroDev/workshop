@@ -7,9 +7,7 @@ export default defineConfig({
 		if (process.env.VITEST) {
 			return [
 				cloudflareTest({
-					experimental: {
-						newConfig: true,
-					},
+					config: true,
 					main: './src/index.ts',
 					miniflare: {
 						bindings: {

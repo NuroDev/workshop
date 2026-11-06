@@ -10,9 +10,7 @@ export default defineConfig({
 
 			return [
 				cloudflareTest({
-					experimental: {
-						newConfig: true,
-					},
+					config: true,
 					main: './src/index.ts',
 					miniflare: {
 						bindings: {
