@@ -1,7 +1,7 @@
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
 /**
- * Minimal Miniflare entrypoint hosting the test worker for vitest-pool-workers
+ * Minimal Miniflare entrypoint hosting the test worker for `@cloudflare/vitest-plugin`
  */
 export default class extends WorkerEntrypoint {
 	async fetch(): Promise<Response> {

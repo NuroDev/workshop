@@ -28,6 +28,7 @@ minimumReleaseAgeExclude:
     - miniflare
     - vite
     - vite-plus
+    - workerd
     - wrangler
 pmOnFail: ignore
 strictDepBuilds: true
@@ -41,6 +42,7 @@ catalog:
     '@cloudflare/workers-types': ^5.20261106.1
     '@hono/zod-validator': ^0.9.1
     '@msw/cloudflare': ^0.2.0
+    '@standard-schema/spec': ^1.1.0
     '@tailwindcss/vite': ^4.3.4
     '@types/node': ^26.6.6
     # Must match Vite+'s bundled Vitest version: https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages

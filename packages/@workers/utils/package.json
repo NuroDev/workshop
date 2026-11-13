@@ -7,6 +7,7 @@
 	],
 	"type": "module",
 	"imports": {
+		"#queue-controller": "./src/queue-controller.ts",
 		"#schedule-controller": "./src/schedule-controller.ts"
 	},
 	"exports": {
@@ -24,9 +25,14 @@
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "catalog:",
 		"@cloudflare/workers-types": "catalog:",
+		"@standard-schema/spec": "catalog:",
 		"@vitest/coverage-v8": "catalog:",
 		"typescript": "catalog:",
 		"vite-plus": "catalog:",
-		"vitest": "catalog:"
+		"vitest": "catalog:",
+		"zod": "catalog:"
+	},
+	"inlinedDependencies": {
+		"@standard-schema/spec": "1.1.0"
 	}
 }

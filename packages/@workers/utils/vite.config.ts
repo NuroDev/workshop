@@ -30,6 +30,9 @@ export default defineConfig({
 					'enable_nodejs_v8_module',
 					'nodejs_compat',
 				],
+				queueProducers: {
+					MY_QUEUE: 'my-queue',
+				},
 			},
 			verbose: false,
 		}),
@@ -63,8 +66,12 @@ export default defineConfig({
 				cache: false,
 				command: 'vp test run --coverage',
 			},
+			'task:test:watch': {
+				cache: false,
+				command: 'vp test',
+			},
 			'task:typecheck': {
-				command: 'tsc --noEmit',
+				command: 'tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json',
 				dependsOn: [
 					{
 						from: ['dependencies', 'devDependencies'],
