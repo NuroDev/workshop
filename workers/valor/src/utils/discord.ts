@@ -11,7 +11,7 @@ import {
 	SeparatorSpacingSize,
 } from 'discord-api-types/v10';
 
-import type { ActiveRoundInfo } from '#utils/match-tracker-helpers';
+import type { ActiveRoundInfo } from '#/utils/match-tracker-helpers.ts';
 
 interface DiscordMessage {
 	components: Array<APIContainerComponent | APITextDisplayComponent>;

@@ -8,7 +8,7 @@ import {
 	parseEventPrize,
 	parseMatchStatus,
 	parseVlrTimestamp,
-} from '#utils/shared';
+} from '#/utils/shared.ts';
 
 describe('normalizeUrl', () => {
 	it('should prepend https: to protocol-relative URLs', () => {

@@ -8,8 +8,8 @@ import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { z } from 'zod';
 
-import type { QueueBody } from '#queue-controller';
-import { QueueController } from '#queue-controller';
+import type { QueueBody } from '#/queue-controller.ts';
+import { QueueController } from '#/queue-controller.ts';
 
 function createBatch(...bodies: Array<QueueBody>): MessageBatch<QueueBody> {
 	return createMessageBatch<QueueBody>(

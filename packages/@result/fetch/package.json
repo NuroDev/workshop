@@ -7,9 +7,8 @@
 	],
 	"type": "module",
 	"imports": {
-		"#errors": "./src/errors.ts",
-		"#index": "./src/index.ts",
-		"#safe-fetch": "./src/safe-fetch.ts"
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
 	},
 	"exports": {
 		".": "./dist/index.mjs",

@@ -9,13 +9,13 @@ import type {
 	ParseError,
 	TimeoutError,
 	ValidationError,
-} from '#index';
+} from '#/index.ts';
 import {
 	safeFetch,
 	type FetchError,
 	type FetchErrorFor,
 	type FetchSuccess,
-} from '#index';
+} from '#/index.ts';
 
 const URL = 'https://api.example.com/x';
 

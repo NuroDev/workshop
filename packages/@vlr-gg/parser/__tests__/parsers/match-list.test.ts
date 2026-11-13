@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { parseMatches } from '#parsers/matches';
-import type { ParsedMatchesItem } from '#types/matches';
-
-import MATCH_LIST_LIVE_HTML from '../fixtures/html/match-list-live.html?raw';
-import MATCH_LIST_RESULTS_HTML from '../fixtures/html/match-list-results.html?raw';
+import { parseMatches } from '#/parsers/matches.ts';
+import MATCH_LIST_LIVE_HTML from '#/tests/fixtures/html/match-list-live.html?raw';
+import MATCH_LIST_RESULTS_HTML from '#/tests/fixtures/html/match-list-results.html?raw';
+import type { ParsedMatchesItem } from '#/types/matches.ts';
 
 describe('parseMatchList', () => {
 	it('should parse completed match results', () => {

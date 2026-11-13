@@ -13,7 +13,7 @@ import {
 	parseNumber,
 	querySelector,
 	querySelectorAll,
-} from '#utils/dom';
+} from '#/utils/dom.ts';
 
 describe('parseHtml', () => {
 	it('should return a document with children', () => {

@@ -1,9 +1,8 @@
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { getImageMetadata } from '#utils/spotify';
-
-import { server } from '../mocks/server';
+import { server } from '#/tests/mocks/server.ts';
+import { getImageMetadata } from '#/utils/spotify.ts';
 
 function pngFixture(width: number, height: number): ArrayBuffer {
 	const buffer = new ArrayBuffer(24);

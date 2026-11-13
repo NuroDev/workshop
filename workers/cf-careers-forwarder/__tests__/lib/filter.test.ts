@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { matchesTrustSafetyLondon } from '../../src/lib/filter';
-import { GreenhouseJobsSchema, type GreenhouseJob } from '../../src/lib/greenhouse';
-import { greenhouseJobsFixture } from '../fixtures/greenhouse-jobs';
+import { matchesTrustSafetyLondon } from '#/lib/filter.ts';
+import { GreenhouseJobsSchema, type GreenhouseJob } from '#/lib/greenhouse.ts';
+import { greenhouseJobsFixture } from '#/tests/fixtures/greenhouse-jobs.ts';
 
 const jobs = GreenhouseJobsSchema.parse(greenhouseJobsFixture).jobs;
 

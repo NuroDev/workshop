@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vite-plus/test';
 
-import { PAGE_MANIFESTS } from './selectors';
-import { assertSelectorsPresent, fetchPage, isOnline } from './utils';
+import { PAGE_MANIFESTS } from '#/tests/drift/selectors.ts';
+import { assertSelectorsPresent, fetchPage, isOnline } from '#/tests/drift/utils.ts';
 
 const SNAPSHOT_DIR = new URL('../fixtures/html/snapshots/', import.meta.url);
 

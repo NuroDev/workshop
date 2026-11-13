@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { DoraPresenceDataSchema, DoraUserSchema } from '#schemas/dora';
+import { DoraPresenceDataSchema, DoraUserSchema } from '#/schemas/dora.ts';
 
 const sampleAsset = {
 	height: 128,

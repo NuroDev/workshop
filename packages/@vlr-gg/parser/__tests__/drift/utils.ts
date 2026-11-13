@@ -2,9 +2,8 @@ import { safeFetch, type FetchError } from '@result/fetch';
 import { BASE_URL, DEFAULT_HEADERS } from '@vlr-gg/vlr-client/constants';
 import type { Result } from 'better-result';
 
-import { parseHtml, querySelector, querySelectorAll } from '#utils/dom';
-
-import type { SelectorExpectation } from './selectors';
+import type { SelectorExpectation } from '#/tests/drift/selectors.ts';
+import { parseHtml, querySelector, querySelectorAll } from '#/utils/dom.ts';
 
 export interface SelectorFailure {
 	reason: string;

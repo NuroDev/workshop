@@ -7,12 +7,11 @@ import {
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vite-plus/test';
 
+import { server } from '#/tests/mocks/server.ts';
 import {
 	transformGuildMemberUpdateToDoraUser,
 	transformPresenceUpdateToDora,
-} from '#utils/transformers';
-
-import { server } from '../mocks/server';
+} from '#/utils/transformers.ts';
 
 describe('transformPresenceUpdateToDora', () => {
 	const baseData = {

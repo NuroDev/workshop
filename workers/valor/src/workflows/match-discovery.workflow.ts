@@ -8,7 +8,7 @@ import {
 	dispatchTrackers,
 	fetchTierEventNames,
 	selectTrackableMatches,
-} from '#utils/matches';
+} from '#/utils/matches.ts';
 
 /**
  * VLR.gg event tier discovery is scoped to a single competitive tier.

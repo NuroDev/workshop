@@ -3,8 +3,9 @@ import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { server } from '#/tests/mocks/server.ts';
+
 import MATCH_DETAIL_HTML from '../../../../packages/@vlr-gg/parser/__tests__/fixtures/html/match-detail.html?raw';
-import { server } from '../mocks/server';
 
 // Match ID present in the parser fixture (parses with status: 'completed').
 const COMPLETED_MATCH_ID = 608883;

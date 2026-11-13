@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { verifyDiscordSignature } from '../../src/lib/verify';
+import { verifyDiscordSignature } from '#/lib/verify.ts';
 
 function bytesToHex(bytes: Uint8Array): string {
 	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');

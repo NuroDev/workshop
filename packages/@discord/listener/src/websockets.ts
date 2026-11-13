@@ -2,4 +2,4 @@ export {
 	ListenerDispatchType,
 	ListenerOpCodes,
 	type ListenerPayload,
-} from '#schemas/websocket';
+} from '#/schemas/websocket.ts';

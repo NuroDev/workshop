@@ -6,10 +6,10 @@ import {
 	type GatewaySendPayload,
 } from 'discord-api-types/v10';
 
-import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#schemas/discord';
-import { GATEWAY_INTENTS } from '#utils/constants';
-import { getGatewayUrl } from '#utils/gateway';
-import { log } from '#utils/log';
+import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#/schemas/discord.ts';
+import { GATEWAY_INTENTS } from '#/utils/constants.ts';
+import { getGatewayUrl } from '#/utils/gateway.ts';
+import { log } from '#/utils/log.ts';
 
 interface Session {
 	createdAt: number;

@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import { IGNORED_KEY } from '../src/lib/state';
-import { app } from '../src/router';
+import { IGNORED_KEY } from '#/lib/state.ts';
+import { app } from '#/router.ts';
 
 function bytesToHex(bytes: Uint8Array): string {
 	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');

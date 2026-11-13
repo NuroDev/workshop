@@ -2,8 +2,8 @@ import { HttpResponse, http } from 'msw/http';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { BASE_URL } from '#constants';
-import { client } from '#index';
+import { BASE_URL } from '#/constants.ts';
+import { client } from '#/index.ts';
 
 const server = setupServer();
 

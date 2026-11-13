@@ -3,9 +3,9 @@ import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import { IGNORED_KEY, SEEN_KEY } from '../../src/lib/state';
-import { greenhouseJobsFixture } from '../fixtures/greenhouse-jobs';
-import { server } from '../mocks/server';
+import { IGNORED_KEY, SEEN_KEY } from '#/lib/state.ts';
+import { greenhouseJobsFixture } from '#/tests/fixtures/greenhouse-jobs.ts';
+import { server } from '#/tests/mocks/server.ts';
 
 const JOBS_ENDPOINT = 'https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs';
 const DISCORD_ENDPOINT = 'https://discord.com/api/v10/channels/:channelId/messages';

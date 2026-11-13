@@ -2,7 +2,7 @@ import { createExecutionContext, createScheduledController } from 'cloudflare:te
 import { env } from 'cloudflare:workers';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { createTask, ScheduleController } from '#schedule-controller';
+import { createTask, ScheduleController } from '#/schedule-controller.ts';
 
 const executionCtx = createExecutionContext();
 

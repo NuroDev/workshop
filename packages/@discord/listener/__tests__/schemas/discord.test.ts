@@ -7,7 +7,7 @@ import {
 	DispatchPresenceUpdateSchema,
 	RawGatewayPayloadSchema,
 	readGatewayEnvelope,
-} from '#schemas/discord';
+} from '#/schemas/discord.ts';
 
 describe('CustomStatusEmojiSchema', () => {
 	it('accepts a well-formed emoji', () => {

@@ -2,9 +2,8 @@ import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vite-plus/test';
 
-import { scheduleMatches } from '#utils/matches';
-
-import { server } from '../mocks/server';
+import { server } from '#/tests/mocks/server.ts';
+import { scheduleMatches } from '#/utils/matches.ts';
 
 interface EventFixture {
 	id: number;

@@ -7,8 +7,8 @@
 	],
 	"type": "module",
 	"imports": {
-		"#queue-controller": "./src/queue-controller.ts",
-		"#schedule-controller": "./src/schedule-controller.ts"
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
 	},
 	"exports": {
 		".": "./dist/index.mjs",

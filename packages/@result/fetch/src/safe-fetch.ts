@@ -9,7 +9,7 @@ import {
 	ValidationError,
 	type BodyFormat,
 	type FetchError,
-} from '#errors';
+} from '#/errors.ts';
 
 /**
  * Maps a {@link BodyFormat} literal to the value returned by the matching

@@ -9,7 +9,7 @@ import {
 	TimeoutError,
 	ValidationError,
 	type FetchError,
-} from '#index';
+} from '#/index.ts';
 
 describe('tagged errors', () => {
 	it('NetworkError carries a derived message and cause', () => {
