@@ -72,17 +72,17 @@ export const createTask = <E = Cloudflare.Env>(
  * @example
  * ```ts
  * // Create a schedule controller
- * const app = new ScheduleController<Env>();
+ * const app = new ScheduleController();
  *
  * // Register handlers for different schedules
- * app.task('* /30 * * * *', createTask(async (context) => {
+ * app.task('* /30 * * * *', async (context) => {
  * 	console.info('Running every 30 minutes');
  * 	// ...
- * }));
- * app.task('0 0 * * *', createTask(async (context) => {
+ * });
+ * app.task('0 0 * * *', async (context) => {
  * 	console.info('Running daily at midnight');
  * 	// ...
- * }));
+ * });
  *
  * export default {
  *   scheduled: app.scheduled
