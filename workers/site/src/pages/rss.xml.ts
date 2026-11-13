@@ -3,8 +3,8 @@ import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
 
-import { SITE_DESCRIPTION, SITE_TITLE } from '#constants';
-import { filterPosts } from '#utils/content';
+import { SITE_DESCRIPTION, SITE_TITLE } from '#/constants.ts';
+import { filterPosts } from '#/utils/content.ts';
 
 export const prerender = true;
 

@@ -1,8 +1,8 @@
 import type { JSX } from 'astro/jsx-runtime';
 import type { LucideIcon } from 'lucide-preact';
 
-import type { CardProps } from '#components/Card';
-import { Card } from '#components/Card';
+import type { CardProps } from '#/components/Card.tsx';
+import { Card } from '#/components/Card.tsx';
 
 interface InactiveProps extends Omit<CardProps, 'children'> {
 	heading: string;

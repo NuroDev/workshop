@@ -1,5 +1,5 @@
-export { MatchDiscoveryWorkflow } from '#workflows/match-discovery';
-export { MatchTrackerWorkflow } from '#workflows/match-tracker';
+export { MatchDiscoveryWorkflow } from './workflows/match-discovery.workflow';
+export { MatchTrackerWorkflow } from './workflows/match-tracker.workflow';
 
 // Discovery runs from the `MATCH_DISCOVERY` Workflow schedule.
 export default {

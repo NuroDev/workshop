@@ -5,8 +5,8 @@ import type {
 	Meteor,
 	MeteorWave,
 	MeteorWavePayload,
-} from '#types/universe';
-import { UniverseOpCode } from '#types/universe';
+} from '#/types/universe.ts';
+import { UniverseOpCode } from '#/types/universe.ts';
 
 const HEARTBEAT_INTERVAL = 30_000;
 const WAVE_INTERVAL = 8_000;

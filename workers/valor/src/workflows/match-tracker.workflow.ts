@@ -16,14 +16,14 @@ import {
 	buildMatchStartMessage,
 	editDiscordMessage,
 	sendDiscordMessage,
-} from '#utils/discord';
+} from '#/utils/discord.ts';
 import {
 	type ActiveRoundInfo,
 	getActiveRoundInfo,
 	handleUpcomingMatch,
 	isMatchStale,
 	totalRoundsPlayed,
-} from '#utils/match-tracker-helpers';
+} from '#/utils/match-tracker-helpers.ts';
 
 /**
  * Milliseconds between poll iterations while a match is live.

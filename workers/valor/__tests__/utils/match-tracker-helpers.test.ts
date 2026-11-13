@@ -7,7 +7,7 @@ import {
 	handleUpcomingMatch,
 	isMatchStale,
 	totalRoundsPlayed,
-} from '#utils/match-tracker-helpers';
+} from '#/utils/match-tracker-helpers.ts';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const THIRTY_MIN_MS = 30 * 60 * 1000;

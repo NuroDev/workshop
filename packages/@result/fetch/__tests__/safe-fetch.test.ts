@@ -10,9 +10,8 @@ import {
 	TimeoutError,
 	ValidationError,
 	safeFetch,
-} from '#index';
-
-import { server } from './mocks/server';
+} from '#/index.ts';
+import { server } from '#/tests/mocks/server.ts';
 
 const BASE = 'https://api.example.com';
 

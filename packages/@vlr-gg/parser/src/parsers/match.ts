@@ -11,8 +11,8 @@ import type {
 	ParsedPlayerMapStats,
 	RoundWinMethod,
 	TeamMapScore,
-} from '#types/match';
-import type { ParsedTeam } from '#types/team';
+} from '#/types/match.ts';
+import type { ParsedTeam } from '#/types/team.ts';
 import {
 	extractIdFromUrl,
 	getAttribute,
@@ -24,13 +24,13 @@ import {
 	parseNumber,
 	querySelector,
 	querySelectorAll,
-} from '#utils/dom';
+} from '#/utils/dom.ts';
 import {
 	normalizeText,
 	normalizeUrl,
 	parseDuration,
 	parseVlrTimestamp,
-} from '#utils/shared';
+} from '#/utils/shared.ts';
 
 /**
  * Parses a VLR.gg match detail page HTML into a {@link ParsedMatch}.

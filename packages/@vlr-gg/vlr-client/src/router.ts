@@ -1,6 +1,6 @@
 import { initUntypeable } from 'untypeable';
 
-import type { EventRegion, EventTier } from '#constants';
+import type { EventRegion, EventTier } from '#/constants.ts';
 
 const u = initUntypeable();
 

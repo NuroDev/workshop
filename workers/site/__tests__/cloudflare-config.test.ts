@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vite-plus/test';
 
 import config from '../cloudflare.config';
 
-vi.mock('../src/worker', () => ({}));
+vi.mock('#/worker.ts', () => ({}));
 
 it.each([
 	{ environment: 'production', isPreview: false, mode: undefined },

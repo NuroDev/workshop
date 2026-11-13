@@ -5,15 +5,15 @@ import { format } from 'date-fns';
 import { render } from 'astro:content';
 import { ArrowLeft } from 'lucide-preact';
 
-import Avatar from '#components/Avatar.astro';
-import Footer from '#components/Footer.astro';
-import Head from '#components/Head.astro';
-import { SITE_TITLE } from '#constants';
-import Document from '#layouts/Document.astro';
-import { filterPosts } from '#utils/content';
-import { getLucideIcon } from '#utils/lucide';
+import Avatar from '#/components/Avatar.astro';
+import Footer from '#/components/Footer.astro';
+import Head from '#/components/Head.astro';
+import { SITE_TITLE } from '#/constants.ts';
+import Document from '#/layouts/Document.astro';
+import { filterPosts } from '#/utils/content.ts';
+import { getLucideIcon } from '#/utils/lucide.ts';
 
-import '#styles/markdown.css';
+import '#/styles/markdown.css';
 
 import type { CollectionEntry } from 'astro:content';
 

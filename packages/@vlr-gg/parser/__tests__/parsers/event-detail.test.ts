@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { parseEvent } from '#parsers/event';
-
-import EVENT_DETAIL_HTML from '../fixtures/html/event-detail.html?raw';
+import { parseEvent } from '#/parsers/event.ts';
+import EVENT_DETAIL_HTML from '#/tests/fixtures/html/event-detail.html?raw';
 
 describe('parseEvent', () => {
 	it('should parse event detail page', () => {

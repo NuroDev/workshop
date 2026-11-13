@@ -6,6 +6,7 @@ import type {
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { server } from '#/tests/mocks/server.ts';
 import {
 	buildLiveScoreboardMessage,
 	buildMapCompleteMessage,
@@ -13,9 +14,7 @@ import {
 	buildMatchStartMessage,
 	editDiscordMessage,
 	sendDiscordMessage,
-} from '#utils/discord';
-
-import { server } from '../mocks/server';
+} from '#/utils/discord.ts';
 
 function createMatch(overrides: Partial<Match> = {}): Match {
 	return {

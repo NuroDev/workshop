@@ -4,8 +4,8 @@
 	"private": true,
 	"type": "module",
 	"imports": {
-		"#utils/*": "./src/utils/*.ts",
-		"#workflows/*": "./src/workflows/*.ts"
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
 	},
 	"scripts": {
 		"build": "vp run task:build",

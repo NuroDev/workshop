@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { GreenhouseJobsSchema } from '../../src/lib/greenhouse';
-import { greenhouseJobsFixture } from '../fixtures/greenhouse-jobs';
+import { GreenhouseJobsSchema } from '#/lib/greenhouse.ts';
+import { greenhouseJobsFixture } from '#/tests/fixtures/greenhouse-jobs.ts';
 
 describe('GreenhouseJobsSchema', () => {
 	it('parses the fixture and normalizes null offices to an empty array', () => {

@@ -1,4 +1,4 @@
-import type { GreenhouseJob } from '#lib/greenhouse';
+import type { GreenhouseJob } from '#/lib/greenhouse.ts';
 
 /**
  * Trust & Safety lives under Greenhouse's `Legal, Policy, Trust & Safety` department.

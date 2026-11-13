@@ -7,8 +7,8 @@
 	],
 	"type": "module",
 	"imports": {
-		"#constants": "./src/constants.ts",
-		"#index": "./src/index.ts"
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
 	},
 	"exports": {
 		".": "./dist/index.mjs",

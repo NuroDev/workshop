@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { parseEvents } from '#parsers/events';
-import type { ParsedEventsItem } from '#types/events';
-
-import EVENT_LIST_HTML from '../fixtures/html/event-list.html?raw';
+import { parseEvents } from '#/parsers/events.ts';
+import EVENT_LIST_HTML from '#/tests/fixtures/html/event-list.html?raw';
+import type { ParsedEventsItem } from '#/types/events.ts';
 
 describe('parseEvents', () => {
 	it('should parse event list items', () => {

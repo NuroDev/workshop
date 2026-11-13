@@ -4,7 +4,7 @@ import {
 	ListenerDispatchType,
 	ListenerOpCodes,
 	RawWebsocketPayloadSchema,
-} from '#schemas/websocket';
+} from '#/schemas/websocket.ts';
 
 describe('ListenerOpCodes', () => {
 	it('defines the four opcodes', () => {

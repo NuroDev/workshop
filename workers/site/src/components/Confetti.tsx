@@ -2,8 +2,8 @@ import type { JSX } from 'astro/jsx-runtime';
 import { cn } from 'cnfast';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 
-import { BIRTHDAY } from '#constants';
-import { isBirthday } from '#utils/birthday';
+import { BIRTHDAY } from '#/constants.ts';
+import { isBirthday } from '#/utils/birthday.ts';
 
 const CONFETTI_COLORS = [
 	'bg-amber-400',

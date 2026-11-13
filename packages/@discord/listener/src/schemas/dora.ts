@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { ActivitySchema, CustomStatusEmojiSchema } from '#schemas/discord';
-import { ReadableStatusEnum, StatusEnum } from '#schemas/utils';
+import { ActivitySchema, CustomStatusEmojiSchema } from '#/schemas/discord.ts';
+import { ReadableStatusEnum, StatusEnum } from '#/schemas/utils.ts';
 
 const AssetSchema = z.object({
 	height: z.number().int().positive(),

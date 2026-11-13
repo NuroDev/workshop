@@ -1,9 +1,8 @@
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { getGatewayUrl } from '#utils/gateway';
-
-import { server } from '../mocks/server';
+import { server } from '#/tests/mocks/server.ts';
+import { getGatewayUrl } from '#/utils/gateway.ts';
 
 describe('getGatewayUrl', () => {
 	beforeEach(() => {

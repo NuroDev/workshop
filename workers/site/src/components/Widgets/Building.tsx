@@ -2,9 +2,9 @@ import type { DoraPresenceData } from '@discord/listener';
 import type { JSX } from 'astro/jsx-runtime';
 import { Hammer } from 'lucide-preact';
 
-import { Card } from '#components/Card';
-import { Inactive } from '#components/Inactive';
-import { useDora } from '#hooks/dora';
+import { Card } from '#/components/Card.tsx';
+import { Inactive } from '#/components/Inactive.tsx';
+import { useDora } from '#/hooks/dora.ts';
 
 interface BuildingProps {
 	initial?: DoraPresenceData | null;

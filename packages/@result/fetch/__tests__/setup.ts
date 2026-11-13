@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll } from 'vite-plus/test';
 
-import { server } from './mocks/server';
+import { server } from '#/tests/mocks/server.ts';
 
 beforeAll(() => {
 	server.listen({

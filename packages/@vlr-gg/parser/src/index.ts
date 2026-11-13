@@ -1,4 +1,4 @@
-export { parseEvent } from '#parsers/event';
-export { parseEvents } from '#parsers/events';
-export { parseMatch } from '#parsers/match';
-export { parseMatches } from '#parsers/matches';
+export { parseEvent } from '#/parsers/event.ts';
+export { parseEvents } from '#/parsers/events.ts';
+export { parseMatch } from '#/parsers/match.ts';
+export { parseMatches } from '#/parsers/matches.ts';

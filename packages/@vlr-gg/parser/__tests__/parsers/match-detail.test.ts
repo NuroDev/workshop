@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { parseMatch } from '#parsers/match';
-import type { ParsedMatchMap } from '#types';
-
-import MATCH_DETAIL_HTML from '../fixtures/html/match-detail.html?raw';
+import { parseMatch } from '#/parsers/match.ts';
+import MATCH_DETAIL_HTML from '#/tests/fixtures/html/match-detail.html?raw';
+import type { ParsedMatchMap } from '#/types.ts';
 
 describe('parseMatchDetail', () => {
 	it('should parse match header info', () => {

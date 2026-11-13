@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { server } from '../mocks/server';
+import { server } from '#/tests/mocks/server.ts';
 
 // Selection/dispatch logic is covered in detail by `utils/matches.test.ts`
 // (which spies `MATCH_TRACKER.createBatch` directly). These tests assert the

@@ -8,9 +8,9 @@ import {
 	IGNORE_CUSTOM_ID_PREFIX,
 	INTERACTION_RESPONSE_TYPE,
 	INTERACTION_TYPE,
-} from '#lib/discord';
-import { IGNORED_KEY, loadIds, saveIds } from '#lib/state';
-import { verifyDiscordSignature } from '#lib/verify';
+} from '#/lib/discord.ts';
+import { IGNORED_KEY, loadIds, saveIds } from '#/lib/state.ts';
+import { verifyDiscordSignature } from '#/lib/verify.ts';
 
 export const app = new Hono<{ Bindings: Env }>()
 	//

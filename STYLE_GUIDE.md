@@ -50,7 +50,7 @@ Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 - `strict` mode is on, plus `noUncheckedIndexedAccess` and `isolatedModules` (root `tsconfig.json`)
 - **Module resolution**: `bundler`
 - **No `any`**: prefer `unknown` and narrow
-- **Local imports**: Directory aliases such as `#components/` and `#lib/` through each workspace's `package.json` `imports` field; omit TS/TSX extensions when the map supplies them, keep Astro and asset extensions
+- **Local imports**: The `#/*` alias covers a workspace's whole `src/` tree through its `package.json` `imports` field, and `#/tests/*` covers `__tests__/`; every specifier carries its extension, such as `#/utils/log.ts`, `#/components/Card.tsx`, `#/styles/global.css`, or `#/tests/mocks/server.ts`. Relative imports remain only for paths outside both trees
 - **`@total-typescript/ts-reset`** is loaded via `types`: be aware of its overrides (e.g. stricter `Array.includes`, no `any` from `JSON.parse`)
 
 ## Preferred libraries

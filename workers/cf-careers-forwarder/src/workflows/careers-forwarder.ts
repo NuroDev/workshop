@@ -5,10 +5,10 @@ import {
 	type WorkflowStep,
 } from 'cloudflare:workers';
 
-import { postJobMessage, toJobNotification } from '#lib/discord';
-import { matchesTrustSafetyLondon } from '#lib/filter';
-import { fetchCloudflareJobs } from '#lib/greenhouse';
-import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '#lib/state';
+import { postJobMessage, toJobNotification } from '#/lib/discord.ts';
+import { matchesTrustSafetyLondon } from '#/lib/filter.ts';
+import { fetchCloudflareJobs } from '#/lib/greenhouse.ts';
+import { IGNORED_KEY, loadIds, saveIds, SEEN_KEY } from '#/lib/state.ts';
 
 /**
  * Daily careers forwarding, triggered by the `schedules` cron on the `CAREERS_FORWARDER`
