@@ -1,22 +1,16 @@
+import { createExecutionContext, createScheduledController } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createTask, ScheduleController } from '#schedule-controller';
 
-function createController(cron: string): ScheduledController {
-	return {
-		cron,
-		noRetry: () => {},
-		scheduledTime: Date.now(),
-	} as unknown as ScheduledController;
-}
-
-const executionCtx = {} as ExecutionContext;
+const executionCtx = createExecutionContext();
 
 describe('createTask', () => {
 	it('returns the provided handler unchanged', () => {
 		const handler = vi.fn();
-		expect(createTask(handler)).toBe(handler);
+		const task = createTask(handler);
+		expect(task).toBe(handler);
 	});
 });
 
@@ -28,13 +22,15 @@ describe('ScheduleController#task', () => {
 	});
 
 	it('registers multiple handlers under the same schedule', async () => {
-		const app = new ScheduleController();
 		const first = vi.fn();
 		const second = vi.fn();
 
-		app.task('*/30 * * * *', first).task('*/30 * * * *', second);
+		const app = new ScheduleController()
+			.task('*/30 * * * *', first)
+			.task('*/30 * * * *', second);
 
-		await app.scheduled(createController('*/30 * * * *'), env, executionCtx);
+		const controller = createScheduledController({ cron: '*/30 * * * *' });
+		await app.scheduled(controller, env, executionCtx);
 
 		expect(first).toHaveBeenCalledTimes(1);
 		expect(second).toHaveBeenCalledTimes(1);
@@ -43,11 +39,10 @@ describe('ScheduleController#task', () => {
 
 describe('ScheduleController#scheduled', () => {
 	it('invokes the matching handler with the `controller`, `env`, and `executionCtx`', async () => {
-		const app = new ScheduleController();
 		const handler = vi.fn();
-		const controller = createController('0 * * * *');
 
-		app.task('0 * * * *', handler);
+		const app = new ScheduleController().task('0 * * * *', handler);
+		const controller = createScheduledController({ cron: '0 * * * *' });
 
 		await app.scheduled(controller, env, executionCtx);
 
@@ -60,39 +55,41 @@ describe('ScheduleController#scheduled', () => {
 	});
 
 	it('only invokes handlers whose schedule matches the triggered cron', async () => {
-		const app = new ScheduleController();
 		const hourly = vi.fn();
 		const daily = vi.fn();
 
-		app.task('0 * * * *', hourly).task('0 0 * * *', daily);
+		const app = new ScheduleController()
+			.task('0 * * * *', hourly)
+			.task('0 0 * * *', daily);
 
-		await app.scheduled(createController('0 * * * *'), env, executionCtx);
+		const controller = createScheduledController({ cron: '0 * * * *' });
+		await app.scheduled(controller, env, executionCtx);
 
 		expect(hourly).toHaveBeenCalledTimes(1);
 		expect(daily).not.toHaveBeenCalled();
 	});
 
 	it('runs matching handlers in parallel', async () => {
-		const app = new ScheduleController();
-		const started = new Array<number>();
-
 		let resolveFirst: () => void = () => {};
 		let resolveSecond: () => void = () => {};
 
-		app.task('*/5 * * * *', () => {
-			started.push(1);
-			return new Promise<void>((resolve) => {
-				resolveFirst = resolve;
+		const started = new Array<number>();
+		const app = new ScheduleController()
+			.task('*/5 * * * *', () => {
+				started.push(1);
+				return new Promise<void>((resolve) => {
+					resolveFirst = resolve;
+				});
+			})
+			.task('*/5 * * * *', () => {
+				started.push(2);
+				return new Promise<void>((resolve) => {
+					resolveSecond = resolve;
+				});
 			});
-		});
-		app.task('*/5 * * * *', () => {
-			started.push(2);
-			return new Promise<void>((resolve) => {
-				resolveSecond = resolve;
-			});
-		});
 
-		const pending = app.scheduled(createController('*/5 * * * *'), env, executionCtx);
+		const controller = createScheduledController({ cron: '*/5 * * * *' });
+		const pending = app.scheduled(controller, env, executionCtx);
 
 		// Both handlers should have started synchronously before either resolves.
 		expect(started).toEqual([1, 2]);
@@ -104,28 +101,27 @@ describe('ScheduleController#scheduled', () => {
 	});
 
 	it('awaits async handlers before resolving', async () => {
-		const app = new ScheduleController();
 		let completed = false;
 
-		app.task('0 * * * *', async () => {
+		const app = new ScheduleController().task('0 * * * *', async () => {
 			await Promise.resolve();
 			completed = true;
 		});
 
-		await app.scheduled(createController('0 * * * *'), env, executionCtx);
+		const controller = createScheduledController({ cron: '0 * * * *' });
+		await app.scheduled(controller, env, executionCtx);
 
 		expect(completed).toBe(true);
 	});
 
 	it('logs a warning and no-ops when no handler matches the triggered cron', async () => {
-		const app = new ScheduleController();
 		const handler = vi.fn();
-
-		app.task('0 * * * *', handler);
-
 		const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-		await app.scheduled(createController('*/15 * * * *'), env, executionCtx);
+		const app = new ScheduleController().task('0 * * * *', handler);
+
+		const controller = createScheduledController({ cron: '*/15 * * * *' });
+		await app.scheduled(controller, env, executionCtx);
 
 		expect(handler).not.toHaveBeenCalled();
 		expect(warnSpy).toHaveBeenCalledTimes(1);
