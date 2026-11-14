@@ -38,27 +38,27 @@ verifyStoreIntegrity: true
 
 catalog:
     '@cloudflare/vite-plugin': beta
-    '@cloudflare/vitest-plugin': ^1.6.0
-    '@cloudflare/workers-types': ^5.20261106.1
+    '@cloudflare/vitest-plugin': ^1.8.2
+    '@cloudflare/workers-types': ^5.20261113.1
     '@hono/zod-validator': ^0.9.1
     '@msw/cloudflare': ^0.2.0
     '@standard-schema/spec': ^1.1.0
-    '@tailwindcss/vite': ^4.3.4
+    '@tailwindcss/vite': ^4.3.5
     '@types/node': ^26.6.6
     # Must match Vite+'s bundled Vitest version: https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages
     '@vitest/coverage-v8': 5.1.0
     better-result: ^3.0.1
     bumpp: ^11.0.1
-    cf: ^1.0.0-beta.28
+    cf: ^1.0.0-beta.32
     cnfast: ^0.2.0
-    discord-api-types: 0.38.57
-    hono: ^4.13.16
-    msw: ^3.0.3
+    discord-api-types: 0.38.59
+    hono: ^4.13.18
+    msw: ^3.0.5
     sharp: ^0.35.5
-    tailwindcss: ^4.3.4
+    tailwindcss: ^4.3.5
     typescript: ^7.0.2
-    vite: npm:@voidzero-dev/vite-plus-core@1.5.0
-    vite-plus: 1.5.0
+    vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+    vite-plus: 1.6.0
     vitest: 5.1.0
     zod: ^4.6.7
 
@@ -66,7 +66,7 @@ catalogs:
     astro:
         '@astrojs/check': ^0.9.12
         '@astrojs/cloudflare': beta
-        '@astrojs/compiler-rs': ^0.5.2
+        '@astrojs/compiler-rs': ^0.5.3
         astro: beta
         # Pinned to 6.x: `astro check` refuses TypeScript 7, and `@astrojs/check`
         # peer-requires `^5 || ^6`. Bump once Astro supports TypeScript 7.
