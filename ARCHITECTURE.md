@@ -52,6 +52,7 @@ All workspaces are private and never published; scopes are organisational only.
 | `workers/pds`                  | Single-user AT Protocol PDS                                          |
 | `workers/cf-careers-forwarder` | Scheduled Cloudflare careers forwarder                               |
 | `workers/site`                 | Personal Astro site with Discord presence and meteor Durable Objects |
+| `workers/syno-registry`        | Tailscale package registry remapped as a Synology package source     |
 | `workers/valor`                | Workflow-driven VCT match tracker and Discord notifier               |
 
 ## Boundaries
