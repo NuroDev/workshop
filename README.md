@@ -30,6 +30,7 @@ workshop/
     ├── pds/                  # AT Proto PDS
     ├── pod/                  # Pod worker
     ├── site/                 # Site worker
+    ├── syno-registry/        # Synology registry worker
     └── valor/                # Valor worker
 ```
 

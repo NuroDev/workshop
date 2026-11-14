@@ -188,6 +188,7 @@ export default defineConfig({
 			'packages/@workers/utils',
 			'workers/cf-careers-forwarder',
 			'workers/site',
+			'workers/syno-registry',
 			'workers/valor',
 		],
 		silent: 'passed-only',
