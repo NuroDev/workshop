@@ -11,7 +11,7 @@ export default defineConfig({
 			},
 		},
 	},
-	plugins: lazyPlugins(() => [cloudflare()]),
+	plugins: lazyPlugins(() => (process.env.VITEST ? [] : [cloudflare()])),
 	resolve: {
 		alias: {
 			// Required for dev mode - pino (used by @atproto) doesn't work in Workers
@@ -72,10 +72,18 @@ export default defineConfig({
 					},
 				],
 			},
+			'task:test': {
+				cache: false,
+				command: 'vp test run',
+			},
 			'task:typecheck': {
 				command: 'tsc --noEmit',
 				dependsOn: ['task:cf-typegen'],
 			},
 		},
+	},
+	test: {
+		include: ['__tests__/**/*.test.ts'],
+		name: '@workers/pds',
 	},
 });

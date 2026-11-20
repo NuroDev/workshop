@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"types": ["@types/node"]
 	},
-	"include": [".cloudflare/types/index.d.ts", "src", "vite.config.ts"]
+	"include": [".cloudflare/types/index.d.ts", "__tests__", "src", "vite.config.ts"]
 }

@@ -11,6 +11,7 @@
 		"dev": "vp run task:dev",
 		"pds": "pds",
 		"preview": "vp run task:preview",
+		"test": "vp run task:test",
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
