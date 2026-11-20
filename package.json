@@ -10,7 +10,7 @@
 		"build:syno-registry": "vp run --filter '@workers/syno-registry' task:build",
 		"build:valor": "vp run --filter '@workers/valor' task:build",
 		"cf-typegen": "vp run -r task:cf-typegen",
-		"check": "vp run repo:check",
+		"check": "vp run repo:check && vp run --filter '@crates/*' task:check",
 		"deploy:cf-careers-forwarder": "vp run @workers/cf-careers-forwarder#task:deploy",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
 		"deploy:site": "vp run @workers/site#task:deploy",

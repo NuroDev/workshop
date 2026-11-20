@@ -136,7 +136,7 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 - **Workspace**: `Cargo.toml` at the root
 - **Members**: `crates/*`
-- **Toolchain**: pinned in `rust-toolchain.toml`
+- **Toolchain**: Rust 1.100.0 with `rustfmt`, `clippy`, and the `wasm32-unknown-unknown` target, pinned in `rust-toolchain.toml`
 - Built/tested via Vite+ tasks: `pnpm build:rust`, `pnpm test:rust`
 
 ## Version bumping
