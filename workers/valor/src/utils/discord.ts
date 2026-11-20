@@ -13,8 +13,23 @@ import {
 
 import type { ActiveRoundInfo } from '#/utils/match-tracker-helpers.ts';
 
+const DISCORD_API = 'https://discord.com/api/v10';
+
+/**
+ * Minutes of inactivity before Discord auto-archives a match thread
+ */
+const THREAD_AUTO_ARCHIVE_MINUTES = 1440;
+
 interface DiscordMessage {
 	components: Array<APIContainerComponent | APITextDisplayComponent>;
+}
+
+/**
+ * A channel or thread the bot posts to, with the bot token used to authorize it
+ */
+export interface DiscordChannel {
+	id: string;
+	token: string;
 }
 
 interface SendDiscordMessageOptions {
@@ -77,7 +92,7 @@ function formatMapScore(t1: { total?: number }, t2: { total?: number }): string 
  * @param match - Parsed match supplying the header, logo, and link destinations.
  * @param groups - Already-formatted Markdown groups; empty groups are omitted.
  * @param status - Application-generated status text for the footer.
- * @returns The component layout, without webhook flags or mention options.
+ * @returns The component layout, without message flags or mention options.
  */
 function buildMessage(
 	match: Match,
@@ -162,13 +177,11 @@ function buildMessage(
 }
 
 /**
- * Builds a start announcement with schedule, patch, vetoes, and map lineup.
- * Omits unknown-map rows when vetoes already describe the lineup.
- *
- * @param match - Parsed match that has just started.
- * @returns The start layout; sending and the optional `@here` ping are separate.
+ * Builds the schedule, patch, veto, and map lineup overview shared by the
+ * starting-soon and start announcements. Omits unknown-map rows when vetoes
+ * already describe the lineup.
  */
-export function buildMatchStartMessage(match: Match): DiscordMessage {
+function buildMatchOverviewMessage(match: Match, status: string): DiscordMessage {
 	const summary = new Array<string>();
 	if (match.bestOf) summary.push(`Best of ${match.bestOf}`);
 	if (match.scheduledAt) {
@@ -191,7 +204,41 @@ export function buildMatchStartMessage(match: Match): DiscordMessage {
 					)
 					.join('\n')
 			: '';
-	return buildMessage(match, [summary.join(' | '), veto, maps], 'Match Started');
+	return buildMessage(match, [summary.join(' | '), veto, maps], status);
+}
+
+/**
+ * Builds the starting-soon announcement that opens a match thread.
+ *
+ * @param match - Parsed match that is about to start.
+ * @returns The overview layout; sending and the optional `@here` ping are separate.
+ */
+export function buildMatchStartingSoonMessage(match: Match): DiscordMessage {
+	return buildMatchOverviewMessage(match, 'Starting Soon');
+}
+
+/**
+ * Builds a start announcement with schedule, patch, vetoes, and map lineup.
+ *
+ * @param match - Parsed match that has just started.
+ * @returns The start layout; sending and the optional `@here` ping are separate.
+ */
+export function buildMatchStartMessage(match: Match): DiscordMessage {
+	return buildMatchOverviewMessage(match, 'Match Started');
+}
+
+/**
+ * Builds a plain-text thread name (`Team A vs Team B`) within Discord's
+ * 100-character limit.
+ *
+ * @param match - Parsed match the thread follows.
+ * @returns The thread name.
+ */
+export function buildThreadName(match: Match): string {
+	return `${match.team1.name} vs ${match.team2.name}`
+		.replace(/\s+/g, ' ')
+		.trim()
+		.slice(0, 100);
 }
 
 /**
@@ -272,90 +319,131 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 }
 
 /**
- * Posts a Components V2 webhook message with `wait=true` and `with_components=true`
- * while preserving existing query parameters. Mentions are disabled unless
+ * Posts a Components V2 message as the bot. Mentions are disabled unless
  * `pingHere` adds an explicit `@here` Text Display and permits everyone mentions.
  *
- * @param webhookUrl - Discord webhook URL to post to.
+ * @param channel - Channel or thread to post to, with the bot token.
  * @param message - Component layout to send.
  * @param options - Optional `pingHere` setting, disabled by default.
- * @returns The created message ID for {@link editDiscordMessage}, or null on a
- * request failure, invalid JSON response, or missing/non-string ID.
+ * @returns The created message ID for {@link editDiscordMessage} and
+ * {@link createDiscordThread}, or null on a request failure, invalid JSON
+ * response, or missing/non-string ID.
  */
 export async function sendDiscordMessage(
-	webhookUrl: string,
+	channel: DiscordChannel,
 	message: DiscordMessage,
 	options: SendDiscordMessageOptions = {},
 ): Promise<string | null> {
-	const payload = {
-		allowed_mentions: { parse: options.pingHere ? ['everyone'] : [] },
-		components: options.pingHere
-			? [
-					{ content: '@here', type: ComponentType.TextDisplay },
-					...message.components,
-				]
-			: message.components,
-		flags: MessageFlags.IsComponentsV2,
-	};
-	const url = new URL(webhookUrl);
-	url.searchParams.set('wait', 'true');
-	url.searchParams.set('with_components', 'true');
-	const result = await safeFetch(url, {
-		body: JSON.stringify(payload),
-		headers: { 'Content-Type': 'application/json' },
+	const result = await safeFetch(`${DISCORD_API}/channels/${channel.id}/messages`, {
+		body: JSON.stringify({
+			allowed_mentions: { parse: options.pingHere ? ['everyone'] : [] },
+			components: options.pingHere
+				? [
+						{ content: '@here', type: ComponentType.TextDisplay },
+						...message.components,
+					]
+				: message.components,
+			flags: MessageFlags.IsComponentsV2,
+		}),
+		headers: botHeaders(channel),
 		method: 'POST',
 	});
 	if (result.isErr()) {
 		const error = matchError(result.error, {
-			HttpError: (e) => `Discord webhook failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord webhook request failed: ${e.message}`,
+			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
+			NetworkError: (e) => `Discord message request failed: ${e.message}`,
 		});
 		console.error(error);
 		return null;
 	}
-	try {
-		const response = (await result.value.json()) as { id?: unknown };
-		return typeof response.id === 'string' ? response.id : null;
-	} catch {
-		return null;
-	}
+	return readId(result.value);
 }
 
 /**
- * Replaces a webhook message's components without allowing mentions. Sets the V2
- * flag and clears legacy content/embeds so existing start messages can convert;
- * that conversion cannot be undone. Logs request failures without throwing them.
+ * Replaces a bot message's components without allowing mentions. Logs request
+ * failures without throwing them.
  *
- * @param webhookUrl - Discord webhook URL that created the message.
+ * @param channel - Channel or thread holding the message, with the bot token.
  * @param messageId - ID returned by {@link sendDiscordMessage}.
  * @param message - Replacement component layout.
  * @returns A promise that resolves after the edit request is handled.
  */
 export async function editDiscordMessage(
-	webhookUrl: string,
+	channel: DiscordChannel,
 	messageId: string,
 	message: DiscordMessage,
 ): Promise<void> {
-	const url = new URL(webhookUrl);
-	url.pathname = `${url.pathname}/messages/${messageId}`;
-	url.searchParams.set('with_components', 'true');
-	const result = await safeFetch(url, {
-		body: JSON.stringify({
-			allowed_mentions: { parse: [] },
-			components: message.components,
-			// Running trackers can still hold IDs belonging to legacy embed messages.
-			content: null,
-			embeds: null,
-			flags: MessageFlags.IsComponentsV2,
-		}),
-		headers: { 'Content-Type': 'application/json' },
-		method: 'PATCH',
-	});
+	const result = await safeFetch(
+		`${DISCORD_API}/channels/${channel.id}/messages/${messageId}`,
+		{
+			body: JSON.stringify({
+				allowed_mentions: { parse: [] },
+				components: message.components,
+				flags: MessageFlags.IsComponentsV2,
+			}),
+			headers: botHeaders(channel),
+			method: 'PATCH',
+		},
+	);
 	if (result.isErr()) {
 		const error = matchError(result.error, {
-			HttpError: (e) => `Discord webhook edit failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord webhook edit request failed: ${e.message}`,
+			HttpError: (e) => `Discord message edit failed: ${e.status} ${e.statusText}`,
+			NetworkError: (e) => `Discord message edit request failed: ${e.message}`,
 		});
 		console.error(error);
+	}
+}
+
+/**
+ * Starts a public thread on an existing channel message. Logs request failures
+ * without throwing them.
+ *
+ * @param channel - Channel holding the message, with the bot token.
+ * @param messageId - ID of the message to start the thread from.
+ * @param name - Thread name, see {@link buildThreadName}.
+ * @returns The thread's channel ID, or null on a request failure, invalid JSON
+ * response, or missing/non-string ID.
+ */
+export async function createDiscordThread(
+	channel: DiscordChannel,
+	messageId: string,
+	name: string,
+): Promise<string | null> {
+	const result = await safeFetch(
+		`${DISCORD_API}/channels/${channel.id}/messages/${messageId}/threads`,
+		{
+			body: JSON.stringify({
+				auto_archive_duration: THREAD_AUTO_ARCHIVE_MINUTES,
+				name,
+			}),
+			headers: botHeaders(channel),
+			method: 'POST',
+		},
+	);
+	if (result.isErr()) {
+		const error = matchError(result.error, {
+			HttpError: (e) => `Discord thread create failed: ${e.status} ${e.statusText}`,
+			NetworkError: (e) => `Discord thread create request failed: ${e.message}`,
+		});
+		console.error(error);
+		return null;
+	}
+	return readId(result.value);
+}
+
+function botHeaders(channel: DiscordChannel): Record<string, string> {
+	return {
+		Authorization: `Bot ${channel.token}`,
+		'Content-Type': 'application/json',
+	};
+}
+
+/** Reads the string `id` of a created Discord resource, or null when absent or invalid. */
+async function readId(response: Response): Promise<string | null> {
+	try {
+		const body = (await response.json()) as { id?: unknown };
+		return typeof body.id === 'string' ? body.id : null;
+	} catch {
+		return null;
 	}
 }

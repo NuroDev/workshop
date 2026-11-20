@@ -11,7 +11,10 @@ import {
 	buildLiveScoreboardMessage,
 	buildMapCompleteMessage,
 	buildMatchCompleteMessage,
+	buildMatchStartingSoonMessage,
 	buildMatchStartMessage,
+	buildThreadName,
+	createDiscordThread,
 	editDiscordMessage,
 	sendDiscordMessage,
 } from '#/utils/discord.ts';
@@ -76,7 +79,10 @@ function getText(message: { components: Array<Component> }): string {
 }
 
 const round = { mapNumber: 2, roundNumber: 5, totalRounds: 27 };
+const channel = { id: '100', token: 'test-token' };
+const messagesUrl = 'https://discord.com/api/v10/channels/100/messages';
 const builders = [
+	{ build: buildMatchStartingSoonMessage, name: 'starting soon' },
 	{ build: buildMatchStartMessage, name: 'start' },
 	{
 		build: (match: Match) => buildLiveScoreboardMessage(match, round),
@@ -401,7 +407,7 @@ describe('link buttons', () => {
 });
 
 describe('scoreboards', () => {
-	it.each(builders.filter(({ name }) => name !== 'start'))(
+	it.each(builders.filter(({ name }) => name !== 'start' && name !== 'starting soon'))(
 		'$name uses tags, falls back to names and defaults missing series scores to zero',
 		({ build }) => {
 			const match = createMatch({ maps: [makeMap()] });
@@ -605,7 +611,7 @@ describe('external text and Discord limits', () => {
 			if (!message) throw new Error('Expected a message');
 			const text = getText(message);
 			const fields = ['event', 'teamOne', 'teamTwo', 'map'];
-			if (name === 'start')
+			if (name === 'start' || name === 'starting soon')
 				fields.push('patch', 'ban', 'pick', 'remains', 'vetoTeam');
 			else fields.push('tagOne', 'tagTwo');
 			if (name === 'map complete') fields.push('player');
@@ -645,17 +651,12 @@ describe('external text and Discord limits', () => {
 			if (!message) throw new Error('Expected a message');
 			let captured: unknown;
 			server.use(
-				http.post(
-					'https://discord.com/api/webhooks/test',
-					async ({ request }) => {
-						captured = await request.json();
-						return new HttpResponse(null, { status: 204 });
-					},
-				),
+				http.post(messagesUrl, async ({ request }) => {
+					captured = await request.json();
+					return new HttpResponse(null, { status: 204 });
+				}),
 			);
-			await sendDiscordMessage('https://discord.com/api/webhooks/test', message, {
-				pingHere: true,
-			});
+			await sendDiscordMessage(channel, message, { pingHere: true });
 			expect(captured).toEqual({
 				allowed_mentions: { parse: ['everyone'] },
 				components: [{ content: '@here', type: 10 }, ...message.components],
@@ -675,17 +676,16 @@ describe('external text and Discord limits', () => {
 	);
 });
 
-const webhook = 'https://discord.com/api/webhooks/test';
-
 describe('sendDiscordMessage', () => {
 	it.each([undefined, false, true])(
-		'POSTs exact V2 JSON, mentions and query parameters (pingHere %s)',
+		'POSTs exact V2 JSON and mentions as the bot (pingHere %s)',
 		async (pingHere) => {
 			const message = buildMatchStartMessage(createMatch());
 			let captured: unknown;
 			server.use(
-				http.post(webhook, async ({ request }) => {
+				http.post(messagesUrl, async ({ request }) => {
 					captured = {
+						authorization: request.headers.get('Authorization'),
 						body: await request.json(),
 						contentType: request.headers.get('Content-Type'),
 						method: request.method,
@@ -695,12 +695,13 @@ describe('sendDiscordMessage', () => {
 				}),
 			);
 			const id = await sendDiscordMessage(
-				`${webhook}?thread_id=42&token=keep&wait=false&with_components=false`,
+				channel,
 				message,
 				pingHere === undefined ? undefined : { pingHere },
 			);
 			expect(id).toBe('123456789');
 			expect(captured).toEqual({
+				authorization: 'Bot test-token',
 				body: {
 					allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
 					components: pingHere
@@ -710,7 +711,7 @@ describe('sendDiscordMessage', () => {
 				},
 				contentType: 'application/json',
 				method: 'POST',
-				url: `${webhook}?thread_id=42&token=keep&wait=true&with_components=true`,
+				url: messagesUrl,
 			});
 		},
 	);
@@ -723,15 +724,15 @@ describe('sendDiscordMessage', () => {
 		{ name: 'invalid JSON', response: () => HttpResponse.text('not JSON') },
 		{ name: '204', response: () => new HttpResponse(null, { status: 204 }) },
 	])('returns null for $name', async ({ response }) => {
-		server.use(http.post(webhook, response));
+		server.use(http.post(messagesUrl, response));
 		expect(
-			await sendDiscordMessage(webhook, buildMatchStartMessage(createMatch())),
+			await sendDiscordMessage(channel, buildMatchStartMessage(createMatch())),
 		).toBeNull();
 	});
 
 	it('logs HTTP errors and returns null', async () => {
 		server.use(
-			http.post(webhook, () =>
+			http.post(messagesUrl, () =>
 				HttpResponse.text('nope', {
 					status: 429,
 					statusText: 'Too Many Requests',
@@ -740,121 +741,169 @@ describe('sendDiscordMessage', () => {
 		);
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
-			await sendDiscordMessage(webhook, buildMatchStartMessage(createMatch())),
+			await sendDiscordMessage(channel, buildMatchStartMessage(createMatch())),
 		).toBeNull();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord webhook failed: 429 Too Many Requests',
+			'Discord message failed: 429 Too Many Requests',
 		);
 	});
 
 	it('logs Network errors and returns null', async () => {
-		server.use(http.post(webhook, () => HttpResponse.error()));
+		server.use(http.post(messagesUrl, () => HttpResponse.error()));
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
-			await sendDiscordMessage(webhook, buildMatchStartMessage(createMatch())),
+			await sendDiscordMessage(channel, buildMatchStartMessage(createMatch())),
 		).toBeNull();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			expect.stringMatching(/^Discord webhook request failed: .+/),
+			expect.stringMatching(/^Discord message request failed: .+/),
 		);
 	});
 });
 
 describe('editDiscordMessage', () => {
-	it('PATCHes exact fields and converts legacy content/embeds before subsequent V2 edits', async () => {
+	it('PATCHes the exact V2 fields as the bot without mentions', async () => {
 		const requests: Array<unknown> = [];
-		let state: Record<string, unknown> = {
-			content: '@here',
-			embeds: [{ title: 'Legacy start' }],
-			flags: 0,
-			id: '123456789',
-		};
 		server.use(
-			http.patch(`${webhook}/messages/123456789`, async ({ request }) => {
-				const body = (await request.json()) as Record<string, unknown>;
+			http.patch(`${messagesUrl}/123456789`, async ({ request }) => {
 				requests.push({
-					body,
+					authorization: request.headers.get('Authorization'),
+					body: await request.json(),
 					contentType: request.headers.get('Content-Type'),
 					method: request.method,
 					url: request.url,
 				});
-				state = { ...state, ...body };
-				return HttpResponse.json(state);
+				return HttpResponse.json({ id: '123456789' });
 			}),
 		);
-		const messages = [
-			buildLiveScoreboardMessage(createMatch(), round),
-			buildLiveScoreboardMessage(
-				createMatch({
-					maps: [
-						makeMap({
-							mapNumber: 2,
-							team1Score: { total: 4 },
-							team2Score: { total: 2 },
-						}),
-					],
-				}),
-				{ ...round, roundNumber: 7 },
-			),
-		];
-		for (const message of messages) {
-			expect(
-				await editDiscordMessage(
-					`${webhook}?thread_id=42&token=keep&wait=false&with_components=false`,
-					'123456789',
-					message,
-				),
-			).toBeUndefined();
-			const body = {
-				allowed_mentions: { parse: [] },
-				components: message.components,
-				content: null,
-				embeds: null,
-				flags: 32768,
-			};
-			expect(requests.at(-1)).toEqual({
-				body,
+		const message = buildLiveScoreboardMessage(createMatch(), round);
+		expect(await editDiscordMessage(channel, '123456789', message)).toBeUndefined();
+		expect(requests).toEqual([
+			{
+				authorization: 'Bot test-token',
+				body: {
+					allowed_mentions: { parse: [] },
+					components: message.components,
+					flags: 32768,
+				},
 				contentType: 'application/json',
 				method: 'PATCH',
-				url: `${webhook}/messages/123456789?thread_id=42&token=keep&wait=false&with_components=true`,
-			});
-			expect(state).toEqual({ ...body, id: '123456789' });
-		}
-		expect(requests).toHaveLength(2);
+				url: `${messagesUrl}/123456789`,
+			},
+		]);
 	});
 
 	it('logs HTTP errors without throwing', async () => {
 		server.use(
-			http.patch(`${webhook}/messages/123456789`, () =>
+			http.patch(`${messagesUrl}/123456789`, () =>
 				HttpResponse.text('gone', { status: 404, statusText: 'Not Found' }),
 			),
 		);
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
 			await editDiscordMessage(
-				webhook,
+				channel,
 				'123456789',
 				buildMatchStartMessage(createMatch()),
 			),
 		).toBeUndefined();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord webhook edit failed: 404 Not Found',
+			'Discord message edit failed: 404 Not Found',
 		);
 	});
 
 	it('logs Network errors without throwing', async () => {
-		server.use(
-			http.patch(`${webhook}/messages/123456789`, () => HttpResponse.error()),
-		);
+		server.use(http.patch(`${messagesUrl}/123456789`, () => HttpResponse.error()));
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
 			await editDiscordMessage(
-				webhook,
+				channel,
 				'123456789',
 				buildMatchStartMessage(createMatch()),
 			),
 		).toBeUndefined();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			expect.stringMatching(/^Discord webhook edit request failed: .+/),
+			expect.stringMatching(/^Discord message edit request failed: .+/),
 		);
+	});
+});
+
+describe('createDiscordThread', () => {
+	const threadsUrl = `${messagesUrl}/123456789/threads`;
+
+	it('starts a thread on the message as the bot and returns its ID', async () => {
+		let captured: unknown;
+		server.use(
+			http.post(threadsUrl, async ({ request }) => {
+				captured = {
+					authorization: request.headers.get('Authorization'),
+					body: await request.json(),
+					contentType: request.headers.get('Content-Type'),
+					method: request.method,
+				};
+				return HttpResponse.json({ id: '555' });
+			}),
+		);
+		expect(await createDiscordThread(channel, '123456789', 'Team A vs Team B')).toBe(
+			'555',
+		);
+		expect(captured).toEqual({
+			authorization: 'Bot test-token',
+			body: { auto_archive_duration: 1440, name: 'Team A vs Team B' },
+			contentType: 'application/json',
+			method: 'POST',
+		});
+	});
+
+	it('returns null for a missing ID', async () => {
+		server.use(http.post(threadsUrl, () => HttpResponse.json({})));
+		expect(await createDiscordThread(channel, '123456789', 'name')).toBeNull();
+	});
+
+	it('logs HTTP errors and returns null', async () => {
+		server.use(
+			http.post(threadsUrl, () =>
+				HttpResponse.text('nope', { status: 403, statusText: 'Forbidden' }),
+			),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		expect(await createDiscordThread(channel, '123456789', 'name')).toBeNull();
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			'Discord thread create failed: 403 Forbidden',
+		);
+	});
+
+	it('logs Network errors and returns null', async () => {
+		server.use(http.post(threadsUrl, () => HttpResponse.error()));
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		expect(await createDiscordThread(channel, '123456789', 'name')).toBeNull();
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			expect.stringMatching(/^Discord thread create request failed: .+/),
+		);
+	});
+});
+
+describe('buildMatchStartingSoonMessage', () => {
+	it('matches the start layout with a Starting Soon status', () => {
+		const match = createMatch({ eventName: 'Masters', status: 'upcoming' });
+		expect(JSON.stringify(buildMatchStartingSoonMessage(match))).toBe(
+			JSON.stringify(buildMatchStartMessage(match)).replace(
+				'Match Started',
+				'Starting Soon',
+			),
+		);
+	});
+});
+
+describe('buildThreadName', () => {
+	it('names the thread after both teams, collapsing whitespace', () => {
+		const match = createMatch();
+		match.team1 = { ...match.team1, name: '  Team\n A ' };
+		expect(buildThreadName(match)).toBe('Team A vs Team B');
+	});
+
+	it("truncates to Discord's 100-character limit", () => {
+		const match = createMatch();
+		match.team1 = { ...match.team1, name: 'x'.repeat(200) };
+		expect(buildThreadName(match)).toHaveLength(100);
 	});
 });
