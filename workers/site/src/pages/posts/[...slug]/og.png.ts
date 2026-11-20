@@ -24,7 +24,6 @@ export async function getStaticPaths(): Promise<
 		'posts',
 		filterPosts({
 			archived: true,
-			draft: true,
 		}),
 	);
 

@@ -17,8 +17,9 @@ const [posts, archivedPosts] = await Promise.all([
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 
-	getCollection('posts', (post) => post.data.archived).then((p) =>
+	getCollection('posts', filterPosts({ archived: true })).then((p) =>
 		p
+			.filter((post) => post.data.archived)
 			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
