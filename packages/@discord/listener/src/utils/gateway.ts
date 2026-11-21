@@ -16,7 +16,10 @@ const GatewayResponse = z.object({
  * @returns {Promise<string>} The Discord gateway URL as a string.
  */
 export async function getGatewayUrl(): Promise<string> {
-	const result = await safeFetch(DISCORD_API_GATEWAY_URL, { schema: GatewayResponse });
+	const result = await safeFetch(DISCORD_API_GATEWAY_URL, {
+		schema: GatewayResponse,
+		timeout: 5_000,
+	});
 	if (result.isOk()) return result.value.url;
 
 	console.warn('Failed to fetch gateway URL, using default endpoint.', result.error);

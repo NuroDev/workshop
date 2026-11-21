@@ -133,6 +133,22 @@ describe('RawGatewayPayloadSchema', () => {
 		expect(parsed.op).toBe(GatewayOpcodes.Hello);
 	});
 
+	it.each([
+		{ d: { heartbeat_interval: 41_250 }, op: GatewayOpcodes.Hello, s: null, t: null },
+		{
+			d: {
+				resume_gateway_url: 'wss://resume.gateway.test',
+				session_id: 'session-1',
+			},
+			op: GatewayOpcodes.Dispatch,
+			s: 1,
+			t: GatewayDispatchEvents.Ready,
+		},
+		{ d: {}, op: GatewayOpcodes.Dispatch, s: 2, t: GatewayDispatchEvents.Resumed },
+	])('parses a frame without `_trace` (op $op, t $t)', (frame) => {
+		expect(RawGatewayPayloadSchema.parse(JSON.stringify(frame))).toMatchObject(frame);
+	});
+
 	it('rejects non-JSON strings', () => {
 		expect(() => RawGatewayPayloadSchema.parse('{nope')).toThrow();
 	});

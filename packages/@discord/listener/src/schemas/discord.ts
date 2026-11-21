@@ -129,7 +129,7 @@ export const DispatchPresenceUpdateSchema = z.object({
 const DispatchReadySchema = z.object({
 	// Note: There is a LOT more data available here but we don't need most of it right now.
 	d: z.object({
-		_trace: z.array(z.string()),
+		_trace: z.array(z.string()).optional(),
 		resume_gateway_url: z.url(),
 		session_id: z.string(),
 	}),
@@ -140,7 +140,7 @@ const DispatchReadySchema = z.object({
 
 const DispatchResumedSchema = z.object({
 	d: z.object({
-		_trace: z.array(z.string()),
+		_trace: z.array(z.string()).optional(),
 	}),
 	op: z.literal(GatewayOpcodes.Dispatch),
 	s: z.number(),
@@ -171,7 +171,7 @@ const GatewayHeartbeatAcknowledgePayloadSchema = z.object({
 
 const GatewayHelloPayloadSchema = z.object({
 	d: z.object({
-		_trace: z.array(z.unknown()),
+		_trace: z.array(z.unknown()).optional(),
 		heartbeat_interval: z.number().int().positive(),
 	}),
 	op: z.literal(GatewayOpcodes.Hello),

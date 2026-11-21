@@ -11,12 +11,38 @@ import { GATEWAY_INTENTS } from '#/utils/constants.ts';
 import { getGatewayUrl } from '#/utils/gateway.ts';
 import { log } from '#/utils/log.ts';
 
-interface Session {
-	createdAt: number;
-	id: string;
-	lastSequence: number;
+interface StoredSession {
+	lastSequence: number | null;
 	resumeUrl: string;
+	sessionId: string;
+	updatedAt: number;
 }
+
+const SESSION_STORAGE_KEY = 'gateway:session';
+
+/**
+ * Discord sessions typically expire after ~5 minutes without a connection, so
+ * a stored session older than this is not worth resuming.
+ */
+const SESSION_MAX_AGE_MS = 4 * 60 * 1_000;
+
+const HELLO_TIMEOUT_MS = 30_000;
+
+const MAX_RECONNECT_DELAY_MS = 60_000;
+
+/**
+ * A close code that is not 1000 or 1001, so Discord keeps the session resumable.
+ *
+ * @see https://discord.com/developers/docs/events/gateway#initiating-a-disconnect
+ */
+const RESUMABLE_CLOSE_CODE = 4000;
+
+/**
+ * Close codes after which Discord says not to reconnect.
+ *
+ * @see https://discord.com/developers/docs/topics/opcodes-and-status-codes#gateway-gateway-close-event-codes
+ */
+const FATAL_CLOSE_CODES = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
 
 /**
  * Base Durable Object that maintains a persistent connection to the
@@ -32,11 +58,13 @@ interface Session {
  * public only because the DO runtime needs them — do not override.
  */
 export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E> {
+	private _awaitingAck = false;
 	private _gatewayUrl: string | null = null;
 	private _heartbeatInterval: number | null = null;
+	private _helloDeadline = 0;
 	private _lastSequence: number | null = null;
+	private _reconnectAttempts = 0;
 	private _resumeUrl: string | null = null;
-	private _session: Session | null = null;
 	private _sessionId: string | null = null;
 	private _socket: WebSocket | null = null;
 	private _token: string | null = null;
@@ -44,37 +72,28 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 	constructor(state: DurableObjectState, env: E, url?: string) {
 		super(state, env);
 
-		if (url) this._gatewayUrl = url;
-
 		this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
-			// Restore the previous session state from storage, if it exists and is still valid
-			const [previousSession, gatewayUrl] = await Promise.all([
-				this.ctx.storage.get<Session>('gateway:session'),
-				getGatewayUrl(),
+			const [session, gatewayUrl] = await Promise.all([
+				this.ctx.storage.get<StoredSession>(SESSION_STORAGE_KEY),
+				url ?? getGatewayUrl(),
 			]);
-			if (previousSession) {
-				// Discord sessions typically expire after ~5 minutes of inactivity
-				// Don't attempt to resume if session is older than 4 minutes
-				const sessionAge = Date.now() - previousSession.createdAt;
-				const maxSessionAge = 4 * 60 * 1_000; // 4 minutes
+			if (session) {
+				const sessionAge = Date.now() - session.updatedAt;
 
-				if (sessionAge < maxSessionAge) {
-					this._session = {
-						createdAt: previousSession.createdAt,
-						id: previousSession.id,
-						lastSequence: previousSession.lastSequence,
-						resumeUrl: previousSession.resumeUrl,
-					};
+				if (sessionAge < SESSION_MAX_AGE_MS) {
+					this._lastSequence = session.lastSequence;
+					this._resumeUrl = session.resumeUrl;
+					this._sessionId = session.sessionId;
 
 					log.info('Restored session from storage', {
 						age: `${Math.round(sessionAge / 1000)}s`,
-						sessionId: this._session?.id,
+						sessionId: session.sessionId,
 					});
 				} else {
 					log.info('Session is too old. Creating a new session', {
 						age: `${Math.round(sessionAge / 1000)}s`,
 					});
-					await this.ctx.storage.delete('gateway:session');
+					await this.ctx.storage.delete(SESSION_STORAGE_KEY);
 				}
 			}
 
@@ -103,32 +122,28 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 	 * @deprecated Do not override internal methods
 	 */
 	public async alarm(): Promise<void> {
-		log.info('Sending `Heartbeat` event');
+		if (!this.gatewayEnabled) return;
 
-		if (!this._socket || this._socket.readyState !== WebSocket.OPEN)
-			return log.warn('WebSocket not open, skipping heartbeat');
+		if (!this._socket) return this._connect();
 
-		this._socket.send(
-			JSON.stringify({
-				d: this._lastSequence,
-				op: GatewayOpcodes.Heartbeat,
-			} satisfies GatewaySendPayload),
-		);
+		if (this._heartbeatInterval === null) {
+			if (Date.now() < this._helloDeadline)
+				return this.ctx.storage.setAlarm(this._helloDeadline);
 
-		// Update last sequence in storage.
-		if (this._sessionId) {
-			const existingSession = await this.ctx.storage.get<Session>('session');
-			await this.ctx.storage.put('session', {
-				createdAt: existingSession?.createdAt || Date.now(),
-				lastSequence: this._lastSequence,
-				resumeUrl: this._resumeUrl,
-				sessionId: this._sessionId,
-			});
+			log.warn('No `Hello` received, reconnecting');
+			return this._dropConnection(RESUMABLE_CLOSE_CODE);
 		}
 
-		// Set the alarm to send the next heartbeat.
-		if (this._heartbeatInterval)
-			await this.ctx.storage.setAlarm(Date.now() + this._heartbeatInterval);
+		if (this._awaitingAck) {
+			log.warn('No `HeartbeatAck` received since the last heartbeat, reconnecting');
+			return this._dropConnection(RESUMABLE_CLOSE_CODE);
+		}
+
+		log.info('Sending `Heartbeat` event');
+		this._sendHeartbeat();
+
+		await this._saveSession();
+		await this.ctx.storage.setAlarm(Date.now() + this._heartbeatInterval);
 	}
 
 	/**
@@ -160,12 +175,17 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 
 			const socket = new WebSocket(socketUrl.href);
 			this._socket = socket;
+			this._awaitingAck = false;
+			this._heartbeatInterval = null;
+			this._helloDeadline = Date.now() + HELLO_TIMEOUT_MS;
 
 			socket.addEventListener('open', (): void => {
 				log.info('Gateway connection established');
 			});
 
 			socket.addEventListener('message', async (event): Promise<void> => {
+				if (this._socket !== socket) return;
+
 				let parsed = false;
 				try {
 					const payload = await RawGatewayPayloadSchema.parseAsync(event.data);
@@ -223,12 +243,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 								'Received `Heartbeat` request, sending immediate heartbeat',
 							);
 
-							this._socket?.send(
-								JSON.stringify({
-									d: this._lastSequence,
-									op: GatewayOpcodes.Heartbeat,
-								} satisfies GatewaySendPayload),
-							);
+							this._sendHeartbeat();
 
 							// Reset the regular heartbeat cadence
 							if (this._heartbeatInterval)
@@ -240,6 +255,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 						}
 						case GatewayOpcodes.HeartbeatAck: {
 							log.info('Received `HeartbeatAck` event');
+							this._awaitingAck = false;
 							break;
 						}
 						case GatewayOpcodes.Dispatch: {
@@ -247,20 +263,17 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 								case GatewayDispatchEvents.Ready: {
 									log.info('Received `Ready` event');
 
+									this._reconnectAttempts = 0;
 									this._sessionId = payload.d.session_id;
 									this._resumeUrl = payload.d.resume_gateway_url;
 
-									await this.ctx.storage.put('session', {
-										createdAt: Date.now(),
-										lastSequence: this._lastSequence,
-										resumeUrl: this._resumeUrl,
-										sessionId: this._sessionId,
-									});
+									await this._saveSession();
 
 									break;
 								}
 								case GatewayDispatchEvents.Resumed: {
 									log.info('Session `Resumed` event successfully');
+									this._reconnectAttempts = 0;
 									break;
 								}
 							}
@@ -269,21 +282,32 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 							break;
 						}
 						case GatewayOpcodes.InvalidSession: {
-							log.warn('Invalid session, reconnecting with new session');
+							if (payload.d) {
+								log.warn('Invalid session, reconnecting to resume it');
+							} else {
+								log.warn(
+									'Invalid session, reconnecting with new session',
+								);
 
-							this._resumeUrl = null;
-							this._sessionId = null;
+								this._lastSequence = null;
+								this._resumeUrl = null;
+								this._sessionId = null;
 
-							await this.ctx.storage.delete('session');
+								await this.ctx.storage.delete(SESSION_STORAGE_KEY);
+							}
 
-							this._socket?.close();
+							// Discord asks for a random 1-5 second wait before reconnecting
+							await this._dropConnection(
+								payload.d ? RESUMABLE_CLOSE_CODE : 1000,
+								1_000 + Math.random() * 4_000,
+							);
 
 							break;
 						}
 						case GatewayOpcodes.Reconnect: {
 							log.info('Server requested reconnect');
 
-							this._socket?.close();
+							await this._dropConnection(RESUMABLE_CLOSE_CODE, 0);
 
 							break;
 						}
@@ -313,26 +337,89 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 				}
 			});
 
-			socket.addEventListener('close', (event): void => {
+			socket.addEventListener('close', async (event): Promise<void> => {
+				if (this._socket !== socket) return;
+
 				log.info('Gateway connection closed', {
 					code: event.code,
 					reason: event.reason,
 				});
 				this._socket = null;
+				this._heartbeatInterval = null;
 
-				// Schedule reconnection after 5 seconds
-				this.ctx.storage.setAlarm(Date.now() + 5_000);
+				try {
+					if (FATAL_CLOSE_CODES.has(event.code)) {
+						log.error('Gateway closed with a fatal code, not reconnecting', {
+							code: event.code,
+						});
+						return await this.ctx.storage.deleteAlarm();
+					}
+
+					await this._scheduleReconnect();
+				} catch (error) {
+					log.error('Failed to schedule reconnection', error);
+				}
 			});
 
 			socket.addEventListener('error', (event): void => {
 				log.error('WebSocket error', event);
 			});
+
+			await this.ctx.storage.setAlarm(this._helloDeadline);
 		} catch (error) {
 			log.error('Failed to connect to Discord Gateway', error);
 
-			// Schedule reconnection after 10 seconds
-			await this.ctx.storage.setAlarm(Date.now() + 10_000);
+			this._socket = null;
+			await this._scheduleReconnect();
 		}
+	}
+
+	/**
+	 * Close the current socket without waiting for its `close` event, which a
+	 * dead connection may never deliver, and schedule a reconnect.
+	 */
+	private async _dropConnection(code: number, delayMs?: number): Promise<void> {
+		const socket = this._socket;
+		this._socket = null;
+		this._heartbeatInterval = null;
+
+		try {
+			socket?.close(code, 'Reconnecting');
+		} catch (error) {
+			log.warn('Failed to close the gateway connection', error);
+		}
+
+		await this._scheduleReconnect(delayMs);
+	}
+
+	private async _scheduleReconnect(
+		delayMs = Math.min(1_000 * 2 ** this._reconnectAttempts, MAX_RECONNECT_DELAY_MS),
+	): Promise<void> {
+		this._reconnectAttempts++;
+
+		log.info('Scheduling reconnection', { delay: `${Math.round(delayMs)}ms` });
+		await this.ctx.storage.setAlarm(Date.now() + delayMs);
+	}
+
+	private async _saveSession(): Promise<void> {
+		if (!this._sessionId || !this._resumeUrl) return;
+
+		await this.ctx.storage.put(SESSION_STORAGE_KEY, {
+			lastSequence: this._lastSequence,
+			resumeUrl: this._resumeUrl,
+			sessionId: this._sessionId,
+			updatedAt: Date.now(),
+		} satisfies StoredSession);
+	}
+
+	private _sendHeartbeat(): void {
+		this._awaitingAck = true;
+		this._socket?.send(
+			JSON.stringify({
+				d: this._lastSequence,
+				op: GatewayOpcodes.Heartbeat,
+			} satisfies GatewaySendPayload),
+		);
 	}
 
 	/**
