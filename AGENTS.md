@@ -1,6 +1,6 @@
 # Monorepo guidance
 
-This is a pnpm and Vite+ workspace for Cloudflare Workers and shared TypeScript and Rust libraries.
+This is a pnpm and Vite+ workspace for Cloudflare Workers and shared TypeScript libraries.
 
 Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_GUIDE.md`.
 
@@ -11,7 +11,6 @@ Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_
 - `pnpm check`: check formatting and linting.
 - `pnpm typecheck`: type-check every workspace.
 - `pnpm test`: run JavaScript tests.
-- `pnpm test:rust`: run Rust tests.
 - `pnpm dev`: start persistent workspace development tasks.
 - `pnpm cf-typegen`: refresh generated Cloudflare binding types.
 
