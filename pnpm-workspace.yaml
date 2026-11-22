@@ -1,5 +1,4 @@
 packages:
-    - ./crates/*
     - ./packages/*
     - ./packages/@discord/*
     - ./packages/@result/*
