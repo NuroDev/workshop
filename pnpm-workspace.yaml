@@ -37,7 +37,7 @@ verifyDepsBeforeRun: error
 verifyStoreIntegrity: true
 
 catalog:
-    '@cloudflare/vite-plugin': beta
+    '@cloudflare/vite-plugin': ^2.0.0-rc.1
     '@cloudflare/vitest-plugin': ^1.8.4
     '@cloudflare/workers-types': ^5.20261118.1
     '@hono/zod-validator': ^0.9.1
