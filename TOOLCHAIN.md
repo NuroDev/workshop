@@ -41,7 +41,7 @@ Run any script with `pnpm <script>`.
 | `task:test` and test variants        | selected | None                                                   | Vite+ tests                                       |
 | `task:typecheck`                     | yes      | Workspace dependency builds and Worker type generation | Existing TypeScript compiler                      |
 
-The root build runs up to ten tasks concurrently while respecting workspace dependencies. Astro uses `astro check` for `task:typecheck`, with type generation and dependency builds. The root `typecheck` command covers every package, Worker, and Rust crate. Root development builds shared libraries first, then starts all watch tasks with `--parallel` so long-running dependency watchers do not block consumer servers. Individual workspace dev tasks still build their own dependencies. Worker builds exclude generated Cloudflare files from inputs, Astro also excludes generated `.astro/` inputs and its `node_modules/.astro/` incremental cache; generated build artifacts remain cached outputs, while Astro's incremental cache and local Cloudflare state are not restored. Repository formatting/lint checks and TypeScript checks use Vite+ caching. Cargo release builds cache `target/release/` with Vite+, excluding `target/` from inputs. Other Cargo tasks retain Cargo's incremental caching without Vite+ caching. The Listener, Result Fetch, and VLR Client test and coverage tasks cache their mocked unit tests. The root test suite and other test tasks always run, including live parser drift checks. Deployments, watch modes, and mutating commands also always run.
+The root build runs up to ten tasks concurrently while respecting workspace dependencies. Astro uses `astro check` for `task:typecheck`, with type generation and dependency builds. The root `typecheck` command covers every package and Worker. Root development builds shared libraries first, then starts all watch tasks with `--parallel` so long-running dependency watchers do not block consumer servers. Individual workspace dev tasks still build their own dependencies. Worker builds exclude generated Cloudflare files from inputs, Astro also excludes generated `.astro/` inputs and its `node_modules/.astro/` incremental cache; generated build artifacts remain cached outputs, while Astro's incremental cache and local Cloudflare state are not restored. Repository formatting/lint checks and TypeScript checks use Vite+ caching. The Listener, Result Fetch, and VLR Client test and coverage tasks cache their mocked unit tests. The root test suite and other test tasks always run, including live parser drift checks. Deployments, watch modes, and mutating commands also always run.
 
 ```bash
 pnpm exec vp run -r task:build
@@ -131,13 +131,6 @@ Astro and its framework dependencies use the `astro` named catalog (`catalog:ast
 Used by Workers shipping a frontend to compose Tailwind class strings.
 
 - `cnfast@^0.0.8` (catalog): zero-dependency `cn` helper that replaces the former `clsx` + `tailwind-merge` pairing with byte-identical Tailwind-merge output. Imported directly from `cnfast` at each call site.
-
-## Rust toolchain
-
-- **Workspace**: `Cargo.toml` at the root
-- **Members**: `crates/*`
-- **Toolchain**: pinned in `rust-toolchain.toml`
-- Built/tested via Vite+ tasks: `pnpm build:rust`, `pnpm test:rust`
 
 ## Version bumping
 
