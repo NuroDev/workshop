@@ -10,7 +10,6 @@ workshop/
 ├── ARCHITECTURE.md           Monorepo layout and boundaries
 ├── STYLE_GUIDE.md            Coding conventions
 ├── TOOLCHAIN.md              Build, test, and deployment tools
-├── crates/                  Rust crates (Cargo workspace members)
 ├── packages/                Shared TypeScript libraries (built with Vite+ Pack)
 │   ├── @discord/*           Discord integrations
 │   ├── @result/*            `better-result`-flavoured utilities
@@ -29,7 +28,6 @@ workshop/
 
 Workspace globs (root `package.json`):
 
-- `./crates/*` — Rust crates
 - `./packages/*` — flat-scope packages (currently unused)
 - `./packages/@discord/*` — `@discord`-scoped packages
 - `./packages/@result/*` — `@result`-scoped packages (`better-result`-flavoured utilities)
@@ -43,7 +41,6 @@ All workspaces are private and never published; scopes are organisational only.
 
 | Workspace                      | Role                                                                 |
 | ------------------------------ | -------------------------------------------------------------------- |
-| `crates/hello`                 | Rust greeting library and CLI                                        |
 | `packages/@discord/listener`   | Discord Gateway presence bridge for Durable Objects and WebSockets   |
 | `packages/@result/fetch`       | Non-throwing, typed `fetch` wrapper built on `better-result`         |
 | `packages/@vlr-gg/parser`      | VLR.gg HTML parser                                                   |
@@ -59,8 +56,9 @@ All workspaces are private and never published; scopes are organisational only.
 
 - `workers/` contains deployable Cloudflare applications.
 - `packages/` contains shared TypeScript libraries consumed through workspace package names, never cross-workspace relative imports.
-- `crates/` contains Rust workspace members exposed to Vite+ through run tasks.
 - Vite+ runs dependency builds before consumers and coordinates repository-wide checks.
+- `@workers/utils` is kept on purpose as a shared helpers library for future Workers, even though no workspace consumes it yet.
+- Rust support (`crates/`, Cargo, `rust-toolchain.toml`) was removed while unused; restore it from git history when a Worker needs it.
 
 ## Per-workspace conventions
 
@@ -97,7 +95,6 @@ See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
 | ------------------------------- | --------------------------------------------------- |
 | Add a repository-local skill    | `.agents/skills/<name>/SKILL.md`                    |
 | Add a repository-local plugin   | `.agents/plugins/<name>/`                           |
-| Add a Rust crate                | `crates/<name>/`                                    |
 | Add a new shared library        | `packages/<scope>/<name>/`                          |
 | Patch a third-party package     | `patches/` + `package.json` → `patchedDependencies` |
 | Workspace-wide architecture     | `ARCHITECTURE.md`                                   |
