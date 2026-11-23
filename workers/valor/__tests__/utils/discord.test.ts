@@ -12,6 +12,7 @@ import {
 	buildMapCompleteMessage,
 	buildMatchCompleteMessage,
 	buildMatchStartMessage,
+	buildThreadName,
 	editDiscordMessage,
 	sendDiscordMessage,
 } from '#/utils/discord.ts';
@@ -691,15 +692,15 @@ describe('sendDiscordMessage', () => {
 						method: request.method,
 						url: request.url,
 					};
-					return HttpResponse.json({ id: '123456789' });
+					return HttpResponse.json({ channel_id: '42', id: '123456789' });
 				}),
 			);
-			const id = await sendDiscordMessage(
+			const post = await sendDiscordMessage(
 				`${webhook}?thread_id=42&token=keep&wait=false&with_components=false`,
 				message,
 				pingHere === undefined ? undefined : { pingHere },
 			);
-			expect(id).toBe('123456789');
+			expect(post).toEqual({ channelId: '42', messageId: '123456789' });
 			expect(captured).toEqual({
 				body: {
 					allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
@@ -715,8 +716,65 @@ describe('sendDiscordMessage', () => {
 		},
 	);
 
+	it('creates a forum thread from thread_name when no thread ID is given', async () => {
+		const message = buildMatchStartMessage(createMatch());
+		let captured: unknown;
+		server.use(
+			http.post(webhook, async ({ request }) => {
+				captured = { body: await request.json(), url: request.url };
+				return HttpResponse.json({ channel_id: '900', id: '901' });
+			}),
+		);
+		expect(
+			await sendDiscordMessage(webhook, message, {
+				pingHere: true,
+				threadId: null,
+				threadName: 'Team A vs Team B',
+			}),
+		).toEqual({ channelId: '900', messageId: '901' });
+		expect(captured).toEqual({
+			body: {
+				allowed_mentions: { parse: ['everyone'] },
+				components: [{ content: '@here', type: 10 }, ...message.components],
+				flags: 32768,
+				thread_name: 'Team A vs Team B',
+			},
+			url: `${webhook}?wait=true&with_components=true`,
+		});
+	});
+
+	it('posts into an existing thread with thread_id and no thread_name', async () => {
+		const message = buildMatchCompleteMessage(createMatch());
+		let captured: unknown;
+		server.use(
+			http.post(webhook, async ({ request }) => {
+				captured = { body: await request.json(), url: request.url };
+				return HttpResponse.json({ channel_id: '900', id: '902' });
+			}),
+		);
+		expect(
+			await sendDiscordMessage(webhook, message, {
+				threadId: '900',
+				threadName: 'Team A vs Team B',
+			}),
+		).toEqual({ channelId: '900', messageId: '902' });
+		expect(captured).toEqual({
+			body: {
+				allowed_mentions: { parse: [] },
+				components: message.components,
+				flags: 32768,
+			},
+			url: `${webhook}?thread_id=900&wait=true&with_components=true`,
+		});
+	});
+
 	it.each([
 		{ name: 'missing ID', response: () => HttpResponse.json({}) },
+		{ name: 'missing channel ID', response: () => HttpResponse.json({ id: '1' }) },
+		{
+			name: 'numeric channel ID',
+			response: () => HttpResponse.json({ channel_id: 2, id: '1' }),
+		},
 		{ name: 'numeric ID', response: () => HttpResponse.json({ id: 123 }) },
 		{ name: 'null ID', response: () => HttpResponse.json({ id: null }) },
 		{ name: 'object ID', response: () => HttpResponse.json({ id: {} }) },
@@ -800,7 +858,7 @@ describe('editDiscordMessage', () => {
 			expect(
 				await editDiscordMessage(
 					`${webhook}?thread_id=42&token=keep&wait=false&with_components=false`,
-					'123456789',
+					{ messageId: '123456789' },
 					message,
 				),
 			).toBeUndefined();
@@ -822,6 +880,24 @@ describe('editDiscordMessage', () => {
 		expect(requests).toHaveLength(2);
 	});
 
+	it('targets the thread holding the message with thread_id', async () => {
+		let url: string | undefined;
+		server.use(
+			http.patch(`${webhook}/messages/123456789`, ({ request }) => {
+				url = request.url;
+				return HttpResponse.json({ id: '123456789' });
+			}),
+		);
+		await editDiscordMessage(
+			webhook,
+			{ messageId: '123456789', threadId: '900' },
+			buildLiveScoreboardMessage(createMatch(), round),
+		);
+		expect(url).toBe(
+			`${webhook}/messages/123456789?thread_id=900&with_components=true`,
+		);
+	});
+
 	it('logs HTTP errors without throwing', async () => {
 		server.use(
 			http.patch(`${webhook}/messages/123456789`, () =>
@@ -832,7 +908,7 @@ describe('editDiscordMessage', () => {
 		expect(
 			await editDiscordMessage(
 				webhook,
-				'123456789',
+				{ messageId: '123456789' },
 				buildMatchStartMessage(createMatch()),
 			),
 		).toBeUndefined();
@@ -849,12 +925,47 @@ describe('editDiscordMessage', () => {
 		expect(
 			await editDiscordMessage(
 				webhook,
-				'123456789',
+				{ messageId: '123456789' },
 				buildMatchStartMessage(createMatch()),
 			),
 		).toBeUndefined();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
 			expect.stringMatching(/^Discord webhook edit request failed: .+/),
 		);
+	});
+});
+
+describe('buildThreadName', () => {
+	it('joins teams, event and stage', () => {
+		expect(
+			buildThreadName(
+				createMatch({
+					eventName: 'Champions 2026',
+					eventSeries: 'Playoffs: Grand Final',
+				}),
+			),
+		).toBe('Team A vs Team B | Champions 2026 | Playoffs: Grand Final');
+	});
+
+	it('omits a missing event or stage', () => {
+		expect(buildThreadName(createMatch())).toBe('Team A vs Team B');
+		expect(buildThreadName(createMatch({ eventSeries: 'Week 3' }))).toBe(
+			'Team A vs Team B | Week 3',
+		);
+	});
+
+	it('collapses whitespace and keeps Markdown and mentions as plain text', () => {
+		const match = createMatch({ eventName: '  VCT\n *Masters* @here ' });
+		match.team1 = { ...match.team1, name: 'Team_A' };
+		expect(buildThreadName(match)).toBe('Team_A vs Team B | VCT *Masters* @here');
+	});
+
+	it('cuts names over 100 characters without splitting a code point', () => {
+		const name = buildThreadName(
+			createMatch({ eventName: '🏆'.repeat(100), eventSeries: 'Playoffs' }),
+		);
+		expect(Array.from(name)).toHaveLength(100);
+		expect(name.startsWith('Team A vs Team B | 🏆')).toBe(true);
+		expect(name.endsWith('🏆…')).toBe(true);
 	});
 });
