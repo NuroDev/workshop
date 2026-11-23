@@ -48,5 +48,9 @@ export default defineConfig((_ctx) => ({
 				enabled: true,
 			},
 		},
+		// No public URLs: valor runs only on its cron and Workflows,
+		// and its `fetch` handler returns 404.
+		previewUrls: false,
+		workersDev: false,
 	},
 }));
