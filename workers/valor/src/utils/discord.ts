@@ -363,9 +363,14 @@ export async function sendDiscordMessage(
 			channel_id?: unknown;
 			id?: unknown;
 		};
-		if (typeof response.id !== 'string' || typeof response.channel_id !== 'string')
+		if (typeof response.id !== 'string' || typeof response.channel_id !== 'string') {
 			return null;
-		return { channelId: response.channel_id, messageId: response.id };
+		}
+
+		return {
+			channelId: response.channel_id,
+			messageId: response.id,
+		};
 	} catch {
 		return null;
 	}
