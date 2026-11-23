@@ -359,10 +359,10 @@ export async function sendDiscordMessage(
 		return null;
 	}
 	try {
-		const response = (await result.value.json()) as {
+		const response = await result.value.json<{
 			channel_id?: unknown;
 			id?: unknown;
-		};
+		}>();
 		if (typeof response.id !== 'string' || typeof response.channel_id !== 'string') {
 			return null;
 		}
