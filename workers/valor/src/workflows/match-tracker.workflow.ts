@@ -14,6 +14,8 @@ import {
 	buildMapCompleteMessage,
 	buildMatchCompleteMessage,
 	buildMatchStartMessage,
+	buildThreadName,
+	type DiscordPost,
 	editDiscordMessage,
 	sendDiscordMessage,
 } from '#/utils/discord.ts';
@@ -87,6 +89,12 @@ const RETRY_CONFIG: WorkflowStepConfig = {
 	},
 };
 
+/**
+ * A hook step's cached result. Instances started before match threads existed
+ * cached the start message id as a string and nothing for other hooks.
+ */
+type CachedPost = DiscordPost | string | null | undefined;
+
 type MatchTrackerResult =
 	| { data: Match; status: 'cancelled' }
 	| { data: Match; status: 'complete' }
@@ -108,6 +116,7 @@ interface PollState {
 	previousStatus: MatchStatus;
 	startCalled: boolean;
 	startMessageId: string | null;
+	threadId: string | null;
 }
 
 /**
@@ -140,24 +149,32 @@ interface HandleUpcomingOptions {
 	stepName: string;
 }
 
-interface RoundUpdateOptions {
+interface HookOptions {
 	match: Match;
-	round: ActiveRoundInfo;
-	startMessageId: string | null;
+	state: PollState;
 	step: WorkflowStep;
 	stepId: string | number;
 }
 
-interface MapCompleteOptions {
+interface RoundUpdateOptions extends HookOptions {
+	round: ActiveRoundInfo;
+}
+
+interface MapCompleteOptions extends HookOptions {
 	mapNumber: number;
-	match: Match;
-	step: WorkflowStep;
-	stepId: string | number;
+}
+
+/** Narrows a cached hook result to a post; legacy results carry no thread. */
+function readPost(post: CachedPost): DiscordPost | null {
+	return typeof post === 'object' ? post : null;
 }
 
 /**
  * Monitors a single VLR.gg match through its full lifecycle and posts Discord
- * notifications on start / complete.
+ * notifications on start / complete into one forum thread per match.
+ *
+ * The first post creates the thread; its id comes back in that hook step's
+ * cached result, so replays and retries reuse it instead of creating another.
  *
  * Dispatched per match by `MatchDiscoveryWorkflow` via `env.MATCH_TRACKER`.
  * Step IDs are kept unique per iteration (`fetch-${i}` / `poll-${i}` / etc.) so
@@ -191,9 +208,20 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			return { data: null, status: 'stale' };
 		}
 
+		const state: PollState = {
+			delayedCalled: false,
+			previousActiveMapNumber:
+				match.status === 'live' ? (getActiveRoundInfo(match)?.mapNumber ?? 0) : 0,
+			previousRoundCount: match.status === 'live' ? totalRoundsPlayed(match) : 0,
+			previousStatus: match.status,
+			startCalled: false,
+			startMessageId: null,
+			threadId: null,
+		};
+
 		if (match.status === 'completed' || match.status === 'forfeited') {
 			console.debug(`${this._tag} Match already ${match.status}`);
-			await this._onComplete(step, 'initial', match);
+			await this._onComplete({ match, state, step, stepId: 'initial' });
 			return {
 				data: match,
 				status: match.status === 'forfeited' ? 'forfeited' : 'complete',
@@ -206,16 +234,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			return { data: match, status: 'cancelled' };
 		}
 
-		const state: PollState = {
-			delayedCalled: false,
-			previousActiveMapNumber:
-				match.status === 'live' ? (getActiveRoundInfo(match)?.mapNumber ?? 0) : 0,
-			previousRoundCount: match.status === 'live' ? totalRoundsPlayed(match) : 0,
-			previousStatus: match.status,
-			startCalled: false,
-			startMessageId: null,
-		};
-
 		if (match.status === 'upcoming') {
 			state.delayedCalled = await this._handleUpcoming({
 				delayedCalled: state.delayedCalled,
@@ -227,7 +245,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		}
 
 		console.debug(`${this._tag} Match is already live, starting polling...`);
-		state.startMessageId = await this._onStart(step, 'initial', match);
+		await this._onStart({ match, state, step, stepId: 'initial' });
 		state.startCalled = true;
 
 		return this._pollLoop(step, matchId, state);
@@ -293,7 +311,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				latest.status === 'live' &&
 				!state.startCalled
 			) {
-				state.startMessageId = await this._onStart(step, i, latest);
+				await this._onStart({ match: latest, state, step, stepId: i });
 				state.startCalled = true;
 				state.previousActiveMapNumber =
 					getActiveRoundInfo(latest)?.mapNumber ?? 0;
@@ -302,7 +320,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 			if (latest.status === 'completed' || latest.status === 'forfeited') {
 				console.debug(`${this._tag} Match ${latest.status}`);
-				await this._onComplete(step, i, latest);
+				await this._onComplete({ match: latest, state, step, stepId: i });
 				return {
 					data: latest,
 					status: latest.status === 'forfeited' ? 'forfeited' : 'complete',
@@ -338,6 +356,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				await this._onMapComplete({
 					mapNumber: state.previousActiveMapNumber,
 					match: latest,
+					state,
 					step,
 					stepId: i,
 				});
@@ -353,7 +372,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 					await this._onRoundUpdate({
 						match: latest,
 						round: activeRound,
-						startMessageId: state.startMessageId,
+						state,
 						step,
 						stepId: i,
 					});
@@ -461,38 +480,47 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Posts the match-start component message (with an `@here` ping).
-	 *
-	 * @returns The Discord message id, used to edit the components in place as
-	 * the match progresses, or `null` when the send failed.
+	 * Posts the match-start component message (with an `@here` ping) and
+	 * records its message id, used to edit the components in place as the
+	 * match progresses. A legacy cached id points at a channel message outside
+	 * the thread, so it is dropped and the scoreboard is not edited.
 	 */
-	private async _onStart(
-		step: WorkflowStep,
-		stepId: string | number,
-		match: Match,
-	): Promise<string | null> {
-		return step.do(`hook-start-${stepId}`, async () => {
+	private async _onStart({ match, state, step, stepId }: HookOptions): Promise<void> {
+		const post: CachedPost = await step.do(`hook-start-${stepId}`, async () => {
 			console.debug(`${this._tag} Match started`);
-			const message = buildMatchStartMessage(match);
-			return sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message, {
-				pingHere: true,
-			});
+			return sendDiscordMessage(
+				env.DISCORD_WEBHOOK_URL,
+				buildMatchStartMessage(match),
+				{
+					pingHere: true,
+					threadId: state.threadId,
+					threadName: buildThreadName(match),
+				},
+			);
 		});
+		const posted = readPost(post);
+		state.threadId = posted?.channelId ?? state.threadId;
+		state.startMessageId = posted?.messageId ?? null;
 	}
 
 	/**
 	 * Posts the match-complete component message (no ping).
 	 */
-	private async _onComplete(
-		step: WorkflowStep,
-		stepId: string | number,
-		match: Match,
-	): Promise<void> {
-		await step.do(`hook-complete-${stepId}`, async () => {
+	private async _onComplete({
+		match,
+		state,
+		step,
+		stepId,
+	}: HookOptions): Promise<void> {
+		const post: CachedPost = await step.do(`hook-complete-${stepId}`, async () => {
 			console.debug(`${this._tag} Match complete`);
-			const message = buildMatchCompleteMessage(match);
-			await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message);
+			return sendDiscordMessage(
+				env.DISCORD_WEBHOOK_URL,
+				buildMatchCompleteMessage(match),
+				{ threadId: state.threadId, threadName: buildThreadName(match) },
+			);
 		});
+		state.threadId = readPost(post)?.channelId ?? state.threadId;
 	}
 
 	/**
@@ -516,13 +544,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	/**
 	 * Round-update hook. Fires once per completed round during live play and
 	 * edits the match-start message into a live scoreboard (a new message per
-	 * round would spam the channel; an in-place edit keeps one message fresh).
+	 * round would spam the thread; an in-place edit keeps one message fresh).
 	 * Falls back to log-only when the start message id is unknown.
 	 */
 	private async _onRoundUpdate({
 		match,
 		round,
-		startMessageId,
+		state,
 		step,
 		stepId,
 	}: RoundUpdateOptions): Promise<void> {
@@ -530,10 +558,14 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			console.debug(
 				`${this._tag} Round update — map ${round.mapNumber}, round ${round.roundNumber}, total ${round.totalRounds}`,
 			);
-			if (!startMessageId) return;
+			if (!state.startMessageId) return;
 
 			const message = buildLiveScoreboardMessage(match, round);
-			await editDiscordMessage(env.DISCORD_WEBHOOK_URL, startMessageId, message);
+			await editDiscordMessage(
+				env.DISCORD_WEBHOOK_URL,
+				{ messageId: state.startMessageId, threadId: state.threadId },
+				message,
+			);
 		});
 	}
 
@@ -544,16 +576,21 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	private async _onMapComplete({
 		mapNumber,
 		match,
+		state,
 		step,
 		stepId,
 	}: MapCompleteOptions): Promise<void> {
-		await step.do(`hook-map-${stepId}`, async () => {
+		const post: CachedPost = await step.do(`hook-map-${stepId}`, async () => {
 			console.debug(`${this._tag} Map ${mapNumber} complete`);
 			const message = buildMapCompleteMessage(match, mapNumber);
-			if (!message) return;
+			if (!message) return null;
 
-			await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message);
+			return sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message, {
+				threadId: state.threadId,
+				threadName: buildThreadName(match),
+			});
 		});
+		state.threadId = readPost(post)?.channelId ?? state.threadId;
 	}
 
 	/**

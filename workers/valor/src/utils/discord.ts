@@ -17,8 +17,26 @@ interface DiscordMessage {
 	components: Array<APIContainerComponent | APITextDisplayComponent>;
 }
 
+/**
+ * A webhook message and the channel it landed in. For a forum webhook that is
+ * the thread the message created or was posted into.
+ */
+export interface DiscordPost {
+	channelId: string;
+	messageId: string;
+}
+
+interface EditTarget {
+	messageId: string;
+	threadId?: string | null;
+}
+
 interface SendDiscordMessageOptions {
 	pingHere?: boolean;
+	/** Existing thread to post into; takes precedence over `threadName`. */
+	threadId?: string | null;
+	/** Name of a new forum thread to create from this message. */
+	threadName?: string;
 }
 
 /**
@@ -162,6 +180,28 @@ function buildMessage(
 }
 
 /**
+ * Builds a forum thread name from the teams, event, and stage, cut to Discord's
+ * 100-character limit. Thread names are plain text and never ping, so values are
+ * only whitespace-collapsed, not Markdown-escaped.
+ *
+ * @param match - Parsed match supplying the team, event, and stage names.
+ * @returns A name such as `Team A vs Team B | Masters | Playoffs: Grand Final`.
+ */
+export function buildThreadName(match: Match): string {
+	const name = [
+		`${match.team1.name} vs ${match.team2.name}`,
+		match.eventName,
+		match.eventSeries,
+	]
+		.filter(Boolean)
+		.join(' | ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	const characters = Array.from(name);
+	return characters.length > 100 ? `${characters.slice(0, 99).join('')}…` : name;
+}
+
+/**
  * Builds a start announcement with schedule, patch, vetoes, and map lineup.
  * Omits unknown-map rows when vetoes already describe the lineup.
  *
@@ -275,18 +315,19 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
  * Posts a Components V2 webhook message with `wait=true` and `with_components=true`
  * while preserving existing query parameters. Mentions are disabled unless
  * `pingHere` adds an explicit `@here` Text Display and permits everyone mentions.
+ * `threadId` posts into that thread; otherwise `threadName` creates a forum thread.
  *
  * @param webhookUrl - Discord webhook URL to post to.
  * @param message - Component layout to send.
- * @param options - Optional `pingHere` setting, disabled by default.
- * @returns The created message ID for {@link editDiscordMessage}, or null on a
- * request failure, invalid JSON response, or missing/non-string ID.
+ * @param options - Optional `pingHere` setting, disabled by default, and thread target.
+ * @returns The created message and channel IDs for {@link editDiscordMessage}, or
+ * null on a request failure, invalid JSON response, or missing/non-string ID.
  */
 export async function sendDiscordMessage(
 	webhookUrl: string,
 	message: DiscordMessage,
 	options: SendDiscordMessageOptions = {},
-): Promise<string | null> {
+): Promise<DiscordPost | null> {
 	const payload = {
 		allowed_mentions: { parse: options.pingHere ? ['everyone'] : [] },
 		components: options.pingHere
@@ -296,8 +337,12 @@ export async function sendDiscordMessage(
 				]
 			: message.components,
 		flags: MessageFlags.IsComponentsV2,
+		...(!options.threadId && options.threadName
+			? { thread_name: options.threadName }
+			: {}),
 	};
 	const url = new URL(webhookUrl);
+	if (options.threadId) url.searchParams.set('thread_id', options.threadId);
 	url.searchParams.set('wait', 'true');
 	url.searchParams.set('with_components', 'true');
 	const result = await safeFetch(url, {
@@ -314,8 +359,13 @@ export async function sendDiscordMessage(
 		return null;
 	}
 	try {
-		const response = (await result.value.json()) as { id?: unknown };
-		return typeof response.id === 'string' ? response.id : null;
+		const response = (await result.value.json()) as {
+			channel_id?: unknown;
+			id?: unknown;
+		};
+		if (typeof response.id !== 'string' || typeof response.channel_id !== 'string')
+			return null;
+		return { channelId: response.channel_id, messageId: response.id };
 	} catch {
 		return null;
 	}
@@ -327,17 +377,19 @@ export async function sendDiscordMessage(
  * that conversion cannot be undone. Logs request failures without throwing them.
  *
  * @param webhookUrl - Discord webhook URL that created the message.
- * @param messageId - ID returned by {@link sendDiscordMessage}.
+ * @param target - Message ID returned by {@link sendDiscordMessage}, and the thread
+ * holding it, which Discord requires to edit a thread message.
  * @param message - Replacement component layout.
  * @returns A promise that resolves after the edit request is handled.
  */
 export async function editDiscordMessage(
 	webhookUrl: string,
-	messageId: string,
+	{ messageId, threadId }: EditTarget,
 	message: DiscordMessage,
 ): Promise<void> {
 	const url = new URL(webhookUrl);
 	url.pathname = `${url.pathname}/messages/${messageId}`;
+	if (threadId) url.searchParams.set('thread_id', threadId);
 	url.searchParams.set('with_components', 'true');
 	const result = await safeFetch(url, {
 		body: JSON.stringify({
