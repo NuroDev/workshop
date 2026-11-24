@@ -11,26 +11,16 @@ Repository-local agent plugins, registered in [`marketplace.json`](./marketplace
 - Version: 0.15.48
 - License: MIT, kept in [`pstack/LICENSE`](./pstack/LICENSE)
 
-Do not edit `pstack/` by hand. Format and lint skip it, and the next update replaces it.
+Plugin hosts resolve skills inside the plugin, while Capy discovers repository skills at `.agents/skills/<name>/`. The updater keeps the plugin intact and writes regular files at the Capy paths rather than relying on symlink support. It adjusts links to the guide and README in the Capy copies so they still point to the vendored docs.
+
+Do not edit the vendored plugin or Capy copies by hand. [`pstack-skills.json`](./pstack-skills.json) lists the generated folders; the updater can remove retired pstack skills without touching other skills, and format and lint skip only the managed paths.
 
 ### Update pstack
 
-1. Pick a commit on upstream `main`. From the repository root, run this block with Bash, replacing the commit in `rev`:
+1. Pick a commit on upstream `main`. From the repository root, run this with Node 24, substituting the new commit:
 
     ```bash
-    (
-        set -euo pipefail
-        rev=ca782ed8b3c2c521cead8e1720d55c3a5dbf2347
-        tmp=$(mktemp -d)
-        trap 'rm -rf "$tmp"' EXIT
-        curl -fsSL "https://codeload.github.com/cursor/plugins/tar.gz/$rev" |
-            tar -xz -C "$tmp" --strip-components=3 "plugins-$rev/harness/pstack/claude-code"
-        test -f "$tmp/claude-code/LICENSE"
-        version=$(node -p 'require(process.argv[1]).version' "$tmp/claude-code/plugin.json")
-        rm -rf .agents/plugins/pstack
-        mv "$tmp/claude-code" .agents/plugins/pstack
-        printf '%s %s\n' "$rev" "$version"
-    )
+    node .agents/plugins/update-pstack.mjs ca782ed8b3c2c521cead8e1720d55c3a5dbf2347
     ```
 
 2. Update the commit link and version above. Review the vendored diff before committing; the plugin is installed by default when the marketplace is enabled.
