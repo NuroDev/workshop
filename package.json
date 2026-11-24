@@ -5,7 +5,6 @@
 		"build": "vp run -r --concurrency-limit 10 task:build",
 		"build:cf-careers-forwarder": "vp run --filter '@workers/cf-careers-forwarder' task:build",
 		"build:pds": "vp run --filter '@workers/pds' task:build",
-		"build:rust": "vp run --filter '@crates/*' task:build",
 		"build:site": "vp run --filter '@workers/site' task:build",
 		"build:syno-registry": "vp run --filter '@workers/syno-registry' task:build",
 		"build:valor": "vp run --filter '@workers/valor' task:build",
@@ -25,7 +24,6 @@
 		"preview:syno-registry": "vp run @workers/syno-registry#task:deploy:preview",
 		"preview:valor": "vp run @workers/valor#task:deploy:preview",
 		"test": "vp run repo:test",
-		"test:rust": "vp run --filter '@crates/*' task:test",
 		"typecheck": "vp run -r task:typecheck",
 		"valorant:matches": "pnpm --filter '@scripts/valorant-matches' start"
 	},

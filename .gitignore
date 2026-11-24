@@ -153,10 +153,6 @@ vite.config.ts.timestamp-*
 # macOS-specific files
 .DS_Store
 
-# Rust
-target/
-*.rs.bk
-
 # Astro generated types
 .astro/
 
