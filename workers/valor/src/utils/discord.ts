@@ -1,10 +1,19 @@
 import { safeFetch } from '@result/fetch';
-import type { MatchVetoAction, ParsedMatch as Match } from '@vlr-gg/parser/types';
+import type {
+	MatchStatus,
+	MatchVetoAction,
+	ParsedMatch as Match,
+} from '@vlr-gg/parser/types';
+import type { EventTier } from '@vlr-gg/vlr-client/constants';
 import { matchError } from 'better-result';
+import { env } from 'cloudflare:workers';
 import {
 	type APIButtonComponentWithURL,
 	type APIContainerComponent,
+	type APIGuildForumChannel,
+	type APIMessage,
 	type APITextDisplayComponent,
+	type APIThreadChannel,
 	ButtonStyle,
 	ComponentType,
 	MessageFlags,
@@ -18,8 +27,7 @@ interface DiscordMessage {
 }
 
 /**
- * A webhook message and the channel it landed in. For a forum webhook that is
- * the thread the message created or was posted into.
+ * A posted message and the forum thread it created or was posted into.
  */
 export interface DiscordPost {
 	channelId: string;
@@ -28,16 +36,61 @@ export interface DiscordPost {
 
 interface EditTarget {
 	messageId: string;
-	threadId?: string | null;
+	threadId: string;
 }
 
-interface SendDiscordMessageOptions {
+export interface SendDiscordMessageOptions {
 	pingHere?: boolean;
-	/** Existing thread to post into; takes precedence over `threadName`. */
-	threadId?: string | null;
-	/** Name of a new forum thread to create from this message. */
-	threadName?: string;
+	/** Forum tag names applied when this message creates the thread. */
+	tagNames?: Array<string>;
+	/** Thread to post into; when null, the message creates a forum thread. */
+	threadId: string | null;
+	/** Name of the forum thread this message creates. */
+	threadName: string;
 }
+
+interface ThreadUpdate {
+	archived: boolean;
+	tagNames: Array<string>;
+}
+
+interface DiscordRequest {
+	body?: unknown;
+	method: 'GET' | 'PATCH' | 'POST';
+}
+
+const DISCORD_API = 'https://discord.com/api/v10';
+
+/**
+ * Forum tag names for each VLR.gg event tier; `all` is a filter, not a tier.
+ */
+const TIER_TAGS: Record<EventTier, string | null> = {
+	all: null,
+	collegiate: 'Collegiate',
+	game_changers: 'Game Changers',
+	offseason: 'Offseason',
+	t3: 'Tier 3',
+	vcl: 'Challengers',
+	vct: 'VCT',
+};
+
+/**
+ * Event-type tags matched against the event name, in priority order. VLR.gg names
+ * league stages "Champions Tour 2026: …", so only a bare "Champions" is the event.
+ */
+const EVENT_TYPE_TAGS: Array<[tag: string, pattern: RegExp]> = [
+	['Kickoff', /\bkickoff\b/i],
+	['Masters', /\bmasters\b/i],
+	['Champions', /\bchampions\b(?! tour)/i],
+	['Stage', /\bstage\b/i],
+];
+
+const REGION_TAGS = ['Americas', 'EMEA', 'Pacific', 'China'];
+
+const STATUS_TAGS: Partial<Record<MatchStatus, string>> = {
+	completed: 'Completed',
+	forfeited: 'Forfeited',
+};
 
 /**
  * Collapses upstream whitespace and truncates to 120 characters before escaping
@@ -202,6 +255,29 @@ export function buildThreadName(match: Match): string {
 }
 
 /**
+ * Builds the forum tag names for a match thread: region and event type from the
+ * event name (international events are tagged International), the tier the match
+ * was discovered under, and its status (Live, Completed, or Forfeited).
+ *
+ * @param match - Parsed match supplying the event name and status.
+ * @param tier - Discovery tier, or null when unknown.
+ * @returns Tag names in display order; tags missing from the forum are skipped later.
+ */
+export function buildThreadTags(match: Match, tier: EventTier | null): Array<string> {
+	const event = match.eventName ?? '';
+	const eventType = EVENT_TYPE_TAGS.find(([, pattern]) => pattern.test(event))?.[0];
+	const region =
+		REGION_TAGS.find((name) => new RegExp(`\\b${name}\\b`, 'i').test(event)) ??
+		(eventType === 'Masters' || eventType === 'Champions' ? 'International' : null);
+	return [
+		region,
+		eventType,
+		tier ? TIER_TAGS[tier] : null,
+		STATUS_TAGS[match.status] ?? 'Live',
+	].filter((tag) => typeof tag === 'string');
+}
+
+/**
  * Builds a start announcement with schedule, patch, vetoes, and map lineup.
  * Omits unknown-map rows when vetoes already describe the lineup.
  *
@@ -312,107 +388,152 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 }
 
 /**
- * Posts a Components V2 webhook message with `wait=true` and `with_components=true`
- * while preserving existing query parameters. Mentions are disabled unless
- * `pingHere` adds an explicit `@here` Text Display and permits everyone mentions.
- * `threadId` posts into that thread; otherwise `threadName` creates a forum thread.
- *
- * @param webhookUrl - Discord webhook URL to post to.
- * @param message - Component layout to send.
- * @param options - Optional `pingHere` setting, disabled by default, and thread target.
- * @returns The created message and channel IDs for {@link editDiscordMessage}, or
- * null on a request failure, invalid JSON response, or missing/non-string ID.
+ * Sends an authenticated bot request to the Discord API and parses its JSON body.
+ * Logs failures under `label` and returns null instead of throwing.
  */
-export async function sendDiscordMessage(
-	webhookUrl: string,
-	message: DiscordMessage,
-	options: SendDiscordMessageOptions = {},
-): Promise<DiscordPost | null> {
-	const payload = {
-		allowed_mentions: { parse: options.pingHere ? ['everyone'] : [] },
-		components: options.pingHere
-			? [
-					{ content: '@here', type: ComponentType.TextDisplay },
-					...message.components,
-				]
-			: message.components,
-		flags: MessageFlags.IsComponentsV2,
-		...(!options.threadId && options.threadName
-			? { thread_name: options.threadName }
-			: {}),
-	};
-	const url = new URL(webhookUrl);
-	if (options.threadId) url.searchParams.set('thread_id', options.threadId);
-	url.searchParams.set('wait', 'true');
-	url.searchParams.set('with_components', 'true');
-	const result = await safeFetch(url, {
-		body: JSON.stringify(payload),
-		headers: { 'Content-Type': 'application/json' },
-		method: 'POST',
+async function discordRequest<T>(
+	label: string,
+	path: string,
+	{ body, method }: DiscordRequest,
+): Promise<T | null> {
+	const result = await safeFetch(`${DISCORD_API}${path}`, {
+		...(body === undefined ? {} : { body: JSON.stringify(body) }),
+		headers: {
+			Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+			'Content-Type': 'application/json',
+		},
+		method,
 	});
 	if (result.isErr()) {
 		const error = matchError(result.error, {
-			HttpError: (e) => `Discord webhook failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord webhook request failed: ${e.message}`,
+			HttpError: (e) => `Discord ${label} failed: ${e.status} ${e.statusText}`,
+			NetworkError: (e) => `Discord ${label} request failed: ${e.message}`,
 		});
 		console.error(error);
 		return null;
 	}
 	try {
-		const response = await result.value.json<{
-			channel_id?: unknown;
-			id?: unknown;
-		}>();
-		if (typeof response.id !== 'string' || typeof response.channel_id !== 'string') {
-			return null;
-		}
-
-		return {
-			channelId: response.channel_id,
-			messageId: response.id,
-		};
+		return await result.value.json<T>();
 	} catch {
 		return null;
 	}
 }
 
 /**
- * Replaces a webhook message's components without allowing mentions. Sets the V2
- * flag and clears legacy content/embeds so existing start messages can convert;
- * that conversion cannot be undone. Logs request failures without throwing them.
+ * Resolves tag names to the configured forum's tag IDs, case-insensitively,
+ * skipping unknown names and keeping Discord's limit of 5 tags per thread.
+ * Returns null when the forum can't be read, so callers leave tags untouched.
+ */
+async function resolveTagIds(names: Array<string>): Promise<Array<string> | null> {
+	const forum = await discordRequest<APIGuildForumChannel>(
+		'forum lookup',
+		`/channels/${env.DISCORD_CHANNEL_ID}`,
+		{ method: 'GET' },
+	);
+	if (!forum) return null;
+	const ids = new Map(
+		(forum.available_tags ?? []).map((tag) => [tag.name.toLowerCase(), tag.id]),
+	);
+	return names.flatMap((name) => ids.get(name.toLowerCase()) ?? []).slice(0, 5);
+}
+
+/**
+ * Posts a Components V2 message as the bot. With `threadId` it posts into that
+ * thread; otherwise it creates a thread in the `DISCORD_CHANNEL_ID` forum named
+ * `threadName`, tagged with whichever `tagNames` the forum has, with this message
+ * as its starter. Mentions are disabled unless `pingHere` adds an explicit `@here`
+ * Text Display and permits everyone mentions.
  *
- * @param webhookUrl - Discord webhook URL that created the message.
- * @param target - Message ID returned by {@link sendDiscordMessage}, and the thread
- * holding it, which Discord requires to edit a thread message.
+ * @param message - Component layout to send.
+ * @param options - Thread target, new-thread name and tags, and `pingHere`.
+ * @returns The message and thread IDs for {@link editDiscordMessage}, or null when
+ * a request fails or the response lacks an ID.
+ */
+export async function sendDiscordMessage(
+	message: DiscordMessage,
+	{ pingHere = false, tagNames = [], threadId, threadName }: SendDiscordMessageOptions,
+): Promise<DiscordPost | null> {
+	const payload = {
+		allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
+		components: pingHere
+			? [
+					{ content: '@here', type: ComponentType.TextDisplay },
+					...message.components,
+				]
+			: message.components,
+		flags: MessageFlags.IsComponentsV2,
+	};
+	if (threadId) {
+		const posted = await discordRequest<APIMessage>(
+			'message',
+			`/channels/${threadId}/messages`,
+			{ body: payload, method: 'POST' },
+		);
+		if (!posted?.id) return null;
+
+		return { channelId: posted.channel_id, messageId: posted.id };
+	}
+
+	const appliedTags = await resolveTagIds(tagNames);
+	const thread = await discordRequest<APIThreadChannel & { message?: APIMessage }>(
+		'thread creation',
+		`/channels/${env.DISCORD_CHANNEL_ID}/threads`,
+		{
+			body: {
+				...(appliedTags ? { applied_tags: appliedTags } : {}),
+				message: payload,
+				name: threadName,
+			},
+			method: 'POST',
+		},
+	);
+	if (!thread?.id) return null;
+
+	return { channelId: thread.id, messageId: thread.message?.id ?? thread.id };
+}
+
+/**
+ * Replaces a bot message's components without allowing mentions. Logs request
+ * failures without throwing them.
+ *
+ * @param target - Message ID returned by {@link sendDiscordMessage} and its thread.
  * @param message - Replacement component layout.
  * @returns A promise that resolves after the edit request is handled.
  */
 export async function editDiscordMessage(
-	webhookUrl: string,
 	{ messageId, threadId }: EditTarget,
 	message: DiscordMessage,
 ): Promise<void> {
-	const url = new URL(webhookUrl);
-	url.pathname = `${url.pathname}/messages/${messageId}`;
-	if (threadId) url.searchParams.set('thread_id', threadId);
-	url.searchParams.set('with_components', 'true');
-	const result = await safeFetch(url, {
-		body: JSON.stringify({
-			allowed_mentions: { parse: [] },
-			components: message.components,
-			// Running trackers can still hold IDs belonging to legacy embed messages.
-			content: null,
-			embeds: null,
-			flags: MessageFlags.IsComponentsV2,
-		}),
-		headers: { 'Content-Type': 'application/json' },
+	await discordRequest<APIMessage>(
+		'edit',
+		`/channels/${threadId}/messages/${messageId}`,
+		{
+			body: {
+				allowed_mentions: { parse: [] },
+				components: message.components,
+				flags: MessageFlags.IsComponentsV2,
+			},
+			method: 'PATCH',
+		},
+	);
+}
+
+/**
+ * Replaces a match thread's tags with whichever `tagNames` the forum has and sets
+ * its archived state. Archived threads stay unlocked, so a reply reopens them.
+ * Tags are left as they are when the forum can't be read.
+ *
+ * @param threadId - Thread to update.
+ * @param update - Archived state and tag names to apply.
+ * @returns A promise that resolves after the update request is handled.
+ */
+export async function updateDiscordThread(
+	threadId: string,
+	{ archived, tagNames }: ThreadUpdate,
+): Promise<void> {
+	const appliedTags = await resolveTagIds(tagNames);
+	await discordRequest<unknown>('thread update', `/channels/${threadId}`, {
+		body: { ...(appliedTags ? { applied_tags: appliedTags } : {}), archived },
 		method: 'PATCH',
 	});
-	if (result.isErr()) {
-		const error = matchError(result.error, {
-			HttpError: (e) => `Discord webhook edit failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord webhook edit request failed: ${e.message}`,
-		});
-		console.error(error);
-	}
 }
