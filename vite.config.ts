@@ -1,5 +1,12 @@
 import { defineConfig } from 'vite-plus';
 
+import pstackSkills from './.agents/plugins/pstack-skills.json';
+
+const pstackPaths = [
+	'.agents/plugins/pstack/**',
+	...pstackSkills.map((skill) => `.agents/skills/${skill}/**`),
+];
+
 // Keep Wrangler errors visible without repeated secret-source notices.
 process.env.WRANGLER_LOG ??= 'error';
 
@@ -10,7 +17,7 @@ export default defineConfig({
 		bracketSpacing: true,
 		endOfLine: 'lf',
 		ignorePatterns: [
-			'.agents/plugins/pstack/**',
+			...pstackPaths,
 			'.astro/**/*',
 			'.cloudflare/**/*',
 			'.wrangler/',
@@ -40,7 +47,7 @@ export default defineConfig({
 		globals: {
 			Astro: 'readonly',
 		},
-		ignorePatterns: ['.agents/plugins/pstack/**'],
+		ignorePatterns: pstackPaths,
 		jsPlugins: [
 			'./rules/plugin.mjs',
 			{

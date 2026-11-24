@@ -87,6 +87,7 @@ See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
 
 - `.agents/plugins/<name>/`: repository-local plugins
 - `.agents/plugins/pstack/`: pstack, vendored from `cursor/plugins`; see [the pin and update steps](./.agents/plugins/README.md)
+- `.agents/skills/<name>/`: repository skills discovered by Capy, including generated pstack copies
 - `.agents/plugins/marketplace.json`: repository plugin marketplace metadata
 
 ## Where things live
