@@ -6,7 +6,7 @@ How the workshop monorepo is laid out and the conventions that govern it.
 
 ```
 workshop/
-├── .agents/                 Repository-local agent skills and plugins
+├── .agents/plugins/          Repository plugin marketplace and vendored plugins
 ├── ARCHITECTURE.md           Monorepo layout and boundaries
 ├── STYLE_GUIDE.md            Coding conventions
 ├── TOOLCHAIN.md              Build, test, and deployment tools
@@ -85,16 +85,14 @@ See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
 
 ## Agent configuration
 
-- `.agents/skills/<name>/SKILL.md`: repository-local skills, invoked as `/<name>`
 - `.agents/plugins/<name>/`: repository-local plugins
+- `.agents/plugins/pstack/`: pstack, vendored from `cursor/plugins`; see [the pin and update steps](./.agents/plugins/README.md)
 - `.agents/plugins/marketplace.json`: repository plugin marketplace metadata
 
 ## Where things live
 
 | Need                            | Location                                            |
 | ------------------------------- | --------------------------------------------------- |
-| Add a repository-local skill    | `.agents/skills/<name>/SKILL.md`                    |
-| Add a repository-local plugin   | `.agents/plugins/<name>/`                           |
 | Add a new shared library        | `packages/<scope>/<name>/`                          |
 | Patch a third-party package     | `patches/` + `package.json` → `patchedDependencies` |
 | Workspace-wide architecture     | `ARCHITECTURE.md`                                   |

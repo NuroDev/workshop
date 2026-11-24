@@ -16,14 +16,13 @@ Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_
 
 ## Rules
 
-- Use Ponytail for coding tasks. Prefer existing code, platform features, and the smallest correct change.
+- Prefer existing code, platform features, and the smallest correct change.
 - Run commands from the repository root unless a workspace's `AGENTS.md` says otherwise.
 - Add JavaScript dependencies to the root pnpm catalog, then reference them with `catalog:` from workspaces.
 - Keep TypeScript strict. Do not use `any` or hardcode secrets.
 - Use `#/`-prefixed package imports with file extensions, such as `#/utils/log.ts` and `#/tests/mocks/server.ts`, within a workspace and package names across workspaces.
 - Put Vitest tests in `__tests__/` and name them `*.test.ts` or `*.test.tsx`.
 - Do not hard-wrap generated Markdown. Let editors and renderers apply soft wrapping.
-- Keep repository-local skills, plugins, and marketplace metadata under `.agents/`.
 - Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before declaring coding work complete.
 
 <!-- polylane:start -->

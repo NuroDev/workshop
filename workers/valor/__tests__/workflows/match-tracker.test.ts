@@ -35,6 +35,79 @@ function liveMatchHtml(scheduledEastern: string): string {
 	`;
 }
 
+// Live (or completed) match HTML with two maps, the second active once map 1 hits 13.
+function matchHtml(map1Score: number, map2Score: number, completed = false): string {
+	const mapsHtml = [
+		{ name: 'Haven', team1: map1Score, team2: map1Score === 13 ? 2 : 0 },
+		{ name: 'Ascent', team1: map2Score, team2: completed ? 5 : 0 },
+	]
+		.map(
+			(map, index) => `
+				<div class="vm-stats-game" data-game-id="${index + 1}">
+					<div class="vm-stats-game-header">
+						<div class="map"><span>${map.name}</span></div>
+						<div class="team"><div class="score">${map.team1}</div></div>
+						<div class="team mod-right"><div class="score">${map.team2}</div></div>
+					</div>
+				</div>
+			`,
+		)
+		.join('');
+	return liveMatchHtml('')
+		.replace('>live</div>', completed ? '>final</div>' : '>live</div>')
+		.replace('</body>', `${mapsHtml}</body>`);
+}
+
+// Serves `snapshots` in order for the match page and fails any extra poll.
+function mockMatchPages(matchId: number, snapshots: Array<string>): () => number {
+	let fetches = 0;
+	server.use(
+		http.get(`https://www.vlr.gg/${matchId}`, () => {
+			const html = snapshots[fetches++];
+			return html === undefined
+				? HttpResponse.html('unexpected poll', { status: 500 })
+				: HttpResponse.html(html);
+		}),
+	);
+	return () => fetches;
+}
+
+interface DiscordRequest {
+	body: Record<string, unknown>;
+	method: string;
+	url: URL;
+}
+
+// Mocks a forum-channel webhook: a POST with `thread_name` creates thread 900,
+// and a POST with `thread_id` lands in that thread.
+function mockDiscord(): Array<DiscordRequest> {
+	const requests: Array<DiscordRequest> = [];
+	let messages = 0;
+	server.use(
+		http.post('https://discord.com/api/webhooks/test/test', async ({ request }) => {
+			const url = new URL(request.url);
+			const body = (await request.json()) as Record<string, unknown>;
+			requests.push({ body, method: request.method, url });
+			return HttpResponse.json({
+				channel_id: body.thread_name ? '900' : url.searchParams.get('thread_id'),
+				id: String(++messages),
+			});
+		}),
+		http.patch(
+			'https://discord.com/api/webhooks/test/test/messages/:messageId',
+			async ({ request }) => {
+				requests.push({
+					body: (await request.json()) as Record<string, unknown>,
+					method: request.method,
+					url: new URL(request.url),
+				});
+				return HttpResponse.json({ id: '1' });
+			},
+		),
+	);
+	return requests;
+}
+
 describe('MatchTrackerWorkflow', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
@@ -115,19 +188,8 @@ describe('MatchTrackerWorkflow', () => {
 			</body></html>
 		`;
 
-		const webhookBodies: Array<Record<string, unknown>> = [];
-		server.use(
-			http.get(`https://www.vlr.gg/${matchId}`, () =>
-				HttpResponse.html(forfeitHtml),
-			),
-			http.post(
-				'https://discord.com/api/webhooks/test/test',
-				async ({ request }) => {
-					webhookBodies.push((await request.json()) as Record<string, unknown>);
-					return HttpResponse.json({ id: '42' });
-				},
-			),
-		);
+		mockMatchPages(matchId, [forfeitHtml]);
+		const requests = mockDiscord();
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,
@@ -148,87 +210,28 @@ describe('MatchTrackerWorkflow', () => {
 		expect(output.status).toBe('forfeited');
 		expect(output.data?.status).toBe('forfeited');
 
-		expect(webhookBodies).toHaveLength(1);
-		expect(webhookBodies[0]).toMatchObject({
+		expect(requests).toHaveLength(1);
+		expect(requests[0]?.url.searchParams.has('thread_id')).toBe(false);
+		expect(requests[0]?.body).toMatchObject({
 			allowed_mentions: { parse: [] },
 			components: expect.any(Array),
 			flags: 32768,
+			thread_name: 'Team A vs Team B',
 		});
-		expect(webhookBodies[0]).not.toHaveProperty('embeds');
-		expect(webhookBodies[0]).not.toHaveProperty('content');
-		expect(JSON.stringify(webhookBodies[0]?.components)).toContain('Match Forfeited');
+		expect(requests[0]?.body).not.toHaveProperty('embeds');
+		expect(requests[0]?.body).not.toHaveProperty('content');
+		expect(JSON.stringify(requests[0]?.body.components)).toContain('Match Forfeited');
 	});
 
-	it('posts component notifications and reuses the start message through a live lifecycle', async () => {
+	it('creates one match thread and posts every notification into it through a live lifecycle', async () => {
 		const matchId = 999_004;
-		function matchHtml(
-			map1Score: number,
-			map2Score: number,
-			completed = false,
-		): string {
-			const mapsHtml = [
-				{ name: 'Haven', team1: map1Score, team2: map1Score === 13 ? 2 : 0 },
-				{ name: 'Ascent', team1: map2Score, team2: completed ? 5 : 0 },
-			]
-				.map(
-					(map, index) => `
-						<div class="vm-stats-game" data-game-id="${index + 1}">
-							<div class="vm-stats-game-header">
-								<div class="map"><span>${map.name}</span></div>
-								<div class="team"><div class="score">${map.team1}</div></div>
-								<div class="team mod-right"><div class="score">${map.team2}</div></div>
-							</div>
-						</div>
-					`,
-				)
-				.join('');
-			return liveMatchHtml('')
-				.replace('>live</div>', completed ? '>final</div>' : '>live</div>')
-				.replace('</body>', `${mapsHtml}</body>`);
-		}
-
-		const snapshots = [
+		const fetches = mockMatchPages(matchId, [
 			matchHtml(1, 0),
 			matchHtml(2, 0),
 			matchHtml(13, 1),
 			matchHtml(13, 13, true),
-		];
-		let fetches = 0;
-		const requests: Array<{
-			body: Record<string, unknown>;
-			method: string;
-			url: URL;
-		}> = [];
-		server.use(
-			http.get(`https://www.vlr.gg/${matchId}`, () => {
-				const html = snapshots[fetches++];
-				return html === undefined
-					? HttpResponse.html('unexpected poll', { status: 500 })
-					: HttpResponse.html(html);
-			}),
-			http.post(
-				'https://discord.com/api/webhooks/test/test',
-				async ({ request }) => {
-					requests.push({
-						body: (await request.json()) as Record<string, unknown>,
-						method: request.method,
-						url: new URL(request.url),
-					});
-					return HttpResponse.json({ id: '42' });
-				},
-			),
-			http.patch(
-				'https://discord.com/api/webhooks/test/test/messages/:messageId',
-				async ({ request }) => {
-					requests.push({
-						body: (await request.json()) as Record<string, unknown>,
-						method: request.method,
-						url: new URL(request.url),
-					});
-					return HttpResponse.json({ id: '42' });
-				},
-			),
-		);
+		]);
+		const requests = mockDiscord();
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,
@@ -248,7 +251,7 @@ describe('MatchTrackerWorkflow', () => {
 			data: { id: matchId, status: 'completed' },
 			status: 'complete',
 		});
-		expect(fetches).toBe(4);
+		expect(fetches()).toBe(4);
 		expect(requests.map((request) => request.method)).toEqual([
 			'POST',
 			'PATCH',
@@ -262,6 +265,14 @@ describe('MatchTrackerWorkflow', () => {
 				components: expect.any(Array),
 				flags: 32768,
 			});
+		}
+
+		const [start, ...rest] = requests;
+		expect(start?.url.searchParams.has('thread_id')).toBe(false);
+		expect(start?.body.thread_name).toBe('Team A vs Team B');
+		for (const request of rest) {
+			expect(request.url.searchParams.get('thread_id')).toBe('900');
+			expect(request.body).not.toHaveProperty('thread_name');
 		}
 
 		const posts = requests.filter((request) => request.method === 'POST');
@@ -288,7 +299,7 @@ describe('MatchTrackerWorkflow', () => {
 		expect(JSON.stringify(patches[0]?.body.components)).toContain('Map 1, Round 2');
 		expect(JSON.stringify(patches[1]?.body.components)).toContain('Map 2, Round 1');
 		for (const patch of patches) {
-			expect(patch.url.pathname).toBe('/api/webhooks/test/test/messages/42');
+			expect(patch.url.pathname).toBe('/api/webhooks/test/test/messages/1');
 			expect(patch.body).toMatchObject({
 				allowed_mentions: { parse: [] },
 				content: null,
@@ -296,6 +307,96 @@ describe('MatchTrackerWorkflow', () => {
 			});
 			expect(JSON.stringify(patch.body.components)).not.toContain('@here');
 		}
+	});
+
+	it('reuses the thread id persisted by a replayed start step', async () => {
+		const matchId = 999_005;
+		mockMatchPages(matchId, [
+			matchHtml(1, 0),
+			matchHtml(2, 0),
+			matchHtml(13, 13, true),
+		]);
+		const requests = mockDiscord();
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-thread-replay',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.mockStepResult(
+				{ name: 'hook-start-initial' },
+				{ channelId: '777', messageId: '55' },
+			);
+		});
+		await env.MATCH_TRACKER.create({ id: 'test-thread-replay', params: { matchId } });
+
+		await instance.waitForStatus('complete');
+		expect(requests.map((request) => [request.method, request.url.pathname])).toEqual(
+			[
+				['PATCH', '/api/webhooks/test/test/messages/55'],
+				['POST', '/api/webhooks/test/test'],
+			],
+		);
+		for (const request of requests) {
+			expect(request.url.searchParams.get('thread_id')).toBe('777');
+			expect(request.body).not.toHaveProperty('thread_name');
+		}
+	});
+
+	it('posts into the same thread when a hook step is retried', async () => {
+		const matchId = 999_006;
+		mockMatchPages(matchId, [matchHtml(1, 0), matchHtml(13, 13, true)]);
+		const requests = mockDiscord();
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-thread-retry',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.disableRetryDelays();
+			await m.mockStepError({ name: 'hook-complete-0' }, new Error('transient'), 1);
+		});
+		await env.MATCH_TRACKER.create({ id: 'test-thread-retry', params: { matchId } });
+
+		await instance.waitForStatus('complete');
+		expect(requests).toHaveLength(2);
+		expect(requests[0]?.body.thread_name).toBe('Team A vs Team B');
+		expect(requests[1]?.url.searchParams.get('thread_id')).toBe('900');
+		expect(requests[1]?.body).not.toHaveProperty('thread_name');
+		expect(JSON.stringify(requests[1]?.body.components)).toContain('Match Complete');
+	});
+
+	it('gives an in-flight instance with a legacy start message id a thread', async () => {
+		const matchId = 999_007;
+		mockMatchPages(matchId, [
+			matchHtml(1, 0),
+			matchHtml(2, 0),
+			matchHtml(13, 1),
+			matchHtml(13, 13, true),
+		]);
+		const requests = mockDiscord();
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-thread-legacy',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			// Instances started before match threads cached only the channel message id.
+			await m.mockStepResult({ name: 'hook-start-initial' }, 'legacy-message');
+		});
+		await env.MATCH_TRACKER.create({ id: 'test-thread-legacy', params: { matchId } });
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({ status: 'complete' });
+		expect(requests.map((request) => request.method)).toEqual(['POST', 'POST']);
+		expect(requests[0]?.url.searchParams.has('thread_id')).toBe(false);
+		expect(requests[0]?.body.thread_name).toBe('Team A vs Team B');
+		expect(JSON.stringify(requests[0]?.body.components)).toContain('Map 1 Complete');
+		expect(requests[1]?.url.searchParams.get('thread_id')).toBe('900');
+		expect(JSON.stringify(requests[1]?.body.components)).toContain('Match Complete');
 	});
 
 	it('recovers from a 429 with Retry-After and still completes', async () => {
