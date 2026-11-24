@@ -151,4 +151,4 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 ## Agent configuration
 
-Repository-local skills live in `.agents/skills/`, plugins live in `.agents/plugins/`, and marketplace metadata lives in `.agents/plugins/marketplace.json` (layout in [`ARCHITECTURE.md`](./ARCHITECTURE.md#agent-configuration)). Root and workspace instructions live in concise `AGENTS.md` files.
+Root and workspace instructions live in concise `AGENTS.md` files.

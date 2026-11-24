@@ -1,6 +1,6 @@
 # valor
 
-Personal Valorant esports tracker that monitors VLR.gg matches and posts updates to a Discord channel, deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
+Personal Valorant esports tracker that monitors VLR.gg matches and posts updates to a Discord forum channel, one thread per match, deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
 
 HTTP requests return 404. The worker runs entirely from [Cloudflare Workflows](https://developers.cloudflare.com/workflows/): an hourly cron-triggered `MatchDiscoveryWorkflow` that finds matches to track, and a `MatchTrackerWorkflow` per tracked match.
 
@@ -10,7 +10,7 @@ HTTP requests return 404. The worker runs entirely from [Cloudflare Workflows](h
 pnpm install
 ```
 
-Create `.env` in this directory with the Discord webhook URL to use locally:
+Create `.env` in this directory with the Discord webhook URL to use locally. The webhook must belong to a forum channel, because the tracker creates a thread per match:
 
 ```ini
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
@@ -85,6 +85,8 @@ The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. 
 | `onRoundUpdate` | A new round completes (cumulative round count grows between polls)      |
 | `onMapComplete` | A later map becomes active, indicating the previous map has finished    |
 
+Each match gets one thread in the webhook's forum channel. The first post for a match (normally `onStart`) sends `thread_name` (teams, event, and stage, cut to 100 characters) to create the thread, and the hook step's cached result keeps the returned thread id, so replays and retries post into the same thread with `?thread_id=` instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
+
 Discord notifications use Components V2 messages with Containers and Text Displays, not embeds. `onStart` posts once with a top-level `@here` Text Display and saves the returned message ID. `onRoundUpdate` edits that same message into a live scoreboard when the cumulative round count grows between polls; it is log-only if the start message ID is unavailable. `onMapComplete` posts a separate, non-pinging notification when the next map becomes active. `onComplete` posts a separate, non-pinging completion or forfeit notification; it covers the final map instead of sending another map notification. `onDelayed` remains log-only.
 
 Webhook requests set `IS_COMPONENTS_V2` (`flags: 32768`), include `with_components=true`, and explicitly restrict `allowed_mentions`. Only the start POST permits the `@here` ping; subsequent POSTs and all edits disable mentions. Edits send `content: null` and `embeds: null` to convert legacy embed messages from in-flight workflows. This conversion is permanent: Discord does not allow removing the Components V2 flag or returning that message to content/embeds.
@@ -109,7 +111,7 @@ The `data-utc-ts` attribute on match pages is **mislabeled** — it actually con
 
 Defined in `cloudflare.config.ts`:
 
-- `DISCORD_WEBHOOK_URL` — required secret
+- `DISCORD_WEBHOOK_URL` — required secret; a forum channel webhook
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`
 

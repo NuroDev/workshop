@@ -5,10 +5,10 @@
 	},
 	"plugins": [
 		{
-			"name": "ponytail",
+			"name": "pstack",
 			"source": {
 				"source": "local",
-				"path": "./.agents/plugins/ponytail"
+				"path": "./.agents/plugins/pstack"
 			},
 			"policy": {
 				"installation": "INSTALLED_BY_DEFAULT",
