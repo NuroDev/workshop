@@ -1,0 +1,20 @@
+{
+	"name": "workshop",
+	"interface": {
+		"displayName": "Workshop"
+	},
+	"plugins": [
+		{
+			"name": "pstack",
+			"source": {
+				"source": "local",
+				"path": "./.agents/plugins/pstack"
+			},
+			"policy": {
+				"installation": "INSTALLED_BY_DEFAULT",
+				"authentication": "ON_INSTALL"
+			},
+			"category": "Productivity"
+		}
+	]
+}
