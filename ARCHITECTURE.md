@@ -6,6 +6,7 @@ How the workshop monorepo is laid out and the conventions that govern it.
 
 ```
 workshop/
+├── .agents/plugins/          Repository plugin marketplace and vendored plugins
 ├── ARCHITECTURE.md           Monorepo layout and boundaries
 ├── STYLE_GUIDE.md            Coding conventions
 ├── TOOLCHAIN.md              Build, test, and deployment tools
@@ -81,6 +82,12 @@ Workers additionally have:
 - **Workspaces**: scope-prefixed where applicable (`@workers/valor`, `@discord/listener`, `@vlr-gg/parser`)
 
 See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
+
+## Agent configuration
+
+- `.agents/plugins/<name>/`: repository-local plugins
+- `.agents/plugins/pstack/`: pstack, vendored from `cursor/plugins`; see [the pin and update steps](./.agents/plugins/README.md)
+- `.agents/plugins/marketplace.json`: repository plugin marketplace metadata
 
 ## Where things live
 
