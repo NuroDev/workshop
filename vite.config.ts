@@ -10,6 +10,7 @@ export default defineConfig({
 		bracketSpacing: true,
 		endOfLine: 'lf',
 		ignorePatterns: [
+			'.agents/plugins/pstack/**',
 			'.astro/**/*',
 			'.cloudflare/**/*',
 			'.wrangler/',
@@ -39,6 +40,7 @@ export default defineConfig({
 		globals: {
 			Astro: 'readonly',
 		},
+		ignorePatterns: ['.agents/plugins/pstack/**'],
 		jsPlugins: [
 			'./rules/plugin.mjs',
 			{
