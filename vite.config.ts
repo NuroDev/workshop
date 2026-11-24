@@ -13,12 +13,10 @@ export default defineConfig({
 			'.astro/**/*',
 			'.cloudflare/**/*',
 			'.wrangler/',
-			'crates/**/target/**',
 			'dist/**/*',
 			'node_modules/**/*',
 			'**/fixtures/html/snapshots/**',
 			'pnpm-lock.yaml',
-			'target/**/*',
 		],
 		jsxSingleQuote: true,
 		printWidth: 90,
@@ -41,7 +39,6 @@ export default defineConfig({
 		globals: {
 			Astro: 'readonly',
 		},
-		ignorePatterns: ['crates/**/*', 'target/**/*'],
 		jsPlugins: [
 			'./rules/plugin.mjs',
 			{
