@@ -10,13 +10,16 @@ HTTP requests return 404. The worker runs entirely from [Cloudflare Workflows](h
 pnpm install
 ```
 
-Create `.env` in this directory with the Discord webhook URL to use locally. The webhook must belong to a forum channel, because the tracker creates a thread per match:
+Create `.env` in this directory with a Discord bot token and the ID of the forum channel it posts to. The tracker creates a thread per match, so the channel must be a forum:
 
 ```ini
-DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+DISCORD_BOT_TOKEN=...
+DISCORD_CHANNEL_ID=...
 ```
 
-For production: `cf workers secrets update DISCORD_WEBHOOK_URL`.
+For production: `cf workers secrets update DISCORD_BOT_TOKEN` and `cf workers secrets update DISCORD_CHANNEL_ID`.
+
+The bot needs View Channel, Send Messages, Send Messages in Threads, Create Public Threads, Manage Threads, and Mention @everyone, @here, and All Roles in the forum.
 
 ## Commands
 
@@ -48,7 +51,7 @@ Inspect runs with `cf workflows instances list valor-match-discovery`.
 ```text
 src/
 ├── utils/
-│   ├── discord.ts                # Components V2 message builders + webhook transport
+│   ├── discord.ts                # Components V2 message builders, thread tags + bot transport
 │   ├── match-tracker-helpers.ts  # Stale detection, sleep helpers, round counting
 │   └── matches.ts                # Discovery building blocks (fetch / select / dispatch)
 ├── workflows/
@@ -85,11 +88,13 @@ The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. 
 | `onRoundUpdate` | A new round completes (cumulative round count grows between polls)      |
 | `onMapComplete` | A later map becomes active, indicating the previous map has finished    |
 
-Each match gets one thread in the webhook's forum channel. The first post for a match (normally `onStart`) sends `thread_name` (teams, event, and stage, cut to 100 characters) to create the thread, and the hook step's cached result keeps the returned thread id, so replays and retries post into the same thread with `?thread_id=` instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
+Each match gets one thread in the `DISCORD_CHANNEL_ID` forum. The first post for a match (normally `onStart`) creates the thread (`POST /channels/{forum}/threads`) named after the teams, event, and stage (cut to 100 characters), and the hook step's cached result keeps the returned thread id, so replays and retries post into the same thread instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
+
+Threads are tagged by name from the forum's `available_tags`: region (Americas, EMEA, Pacific, China, or International for Masters and Champions), event type (Kickoff, Stage, Masters, Champions), the tier discovery passed (VCT), and a status (Live, then Completed or Forfeited). `onComplete` retags the thread and archives it in its own `hook-archive-*` step; the thread is not locked, so a reply reopens it. Tags the forum doesn't have are skipped.
 
 Discord notifications use Components V2 messages with Containers and Text Displays, not embeds. `onStart` posts once with a top-level `@here` Text Display and saves the returned message ID. `onRoundUpdate` edits that same message into a live scoreboard when the cumulative round count grows between polls; it is log-only if the start message ID is unavailable. `onMapComplete` posts a separate, non-pinging notification when the next map becomes active. `onComplete` posts a separate, non-pinging completion or forfeit notification; it covers the final map instead of sending another map notification. `onDelayed` remains log-only.
 
-Webhook requests set `IS_COMPONENTS_V2` (`flags: 32768`), include `with_components=true`, and explicitly restrict `allowed_mentions`. Only the start POST permits the `@here` ping; subsequent POSTs and all edits disable mentions. Edits send `content: null` and `embeds: null` to convert legacy embed messages from in-flight workflows. This conversion is permanent: Discord does not allow removing the Components V2 flag or returning that message to content/embeds.
+Bot requests set `IS_COMPONENTS_V2` (`flags: 32768`) and explicitly restrict `allowed_mentions`. Only the start post permits the `@here` ping; subsequent posts and all edits disable mentions.
 
 Key behaviors:
 
@@ -111,7 +116,8 @@ The `data-utc-ts` attribute on match pages is **mislabeled** — it actually con
 
 Defined in `cloudflare.config.ts`:
 
-- `DISCORD_WEBHOOK_URL` — required secret; a forum channel webhook
+- `DISCORD_BOT_TOKEN` — required secret; the bot that posts match threads
+- `DISCORD_CHANNEL_ID` — required secret; the forum channel that holds the threads
 - `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
 - `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`
 
@@ -120,11 +126,11 @@ Defined in `cloudflare.config.ts`:
 - **Runner**: Vite+ Test via `@cloudflare/vitest-plugin` (Miniflare)
 - **HTTP mocking**: MSW via `@msw/cloudflare`. `__tests__/setup.ts` configures `onUnhandledFrame: 'bypass'`, enables the network, and resets handlers between tests.
 - **Workflow tests**: use `introspectWorkflowInstance` from `cloudflare:test` and `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`. Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states.
-- **Component lifecycle coverage**: a fully HTTP-mocked real tracker workflow parses HTML through initial live play, a round update, the second map, and completion. Sleeps and retry delays are disabled; assertions cover the single start ping, reused message ID, map/completion notifications, Components V2 flags, mention restrictions, and legacy-clearing edits.
+- **Component lifecycle coverage**: a fully HTTP-mocked real tracker workflow parses HTML through initial live play, a round update, the second map, and completion. Sleeps and retry delays are disabled; assertions cover the single start ping, reused message ID, map/completion notifications, Components V2 flags, mention restrictions, thread creation and reuse, tags, and archiving.
 
 ### Discord acceptance prerequisite
 
-Before deploying the Components V2 migration, use a webhook in a disposable Discord channel to verify desktop and mobile rendering of start, live scoreboard, map completion, match completion, and forfeit messages, including missing-logo layouts and link buttons. Confirm that only the start notification pings `@here`, later rounds edit the same message, and converting an existing legacy embed message clears its content/embeds and remains Components V2. Mocked HTTP tests cannot establish Discord's server-side acceptance or client rendering.
+Before deploying Discord changes, use the bot in a disposable forum channel to verify desktop and mobile rendering of start, live scoreboard, map completion, match completion, and forfeit messages, including missing-logo layouts and link buttons. Confirm that only the start notification pings `@here`, later rounds edit the same message, and finished matches are retagged and archived. Mocked HTTP tests cannot establish Discord's server-side acceptance or client rendering.
 
 ## License
 
