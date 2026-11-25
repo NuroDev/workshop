@@ -144,9 +144,12 @@ const MAX_TRACKER_SEEDS = 3;
  * instance id is resolved first: already-tracked targets are filtered out,
  * and a tracker that died mid-match (errored/terminated) is re-seeded under
  * a `-r<n>` suffixed id (instance ids are permanent, so the original id
- * cannot be reused).
+ * cannot be reused). Each tracker receives `tier` to tag its Discord thread.
  */
-export async function dispatchTrackers(targets: Array<DispatchTarget>): Promise<void> {
+export async function dispatchTrackers(
+	targets: Array<DispatchTarget>,
+	tier: EventTier | null,
+): Promise<void> {
 	const dispatches: Array<DispatchTarget> = [];
 	for (const target of targets) {
 		const id = await resolveTrackerId(target.id);
@@ -172,7 +175,7 @@ export async function dispatchTrackers(targets: Array<DispatchTarget>): Promise<
 	await env.MATCH_TRACKER.createBatch(
 		dispatches.map((target) => ({
 			id: target.id,
-			params: { matchId: target.matchId },
+			params: { matchId: target.matchId, tier },
 		})),
 	);
 
@@ -242,5 +245,5 @@ export async function scheduleMatches(
 
 	const allowedEventNames = tier === null ? null : await fetchTierEventNames(tier);
 	const targets = await selectTrackableMatches(allowedEventNames, limit);
-	await dispatchTrackers(targets);
+	await dispatchTrackers(targets, tier);
 }

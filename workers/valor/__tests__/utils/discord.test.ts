@@ -13,9 +13,13 @@ import {
 	buildMatchCompleteMessage,
 	buildMatchStartMessage,
 	buildThreadName,
+	buildThreadTags,
 	editDiscordMessage,
 	sendDiscordMessage,
+	updateDiscordThread,
 } from '#/utils/discord.ts';
+
+const api = 'https://discord.com/api/v10';
 
 function createMatch(overrides: Partial<Match> = {}): Match {
 	return {
@@ -646,16 +650,15 @@ describe('external text and Discord limits', () => {
 			if (!message) throw new Error('Expected a message');
 			let captured: unknown;
 			server.use(
-				http.post(
-					'https://discord.com/api/webhooks/test',
-					async ({ request }) => {
-						captured = await request.json();
-						return new HttpResponse(null, { status: 204 });
-					},
-				),
+				http.post(`${api}/channels/900/messages`, async ({ request }) => {
+					captured = await request.json();
+					return HttpResponse.json({ channel_id: '900', id: '901' });
+				}),
 			);
-			await sendDiscordMessage('https://discord.com/api/webhooks/test', message, {
+			await sendDiscordMessage(message, {
 				pingHere: true,
+				threadId: '900',
+				threadName: 'Team A vs Team B',
 			});
 			expect(captured).toEqual({
 				allowed_mentions: { parse: ['everyone'] },
@@ -676,120 +679,193 @@ describe('external text and Discord limits', () => {
 	);
 });
 
-const webhook = 'https://discord.com/api/webhooks/test';
+const forum = {
+	available_tags: [
+		{ id: '1', name: 'Americas' },
+		{ id: '2', name: 'stage' },
+		{ id: '3', name: 'VCT' },
+		{ id: '4', name: 'Live' },
+		{ id: '5', name: 'Completed' },
+		{ id: '6', name: 'Kickoff' },
+	],
+	id: '100',
+};
+
+interface Captured {
+	authorization: string | null;
+	body: unknown;
+	contentType: string | null;
+	method: string;
+	url: string;
+}
+
+async function capture(
+	request: Pick<Request, 'headers' | 'json' | 'method' | 'url'>,
+): Promise<Captured> {
+	return {
+		authorization: request.headers.get('Authorization'),
+		body: await request.json(),
+		contentType: request.headers.get('Content-Type'),
+		method: request.method,
+		url: request.url,
+	};
+}
+
+function mockForum(): void {
+	server.use(http.get(`${api}/channels/100`, () => HttpResponse.json(forum)));
+}
 
 describe('sendDiscordMessage', () => {
-	it.each([undefined, false, true])(
-		'POSTs exact V2 JSON, mentions and query parameters (pingHere %s)',
+	it.each([false, true])(
+		'creates a forum thread tagged by name with the message as its starter (pingHere %s)',
 		async (pingHere) => {
 			const message = buildMatchStartMessage(createMatch());
-			let captured: unknown;
+			let captured: Captured | undefined;
+			mockForum();
 			server.use(
-				http.post(webhook, async ({ request }) => {
-					captured = {
-						body: await request.json(),
-						contentType: request.headers.get('Content-Type'),
-						method: request.method,
-						url: request.url,
-					};
-					return HttpResponse.json({ channel_id: '42', id: '123456789' });
+				http.post(`${api}/channels/100/threads`, async ({ request }) => {
+					captured = await capture(request);
+					return HttpResponse.json({
+						id: '900',
+						message: { channel_id: '900', id: '900' },
+					});
 				}),
 			);
-			const post = await sendDiscordMessage(
-				`${webhook}?thread_id=42&token=keep&wait=false&with_components=false`,
-				message,
-				pingHere === undefined ? undefined : { pingHere },
-			);
-			expect(post).toEqual({ channelId: '42', messageId: '123456789' });
+			expect(
+				await sendDiscordMessage(message, {
+					pingHere,
+					tagNames: ['Americas', 'Stage', 'Unknown', 'vct', 'Live'],
+					threadId: null,
+					threadName: 'Team A vs Team B',
+				}),
+			).toEqual({ channelId: '900', messageId: '900' });
 			expect(captured).toEqual({
+				authorization: 'Bot test-token',
 				body: {
-					allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
-					components: pingHere
-						? [{ content: '@here', type: 10 }, ...message.components]
-						: message.components,
-					flags: 32768,
+					applied_tags: ['1', '2', '3', '4'],
+					message: {
+						allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
+						components: pingHere
+							? [{ content: '@here', type: 10 }, ...message.components]
+							: message.components,
+						flags: 32768,
+					},
+					name: 'Team A vs Team B',
 				},
 				contentType: 'application/json',
 				method: 'POST',
-				url: `${webhook}?thread_id=42&token=keep&wait=true&with_components=true`,
+				url: `${api}/channels/100/threads`,
 			});
 		},
 	);
 
-	it('creates a forum thread from thread_name when no thread ID is given', async () => {
-		const message = buildMatchStartMessage(createMatch());
-		let captured: unknown;
+	it('applies at most 5 tags', async () => {
+		let body: unknown;
+		mockForum();
 		server.use(
-			http.post(webhook, async ({ request }) => {
-				captured = { body: await request.json(), url: request.url };
+			http.post(`${api}/channels/100/threads`, async ({ request }) => {
+				body = await request.json();
+				return HttpResponse.json({ id: '900' });
+			}),
+		);
+		expect(
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				tagNames: forum.available_tags.map((tag) => tag.name),
+				threadId: null,
+				threadName: 'Team A vs Team B',
+			}),
+		).toEqual({ channelId: '900', messageId: '900' });
+		expect(body).toMatchObject({ applied_tags: ['1', '2', '3', '4', '5'] });
+	});
+
+	it('creates the thread without tags when the forum lookup fails', async () => {
+		let body: unknown;
+		server.use(
+			http.get(`${api}/channels/100`, () =>
+				HttpResponse.text('no', { status: 403, statusText: 'Forbidden' }),
+			),
+			http.post(`${api}/channels/100/threads`, async ({ request }) => {
+				body = await request.json();
+				return HttpResponse.json({ id: '900' });
+			}),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+			tagNames: ['Live'],
+			threadId: null,
+			threadName: 'Team A vs Team B',
+		});
+		expect(body).not.toHaveProperty('applied_tags');
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			'Discord forum lookup failed: 403 Forbidden',
+		);
+	});
+
+	it('posts into an existing thread without creating one or looking up tags', async () => {
+		const message = buildMatchCompleteMessage(createMatch());
+		const lookup = vi.fn(() => HttpResponse.json(forum));
+		let captured: Captured | undefined;
+		server.use(
+			http.get(`${api}/channels/100`, lookup),
+			http.post(`${api}/channels/900/messages`, async ({ request }) => {
+				captured = await capture(request);
 				return HttpResponse.json({ channel_id: '900', id: '901' });
 			}),
 		);
 		expect(
-			await sendDiscordMessage(webhook, message, {
-				pingHere: true,
-				threadId: null,
-				threadName: 'Team A vs Team B',
-			}),
-		).toEqual({ channelId: '900', messageId: '901' });
-		expect(captured).toEqual({
-			body: {
-				allowed_mentions: { parse: ['everyone'] },
-				components: [{ content: '@here', type: 10 }, ...message.components],
-				flags: 32768,
-				thread_name: 'Team A vs Team B',
-			},
-			url: `${webhook}?wait=true&with_components=true`,
-		});
-	});
-
-	it('posts into an existing thread with thread_id and no thread_name', async () => {
-		const message = buildMatchCompleteMessage(createMatch());
-		let captured: unknown;
-		server.use(
-			http.post(webhook, async ({ request }) => {
-				captured = { body: await request.json(), url: request.url };
-				return HttpResponse.json({ channel_id: '900', id: '902' });
-			}),
-		);
-		expect(
-			await sendDiscordMessage(webhook, message, {
+			await sendDiscordMessage(message, {
+				tagNames: ['Live'],
 				threadId: '900',
 				threadName: 'Team A vs Team B',
 			}),
-		).toEqual({ channelId: '900', messageId: '902' });
+		).toEqual({ channelId: '900', messageId: '901' });
+		expect(lookup).not.toHaveBeenCalled();
 		expect(captured).toEqual({
+			authorization: 'Bot test-token',
 			body: {
 				allowed_mentions: { parse: [] },
 				components: message.components,
 				flags: 32768,
 			},
-			url: `${webhook}?thread_id=900&wait=true&with_components=true`,
+			contentType: 'application/json',
+			method: 'POST',
+			url: `${api}/channels/900/messages`,
 		});
 	});
 
 	it.each([
-		{ name: 'missing ID', response: () => HttpResponse.json({}) },
-		{ name: 'missing channel ID', response: () => HttpResponse.json({ id: '1' }) },
 		{
-			name: 'numeric channel ID',
-			response: () => HttpResponse.json({ channel_id: 2, id: '1' }),
+			name: 'thread without an ID',
+			response: () => HttpResponse.json({}),
+			threadId: null,
 		},
-		{ name: 'numeric ID', response: () => HttpResponse.json({ id: 123 }) },
-		{ name: 'null ID', response: () => HttpResponse.json({ id: null }) },
-		{ name: 'object ID', response: () => HttpResponse.json({ id: {} }) },
-		{ name: 'invalid JSON', response: () => HttpResponse.text('not JSON') },
-		{ name: '204', response: () => new HttpResponse(null, { status: 204 }) },
-	])('returns null for $name', async ({ response }) => {
-		server.use(http.post(webhook, response));
+		{
+			name: 'message without an ID',
+			response: () => HttpResponse.json({}),
+			threadId: '900',
+		},
+		{
+			name: 'invalid JSON',
+			response: () => HttpResponse.text('not JSON'),
+			threadId: '900',
+		},
+	])('returns null for a $name', async ({ response, threadId }) => {
+		mockForum();
+		server.use(
+			http.post(`${api}/channels/100/threads`, response),
+			http.post(`${api}/channels/900/messages`, response),
+		);
 		expect(
-			await sendDiscordMessage(webhook, buildMatchStartMessage(createMatch())),
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				threadId,
+				threadName: 'Team A vs Team B',
+			}),
 		).toBeNull();
 	});
 
 	it('logs HTTP errors and returns null', async () => {
 		server.use(
-			http.post(webhook, () =>
+			http.post(`${api}/channels/900/messages`, () =>
 				HttpResponse.text('nope', {
 					status: 429,
 					statusText: 'Too Many Requests',
@@ -798,141 +874,180 @@ describe('sendDiscordMessage', () => {
 		);
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
-			await sendDiscordMessage(webhook, buildMatchStartMessage(createMatch())),
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				threadId: '900',
+				threadName: 'Team A vs Team B',
+			}),
 		).toBeNull();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord webhook failed: 429 Too Many Requests',
+			'Discord message failed: 429 Too Many Requests',
 		);
 	});
 
 	it('logs Network errors and returns null', async () => {
-		server.use(http.post(webhook, () => HttpResponse.error()));
+		server.use(http.post(`${api}/channels/900/messages`, () => HttpResponse.error()));
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
-			await sendDiscordMessage(webhook, buildMatchStartMessage(createMatch())),
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				threadId: '900',
+				threadName: 'Team A vs Team B',
+			}),
 		).toBeNull();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			expect.stringMatching(/^Discord webhook request failed: .+/),
+			expect.stringMatching(/^Discord message request failed: .+/),
 		);
 	});
 });
 
 describe('editDiscordMessage', () => {
-	it('PATCHes exact fields and converts legacy content/embeds before subsequent V2 edits', async () => {
-		const requests: Array<unknown> = [];
-		let state: Record<string, unknown> = {
-			content: '@here',
-			embeds: [{ title: 'Legacy start' }],
-			flags: 0,
-			id: '123456789',
-		};
+	it('PATCHes the thread message with V2 components and no mentions', async () => {
+		const message = buildLiveScoreboardMessage(createMatch(), round);
+		let captured: Captured | undefined;
 		server.use(
-			http.patch(`${webhook}/messages/123456789`, async ({ request }) => {
-				const body = (await request.json()) as Record<string, unknown>;
-				requests.push({
-					body,
-					contentType: request.headers.get('Content-Type'),
-					method: request.method,
-					url: request.url,
-				});
-				state = { ...state, ...body };
-				return HttpResponse.json(state);
+			http.patch(`${api}/channels/900/messages/901`, async ({ request }) => {
+				captured = await capture(request);
+				return HttpResponse.json({ id: '901' });
 			}),
 		);
-		const messages = [
-			buildLiveScoreboardMessage(createMatch(), round),
-			buildLiveScoreboardMessage(
-				createMatch({
-					maps: [
-						makeMap({
-							mapNumber: 2,
-							team1Score: { total: 4 },
-							team2Score: { total: 2 },
-						}),
-					],
-				}),
-				{ ...round, roundNumber: 7 },
-			),
-		];
-		for (const message of messages) {
-			expect(
-				await editDiscordMessage(
-					`${webhook}?thread_id=42&token=keep&wait=false&with_components=false`,
-					{ messageId: '123456789' },
-					message,
-				),
-			).toBeUndefined();
-			const body = {
+		expect(
+			await editDiscordMessage({ messageId: '901', threadId: '900' }, message),
+		).toBeUndefined();
+		expect(captured).toEqual({
+			authorization: 'Bot test-token',
+			body: {
 				allowed_mentions: { parse: [] },
 				components: message.components,
-				content: null,
-				embeds: null,
 				flags: 32768,
-			};
-			expect(requests.at(-1)).toEqual({
-				body,
-				contentType: 'application/json',
-				method: 'PATCH',
-				url: `${webhook}/messages/123456789?thread_id=42&token=keep&wait=false&with_components=true`,
-			});
-			expect(state).toEqual({ ...body, id: '123456789' });
-		}
-		expect(requests).toHaveLength(2);
-	});
-
-	it('targets the thread holding the message with thread_id', async () => {
-		let url: string | undefined;
-		server.use(
-			http.patch(`${webhook}/messages/123456789`, ({ request }) => {
-				url = request.url;
-				return HttpResponse.json({ id: '123456789' });
-			}),
-		);
-		await editDiscordMessage(
-			webhook,
-			{ messageId: '123456789', threadId: '900' },
-			buildLiveScoreboardMessage(createMatch(), round),
-		);
-		expect(url).toBe(
-			`${webhook}/messages/123456789?thread_id=900&with_components=true`,
-		);
+			},
+			contentType: 'application/json',
+			method: 'PATCH',
+			url: `${api}/channels/900/messages/901`,
+		});
 	});
 
 	it('logs HTTP errors without throwing', async () => {
 		server.use(
-			http.patch(`${webhook}/messages/123456789`, () =>
-				HttpResponse.text('gone', { status: 404, statusText: 'Not Found' }),
+			http.patch(`${api}/channels/900/messages/901`, () =>
+				HttpResponse.text('no', { status: 403, statusText: 'Forbidden' }),
 			),
 		);
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		expect(
 			await editDiscordMessage(
-				webhook,
-				{ messageId: '123456789' },
+				{ messageId: '901', threadId: '900' },
 				buildMatchStartMessage(createMatch()),
 			),
 		).toBeUndefined();
 		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord webhook edit failed: 404 Not Found',
+			'Discord edit failed: 403 Forbidden',
+		);
+	});
+});
+
+describe('updateDiscordThread', () => {
+	it('replaces the tags by name and archives the thread without locking it', async () => {
+		let captured: Captured | undefined;
+		mockForum();
+		server.use(
+			http.patch(`${api}/channels/900`, async ({ request }) => {
+				captured = await capture(request);
+				return HttpResponse.json({ id: '900' });
+			}),
+		);
+		await updateDiscordThread('900', {
+			archived: true,
+			tagNames: ['Americas', 'Completed'],
+		});
+		expect(captured).toEqual({
+			authorization: 'Bot test-token',
+			body: { applied_tags: ['1', '5'], archived: true },
+			contentType: 'application/json',
+			method: 'PATCH',
+			url: `${api}/channels/900`,
+		});
+	});
+
+	it('throws when the update request fails so the step can retry', async () => {
+		mockForum();
+		server.use(
+			http.patch(`${api}/channels/900`, () =>
+				HttpResponse.text('nope', {
+					status: 503,
+					statusText: 'Service Unavailable',
+				}),
+			),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(
+			updateDiscordThread('900', { archived: true, tagNames: ['Completed'] }),
+		).rejects.toThrow('Discord thread update failed for 900');
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			'Discord thread update failed: 503 Service Unavailable',
 		);
 	});
 
-	it('logs Network errors without throwing', async () => {
+	it('archives without touching tags when the forum lookup fails', async () => {
+		let body: unknown;
 		server.use(
-			http.patch(`${webhook}/messages/123456789`, () => HttpResponse.error()),
+			http.get(`${api}/channels/100`, () => HttpResponse.error()),
+			http.patch(`${api}/channels/900`, async ({ request }) => {
+				body = await request.json();
+				return HttpResponse.json({ id: '900' });
+			}),
 		);
-		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-		expect(
-			await editDiscordMessage(
-				webhook,
-				{ messageId: '123456789' },
-				buildMatchStartMessage(createMatch()),
-			),
-		).toBeUndefined();
-		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			expect.stringMatching(/^Discord webhook edit request failed: .+/),
-		);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		await updateDiscordThread('900', { archived: true, tagNames: ['Completed'] });
+		expect(body).toEqual({ archived: true });
 	});
+});
+
+describe('buildThreadTags', () => {
+	it.each([
+		{
+			eventName: 'VCT 2026: Americas Stage 1',
+			status: 'live',
+			tags: ['Americas', 'Stage', 'VCT', 'Live'],
+			tier: 'vct',
+		},
+		{
+			eventName: 'Champions Tour 2026: Pacific Kickoff',
+			status: 'completed',
+			tags: ['Pacific', 'Kickoff', 'VCT', 'Completed'],
+			tier: 'vct',
+		},
+		{
+			eventName: 'Champions Tour 2026: EMEA Stage 2',
+			status: 'live',
+			tags: ['EMEA', 'Stage', 'VCT', 'Live'],
+			tier: 'vct',
+		},
+		{
+			eventName: 'Valorant Masters Toronto 2026',
+			status: 'forfeited',
+			tags: ['International', 'Masters', 'Forfeited'],
+			tier: null,
+		},
+		{
+			eventName: 'Valorant Champions 2026',
+			status: 'live',
+			tags: ['International', 'Champions', 'VCT', 'Live'],
+			tier: 'vct',
+		},
+		{
+			eventName: 'Challengers 2026: China Split 1',
+			status: 'live',
+			tags: ['China', 'Challengers', 'Live'],
+			tier: 'vcl',
+		},
+		{ eventName: undefined, status: 'upcoming', tags: ['Live'], tier: 'all' },
+	] as const)(
+		'tags $eventName ($status, tier $tier) as $tags',
+		({ eventName, status, tags, tier }) => {
+			expect(buildThreadTags(createMatch({ eventName, status }), tier)).toEqual(
+				tags,
+			);
+		},
+	);
 });
 
 describe('buildThreadName', () => {
