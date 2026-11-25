@@ -1,5 +1,11 @@
 import { defineConfig } from 'vite-plus';
 
+import skillsLock from './skills-lock.json';
+
+const installedSkillPaths = Object.keys(skillsLock.skills).map(
+	(skill) => `.agents/skills/${skill}/**`,
+);
+
 // Keep Wrangler errors visible without repeated secret-source notices.
 process.env.WRANGLER_LOG ??= 'error';
 
@@ -10,7 +16,7 @@ export default defineConfig({
 		bracketSpacing: true,
 		endOfLine: 'lf',
 		ignorePatterns: [
-			'.agents/plugins/pstack/**',
+			...installedSkillPaths,
 			'.astro/**/*',
 			'.cloudflare/**/*',
 			'.wrangler/',
@@ -18,6 +24,7 @@ export default defineConfig({
 			'node_modules/**/*',
 			'**/fixtures/html/snapshots/**',
 			'pnpm-lock.yaml',
+			'skills-lock.json',
 		],
 		jsxSingleQuote: true,
 		printWidth: 90,
@@ -40,7 +47,7 @@ export default defineConfig({
 		globals: {
 			Astro: 'readonly',
 		},
-		ignorePatterns: ['.agents/plugins/pstack/**'],
+		ignorePatterns: installedSkillPaths,
 		jsPlugins: [
 			'./rules/plugin.mjs',
 			{
