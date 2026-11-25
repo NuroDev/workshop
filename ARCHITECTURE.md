@@ -85,10 +85,9 @@ See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
 
 ## Agent configuration
 
-- `.agents/plugins/<name>/`: repository-local plugins
-- `.agents/plugins/pstack/`: pstack, vendored from `cursor/plugins`; see [the pin and update steps](./.agents/plugins/README.md)
-- `.agents/skills/<name>/`: repository skills discovered by Capy, including generated pstack copies
-- `.agents/plugins/marketplace.json`: repository plugin marketplace metadata
+- `.agents/skills/<name>/`: repository skills discovered by Capy. The pstack skills are installed from [`cursor/plugins`](https://github.com/cursor/plugins/tree/main/pstack) with the [`skills` CLI](https://skills.sh/), tracked in [`skills-lock.json`](./skills-lock.json), and covered by the [upstream MIT license](./.agents/pstack-LICENSE).
+
+To update the installed skills, run `npx skills update --project`. Review the changed skill files and lockfile before committing. If the update restores relative links to pstack's README or guide in `poteto-help`, point those links back to the upstream docs.
 
 ## Where things live
 
