@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite-plus';
 
-import pstackSkills from './.agents/plugins/pstack-skills.json';
+import skillsLock from './skills-lock.json';
 
-const pstackPaths = [
-	'.agents/plugins/pstack/**',
-	...pstackSkills.map((skill) => `.agents/skills/${skill}/**`),
-];
+const pstackPaths = Object.entries(skillsLock.skills)
+	.filter(
+		([, { source, skillPath }]) =>
+			source === 'cursor/plugins' && skillPath.startsWith('pstack/skills/'),
+	)
+	.map(([skill]) => `.agents/skills/${skill}/**`);
 
 // Keep Wrangler errors visible without repeated secret-source notices.
 process.env.WRANGLER_LOG ??= 'error';
@@ -25,6 +27,7 @@ export default defineConfig({
 			'node_modules/**/*',
 			'**/fixtures/html/snapshots/**',
 			'pnpm-lock.yaml',
+			'skills-lock.json',
 		],
 		jsxSingleQuote: true,
 		printWidth: 90,
