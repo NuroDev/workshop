@@ -525,15 +525,21 @@ export async function editDiscordMessage(
  *
  * @param threadId - Thread to update.
  * @param update - Archived state and tag names to apply.
- * @returns A promise that resolves after the update request is handled.
+ * @returns A promise that resolves once Discord accepts the update.
+ * @throws When the update request fails, so the calling step can retry it.
  */
 export async function updateDiscordThread(
 	threadId: string,
 	{ archived, tagNames }: ThreadUpdate,
 ): Promise<void> {
 	const appliedTags = await resolveTagIds(tagNames);
-	await discordRequest<unknown>('thread update', `/channels/${threadId}`, {
-		body: { ...(appliedTags ? { applied_tags: appliedTags } : {}), archived },
-		method: 'PATCH',
-	});
+	const thread = await discordRequest<APIThreadChannel>(
+		'thread update',
+		`/channels/${threadId}`,
+		{
+			body: { ...(appliedTags ? { applied_tags: appliedTags } : {}), archived },
+			method: 'PATCH',
+		},
+	);
+	if (!thread) throw new Error(`Discord thread update failed for ${threadId}`);
 }

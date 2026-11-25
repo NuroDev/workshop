@@ -402,6 +402,78 @@ describe('MatchTrackerWorkflow', () => {
 		expect(JSON.stringify(requests[1]?.body.components)).toContain('Match Complete');
 	});
 
+	it('retries a failed archive request without posting the result again', async () => {
+		const matchId = 999_008;
+		mockMatchPages(matchId, [matchHtml(1, 0), matchHtml(13, 13, true)]);
+		const requests = mockDiscord();
+		let failedArchives = 0;
+		server.use(
+			http.patch(
+				`${DISCORD_API}/channels/900`,
+				() => {
+					failedArchives++;
+					return HttpResponse.text('unavailable', { status: 503 });
+				},
+				{ once: true },
+			),
+		);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-archive-retry',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.disableRetryDelays();
+		});
+		await env.MATCH_TRACKER.create({ id: 'test-archive-retry', params: { matchId } });
+
+		await instance.waitForStatus('complete');
+		expect(failedArchives).toBe(1);
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[2]?.body).toMatchObject({ archived: true });
+	});
+
+	it('still completes when archiving keeps failing after its retries', async () => {
+		const matchId = 999_009;
+		mockMatchPages(matchId, [matchHtml(1, 0), matchHtml(13, 13, true)]);
+		const requests = mockDiscord();
+		let failedArchives = 0;
+		server.use(
+			http.patch(`${DISCORD_API}/channels/900`, () => {
+				failedArchives++;
+				return HttpResponse.text('unavailable', { status: 503 });
+			}),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-archive-exhausted',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.disableRetryDelays();
+		});
+		await env.MATCH_TRACKER.create({
+			id: 'test-archive-exhausted',
+			params: { matchId },
+		});
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({ status: 'complete' });
+		expect(failedArchives).toBe(4);
+		expect(requests.filter(({ method }) => method === 'POST')).toHaveLength(2);
+		expect(errorSpy).toHaveBeenCalledWith(
+			expect.stringMatching(/Archiving thread 900 failed after retries/),
+		);
+	});
+
 	it('gives an in-flight instance with a legacy start message id a thread', async () => {
 		const matchId = 999_007;
 		mockMatchPages(matchId, [

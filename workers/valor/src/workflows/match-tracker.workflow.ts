@@ -523,7 +523,8 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	/**
 	 * Posts the match-complete component message (no ping), then retags the
 	 * thread Completed or Forfeited and archives it in a separate step, so a
-	 * retried archive never posts the result twice. The thread stays unlocked.
+	 * retried archive never posts the result twice. An archive that still fails
+	 * after its retries is logged, not thrown. The thread stays unlocked.
 	 */
 	private async _onComplete({
 		match,
@@ -542,12 +543,19 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 		const { threadId } = state;
 		if (!threadId) return;
-		await step.do(`hook-archive-${stepId}`, async () =>
-			updateDiscordThread(threadId, {
-				archived: true,
-				tagNames: buildThreadTags(match, this.tier),
-			}),
-		);
+		try {
+			await step.do(`hook-archive-${stepId}`, RETRY_CONFIG, async () =>
+				updateDiscordThread(threadId, {
+					archived: true,
+					tagNames: buildThreadTags(match, this.tier),
+				}),
+			);
+		} catch (err) {
+			// The result is already posted, so an unarchived thread must not fail the tracker.
+			console.error(
+				`${this._tag} Archiving thread ${threadId} failed after retries: ${err instanceof Error ? err.message : String(err)}`,
+			);
+		}
 	}
 
 	/**
