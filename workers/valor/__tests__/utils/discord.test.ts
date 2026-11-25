@@ -967,6 +967,25 @@ describe('updateDiscordThread', () => {
 		});
 	});
 
+	it('throws when the update request fails so the step can retry', async () => {
+		mockForum();
+		server.use(
+			http.patch(`${api}/channels/900`, () =>
+				HttpResponse.text('nope', {
+					status: 503,
+					statusText: 'Service Unavailable',
+				}),
+			),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(
+			updateDiscordThread('900', { archived: true, tagNames: ['Completed'] }),
+		).rejects.toThrow('Discord thread update failed for 900');
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			'Discord thread update failed: 503 Service Unavailable',
+		);
+	});
+
 	it('archives without touching tags when the forum lookup fails', async () => {
 		let body: unknown;
 		server.use(
