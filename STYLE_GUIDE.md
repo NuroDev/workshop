@@ -33,6 +33,7 @@ Notable rules:
 - **`no-param-reassign`**: error
 - **`no-shadow`**: error
 - **`prefer-template`**: warn
+- **`workflows/deterministic-replay`** (`rules/workflows.mjs`): in a function with a `step` parameter, `Date.now()`, `new Date()`, `Math.random()`, `crypto.randomUUID()`, `performance.now()`, and `fetch()` must run inside a `step.do` callback, because Workflows replay everything else
 
 Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 
