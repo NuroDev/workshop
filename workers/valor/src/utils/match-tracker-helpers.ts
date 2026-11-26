@@ -82,12 +82,17 @@ export function isMatchStale(match: Match, thresholdMs: number): boolean {
 	return Date.now() - scheduledTime > thresholdMs;
 }
 
+/**
+ * A `wait-decision-*` step's cached result. `skip` comes only from instances
+ * started before recently-passed starts slept at the live cadence.
+ */
 type WaitDecision =
 	| { kind: 'skip'; reason: string }
 	| { kind: 'sleep'; ms: number; reason: string }
 	| { kind: 'sleep-until'; reason: string; until: number };
 
 interface HandleUpcomingMatchOptions {
+	livePollMs: number;
 	maxUpcomingSleepMs: number;
 	recentlyPassedMs: number;
 	scheduledAt: string | undefined;
@@ -102,7 +107,7 @@ interface HandleUpcomingMatchOptions {
  *   leaving a slow-poll window before the scheduled start to catch early
  *   starts (e.g. when a preceding match finishes ahead of schedule).
  * - Inside cap window (0 < timeDiff <= cap): sleeps 5 minutes (slow poll)
- * - Recently passed (<= threshold): skips sleep, polls immediately
+ * - Recently passed (<= threshold): sleeps `livePollMs`, polling at the live cadence
  * - Long past or no scheduled time: sleeps 5 minutes (slow poll)
  *
  * The branch decision is captured inside a `step.do` so it is stable across
@@ -112,6 +117,7 @@ interface HandleUpcomingMatchOptions {
  * auto-suffixes and re-runs as a brand-new sleep.
  */
 export async function handleUpcomingMatch({
+	livePollMs,
 	maxUpcomingSleepMs,
 	recentlyPassedMs,
 	scheduledAt,
@@ -148,7 +154,8 @@ export async function handleUpcomingMatch({
 
 			if (-timeDiff <= recentlyPassedMs)
 				return {
-					kind: 'skip',
+					kind: 'sleep',
+					ms: livePollMs,
 					reason: 'start time recently passed',
 				};
 
@@ -160,10 +167,7 @@ export async function handleUpcomingMatch({
 		},
 	);
 
-	if (decision.kind === 'skip') {
-		console.debug(`${tag} ${decision.reason}, polling immediately`);
-		return;
-	}
+	if (decision.kind === 'skip') return;
 
 	if (decision.kind === 'sleep-until') {
 		console.debug(
@@ -173,6 +177,6 @@ export async function handleUpcomingMatch({
 		return;
 	}
 
-	console.debug(`${tag} Sleeping 5 minutes (${decision.reason})`);
+	console.debug(`${tag} Sleeping ${decision.ms / 1000}s (${decision.reason})`);
 	await step.sleep(`wait-${stepName}`, decision.ms);
 }

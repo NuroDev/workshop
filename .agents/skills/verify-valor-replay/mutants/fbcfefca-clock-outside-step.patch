@@ -1,8 +1,8 @@
 diff --git a/workers/valor/src/utils/match-tracker-helpers.ts b/workers/valor/src/utils/match-tracker-helpers.ts
-index c4d929de..74274c5b 100644
+index 8e7445c6..46479aaa 100644
 --- a/workers/valor/src/utils/match-tracker-helpers.ts
 +++ b/workers/valor/src/utils/match-tracker-helpers.ts
-@@ -119,8 +119,7 @@ export async function handleUpcomingMatch({
+@@ -125,8 +125,7 @@ export async function handleUpcomingMatch({
  	stepName,
  	tag,
  }: HandleUpcomingMatchOptions): Promise<void> {
@@ -12,7 +12,7 @@ index c4d929de..74274c5b 100644
  		async (): Promise<WaitDecision> => {
  			if (!scheduledAt)
  				return {
-@@ -157,8 +156,8 @@ export async function handleUpcomingMatch({
+@@ -164,8 +163,8 @@ export async function handleUpcomingMatch({
  				ms: SLOW_POLL_MS,
  				reason: 'delayed past scheduled time',
  			};
@@ -21,9 +21,9 @@ index c4d929de..74274c5b 100644
 +		}
 +	)();
  
- 	if (decision.kind === 'skip') {
- 		console.debug(`${tag} ${decision.reason}, polling immediately`);
-@@ -169,10 +168,10 @@ export async function handleUpcomingMatch({
+ 	if (decision.kind === 'skip') return;
+ 
+@@ -173,10 +172,10 @@ export async function handleUpcomingMatch({
  		console.debug(
  			`${tag} Sleeping until ${new Date(decision.until).toISOString()} (${decision.reason})`,
  		);
@@ -32,7 +32,7 @@ index c4d929de..74274c5b 100644
  		return;
  	}
  
- 	console.debug(`${tag} Sleeping 5 minutes (${decision.reason})`);
+ 	console.debug(`${tag} Sleeping ${decision.ms / 1000}s (${decision.reason})`);
 -	await step.sleep(`wait-${stepName}`, decision.ms);
 +	await step.sleep(`wait-delayed-${stepName}`, decision.ms);
  }

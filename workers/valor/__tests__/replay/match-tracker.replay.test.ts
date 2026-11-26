@@ -33,6 +33,9 @@ const MAX_PING_LATENCY_MS = 6 * MINUTE;
 // VLR.gg politeness: at most this many page loads in any one-minute window.
 const MAX_FETCHES_PER_MINUTE = 3;
 
+// A late start explores a few hundred boundaries, each a full replayed run.
+const EXPLORATION_TIMEOUT_MS = 60_000;
+
 type Outcome = 'complete' | 'forfeited';
 
 interface Scenario {
@@ -41,6 +44,7 @@ interface Scenario {
 	liveAt: number | null;
 	name: string;
 	outcome: Outcome;
+	scheduled?: false;
 	timeline: Array<TimelinePhase>;
 }
 
@@ -106,6 +110,15 @@ const SCENARIOS: Array<Scenario> = [
 	},
 	{
 		dispatchAt: SCHEDULED_AT - 60 * MINUTE,
+		finishedMaps: [1],
+		liveAt: SCHEDULED_AT + 10 * MINUTE,
+		name: 'has no scheduled time',
+		outcome: 'complete',
+		scheduled: false,
+		timeline: liveSeries(10),
+	},
+	{
+		dispatchAt: SCHEDULED_AT - 60 * MINUTE,
 		finishedMaps: [],
 		liveAt: null,
 		name: 'is forfeited before it starts',
@@ -129,7 +142,11 @@ async function track(
 ): Promise<Trial> {
 	server.resetHandlers();
 	vi.setSystemTime(scenario.dispatchAt);
-	const fetches = serveTimeline(MATCH_ID, SCHEDULED_AT, scenario.timeline);
+	const fetches = serveTimeline(
+		MATCH_ID,
+		scenario.scheduled === false ? null : SCHEDULED_AT,
+		scenario.timeline,
+	);
 	const forum = fakeForum(faults.failDiscordWrite);
 	// Workerd only constructs entrypoints itself; `run()` reads nothing else from `this`.
 	const workflow = Object.create(
@@ -241,13 +258,6 @@ const KNOWN_FINDINGS: Array<{ fault: FaultKind; reason: RegExp; scenario?: strin
 	// `discordRequest` returns null on a failed write, so the hook step caches
 	// a lost post as a success and never retries it.
 	{ fault: 'discord-write', reason: /^0 (@here pings|threads|".+" posts), not 1$/ },
-	// `handleUpcomingMatch` skips the sleep while the start is under 30 minutes
-	// past, so the poll loop reloads the page back to back until the step budget.
-	{
-		fault: 'none',
-		reason: /^the instance errored: Ran more than \d+ durable steps/,
-		scenario: 'starts 40 minutes late',
-	},
 ];
 
 const reproduced = new Set<(typeof KNOWN_FINDINGS)[number]>();
@@ -306,44 +316,52 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 			assertKept(scenario, trial, { detail: 'with no faults', fault: 'none' });
 		});
 
-		it('keeps its promises when evicted at any step boundary', async () => {
-			const clean = await track(scenario, {
-				evictAtBoundary: null,
-				failDiscordWrite: null,
-			});
-			// Faults are explored from a run that keeps its promises; a broken
-			// clean run is reported by the no-fault test.
-			if (brokenPromises(scenario, clean).length > 0) return;
-			for (let boundary = 1; boundary <= clean.run.boundaries; boundary++) {
-				const trial = await track(scenario, {
-					evictAtBoundary: boundary,
+		it(
+			'keeps its promises when evicted at any step boundary',
+			async () => {
+				const clean = await track(scenario, {
+					evictAtBoundary: null,
 					failDiscordWrite: null,
 				});
-				assertKept(scenario, trial, {
-					detail: `evicted at boundary ${boundary}`,
-					fault: 'eviction',
-				});
-			}
-		});
+				// Faults are explored from a run that keeps its promises; a broken
+				// clean run is reported by the no-fault test.
+				if (brokenPromises(scenario, clean).length > 0) return;
+				for (let boundary = 1; boundary <= clean.run.boundaries; boundary++) {
+					const trial = await track(scenario, {
+						evictAtBoundary: boundary,
+						failDiscordWrite: null,
+					});
+					assertKept(scenario, trial, {
+						detail: `evicted at boundary ${boundary}`,
+						fault: 'eviction',
+					});
+				}
+			},
+			EXPLORATION_TIMEOUT_MS,
+		);
 
-		it('keeps its promises when any one Discord write fails', async () => {
-			const clean = await track(scenario, {
-				evictAtBoundary: null,
-				failDiscordWrite: null,
-			});
-			// Faults are explored from a run that keeps its promises; a broken
-			// clean run is reported by the no-fault test.
-			if (brokenPromises(scenario, clean).length > 0) return;
-			for (let write = 1; write <= clean.forum.requests; write++) {
-				const trial = await track(scenario, {
+		it(
+			'keeps its promises when any one Discord write fails',
+			async () => {
+				const clean = await track(scenario, {
 					evictAtBoundary: null,
-					failDiscordWrite: write,
+					failDiscordWrite: null,
 				});
-				assertKept(scenario, trial, {
-					detail: `Discord write ${write} failing once`,
-					fault: 'discord-write',
-				});
-			}
-		});
+				// Faults are explored from a run that keeps its promises; a broken
+				// clean run is reported by the no-fault test.
+				if (brokenPromises(scenario, clean).length > 0) return;
+				for (let write = 1; write <= clean.forum.requests; write++) {
+					const trial = await track(scenario, {
+						evictAtBoundary: null,
+						failDiscordWrite: write,
+					});
+					assertKept(scenario, trial, {
+						detail: `Discord write ${write} failing once`,
+						fault: 'discord-write',
+					});
+				}
+			},
+			EXPLORATION_TIMEOUT_MS,
+		);
 	});
 });

@@ -99,7 +99,7 @@ Bot requests set `IS_COMPONENTS_V2` (`flags: 32768`) and explicitly restrict `al
 Key behaviors:
 
 - **Polling**: 30 s default interval, 6 h max lifetime → up to 720 iterations per match.
-- **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Recently passed starts are polled immediately.
+- **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Starts up to 30 minutes past are polled every 30 s.
 - **Stale detection**: a `live` match still showing as such >24 h after its scheduled start exits with `status: 'stale'`.
 - **Soft fetch**: in-loop fetch failures are swallowed and counted; after 5 consecutive nulls the workflow exits with `status: 'max_poll_overrun'`.
 

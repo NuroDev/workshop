@@ -67,7 +67,7 @@ const MAX_UPCOMING_SLEEP_MS = 30 * 60 * 1000;
 
 /**
  * Milliseconds after which a recently-passed scheduled start is still "recent"
- * enough to poll immediately (and below which a delay isn't yet reported).
+ * enough to poll at the live interval (and below which a delay isn't yet reported).
  */
 const RECENTLY_PASSED_THRESHOLD_MS = 30 * 60 * 1000;
 
@@ -429,6 +429,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		}
 
 		await handleUpcomingMatch({
+			livePollMs: INTERVAL_MS,
 			maxUpcomingSleepMs: MAX_UPCOMING_SLEEP_MS,
 			recentlyPassedMs: RECENTLY_PASSED_THRESHOLD_MS,
 			scheduledAt: match.scheduledAt,

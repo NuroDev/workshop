@@ -54,7 +54,7 @@ function easternTimestamp(utcMs: number): string {
 		.slice(0, 19);
 }
 
-function renderMatch(page: MatchPage, scheduledAt: number): string {
+function renderMatch(page: MatchPage, scheduledAt: number | null): string {
 	const maps = page.maps
 		.map(
 			([team1, team2], index) => `
@@ -75,9 +75,7 @@ function renderMatch(page: MatchPage, scheduledAt: number): string {
 				<div class="match-header-vs-score">${note}<div class="match-header-vs-note">Bo3</div></div>
 				<a class="match-header-link mod-2" href="/team/2/team-b/"><div class="wf-title-med">Team B</div></a>
 			</div>
-			<div class="match-header-date">
-				<div class="moment-tz-convert" data-utc-ts="${easternTimestamp(scheduledAt)}"></div>
-			</div>
+			${scheduledAt === null ? '' : `<div class="match-header-date"><div class="moment-tz-convert" data-utc-ts="${easternTimestamp(scheduledAt)}"></div></div>`}
 		</div>
 		${maps}
 	</body></html>`;
@@ -90,7 +88,7 @@ function renderMatch(page: MatchPage, scheduledAt: number): string {
  */
 export function serveTimeline(
 	matchId: number,
-	scheduledAt: number,
+	scheduledAt: number | null,
 	timeline: Array<TimelinePhase>,
 ): Array<number> {
 	const fetches: Array<number> = [];

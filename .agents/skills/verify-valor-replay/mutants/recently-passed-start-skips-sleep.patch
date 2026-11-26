@@ -1,0 +1,14 @@
+diff --git a/workers/valor/src/utils/match-tracker-helpers.ts b/workers/valor/src/utils/match-tracker-helpers.ts
+index 8e7445c6..abafb67c 100644
+--- a/workers/valor/src/utils/match-tracker-helpers.ts
++++ b/workers/valor/src/utils/match-tracker-helpers.ts
+@@ -154,8 +154,7 @@ export async function handleUpcomingMatch({
+ 
+ 			if (-timeDiff <= recentlyPassedMs)
+ 				return {
+-					kind: 'sleep',
+-					ms: livePollMs,
++					kind: 'skip',
+ 					reason: 'start time recently passed',
+ 				};
+ 
