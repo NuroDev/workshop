@@ -5,7 +5,7 @@ description: "Check a change to valor's MatchTrackerWorkflow against Workflow re
 
 # Verify valor replay
 
-A Cloudflare Workflow replays `run()` from the top after every sleep and every eviction, serving completed steps from storage. Code that decides anything or sends anything outside `step.do`, or reuses a step name, behaves differently on the replay. That has caused duplicate `@here` pings (fbcfefca), missed early starts (94fd0f54), and threads left unarchived (b90310c4).
+A Cloudflare Workflow replays `run()` from the top after every sleep and every eviction, serving completed steps from storage. Code that decides anything or sends anything outside `step.do`, or reuses a step name, behaves differently on the replay. That has caused duplicate `@here` pings (fbcfefca), missed early starts (94fd0f54), threads left unarchived (b90310c4), posts lost to one failed Discord write, and a late start that reloaded VLR.gg back to back.
 
 The check drives the real `MatchTrackerWorkflow.run()` through a simulated engine and a fake Discord forum. It needs no extra tools.
 
@@ -32,7 +32,7 @@ It also runs in `pnpm test`. To show that it still catches every historic bug, r
 .agents/skills/verify-valor-replay/prove-mutants.sh
 ```
 
-Each patch in `mutants/` puts back one bug that shipped. The script fails if the model passes with any of them applied.
+Each patch in `mutants/` puts back one bug that shipped, named by the commit that fixed it where there is one. The script fails if the model passes with any of them applied, or if a patch no longer applies. When an intended change makes a patch stale, recreate it so it puts back the same bug in the new code.
 
 ## Read a failure
 

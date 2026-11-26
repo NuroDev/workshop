@@ -1,0 +1,14 @@
+diff --git a/workers/valor/src/utils/discord.ts b/workers/valor/src/utils/discord.ts
+index b760fd5e..956908bb 100644
+--- a/workers/valor/src/utils/discord.ts
++++ b/workers/valor/src/utils/discord.ts
+@@ -409,7 +409,8 @@ async function discordRequest<T>(
+ 			HttpError: (e) => `Discord ${label} failed: ${e.status} ${e.statusText}`,
+ 			NetworkError: (e) => `Discord ${label} request failed: ${e.message}`,
+ 		});
+-		throw new Error(error);
++		console.error(error);
++		return null as T;
+ 	}
+ 	return result.value.json<T>();
+ }

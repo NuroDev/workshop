@@ -470,7 +470,7 @@ describe('MatchTrackerWorkflow', () => {
 		expect(failedArchives).toBe(4);
 		expect(requests.filter(({ method }) => method === 'POST')).toHaveLength(2);
 		expect(errorSpy).toHaveBeenCalledWith(
-			expect.stringMatching(/Archiving thread 900 failed after retries/),
+			expect.stringMatching(/hook-archive-0 failed after retries/),
 		);
 	});
 

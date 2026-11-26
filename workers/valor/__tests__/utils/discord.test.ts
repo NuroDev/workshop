@@ -833,37 +833,7 @@ describe('sendDiscordMessage', () => {
 		});
 	});
 
-	it.each([
-		{
-			name: 'thread without an ID',
-			response: () => HttpResponse.json({}),
-			threadId: null,
-		},
-		{
-			name: 'message without an ID',
-			response: () => HttpResponse.json({}),
-			threadId: '900',
-		},
-		{
-			name: 'invalid JSON',
-			response: () => HttpResponse.text('not JSON'),
-			threadId: '900',
-		},
-	])('returns null for a $name', async ({ response, threadId }) => {
-		mockForum();
-		server.use(
-			http.post(`${api}/channels/100/threads`, response),
-			http.post(`${api}/channels/900/messages`, response),
-		);
-		expect(
-			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
-				threadId,
-				threadName: 'Team A vs Team B',
-			}),
-		).toBeNull();
-	});
-
-	it('logs HTTP errors and returns null', async () => {
+	it('throws HTTP errors so the step can retry', async () => {
 		server.use(
 			http.post(`${api}/channels/900/messages`, () =>
 				HttpResponse.text('nope', {
@@ -872,30 +842,36 @@ describe('sendDiscordMessage', () => {
 				}),
 			),
 		);
-		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-		expect(
-			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+		await expect(
+			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
 				threadId: '900',
 				threadName: 'Team A vs Team B',
 			}),
-		).toBeNull();
-		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord message failed: 429 Too Many Requests',
-		);
+		).rejects.toThrow('Discord message failed: 429 Too Many Requests');
 	});
 
-	it('logs Network errors and returns null', async () => {
+	it('throws Network errors so the step can retry', async () => {
 		server.use(http.post(`${api}/channels/900/messages`, () => HttpResponse.error()));
-		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-		expect(
-			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+		await expect(
+			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
 				threadId: '900',
 				threadName: 'Team A vs Team B',
 			}),
-		).toBeNull();
-		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			expect.stringMatching(/^Discord message request failed: .+/),
+		).rejects.toThrow(/^Discord message request failed: .+/);
+	});
+
+	it('throws when the response is not JSON', async () => {
+		server.use(
+			http.post(`${api}/channels/900/messages`, () =>
+				HttpResponse.text('not JSON'),
+			),
 		);
+		await expect(
+			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				threadId: '900',
+				threadName: 'Team A vs Team B',
+			}),
+		).rejects.toThrow();
 	});
 });
 
@@ -925,22 +901,18 @@ describe('editDiscordMessage', () => {
 		});
 	});
 
-	it('logs HTTP errors without throwing', async () => {
+	it('throws HTTP errors so the step can retry', async () => {
 		server.use(
 			http.patch(`${api}/channels/900/messages/901`, () =>
 				HttpResponse.text('no', { status: 403, statusText: 'Forbidden' }),
 			),
 		);
-		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-		expect(
-			await editDiscordMessage(
+		await expect(
+			editDiscordMessage(
 				{ messageId: '901', threadId: '900' },
 				buildMatchStartMessage(createMatch()),
 			),
-		).toBeUndefined();
-		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord edit failed: 403 Forbidden',
-		);
+		).rejects.toThrow('Discord edit failed: 403 Forbidden');
 	});
 });
 
@@ -977,13 +949,9 @@ describe('updateDiscordThread', () => {
 				}),
 			),
 		);
-		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		await expect(
 			updateDiscordThread('900', { archived: true, tagNames: ['Completed'] }),
-		).rejects.toThrow('Discord thread update failed for 900');
-		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-			'Discord thread update failed: 503 Service Unavailable',
-		);
+		).rejects.toThrow('Discord thread update failed: 503 Service Unavailable');
 	});
 
 	it('archives without touching tags when the forum lookup fails', async () => {

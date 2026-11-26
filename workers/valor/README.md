@@ -101,6 +101,7 @@ Key behaviors:
 - **Polling**: 30 s default interval, 6 h max lifetime → up to 720 iterations per match.
 - **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Starts up to 30 minutes past are polled every 30 s.
 - **Stale detection**: a `live` match still showing as such >24 h after its scheduled start exits with `status: 'stale'`.
+- **Discord retries**: each Discord write runs as its own step with 3 retries. A write that still fails is logged and skipped, so the tracker keeps going.
 - **Soft fetch**: in-loop fetch failures are swallowed and counted; after 5 consecutive nulls the workflow exits with `status: 'max_poll_overrun'`.
 
 ### VLR.gg quirk

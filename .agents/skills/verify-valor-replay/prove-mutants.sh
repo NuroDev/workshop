@@ -15,7 +15,11 @@ fi
 survivors=()
 for patch in "$skill_dir"/mutants/*.patch; do
 	name="$(basename "$patch" .patch)"
-	git apply "$patch"
+	if ! git apply "$patch" 2>/dev/null; then
+		survivors+=("$name")
+		echo "STALE     $name (patch no longer applies; recreate it against the current code)"
+		continue
+	fi
 	if pnpm --filter @workers/valor exec vp test run __tests__/replay >"/tmp/valor-mutant-$name.log" 2>&1; then
 		survivors+=("$name")
 		echo "SURVIVED  $name (log: /tmp/valor-mutant-$name.log)"

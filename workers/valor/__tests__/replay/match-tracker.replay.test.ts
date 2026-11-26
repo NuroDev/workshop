@@ -254,11 +254,7 @@ type FaultKind = 'discord-write' | 'eviction' | 'none';
  * model ignores these so it still catches everything else, and fails once one
  * stops reproducing, so a fix must delete its entry.
  */
-const KNOWN_FINDINGS: Array<{ fault: FaultKind; reason: RegExp; scenario?: string }> = [
-	// `discordRequest` returns null on a failed write, so the hook step caches
-	// a lost post as a success and never retries it.
-	{ fault: 'discord-write', reason: /^0 (@here pings|threads|".+" posts), not 1$/ },
-];
+const KNOWN_FINDINGS: Array<{ fault: FaultKind; reason: RegExp; scenario?: string }> = [];
 
 const reproduced = new Set<(typeof KNOWN_FINDINGS)[number]>();
 

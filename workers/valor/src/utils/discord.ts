@@ -389,13 +389,13 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 
 /**
  * Sends an authenticated bot request to the Discord API and parses its JSON body.
- * Logs failures under `label` and returns null instead of throwing.
+ * Throws on failure, so the calling step retries it.
  */
 async function discordRequest<T>(
 	label: string,
 	path: string,
 	{ body, method }: DiscordRequest,
-): Promise<T | null> {
+): Promise<T> {
 	const result = await safeFetch(`${DISCORD_API}${path}`, {
 		...(body === undefined ? {} : { body: JSON.stringify(body) }),
 		headers: {
@@ -409,14 +409,9 @@ async function discordRequest<T>(
 			HttpError: (e) => `Discord ${label} failed: ${e.status} ${e.statusText}`,
 			NetworkError: (e) => `Discord ${label} request failed: ${e.message}`,
 		});
-		console.error(error);
-		return null;
+		throw new Error(error);
 	}
-	try {
-		return await result.value.json<T>();
-	} catch {
-		return null;
-	}
+	return result.value.json<T>();
 }
 
 /**
@@ -429,7 +424,10 @@ async function resolveTagIds(names: Array<string>): Promise<Array<string> | null
 		'forum lookup',
 		`/channels/${env.DISCORD_CHANNEL_ID}`,
 		{ method: 'GET' },
-	);
+	).catch((error: unknown) => {
+		console.error(error instanceof Error ? error.message : String(error));
+		return null;
+	});
 	if (!forum) return null;
 	const ids = new Map(
 		(forum.available_tags ?? []).map((tag) => [tag.name.toLowerCase(), tag.id]),
@@ -446,13 +444,13 @@ async function resolveTagIds(names: Array<string>): Promise<Array<string> | null
  *
  * @param message - Component layout to send.
  * @param options - Thread target, new-thread name and tags, and `pingHere`.
- * @returns The message and thread IDs for {@link editDiscordMessage}, or null when
- * a request fails or the response lacks an ID.
+ * @returns The message and thread IDs for {@link editDiscordMessage}.
+ * @throws When a request fails, so the calling step can retry it.
  */
 export async function sendDiscordMessage(
 	message: DiscordMessage,
 	{ pingHere = false, tagNames = [], threadId, threadName }: SendDiscordMessageOptions,
-): Promise<DiscordPost | null> {
+): Promise<DiscordPost> {
 	const payload = {
 		allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
 		components: pingHere
@@ -469,8 +467,6 @@ export async function sendDiscordMessage(
 			`/channels/${threadId}/messages`,
 			{ body: payload, method: 'POST' },
 		);
-		if (!posted?.id) return null;
-
 		return { channelId: posted.channel_id, messageId: posted.id };
 	}
 
@@ -487,18 +483,16 @@ export async function sendDiscordMessage(
 			method: 'POST',
 		},
 	);
-	if (!thread?.id) return null;
-
 	return { channelId: thread.id, messageId: thread.message?.id ?? thread.id };
 }
 
 /**
- * Replaces a bot message's components without allowing mentions. Logs request
- * failures without throwing them.
+ * Replaces a bot message's components without allowing mentions.
  *
  * @param target - Message ID returned by {@link sendDiscordMessage} and its thread.
  * @param message - Replacement component layout.
- * @returns A promise that resolves after the edit request is handled.
+ * @returns A promise that resolves once Discord accepts the edit.
+ * @throws When the edit request fails, so the calling step can retry it.
  */
 export async function editDiscordMessage(
 	{ messageId, threadId }: EditTarget,
@@ -533,13 +527,8 @@ export async function updateDiscordThread(
 	{ archived, tagNames }: ThreadUpdate,
 ): Promise<void> {
 	const appliedTags = await resolveTagIds(tagNames);
-	const thread = await discordRequest<APIThreadChannel>(
-		'thread update',
-		`/channels/${threadId}`,
-		{
-			body: { ...(appliedTags ? { applied_tags: appliedTags } : {}), archived },
-			method: 'PATCH',
-		},
-	);
-	if (!thread) throw new Error(`Discord thread update failed for ${threadId}`);
+	await discordRequest<APIThreadChannel>('thread update', `/channels/${threadId}`, {
+		body: { ...(appliedTags ? { applied_tags: appliedTags } : {}), archived },
+		method: 'PATCH',
+	});
 }

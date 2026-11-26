@@ -494,13 +494,17 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	 * the thread, so it is dropped and the scoreboard is not edited.
 	 */
 	private async _onStart({ match, state, step, stepId }: HookOptions): Promise<void> {
-		const post: CachedPost = await step.do(`hook-start-${stepId}`, async () => {
-			console.debug(`${this._tag} Match started`);
-			return sendDiscordMessage(buildMatchStartMessage(match), {
-				...this._threadTarget(match, state),
-				pingHere: true,
-			});
-		});
+		const post: CachedPost = await this._notify(
+			step,
+			`hook-start-${stepId}`,
+			async () => {
+				console.debug(`${this._tag} Match started`);
+				return sendDiscordMessage(buildMatchStartMessage(match), {
+					...this._threadTarget(match, state),
+					pingHere: true,
+				});
+			},
+		);
 		const posted = readPost(post);
 		state.threadId = posted?.channelId ?? state.threadId;
 		state.startMessageId = posted?.messageId ?? null;
@@ -523,9 +527,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 	/**
 	 * Posts the match-complete component message (no ping), then retags the
-	 * thread Completed or Forfeited and archives it in a separate step, so a
-	 * retried archive never posts the result twice. An archive that still fails
-	 * after its retries is logged, not thrown. The thread stays unlocked.
+	 * thread Completed or Forfeited and archives it. The thread stays unlocked.
 	 */
 	private async _onComplete({
 		match,
@@ -533,30 +535,27 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		step,
 		stepId,
 	}: HookOptions): Promise<void> {
-		const post: CachedPost = await step.do(`hook-complete-${stepId}`, async () => {
-			console.debug(`${this._tag} Match complete`);
-			return sendDiscordMessage(
-				buildMatchCompleteMessage(match),
-				this._threadTarget(match, state),
-			);
-		});
+		const post: CachedPost = await this._notify(
+			step,
+			`hook-complete-${stepId}`,
+			async () => {
+				console.debug(`${this._tag} Match complete`);
+				return sendDiscordMessage(
+					buildMatchCompleteMessage(match),
+					this._threadTarget(match, state),
+				);
+			},
+		);
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
 
 		const { threadId } = state;
 		if (!threadId) return;
-		try {
-			await step.do(`hook-archive-${stepId}`, RETRY_CONFIG, async () =>
-				updateDiscordThread(threadId, {
-					archived: true,
-					tagNames: buildThreadTags(match, this.tier),
-				}),
-			);
-		} catch (err) {
-			// The result is already posted, so an unarchived thread must not fail the tracker.
-			console.error(
-				`${this._tag} Archiving thread ${threadId} failed after retries: ${err instanceof Error ? err.message : String(err)}`,
-			);
-		}
+		await this._notify(step, `hook-archive-${stepId}`, async () =>
+			updateDiscordThread(threadId, {
+				archived: true,
+				tagNames: buildThreadTags(match, this.tier),
+			}),
+		);
 	}
 
 	/**
@@ -590,7 +589,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		step,
 		stepId,
 	}: RoundUpdateOptions): Promise<void> {
-		await step.do(`hook-round-${stepId}`, async () => {
+		await this._notify(step, `hook-round-${stepId}`, async () => {
 			console.debug(
 				`${this._tag} Round update — map ${round.mapNumber}, round ${round.roundNumber}, total ${round.totalRounds}`,
 			);
@@ -615,14 +614,38 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		step,
 		stepId,
 	}: MapCompleteOptions): Promise<void> {
-		const post: CachedPost = await step.do(`hook-map-${stepId}`, async () => {
-			console.debug(`${this._tag} Map ${mapNumber} complete`);
-			const message = buildMapCompleteMessage(match, mapNumber);
-			if (!message) return null;
+		const post: CachedPost = await this._notify(
+			step,
+			`hook-map-${stepId}`,
+			async () => {
+				console.debug(`${this._tag} Map ${mapNumber} complete`);
+				const message = buildMapCompleteMessage(match, mapNumber);
+				if (!message) return null;
 
-			return sendDiscordMessage(message, this._threadTarget(match, state));
-		});
+				return sendDiscordMessage(message, this._threadTarget(match, state));
+			},
+		);
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
+	}
+
+	/**
+	 * Runs one Discord write as its own retried step, so a retry never repeats
+	 * another write. A write that still fails after its retries is logged and
+	 * skipped: one lost notification must not end the tracker.
+	 */
+	private async _notify<T extends Rpc.Serializable<T>>(
+		step: WorkflowStep,
+		name: string,
+		write: () => Promise<T>,
+	): Promise<T | null> {
+		try {
+			return (await step.do(name, RETRY_CONFIG, write)) as T;
+		} catch (err) {
+			console.error(
+				`${this._tag} ${name} failed after retries: ${err instanceof Error ? err.message : String(err)}`,
+			);
+			return null;
+		}
 	}
 
 	/**
