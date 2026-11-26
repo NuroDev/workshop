@@ -4,12 +4,11 @@ pnpm + Vite+ monorepo for Cloudflare Workers and shared TypeScript packages.
 
 ## Setup
 
+Use Node.js `^26.13.0` and the [pnpm](https://pnpm.io/) version pinned in `package.json`. If you use [Corepack](https://github.com/nodejs/corepack) to select that version, install it separately because Node.js 26 doesn't bundle it.
+
 ```bash
-# Install dependencies
 pnpm install
 ```
-
-Requires [pnpm](https://pnpm.io/) 12+ and Node `^24.11.0`. The pinned pnpm version is provisioned automatically by [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`).
 
 ## Project Structure
 
