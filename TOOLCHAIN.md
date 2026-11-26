@@ -84,7 +84,7 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 - Each shared package defines its settings in the `pack` block of `vite.config.ts`.
 - ESM entrypoints, declarations, and `cloudflare:workers` externals are preserved.
 - Library watch tasks use `vp pack --watch --no-clean`.
-- Node `^24.11.0` is required locally. `.node-version` remains `24` for Cloudflare Workers Builds.
+- Node `^26.13.0` is required locally. `.node-version` pins `26`, which Cloudflare Workers Builds reads to pick its Node version.
 
 ## Cloudflare CLI: `cf`
 
