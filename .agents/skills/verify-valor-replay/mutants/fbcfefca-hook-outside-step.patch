@@ -1,0 +1,20 @@
+diff --git a/workers/valor/src/workflows/match-tracker.workflow.ts b/workers/valor/src/workflows/match-tracker.workflow.ts
+index 5cfb82b5..72f1524e 100644
+--- a/workers/valor/src/workflows/match-tracker.workflow.ts
++++ b/workers/valor/src/workflows/match-tracker.workflow.ts
+@@ -493,12 +493,9 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
+ 	 * the thread, so it is dropped and the scoreboard is not edited.
+ 	 */
+ 	private async _onStart({ match, state, step, stepId }: HookOptions): Promise<void> {
+-		const post: CachedPost = await step.do(`hook-start-${stepId}`, async () => {
+-			console.debug(`${this._tag} Match started`);
+-			return sendDiscordMessage(buildMatchStartMessage(match), {
+-				...this._threadTarget(match, state),
+-				pingHere: true,
+-			});
++		const post: CachedPost = await sendDiscordMessage(buildMatchStartMessage(match), {
++			...this._threadTarget(match, state),
++			pingHere: true,
+ 		});
+ 		const posted = readPost(post);
+ 		state.threadId = posted?.channelId ?? state.threadId;

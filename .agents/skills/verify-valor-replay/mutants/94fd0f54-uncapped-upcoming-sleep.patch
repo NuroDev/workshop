@@ -1,0 +1,13 @@
+diff --git a/workers/valor/src/utils/match-tracker-helpers.ts b/workers/valor/src/utils/match-tracker-helpers.ts
+index c4d929de..b9bded56 100644
+--- a/workers/valor/src/utils/match-tracker-helpers.ts
++++ b/workers/valor/src/utils/match-tracker-helpers.ts
+@@ -136,7 +136,7 @@ export async function handleUpcomingMatch({
+ 				return {
+ 					kind: 'sleep-until',
+ 					reason: 'future start (capped)',
+-					until: scheduledTime - maxUpcomingSleepMs,
++					until: scheduledTime,
+ 				};
+ 
+ 			if (timeDiff > 0)

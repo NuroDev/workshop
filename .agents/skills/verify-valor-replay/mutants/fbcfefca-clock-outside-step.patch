@@ -1,0 +1,38 @@
+diff --git a/workers/valor/src/utils/match-tracker-helpers.ts b/workers/valor/src/utils/match-tracker-helpers.ts
+index c4d929de..74274c5b 100644
+--- a/workers/valor/src/utils/match-tracker-helpers.ts
++++ b/workers/valor/src/utils/match-tracker-helpers.ts
+@@ -119,8 +119,7 @@ export async function handleUpcomingMatch({
+ 	stepName,
+ 	tag,
+ }: HandleUpcomingMatchOptions): Promise<void> {
+-	const decision = await step.do(
+-		`wait-decision-${stepName}`,
++	const decision = await (
+ 		async (): Promise<WaitDecision> => {
+ 			if (!scheduledAt)
+ 				return {
+@@ -157,8 +156,8 @@ export async function handleUpcomingMatch({
+ 				ms: SLOW_POLL_MS,
+ 				reason: 'delayed past scheduled time',
+ 			};
+-		},
+-	);
++		}
++	)();
+ 
+ 	if (decision.kind === 'skip') {
+ 		console.debug(`${tag} ${decision.reason}, polling immediately`);
+@@ -169,10 +168,10 @@ export async function handleUpcomingMatch({
+ 		console.debug(
+ 			`${tag} Sleeping until ${new Date(decision.until).toISOString()} (${decision.reason})`,
+ 		);
+-		await step.sleepUntil(`wait-${stepName}`, new Date(decision.until));
++		await step.sleepUntil(`wait-for-start-${stepName}`, new Date(decision.until));
+ 		return;
+ 	}
+ 
+ 	console.debug(`${tag} Sleeping 5 minutes (${decision.reason})`);
+-	await step.sleep(`wait-${stepName}`, decision.ms);
++	await step.sleep(`wait-delayed-${stepName}`, decision.ms);
+ }

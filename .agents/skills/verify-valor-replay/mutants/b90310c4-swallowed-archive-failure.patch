@@ -1,0 +1,11 @@
+diff --git a/workers/valor/src/utils/discord.ts b/workers/valor/src/utils/discord.ts
+index 84982782..87e8be3c 100644
+--- a/workers/valor/src/utils/discord.ts
++++ b/workers/valor/src/utils/discord.ts
+@@ -541,5 +541,5 @@ export async function updateDiscordThread(
+ 			method: 'PATCH',
+ 		},
+ 	);
+-	if (!thread) throw new Error(`Discord thread update failed for ${threadId}`);
++	if (!thread) return;
+ }

@@ -1,0 +1,13 @@
+diff --git a/workers/valor/src/workflows/match-tracker.workflow.ts b/workers/valor/src/workflows/match-tracker.workflow.ts
+index 5cfb82b5..6359b8e1 100644
+--- a/workers/valor/src/workflows/match-tracker.workflow.ts
++++ b/workers/valor/src/workflows/match-tracker.workflow.ts
+@@ -386,7 +386,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
+ 				state.previousRoundCount = currentRoundCount;
+ 			}
+ 
+-			await step.sleep(`poll-${i}`, INTERVAL_MS);
++			await step.sleep('poll', INTERVAL_MS);
+ 			state.previousStatus = latest.status;
+ 		}
+ 
