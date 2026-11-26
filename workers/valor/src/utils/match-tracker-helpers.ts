@@ -1,13 +1,10 @@
 import type { ParsedMatch as Match } from '@vlr-gg/parser/types';
 import type { WorkflowStep } from 'cloudflare:workers';
 
-const SLOW_POLL_MS = 5 * 60 * 1000; // 5 mins
+const SLOW_POLL_MS = 5 * 60 * 1000;
 
 /**
  * Total rounds played across every map in the series.
- *
- * Monotonically increases as the match progresses, so a strict
- * increase between polls indicates a new round has finished.
  */
 export function totalRoundsPlayed(match: Match): number {
 	let total = 0;
@@ -19,32 +16,15 @@ export function totalRoundsPlayed(match: Match): number {
 	return total;
 }
 
-/**
- * Information about the currently active map and round in a series.
- */
 export interface ActiveRoundInfo {
-	/**
-	 * 1-based map number that's currently being played.
-	 */
 	mapNumber: number;
-
-	/**
-	 * 1-based round number on the active map.
-	 */
 	roundNumber: number;
-
-	/**
-	 * Total rounds played across the entire series.
-	 */
 	totalRounds: number;
 }
 
 /**
  * Returns the active map's round-progress info, or `null` if no
  * map has any score data yet.
- *
- * The active map is the highest-numbered map with at least one
- * recorded round; round number on that map is `team1.total + team2.total`.
  */
 export function getActiveRoundInfo(match: Match): ActiveRoundInfo | null {
 	let active: ActiveRoundInfo | null = null;
@@ -103,18 +83,6 @@ interface HandleUpcomingMatchOptions {
 
 /**
  * Handles sleep logic for upcoming matches based on their scheduled time.
- * - Far future (> cap): sleeps until `scheduledAt - maxUpcomingSleepMs`,
- *   leaving a slow-poll window before the scheduled start to catch early
- *   starts (e.g. when a preceding match finishes ahead of schedule).
- * - Inside cap window (0 < timeDiff <= cap): sleeps 5 minutes (slow poll)
- * - Recently passed (<= threshold): sleeps `livePollMs`, polling at the live cadence
- * - Long past or no scheduled time: sleeps 5 minutes (slow poll)
- *
- * The branch decision is captured inside a `step.do` so it is stable across
- * workflow replays — otherwise `Date.now()` changing between replays could
- * route the same logical wait through different step IDs (e.g.
- * `wait-for-start-X` on first run, `wait-delayed-X` on replay), which CF
- * auto-suffixes and re-runs as a brand-new sleep.
  */
 export async function handleUpcomingMatch({
 	livePollMs,

@@ -26,9 +26,6 @@ interface DiscordMessage {
 	components: Array<APIContainerComponent | APITextDisplayComponent>;
 }
 
-/**
- * A posted message and the forum thread it created or was posted into.
- */
 export interface DiscordPost {
 	channelId: string;
 	messageId: string;
@@ -41,11 +38,8 @@ interface EditTarget {
 
 export interface SendDiscordMessageOptions {
 	pingHere?: boolean;
-	/** Forum tag names applied when this message creates the thread. */
 	tagNames?: Array<string>;
-	/** Thread to post into; when null, the message creates a forum thread. */
 	threadId: string | null;
-	/** Name of the forum thread this message creates. */
 	threadName: string;
 }
 
@@ -61,9 +55,6 @@ interface DiscordRequest {
 
 const DISCORD_API = 'https://discord.com/api/v10';
 
-/**
- * Forum tag names for each VLR.gg event tier; `all` is a filter, not a tier.
- */
 const TIER_TAGS: Record<EventTier, string | null> = {
 	all: null,
 	collegiate: 'Collegiate',
@@ -75,8 +66,7 @@ const TIER_TAGS: Record<EventTier, string | null> = {
 };
 
 /**
- * Event-type tags matched against the event name, in priority order. VLR.gg names
- * league stages "Champions Tour 2026: …", so only a bare "Champions" is the event.
+ * VLR.gg names league stages "Champions Tour 2026: …", so only a bare "Champions" is the event.
  */
 const EVENT_TYPE_TAGS: Array<[tag: string, pattern: RegExp]> = [
 	['Kickoff', /\bkickoff\b/i],
@@ -92,10 +82,6 @@ const STATUS_TAGS: Partial<Record<MatchStatus, string>> = {
 	forfeited: 'Forfeited',
 };
 
-/**
- * Collapses upstream whitespace and truncates to 120 characters before escaping
- * Markdown and neutralizing mentions so text cannot introduce extra start pings.
- */
 function escapeText(value: string): string {
 	return value
 		.replace(/\s+/g, ' ')
@@ -104,10 +90,6 @@ function escapeText(value: string): string {
 		.replace(/@/g, '@\u200b');
 }
 
-/**
- * Resolves a URL, optionally against a base, for a link button or thumbnail.
- * Returns null for missing, invalid, non-HTTP(S), or over-512-character URLs.
- */
 function httpUrl(value: string | undefined, base?: string): string | null {
 	if (!value) return null;
 	try {
@@ -119,37 +101,23 @@ function httpUrl(value: string | undefined, base?: string): string | null {
 	}
 }
 
-/** Formats a map veto line, escaping the map and team label from the parser. */
 function formatVetoAction(veto: MatchVetoAction): string {
 	if (veto.action === 'remains') return `${escapeText(veto.map)} remains`;
 	return `${escapeText(veto.teamShort)} ${veto.action} ${escapeText(veto.map)}`;
 }
 
-/** Returns the escaped team tag, falling back to its full name when absent. */
 function teamLabel(team: Match['team1']): string {
 	return escapeText(team.tag ?? team.name);
 }
 
-/** Formats the series score with compact team labels and zero for missing scores. */
 function seriesScore(match: Match): string {
 	return `${teamLabel(match.team1)} ${match.team1.score ?? 0} : ${match.team2.score ?? 0} ${teamLabel(match.team2)}`;
 }
 
-/** Formats map round totals as `13-2`, using `?` for either unknown total. */
 function formatMapScore(t1: { total?: number }, t2: { total?: number }): string {
 	return `${t1.total ?? '?'}-${t2.total ?? '?'}`;
 }
 
-/**
- * Builds the shared Components V2 container with an optional event thumbnail,
- * separated text groups, match/Twitch links, and a timestamped status footer.
- * Truncates nonempty groups to leave room within Discord's 4,000-character limit.
- *
- * @param match - Parsed match supplying the header, logo, and link destinations.
- * @param groups - Already-formatted Markdown groups; empty groups are omitted.
- * @param status - Application-generated status text for the footer.
- * @returns The component layout, without webhook flags or mention options.
- */
 function buildMessage(
 	match: Match,
 	groups: Array<string>,
@@ -171,7 +139,6 @@ function buildMessage(
 	];
 	const footer = `-# ${status} | Updated <t:${Math.floor(Date.now() / 1000)}:t>`;
 	const nonemptyGroups = groups.filter(Boolean);
-	// Reserve room for the header, status and optional @here within 4,000 characters.
 	const groupLimit = Math.floor(
 		(3900 - header.content.length - footer.length) /
 			Math.max(nonemptyGroups.length, 1),
@@ -234,11 +201,7 @@ function buildMessage(
 
 /**
  * Builds a forum thread name from the teams, event, and stage, cut to Discord's
- * 100-character limit. Thread names are plain text and never ping, so values are
- * only whitespace-collapsed, not Markdown-escaped.
- *
- * @param match - Parsed match supplying the team, event, and stage names.
- * @returns A name such as `Team A vs Team B | Masters | Playoffs: Grand Final`.
+ * 100-character limit.
  */
 export function buildThreadName(match: Match): string {
 	const name = [
@@ -255,13 +218,8 @@ export function buildThreadName(match: Match): string {
 }
 
 /**
- * Builds the forum tag names for a match thread: region and event type from the
- * event name (international events are tagged International), the tier the match
- * was discovered under, and its status (Live, Completed, or Forfeited).
- *
- * @param match - Parsed match supplying the event name and status.
- * @param tier - Discovery tier, or null when unknown.
- * @returns Tag names in display order; tags missing from the forum are skipped later.
+ * Builds a match thread's forum tag names from its region, event type, discovery
+ * tier, and status.
  */
 export function buildThreadTags(match: Match, tier: EventTier | null): Array<string> {
 	const event = match.eventName ?? '';
@@ -279,10 +237,6 @@ export function buildThreadTags(match: Match, tier: EventTier | null): Array<str
 
 /**
  * Builds a start announcement with schedule, patch, vetoes, and map lineup.
- * Omits unknown-map rows when vetoes already describe the lineup.
- *
- * @param match - Parsed match that has just started.
- * @returns The start layout; sending and the optional `@here` ping are separate.
  */
 export function buildMatchStartMessage(match: Match): DiscordMessage {
 	const summary = new Array<string>();
@@ -312,11 +266,6 @@ export function buildMatchStartMessage(match: Match): DiscordMessage {
 
 /**
  * Builds the live scoreboard layout used to replace the start message in place.
- * Includes played-map scores and marks the active map as live.
- *
- * @param match - Latest parsed match state.
- * @param round - Active map and round used for the live marker and status footer.
- * @returns The current series and played-map score layout.
  */
 export function buildLiveScoreboardMessage(
 	match: Match,
@@ -337,12 +286,8 @@ export function buildLiveScoreboardMessage(
 }
 
 /**
- * Builds a finished-map summary with its score, series score, and the player with
- * the highest known ACS, including their K/D/A when a top performer is available.
- *
- * @param match - Latest parsed match state.
- * @param mapNumber - 1-based number of the finished map.
- * @returns The map-completion layout, or null if the map is missing from the parse.
+ * Builds a finished-map summary with its top performer, or null if the map is
+ * missing from the parse.
  */
 export function buildMapCompleteMessage(
 	match: Match,
@@ -372,9 +317,6 @@ export function buildMapCompleteMessage(
 
 /**
  * Builds the final series and per-map score layout, labeling forfeits separately.
- *
- * @param match - Parsed match that has completed or been forfeited.
- * @returns The match-completion layout.
  */
 export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 	const status = match.status === 'forfeited' ? 'Match Forfeited' : 'Match Complete';
@@ -387,10 +329,6 @@ export function buildMatchCompleteMessage(match: Match): DiscordMessage {
 	return buildMessage(match, [`## ${seriesScore(match)}\n**${status}**`, maps], status);
 }
 
-/**
- * Sends an authenticated bot request to the Discord API and parses its JSON body.
- * Throws on failure, so the calling step retries it.
- */
 async function discordRequest<T>(
 	label: string,
 	path: string,
@@ -414,11 +352,6 @@ async function discordRequest<T>(
 	return result.value.json<T>();
 }
 
-/**
- * Resolves tag names to the configured forum's tag IDs, case-insensitively,
- * skipping unknown names and keeping Discord's limit of 5 tags per thread.
- * Returns null when the forum can't be read, so callers leave tags untouched.
- */
 async function resolveTagIds(names: Array<string>): Promise<Array<string> | null> {
 	const forum = await discordRequest<APIGuildForumChannel>(
 		'forum lookup',
@@ -436,16 +369,8 @@ async function resolveTagIds(names: Array<string>): Promise<Array<string> | null
 }
 
 /**
- * Posts a Components V2 message as the bot. With `threadId` it posts into that
- * thread; otherwise it creates a thread in the `DISCORD_CHANNEL_ID` forum named
- * `threadName`, tagged with whichever `tagNames` the forum has, with this message
- * as its starter. Mentions are disabled unless `pingHere` adds an explicit `@here`
- * Text Display and permits everyone mentions.
- *
- * @param message - Component layout to send.
- * @param options - Thread target, new-thread name and tags, and `pingHere`.
- * @returns The message and thread IDs for {@link editDiscordMessage}.
- * @throws When a request fails, so the calling step can retry it.
+ * Posts a Components V2 message as the bot into `threadId`, or creates a forum
+ * thread with it as the starter. Mentions are disabled unless `pingHere`.
  */
 export async function sendDiscordMessage(
 	message: DiscordMessage,
@@ -488,11 +413,6 @@ export async function sendDiscordMessage(
 
 /**
  * Replaces a bot message's components without allowing mentions.
- *
- * @param target - Message ID returned by {@link sendDiscordMessage} and its thread.
- * @param message - Replacement component layout.
- * @returns A promise that resolves once Discord accepts the edit.
- * @throws When the edit request fails, so the calling step can retry it.
  */
 export async function editDiscordMessage(
 	{ messageId, threadId }: EditTarget,
@@ -513,14 +433,7 @@ export async function editDiscordMessage(
 }
 
 /**
- * Replaces a match thread's tags with whichever `tagNames` the forum has and sets
- * its archived state. Archived threads stay unlocked, so a reply reopens them.
- * Tags are left as they are when the forum can't be read.
- *
- * @param threadId - Thread to update.
- * @param update - Archived state and tag names to apply.
- * @returns A promise that resolves once Discord accepts the update.
- * @throws When the update request fails, so the calling step can retry it.
+ * Replaces a match thread's tags and sets its archived state.
  */
 export async function updateDiscordThread(
 	threadId: string,

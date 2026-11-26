@@ -30,60 +30,24 @@ import {
 	totalRoundsPlayed,
 } from '#/utils/match-tracker-helpers.ts';
 
-/**
- * Milliseconds between poll iterations while a match is live.
- *
- * 30s keeps start/complete notifications timely while staying polite to
- * VLR.gg — the site itself doesn't refresh scores meaningfully faster,
- * and each live tracker sustains this rate for hours.
- */
 const INTERVAL_MS = 30 * 1000;
 
-/**
- * Upper bound applied to an upstream `Retry-After` before it is used as a
- * poll delay, so a hostile/buggy header can't stall a tracker for hours.
- */
 const RETRY_AFTER_CAP_MS = 5 * 60 * 1000;
 
-/**
- * Maximum workflow lifetime in hours before force-stopping
- */
 const MAX_LIFETIME_HOURS = 6;
 
-/**
- * Poll iterations that fit in the max lifetime at the live poll interval
- */
 const MAX_POLL_ITERATIONS = Math.floor(
 	(MAX_LIFETIME_HOURS * 60 * 60 * 1000) / INTERVAL_MS,
 );
 
-/**
- * Maximum duration of a single `sleepUntil` while a match is still upcoming.
- * Sleeps targeting further out are capped to `scheduledAt - this`, after which
- * the workflow slow-polls until the match goes live — letting us catch matches
- * that start earlier than scheduled.
- */
 const MAX_UPCOMING_SLEEP_MS = 30 * 60 * 1000;
 
-/**
- * Milliseconds after which a recently-passed scheduled start is still "recent"
- * enough to poll at the live interval (and below which a delay isn't yet reported).
- */
 const RECENTLY_PASSED_THRESHOLD_MS = 30 * 60 * 1000;
 
-/**
- * Milliseconds after a scheduled start for a live match to be considered stale
- */
 const STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Consecutive soft-fetch failures before the workflow gives up
- */
 const MAX_CONSECUTIVE_FAILURES = 5;
 
-/**
- * Retry policy applied to fetch steps
- */
 const RETRY_CONFIG: WorkflowStepConfig = {
 	retries: {
 		backoff: 'exponential',
@@ -111,9 +75,6 @@ interface WorkflowParams {
 	tier?: EventTier | null;
 }
 
-/**
- * Mutable state carried across poll iterations
- */
 interface PollState {
 	delayedCalled: boolean;
 	previousActiveMapNumber: number;
@@ -124,19 +85,11 @@ interface PollState {
 	threadId: string | null;
 }
 
-/**
- * Result of a soft fetch: the parsed match, or `null` plus the upstream
- * `Retry-After` delay (if any) when the fetch failed
- */
 interface SoftFetchResult {
 	match: Match | null;
 	retryAfterMs: number | null;
 }
 
-/**
- * HTTP failure from VLR.gg carrying the parsed `Retry-After` delay, so the
- * poll loop can honour it instead of re-polling on the fixed interval.
- */
 class VlrHttpError extends Error {
 	constructor(
 		message: string,
@@ -175,15 +128,11 @@ function readPost(post: CachedPost): DiscordPost | null {
 }
 
 /**
- * Monitors a single VLR.gg match through its full lifecycle and posts Discord
- * notifications on start / complete into one forum thread per match.
+ * Monitors a single VLR.gg match and posts its Discord notifications into one
+ * forum thread per match.
  *
  * The first post creates the thread; its id comes back in that hook step's
  * cached result, so replays and retries reuse it instead of creating another.
- *
- * Dispatched per match by `MatchDiscoveryWorkflow` via `env.MATCH_TRACKER`.
- * Step IDs are kept unique per iteration (`fetch-${i}` / `poll-${i}` / etc.) so
- * workflow replay stays stable.
  */
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
 	public matchId: number | null = null;
@@ -258,10 +207,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		return this._pollLoop(step, matchId, state);
 	}
 
-	/**
-	 * Polls the match until it completes, goes stale, or hits the lifetime /
-	 * consecutive-failure caps.
-	 */
 	private async _pollLoop(
 		step: WorkflowStep,
 		matchId: number,
@@ -292,8 +237,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 					return { data: null, status: 'max_poll_overrun' };
 				}
 
-				// Honour the upstream Retry-After (capped) instead of the
-				// fixed interval when VLR.gg asked us to back off.
 				const backoffMs = retryAfterMs
 					? Math.min(Math.max(retryAfterMs, INTERVAL_MS), RETRY_AFTER_CAP_MS)
 					: INTERVAL_MS;
@@ -353,8 +296,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 			const activeRound = getActiveRoundInfo(latest);
 
-			// A new map going active means the previous one finished (the
-			// match-complete branch above already covers the final map).
 			if (
 				activeRound &&
 				state.previousActiveMapNumber > 0 &&
@@ -403,11 +344,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		};
 	}
 
-	/**
-	 * Fires the (log-only) delayed hook when an upcoming match is past its
-	 * scheduled start, then sleeps via the smart upcoming-match strategy.
-	 * Returns the updated `delayedCalled` flag.
-	 */
 	private async _handleUpcoming({
 		delayedCalled,
 		match,
@@ -441,10 +377,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		return nextDelayedCalled;
 	}
 
-	/**
-	 * Fetches and parses the match, throwing on HTTP or parse failure.
-	 * HTTP failures throw {@link VlrHttpError} carrying any `Retry-After`.
-	 */
 	private async _fetchMatchData(matchId: number): Promise<Match> {
 		console.debug(`${this._tag} Fetching match`);
 
@@ -469,10 +401,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		return result.value;
 	}
 
-	/**
-	 * Like `_fetchMatchData` but swallows errors, returning a `null` match
-	 * plus the upstream `Retry-After` delay when one was sent
-	 */
 	private async _fetchMatchDataSoft(matchId: number): Promise<SoftFetchResult> {
 		try {
 			return { match: await this._fetchMatchData(matchId), retryAfterMs: null };
@@ -488,9 +416,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Posts the match-start component message (with an `@here` ping) and
-	 * records its message id, used to edit the components in place as the
-	 * match progresses. A legacy cached id points at a channel message outside
+	 * A legacy cached id points at a channel message outside
 	 * the thread, so it is dropped and the scoreboard is not edited.
 	 */
 	private async _onStart({ match, state, step, stepId }: HookOptions): Promise<void> {
@@ -525,10 +451,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		};
 	}
 
-	/**
-	 * Posts the match-complete component message (no ping), then retags the
-	 * thread Completed or Forfeited and archives it. The thread stays unlocked.
-	 */
 	private async _onComplete({
 		match,
 		state,
@@ -558,12 +480,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		);
 	}
 
-	/**
-	 * Log-only delayed hook. Fires once when an upcoming match is past its
-	 * scheduled start.
-	 *
-	 * TODO(@nurodev): wire to a Discord component message once one exists.
-	 */
 	private async _onDelayed(
 		step: WorkflowStep,
 		stepId: string | number,
@@ -576,12 +492,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		});
 	}
 
-	/**
-	 * Round-update hook. Fires once per completed round during live play and
-	 * edits the match-start message into a live scoreboard (a new message per
-	 * round would spam the thread; an in-place edit keeps one message fresh).
-	 * Falls back to log-only when the start message id is unknown.
-	 */
 	private async _onRoundUpdate({
 		match,
 		round,
@@ -603,10 +513,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		});
 	}
 
-	/**
-	 * Posts the map-complete component message when a mid-series map finishes (no ping).
-	 * The final map is covered by the match-complete message instead.
-	 */
 	private async _onMapComplete({
 		mapNumber,
 		match,
@@ -628,11 +534,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
 	}
 
-	/**
-	 * Runs one Discord write as its own retried step, so a retry never repeats
-	 * another write. A write that still fails after its retries is logged and
-	 * skipped: one lost notification must not end the tracker.
-	 */
 	private async _notify<T extends Rpc.Serializable<T>>(
 		step: WorkflowStep,
 		name: string,
@@ -648,11 +549,6 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		}
 	}
 
-	/**
-	 * Logs an abnormal exit (`stale` / `max_poll_overrun` / failure cap /
-	 * `cancelled`) in a consistent shape. The workflow's terminal status is
-	 * also visible on the instance itself.
-	 */
 	private _notifyOps(summary: string): void {
 		console.warn(
 			`${this._tag} [ops] Tracker for match ${this.matchId} ${summary} — https://www.vlr.gg/${this.matchId}`,
