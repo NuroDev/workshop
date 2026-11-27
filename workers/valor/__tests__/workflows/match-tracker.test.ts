@@ -75,35 +75,64 @@ function mockMatchPages(matchId: number, snapshots: Array<string>): () => number
 interface DiscordRequest {
 	body: Record<string, unknown>;
 	method: string;
-	url: URL;
+	path: string;
 }
 
-// Mocks a forum-channel webhook: a POST with `thread_name` creates thread 900,
-// and a POST with `thread_id` lands in that thread.
+const DISCORD_API = 'https://discord.com/api/v10';
+
+// Tag IDs of the mocked forum, by name.
+const TAGS = { Completed: '5', Forfeited: '6', Live: '4', VCT: '3' };
+
+// Mocks the bot API for forum `100`: creating a thread returns thread 900 (its
+// starter message shares the ID), and posts in a thread get increasing IDs.
+// Records every non-GET request.
 function mockDiscord(): Array<DiscordRequest> {
 	const requests: Array<DiscordRequest> = [];
 	let messages = 0;
+	async function record(
+		request: Pick<Request, 'json' | 'method' | 'url'>,
+	): Promise<void> {
+		requests.push({
+			body: (await request.json()) as Record<string, unknown>,
+			method: request.method,
+			path: new URL(request.url).pathname.replace('/api/v10', ''),
+		});
+	}
 	server.use(
-		http.post('https://discord.com/api/webhooks/test/test', async ({ request }) => {
-			const url = new URL(request.url);
-			const body = (await request.json()) as Record<string, unknown>;
-			requests.push({ body, method: request.method, url });
+		http.get(`${DISCORD_API}/channels/100`, () =>
+			HttpResponse.json({
+				available_tags: Object.entries(TAGS).map(([name, id]) => ({ id, name })),
+				id: '100',
+			}),
+		),
+		http.post(`${DISCORD_API}/channels/100/threads`, async ({ request }) => {
+			await record(request);
 			return HttpResponse.json({
-				channel_id: body.thread_name ? '900' : url.searchParams.get('thread_id'),
-				id: String(++messages),
+				id: '900',
+				message: { channel_id: '900', id: '900' },
 			});
 		}),
-		http.patch(
-			'https://discord.com/api/webhooks/test/test/messages/:messageId',
-			async ({ request }) => {
-				requests.push({
-					body: (await request.json()) as Record<string, unknown>,
-					method: request.method,
-					url: new URL(request.url),
+		http.post(
+			`${DISCORD_API}/channels/:threadId/messages`,
+			async ({ params, request }) => {
+				await record(request);
+				return HttpResponse.json({
+					channel_id: params.threadId,
+					id: String(++messages),
 				});
+			},
+		),
+		http.patch(
+			`${DISCORD_API}/channels/:threadId/messages/:messageId`,
+			async ({ request }) => {
+				await record(request);
 				return HttpResponse.json({ id: '1' });
 			},
 		),
+		http.patch(`${DISCORD_API}/channels/:threadId`, async ({ request }) => {
+			await record(request);
+			return HttpResponse.json({ id: '900' });
+		}),
 	);
 	return requests;
 }
@@ -113,15 +142,13 @@ describe('MatchTrackerWorkflow', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('completes immediately for an already-completed match', async () => {
+	it('completes immediately for an already-completed match and archives its thread', async () => {
 		server.use(
 			http.get(`https://www.vlr.gg/${COMPLETED_MATCH_ID}`, () =>
 				HttpResponse.html(MATCH_DETAIL_HTML),
 			),
-			http.post('https://discord.com/api/webhooks/test/test', () =>
-				HttpResponse.json({ id: '42' }),
-			),
 		);
+		const requests = mockDiscord();
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,
@@ -130,7 +157,7 @@ describe('MatchTrackerWorkflow', () => {
 
 		await env.MATCH_TRACKER.create({
 			id: 'test-completed',
-			params: { matchId: COMPLETED_MATCH_ID },
+			params: { matchId: COMPLETED_MATCH_ID, tier: 'vct' },
 		});
 
 		await instance.waitForStatus('complete');
@@ -141,6 +168,17 @@ describe('MatchTrackerWorkflow', () => {
 
 		expect(output.status).toBe('complete');
 		expect(output.data?.id).toBe(COMPLETED_MATCH_ID);
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[0]?.body.applied_tags).toEqual(
+			expect.arrayContaining([TAGS.VCT, TAGS.Completed]),
+		);
+		expect(requests[1]?.body).toEqual({
+			applied_tags: expect.arrayContaining([TAGS.VCT, TAGS.Completed]),
+			archived: true,
+		});
 	});
 
 	it('errors out when the upstream fetch returns a non-OK status', async () => {
@@ -168,7 +206,7 @@ describe('MatchTrackerWorkflow', () => {
 		expect(error.message).toMatch(/503/);
 	});
 
-	it('exits with status `forfeited` and posts the forfeit component message', async () => {
+	it('exits with status `forfeited`, posts the forfeit message and tags the thread Forfeited', async () => {
 		const matchId = 999_002;
 		const forfeitHtml = `
 			<!DOCTYPE html><html><body>
@@ -210,20 +248,27 @@ describe('MatchTrackerWorkflow', () => {
 		expect(output.status).toBe('forfeited');
 		expect(output.data?.status).toBe('forfeited');
 
-		expect(requests).toHaveLength(1);
-		expect(requests[0]?.url.searchParams.has('thread_id')).toBe(false);
-		expect(requests[0]?.body).toMatchObject({
-			allowed_mentions: { parse: [] },
-			components: expect.any(Array),
-			flags: 32768,
-			thread_name: 'Team A vs Team B',
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[0]?.body).toEqual({
+			applied_tags: [TAGS.Forfeited],
+			message: {
+				allowed_mentions: { parse: [] },
+				components: expect.any(Array),
+				flags: 32768,
+			},
+			name: 'Team A vs Team B',
 		});
-		expect(requests[0]?.body).not.toHaveProperty('embeds');
-		expect(requests[0]?.body).not.toHaveProperty('content');
-		expect(JSON.stringify(requests[0]?.body.components)).toContain('Match Forfeited');
+		expect(JSON.stringify(requests[0]?.body.message)).toContain('Match Forfeited');
+		expect(requests[1]?.body).toEqual({
+			applied_tags: [TAGS.Forfeited],
+			archived: true,
+		});
 	});
 
-	it('creates one match thread and posts every notification into it through a live lifecycle', async () => {
+	it('creates one tagged thread, posts every notification into it and archives it through a live lifecycle', async () => {
 		const matchId = 999_004;
 		const fetches = mockMatchPages(matchId, [
 			matchHtml(1, 0),
@@ -243,7 +288,7 @@ describe('MatchTrackerWorkflow', () => {
 		});
 		await env.MATCH_TRACKER.create({
 			id: 'test-component-lifecycle',
-			params: { matchId },
+			params: { matchId, tier: 'vct' },
 		});
 
 		await instance.waitForStatus('complete');
@@ -252,61 +297,53 @@ describe('MatchTrackerWorkflow', () => {
 			status: 'complete',
 		});
 		expect(fetches()).toBe(4);
-		expect(requests.map((request) => request.method)).toEqual([
-			'POST',
-			'PATCH',
-			'POST',
-			'PATCH',
-			'POST',
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['PATCH', '/channels/900/messages/900'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900/messages/900'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900'],
 		]);
-		for (const request of requests) {
-			expect(request.url.searchParams.get('with_components')).toBe('true');
-			expect(request.body).toMatchObject({
+
+		const [start, firstEdit, mapPost, secondEdit, completePost, archive] = requests;
+		expect(start?.body).toEqual({
+			applied_tags: [TAGS.VCT, TAGS.Live],
+			message: {
+				allowed_mentions: { parse: ['everyone'] },
+				components: expect.arrayContaining([{ content: '@here', type: 10 }]),
+				flags: 32768,
+			},
+			name: 'Team A vs Team B',
+		});
+		expect(JSON.stringify(start?.body.message)).toContain('Match Started');
+
+		for (const post of [mapPost, completePost]) {
+			expect(post?.body).toEqual({
+				allowed_mentions: { parse: [] },
 				components: expect.any(Array),
 				flags: 32768,
 			});
+			expect(JSON.stringify(post?.body.components)).not.toContain('@here');
 		}
+		expect(JSON.stringify(mapPost?.body.components)).toContain('Map 1 Complete');
+		expect(JSON.stringify(completePost?.body.components)).toContain('Match Complete');
 
-		const [start, ...rest] = requests;
-		expect(start?.url.searchParams.has('thread_id')).toBe(false);
-		expect(start?.body.thread_name).toBe('Team A vs Team B');
-		for (const request of rest) {
-			expect(request.url.searchParams.get('thread_id')).toBe('900');
-			expect(request.body).not.toHaveProperty('thread_name');
-		}
-
-		const posts = requests.filter((request) => request.method === 'POST');
-		expect(posts).toHaveLength(3);
-		expect(posts[0]?.body).toMatchObject({
-			allowed_mentions: { parse: ['everyone'] },
-			components: expect.arrayContaining([{ content: '@here', type: 10 }]),
-		});
-		expect(JSON.stringify(posts[0]?.body.components)).toContain('Match Started');
-		expect(JSON.stringify(posts[1]?.body.components)).toContain('Map 1 Complete');
-		expect(JSON.stringify(posts[2]?.body.components)).toContain('Match Complete');
-		for (const post of posts) {
-			expect(post.url.searchParams.get('wait')).toBe('true');
-			expect(post.body).not.toHaveProperty('content');
-			expect(post.body).not.toHaveProperty('embeds');
-		}
-		for (const post of posts.slice(1)) {
-			expect(post.body.allowed_mentions).toEqual({ parse: [] });
-			expect(JSON.stringify(post.body.components)).not.toContain('@here');
-		}
-
-		const patches = requests.filter((request) => request.method === 'PATCH');
-		expect(patches).toHaveLength(2);
-		expect(JSON.stringify(patches[0]?.body.components)).toContain('Map 1, Round 2');
-		expect(JSON.stringify(patches[1]?.body.components)).toContain('Map 2, Round 1');
-		for (const patch of patches) {
-			expect(patch.url.pathname).toBe('/api/webhooks/test/test/messages/1');
-			expect(patch.body).toMatchObject({
+		for (const edit of [firstEdit, secondEdit]) {
+			expect(edit?.body).toEqual({
 				allowed_mentions: { parse: [] },
-				content: null,
-				embeds: null,
+				components: expect.any(Array),
+				flags: 32768,
 			});
-			expect(JSON.stringify(patch.body.components)).not.toContain('@here');
+			expect(JSON.stringify(edit?.body.components)).not.toContain('@here');
 		}
+		expect(JSON.stringify(firstEdit?.body.components)).toContain('Map 1, Round 2');
+		expect(JSON.stringify(secondEdit?.body.components)).toContain('Map 2, Round 1');
+
+		expect(archive?.body).toEqual({
+			applied_tags: [TAGS.VCT, TAGS.Completed],
+			archived: true,
+		});
 	});
 
 	it('reuses the thread id persisted by a replayed start step', async () => {
@@ -332,19 +369,14 @@ describe('MatchTrackerWorkflow', () => {
 		await env.MATCH_TRACKER.create({ id: 'test-thread-replay', params: { matchId } });
 
 		await instance.waitForStatus('complete');
-		expect(requests.map((request) => [request.method, request.url.pathname])).toEqual(
-			[
-				['PATCH', '/api/webhooks/test/test/messages/55'],
-				['POST', '/api/webhooks/test/test'],
-			],
-		);
-		for (const request of requests) {
-			expect(request.url.searchParams.get('thread_id')).toBe('777');
-			expect(request.body).not.toHaveProperty('thread_name');
-		}
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['PATCH', '/channels/777/messages/55'],
+			['POST', '/channels/777/messages'],
+			['PATCH', '/channels/777'],
+		]);
 	});
 
-	it('posts into the same thread when a hook step is retried', async () => {
+	it('posts and archives once when the complete and archive steps are retried', async () => {
 		const matchId = 999_006;
 		mockMatchPages(matchId, [matchHtml(1, 0), matchHtml(13, 13, true)]);
 		const requests = mockDiscord();
@@ -357,15 +389,89 @@ describe('MatchTrackerWorkflow', () => {
 			await m.disableSleeps();
 			await m.disableRetryDelays();
 			await m.mockStepError({ name: 'hook-complete-0' }, new Error('transient'), 1);
+			await m.mockStepError({ name: 'hook-archive-0' }, new Error('transient'), 1);
 		});
 		await env.MATCH_TRACKER.create({ id: 'test-thread-retry', params: { matchId } });
 
 		await instance.waitForStatus('complete');
-		expect(requests).toHaveLength(2);
-		expect(requests[0]?.body.thread_name).toBe('Team A vs Team B');
-		expect(requests[1]?.url.searchParams.get('thread_id')).toBe('900');
-		expect(requests[1]?.body).not.toHaveProperty('thread_name');
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900'],
+		]);
 		expect(JSON.stringify(requests[1]?.body.components)).toContain('Match Complete');
+	});
+
+	it('retries a failed archive request without posting the result again', async () => {
+		const matchId = 999_008;
+		mockMatchPages(matchId, [matchHtml(1, 0), matchHtml(13, 13, true)]);
+		const requests = mockDiscord();
+		let failedArchives = 0;
+		server.use(
+			http.patch(
+				`${DISCORD_API}/channels/900`,
+				() => {
+					failedArchives++;
+					return HttpResponse.text('unavailable', { status: 503 });
+				},
+				{ once: true },
+			),
+		);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-archive-retry',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.disableRetryDelays();
+		});
+		await env.MATCH_TRACKER.create({ id: 'test-archive-retry', params: { matchId } });
+
+		await instance.waitForStatus('complete');
+		expect(failedArchives).toBe(1);
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[2]?.body).toMatchObject({ archived: true });
+	});
+
+	it('still completes when archiving keeps failing after its retries', async () => {
+		const matchId = 999_009;
+		mockMatchPages(matchId, [matchHtml(1, 0), matchHtml(13, 13, true)]);
+		const requests = mockDiscord();
+		let failedArchives = 0;
+		server.use(
+			http.patch(`${DISCORD_API}/channels/900`, () => {
+				failedArchives++;
+				return HttpResponse.text('unavailable', { status: 503 });
+			}),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-archive-exhausted',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.disableRetryDelays();
+		});
+		await env.MATCH_TRACKER.create({
+			id: 'test-archive-exhausted',
+			params: { matchId },
+		});
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({ status: 'complete' });
+		expect(failedArchives).toBe(4);
+		expect(requests.filter(({ method }) => method === 'POST')).toHaveLength(2);
+		expect(errorSpy).toHaveBeenCalledWith(
+			expect.stringMatching(/Archiving thread 900 failed after retries/),
+		);
 	});
 
 	it('gives an in-flight instance with a legacy start message id a thread', async () => {
@@ -391,11 +497,16 @@ describe('MatchTrackerWorkflow', () => {
 
 		await instance.waitForStatus('complete');
 		expect(await instance.getOutput()).toMatchObject({ status: 'complete' });
-		expect(requests.map((request) => request.method)).toEqual(['POST', 'POST']);
-		expect(requests[0]?.url.searchParams.has('thread_id')).toBe(false);
-		expect(requests[0]?.body.thread_name).toBe('Team A vs Team B');
-		expect(JSON.stringify(requests[0]?.body.components)).toContain('Map 1 Complete');
-		expect(requests[1]?.url.searchParams.get('thread_id')).toBe('900');
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[0]?.body).toMatchObject({
+			applied_tags: [TAGS.Live],
+			name: 'Team A vs Team B',
+		});
+		expect(JSON.stringify(requests[0]?.body.message)).toContain('Map 1 Complete');
 		expect(JSON.stringify(requests[1]?.body.components)).toContain('Match Complete');
 	});
 
@@ -419,13 +530,8 @@ describe('MatchTrackerWorkflow', () => {
 					});
 				return HttpResponse.html(MATCH_DETAIL_HTML);
 			}),
-			http.post('https://discord.com/api/webhooks/test/test', () =>
-				HttpResponse.json({ id: '42' }),
-			),
-			http.patch(/discord\.com\/api\/webhooks\/test\/test\/messages\/.*/, () =>
-				HttpResponse.json({ id: '42' }),
-			),
 		);
+		mockDiscord();
 
 		await using instance = await introspectWorkflowInstance(
 			env.MATCH_TRACKER,

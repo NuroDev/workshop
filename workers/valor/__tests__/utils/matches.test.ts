@@ -123,7 +123,7 @@ describe('scheduleMatches', () => {
 
 		expect(handler).toHaveBeenCalledTimes(1);
 		expect(handler).toHaveBeenCalledWith([
-			{ id: 'match-100', params: { matchId: 100 } },
+			{ id: 'match-100', params: { matchId: 100, tier: 'vct' } },
 		]);
 	});
 
@@ -172,7 +172,7 @@ describe('scheduleMatches', () => {
 		await scheduleMatches();
 
 		expect(handler).toHaveBeenCalledWith([
-			{ id: 'match-701', params: { matchId: 701 } },
+			{ id: 'match-701', params: { matchId: 701, tier: 'vct' } },
 		]);
 	});
 
@@ -216,7 +216,7 @@ describe('scheduleMatches', () => {
 		await scheduleMatches();
 
 		expect(handler).toHaveBeenCalledWith([
-			{ id: 'match-700-r1', params: { matchId: 700 } },
+			{ id: 'match-700-r1', params: { matchId: 700, tier: 'vct' } },
 		]);
 	});
 
@@ -514,7 +514,7 @@ describe('scheduleMatches', () => {
 
 		expect(eventsHandler).not.toHaveBeenCalled();
 		expect(handler).toHaveBeenCalledWith([
-			{ id: 'match-600', params: { matchId: 600 } },
+			{ id: 'match-600', params: { matchId: 600, tier: null } },
 		]);
 	});
 
