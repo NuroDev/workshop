@@ -37,6 +37,6 @@ export class MatchDiscoveryWorkflow extends WorkflowEntrypoint<Env> {
 			selectTrackableMatches(eventNames, LIMIT),
 		);
 
-		await step.do('dispatch-trackers', () => dispatchTrackers(targets));
+		await step.do('dispatch-trackers', () => dispatchTrackers(targets, TIER));
 	}
 }

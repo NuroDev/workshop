@@ -1,8 +1,8 @@
 import { parseMatch } from '@vlr-gg/parser';
 import type { MatchStatus, ParsedMatch as Match } from '@vlr-gg/parser/types';
 import { client as vlr } from '@vlr-gg/vlr-client';
+import type { EventTier } from '@vlr-gg/vlr-client/constants';
 import {
-	env,
 	WorkflowEntrypoint,
 	type WorkflowEvent,
 	type WorkflowStep,
@@ -15,9 +15,12 @@ import {
 	buildMatchCompleteMessage,
 	buildMatchStartMessage,
 	buildThreadName,
+	buildThreadTags,
 	type DiscordPost,
 	editDiscordMessage,
 	sendDiscordMessage,
+	type SendDiscordMessageOptions,
+	updateDiscordThread,
 } from '#/utils/discord.ts';
 import {
 	type ActiveRoundInfo,
@@ -104,6 +107,8 @@ type MatchTrackerResult =
 
 interface WorkflowParams {
 	matchId: number;
+	/** Discovery tier; absent for trackers dispatched before tier tags existed. */
+	tier?: EventTier | null;
 }
 
 /**
@@ -182,6 +187,7 @@ function readPost(post: CachedPost): DiscordPost | null {
  */
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
 	public matchId: number | null = null;
+	public tier: EventTier | null = null;
 
 	private get _tag(): string {
 		return `[MatchTracker:${this.matchId}]`;
@@ -191,8 +197,9 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		event: WorkflowEvent<WorkflowParams>,
 		step: WorkflowStep,
 	): Promise<MatchTrackerResult> {
-		const { matchId } = event.payload;
+		const { matchId, tier } = event.payload;
 		this.matchId = matchId;
+		this.tier = tier ?? null;
 		console.debug(`${this._tag} Starting workflow`);
 
 		const match = await step.do('fetch-initial', RETRY_CONFIG, async () =>
@@ -488,15 +495,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	private async _onStart({ match, state, step, stepId }: HookOptions): Promise<void> {
 		const post: CachedPost = await step.do(`hook-start-${stepId}`, async () => {
 			console.debug(`${this._tag} Match started`);
-			return sendDiscordMessage(
-				env.DISCORD_WEBHOOK_URL,
-				buildMatchStartMessage(match),
-				{
-					pingHere: true,
-					threadId: state.threadId,
-					threadName: buildThreadName(match),
-				},
-			);
+			return sendDiscordMessage(buildMatchStartMessage(match), {
+				...this._threadTarget(match, state),
+				pingHere: true,
+			});
 		});
 		const posted = readPost(post);
 		state.threadId = posted?.channelId ?? state.threadId;
@@ -504,7 +506,25 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	}
 
 	/**
-	 * Posts the match-complete component message (no ping).
+	 * Targets the match thread, or names and tags the thread a post creates when
+	 * none exists yet (first post, or an instance started before threads).
+	 */
+	private _threadTarget(
+		match: Match,
+		state: PollState,
+	): Omit<SendDiscordMessageOptions, 'pingHere'> {
+		return {
+			tagNames: buildThreadTags(match, this.tier),
+			threadId: state.threadId,
+			threadName: buildThreadName(match),
+		};
+	}
+
+	/**
+	 * Posts the match-complete component message (no ping), then retags the
+	 * thread Completed or Forfeited and archives it in a separate step, so a
+	 * retried archive never posts the result twice. An archive that still fails
+	 * after its retries is logged, not thrown. The thread stays unlocked.
 	 */
 	private async _onComplete({
 		match,
@@ -515,12 +535,27 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await step.do(`hook-complete-${stepId}`, async () => {
 			console.debug(`${this._tag} Match complete`);
 			return sendDiscordMessage(
-				env.DISCORD_WEBHOOK_URL,
 				buildMatchCompleteMessage(match),
-				{ threadId: state.threadId, threadName: buildThreadName(match) },
+				this._threadTarget(match, state),
 			);
 		});
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
+
+		const { threadId } = state;
+		if (!threadId) return;
+		try {
+			await step.do(`hook-archive-${stepId}`, RETRY_CONFIG, async () =>
+				updateDiscordThread(threadId, {
+					archived: true,
+					tagNames: buildThreadTags(match, this.tier),
+				}),
+			);
+		} catch (err) {
+			// The result is already posted, so an unarchived thread must not fail the tracker.
+			console.error(
+				`${this._tag} Archiving thread ${threadId} failed after retries: ${err instanceof Error ? err.message : String(err)}`,
+			);
+		}
 	}
 
 	/**
@@ -558,11 +593,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			console.debug(
 				`${this._tag} Round update — map ${round.mapNumber}, round ${round.roundNumber}, total ${round.totalRounds}`,
 			);
-			if (!state.startMessageId) return;
+			if (!state.startMessageId || !state.threadId) return;
 
 			const message = buildLiveScoreboardMessage(match, round);
 			await editDiscordMessage(
-				env.DISCORD_WEBHOOK_URL,
 				{ messageId: state.startMessageId, threadId: state.threadId },
 				message,
 			);
@@ -585,10 +619,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			const message = buildMapCompleteMessage(match, mapNumber);
 			if (!message) return null;
 
-			return sendDiscordMessage(env.DISCORD_WEBHOOK_URL, message, {
-				threadId: state.threadId,
-				threadName: buildThreadName(match),
-			});
+			return sendDiscordMessage(message, this._threadTarget(match, state));
 		});
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
 	}
