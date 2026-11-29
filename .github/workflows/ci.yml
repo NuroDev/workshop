@@ -51,15 +51,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                include:
-                    - worker: site
-                      deploy-args: --prebuilt --mode production
-                    - worker: pds
-                      deploy-args: --prebuilt --mode production
-                    - worker: valor
-                      deploy-args: --prebuilt --mode production
-                    - worker: cf-careers-forwarder
-                    - worker: syno-registry
+                worker: [site, pds, valor, cf-careers-forwarder, syno-registry]
         steps:
             - name: Check out
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,7 +69,7 @@ jobs:
             - name: Build
               run: pnpm run build:${{ matrix.worker }}
             - name: Deploy (dry run)
-              run: pnpm run deploy:${{ matrix.worker }} ${{ matrix.deploy-args }} --dry-run --no-provision
+              run: pnpm run deploy:${{ matrix.worker }} --prebuilt --mode production --dry-run --no-provision
 
     vlr-drift:
         name: VLR drift (non-blocking)
