@@ -98,10 +98,10 @@ Bot requests set `IS_COMPONENTS_V2` (`flags: 32768`) and explicitly restrict `al
 
 Key behaviors:
 
-- **Polling**: 30 s default interval, 6 h max lifetime → up to 720 iterations per match.
+- **Fast polling**: 30 s default interval, up to 720 iterations per match (six hours of 30 s sleeps). Waiting for a scheduled start can add time.
 - **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Recently passed starts are polled immediately.
-- **Stale detection**: a `live` match still showing as such >24 h after its scheduled start exits with `status: 'stale'`.
-- **Soft fetch**: in-loop fetch failures are swallowed and counted; after 5 consecutive nulls the workflow exits with `status: 'max_poll_overrun'`.
+- **Stale detection**: a fresh `live` response more than 24 hours past its scheduled start ends fast polling. The fetch step saves the stale decision, so a replay after a postponement doesn't re-evaluate an earlier response against the new time. Earlier fetch steps that don't contain the decision can still replay.
+- **Result rechecks**: when fast polling ends because of staleness, the iteration cap, or five consecutive fetch failures, a tracker with a thread checks VLR every 30 minutes for up to 48 more hours. A confirmed result posts and archives normally. If VLR cancels the match or no result arrives by the deadline, the tracker archives the thread without a status tag. It doesn't label an unconfirmed result Completed or Forfeited.
 
 ### VLR.gg quirk
 
