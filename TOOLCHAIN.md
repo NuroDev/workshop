@@ -141,6 +141,14 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 - No patched dependencies currently.
 - If one is needed, run `pnpm patch <pkg>`; pnpm writes the diff to `patches/` and wires it up via `patchedDependencies` in `pnpm-workspace.yaml`.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`, on GitHub-hosted runners with read-only permissions and no secrets. Node comes from `.node-version` and pnpm from `packageManager`. A newer push to a pull request cancels its older run.
+
+- **Verify**: `pnpm install --frozen-lockfile`, then `pnpm check`, `pnpm typecheck`, `pnpm build`, `pnpm test`, and `pnpm -r test:coverage`. The coverage step fails when `@vitest/coverage-v8` drifts from the Vitest version Vite+ bundles.
+- **Deploy dry run (`<worker>`)**: one job per Worker. It runs the Workers Builds build command, then the deploy command with `--dry-run --no-provision`, so `cf` validates the build output without Cloudflare credentials. Keep this matrix in step with the Workers Builds commands above.
+- **VLR drift (non-blocking)**: the live VLR.gg drift test, with `continue-on-error`. The other jobs set `SKIP_VLR_DRIFT=true` so a VLR.gg change can't fail them; set it locally to skip the live checks too.
+
 ## Agent configuration
 
 Root and workspace instructions live in concise `AGENTS.md` files.

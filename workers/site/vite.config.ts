@@ -43,12 +43,12 @@ export default defineConfig({
 			'task:deploy': {
 				cache: false,
 				command: 'cf deploy',
-				dependsOn: ['task:build'],
+				dependsOn: ['task:build', 'task:typecheck'],
 			},
 			'task:deploy:preview': {
 				cache: false,
 				command: 'cf previews deploy',
-				dependsOn: ['task:build'],
+				dependsOn: ['task:build', 'task:typecheck'],
 			},
 			'task:dev': {
 				cache: false,
