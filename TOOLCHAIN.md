@@ -62,8 +62,9 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 
 ## Formatting and linting
 
-- Vite+ bundles `oxfmt@0.70.0` and `oxlint@1.85.0`.
+- Vite+ bundles Oxfmt and Oxlint. Run `pnpm exec vp --version` to see the installed versions.
 - Shared configuration lives in the root `vite.config.ts` under `fmt` and `lint`.
+- Oxfmt formats `.astro` files through the same commands. It uses the site's existing `@astrojs/compiler-rs` dependency and leaves Astro code fences in Markdown out of the opt-in.
 - Existing formatting preferences, ignored fixtures, lint rules, and the custom `rules/plugin.mjs` plugin are preserved.
 - Use `pnpm check`, `pnpm format`, and `pnpm lint`. Type checking remains a separate workspace task so the existing TypeScript compiler and framework checks retain their behavior.
 - See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for the rules.
