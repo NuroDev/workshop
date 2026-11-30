@@ -15,19 +15,17 @@ const iconName = name.startsWith(iconCategoryPrefix)
 	: name;
 
 const iconData = getIconData(icons, iconName);
-const renderData = iconData
-	? iconToSVG(iconData, { height: 'auto' })
-	: null;
+const renderData = iconData ? iconToSVG(iconData, { height: 'auto' }) : null;
 ---
 
 {renderData && (
 	<svg
 		class={className}
-		fill="currentColor"
+		fill='currentColor'
 		height={renderData.attributes.height}
 		set:html={renderData.body}
 		viewBox={renderData.attributes.viewBox}
 		width={renderData.attributes.width}
-		xmlns="http://www.w3.org/2000/svg"
+		xmlns='http://www.w3.org/2000/svg'
 	/>
 )}

@@ -28,24 +28,31 @@ const [posts, archivedPosts] = await Promise.all([
 <Head title={`${SITE_TITLE} ─ posts`} />
 
 <Document>
-	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
+	<main class='mx-auto flex h-full max-w-4xl flex-col space-y-10 px-4 py-16 pb-8 sm:px-6 lg:px-8'>
 		<Hero />
 
-		<div class="grid grid-cols-1 gap-6 z-10">
-			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" />
-			<List class="md:col-span-2 max-h-80 min-h-48 md:min-h-80 scrollbar-hidden" id="archived" items={archivedPosts} title="Archived" />
+		<div class='z-10 grid grid-cols-1 gap-6'>
+			<List
+				class='scrollbar-hidden max-h-80 min-h-48 md:col-span-2 md:min-h-80'
+				id='posts'
+				items={posts}
+				title='Posts'
+			/>
+			<List
+				class='scrollbar-hidden max-h-80 min-h-48 md:col-span-2 md:min-h-80'
+				id='archived'
+				items={archivedPosts}
+				title='Archived'
+			/>
 		</div>
 	</main>
 
-	<Footer class="max-w-4xl">
-		<div class="flex items-center justify-center mt-4 md:block md:order-1 md:mt-0">
+	<Footer class='max-w-4xl'>
+		<div class='mt-4 flex items-center justify-center md:order-1 md:mt-0 md:block'>
 			<a
-				class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md px-3 py-1 text-sm font-semibold text-gray-400 bg-white hover:bg-gray-50 dark:bg-gray-950 dark:hover:bg-gray-900 border border-white hover:border-gray-100 dark:border-gray-900 dark:hover:border-gray-800 hover:text-gray-500 dark:hover:text-gray-400'
-				href='/'
-			>
-				<ArrowLeft
-					class='w-4 h-4 default-transition transform group-hover:-translate-x-1 group-hover:text-gray-500 dark:group-hover:text-gray-400'
-				/>
+				class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md border border-white bg-white px-3 py-1 text-sm font-semibold text-gray-400 hover:border-gray-100 hover:bg-gray-50 hover:text-gray-500 dark:border-gray-900 dark:bg-gray-950 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-gray-400'
+				href='/'>
+				<ArrowLeft class='default-transition h-4 w-4 transform group-hover:-translate-x-1 group-hover:text-gray-500 dark:group-hover:text-gray-400' />
 				<span>Go back</span>
 			</a>
 		</div>
