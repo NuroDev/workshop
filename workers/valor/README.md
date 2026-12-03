@@ -28,8 +28,8 @@ The bot needs View Channel, Send Messages, Send Messages in Threads, Create Publ
 | `pnpm build`      | Bundle the Worker with Vite and the Cloudflare plugin                 |
 | `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
 | `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
-| `pnpm dev`        | Local dev with `pnpm dev` (see below)                                 |
-| `pnpm preview`    | Preview the built Worker locally with `vite preview`                  |
+| `pnpm dev`        | Start the local dev server with `vp dev` (see below)                  |
+| `pnpm preview`    | Preview the built Worker locally with `vp preview`                    |
 | `pnpm test`       | Run vitest once                                                       |
 | `pnpm test:watch` | Run vitest in watch mode                                              |
 | `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
@@ -55,8 +55,8 @@ src/
 │   ├── match-tracker-helpers.ts  # Stale detection, sleep helpers, round counting
 │   └── matches.ts                # Discovery building blocks (fetch / select / dispatch)
 ├── workflows/
-│   ├── match-discovery.ts        # `MatchDiscoveryWorkflow` — hourly cron-triggered discovery
-│   └── match-tracker.ts          # `MatchTrackerWorkflow` — per-match polling state machine
+│   ├── match-discovery.workflow.ts  # `MatchDiscoveryWorkflow` — hourly cron-triggered discovery
+│   └── match-tracker.workflow.ts    # `MatchTrackerWorkflow` — per-match polling state machine
 └── index.ts                      # Workflow class exports + 404 fetch handler
 ```
 
@@ -78,7 +78,7 @@ The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. 
 
 ### Workflow state machine
 
-`MatchTrackerWorkflow` (`src/workflows/match-tracker.ts`) polls a single match through its lifecycle and acts on each transition:
+`MatchTrackerWorkflow` (`src/workflows/match-tracker.workflow.ts`) polls a single match through its lifecycle and acts on each transition:
 
 | Hook            | Fires when                                                              |
 | :-------------- | :---------------------------------------------------------------------- |
@@ -109,6 +109,7 @@ The `data-utc-ts` attribute on match pages is **mislabeled** — it actually con
 
 ## Internal Dependencies
 
+- `@result/fetch` — non-throwing `fetch` for Discord requests
 - `@vlr-gg/parser` — HTML parser for VLR.gg pages
 - `@vlr-gg/vlr-client` — typed HTTP client for VLR.gg endpoints
 
@@ -134,4 +135,4 @@ Before deploying Discord changes, use the bot in a disposable forum channel to v
 
 ## License
 
-[MIT](../../LICENSE)
+MIT

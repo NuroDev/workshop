@@ -41,7 +41,7 @@ This prompts for:
 - **Handle** – The Bluesky username (e.g., `alice.example.com`)
 - **Password** – For logging in from Bluesky apps
 
-The wizard generates cryptographic keys and writes configuration to `.dev.vars` and `cloudflare.config.ts`.
+The wizard generates cryptographic keys and writes secrets to `.dev.vars`. The `@getcirrus/pds` CLI reads and updates public variables in a `wrangler.jsonc`, which this Worker doesn't have because it is configured through `cloudflare.config.ts`. Keep the public variables below in `cloudflare.config.ts` by hand.
 
 ### 3. Run locally
 
@@ -150,12 +150,13 @@ Add `--dev` to target your local development server instead of production.
 
 ### Public Variables (cloudflare.config.ts)
 
-| Variable             | Description                             |
-| -------------------- | --------------------------------------- |
-| `PDS_HOSTNAME`       | Public hostname (e.g., pds.example.com) |
-| `DID`                | Account DID                             |
-| `HANDLE`             | Account handle                          |
-| `SIGNING_KEY_PUBLIC` | Public key for DID document             |
+| Variable             | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `PDS_HOSTNAME`       | Public hostname (e.g., pds.example.com)                         |
+| `DID`                | Account DID                                                     |
+| `HANDLE`             | Account handle                                                  |
+| `SIGNING_KEY_PUBLIC` | Public key for DID document                                     |
+| `DATA_LOCATION`      | Durable Object placement; never change it after the PDS is live |
 
 ### Secrets (.dev.vars or Cloudflare)
 
@@ -191,10 +192,13 @@ dig TXT _atproto.alice.example.com
 ## Project Structure
 
 ```
+├── guides/               # Operator runbooks
 ├── src/
 │   └── index.ts          # Worker entry point (re-exports PDS)
 ├── cloudflare.config.ts  # Cloudflare Worker configuration
+├── vite.config.ts        # Vite+ tasks and the Cloudflare Vite plugin
 ├── .dev.vars             # Local secrets (not committed)
+├── .env.example          # Names of the local secrets
 └── package.json
 ```
 
