@@ -4,8 +4,8 @@ The tools that build, check, test, and deploy the workshop monorepo.
 
 ## Package manager: pnpm
 
-- **Version**: `pnpm@12.9.1` (pinned via `packageManager` in root `package.json`; provisioned by Corepack)
-- **Version management**: `pmOnFail: ignore` leaves the exact-version switch to Corepack and avoids a second package-manager bootstrap document in `pnpm-lock.yaml`
+- **Version**: pinned by `packageManager` in the root `package.json`. Locally, use any pnpm installer that honours that field, such as Corepack (install it separately, because Node.js 26 doesn't bundle it); CI reads the same field through `pnpm/action-setup`.
+- **Version management**: `pmOnFail: ignore` leaves the exact-version switch to the pnpm installer (such as Corepack) and avoids a second package-manager bootstrap document in `pnpm-lock.yaml`
 - **Lockfile**: `pnpm-lock.yaml`
 - **Workspaces**: defined in `pnpm-workspace.yaml` under `packages`
 - **Dependency catalog**: shared versions live in the `catalog` block of `pnpm-workspace.yaml`; workspaces reference them with `"hono": "catalog:"`
@@ -14,17 +14,17 @@ The tools that build, check, test, and deploy the workshop monorepo.
 - **Build scripts**: pnpm blocks dependency lifecycle scripts by default. Allowed ones are listed in the `allowBuilds` map of `pnpm-workspace.yaml` (`esbuild`, `msw`, `sharp`, `workerd`).
 - **Supply-chain settings** (in `pnpm-workspace.yaml`; pnpm reads only auth/registry settings from `.npmrc`):
     - `minimumReleaseAge: 1440`: a 1-day cooldown; the lockfile won't resolve package versions younger than this. Expect dep bumps to lag the absolute latest.
+    - `minimumReleaseAgeExclude`: packages exempt from the cooldown, mostly the Vite+, Vitest, Astro, and Cloudflare toolchain packages that move together.
     - `blockExoticSubdeps: true`: transitive deps may not use exotic specifiers (`git:`, tarball URLs); only direct deps can.
 
 Run any script with `pnpm <script>`.
 
 ## Unified toolchain: Vite+
 
-- **Version**: `vite-plus@1.0.0`, pinned in the root pnpm catalog and referenced with `catalog:` in every workspace.
+- **Version**: `vite-plus` is pinned to an exact version in the root pnpm catalog and referenced with `catalog:` in every workspace. Run `pnpm exec vp --version` to see it and the versions of the tools it bundles.
 - **Config**: root `vite.config.ts` owns shared `fmt`, `lint`, root test projects, and repository tasks. Workspace `vite.config.ts` files own their `run.tasks`, Vite plugins, Pack settings, and package tests.
 - **Commands**: existing `pnpm <script>` entrypoints delegate to `vp run`. Workspace tasks use `task:` names so scripts can delegate without conflicting with task names. Root-only tasks use `repo:` names.
-- **Dependency resolution**: `vite` resolves to `npm:@voidzero-dev/vite-plus-core@1.0.0` from the default catalog. Root `vite@*` and `vitest@*` overrides keep integrations on the bundled versions. Vite peer ranges accept the core alias's version.
-- **Supply-chain settings**: the requested Vite+ release and its core alias are exempt from the release-age cooldown; other packages retain the existing policy.
+- **Dependency resolution**: the default catalog aliases `vite` to `@voidzero-dev/vite-plus-core`. Root `vite@*` and `vitest@*` overrides keep integrations on the catalog versions, and `peerDependencyRules.allowAny` accepts the alias for packages that peer-depend on `vite`.
 - **Cache**: `node_modules/.vite/task-cache` at the workspace root, already ignored with `node_modules/`. Clear it with `pnpm exec vp cache clean`.
 
 ### Run tasks
@@ -34,8 +34,9 @@ Run any script with `pnpm <script>`.
 | `task:build`                         | yes      | Workspace dependency builds                            | `vp build`, `vp pack`, or `astro build`           |
 | `task:cf-typegen`                    | no       | None                                                   | `cf workers types`                                |
 | `repo:check`                         | yes      | None                                                   | `vp check`, preserving formatting and lint checks |
-| `task:deploy`, `task:deploy:preview` | no       | Build and available type checks                        | `cf deploy`, `cf previews deploy`                 |
+| `task:deploy`, `task:deploy:preview` | no       | The Worker's build and type check                      | `cf deploy`, `cf previews deploy`                 |
 | `task:dev`                           | no       | Workspace dependency builds                            | Vite+, Pack watch mode, or Astro                  |
+| `task:preview`                       | no       | Workspace dependency builds                            | `vp preview` or `astro preview`                   |
 | `repo:format`, `repo:lint`           | no       | None                                                   | `vp fmt`, `vp lint --fix`                         |
 | `repo:test`                          | no       | None                                                   | `vp test run` across all JavaScript test projects |
 | `task:test` and test variants        | selected | None                                                   | Vite+ tests                                       |
@@ -51,9 +52,9 @@ pnpm exec vp run --filter '@vlr-gg/*' task:test
 
 ## TypeScript
 
-Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro check` currently rejects TypeScript 7. Other workspaces retain TypeScript 7.
+Astro workspaces use TypeScript 6 from `catalog:astro` because `astro check` currently rejects TypeScript 7. Other workspaces use TypeScript 7.
 
-- **Version**: `typescript@^7.0.2`
+- **Version**: `typescript` in the root catalog
 - **Native compiler**: TypeScript 7's `tsc` is the Go-ported native compiler (formerly the separate `@typescript/native-preview` package and `tsgo` binary, now merged into the mainline `typescript` package)
 - **Base config**: root `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`, `target: ESNext`, `noEmit`, `allowImportingTsExtensions`. Typecheck tasks pass `--noEmit`; Vite+ emits build artifacts and declarations
 - **Reset types**: `@total-typescript/ts-reset` is loaded via `compilerOptions.types`
@@ -71,7 +72,7 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 
 ## Tests: Vite+ Test
 
-- Vite+ bundles `vitest@5.0.1`; `@vitest/coverage-v8` is pinned to the same version, following the [Vitest ecosystem migration rules](https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages).
+- Vite+ bundles its own Vitest (`pnpm exec vp --version` shows the version). The catalog pins `vitest` and `@vitest/coverage-v8` to that exact version, following the [Vitest ecosystem migration rules](https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages); bump them together with `vite-plus`.
 - Test code imports `vite-plus/test`. Test tasks have no build dependencies and consume workspace libraries through their built package exports. Run `pnpm build` before `pnpm test`, locally and in CI.
 - Cloudflare integrations retain a direct `vitest` dependency to satisfy their peer requirements.
 - The root `test.projects` includes every JavaScript workspace with tests, including Result Fetch and CF Careers Forwarder.
@@ -81,19 +82,19 @@ Astro workspaces use `typescript@6.0.3` from `catalog:astro` because `astro chec
 
 ## Libraries: Vite+ Pack
 
-- `vp pack` uses Vite+'s bundled tsdown 0.23.
+- `vp pack` uses Vite+'s bundled tsdown.
 - Each shared package defines its settings in the `pack` block of `vite.config.ts`.
 - ESM entrypoints, declarations, and `cloudflare:workers` externals are preserved.
 - Library watch tasks use `vp pack --watch --no-clean`.
-- Node `^26.13.0` is required locally. `.node-version` pins `26`, which Cloudflare Workers Builds reads to pick its Node version.
+- Node.js must satisfy `engines.node` in the root `package.json`. `.node-version` pins the major version, which Cloudflare Workers Builds and CI read to pick their Node.js version.
 
 ## Cloudflare CLI: `cf`
 
-- **Version**: `cf@^1.0.0-beta.12` (catalog)
+- **Version**: `cf` in the root catalog
 - **Config format**: `cloudflare.config.ts` per Worker
 - **Generated types**: `.cloudflare/types/index.d.ts` via `pnpm cf-typegen`
-- **Local secrets**: `.env` (templated by `.env.example`)
-- **Deploy**: per-worker via `pnpm --filter @workers/<name> deploy` (root scripts: `deploy:<worker>`)
+- **Local secrets**: the Cloudflare Vite plugin reads a Worker's `.dev.vars` when it exists and its `.env` files otherwise. Both are gitignored; a tracked `.env.example` lists the names where a Worker has one. Production secrets are set with `cf workers secrets update <NAME>`.
+- **Deploy**: root scripts `pnpm deploy:<worker>` and `pnpm preview:<worker>`, which run the Worker's `task:deploy` and `task:deploy:preview`
 
 `cf deploy` and `cf previews deploy` build automatically, and the current CLI delegates Vite projects to `vite build` rather than `vp build`. Use the preceding workspace build instead by configuring Workers Builds commands like this (replace `pds` with the Worker name):
 
@@ -107,35 +108,32 @@ Set the build variable `CLOUDFLARE_PREVIEW_BUILD=true` on the **preview trigger 
 
 ## Vite plugin: `@cloudflare/vite-plugin`
 
-- **Version**: `beta` (catalog)
+- **Version**: `@cloudflare/vite-plugin` in the root catalog
 - Bundles Workers with Vite, directly or through their framework integration
 
 ## Tailwind
 
-- **Version**: `tailwindcss@^4.3.3` + `@tailwindcss/vite@^4.3.3` (catalog)
+- **Version**: Tailwind CSS 4: `tailwindcss` and `@tailwindcss/vite` in the root catalog
 - v4-style config (CSS-first); used by Workers with frontend assets
 
 ## Astro
 
 Astro and its framework dependencies use the `astro` named catalog (`catalog:astro`). Vite shares the default catalog with the rest of the workspace.
 
-- **Version**: `astro@^7.1.3`
-- **Cloudflare adapter**: `@astrojs/cloudflare@^14.1.4`
-- **Type checker**: `@astrojs/check@^0.9.9`
-- **Compiler**: `@astrojs/compiler-rs@^0.3.1`
-- **TypeScript checker**: `typescript@6.0.3` for Astro check compatibility.
-- **Vite**: `npm:@voidzero-dev/vite-plus-core@1.0.0`, shared with the Vite+ toolchain
+- **Packages**: `astro`, the `@astrojs/cloudflare` adapter, the `@astrojs/check` type checker, and the `@astrojs/compiler-rs` compiler. `astro` and `@astrojs/cloudflare` track the `beta` dist-tag; `pnpm-lock.yaml` records the resolved versions.
+- **TypeScript checker**: TypeScript 6, pinned exactly in `catalog:astro`, for Astro check compatibility.
+- **Vite**: the default catalog's `vite` alias, shared with the Vite+ toolchain
 - Used by `workers/site`
 
 ## className utilities
 
 Used by Workers shipping a frontend to compose Tailwind class strings.
 
-- `cnfast@^0.0.8` (catalog): zero-dependency `cn` helper that replaces the former `clsx` + `tailwind-merge` pairing with byte-identical Tailwind-merge output. Imported directly from `cnfast` at each call site.
+- `cnfast` (catalog): zero-dependency `cn` helper that replaces the former `clsx` + `tailwind-merge` pairing with byte-identical Tailwind-merge output. Imported directly from `cnfast` at each call site.
 
 ## Version bumping
 
-- `bumpp@^11.0.1` (catalog) for tagging package releases
+- `bumpp` (catalog) for tagging package releases. No workspace depends on it yet.
 
 ## Patches
 
