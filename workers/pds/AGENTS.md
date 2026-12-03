@@ -4,8 +4,8 @@
 - Never change `DATA_LOCATION` after the PDS is live because it pins Durable Object placement.
 - Keep secrets out of source and use `.dev.vars` locally or `cf workers secrets update` in production.
 - Preserve the Vite alias for `pino`.
-- Run operator workflows through `pnpm --filter @workers/pds pds -- <command>` and follow the repository runbooks.
-- Run `pnpm --filter @workers/pds build` after changes and `pnpm --filter @workers/pds types` after binding changes.
+- Run operator workflows through `pnpm --filter @workers/pds pds -- <command>` and follow the runbooks in `guides/`.
+- Run `pnpm --filter @workers/pds build` after changes and `pnpm --filter @workers/pds cf-typegen` after binding changes.
 
 ## Cloudflare build watch paths
 
