@@ -2,7 +2,7 @@
 
 # nuro.dev
 
-Personal portfolio and blog built with [Astro 6](https://astro.build), [Preact](https://preactjs.com), and [TailwindCSS v4](https://tailwindcss.com), deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
+Personal portfolio and blog built with [Astro](https://astro.build), [Preact](https://preactjs.com), and [TailwindCSS v4](https://tailwindcss.com), deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
 
 ## Setup
 
@@ -10,14 +10,17 @@ Personal portfolio and blog built with [Astro 6](https://astro.build), [Preact](
 pnpm install
 ```
 
+The `Dora` Durable Object needs a Discord bot token. Put `DORA_DISCORD_BOT_TOKEN` in a local `.dev.vars` or `.env` for development, and set it with `cf workers secrets update DORA_DISCORD_BOT_TOKEN` for production.
+
 ## Commands
 
 | Command           | Action                                                   |
 | :---------------- | :------------------------------------------------------- |
 | `pnpm dev`        | Start Astro dev server at `localhost:4321`               |
-| `pnpm build`      | Build production site to `./dist/`                       |
+| `pnpm build`      | Build the production site into `.cloudflare/output/`     |
 | `pnpm preview`    | Preview the production build locally                     |
 | `pnpm deploy`     | Deploy to Cloudflare Workers via cf CLI                  |
+| `pnpm test`       | Run the Node unit tests                                  |
 | `pnpm typecheck`  | Type-check Astro files                                   |
 | `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from cf config |
 
@@ -35,15 +38,18 @@ src/
 │   ├── posts/           # Blog posts (MDX/MD)
 │   └── social-links/    # Social link entries (JSON)
 ├── durable-objects/
-│   └── universe.ts      # WebSocket Durable Object for meteor animations
-├── hooks/               # Preact hooks (universe, waid)
+│   ├── dora.do.ts       # Discord presence Durable Object
+│   └── universe.do.ts   # WebSocket Durable Object for meteor animations
+├── hooks/               # Preact hooks (Dora presence, universe)
 ├── layouts/
 ├── pages/
 │   ├── posts/           # Blog post pages + OG images
 │   ├── index.astro      # Homepage
 │   ├── 404.astro        # Not found page
 │   ├── og.png.ts        # Homepage OG image endpoint
+│   ├── presence.ts      # WebSocket proxy to Dora DO
 │   ├── rss.xml.ts       # RSS feed
+│   ├── site.webmanifest.ts # Web app manifest
 │   └── universe.ts      # WebSocket proxy to Universe DO
 ├── styles/
 ├── types/
@@ -54,7 +60,11 @@ src/
 
 ## Architecture
 
-The site is **statically prerendered** by default. Server-rendered endpoints (like the `/universe` WebSocket proxy) opt out with `export const prerender = false`.
+The site is **statically prerendered** by default. Server-rendered endpoints (like the `/presence` and `/universe` WebSocket proxies) opt out with `export const prerender = false`.
+
+### Dora Durable Object
+
+`Dora` extends `DoraListener` from [`@discord/listener`](../../packages/@discord/listener/README.md). It holds a Discord Gateway connection with the bot token and streams presence updates to clients that connect to `/presence` through the `useDora` hook.
 
 ### Universe Durable Object
 

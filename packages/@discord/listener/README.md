@@ -16,7 +16,7 @@ Extend the `DoraListener` class in your Cloudflare Worker's Durable Object:
 import { DoraListener } from '@discord/listener';
 
 export class MyPresenceListener extends DoraListener<Env> {
-	this.token = env.DISCORD_BOT_TOKEN;
+	override token = this.env.DISCORD_BOT_TOKEN;
 }
 ```
 

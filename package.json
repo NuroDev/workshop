@@ -24,8 +24,7 @@
 		"preview:syno-registry": "vp run @workers/syno-registry#task:deploy:preview",
 		"preview:valor": "vp run @workers/valor#task:deploy:preview",
 		"test": "vp run repo:test",
-		"typecheck": "vp run -r task:typecheck",
-		"valorant:matches": "pnpm --filter '@scripts/valorant-matches' start"
+		"typecheck": "vp run -r task:typecheck"
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "^0.6.1",
