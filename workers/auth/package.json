@@ -1,0 +1,41 @@
+{
+	"name": "@workers/auth",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"db:generate": "auth generate --config auth.config.ts --output migrations/0000_init.sql --yes",
+		"db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"test": "vp run task:test",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@better-auth/oauth-provider": "catalog:",
+		"@better-auth/passkey": "catalog:",
+		"better-auth": "catalog:",
+		"hono": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "catalog:",
+		"@cloudflare/vitest-plugin": "catalog:",
+		"@types/node": "catalog:",
+		"auth": "catalog:",
+		"cf": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vite-plus": "catalog:",
+		"vitest": "catalog:"
+	}
+}

@@ -1,0 +1,18 @@
+# Overlay for the conformance suite's docker-compose-prebuilt.yml. Adds a TLS
+# proxy for the Worker's dev server at https://auth.localhost and keeps MongoDB
+# in a named volume, because bind mounts fail to fsync on Docker Desktop.
+services:
+    mongodb:
+        volumes:
+            - mongo-data:/data/db
+    op:
+        image: caddy:2
+        networks:
+            default:
+                aliases:
+                    - auth.localhost
+        volumes:
+            - ${AUTH_CONFORMANCE_DIR:-../workshop/workers/auth/conformance}/Caddyfile:/etc/caddy/Caddyfile:ro
+
+volumes:
+    mongo-data:

@@ -1,0 +1,8 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"moduleResolution": "bundler",
+		"types": ["@types/node", "vite/client", "@cloudflare/vitest-plugin/types"]
+	},
+	"include": ["./**/*.ts", "../.cloudflare/types/index.d.ts"]
+}

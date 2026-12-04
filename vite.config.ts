@@ -193,6 +193,7 @@ export default defineConfig({
 			'packages/@vlr-gg/parser',
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',
+			'workers/auth',
 			'workers/cf-careers-forwarder',
 			'workers/site',
 			'workers/syno-registry',

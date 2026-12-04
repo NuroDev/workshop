@@ -1,0 +1,9 @@
+{
+	local_certs
+	skip_install_trust
+}
+
+auth.localhost {
+	tls internal
+	reverse_proxy host.docker.internal:5173
+}
