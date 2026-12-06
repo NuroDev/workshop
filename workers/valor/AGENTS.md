@@ -5,7 +5,7 @@
 - Keep Workflow step IDs unique per polling iteration.
 - Treat VLR's `data-utc-ts` as US Eastern time and propagate parser/client `Result` errors into Workflow retries.
 - Use `#/`-prefixed package imports with file extensions, such as `#/utils/matches.ts`, within the workspace, including tests.
-- Keep `DISCORD_BOT_TOKEN` and `DISCORD_CHANNEL_ID` in Cloudflare secrets. The channel must be a forum: each match posts into its own thread, created by the first post and reused through the thread id in the hook step's cached result. Thread tags are resolved by name from the forum's `available_tags`, so a tag missing from the forum is skipped.
+- Keep `DISCORD_BOT_TOKEN` and `DISCORD_CHANNEL_ID` in Cloudflare secrets. The channel must be a forum. Each match posts into its own thread, created by the first post and reused through the thread id in the hook step's cached result. Thread tags are resolved by name from the forum's `available_tags`, so a tag missing from the forum is skipped.
 - Run `pnpm --filter @workers/valor typecheck` and `test` after changes.
 
 ## Cloudflare build watch paths

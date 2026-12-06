@@ -70,8 +70,8 @@ describe('isBirthday', () => {
 		});
 
 		it('does not fall back to March 1 in a non-leap year', () => {
-			// new Date(2026, 2, 1) is March 1 (month index 2). Note: constructing
-			// new Date(2026, 1, 29) would roll over to March 1, which is precisely
+			// new Date(2026, 2, 1) is March 1 (month index 2). Constructing
+			// new Date(2026, 1, 29) would roll over to March 1, which is
 			// why a Feb-29 birthday cannot match in a non-leap year.
 			expect(isBirthday(new Date(2026, 2, 1), LEAP_DAY)).toBe(false);
 		});
@@ -80,7 +80,7 @@ describe('isBirthday', () => {
 
 describe('BIRTHDAY constant', () => {
 	// Intentionally does NOT assert the exact placeholder value, so setting the
-	// real date later does not break this suite. Only shape/range invariants.
+	// real date later does not break this suite. It checks only shape/range invariants.
 	it('has an integer month within 1-12', () => {
 		expect(Number.isInteger(BIRTHDAY.month)).toBe(true);
 		expect(BIRTHDAY.month).toBeGreaterThanOrEqual(1);

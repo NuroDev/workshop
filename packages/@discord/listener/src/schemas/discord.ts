@@ -78,7 +78,7 @@ export const ActivitySchema = {
 };
 
 const DispatchGuildCreateSchema = z.object({
-	// Note: There is a LOT more data available here but we don't need most of it right now.
+	// Discord sends many more fields here, but most are not needed right now.
 	d: z.object({
 		id: z.string(),
 	}),
@@ -88,7 +88,7 @@ const DispatchGuildCreateSchema = z.object({
 });
 
 const DispatchGuildUpdateSchema = z.object({
-	// Note: There is a LOT more data available here but we don't need most of it right now.
+	// Discord sends many more fields here, but most are not needed right now.
 	d: z.object({
 		user: z.object({
 			avatar: z.string().nullable(),
@@ -127,7 +127,7 @@ export const DispatchPresenceUpdateSchema = z.object({
 });
 
 const DispatchReadySchema = z.object({
-	// Note: There is a LOT more data available here but we don't need most of it right now.
+	// Discord sends many more fields here, but most are not needed right now.
 	d: z.object({
 		_trace: z.array(z.string()),
 		resume_gateway_url: z.url(),

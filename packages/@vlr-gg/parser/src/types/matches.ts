@@ -19,12 +19,12 @@ export interface ParsedMatchesTeam {
  */
 export interface ParsedMatchesItem {
 	/**
-	 * Event display name (e.g. `"VCT 2026: Pacific Kickoff"`),
+	 * Event display name (for example, `"VCT 2026: Pacific Kickoff"`),
 	 * or `null` if no event label is present.
 	 */
 	eventName: string | null;
 	/**
-	 * Event series/phase label (e.g. `"Regular Phase\u2013Week 3"`),
+	 * Event series/phase label (for example, `"Regular Phase\u2013Week 3"`),
 	 * or `null` if no series label is present.
 	 */
 	eventSeries: string | null;
@@ -33,7 +33,7 @@ export interface ParsedMatchesItem {
 	 */
 	id: number;
 	/**
-	 * URL slug identifying the match (e.g. `"team-a-vs-team-b"`)
+	 * URL slug identifying the match (for example, `"team-a-vs-team-b"`)
 	 */
 	slug: string;
 	/**
