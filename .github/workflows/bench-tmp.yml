@@ -34,15 +34,14 @@ jobs:
                     e=$(date +%s.%N)
                     echo "RESULT $label $(echo "$e - $s" | bc) | $(grep -E 'Duration' /tmp/out | tail -1 | sed 's/\x1b\[[0-9;]*m//g')"
                   }
+                  pnpm test > /dev/null 2>&1
                   for i in 1 2 3; do
-                    clean; bench cold-mw10 pnpm test
-                    bench warm-mw10 pnpm test
-                    clean; bench cold-mw2 pnpm exec vp test run --maxWorkers=2
                     bench warm-mw2 pnpm exec vp test run --maxWorkers=2
-                    clean; bench cold-mw4 pnpm exec vp test run --maxWorkers=4
-                    bench warm-mw4 pnpm exec vp test run --maxWorkers=4
-                    clean; bench cold-pkgcov pnpm -r test:coverage
-                    bench warm-pkgcov pnpm -r test:coverage
-                    bench warm-pkgcov-ws1 pnpm -r --workspace-concurrency=1 test:coverage
+                    bench warm-mw2-noiso pnpm exec vp test run --maxWorkers=2 --isolate=false
+                    bench warm-mw2-rootcov pnpm exec vp test run --maxWorkers=2 --coverage
+                    bench pkgcov-nocache pnpm -r --filter './packages/**' exec vp test run --coverage
+                    for p in @discord/listener @result/fetch @vlr-gg/parser @vlr-gg/vlr-client @workers/utils @workers/cf-careers-forwarder site @workers/syno-registry @workers/valor; do
+                      bench "proj-$p" pnpm exec vp test run --maxWorkers=2 --project "$p"
+                    done
                   done
-                  grep -c . /dev/null || true
+                  tail -30 /tmp/out
