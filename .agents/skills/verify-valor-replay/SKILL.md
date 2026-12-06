@@ -11,14 +11,15 @@ The check drives the real `MatchTrackerWorkflow.run()` through a simulated engin
 
 ## Promises checked
 
-For every scenario (on time, 20 minutes early, 40 minutes late, live at dispatch, forfeited), with no faults, then with an eviction at each step boundary, then with each Discord write failing once:
+For every scenario (on time, 20 minutes early, 40 minutes late, live at dispatch, forfeited), with no faults, then with an eviction at each step boundary, then with each Discord write failing once before Discord applies it, then with each Discord write failing once after Discord applies it:
 
 - One forum thread per match.
 - One `@here` ping if the match went live, none otherwise, within 6 minutes of going live.
 - One "Map N Complete" post per mid-series map, and one "Match Complete" or "Match Forfeited" post.
 - The thread ends archived with the Completed or Forfeited tag.
 - No more than 3 VLR.gg page loads in any one minute, and fewer than 400 durable steps.
-- Each replay reaches the same step names in the same order, no step name repeats within one execution, and every step result survives a JSON round trip.
+- Each replay reaches the same step names in the same order.
+- No step name repeats within one execution, and every step result survives a JSON round trip. These two are house rules. Cloudflare allows a repeated step name and persists any structured-cloneable value.
 
 ## Run it
 
@@ -32,7 +33,7 @@ It also runs in `pnpm test`. To show that it still catches every historic bug, r
 .agents/skills/verify-valor-replay/prove-mutants.sh
 ```
 
-Each patch in `mutants/` puts back one bug that shipped, named by the commit that fixed it where there is one. The script fails if the model passes with any of them applied, or if a patch no longer applies. When an intended change makes a patch stale, recreate it so it puts back the same bug in the new code.
+Each patch in `mutants/` puts back one historic bug, named by the commit that fixed it where there is one. `step-id-reused-across-polls` breaks the house rule against repeated step names instead. The script first runs the model on the unmodified source and stops if it fails. It then fails if the model passes with any patch applied, fails without an `AssertionError` or `ReplayViolation`, or a patch no longer applies. When an intended change makes a patch stale, recreate it so it puts back the same bug in the new code. Logs go to a new temporary directory, and the source is restored on exit.
 
 ## Read a failure
 
@@ -50,7 +51,7 @@ thread 1 tags=[3,4] archived=false
 
 Each line under a thread is one message, labelled by its footer status. `@here` marks the ping.
 
-`T+0.3m` is minutes after the scheduled start. "Discord write 7" means the seventh POST or PATCH answered 503 and changed nothing. "evicted at boundary 12" means the instance was killed before its twelfth new step and replayed.
+`T+0.3m` is minutes after the scheduled start. "Discord write 7 failing once" means the seventh POST or PATCH answered 503 and changed nothing. "Discord write 7 landing, then answering 503" means Discord applied the seventh write and then answered 503, so the bot cannot tell that it landed. "evicted at boundary 12" means the instance was killed before its twelfth new step and replayed.
 
 A real bug breaks a promise a forum reader would notice. A modelling error looks like a promise that no reader would hold, or an `Unsupported duration` or `Dynamic retry delays` error from the engine. Fix those in `__tests__/replay/engine.ts`, not in the workflow.
 
@@ -58,7 +59,8 @@ A real bug breaks a promise a forum reader would notice. A modelling error looks
 
 ## Scope and assumptions
 
-- A failed Discord write is modelled as 503 with no effect. A write that succeeds but loses its response would make any step retry post twice. That is inherent to at-least-once steps and is not checked.
+- A failed Discord write answers 503, either before or after Discord applies it. The second case is the one where a retried POST can post twice.
+- Evictions happen only before a step body runs. An eviction after Discord applied a write but before the step result persisted has the same effect as a write that lands and answers 503.
 - Forum tag lookups (GET) never fail. When they do, the code omits tags on purpose.
 - VLR.gg never fails. Scenarios use fixed two-map timelines.
 - Each sleep always ends the execution, and each executed step takes 1 second. A step that exhausts its retries keeps its error on replay. Defaults follow Cloudflare's documented step config: 5 retries, 10 seconds, exponential.

@@ -138,8 +138,8 @@ const MAX_TRACKER_SEEDS = 3;
  * Dispatches a tracking workflow per target, skipping any match that already
  * has a live or finished tracker and re-seeding dead ones.
  *
- * A `MatchTrackerWorkflow` runs for up to 6h, so a match still live across an
- * hourly discovery boundary is re-selected with the same `match-<id>`. Since
+ * A match still live across hourly discovery runs can be re-selected with
+ * the same `match-<id>`. Since
  * `createBatch` rejects the entire batch on a duplicate id, each target's
  * instance id is resolved first: already-tracked targets are filtered out,
  * and a tracker that died mid-match (errored/terminated) is re-seeded under

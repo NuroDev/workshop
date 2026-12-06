@@ -32,7 +32,7 @@ export async function isOnline(): Promise<boolean> {
 /**
  * Fetches full HTML from a VLR.gg page.
  *
- * @param urlPath - The path to fetch (e.g. `/matches/results`).
+ * @param urlPath - The path to fetch (for example, `/matches/results`).
  *
  * @returns A {@link Result} containing the HTML string on success,
  *   or a {@link FetchError} if the request fails or returns a non-OK status.
@@ -53,7 +53,7 @@ export async function fetchPage(urlPath: string): Promise<Result<string, FetchEr
  * @param html - The raw HTML string to check.
  * @param expectations - The selector expectations to validate against.
  *
- * @returns An array of failures — empty means all checks passed.
+ * @returns An array of failures. An empty array means all checks passed.
  */
 export function assertSelectorsPresent(
 	html: string,

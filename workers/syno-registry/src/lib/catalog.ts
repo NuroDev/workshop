@@ -19,15 +19,15 @@ const PACKAGE_INFO = {
 	package: 'Tailscale',
 } as const;
 
-/** `tailscale-x86_64-1.104.7-700104007-dsm7.spk` -> `1.104.7`, `700104007`. */
+/** Parses `tailscale-x86_64-1.104.7-700104007-dsm7.spk` into `1.104.7` and `700104007`. */
 const FILENAME_VERSION = /-(\d+(?:\.\d+)+)-(\d+)-dsm/;
 
 /**
  * One entry of a Package Center catalog. Field names are the protocol's, so
  * they stay snake_case.
  *
- * `md5` and `size` are optional only as a fallback: when hashing the SPK
- * fails, an entry without them still installs, it just is not verified.
+ * `md5` and `size` are optional only as a fallback. When hashing the SPK
+ * fails, an entry without them still installs but is not verified.
  */
 export interface CatalogEntry {
 	desc: string;

@@ -38,7 +38,7 @@ beforeAll(async () => {
 		'verify',
 	])) as CryptoKeyPair;
 	const raw = await crypto.subtle.exportKey('raw', keyPair.publicKey);
-	// The generated `Env` types vars as their `""` literal — cast to override.
+	// The generated `Env` types vars as their `""` literal, so cast to override.
 	testEnv = { ...env, DISCORD_PUBLIC_KEY: bytesToHex(new Uint8Array(raw)) } as Env;
 });
 
