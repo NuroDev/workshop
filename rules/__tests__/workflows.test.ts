@@ -21,7 +21,9 @@ export class Tracker extends WorkflowEntrypoint<Env> {
 `;
 
 const replayed = (call: string): RegExp =>
-	new RegExp(`^\`${call.replaceAll(/[().]/g, '\\$&')}\` outside \`step\\.do\``);
+	new RegExp(
+		`^\`${call.replaceAll(/[().]/g, String.raw`\$&`)}\` outside \`step\\.do\``,
+	);
 
 tester.run('workflows/deterministic-replay', plugin.rules['deterministic-replay'], {
 	invalid: [
