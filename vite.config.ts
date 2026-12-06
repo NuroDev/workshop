@@ -1,5 +1,3 @@
-import { availableParallelism } from 'node:os';
-
 import { defineConfig } from 'vite-plus';
 
 import skillsLock from './skills-lock.json';
@@ -53,6 +51,7 @@ export default defineConfig({
 		ignorePatterns: installedSkillPaths,
 		jsPlugins: [
 			'./rules/plugin.mjs',
+			'./rules/workflows.mjs',
 			{
 				name: 'vite-plus',
 				specifier: 'vite-plus/oxlint-plugin',
@@ -165,6 +164,7 @@ export default defineConfig({
 			'unicorn/prefer-node-protocol': 'error',
 			'unicorn/switch-case-braces': 'error',
 			'vite-plus/prefer-vite-plus-imports': 'error',
+			'workflows/deterministic-replay': 'error',
 		},
 	},
 	run: {
@@ -187,15 +187,15 @@ export default defineConfig({
 		},
 	},
 	test: {
-		// Keep forked workers below Node's shared output-stream listener limit,
-		// and no more than the machine has cores.
-		maxWorkers: Math.min(10, availableParallelism()),
+		// Keep forked workers below Node's shared output-stream listener limit.
+		maxWorkers: 10,
 		projects: [
 			'packages/@discord/listener',
 			'packages/@result/fetch',
 			'packages/@vlr-gg/parser',
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',
+			'rules',
 			'workers/cf-careers-forwarder',
 			'workers/site',
 			'workers/syno-registry',
