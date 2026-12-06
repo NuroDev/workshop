@@ -1,13 +1,22 @@
 diff --git a/workers/valor/src/utils/discord.ts b/workers/valor/src/utils/discord.ts
-index b760fd5e..956908bb 100644
+index 66842080..dc40adc8 100644
 --- a/workers/valor/src/utils/discord.ts
 +++ b/workers/valor/src/utils/discord.ts
-@@ -409,7 +409,8 @@ async function discordRequest<T>(
- 			HttpError: (e) => `Discord ${label} failed: ${e.status} ${e.statusText}`,
- 			NetworkError: (e) => `Discord ${label} request failed: ${e.message}`,
- 		});
--		throw new Error(error);
-+		console.error(error);
+@@ -424,7 +424,7 @@ async function discordRequest<T>(
+ 		method,
+ 	});
+ 	if (result.isErr()) {
+-		throw matchError(result.error, {
++		console.error(matchError(result.error, {
+ 			HttpError: (e) => {
+ 				const message = `Discord ${label} failed: ${e.status} ${e.statusText}`;
+ 				// Other 4xx answers are permanent, such as a deleted message or a
+@@ -435,7 +435,8 @@ async function discordRequest<T>(
+ 			},
+ 			NetworkError: (e) =>
+ 				new Error(`Discord ${label} request failed: ${e.message}`),
+-		});
++		}));
 +		return null as T;
  	}
  	return result.value.json<T>();

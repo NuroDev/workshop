@@ -1,24 +1,26 @@
 diff --git a/workers/valor/src/workflows/match-tracker.workflow.ts b/workers/valor/src/workflows/match-tracker.workflow.ts
-index e45e23a8..af334afc 100644
+index 0cb9a0b6..0d4a4418 100644
 --- a/workers/valor/src/workflows/match-tracker.workflow.ts
 +++ b/workers/valor/src/workflows/match-tracker.workflow.ts
-@@ -494,17 +494,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
+@@ -545,18 +545,11 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
  	 * the thread, so it is dropped and the scoreboard is not edited.
  	 */
  	private async _onStart({ match, state, step, stepId }: HookOptions): Promise<void> {
 -		const post: CachedPost = await this._notify(
 -			step,
 -			`hook-start-${stepId}`,
--			async () => {
+-			async (idempotencyKey) => {
 -				console.debug(`${this._tag} Match started`);
 -				return sendDiscordMessage(buildMatchStartMessage(match), {
 -					...this._threadTarget(match, state),
+-					idempotencyKey,
 -					pingHere: true,
 -				});
 -			},
 -		);
 +		const post: CachedPost = await sendDiscordMessage(buildMatchStartMessage(match), {
 +			...this._threadTarget(match, state),
++			idempotencyKey: `${this.instanceId}/hook-start-${stepId}`,
 +			pingHere: true,
 +		});
  		const posted = readPost(post);

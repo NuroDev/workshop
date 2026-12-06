@@ -1,0 +1,17 @@
+diff --git a/workers/valor/src/utils/discord.ts b/workers/valor/src/utils/discord.ts
+index 66842080..5d114c2d 100644
+--- a/workers/valor/src/utils/discord.ts
++++ b/workers/valor/src/utils/discord.ts
+@@ -549,11 +549,7 @@ export async function sendDiscordMessage(
+ 			'message',
+ 			`/channels/${threadId}/messages`,
+ 			{
+-				body: {
+-					...payload,
+-					enforce_nonce: true,
+-					nonce: await toNonce(idempotencyKey),
+-				},
++				body: payload,
+ 				method: 'POST',
+ 			},
+ 		);

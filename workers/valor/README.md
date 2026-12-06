@@ -101,7 +101,7 @@ Key behaviors:
 - **Fast polling**: 30 s default interval, up to 720 iterations per match (six hours of 30 s sleeps). Waiting for a scheduled start can add time.
 - **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Starts up to 30 minutes past are polled every 30 s.
 - **Stale detection**: a fresh `live` response more than 24 hours past its scheduled start ends fast polling. The fetch step saves the stale decision, so a replay after a postponement doesn't re-evaluate an earlier response against the new time. Earlier fetch steps that don't contain the decision can still replay.
-- **Discord retries**: each Discord write runs as its own step with 3 retries. A write that still fails is logged and skipped, so the tracker keeps going.
+- **Discord retries**: each Discord write runs as its own step with 3 retries. A post into a thread sends a nonce with `enforce_nonce`, so a retry after a post that landed returns the first message. Thread creation has no nonce, so it first reuses an active forum thread with the same name created in the last 10 minutes. A 4xx answer other than 429 is not retried. A write that still fails is logged and skipped, so the tracker keeps going.
 - **Result rechecks**: when fast polling ends because of staleness, the iteration cap, or five consecutive fetch failures, a tracker with a thread checks VLR every 30 minutes for up to 48 more hours. A confirmed result posts and archives normally. If VLR cancels the match or no result arrives by the deadline, the tracker archives the thread without a status tag. It doesn't label an unconfirmed result Completed or Forfeited.
 
 ### VLR.gg quirk

@@ -5,13 +5,13 @@ description: "Check a change to valor's MatchTrackerWorkflow against Workflow re
 
 # Verify valor replay
 
-A Cloudflare Workflow replays `run()` from the top after every sleep and every eviction, serving completed steps from storage. Code that decides anything or sends anything outside `step.do`, or reuses a step name, behaves differently on the replay. That has caused duplicate `@here` pings (fbcfefca), missed early starts (94fd0f54), threads left unarchived (b90310c4), posts lost to one failed Discord write, and a late start that reloaded VLR.gg back to back.
+A Cloudflare Workflow replays `run()` from the top after every sleep and every eviction, serving completed steps from storage. Code that decides anything or sends anything outside `step.do`, or reuses a step name, behaves differently on the replay. That has caused duplicate `@here` pings (fbcfefca), missed early starts (94fd0f54), threads left unarchived (b90310c4), posts lost to one failed Discord write, a late start that reloaded VLR.gg back to back, and a second thread and `@here` ping from retrying a post that had landed.
 
 The check drives the real `MatchTrackerWorkflow.run()` through a simulated engine and a fake Discord forum. It needs no extra tools.
 
 ## Promises checked
 
-For every scenario (on time, 20 minutes early, 40 minutes late, live at dispatch, forfeited), with no faults, then with an eviction at each step boundary, then with each Discord write failing once before Discord applies it, then with each Discord write failing once after Discord applies it:
+For every scenario (on time, 20 minutes early, 40 minutes late, live at dispatch, no scheduled time, forfeited), with no faults, then with an eviction at each step boundary, then with each Discord write failing once before Discord applies it, then with each Discord write failing once after Discord applies it:
 
 - One forum thread per match.
 - One `@here` ping if the match went live, none otherwise, within 6 minutes of going live.
@@ -61,7 +61,9 @@ A real bug breaks a promise a forum reader would notice. A modelling error looks
 
 - A failed Discord write answers 503, either before or after Discord applies it. The second case is the one where a retried POST can post twice.
 - Evictions happen only before a step body runs. An eviction after Discord applied a write but before the step result persisted has the same effect as a write that lands and answers 503.
-- Forum tag lookups (GET) never fail. When they do, the code omits tags on purpose.
+- Forum and active-thread lookups (GET) never fail. When they do, the code omits tags and skips the thread reuse check on purpose.
+- The fake forum honours an enforced nonce for the whole run, where Discord honours it for a few minutes. It lists every unarchived thread as active, and its ids are snowflakes stamped with the fake clock.
+- No scenario reaches a 4xx answer. `__tests__/utils/discord.test.ts` checks that a 4xx other than 429 throws `NonRetryableError`, and the engine stops retrying a step on that error.
 - VLR.gg never fails. Scenarios use fixed two-map timelines.
 - Each sleep always ends the execution, and each executed step takes 1 second. A step that exhausts its retries keeps its error on replay. Defaults follow Cloudflare's documented step config: 5 retries, 10 seconds, exponential.
 - One fault per run. Combined faults are not explored.
@@ -75,4 +77,4 @@ A real bug breaks a promise a forum reader would notice. A modelling error looks
 | `__tests__/replay/engine.ts`                    | Cloudflare Workflows step, sleep, retry, and replay semantics                                                                                                                                                                                                                                                                                      |
 | `__tests__/replay/fakes.ts`                     | The VLR.gg match page and the Discord forum endpoints in `src/utils/discord.ts`                                                                                                                                                                                                                                                                    |
 
-Last confirmed against the code at commit `9ab72b06`. When any covered file changes after that commit, read the diff and confirm that the engine, fakes, and promises still describe it. Rerun both commands, then move this commit forward. When a change adds a new hook, Discord endpoint, or step kind, add it to the fakes and to the promises before you trust a pass.
+Last confirmed against the code at commit `7ca4d876`. When any covered file changes after that commit, read the diff and confirm that the engine, fakes, and promises still describe it. Rerun both commands, then move this commit forward. When a change adds a new hook, Discord endpoint, or step kind, add it to the fakes and to the promises before you trust a pass.
