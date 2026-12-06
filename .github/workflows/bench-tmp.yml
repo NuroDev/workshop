@@ -35,11 +35,11 @@ jobs:
                     echo "RESULT $label $(echo "$e - $s" | bc) | $(grep -E 'Duration' /tmp/out | tail -1 | sed 's/\x1b\[[0-9;]*m//g')"
                   }
                   pnpm test > /dev/null 2>&1
-                  NODE="--project @discord/listener --project @result/fetch --project @vlr-gg/parser --project @vlr-gg/vlr-client --project site"
                   for i in 1 2 3 4; do
-                    clean; bench before-cold pnpm exec vp test run --maxWorkers=10
-                    clean; bench after-cold pnpm test
-                    bench after-warm pnpm test
-                    bench node-iso pnpm exec vp test run $NODE
-                    bench node-noiso pnpm exec vp test run $NODE --isolate=false
+                    bench warm-vprun-mwcfg pnpm test
+                    bench warm-exec-mwcfg pnpm exec vp test run
+                    bench warm-exec-mw10 pnpm exec vp test run --maxWorkers=10
+                    clean; bench cold-exec-mwcfg pnpm exec vp test run
+                    clean; bench cold-exec-mw10 pnpm exec vp test run --maxWorkers=10
+                    clean; bench cold-vprun-mwcfg pnpm test
                   done
