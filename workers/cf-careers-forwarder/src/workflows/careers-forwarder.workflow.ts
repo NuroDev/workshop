@@ -1,9 +1,5 @@
-import {
-	env,
-	WorkflowEntrypoint,
-	type WorkflowEvent,
-	type WorkflowStep,
-} from 'cloudflare:workers';
+import { env, WorkflowEntrypoint } from 'cloudflare:workers';
+import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 import { postJobMessage, toJobNotification } from '#/lib/discord.ts';
 import { matchesTrustSafetyLondon } from '#/lib/filter.ts';

@@ -1,8 +1,7 @@
-import {
-	ActivityType,
-	type GatewayGuildMemberUpdateDispatchData,
-	type GatewayPresenceUpdate,
-	PresenceUpdateStatus,
+import { ActivityType, PresenceUpdateStatus } from 'discord-api-types/v10';
+import type {
+	GatewayGuildMemberUpdateDispatchData,
+	GatewayPresenceUpdate,
 } from 'discord-api-types/v10';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vite-plus/test';

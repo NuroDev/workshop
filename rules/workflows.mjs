@@ -80,14 +80,15 @@ function workflowImports(program) {
 	return imports;
 }
 
+function qualifiedParts(node) {
+	if (node.type === 'MemberExpression') return [node.object, node.property];
+	if (node.type === 'TSQualifiedName') return [node.left, node.right];
+	return [];
+}
+
 function namesImport(imports, node, exported) {
 	if (node.type === 'Identifier') return imports.locals.get(node.name) === exported;
-	const [left, right] =
-		node.type === 'MemberExpression'
-			? [node.object, node.property]
-			: node.type === 'TSQualifiedName'
-				? [node.left, node.right]
-				: [];
+	const [left, right] = qualifiedParts(node);
 	return (
 		left?.type === 'Identifier' &&
 		imports.namespaces.has(left.name) &&

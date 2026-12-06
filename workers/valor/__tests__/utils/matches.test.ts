@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
-import { afterEach, describe, expect, it, vi, type MockInstance } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import type { MockInstance } from 'vite-plus/test';
 
 import { server } from '#/tests/mocks/server.ts';
 import { scheduleMatches } from '#/utils/matches.ts';
@@ -40,15 +41,15 @@ interface MatchFixture {
 	team2: string | null;
 }
 
+const STATUS_LABELS: Partial<Record<MatchFixture['status'], string>> = {
+	completed: 'Completed',
+	live: 'LIVE',
+};
+
 function matchesHtml(matches: Array<MatchFixture>): string {
 	const rows = matches
 		.map((m) => {
-			const statusLabel =
-				m.status === 'live'
-					? 'LIVE'
-					: m.status === 'completed'
-						? 'Completed'
-						: '8:00 PM';
+			const statusLabel = STATUS_LABELS[m.status] ?? '8:00 PM';
 			const team1Block = m.team1
 				? `<div class="match-item-vs-team"><div class="match-item-vs-team-name"><div class="text-of">${m.team1}</div></div><div class="match-item-vs-team-score">0</div></div>`
 				: `<div class="match-item-vs-team"><div class="match-item-vs-team-name"><div class="text-of">TBD</div></div></div>`;
@@ -70,11 +71,7 @@ function matchesHtml(matches: Array<MatchFixture>): string {
 }
 
 function spyCreateBatch(): MockInstance<typeof env.MATCH_TRACKER.createBatch> {
-	return vi
-		.spyOn(env.MATCH_TRACKER, 'createBatch')
-		.mockResolvedValue(
-			[] as unknown as Awaited<ReturnType<typeof env.MATCH_TRACKER.createBatch>>,
-		);
+	return vi.spyOn(env.MATCH_TRACKER, 'createBatch').mockResolvedValue([]);
 }
 
 describe('scheduleMatches', () => {
@@ -227,7 +224,7 @@ describe('scheduleMatches', () => {
 				'match-700': 'errored',
 				'match-700-r1': 'running',
 			};
-			const status = statuses[String(id)];
+			const status = statuses[id];
 			if (!status) throw new Error('instance.not_found');
 			return {
 				status: async () => ({ status }),

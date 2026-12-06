@@ -1,4 +1,5 @@
-import { safeFetch, type FetchError } from '@result/fetch';
+import { safeFetch } from '@result/fetch';
+import type { FetchError } from '@result/fetch';
 import { BASE_URL, DEFAULT_HEADERS } from '@vlr-gg/vlr-client/constants';
 import type { Result } from 'better-result';
 
