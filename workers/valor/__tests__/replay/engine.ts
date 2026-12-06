@@ -78,8 +78,8 @@ function advanceClock(ms: number): void {
 	vi.setSystemTime(Date.now() + ms);
 }
 
-// Cloudflare persists step results as JSON-like values; anything that does not
-// survive the round trip comes back different on replay.
+// House rule, stricter than Cloudflare: the engine persists any
+// structured-cloneable value, but valor keeps step results to plain JSON.
 function persist(name: string, value: unknown): unknown {
 	if (value === undefined) return undefined;
 	const restored: unknown = JSON.parse(JSON.stringify(value));
@@ -135,6 +135,7 @@ export async function runWorkflow<T>(
 
 		function claim(name: string): boolean {
 			if (suspended) throw suspended;
+			// House rule: Cloudflare numbers repeated names, but valor keeps them unique.
 			if (namesThisExecution.has(name))
 				violate(`Step name "${name}" is used twice in one execution`);
 			namesThisExecution.add(name);

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Applies each historic-bug patch in mutants/, runs the replay model, and
-# requires it to fail. Restores the source after every patch.
+# Runs the replay model on the unmodified source, then applies each historic-bug
+# patch in mutants/ and requires the model to fail on a broken promise. Restores
+# the source after every patch and on exit.
 set -euo pipefail
 
 skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,15 +13,33 @@ if ! git diff --quiet -- workers/valor/src; then
 	exit 2
 fi
 
+tmp_root="${TMPDIR:-/tmp}"
+log_dir="$(mktemp -d "${tmp_root%/}/valor-mutants.XXXXXX")"
+trap 'git checkout -- workers/valor/src' EXIT
+
+run_model() {
+	pnpm --filter @workers/valor exec vp test run __tests__/replay >"$1" 2>&1
+}
+
+if ! run_model "$log_dir/baseline.log"; then
+	echo "The model fails on the unmodified source (log: $log_dir/baseline.log)." >&2
+	exit 1
+fi
+echo "baseline  passes"
+
 survivors=()
 for patch in "$skill_dir"/mutants/*.patch; do
 	name="$(basename "$patch" .patch)"
+	log="$log_dir/$name.log"
 	git apply "$patch"
-	if pnpm --filter @workers/valor exec vp test run __tests__/replay >"/tmp/valor-mutant-$name.log" 2>&1; then
+	if run_model "$log"; then
 		survivors+=("$name")
-		echo "SURVIVED  $name (log: /tmp/valor-mutant-$name.log)"
-	else
+		echo "SURVIVED  $name (log: $log)"
+	elif grep -qE 'AssertionError|ReplayViolation' "$log"; then
 		echo "caught    $name"
+	else
+		survivors+=("$name")
+		echo "ERRORED   $name: failed without a broken promise (log: $log)"
 	fi
 	git checkout -- workers/valor/src
 done
@@ -29,3 +48,4 @@ if ((${#survivors[@]} > 0)); then
 	echo "The model missed ${#survivors[@]} historic bug(s): ${survivors[*]}" >&2
 	exit 1
 fi
+echo "Logs: $log_dir"

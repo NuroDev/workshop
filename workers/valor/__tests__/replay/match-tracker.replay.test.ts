@@ -12,6 +12,7 @@ import {
 import { server } from '#/tests/mocks/server.ts';
 import { type EngineFaults, type EngineRun, runWorkflow } from '#/tests/replay/engine.ts';
 import {
+	type DiscordFault,
 	fakeForum,
 	type Forum,
 	type MatchPage,
@@ -125,7 +126,7 @@ interface Trial {
 
 async function track(
 	scenario: Scenario,
-	faults: EngineFaults & { failDiscordWrite: number | null },
+	faults: EngineFaults & { failDiscordWrite: DiscordFault | null },
 ): Promise<Trial> {
 	server.resetHandlers();
 	vi.setSystemTime(scenario.dispatchAt);
@@ -160,8 +161,7 @@ function describeForum({ forum }: Trial): string {
 				}`,
 		),
 	]);
-	if (forum.rejected.length > 0)
-		lines.push(`rejected writes: ${forum.rejected.join(', ')}`);
+	if (forum.failed.length > 0) lines.push(`failed writes: ${forum.failed.join(', ')}`);
 	return lines.join('\n') || 'no threads';
 }
 
@@ -230,7 +230,7 @@ function brokenPromises(scenario: Scenario, trial: Trial): Array<string> {
 	return broken;
 }
 
-type FaultKind = 'discord-write' | 'eviction' | 'none';
+type FaultKind = 'discord-write' | 'discord-write-applied' | 'eviction' | 'none';
 
 /**
  * Promises the current code breaks, each with the fault that breaks it. The
@@ -241,6 +241,12 @@ const KNOWN_FINDINGS: Array<{ fault: FaultKind; reason: RegExp; scenario?: strin
 	// `discordRequest` returns null on a failed write, so the hook step caches
 	// a lost post as a success and never retries it.
 	{ fault: 'discord-write', reason: /^0 (@here pings|threads|".+" posts), not 1$/ },
+	// A thread creation that lands but answers 503 looks like no thread, so the
+	// workflow opens a second one and leaves the first unarchived.
+	{
+		fault: 'discord-write-applied',
+		reason: /^(2 threads, not 1|thread \d+ not archived with the \w+ tag)$/,
+	},
 	// `handleUpcomingMatch` skips the sleep while the start is under 30 minutes
 	// past, so the poll loop reloads the page back to back until the step budget.
 	{
@@ -337,11 +343,31 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 			for (let write = 1; write <= clean.forum.requests; write++) {
 				const trial = await track(scenario, {
 					evictAtBoundary: null,
-					failDiscordWrite: write,
+					failDiscordWrite: { applied: false, write },
 				});
 				assertKept(scenario, trial, {
 					detail: `Discord write ${write} failing once`,
 					fault: 'discord-write',
+				});
+			}
+		});
+
+		it('keeps its promises when any one Discord write lands but its response fails', async () => {
+			const clean = await track(scenario, {
+				evictAtBoundary: null,
+				failDiscordWrite: null,
+			});
+			// Faults are explored from a run that keeps its promises; a broken
+			// clean run is reported by the no-fault test.
+			if (brokenPromises(scenario, clean).length > 0) return;
+			for (let write = 1; write <= clean.forum.requests; write++) {
+				const trial = await track(scenario, {
+					evictAtBoundary: null,
+					failDiscordWrite: { applied: true, write },
+				});
+				assertKept(scenario, trial, {
+					detail: `Discord write ${write} landing, then answering 503`,
+					fault: 'discord-write-applied',
 				});
 			}
 		});
