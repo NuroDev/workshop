@@ -34,11 +34,11 @@ The bot needs View Channel, Send Messages, Send Messages in Threads, Create Publ
 | `pnpm test:watch` | Run vitest in watch mode                                              |
 | `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
 
-Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
+Run `pnpm check`, `pnpm format`, and `pnpm lint` from the monorepo root.
 
 ### Triggering discovery locally
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, kick off a run manually with:
+Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, start a run manually with:
 
 ```sh
 cf workflows trigger valor-match-discovery
@@ -46,7 +46,7 @@ cf workflows trigger valor-match-discovery
 
 Inspect runs with `cf workflows instances list valor-match-discovery`.
 
-## Project Structure
+## Project structure
 
 ```text
 src/
@@ -74,7 +74,7 @@ cron schedule (0 * * * *) on the MATCH_DISCOVERY binding
 
 Each step retries independently, so a transient VLR.gg outage no longer drops the whole hourly run.
 
-The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. are excluded by filtering against the events list. Pass `{ tier: null }` to dispatch any live/upcoming match regardless of tier.
+The default tier is **VCT only**. Filtering against the events list excludes Challengers (VCL), Game Changers, T3, and other tiers. Pass `{ tier: null }` to dispatch any live/upcoming match regardless of tier.
 
 ### Workflow state machine
 
@@ -88,7 +88,7 @@ The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. 
 | `onRoundUpdate` | A new round completes (cumulative round count grows between polls)      |
 | `onMapComplete` | A later map becomes active, indicating the previous map has finished    |
 
-Each match gets one thread in the `DISCORD_CHANNEL_ID` forum. The first post for a match (normally `onStart`) creates the thread (`POST /channels/{forum}/threads`) named after the teams, event, and stage (cut to 100 characters), and the hook step's cached result keeps the returned thread id, so replays and retries post into the same thread instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
+Each match gets one thread in the `DISCORD_CHANNEL_ID` forum. The first post for a match (normally `onStart`) creates the thread (`POST /channels/{forum}/threads`) named after the teams, event, and stage (cut to 100 characters). The hook step's cached result keeps the returned thread id, so replays and retries post into the same thread instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
 
 Threads are tagged by name from the forum's `available_tags`: region (Americas, EMEA, Pacific, China, or International for Masters and Champions), event type (Kickoff, Stage, Masters, Champions), the tier discovery passed (VCT), and a status (Live, then Completed or Forfeited). `onComplete` retags the thread and archives it in its own `hook-archive-*` step; the thread is not locked, so a reply reopens it. Tags the forum doesn't have are skipped.
 
@@ -105,22 +105,22 @@ Key behaviors:
 
 ### VLR.gg quirk
 
-The `data-utc-ts` attribute on match pages is **mislabeled** — it actually contains US Eastern time, not UTC. The parser handles this; logs and `step.sleepUntil` use true UTC.
+The `data-utc-ts` attribute on match pages is **mislabeled**. It contains US Eastern time, not UTC. The parser handles this; logs and `step.sleepUntil` use true UTC.
 
-## Internal Dependencies
+## Internal dependencies
 
-- `@result/fetch` — non-throwing `fetch` for Discord requests
-- `@vlr-gg/parser` — HTML parser for VLR.gg pages
-- `@vlr-gg/vlr-client` — typed HTTP client for VLR.gg endpoints
+- `@result/fetch`: non-throwing `fetch` for Discord requests
+- `@vlr-gg/parser`: HTML parser for VLR.gg pages
+- `@vlr-gg/vlr-client`: typed HTTP client for VLR.gg endpoints
 
-## Cloudflare Bindings
+## Cloudflare bindings
 
 Defined in `cloudflare.config.ts`:
 
-- `DISCORD_BOT_TOKEN` — required secret; the bot that posts match threads
-- `DISCORD_CHANNEL_ID` — required secret; the forum channel that holds the threads
-- `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
-- `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`
+- `DISCORD_BOT_TOKEN`: required secret; the bot that posts match threads
+- `DISCORD_CHANNEL_ID`: required secret; the forum channel that holds the threads
+- `MATCH_DISCOVERY`: Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
+- `MATCH_TRACKER`: Workflow binding for `MatchTrackerWorkflow`
 
 ## Testing
 

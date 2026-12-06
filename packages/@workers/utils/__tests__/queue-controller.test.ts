@@ -55,7 +55,7 @@ describe('QueueController#queue', () => {
 	});
 
 	it('passes the validated payload to a schema handler', async () => {
-		const handler = vi.fn();
+		const handler = vi.fn<(id: string, env: unknown) => void>();
 
 		// `c.payload` is inferred from the zod schema, so `.id` has to typecheck.
 		const app = new QueueController('MY_QUEUE').handler('sendEmail', IdSchema, (c) =>
@@ -189,8 +189,7 @@ describe('QueueController#queue', () => {
 		const AsyncSchema: StandardSchemaV1<{ id: string }> = {
 			'~standard': {
 				types: undefined,
-				validate: async (value) =>
-					Promise.resolve({ value: value as { id: string } }),
+				validate: async (value) => ({ value: value as { id: string } }),
 				vendor: 'test',
 				version: 1,
 			},

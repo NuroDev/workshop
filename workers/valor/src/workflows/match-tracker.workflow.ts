@@ -2,12 +2,8 @@ import { parseMatch } from '@vlr-gg/parser';
 import type { MatchStatus, ParsedMatch as Match } from '@vlr-gg/parser/types';
 import { client as vlr } from '@vlr-gg/vlr-client';
 import type { EventTier } from '@vlr-gg/vlr-client/constants';
-import {
-	WorkflowEntrypoint,
-	type WorkflowEvent,
-	type WorkflowStep,
-	type WorkflowStepConfig,
-} from 'cloudflare:workers';
+import { WorkflowEntrypoint } from 'cloudflare:workers';
+import type { WorkflowEvent, WorkflowStep, WorkflowStepConfig } from 'cloudflare:workers';
 
 import {
 	buildLiveScoreboardMessage,
@@ -16,19 +12,18 @@ import {
 	buildMatchStartMessage,
 	buildThreadName,
 	buildThreadTags,
-	type DiscordPost,
 	editDiscordMessage,
 	sendDiscordMessage,
-	type SendDiscordMessageOptions,
 	updateDiscordThread,
 } from '#/utils/discord.ts';
+import type { DiscordPost, SendDiscordMessageOptions } from '#/utils/discord.ts';
 import {
-	type ActiveRoundInfo,
 	getActiveRoundInfo,
 	handleUpcomingMatch,
 	isMatchStale,
 	totalRoundsPlayed,
 } from '#/utils/match-tracker-helpers.ts';
+import type { ActiveRoundInfo } from '#/utils/match-tracker-helpers.ts';
 
 /**
  * Milliseconds between poll iterations while a match is live.
@@ -519,13 +514,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				...(await this._fetchMatchObservation(matchId)),
 				retryAfterMs: null,
 			};
-		} catch (err) {
+		} catch (error) {
 			console.warn(
-				`${this._tag} Fetch failed (will retry next poll): ${err instanceof Error ? err.message : String(err)}`,
+				`${this._tag} Fetch failed (will retry next poll): ${error instanceof Error ? error.message : String(error)}`,
 			);
 			return {
 				match: null,
-				retryAfterMs: err instanceof VlrHttpError ? err.retryAfterMs : null,
+				retryAfterMs: error instanceof VlrHttpError ? error.retryAfterMs : null,
 			};
 		}
 	}
@@ -605,9 +600,9 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 					tagNames: buildThreadTags(match, this.tier, includeStatus),
 				}),
 			);
-		} catch (err) {
+		} catch (error) {
 			console.error(
-				`${this._tag} Archiving thread ${threadId} failed after retries: ${err instanceof Error ? err.message : String(err)}`,
+				`${this._tag} Archiving thread ${threadId} failed after retries: ${error instanceof Error ? error.message : String(error)}`,
 			);
 		}
 	}

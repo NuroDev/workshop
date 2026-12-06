@@ -3,7 +3,7 @@
  */
 export interface ParsedEventSeries {
 	/**
-	 * Series display name (e.g. `"Valorant Challengers League 2026"`)
+	 * Series display name (for example, `"Valorant Challengers League 2026"`)
 	 */
 	name: string;
 
@@ -18,7 +18,7 @@ export interface ParsedEventSeries {
  */
 export interface ParsedEventStage {
 	/**
-	 * Stage display name (e.g. `"Playoffs"`, `"Regular Phase"`)
+	 * Stage display name (for example, `"Playoffs"`, `"Regular Phase"`)
 	 */
 	name: string;
 
@@ -55,7 +55,7 @@ export interface ParsedEvent {
 	prize: EventPrize | null;
 
 	/**
-	 * Region flag code (e.g. `"br"`)
+	 * Region flag code (for example, `"br"`)
 	 */
 	region: string | null;
 

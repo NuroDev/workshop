@@ -11,7 +11,7 @@ export type MatchStatus = 'upcoming' | 'live' | 'completed' | 'forfeited' | 'can
 
 /**
  * A single step of the map veto phase, parsed from the match header note
- * (e.g. `"KRX ban Split; TS pick Haven; Sunset remains"`)
+ * (for example, `"KRX ban Split; TS pick Haven; Sunset remains"`)
  */
 export type MatchVetoAction =
 	| {
@@ -20,11 +20,11 @@ export type MatchVetoAction =
 			 */
 			action: 'ban' | 'pick';
 			/**
-			 * Map the action applies to (e.g. `"Split"`)
+			 * Map the action applies to (for example, `"Split"`)
 			 */
 			map: string;
 			/**
-			 * Abbreviated team name as it appears in the veto note (e.g. `"KRX"`)
+			 * Abbreviated team name as it appears in the veto note (for example, `"KRX"`)
 			 */
 			teamShort: string;
 	  }
@@ -34,7 +34,7 @@ export type MatchVetoAction =
 			 */
 			action: 'remains';
 			/**
-			 * Map the action applies to (e.g. `"Sunset"`)
+			 * Map the action applies to (for example, `"Sunset"`)
 			 */
 			map: string;
 	  };
@@ -80,7 +80,7 @@ export interface ParsedMatchTeam extends ParsedTeam {
 	 */
 	score?: number;
 	/**
-	 * Abbreviated team name (e.g. `"KRX"`), sourced from the round-strip
+	 * Abbreviated team name (for example, `"KRX"`), sourced from the round-strip
 	 * header with a scoreboard player-tag fallback. Absent until a map has
 	 * data on the page.
 	 */
@@ -92,7 +92,7 @@ export interface ParsedMatchTeam extends ParsedTeam {
  */
 export interface ParsedMatch {
 	/**
-	 * Series format (e.g. `3` for a BO3, `5` for a BO5)
+	 * Series format (for example, `3` for a BO3, `5` for a BO5)
 	 */
 	bestOf?: number;
 	/**
@@ -108,7 +108,7 @@ export interface ParsedMatch {
 	 */
 	eventName?: string;
 	/**
-	 * Event series/phase parsed from the match header event link (e.g. "Regular Phase: Week 3")
+	 * Event series/phase parsed from the match header event link (for example, "Regular Phase: Week 3")
 	 */
 	eventSeries?: string;
 	/**
@@ -132,8 +132,8 @@ export interface ParsedMatch {
 	 */
 	status: MatchStatus;
 	/**
-	 * Stream links surfaced on the match page (server-rendered only — streams
-	 * collapsed behind "MORE STREAMS" are JS-hydrated and not visible to the parser)
+	 * Stream links surfaced on the match page, server-rendered only. Streams collapsed
+	 * behind "MORE STREAMS" are JS-hydrated and not visible to the parser
 	 */
 	streams: Array<ParsedMatchStream>;
 	/**
@@ -150,7 +150,7 @@ export interface ParsedMatch {
 	url: string;
 	/**
 	 * Map veto steps in order, or an empty array when no veto note is present
-	 * (e.g. before the veto phase has happened)
+	 * (for example, before the veto phase has happened)
 	 */
 	vetoes: Array<MatchVetoAction>;
 }
@@ -160,7 +160,7 @@ export interface ParsedMatch {
  */
 export interface ParsedMatchStream {
 	/**
-	 * Display name of the stream (e.g. channel or broadcaster name)
+	 * Display name of the stream (for example, channel or broadcaster name)
 	 */
 	name: string;
 	/**
@@ -178,7 +178,7 @@ export interface ParsedMatchMap {
 	 */
 	duration: number | null;
 	/**
-	 * Map name (e.g. `"Ascent"`, `"Bind"`)
+	 * Map name (for example, `"Ascent"`, `"Bind"`)
 	 */
 	mapName?: string;
 	/**
@@ -217,7 +217,7 @@ export interface ParsedPlayerMapStats {
 	 */
 	adr?: number;
 	/**
-	 * Agent played (e.g. `"Jett"`, `"Omen"`)
+	 * Agent played (for example, `"Jett"`, `"Omen"`)
 	 */
 	agent?: string;
 	/**
@@ -237,11 +237,11 @@ export interface ParsedPlayerMapStats {
 	 */
 	firstKills?: number;
 	/**
-	 * Headshot percentage (0–100)
+	 * Headshot percentage (0 to 100)
 	 */
 	hsPercent?: number;
 	/**
-	 * KAST percentage — rounds with a Kill, Assist, Survived, or Traded (0–100)
+	 * KAST percentage, the share of rounds with a Kill, Assist, Survived, or Traded (0 to 100)
 	 */
 	kast?: number;
 	/**

@@ -9,13 +9,13 @@ The tools that build, check, test, and deploy the workshop monorepo.
 - **Lockfile**: `pnpm-lock.yaml`
 - **Workspaces**: defined in `pnpm-workspace.yaml` under `packages`
 - **Dependency catalog**: shared versions live in the `catalog` block of `pnpm-workspace.yaml`; workspaces reference them with `"hono": "catalog:"`
-- **Named catalogs**: `catalogs.<name>` in `pnpm-workspace.yaml` groups deps that need to move in lockstep but lag the default catalog. Referenced with `"astro": "catalog:astro"`. Current named catalogs:
-    - `astro`: Astro 7 and the deps that must move with it. Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, TypeScript 6 for `astro check`.
+- **Named catalogs**: `catalogs.<name>` in `pnpm-workspace.yaml` groups dependencies that need to move in lockstep but lag the default catalog. Workspaces reference them with `"astro": "catalog:astro"`. Current named catalogs:
+    - `astro`: Astro 7 and the dependencies that must move with it. Holds `astro`, `@astrojs/check`, `@astrojs/cloudflare`, `@astrojs/compiler-rs`, TypeScript 6 for `astro check`.
 - **Build scripts**: pnpm blocks dependency lifecycle scripts by default. Allowed ones are listed in the `allowBuilds` map of `pnpm-workspace.yaml` (`esbuild`, `msw`, `sharp`, `workerd`).
 - **Supply-chain settings** (in `pnpm-workspace.yaml`; pnpm reads only auth/registry settings from `.npmrc`):
-    - `minimumReleaseAge: 1440`: a 1-day cooldown; the lockfile won't resolve package versions younger than this. Expect dep bumps to lag the absolute latest.
+    - `minimumReleaseAge: 1440`: a 1-day cooldown; the lockfile won't resolve package versions younger than this. Expect dependency bumps to lag the absolute latest.
     - `minimumReleaseAgeExclude`: packages exempt from the cooldown, mostly the Vite+, Vitest, Astro, and Cloudflare toolchain packages that move together.
-    - `blockExoticSubdeps: true`: transitive deps may not use exotic specifiers (`git:`, tarball URLs); only direct deps can.
+    - `blockExoticSubdeps: true`: transitive dependencies may not use exotic specifiers (`git:`, tarball URLs); only direct dependencies can.
 
 Run any script with `pnpm <script>`.
 
@@ -33,7 +33,7 @@ Run any script with `pnpm <script>`.
 | ------------------------------------ | -------- | ------------------------------------------------------ | ------------------------------------------------- |
 | `task:build`                         | yes      | Workspace dependency builds                            | `vp build`, `vp pack`, or `astro build`           |
 | `task:cf-typegen`                    | no       | None                                                   | `cf workers types`                                |
-| `repo:check`                         | yes      | None                                                   | `vp check`, preserving formatting and lint checks |
+| `repo:check`                         | yes      | Every workspace's `task:typecheck`                     | `vp check`, preserving formatting and lint checks |
 | `task:deploy`, `task:deploy:preview` | no       | The Worker's build and type check                      | `cf deploy`, `cf previews deploy`                 |
 | `task:dev`                           | no       | Workspace dependency builds                            | Vite+, Pack watch mode, or Astro                  |
 | `task:preview`                       | no       | Workspace dependency builds                            | `vp preview` or `astro preview`                   |
@@ -42,7 +42,7 @@ Run any script with `pnpm <script>`.
 | `task:test` and test variants        | selected | None                                                   | Vite+ tests                                       |
 | `task:typecheck`                     | yes      | Workspace dependency builds and Worker type generation | Existing TypeScript compiler                      |
 
-The root build runs up to ten tasks concurrently while respecting workspace dependencies. Astro uses `astro check` for `task:typecheck`, with type generation and dependency builds. The root `typecheck` command covers every package and Worker. Root development builds shared libraries first, then starts all watch tasks with `--parallel` so long-running dependency watchers do not block consumer servers. Individual workspace dev tasks still build their own dependencies. Worker builds exclude generated Cloudflare files from inputs, Astro also excludes generated `.astro/` inputs and its `node_modules/.astro/` incremental cache; generated build artifacts remain cached outputs, while Astro's incremental cache and local Cloudflare state are not restored. Repository formatting/lint checks and TypeScript checks use Vite+ caching. The Listener, Result Fetch, and VLR Client test and coverage tasks cache their mocked unit tests. The root test suite and other test tasks always run, including live parser drift checks. Deployments, watch modes, and mutating commands also always run.
+The root build runs up to ten tasks concurrently while respecting workspace dependencies. Astro uses `astro check` for `task:typecheck`, with type generation and dependency builds. The root `typecheck` command covers every package and Worker. Root development builds shared libraries first, then starts all watch tasks with `--parallel` so long-running dependency watchers do not block consumer servers. Individual workspace dev tasks still build their own dependencies. Worker builds exclude generated Cloudflare files from inputs. Astro also excludes generated `.astro/` inputs and its `node_modules/.astro/` incremental cache. Generated build artifacts remain cached outputs, while Astro's incremental cache and local Cloudflare state are not restored. Repository formatting and lint checks and TypeScript checks use Vite+ caching. The Listener, Result Fetch, and VLR Client test and coverage tasks cache their mocked unit tests. The root test suite and other test tasks always run, including live parser drift checks. Deployments, watch modes, and mutating commands also always run.
 
 ```bash
 pnpm exec vp run -r task:build
@@ -58,13 +58,14 @@ Astro workspaces use TypeScript 6 from `catalog:astro` because `astro check` cur
 - **Native compiler**: TypeScript 7's `tsc` is the Go-ported native compiler (formerly the separate `@typescript/native-preview` package and `tsgo` binary, now merged into the mainline `typescript` package)
 - **Base config**: root `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`, `target: ESNext`, `noEmit`, `allowImportingTsExtensions`. Typecheck tasks pass `--noEmit`; Vite+ emits build artifacts and declarations
 - **Reset types**: `@total-typescript/ts-reset` is loaded via `compilerOptions.types`
-- **Per-workspace**: Each workspace maps its whole source tree with a single `package.json` import map entry, `"#/*": "./src/*"`, so `#/utils/log.ts`, `#/components/Card.tsx`, `#/styles/global.css`, and `#/assets/avatar.jpg?base64` all resolve without per-directory or per-extension entries. Import specifiers carry the file extension, which is why the root config enables `allowImportingTsExtensions`. Every workspace with tests also maps `"#/tests/*": "./__tests__/*"`, so test files reach both trees by alias; the longer key wins over `"#/*"` in both TypeScript and Rolldown, so the two coexist. Paths that are not module specifiers, such as a `new URL(..., import.meta.url)` base, stay relative: an import map applies only to imports. No TypeScript `paths` or Vite alias entry is needed.
+- **Per-workspace**: Each workspace maps its whole source tree with a single `package.json` import map entry, `"#/*": "./src/*"`, so `#/utils/log.ts`, `#/components/Card.tsx`, `#/styles/global.css`, and `#/assets/avatar.jpg?base64` all resolve without per-directory or per-extension entries. Import specifiers carry the file extension, which is why the root config enables `allowImportingTsExtensions`. Every workspace with tests also maps `"#/tests/*": "./__tests__/*"`, so test files reach both trees by alias; the longer key wins over `"#/*"` in both TypeScript and Rolldown, so the two coexist. Paths that are not module specifiers, such as a `new URL(..., import.meta.url)` base, stay relative. An import map applies only to imports. No TypeScript `paths` or Vite alias entry is needed.
 - **Why extensions**: an extensionless map such as `"#/*": "./src/*.ts"` covers only one extension, and a fallback array such as `["./src/*.ts", "./src/*.tsx"]` is resolved differently by each tool: TypeScript walks the array until a file exists, while Node and Rolldown take the first entry only and fail on the rest. Putting the extension in the specifier is the one form TypeScript, Vite+/Rolldown, and Node all agree on. See [Node subpath patterns](https://nodejs.org/api/packages.html#subpath-patterns) and [TypeScript import-map resolution](https://www.typescriptlang.org/docs/handbook/modules/reference.html#packagejson-imports-and-self-name-imports).
 
 ## Formatting and linting
 
 - Vite+ bundles Oxfmt and Oxlint. Run `pnpm exec vp --version` to see the installed versions.
 - Shared configuration lives in the root `vite.config.ts` under `fmt` and `lint`.
+- `lint` extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) through its `vite-plus` entry. The preset enables type-aware rules, so `pnpm check` runs every workspace's `task:typecheck` first to build workspace packages and generate Cloudflare and Astro types. Repository rules and overrides in `vite.config.ts` take precedence over the preset.
 - Oxfmt formats `.astro` files through the same commands. It uses the site's existing `@astrojs/compiler-rs` dependency and leaves Astro code fences in Markdown out of the opt-in.
 - Existing formatting preferences, ignored fixtures, lint rules, and the custom `rules/plugin.mjs` plugin are preserved.
 - Use `pnpm check`, `pnpm format`, and `pnpm lint`. Type checking remains a separate workspace task so the existing TypeScript compiler and framework checks retain their behavior.
@@ -104,7 +105,7 @@ Astro workspaces use TypeScript 6 from `catalog:astro` because `astro check` cur
 | Deploy command  | `pnpm run deploy:pds --prebuilt --mode production`  |
 | Preview command | `pnpm run preview:pds --prebuilt --mode production` |
 
-Set the build variable `CLOUDFLARE_PREVIEW_BUILD=true` on the **preview trigger only**. Leave it unset for production. Worker build tasks include this variable in `cache.env`, so it reaches the build process and production and preview outputs are cached separately. Preview output uses the preview bindings from `cloudflare.config.ts`; a production build cannot be uploaded as a preview. The deploy mode must match the recorded Build Output mode. See [Cloudflare’s prebuilt and preview requirements](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build), [per-trigger build variables](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#manage-build-environment-variables), and [Vite+ task environment inputs](https://viteplus.dev/config/run#cacheenv).
+Set the build variable `CLOUDFLARE_PREVIEW_BUILD=true` on the **preview trigger only**. Leave it unset for production. Worker build tasks include this variable in `cache.env`, so it reaches the build process and production and preview outputs are cached separately. Preview output uses the preview bindings from `cloudflare.config.ts`; a production build cannot be uploaded as a preview. The deploy mode must match the recorded Build Output mode. See [Cloudflare's prebuilt and preview requirements](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build), [per-trigger build variables](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#manage-build-environment-variables), and [Vite+ task environment inputs](https://viteplus.dev/config/run#cacheenv).
 
 ## Vite plugin: `@cloudflare/vite-plugin`
 
@@ -113,7 +114,7 @@ Set the build variable `CLOUDFLARE_PREVIEW_BUILD=true` on the **preview trigger 
 
 ## Tailwind
 
-- **Version**: Tailwind CSS 4: `tailwindcss` and `@tailwindcss/vite` in the root catalog
+- **Version**: Tailwind CSS 4, with `tailwindcss` and `@tailwindcss/vite` in the root catalog
 - v4-style config (CSS-first); used by Workers with frontend assets
 
 ## Astro
@@ -129,7 +130,7 @@ Astro and its framework dependencies use the `astro` named catalog (`catalog:ast
 
 Used by Workers shipping a frontend to compose Tailwind class strings.
 
-- `cnfast` (catalog): zero-dependency `cn` helper that replaces the former `clsx` + `tailwind-merge` pairing with byte-identical Tailwind-merge output. Imported directly from `cnfast` at each call site.
+- `cnfast` (catalog): zero-dependency `cn` helper that replaces the former `clsx` and `tailwind-merge` pairing with byte-identical Tailwind-merge output. Imported directly from `cnfast` at each call site.
 
 ## Version bumping
 
@@ -137,7 +138,7 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 ## Patches
 
-- No patched dependencies currently.
+- No dependencies are patched.
 - If one is needed, run `pnpm patch <pkg>`; pnpm writes the diff to `patches/` and wires it up via `patchedDependencies` in `pnpm-workspace.yaml`.
 
 ## Continuous integration

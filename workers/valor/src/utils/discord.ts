@@ -8,16 +8,18 @@ import type { EventTier } from '@vlr-gg/vlr-client/constants';
 import { matchError } from 'better-result';
 import { env } from 'cloudflare:workers';
 import {
-	type APIButtonComponentWithURL,
-	type APIContainerComponent,
-	type APIGuildForumChannel,
-	type APIMessage,
-	type APITextDisplayComponent,
-	type APIThreadChannel,
 	ButtonStyle,
 	ComponentType,
 	MessageFlags,
 	SeparatorSpacingSize,
+} from 'discord-api-types/v10';
+import type {
+	APIButtonComponentWithURL,
+	APIContainerComponent,
+	APIGuildForumChannel,
+	APIMessage,
+	APITextDisplayComponent,
+	APIThreadChannel,
 } from 'discord-api-types/v10';
 
 import type { ActiveRoundInfo } from '#/utils/match-tracker-helpers.ts';
@@ -98,10 +100,10 @@ const STATUS_TAGS: Partial<Record<MatchStatus, string>> = {
  */
 function escapeText(value: string): string {
 	return value
-		.replace(/\s+/g, ' ')
+		.replaceAll(/\s+/g, ' ')
 		.slice(0, 120)
-		.replace(/[\\`*_{}[\]()<>#+\-.!|~]/g, '\\$&')
-		.replace(/@/g, '@\u200b');
+		.replaceAll(/[\\`*_{}[\]()<>#+\-.!|~]/g, String.raw`\$&`)
+		.replaceAll('@', '@\u200b');
 }
 
 /**
@@ -248,7 +250,7 @@ export function buildThreadName(match: Match): string {
 	]
 		.filter(Boolean)
 		.join(' | ')
-		.replace(/\s+/g, ' ')
+		.replaceAll(/\s+/g, ' ')
 		.trim();
 	const characters = Array.from(name);
 	return characters.length > 100 ? `${characters.slice(0, 99).join('')}…` : name;
