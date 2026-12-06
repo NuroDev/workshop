@@ -35,11 +35,8 @@ jobs:
                     echo "RESULT $label $(echo "$e - $s" | bc) | $(grep -E 'Duration' /tmp/out | tail -1 | sed 's/\x1b\[[0-9;]*m//g')"
                   }
                   pnpm test > /dev/null 2>&1
-                  for i in 1 2 3 4; do
-                    bench warm-vprun-mwcfg pnpm test
-                    bench warm-exec-mwcfg pnpm exec vp test run
-                    bench warm-exec-mw10 pnpm exec vp test run --maxWorkers=10
-                    clean; bench cold-exec-mwcfg pnpm exec vp test run
-                    clean; bench cold-exec-mw10 pnpm exec vp test run --maxWorkers=10
-                    clean; bench cold-vprun-mwcfg pnpm test
+                  for i in 1 2 3 4 5 6 7 8; do
+                    clean; bench cold pnpm test
+                    bench warm pnpm test
+                    rm -rf node_modules/.vite/vitest; bench warm-noresults pnpm test
                   done
