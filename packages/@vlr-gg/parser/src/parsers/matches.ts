@@ -80,7 +80,7 @@ export function parseMatches(html: string): Result<Array<ParsedMatchesItem>, Err
 				? Number.parseInt(getText(score2El).trim(), 10)
 				: null;
 
-			// Event (name + series). The event name lives as a trailing text node
+			// Event (name and series). The event name is a trailing text node
 			// of `.match-item-event`, alongside an inner `.match-item-event-series`
 			// element holding the series label.
 			const eventEl = querySelector(el, 'div.match-item-event');

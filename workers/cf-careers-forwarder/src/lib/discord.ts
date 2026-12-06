@@ -94,7 +94,7 @@ const DiscordEmbedSchema = z.object({
 
 /**
  * The interaction payload Discord POSTs to `/interactions`.
- * Only the fields we read are modelled; `type` is left as a plain number
+ * Only the fields we read are modelled. `type` is left as a plain number
  * (not narrowed to {@link INTERACTION_TYPE}) so interaction types this worker
  * doesn't handle still parse and fall through to the "unhandled interaction"
  * response instead of failing schema validation.
@@ -226,8 +226,8 @@ async function sendDiscordMessage(
  * Posts a new-role notification to the configured channel as the bot, with an
  * `Open listing` link button and an `Ignore` button.
  *
- * Failures are logged, not thrown: a single Discord hiccup should not fail the
- * whole workflow step (and re-running would double-post the other roles).
+ * Failures are logged, not thrown. A single failed Discord request should not
+ * fail the whole workflow step, and re-running it would double-post the other roles.
  *
  * @param env - Worker bindings (`DISCORD_BOT_TOKEN`, `DISCORD_CAREERS_CHANNEL_ID`).
  * @param job - The role to announce.
@@ -244,7 +244,7 @@ export async function postJobMessage(env: Env, job: JobNotification): Promise<vo
 }
 
 /**
- * Builds the `UPDATE_MESSAGE` response for an ignored role: the original embed
+ * Builds the `UPDATE_MESSAGE` response for an ignored role. The original embed
  * is greyed and marked, and the buttons are removed so it cannot be re-clicked.
  *
  * @param interaction - The component interaction Discord sent.

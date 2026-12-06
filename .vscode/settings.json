@@ -14,10 +14,6 @@
 	"editor.formatOnSave": true,
 	"editor.formatOnSaveMode": "file",
 
-	"files.associations": {
-		"wrangler.json": "jsonc"
-	},
-
 	"js/ts.updateImportsOnFileMove.enabled": "always",
 	"js/ts.preferences.importModuleSpecifier": "non-relative",
 

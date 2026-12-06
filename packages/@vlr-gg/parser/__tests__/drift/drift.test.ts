@@ -7,9 +7,9 @@ import { assertSelectorsPresent, fetchPage, isOnline } from '#/tests/drift/utils
 
 const SNAPSHOT_DIR = new URL('../fixtures/html/snapshots/', import.meta.url);
 
-const online = await isOnline();
+const enabled = process.env.SKIP_VLR_DRIFT !== 'true' && (await isOnline());
 
-describe.skipIf(!online)('HTML drift detection', () => {
+describe.skipIf(!enabled)('HTML drift detection', () => {
 	for (const manifest of PAGE_MANIFESTS) {
 		describe(manifest.name, () => {
 			it('snapshot passes all selector checks (sanity)', () => {

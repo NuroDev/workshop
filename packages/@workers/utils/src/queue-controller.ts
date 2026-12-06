@@ -47,7 +47,7 @@ type BatchMethods<H extends Record<string, unknown>> = {
 };
 
 /**
- * Controller for producing & consuming typed Cloudflare Queue messages.
+ * Controller for producing and consuming typed Cloudflare Queue messages.
  *
  * Handlers are registered against a message `type` string, optionally with a
  * [Standard Schema](https://standardschema.dev) validator for the payload. The

@@ -41,7 +41,7 @@ import {
  *
  * @param html - The raw HTML string of the match detail page.
  * @param matchId - The VLR.gg match ID (used for URL construction).
- * @param [slug] - The URL slug (e.g. `'mibr-vs-furia'`).
+ * @param [slug] - The URL slug (for example, `'mibr-vs-furia'`).
  *
  * @returns A {@link Result} containing the parsed match detail, or an error.
  */
@@ -74,7 +74,7 @@ export function parseMatch(
 			const eventImg = querySelector(eventLink, 'img');
 			eventLogo = normalizeUrl(getAttribute(eventImg, 'src')) ?? undefined;
 
-			// Event series is in a specifically-classed div — extract it first
+			// Event series is in a specifically-classed div, so extract it first
 			const seriesDiv = querySelector(eventLink, 'div.match-header-event-series');
 			eventSeries = normalizeText(getText(seriesDiv)) || undefined;
 
@@ -117,7 +117,7 @@ export function parseMatch(
 			return Result.err(new Error('Could not parse teams from match header'));
 		}
 
-		// Match score — the spans inside the spoiler-hidden div (`sp-hide`,
+		// Match score. The spans inside the spoiler-hidden div (`sp-hide`,
 		// with an `sp-alt` "vs." sibling for spoiler mode) render in team
 		// order on every match state; completed matches only add winner/loser
 		// classes to whichever side won. Assignment is therefore positional,
@@ -149,7 +149,7 @@ export function parseMatch(
 			}
 		}
 
-		// Status + best-of from the header notes. Note order varies by match
+		// Status and best-of from the header notes. Note order varies by match
 		// state (completed: ["final", "Bo3"]; upcoming: [countdown, "Bo3"])
 		// and the countdown renders as a <span>, so classify every note by
 		// content instead of trusting position or element tag.
@@ -332,7 +332,7 @@ export function classifyMatchNotes(notes: Array<string>): {
 /**
  * Parses the map veto note into structured actions.
  *
- * The note renders as semicolon-separated steps using team shorts, e.g.
+ * The note renders as semicolon-separated steps using team shorts, for example
  * `"KRX ban Split; TS pick Haven; Sunset remains"`. Unrecognizable
  * segments are skipped, and a missing note yields an empty array.
  *
@@ -437,7 +437,7 @@ export function parseMapRounds(gameEl: Element): Array<ParsedMapRound> {
 }
 
 /**
- * Extracts both teams' abbreviated names (e.g. `"KRX"`) from the first
+ * Extracts both teams' abbreviated names (such as `"KRX"`) from the first
  * map that carries them.
  *
  * The round-strip header column (two `.team` cells) is the primary
@@ -577,7 +577,7 @@ export function parseMapGame({
 		team1Score.ot = 0;
 	}
 
-	// Player stats — two overview tables per map (one per team)
+	// Player stats: two overview tables per map (one per team)
 	const tables = querySelectorAll(gameEl, 'div.ovw-table');
 	const playerStats = new Array<ParsedPlayerMapStats>();
 
@@ -654,7 +654,7 @@ export function parsePlayerStatRow(
 		// Get the "mod-both" value (total, not per-side)
 		const bothEl = querySelector(cell, 'span.mod-both');
 		if (bothEl) return parseNumber(getText(bothEl));
-		// Fallback: just get text from the stat square
+		// Fallback: get text from the stat square
 		const sqEl = querySelector(cell, 'span.stats-sq');
 		return sqEl ? parseNumber(getText(sqEl)) : undefined;
 	};

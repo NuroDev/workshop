@@ -51,7 +51,7 @@ This configuration targets the `cf-careers-forwarder` Worker and Workflow. Deplo
 3. Update Cloudflare Workers Builds commands to `build:cf-careers-forwarder`, `deploy:cf-careers-forwarder`, and `preview:cf-careers-forwarder`, and build watch paths to those in [AGENTS.md](./AGENTS.md).
 4. Disable the previous Workflow's daily schedule during cutover so only one Workflow sends notifications. After verifying the new Workflow, retire the previous Worker and Workflow.
 
-The new Workflow keeps the 09:00 UTC daily schedule and reuses the existing production and preview KV namespaces. Seen/ignored job IDs remain available, while Workflow instance history stays with the previous Workflow.
+The new Workflow keeps the 09:00 UTC daily schedule and reuses the existing production and preview KV namespaces. Seen and ignored job IDs remain available, while Workflow instance history stays with the previous Workflow.
 
 ## Development
 

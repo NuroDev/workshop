@@ -16,7 +16,7 @@ Extend the `DoraListener` class in your Cloudflare Worker's Durable Object:
 import { DoraListener } from '@discord/listener';
 
 export class MyPresenceListener extends DoraListener<Env> {
-	this.token = env.DISCORD_BOT_TOKEN;
+	override token = this.env.DISCORD_BOT_TOKEN;
 }
 ```
 
@@ -24,13 +24,13 @@ The listener connects to the Discord Gateway, tracks presence updates (status, S
 
 ### Exports
 
-| Export                         | Description                                          |
-| ------------------------------ | ---------------------------------------------------- |
-| `@discord/listener`            | `DoraListener` — main Durable Object class           |
-| `@discord/listener/listener`   | `DiscordGatewayListener` — base gateway listener     |
-| `@discord/listener/websockets` | WebSocket opcodes and payload types for client comms |
+| Export                         | Description                                                  |
+| ------------------------------ | ------------------------------------------------------------ |
+| `@discord/listener`            | `DoraListener`, the main Durable Object class                |
+| `@discord/listener/listener`   | `DiscordGatewayListener`, the base gateway listener          |
+| `@discord/listener/websockets` | WebSocket opcodes and payload types for client communication |
 
-### WebSocket Protocol
+### WebSocket protocol
 
 Connect to `/socket` with a WebSocket upgrade request. The server sends a `Hello` payload with a heartbeat interval. Clients should:
 

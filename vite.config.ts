@@ -27,6 +27,7 @@ export default defineConfig({
 			'skills-lock.json',
 		],
 		jsxSingleQuote: true,
+		overrides: [{ files: ['**/*.astro'], options: { astro: true } }],
 		printWidth: 90,
 		semi: true,
 		singleAttributePerLine: true,

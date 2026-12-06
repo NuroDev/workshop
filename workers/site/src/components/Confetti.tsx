@@ -23,8 +23,8 @@ const LAUNCH_Y_MAX_VH = 90;
 const PIECE_COUNT = 250;
 
 interface ConfettiPiece {
-	animationDelay: number; // s, [0, 0.6) — burst window
-	animationDuration: number; // s, [3, 5) — total flight time
+	animationDelay: number; // s, [0, 0.6), burst window
+	animationDuration: number; // s, [3, 5), total flight time
 	color: string; // one of CONFETTI_COLORS
 	drift: number; // vw, signed; extra horizontal travel during the fall
 	id: string; // `confetti-${String(i)}`

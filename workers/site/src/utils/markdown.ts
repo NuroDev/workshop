@@ -10,7 +10,7 @@ import type { Options as RehypePrettyCodeOptions } from 'rehype-pretty-code';
 import rehypePrettyCodePlugin from 'rehype-pretty-code';
 import rehypeSlugPlugin from 'rehype-slug';
 
-// Note: Ordering of plugins DOES matter
+// Plugin order matters
 export const rehypePlugins: RehypePlugins = [
 	// Add slug to headings
 	rehypeSlugPlugin,

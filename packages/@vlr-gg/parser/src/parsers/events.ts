@@ -94,7 +94,7 @@ export function parseEvents(html: string): Result<Array<ParsedEventsItem>, Error
  * Strips a trailing label from desc-item text content.
  *
  * The `event-item-desc-item` elements contain both the value and a nested
- * label div (e.g. "Prize", "Dates"). Since `getText` concatenates all text
+ * label div (such as "Prize" or "Dates"). Since `getText` concatenates all text
  * nodes, we need to remove the label portion.
  */
 function stripLabel(text: string): string {

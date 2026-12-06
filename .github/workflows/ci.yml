@@ -1,0 +1,96 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+    cancel-in-progress: true
+
+jobs:
+    verify:
+        name: Verify
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            SKIP_VLR_DRIFT: 'true'
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Set up pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Set up Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Check formatting and lint
+              run: pnpm check
+            - name: Typecheck
+              run: pnpm typecheck
+            - name: Build
+              run: pnpm build
+            - name: Test
+              run: pnpm test
+            - name: Test with coverage
+              run: pnpm -r test:coverage
+
+    deploy-dry-run:
+        name: Deploy dry run (${{ matrix.worker }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        strategy:
+            fail-fast: false
+            matrix:
+                worker: [site, pds, valor, cf-careers-forwarder, syno-registry]
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Set up pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Set up Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Build
+              run: pnpm run build:${{ matrix.worker }}
+            - name: Deploy (dry run)
+              run: pnpm run deploy:${{ matrix.worker }} --prebuilt --mode production --dry-run --no-provision
+
+    vlr-drift:
+        name: VLR drift (non-blocking)
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        continue-on-error: true
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Set up pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Set up Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Build parser
+              run: pnpm exec vp run @vlr-gg/parser#task:build
+            - name: Check live VLR.gg pages
+              run: pnpm --filter @vlr-gg/parser exec vp test run __tests__/drift/

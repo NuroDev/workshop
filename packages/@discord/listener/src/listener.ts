@@ -29,7 +29,7 @@ interface Session {
  *
  * Subclasses implement `onStartup` (to set credentials) and `onDispatch`
  * (to react to gateway events). The `@deprecated`-marked methods are
- * public only because the DO runtime needs them — do not override.
+ * public only because the DO runtime needs them. Do not override them.
  */
 export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E> {
 	private _gatewayUrl: string | null = null;
@@ -53,7 +53,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 				getGatewayUrl(),
 			]);
 			if (previousSession) {
-				// Discord sessions typically expire after ~5 minutes of inactivity
+				// Discord sessions typically expire after about 5 minutes of inactivity
 				// Don't attempt to resume if session is older than 4 minutes
 				const sessionAge = Date.now() - previousSession.createdAt;
 				const maxSessionAge = 4 * 60 * 1_000; // 4 minutes
@@ -91,9 +91,9 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 	 * WebSocket connection.
 	 *
 	 * Subclasses override this to keep an environment from holding a gateway
-	 * session — for example Cloudflare Previews, which share the production
-	 * bot token and must not compete with the production listener for the
-	 * same gateway session.
+	 * session. For example, Cloudflare Previews share the production bot token
+	 * and must not compete with the production listener for the same gateway
+	 * session.
 	 */
 	protected get gatewayEnabled(): boolean {
 		return true;
