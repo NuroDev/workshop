@@ -174,7 +174,10 @@ export async function runWorkflow<T>(
 						break;
 					} catch (error) {
 						if (error instanceof ReplayViolation) violate(error.message);
-						if (attempt >= retries.limit) {
+						if (
+							attempt >= retries.limit ||
+							(error instanceof Error && error.name === 'NonRetryableError')
+						) {
 							journal.set(name, {
 								error:
 									error instanceof Error

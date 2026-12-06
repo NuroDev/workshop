@@ -7,6 +7,7 @@ import type {
 import type { EventTier } from '@vlr-gg/vlr-client/constants';
 import { matchError } from 'better-result';
 import { env } from 'cloudflare:workers';
+import { NonRetryableError } from 'cloudflare:workflows';
 import {
 	type APIButtonComponentWithURL,
 	type APIContainerComponent,
@@ -40,6 +41,11 @@ interface EditTarget {
 }
 
 export interface SendDiscordMessageOptions {
+	/**
+	 * Stable for every attempt at the same post. A post into a thread sends it as
+	 * a nonce, so a retry of a post that landed returns the first message.
+	 */
+	idempotencyKey: string;
 	pingHere?: boolean;
 	/** Forum tag names applied when this message creates the thread. */
 	tagNames?: Array<string>;
@@ -60,6 +66,15 @@ interface DiscordRequest {
 }
 
 const DISCORD_API = 'https://discord.com/api/v10';
+
+// Discord caps a message nonce at 25 characters.
+const NONCE_LENGTH = 25;
+
+// A same-named forum thread this recent is taken to be an earlier attempt at
+// the same post whose response was lost. Step retries finish well inside it.
+const THREAD_REUSE_WINDOW_MS = 10 * 60 * 1000;
+
+const DISCORD_EPOCH_MS = 1_420_070_400_000n;
 
 /**
  * Forum tag names for each VLR.gg event tier; `all` is a filter, not a tier.
@@ -409,22 +424,24 @@ async function discordRequest<T>(
 		method,
 	});
 	if (result.isErr()) {
-		const error = matchError(result.error, {
-			HttpError: (e) => `Discord ${label} failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord ${label} request failed: ${e.message}`,
+		throw matchError(result.error, {
+			HttpError: (e) => {
+				const message = `Discord ${label} failed: ${e.status} ${e.statusText}`;
+				// Other 4xx answers are permanent, such as a deleted message or a
+				// missing permission, so retrying them only stalls the poll loop.
+				return e.status >= 400 && e.status < 500 && e.status !== 429
+					? new NonRetryableError(message)
+					: new Error(message);
+			},
+			NetworkError: (e) =>
+				new Error(`Discord ${label} request failed: ${e.message}`),
 		});
-		throw new Error(error);
 	}
 	return result.value.json<T>();
 }
 
-/**
- * Resolves tag names to the configured forum's tag IDs, case-insensitively,
- * skipping unknown names and keeping Discord's limit of 5 tags per thread.
- * Returns null when the forum can't be read, so callers leave tags untouched.
- */
-async function resolveTagIds(names: Array<string>): Promise<Array<string> | null> {
-	const forum = await discordRequest<APIGuildForumChannel>(
+async function readForum(): Promise<APIGuildForumChannel | null> {
+	return discordRequest<APIGuildForumChannel>(
 		'forum lookup',
 		`/channels/${env.DISCORD_CHANNEL_ID}`,
 		{ method: 'GET' },
@@ -432,11 +449,63 @@ async function resolveTagIds(names: Array<string>): Promise<Array<string> | null
 		console.error(error instanceof Error ? error.message : String(error));
 		return null;
 	});
+}
+
+/**
+ * Resolves tag names to the configured forum's tag IDs, case-insensitively,
+ * skipping unknown names and keeping Discord's limit of 5 tags per thread.
+ * Returns null when the forum can't be read, so callers leave tags untouched.
+ */
+function resolveTagIds(
+	forum: APIGuildForumChannel | null,
+	names: Array<string>,
+): Array<string> | null {
 	if (!forum) return null;
 	const ids = new Map(
 		(forum.available_tags ?? []).map((tag) => [tag.name.toLowerCase(), tag.id]),
 	);
 	return names.flatMap((name) => ids.get(name.toLowerCase()) ?? []).slice(0, 5);
+}
+
+async function toNonce(key: string): Promise<string> {
+	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+	return Array.from(new Uint8Array(digest), (byte) =>
+		byte.toString(16).padStart(2, '0'),
+	)
+		.join('')
+		.slice(0, NONCE_LENGTH);
+}
+
+function snowflakeTime(id: string): number {
+	return Number((BigInt(id) >> 22n) + DISCORD_EPOCH_MS);
+}
+
+/**
+ * Finds an active thread in the forum named `name` and created within
+ * `THREAD_REUSE_WINDOW_MS`. Returns null when there is none or the threads
+ * can't be read, so the caller creates the thread.
+ */
+async function findRecentThread(
+	forum: APIGuildForumChannel | null,
+	name: string,
+): Promise<APIThreadChannel | null> {
+	if (!forum?.guild_id) return null;
+	const active = await discordRequest<{ threads: Array<APIThreadChannel> }>(
+		'active thread lookup',
+		`/guilds/${forum.guild_id}/threads/active`,
+		{ method: 'GET' },
+	).catch((error: unknown) => {
+		console.error(error instanceof Error ? error.message : String(error));
+		return null;
+	});
+	return (
+		active?.threads.find(
+			(thread) =>
+				thread.parent_id === forum.id &&
+				thread.name === name &&
+				Date.now() - snowflakeTime(thread.id) < THREAD_REUSE_WINDOW_MS,
+		) ?? null
+	);
 }
 
 /**
@@ -446,14 +515,24 @@ async function resolveTagIds(names: Array<string>): Promise<Array<string> | null
  * as its starter. Mentions are disabled unless `pingHere` adds an explicit `@here`
  * Text Display and permits everyone mentions.
  *
+ * Both paths are safe to retry after a write that landed but lost its response.
+ * A post into a thread sends a nonce that Discord enforces. Thread creation has
+ * no nonce, so it first reuses a same-named thread from the last few minutes.
+ *
  * @param message - Component layout to send.
- * @param options - Thread target, new-thread name and tags, and `pingHere`.
+ * @param options - Thread target, new-thread name and tags, `pingHere`, and the idempotency key.
  * @returns The message and thread IDs for {@link editDiscordMessage}.
- * @throws When a request fails, so the calling step can retry it.
+ * @throws When a request fails. A 4xx other than 429 throws `NonRetryableError`.
  */
 export async function sendDiscordMessage(
 	message: DiscordMessage,
-	{ pingHere = false, tagNames = [], threadId, threadName }: SendDiscordMessageOptions,
+	{
+		idempotencyKey,
+		pingHere = false,
+		tagNames = [],
+		threadId,
+		threadName,
+	}: SendDiscordMessageOptions,
 ): Promise<DiscordPost> {
 	const payload = {
 		allowed_mentions: { parse: pingHere ? ['everyone'] : [] },
@@ -469,12 +548,28 @@ export async function sendDiscordMessage(
 		const posted = await discordRequest<APIMessage>(
 			'message',
 			`/channels/${threadId}/messages`,
-			{ body: payload, method: 'POST' },
+			{
+				body: {
+					...payload,
+					enforce_nonce: true,
+					nonce: await toNonce(idempotencyKey),
+				},
+				method: 'POST',
+			},
 		);
 		return { channelId: posted.channel_id, messageId: posted.id };
 	}
 
-	const appliedTags = await resolveTagIds(tagNames);
+	const forum = await readForum();
+	const existing = await findRecentThread(forum, threadName);
+	if (existing) {
+		console.warn(
+			`Reusing thread ${existing.id} from an earlier attempt at this post`,
+		);
+		// A forum thread's id is also its starter message's id.
+		return { channelId: existing.id, messageId: existing.id };
+	}
+	const appliedTags = resolveTagIds(forum, tagNames);
 	const thread = await discordRequest<APIThreadChannel & { message?: APIMessage }>(
 		'thread creation',
 		`/channels/${env.DISCORD_CHANNEL_ID}/threads`,
@@ -496,7 +591,7 @@ export async function sendDiscordMessage(
  * @param target - Message ID returned by {@link sendDiscordMessage} and its thread.
  * @param message - Replacement component layout.
  * @returns A promise that resolves once Discord accepts the edit.
- * @throws When the edit request fails, so the calling step can retry it.
+ * @throws When the edit request fails. A 4xx other than 429 throws `NonRetryableError`.
  */
 export async function editDiscordMessage(
 	{ messageId, threadId }: EditTarget,
@@ -524,13 +619,13 @@ export async function editDiscordMessage(
  * @param threadId - Thread to update.
  * @param update - Archived state and tag names to apply.
  * @returns A promise that resolves once Discord accepts the update.
- * @throws When the update request fails, so the calling step can retry it.
+ * @throws When the update request fails. A 4xx other than 429 throws `NonRetryableError`.
  */
 export async function updateDiscordThread(
 	threadId: string,
 	{ archived, tagNames }: ThreadUpdate,
 ): Promise<void> {
-	const appliedTags = await resolveTagIds(tagNames);
+	const appliedTags = resolveTagIds(await readForum(), tagNames);
 	await discordRequest<APIThreadChannel>('thread update', `/channels/${threadId}`, {
 		body: { ...(appliedTags ? { applied_tags: appliedTags } : {}), archived },
 		method: 'PATCH',

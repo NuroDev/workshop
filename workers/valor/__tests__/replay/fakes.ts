@@ -6,6 +6,10 @@ const DISCORD_API = 'https://discord.com/api/v10';
 
 const FORUM_ID = '100';
 
+const GUILD_ID = '10';
+
+const DISCORD_EPOCH_MS = 1_420_070_400_000n;
+
 // January keeps US Eastern at a fixed UTC-5, the zone VLR's `data-utc-ts` uses.
 const EASTERN_OFFSET_MS = 5 * 60 * 60 * 1000;
 
@@ -37,6 +41,7 @@ export interface ForumThread {
 	archived: boolean;
 	id: string;
 	messages: Array<PostedMessage>;
+	name: string;
 	tags: Array<string>;
 }
 
@@ -120,7 +125,13 @@ export function serveTimeline(
  */
 export function fakeForum(fault: DiscordFault | null): Forum {
 	const forum: Forum = { failed: [], requests: 0, threads: [] };
-	let ids = 900;
+	const nonces = new Map<string, { message: PostedMessage; thread: ForumThread }>();
+	let sequence = 0n;
+
+	// Snowflakes carry their creation time, which the thread lookup reads.
+	function snowflake(): string {
+		return String(((BigInt(Date.now()) - DISCORD_EPOCH_MS) << 22n) + sequence++);
+	}
 
 	function write(label: string, apply: () => Response): Response {
 		forum.requests++;
@@ -138,7 +149,7 @@ export function fakeForum(fault: DiscordFault | null): Forum {
 		const components = JSON.stringify(body.components);
 		return {
 			components,
-			id: String(ids++),
+			id: snowflake(),
 			pingsHere: components.includes('@here'),
 			postedAt: Date.now(),
 		};
@@ -148,7 +159,16 @@ export function fakeForum(fault: DiscordFault | null): Forum {
 		http.get(`${DISCORD_API}/channels/${FORUM_ID}`, () =>
 			HttpResponse.json({
 				available_tags: Object.entries(TAGS).map(([name, id]) => ({ id, name })),
+				guild_id: GUILD_ID,
 				id: FORUM_ID,
+			}),
+		),
+		http.get(`${DISCORD_API}/guilds/${GUILD_ID}/threads/active`, () =>
+			HttpResponse.json({
+				members: [],
+				threads: forum.threads
+					.filter(({ archived }) => !archived)
+					.map(({ id, name }) => ({ id, name, parent_id: FORUM_ID })),
 			}),
 		),
 		http.post(`${DISCORD_API}/channels/${FORUM_ID}/threads`, async ({ request }) => {
@@ -159,6 +179,7 @@ export function fakeForum(fault: DiscordFault | null): Forum {
 					archived: false,
 					id: starter.id,
 					messages: [starter],
+					name: String(body.name),
 					tags: (body.applied_tags as Array<string> | undefined) ?? [],
 				};
 				forum.threads.push(thread);
@@ -176,8 +197,17 @@ export function fakeForum(fault: DiscordFault | null): Forum {
 					const thread = findThread(String(params.threadId));
 					if (!thread)
 						return HttpResponse.text('unknown channel', { status: 404 });
+					// Discord returns the earlier message for a repeated enforced nonce.
+					const nonce = body.enforce_nonce === true ? String(body.nonce) : null;
+					const earlier = nonce === null ? undefined : nonces.get(nonce);
+					if (earlier)
+						return HttpResponse.json({
+							channel_id: earlier.thread.id,
+							id: earlier.message.id,
+						});
 					const message = post(body);
 					thread.messages.push(message);
+					if (nonce !== null) nonces.set(nonce, { message, thread });
 					return HttpResponse.json({ channel_id: thread.id, id: message.id });
 				});
 			},

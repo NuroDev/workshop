@@ -197,6 +197,7 @@ function readPost(post: CachedPost): DiscordPost | null {
  * workflow replay stays stable.
  */
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
+	public instanceId: string | null = null;
 	public matchId: number | null = null;
 	public tier: EventTier | null = null;
 
@@ -209,6 +210,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		step: WorkflowStep,
 	): Promise<MatchTrackerResult> {
 		const { matchId, tier } = event.payload;
+		this.instanceId = event.instanceId;
 		this.matchId = matchId;
 		this.tier = tier ?? null;
 		console.debug(`${this._tag} Starting workflow`);
@@ -546,10 +548,11 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await this._notify(
 			step,
 			`hook-start-${stepId}`,
-			async () => {
+			async (idempotencyKey) => {
 				console.debug(`${this._tag} Match started`);
 				return sendDiscordMessage(buildMatchStartMessage(match), {
 					...this._threadTarget(match, state),
+					idempotencyKey,
 					pingHere: true,
 				});
 			},
@@ -566,7 +569,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	private _threadTarget(
 		match: Match,
 		state: PollState,
-	): Omit<SendDiscordMessageOptions, 'pingHere'> {
+	): Omit<SendDiscordMessageOptions, 'idempotencyKey' | 'pingHere'> {
 		return {
 			tagNames: buildThreadTags(match, this.tier),
 			threadId: state.threadId,
@@ -587,12 +590,12 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await this._notify(
 			step,
 			`hook-complete-${stepId}`,
-			async () => {
+			async (idempotencyKey) => {
 				console.debug(`${this._tag} Match complete`);
-				return sendDiscordMessage(
-					buildMatchCompleteMessage(match),
-					this._threadTarget(match, state),
-				);
+				return sendDiscordMessage(buildMatchCompleteMessage(match), {
+					...this._threadTarget(match, state),
+					idempotencyKey,
+				});
 			},
 		);
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
@@ -672,12 +675,15 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await this._notify(
 			step,
 			`hook-map-${stepId}`,
-			async () => {
+			async (idempotencyKey) => {
 				console.debug(`${this._tag} Map ${mapNumber} complete`);
 				const message = buildMapCompleteMessage(match, mapNumber);
 				if (!message) return null;
 
-				return sendDiscordMessage(message, this._threadTarget(match, state));
+				return sendDiscordMessage(message, {
+					...this._threadTarget(match, state),
+					idempotencyKey,
+				});
 			},
 		);
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
@@ -685,16 +691,20 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 	/**
 	 * Runs one Discord write as its own retried step, so a retry never repeats
-	 * another write. A write that still fails after its retries is logged and
+	 * another write. `write` gets a key that is the same on every attempt, so a
+	 * retry of a post that landed returns the first post. A write that still
+	 * fails after its retries, or fails with a permanent 4xx, is logged and
 	 * skipped: one lost notification must not end the tracker.
 	 */
 	private async _notify<T extends Rpc.Serializable<T>>(
 		step: WorkflowStep,
 		name: string,
-		write: () => Promise<T>,
+		write: (idempotencyKey: string) => Promise<T>,
 	): Promise<T | null> {
 		try {
-			return (await step.do(name, RETRY_CONFIG, write)) as T;
+			return (await step.do(name, RETRY_CONFIG, () =>
+				write(`${this.instanceId}/${name}`),
+			)) as T;
 		} catch (err) {
 			console.error(
 				`${this._tag} ${name} failed after retries: ${err instanceof Error ? err.message : String(err)}`,

@@ -325,10 +325,13 @@ describe('MatchTrackerWorkflow', () => {
 			expect(post?.body).toEqual({
 				allowed_mentions: { parse: [] },
 				components: expect.any(Array),
+				enforce_nonce: true,
 				flags: 32768,
+				nonce: expect.stringMatching(/^[\da-f]{25}$/),
 			});
 			expect(JSON.stringify(post?.body.components)).not.toContain('@here');
 		}
+		expect(mapPost?.body.nonce).not.toBe(completePost?.body.nonce);
 		expect(JSON.stringify(mapPost?.body.components)).toContain('Map 1 Complete');
 		expect(JSON.stringify(completePost?.body.components)).toContain('Match Complete');
 
