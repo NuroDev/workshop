@@ -35,7 +35,7 @@ Notable rules:
 - **`no-param-reassign`**: error
 - **`no-shadow`**: error
 - **`prefer-template`**: warn
-- **`workflows/deterministic-replay`** (`rules/workflows.mjs`): in a function with a `step` parameter, `Date.now()`, `new Date()`, `Math.random()`, `crypto.randomUUID()`, `performance.now()`, and `fetch()` must run inside a `step.do` callback, because Workflows replay everything else
+- **`workflows/deterministic-replay`** (`rules/workflows.mjs`): in a `WorkflowEntrypoint` subclass's `run()`, or in a function that takes the step as a parameter typed `WorkflowStep` or named `step`, `Date()`, `Date.now()`, `new Date()`, `Math.random()`, `crypto.randomUUID()`, `crypto.getRandomValues()`, `performance.now()`, and `fetch()` (also through `globalThis`) must run inside a `step.do` callback, because Workflows replay everything else. The rule only checks modules that import `WorkflowEntrypoint` or `WorkflowStep` from `cloudflare:workers`
 
 Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 
