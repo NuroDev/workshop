@@ -1,11 +1,11 @@
-# Migrating Back to Bluesky's PDS
+# Migrating back to Bluesky's PDS
 
 Cirrus's `pds migrate` command only migrates accounts **into** a Cirrus PDS. To
 move back to `bsky.social` (or any other PDS), use the standard atproto tooling.
 
 ## Prerequisites
 
-- An **invite code** for `bsky.social`. Bluesky currently gates account creation
+- An invite code for `bsky.social`. Bluesky currently gates account creation
   (including via migration) behind invite codes. Get one before starting.
 - The `goat` CLI installed (Bluesky's official Go-based atproto CLI):
 
@@ -14,14 +14,14 @@ move back to `bsky.social` (or any other PDS), use the standard atproto tooling.
     # or download a release from https://github.com/bluesky-social/indigo/releases
     ```
 
-- Access to a **rotation key** registered in your DID document. Check current
+- Access to a rotation key registered in your DID document. Check current
   rotation keys with:
 
     ```sh
     curl -s https://plc.directory/did:plc:<your-did>/log | jq '.[-1].operation.rotationKeys'
     ```
 
-## Migration Steps
+## Migration steps
 
 ### 1. Request a service-auth token from your current (Cirrus) PDS
 
@@ -54,7 +54,7 @@ goat account migrate \
   --dest-pds https://bsky.social
 ```
 
-This streams your repo CAR file, downloads/re-uploads every blob, and copies
+This streams your repo CAR file, downloads and re-uploads every blob, and copies
 preferences. The operation is resumable.
 
 ### 4. Update the DID document
@@ -66,7 +66,7 @@ verification method to `bsky.social`'s signing key:
 goat account plc update --pds-host https://bsky.social
 ```
 
-You will be emailed a confirmation token to authorise the PLC op.
+You will be emailed a confirmation token to authorise the PLC operation.
 
 ### 5. Activate on bsky.social, deactivate on Cirrus
 
@@ -80,20 +80,20 @@ goat account deactivate --pds-host https://nuro.pds.nuro.dev
 - Log into the official Bluesky app with the default `bsky.social` provider
 - Check `https://plc.directory/did:plc:<your-did>` shows the bsky.social
   endpoint and verification method
-- Confirm posts/follows are intact
+- Confirm posts and follows are intact
 
-## After Migration
+## After migration
 
 Options for the now-empty Cirrus worker:
 
-- **Delete it** — `cf workers delete <worker-id>` and remove the R2 bucket to free billing
-- **Keep it idle** — Workers + DOs only bill on requests, so it costs effectively
+- **Delete it**: run `cf workers delete <worker-id>` and remove the R2 bucket to free billing
+- **Keep it idle**: Workers and Durable Objects only bill on requests, so it costs effectively
   nothing to leave dormant as a fallback
 
 ## Rollback
 
 If anything fails before step 5, your Cirrus PDS is still active and the DID
-still points at it — you can simply abandon the bsky.social attempt. After
+still points at it, so you can abandon the bsky.social attempt. After
 step 4 completes, rolling back means migrating back to Cirrus from scratch.
 
 ## References

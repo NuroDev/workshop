@@ -4,7 +4,10 @@ import type { WorkflowStep } from 'cloudflare:workers';
 const SLOW_POLL_MS = 5 * 60 * 1000;
 
 /**
- * Total rounds played across every map in the series.
+ * Total rounds played across every map in the series. The poll loop fires a
+ * round hook only when this total rises above the highest total it has seen,
+ * so a downward score correction on VLR.gg silences round hooks until the
+ * total passes the old high.
  */
 export function totalRoundsPlayed(match: Match): number {
 	let total = 0;

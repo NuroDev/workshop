@@ -40,9 +40,8 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 	 * @deprecated Do not override internal methods
 	 */
 	override async onStartup(): Promise<void> {
-		// Note: This check is done inside of `onStartup` since `this.token` will
-		// not be set until after the class is instantiated, so we need to perform
-		// this check outside the scope of the class constructor.
+		// This check runs in `onStartup` because `this.token` is not set until after
+		// the class is instantiated, so it cannot run in the class constructor.
 		if (!this.token) throw new Error('No or invalid bot token provided.');
 
 		this.setToken(this.token);
@@ -61,7 +60,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 				break;
 			}
 			case GatewayDispatchEvents.PresenceUpdate: {
-				// Transform the data to the Dora structure & store it in KV
+				// Transform the data to the Dora structure and store it in KV
 				const userId = payload.d.user.id;
 				const user = await this.ctx.storage.get<DoraUser>(`user:${userId}`);
 				const data = await transformPresenceUpdateToDora(payload.d, user);
@@ -102,7 +101,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 	 * Read the most recently stored presence snapshot for a Discord user.
 	 *
 	 * Returns `null` if the user has never produced a `PRESENCE_UPDATE`
-	 * (or if the stored value is missing/invalid).
+	 * (or if the stored value is missing or invalid).
 	 *
 	 * @param id - The unique ID of the Discord user
 	 */

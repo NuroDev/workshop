@@ -1,8 +1,11 @@
+import { parseMatch } from '@vlr-gg/parser';
 import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import ENTERPRISE_RESULT_HTML from '#/tests/fixtures/html/match-794021-header.html?raw';
+import LEONES_RESULT_HTML from '#/tests/fixtures/html/match-794180-header.html?raw';
 import { server } from '#/tests/mocks/server.ts';
 
 import MATCH_DETAIL_HTML from '../../../../packages/@vlr-gg/parser/__tests__/fixtures/html/match-detail.html?raw';
@@ -322,10 +325,13 @@ describe('MatchTrackerWorkflow', () => {
 			expect(post?.body).toEqual({
 				allowed_mentions: { parse: [] },
 				components: expect.any(Array),
+				enforce_nonce: true,
 				flags: 32768,
+				nonce: expect.stringMatching(/^[\da-f]{25}$/),
 			});
 			expect(JSON.stringify(post?.body.components)).not.toContain('@here');
 		}
+		expect(mapPost?.body.nonce).not.toBe(completePost?.body.nonce);
 		expect(JSON.stringify(mapPost?.body.components)).toContain('Map 1 Complete');
 		expect(JSON.stringify(completePost?.body.components)).toContain('Match Complete');
 
@@ -374,6 +380,145 @@ describe('MatchTrackerWorkflow', () => {
 			['POST', '/channels/777/messages'],
 			['PATCH', '/channels/777'],
 		]);
+	});
+
+	it('resumes a postponed Leones match without ageing its cached live snapshots', async () => {
+		const matchId = 794_180;
+		const final = parseMatch(LEONES_RESULT_HTML, matchId).unwrap();
+		const live = {
+			...final,
+			scheduledAt: '2026-11-26T22:00:00.000Z',
+			status: 'live',
+			team1: { ...final.team1, score: 0 },
+			team2: { ...final.team2, score: 0 },
+		};
+		const requests = mockDiscord();
+		const fetches = mockMatchPages(matchId, [LEONES_RESULT_HTML]);
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-postponed-replay',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+			await m.mockStepResult({ name: 'fetch-initial' }, live);
+			await m.mockStepResult(
+				{ name: 'hook-start-initial' },
+				{ channelId: '777', messageId: '777' },
+			);
+			await m.mockStepResult(
+				{ name: 'fetch-0' },
+				{ match: live, retryAfterMs: null },
+			);
+			await m.mockStepResult(
+				{ name: 'fetch-1' },
+				{
+					match: {
+						...live,
+						scheduledAt: final.scheduledAt,
+						status: 'upcoming',
+					},
+					retryAfterMs: null,
+				},
+			);
+		});
+		await env.MATCH_TRACKER.create({
+			id: 'test-postponed-replay',
+			params: { matchId, tier: 'vct' },
+		});
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({
+			data: {
+				id: matchId,
+				status: 'completed',
+				team1: { score: 2 },
+				team2: { score: 1 },
+			},
+			status: 'complete',
+		});
+		expect(fetches()).toBe(1);
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/777/messages'],
+			['PATCH', '/channels/777'],
+		]);
+		expect(requests[1]?.body).toEqual({
+			applied_tags: [TAGS.VCT, TAGS.Completed],
+			archived: true,
+		});
+	});
+
+	it('archives the Enterprise thread when the result arrives after the fast poll cap', async () => {
+		const matchId = 794_021;
+		const fetches = mockMatchPages(matchId, [
+			...Array.from({ length: 721 }, () => liveMatchHtml('')),
+			ENTERPRISE_RESULT_HTML,
+		]);
+		const requests = mockDiscord();
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-late-result',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+		});
+		await env.MATCH_TRACKER.create({
+			id: 'test-late-result',
+			params: { matchId, tier: 'vct' },
+		});
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({
+			data: {
+				id: matchId,
+				status: 'completed',
+				team1: { score: 2 },
+				team2: { score: 0 },
+			},
+			status: 'complete',
+		});
+		expect(fetches()).toBe(722);
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['POST', '/channels/900/messages'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[2]?.body).toEqual({
+			applied_tags: [TAGS.VCT, TAGS.Completed],
+			archived: true,
+		});
+	}, 60_000);
+
+	it('archives a stalled thread without a result tag when VLR never confirms a result', async () => {
+		const matchId = 999_010;
+		const staleHtml = liveMatchHtml('2024-01-01 12:00:00');
+		const fetches = mockMatchPages(matchId, [
+			liveMatchHtml(''),
+			...Array.from({ length: 97 }, () => staleHtml),
+		]);
+		const requests = mockDiscord();
+
+		await using instance = await introspectWorkflowInstance(
+			env.MATCH_TRACKER,
+			'test-unresolved-result',
+		);
+		await instance.modify(async (m) => {
+			await m.disableSleeps();
+		});
+		await env.MATCH_TRACKER.create({
+			id: 'test-unresolved-result',
+			params: { matchId, tier: 'vct' },
+		});
+
+		await instance.waitForStatus('complete');
+		expect(await instance.getOutput()).toMatchObject({ data: null, status: 'stale' });
+		expect(fetches()).toBe(98);
+		expect(requests.map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/channels/100/threads'],
+			['PATCH', '/channels/900'],
+		]);
+		expect(requests[1]?.body).toEqual({ applied_tags: [TAGS.VCT], archived: true });
 	});
 
 	it('posts and archives once when the complete and archive steps are retried', async () => {

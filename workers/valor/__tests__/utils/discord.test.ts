@@ -656,6 +656,7 @@ describe('external text and Discord limits', () => {
 				}),
 			);
 			await sendDiscordMessage(message, {
+				idempotencyKey: 'replay/hook-start-0',
 				pingHere: true,
 				threadId: '900',
 				threadName: 'Team A vs Team B',
@@ -663,7 +664,9 @@ describe('external text and Discord limits', () => {
 			expect(captured).toEqual({
 				allowed_mentions: { parse: ['everyone'] },
 				components: [{ content: '@here', type: 10 }, ...message.components],
+				enforce_nonce: true,
 				flags: 32768,
+				nonce: expect.stringMatching(/^[\da-f]{25}$/),
 			});
 			const all = flatten([{ content: '@here', type: 10 }, ...message.components]);
 			expect(all.length).toBeLessThanOrEqual(40);
@@ -733,6 +736,7 @@ describe('sendDiscordMessage', () => {
 			);
 			expect(
 				await sendDiscordMessage(message, {
+					idempotencyKey: 'replay/hook-start-0',
 					pingHere,
 					tagNames: ['Americas', 'Stage', 'Unknown', 'vct', 'Live'],
 					threadId: null,
@@ -770,6 +774,7 @@ describe('sendDiscordMessage', () => {
 		);
 		expect(
 			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
 				tagNames: forum.available_tags.map((tag) => tag.name),
 				threadId: null,
 				threadName: 'Team A vs Team B',
@@ -791,6 +796,7 @@ describe('sendDiscordMessage', () => {
 		);
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+			idempotencyKey: 'replay/hook-start-0',
 			tagNames: ['Live'],
 			threadId: null,
 			threadName: 'Team A vs Team B',
@@ -814,6 +820,7 @@ describe('sendDiscordMessage', () => {
 		);
 		expect(
 			await sendDiscordMessage(message, {
+				idempotencyKey: 'replay/hook-start-0',
 				tagNames: ['Live'],
 				threadId: '900',
 				threadName: 'Team A vs Team B',
@@ -825,7 +832,9 @@ describe('sendDiscordMessage', () => {
 			body: {
 				allowed_mentions: { parse: [] },
 				components: message.components,
+				enforce_nonce: true,
 				flags: 32768,
+				nonce: expect.stringMatching(/^[\da-f]{25}$/),
 			},
 			contentType: 'application/json',
 			method: 'POST',
@@ -844,6 +853,7 @@ describe('sendDiscordMessage', () => {
 		);
 		await expect(
 			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
 				threadId: '900',
 				threadName: 'Team A vs Team B',
 			}),
@@ -854,6 +864,7 @@ describe('sendDiscordMessage', () => {
 		server.use(http.post(`${api}/channels/900/messages`, () => HttpResponse.error()));
 		await expect(
 			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
 				threadId: '900',
 				threadName: 'Team A vs Team B',
 			}),
@@ -868,10 +879,156 @@ describe('sendDiscordMessage', () => {
 		);
 		await expect(
 			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
 				threadId: '900',
 				threadName: 'Team A vs Team B',
 			}),
 		).rejects.toThrow();
+	});
+});
+
+describe('sendDiscordMessage retries', () => {
+	function threadId(createdAt: number): string {
+		return String((BigInt(createdAt) - 1_420_070_400_000n) << 22n);
+	}
+
+	function mockActiveThreads(
+		threads: Array<{ id: string; name: string; parent_id: string }>,
+	): void {
+		server.use(
+			http.get(`${api}/channels/100`, () =>
+				HttpResponse.json({ ...forum, guild_id: '10' }),
+			),
+			http.get(`${api}/guilds/10/threads/active`, () =>
+				HttpResponse.json({ members: [], threads }),
+			),
+		);
+	}
+
+	it('sends the same nonce for the same key and a different one for another key', async () => {
+		const nonces: Array<unknown> = [];
+		server.use(
+			http.post(`${api}/channels/900/messages`, async ({ request }) => {
+				nonces.push(((await request.json()) as { nonce: unknown }).nonce);
+				return HttpResponse.json({ channel_id: '900', id: '901' });
+			}),
+		);
+		for (const idempotencyKey of [
+			'replay/hook-map-3',
+			'replay/hook-map-3',
+			'replay/hook-map-4',
+		])
+			await sendDiscordMessage(buildMatchCompleteMessage(createMatch()), {
+				idempotencyKey,
+				threadId: '900',
+				threadName: 'Team A vs Team B',
+			});
+		expect(nonces[0]).toBe(nonces[1]);
+		expect(nonces[2]).not.toBe(nonces[0]);
+	});
+
+	it('reuses a same-named forum thread from the last few minutes instead of creating one', async () => {
+		const create = vi.fn(() => HttpResponse.json({ id: '999' }));
+		const recent = threadId(Date.now() - 60_000);
+		mockActiveThreads([
+			{
+				id: threadId(Date.now() - 30_000),
+				name: 'Team A vs Team B',
+				parent_id: '200',
+			},
+			{
+				id: threadId(Date.now() - 30_000),
+				name: 'Team C vs Team D',
+				parent_id: '100',
+			},
+			{ id: recent, name: 'Team A vs Team B', parent_id: '100' },
+		]);
+		server.use(http.post(`${api}/channels/100/threads`, create));
+		const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		expect(
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
+				pingHere: true,
+				threadId: null,
+				threadName: 'Team A vs Team B',
+			}),
+		).toEqual({ channelId: recent, messageId: recent });
+		expect(create).not.toHaveBeenCalled();
+		expect(warnSpy).toHaveBeenCalledOnce();
+	});
+
+	it('creates a thread when the same-named thread is older than a few minutes', async () => {
+		mockActiveThreads([
+			{
+				id: threadId(Date.now() - 60 * 60_000),
+				name: 'Team A vs Team B',
+				parent_id: '100',
+			},
+		]);
+		server.use(
+			http.post(`${api}/channels/100/threads`, () =>
+				HttpResponse.json({ id: '999' }),
+			),
+		);
+		expect(
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
+				threadId: null,
+				threadName: 'Team A vs Team B',
+			}),
+		).toEqual({ channelId: '999', messageId: '999' });
+	});
+
+	it('creates the thread when the active threads cannot be read', async () => {
+		server.use(
+			http.get(`${api}/channels/100`, () =>
+				HttpResponse.json({ ...forum, guild_id: '10' }),
+			),
+			http.get(`${api}/guilds/10/threads/active`, () =>
+				HttpResponse.text('no', {
+					status: 503,
+					statusText: 'Service Unavailable',
+				}),
+			),
+			http.post(`${api}/channels/100/threads`, () =>
+				HttpResponse.json({ id: '999' }),
+			),
+		);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		expect(
+			await sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
+				threadId: null,
+				threadName: 'Team A vs Team B',
+			}),
+		).toEqual({ channelId: '999', messageId: '999' });
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			'Discord active thread lookup failed: 503 Service Unavailable',
+		);
+	});
+
+	it.each([
+		[400, 'Bad Request', 'NonRetryableError'],
+		[403, 'Forbidden', 'NonRetryableError'],
+		[404, 'Not Found', 'NonRetryableError'],
+		[429, 'Too Many Requests', 'Error'],
+		[503, 'Service Unavailable', 'Error'],
+	])('throws a %i %s as a %s', async (status, statusText, name) => {
+		server.use(
+			http.post(`${api}/channels/900/messages`, () =>
+				HttpResponse.text('nope', { status, statusText }),
+			),
+		);
+		await expect(
+			sendDiscordMessage(buildMatchStartMessage(createMatch()), {
+				idempotencyKey: 'replay/hook-start-0',
+				threadId: '900',
+				threadName: 'Team A vs Team B',
+			}),
+		).rejects.toMatchObject({
+			message: `Discord message failed: ${status} ${statusText}`,
+			name,
+		});
 	});
 });
 
@@ -901,7 +1058,7 @@ describe('editDiscordMessage', () => {
 		});
 	});
 
-	it('throws HTTP errors so the step can retry', async () => {
+	it('throws a 403 as a NonRetryableError so the step does not retry it', async () => {
 		server.use(
 			http.patch(`${api}/channels/900/messages/901`, () =>
 				HttpResponse.text('no', { status: 403, statusText: 'Forbidden' }),
@@ -912,7 +1069,10 @@ describe('editDiscordMessage', () => {
 				{ messageId: '901', threadId: '900' },
 				buildMatchStartMessage(createMatch()),
 			),
-		).rejects.toThrow('Discord edit failed: 403 Forbidden');
+		).rejects.toMatchObject({
+			message: 'Discord edit failed: 403 Forbidden',
+			name: 'NonRetryableError',
+		});
 	});
 });
 

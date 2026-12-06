@@ -1,17 +1,17 @@
-# Your Personal PDS
+# Your personal PDS
 
 A single-user AT Protocol Personal Data Server running on Cloudflare Workers.
 
-> **⚠️ Experimental Beta Software**
+> **Experimental beta software**
 >
 > This is experimental software under active development. While account migration has been tested and works, this PDS implementation is still being refined. Breaking changes may occur, and not all edge cases have been discovered. **Strongly consider backing up important data before migrating a primary account.**
 
-## Before You Get Started
+## Before you get started
 
 Before setting up your PDS, make sure you have:
 
-1. **A Cloudflare account** – Sign up at [cloudflare.com](https://cloudflare.com) if you don't have one
-2. **Your domain added to Cloudflare** – Add the domain you plan to use for your PDS to your Cloudflare account:
+1. **A Cloudflare account**. Sign up at [cloudflare.com](https://cloudflare.com) if you don't have one.
+2. **Your domain added to Cloudflare**. Add the domain you plan to use for your PDS to your Cloudflare account:
     - Log into the Cloudflare dashboard
     - Click "Add a site" and enter your domain
     - Follow the instructions to update your domain's nameservers to point to Cloudflare
@@ -19,7 +19,7 @@ Before setting up your PDS, make sure you have:
 
 Once your domain is active in Cloudflare, you're ready to proceed with the setup below.
 
-## Getting Started
+## Getting started
 
 ### 1. Install dependencies
 
@@ -37,11 +37,11 @@ pnpm pds init
 
 This prompts for:
 
-- **PDS hostname** – The deployment domain (e.g., `pds.example.com`)
-- **Handle** – The Bluesky username (e.g., `alice.example.com`)
-- **Password** – For logging in from Bluesky apps
+- **PDS hostname**: the deployment domain, such as `pds.example.com`
+- **Handle**: the Bluesky username, such as `alice.example.com`
+- **Password**: for logging in from Bluesky apps
 
-The wizard generates cryptographic keys and writes configuration to `.dev.vars` and `cloudflare.config.ts`.
+The wizard generates cryptographic keys and writes secrets to `.dev.vars`. The `@getcirrus/pds` CLI reads and updates public variables in a `wrangler.jsonc`, which this Worker doesn't have because it is configured through `cloudflare.config.ts`. Keep the public variables below in `cloudflare.config.ts` by hand.
 
 ### 3. Run locally
 
@@ -68,7 +68,7 @@ pnpm deploy
 
 Finally, configure DNS to point your domain to the worker.
 
-## Migrating an Existing Account
+## Migrating an existing account
 
 To move an existing Bluesky account from bsky.social or another PDS:
 
@@ -128,7 +128,7 @@ pnpm pds activate                # Enable writes
 pnpm pds status                  # Verify everything is working
 ```
 
-## CLI Commands
+## CLI commands
 
 | Command                    | Description                                              |
 | -------------------------- | -------------------------------------------------------- |
@@ -148,14 +148,15 @@ Add `--dev` to target your local development server instead of production.
 
 ## Configuration
 
-### Public Variables (cloudflare.config.ts)
+### Public variables (cloudflare.config.ts)
 
-| Variable             | Description                             |
-| -------------------- | --------------------------------------- |
-| `PDS_HOSTNAME`       | Public hostname (e.g., pds.example.com) |
-| `DID`                | Account DID                             |
-| `HANDLE`             | Account handle                          |
-| `SIGNING_KEY_PUBLIC` | Public key for DID document             |
+| Variable             | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `PDS_HOSTNAME`       | Public hostname (for example, pds.example.com)                  |
+| `DID`                | Account DID                                                     |
+| `HANDLE`             | Account handle                                                  |
+| `SIGNING_KEY_PUBLIC` | Public key for DID document                                     |
+| `DATA_LOCATION`      | Durable Object placement; never change it after the PDS is live |
 
 ### Secrets (.dev.vars or Cloudflare)
 
@@ -166,7 +167,7 @@ Add `--dev` to target your local development server instead of production.
 | `JWT_SECRET`    | Secret for session tokens             |
 | `PASSWORD_HASH` | Bcrypt hash of the account password   |
 
-## Handle Verification
+## Handle verification
 
 Bluesky verifies control of the handle domain.
 
@@ -188,13 +189,16 @@ Verify with:
 dig TXT _atproto.alice.example.com
 ```
 
-## Project Structure
+## Project structure
 
 ```
+├── guides/               # Operator runbooks
 ├── src/
 │   └── index.ts          # Worker entry point (re-exports PDS)
 ├── cloudflare.config.ts  # Cloudflare Worker configuration
+├── vite.config.ts        # Vite+ tasks and the Cloudflare Vite plugin
 ├── .dev.vars             # Local secrets (not committed)
+├── .env.example          # Names of the local secrets
 └── package.json
 ```
 

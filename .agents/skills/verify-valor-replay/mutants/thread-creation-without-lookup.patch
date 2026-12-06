@@ -1,0 +1,13 @@
+diff --git a/workers/valor/src/utils/discord.ts b/workers/valor/src/utils/discord.ts
+index 66842080..f5d41cf5 100644
+--- a/workers/valor/src/utils/discord.ts
++++ b/workers/valor/src/utils/discord.ts
+@@ -561,7 +561,7 @@ export async function sendDiscordMessage(
+ 	}
+ 
+ 	const forum = await readForum();
+-	const existing = await findRecentThread(forum, threadName);
++	const existing = null as APIThreadChannel | null;
+ 	if (existing) {
+ 		console.warn(
+ 			`Reusing thread ${existing.id} from an earlier attempt at this post`,

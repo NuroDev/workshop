@@ -30,7 +30,7 @@ interface VerifyDiscordSignatureParams {
 
 /**
  * Verifies a Discord interaction request signature using Ed25519 (supported
- * natively by the Workers WebCrypto runtime — no library needed).
+ * natively by the Workers WebCrypto runtime, so no library is needed).
  *
  * Discord signs `timestamp + rawBody` with its private key; we verify against
  * the application's public key. Any failure (bad hex, wrong signature, runtime

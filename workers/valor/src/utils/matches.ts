@@ -100,11 +100,15 @@ export async function selectTrackableMatches(
 	}));
 }
 
+// Stops a crash-looping match from re-seeding forever.
 const MAX_TRACKER_SEEDS = 3;
 
 /**
  * Dispatches a tracking workflow per target, skipping any match that already
  * has a live or finished tracker and re-seeding dead ones.
+ *
+ * Workflow instance ids are permanent, so a tracker that errored or was
+ * terminated is re-seeded under a `-r<n>` suffixed id.
  */
 export async function dispatchTrackers(
 	targets: Array<DispatchTarget>,
@@ -161,6 +165,7 @@ async function getTrackerState(
 	try {
 		instance = await env.MATCH_TRACKER.get(id);
 	} catch {
+		// `Workflow.get` rejects for an unknown instance id.
 		return 'none';
 	}
 
@@ -170,6 +175,7 @@ async function getTrackerState(
 		if (status === 'complete') return 'finished';
 		return 'active';
 	} catch {
+		// Status unavailable. Treat it as active rather than risk a duplicate tracker.
 		return 'active';
 	}
 }

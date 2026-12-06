@@ -28,7 +28,7 @@ export function parseHtml(html: string): Document {
  * {@link querySelector} twice instead.
  *
  * @param node - The DOM node to test.
- * @param selector - A simple selector string (e.g. `'div.foo#bar[data-id="1"]'`).
+ * @param selector - A simple selector string (for example, `'div.foo#bar[data-id="1"]'`).
  *
  * @returns `true` if the node is an element matching the selector.
  */
@@ -97,7 +97,7 @@ function matchesSelector(node: AnyNode, selector: string): boolean {
  * matches. See {@link matchesSelector} for supported selector syntax.
  *
  * @param root - The node or document to search within.
- * @param selector - A simple selector string (e.g. `'div.foo#bar[data-id="1"]'`).
+ * @param selector - A simple selector string (for example, `'div.foo#bar[data-id="1"]'`).
  *
  * @returns All matching elements in document order.
  */
@@ -129,7 +129,7 @@ export function querySelectorAll(
  * See {@link matchesSelector} for supported selector syntax.
  *
  * @param root - The node or document to search within.
- * @param selector - A simple selector string (e.g. `'a.match-item'`).
+ * @param selector - A simple selector string (for example, `'a.match-item'`).
  *
  * @returns The first matching element, or `null` if none is found.
  */
@@ -191,7 +191,7 @@ export function getText(node: AnyNode | null | undefined): string {
  * does not have the specified attribute.
  *
  * @param node - The node to read from.
- * @param name - The attribute name (e.g. `'href'`, `'data-game-id'`).
+ * @param name - The attribute name (for example, `'href'`, `'data-game-id'`).
  *
  * @returns The resolved attribute or undefined.
  */

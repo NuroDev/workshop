@@ -6,6 +6,10 @@ const DISCORD_API = 'https://discord.com/api/v10';
 
 const FORUM_ID = '100';
 
+const GUILD_ID = '10';
+
+const DISCORD_EPOCH_MS = 1_420_070_400_000n;
+
 // January keeps US Eastern at a fixed UTC-5, the zone VLR's `data-utc-ts` uses.
 const EASTERN_OFFSET_MS = 5 * 60 * 60 * 1000;
 
@@ -37,14 +41,25 @@ export interface ForumThread {
 	archived: boolean;
 	id: string;
 	messages: Array<PostedMessage>;
+	name: string;
 	tags: Array<string>;
 }
 
-/** What Discord ends up holding, plus every bot request that did not change it. */
+/** What Discord ends up holding, plus every bot request that answered 503. */
 export interface Forum {
-	rejected: Array<string>;
+	failed: Array<string>;
 	requests: number;
 	threads: Array<ForumThread>;
+}
+
+/**
+ * One Discord write (1-based, counting POST and PATCH requests in order) that
+ * answers 503 once. With `applied`, Discord commits the write before the
+ * response is lost, so the bot cannot tell whether it landed.
+ */
+export interface DiscordFault {
+	applied: boolean;
+	write: number;
 }
 
 function easternTimestamp(utcMs: number): string {
@@ -105,18 +120,24 @@ export function serveTimeline(
 }
 
 /**
- * Fakes the bot's forum. `failRequest` makes that one write (1-based, counting
- * POST and PATCH requests in order) answer 503 without changing anything, like
- * a Discord outage that recovers on the next request.
+ * Fakes the bot's forum. `fault` makes one write answer 503, like a Discord
+ * outage that recovers on the next request.
  */
-export function fakeForum(failRequest: number | null): Forum {
-	const forum: Forum = { rejected: [], requests: 0, threads: [] };
-	let ids = 900;
+export function fakeForum(fault: DiscordFault | null): Forum {
+	const forum: Forum = { failed: [], requests: 0, threads: [] };
+	const nonces = new Map<string, { message: PostedMessage; thread: ForumThread }>();
+	let sequence = 0n;
 
-	function reject(label: string): Response | null {
+	// Snowflakes carry their creation time, which the thread lookup reads.
+	function snowflake(): string {
+		return String(((BigInt(Date.now()) - DISCORD_EPOCH_MS) << 22n) + sequence++);
+	}
+
+	function write(label: string, apply: () => Response): Response {
 		forum.requests++;
-		if (forum.requests !== failRequest) return null;
-		forum.rejected.push(label);
+		if (forum.requests !== fault?.write) return apply();
+		if (fault.applied) apply();
+		forum.failed.push(fault.applied ? `${label} (applied)` : label);
 		return HttpResponse.text('unavailable', { status: 503 });
 	}
 
@@ -128,7 +149,7 @@ export function fakeForum(failRequest: number | null): Forum {
 		const components = JSON.stringify(body.components);
 		return {
 			components,
-			id: String(ids++),
+			id: snowflake(),
 			pingsHere: components.includes('@here'),
 			postedAt: Date.now(),
 		};
@@ -138,64 +159,84 @@ export function fakeForum(failRequest: number | null): Forum {
 		http.get(`${DISCORD_API}/channels/${FORUM_ID}`, () =>
 			HttpResponse.json({
 				available_tags: Object.entries(TAGS).map(([name, id]) => ({ id, name })),
+				guild_id: GUILD_ID,
 				id: FORUM_ID,
+			}),
+		),
+		http.get(`${DISCORD_API}/guilds/${GUILD_ID}/threads/active`, () =>
+			HttpResponse.json({
+				members: [],
+				threads: forum.threads
+					.filter(({ archived }) => !archived)
+					.map(({ id, name }) => ({ id, name, parent_id: FORUM_ID })),
 			}),
 		),
 		http.post(`${DISCORD_API}/channels/${FORUM_ID}/threads`, async ({ request }) => {
 			const body = (await request.json()) as Record<string, unknown>;
-			const rejection = reject('thread creation');
-			if (rejection) return rejection;
-			const starter = post(body.message as Record<string, unknown>);
-			const thread: ForumThread = {
-				archived: false,
-				id: starter.id,
-				messages: [starter],
-				tags: (body.applied_tags as Array<string> | undefined) ?? [],
-			};
-			forum.threads.push(thread);
-			return HttpResponse.json({
-				id: thread.id,
-				message: { channel_id: thread.id, id: starter.id },
+			return write('thread creation', () => {
+				const starter = post(body.message as Record<string, unknown>);
+				const thread: ForumThread = {
+					archived: false,
+					id: starter.id,
+					messages: [starter],
+					name: String(body.name),
+					tags: (body.applied_tags as Array<string> | undefined) ?? [],
+				};
+				forum.threads.push(thread);
+				return HttpResponse.json({
+					id: thread.id,
+					message: { channel_id: thread.id, id: starter.id },
+				});
 			});
 		}),
 		http.post(
 			`${DISCORD_API}/channels/:threadId/messages`,
 			async ({ params, request }) => {
 				const body = (await request.json()) as Record<string, unknown>;
-				const rejection = reject('message');
-				if (rejection) return rejection;
-				const thread = findThread(String(params.threadId));
-				if (!thread) return HttpResponse.text('unknown channel', { status: 404 });
-				const message = post(body);
-				thread.messages.push(message);
-				return HttpResponse.json({ channel_id: thread.id, id: message.id });
+				return write('message', () => {
+					const thread = findThread(String(params.threadId));
+					if (!thread)
+						return HttpResponse.text('unknown channel', { status: 404 });
+					// Discord returns the earlier message for a repeated enforced nonce.
+					const nonce = body.enforce_nonce === true ? String(body.nonce) : null;
+					const earlier = nonce === null ? undefined : nonces.get(nonce);
+					if (earlier)
+						return HttpResponse.json({
+							channel_id: earlier.thread.id,
+							id: earlier.message.id,
+						});
+					const message = post(body);
+					thread.messages.push(message);
+					if (nonce !== null) nonces.set(nonce, { message, thread });
+					return HttpResponse.json({ channel_id: thread.id, id: message.id });
+				});
 			},
 		),
 		http.patch(
 			`${DISCORD_API}/channels/:threadId/messages/:messageId`,
 			async ({ params, request }) => {
 				const body = (await request.json()) as Record<string, unknown>;
-				const rejection = reject('edit');
-				if (rejection) return rejection;
-				const message = findThread(String(params.threadId))?.messages.find(
-					({ id }) => id === params.messageId,
-				);
-				if (!message)
-					return HttpResponse.text('unknown message', { status: 404 });
-				message.components = JSON.stringify(body.components);
-				return HttpResponse.json({ id: message.id });
+				return write('edit', () => {
+					const message = findThread(String(params.threadId))?.messages.find(
+						({ id }) => id === params.messageId,
+					);
+					if (!message)
+						return HttpResponse.text('unknown message', { status: 404 });
+					message.components = JSON.stringify(body.components);
+					return HttpResponse.json({ id: message.id });
+				});
 			},
 		),
 		http.patch(`${DISCORD_API}/channels/:threadId`, async ({ params, request }) => {
 			const body = (await request.json()) as Record<string, unknown>;
-			const rejection = reject('thread update');
-			if (rejection) return rejection;
-			const thread = findThread(String(params.threadId));
-			if (!thread) return HttpResponse.text('unknown channel', { status: 404 });
-			thread.archived = body.archived === true;
-			if (Array.isArray(body.applied_tags))
-				thread.tags = body.applied_tags as Array<string>;
-			return HttpResponse.json({ id: thread.id });
+			return write('thread update', () => {
+				const thread = findThread(String(params.threadId));
+				if (!thread) return HttpResponse.text('unknown channel', { status: 404 });
+				thread.archived = body.archived === true;
+				if (Array.isArray(body.applied_tags))
+					thread.tags = body.applied_tags as Array<string>;
+				return HttpResponse.json({ id: thread.id });
+			});
 		}),
 	);
 	return forum;

@@ -30,16 +30,25 @@ import {
 	totalRoundsPlayed,
 } from '#/utils/match-tracker-helpers.ts';
 
+// VLR.gg doesn't refresh scores faster than this, and each live tracker keeps
+// this rate for hours.
 const INTERVAL_MS = 30 * 1000;
 
+// Caps an upstream `Retry-After`, so a hostile or broken header can't stall a
+// tracker for hours.
 const RETRY_AFTER_CAP_MS = 5 * 60 * 1000;
 
-const MAX_LIFETIME_HOURS = 6;
+const FAST_POLL_HOURS = 6;
 
-const MAX_POLL_ITERATIONS = Math.floor(
-	(MAX_LIFETIME_HOURS * 60 * 60 * 1000) / INTERVAL_MS,
-);
+const MAX_POLL_ITERATIONS = Math.floor((FAST_POLL_HOURS * 60 * 60 * 1000) / INTERVAL_MS);
 
+const RESULT_CHECK_INTERVAL_MS = 30 * 60 * 1000;
+const RESULT_CHECK_HOURS = 48;
+const MAX_RESULT_CHECKS =
+	(RESULT_CHECK_HOURS * 60 * 60 * 1000) / RESULT_CHECK_INTERVAL_MS;
+
+// An upcoming match sleeps until this long before its scheduled start, then
+// slow-polls, so a match that starts early still gets its start ping (94fd0f54).
 const MAX_UPCOMING_SLEEP_MS = 30 * 60 * 1000;
 
 const RECENTLY_PASSED_THRESHOLD_MS = 30 * 60 * 1000;
@@ -69,6 +78,8 @@ type MatchTrackerResult =
 	| { data: null; status: 'max_poll_overrun' }
 	| { data: null; status: 'stale' };
 
+type UnresolvedStatus = Extract<MatchTrackerResult, { data: null }>['status'];
+
 interface WorkflowParams {
 	matchId: number;
 	/** Discovery tier; absent for trackers dispatched before tier tags existed. */
@@ -88,6 +99,12 @@ interface PollState {
 interface SoftFetchResult {
 	match: Match | null;
 	retryAfterMs: number | null;
+	staleWhenFetched?: boolean;
+}
+
+interface MatchObservation {
+	match: Match;
+	staleWhenFetched: boolean;
 }
 
 class VlrHttpError extends Error {
@@ -135,6 +152,7 @@ function readPost(post: CachedPost): DiscordPost | null {
  * cached result, so replays and retries reuse it instead of creating another.
  */
 export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
+	public instanceId: string | null = null;
 	public matchId: number | null = null;
 	public tier: EventTier | null = null;
 
@@ -147,18 +165,22 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		step: WorkflowStep,
 	): Promise<MatchTrackerResult> {
 		const { matchId, tier } = event.payload;
+		this.instanceId = event.instanceId;
 		this.matchId = matchId;
 		this.tier = tier ?? null;
 		console.debug(`${this._tag} Starting workflow`);
 
-		const match = await step.do('fetch-initial', RETRY_CONFIG, async () =>
-			this._fetchMatchData(matchId),
+		const initial: MatchObservation | Match = await step.do(
+			'fetch-initial',
+			RETRY_CONFIG,
+			async () => this._fetchMatchObservation(matchId),
 		);
+		const match = 'match' in initial ? initial.match : initial;
 		console.debug(
 			`${this._tag} Initial fetch complete — status: ${match.status}, maps: ${match.maps.length}`,
 		);
 
-		if (isMatchStale(match, STALE_THRESHOLD_MS)) {
+		if ('match' in initial && initial.staleWhenFetched) {
 			console.debug(`${this._tag} Match is stale, cancelling`);
 			this._notifyOps('went stale before tracking');
 			return { data: null, status: 'stale' };
@@ -175,20 +197,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			threadId: null,
 		};
 
-		if (match.status === 'completed' || match.status === 'forfeited') {
-			console.debug(`${this._tag} Match already ${match.status}`);
-			await this._onComplete({ match, state, step, stepId: 'initial' });
-			return {
-				data: match,
-				status: match.status === 'forfeited' ? 'forfeited' : 'complete',
-			};
-		}
-
-		if (match.status === 'cancelled') {
-			console.debug(`${this._tag} Match is cancelled, exiting`);
-			this._notifyOps('is cancelled on VLR.gg');
-			return { data: match, status: 'cancelled' };
-		}
+		const terminal = await this._finishIfTerminal({
+			match,
+			state,
+			step,
+			stepId: 'initial',
+		});
+		if (terminal) return terminal;
 
 		if (match.status === 'upcoming') {
 			state.delayedCalled = await this._handleUpcoming({
@@ -197,28 +212,30 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				step,
 				stepName: 'initial',
 			});
-			return this._pollLoop(step, matchId, state);
+		} else {
+			console.debug(`${this._tag} Match is already live, starting polling...`);
+			await this._onStart({ match, state, step, stepId: 'initial' });
+			state.startCalled = true;
 		}
 
-		console.debug(`${this._tag} Match is already live, starting polling...`);
-		await this._onStart({ match, state, step, stepId: 'initial' });
-		state.startCalled = true;
-
-		return this._pollLoop(step, matchId, state);
+		return this._pollLoop(step, match, state);
 	}
 
 	private async _pollLoop(
 		step: WorkflowStep,
-		matchId: number,
+		initialMatch: Match,
 		state: PollState,
 	): Promise<MatchTrackerResult> {
 		let consecutiveFailures = 0;
+		let lastMatch = initialMatch;
 
 		for (let i = 0; i < MAX_POLL_ITERATIONS; i++) {
-			const { match: latest, retryAfterMs } = await step.do(
-				`fetch-${i}`,
-				RETRY_CONFIG,
-				async () => this._fetchMatchDataSoft(matchId),
+			const {
+				match: latest,
+				retryAfterMs,
+				staleWhenFetched,
+			} = await step.do(`fetch-${i}`, RETRY_CONFIG, async () =>
+				this._fetchMatchDataSoft(initialMatch.id),
 			);
 
 			if (latest === null) {
@@ -228,13 +245,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				);
 
 				if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-					console.warn(
-						`${this._tag} Reached ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures, ending workflow`,
-					);
 					this._notifyOps(
-						`gave up after ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures`,
+						`hit ${MAX_CONSECUTIVE_FAILURES} consecutive fetch failures`,
 					);
-					return { data: null, status: 'max_poll_overrun' };
+					return this._recoverResult(
+						{ match: lastMatch, state, step },
+						'max_poll_overrun',
+					);
 				}
 
 				const backoffMs = retryAfterMs
@@ -245,15 +262,15 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			}
 
 			consecutiveFailures = 0;
+			lastMatch = latest;
 
 			console.debug(
 				`${this._tag} Poll ${i} — status: ${latest.status}, maps: ${latest.maps.length}`,
 			);
 
-			if (isMatchStale(latest, STALE_THRESHOLD_MS)) {
-				console.debug(`${this._tag} Poll ${i} — match is stale, cancelling`);
+			if (staleWhenFetched) {
 				this._notifyOps('went stale (live >24h past schedule)');
-				return { data: null, status: 'stale' };
+				return this._recoverResult({ match: latest, state, step }, 'stale');
 			}
 
 			if (
@@ -268,20 +285,13 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 				state.previousRoundCount = totalRoundsPlayed(latest);
 			}
 
-			if (latest.status === 'completed' || latest.status === 'forfeited') {
-				console.debug(`${this._tag} Match ${latest.status}`);
-				await this._onComplete({ match: latest, state, step, stepId: i });
-				return {
-					data: latest,
-					status: latest.status === 'forfeited' ? 'forfeited' : 'complete',
-				};
-			}
-
-			if (latest.status === 'cancelled') {
-				console.debug(`${this._tag} Match cancelled, exiting`);
-				this._notifyOps('was cancelled on VLR.gg');
-				return { data: latest, status: 'cancelled' };
-			}
+			const terminal = await this._finishIfTerminal({
+				match: latest,
+				state,
+				step,
+				stepId: i,
+			});
+			if (terminal) return terminal;
 
 			if (latest.status === 'upcoming') {
 				state.delayedCalled = await this._handleUpcoming({
@@ -331,16 +341,55 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 			state.previousStatus = latest.status;
 		}
 
-		console.debug(
-			`${this._tag} Reached max poll iterations (${MAX_POLL_ITERATIONS}), ending workflow`,
-		);
 		this._notifyOps(
-			`hit the ${MAX_LIFETIME_HOURS}h lifetime cap while still tracking`,
+			`hit the ${FAST_POLL_HOURS}h fast poll budget while still tracking`,
 		);
+		return this._recoverResult({ match: lastMatch, state, step }, 'max_poll_overrun');
+	}
 
+	private async _recoverResult(
+		{ match, state, step }: Omit<HookOptions, 'stepId'>,
+		status: UnresolvedStatus,
+	): Promise<MatchTrackerResult> {
+		if (!state.threadId) return { data: null, status };
+
+		for (let i = 0; i < MAX_RESULT_CHECKS; i++) {
+			await step.sleep(`wait-for-result-${i}`, RESULT_CHECK_INTERVAL_MS);
+			const { match: latest } = await step.do(`fetch-result-${i}`, async () =>
+				this._fetchMatchDataSoft(match.id),
+			);
+			if (!latest) continue;
+			const terminal = await this._finishIfTerminal({
+				match: latest,
+				state,
+				step,
+				stepId: `recovery-${i}`,
+			});
+			if (terminal) return terminal;
+		}
+
+		this._notifyOps(
+			`has no confirmed result after ${RESULT_CHECK_HOURS}h of rechecks`,
+		);
+		await this._archiveThread({ match, state, step, stepId: 'unresolved' }, false);
+		return { data: null, status };
+	}
+
+	private async _finishIfTerminal(
+		options: HookOptions,
+	): Promise<MatchTrackerResult | null> {
+		const { match } = options;
+		if (match.status === 'cancelled') {
+			this._notifyOps('was cancelled on VLR.gg');
+			await this._archiveThread(options, false);
+			return { data: match, status: 'cancelled' };
+		}
+		if (match.status !== 'completed' && match.status !== 'forfeited') return null;
+
+		await this._onComplete(options);
 		return {
-			data: null,
-			status: 'max_poll_overrun',
+			data: match,
+			status: match.status === 'forfeited' ? 'forfeited' : 'complete',
 		};
 	}
 
@@ -403,7 +452,10 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 
 	private async _fetchMatchDataSoft(matchId: number): Promise<SoftFetchResult> {
 		try {
-			return { match: await this._fetchMatchData(matchId), retryAfterMs: null };
+			return {
+				...(await this._fetchMatchObservation(matchId)),
+				retryAfterMs: null,
+			};
 		} catch (err) {
 			console.warn(
 				`${this._tag} Fetch failed (will retry next poll): ${err instanceof Error ? err.message : String(err)}`,
@@ -415,6 +467,11 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		}
 	}
 
+	private async _fetchMatchObservation(matchId: number): Promise<MatchObservation> {
+		const match = await this._fetchMatchData(matchId);
+		return { match, staleWhenFetched: isMatchStale(match, STALE_THRESHOLD_MS) };
+	}
+
 	/**
 	 * A legacy cached id points at a channel message outside
 	 * the thread, so it is dropped and the scoreboard is not edited.
@@ -423,10 +480,11 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await this._notify(
 			step,
 			`hook-start-${stepId}`,
-			async () => {
+			async (idempotencyKey) => {
 				console.debug(`${this._tag} Match started`);
 				return sendDiscordMessage(buildMatchStartMessage(match), {
 					...this._threadTarget(match, state),
+					idempotencyKey,
 					pingHere: true,
 				});
 			},
@@ -443,7 +501,7 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 	private _threadTarget(
 		match: Match,
 		state: PollState,
-	): Omit<SendDiscordMessageOptions, 'pingHere'> {
+	): Omit<SendDiscordMessageOptions, 'idempotencyKey' | 'pingHere'> {
 		return {
 			tagNames: buildThreadTags(match, this.tier),
 			threadId: state.threadId,
@@ -460,26 +518,33 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await this._notify(
 			step,
 			`hook-complete-${stepId}`,
-			async () => {
+			async (idempotencyKey) => {
 				console.debug(`${this._tag} Match complete`);
-				return sendDiscordMessage(
-					buildMatchCompleteMessage(match),
-					this._threadTarget(match, state),
-				);
+				return sendDiscordMessage(buildMatchCompleteMessage(match), {
+					...this._threadTarget(match, state),
+					idempotencyKey,
+				});
 			},
 		);
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
+		await this._archiveThread({ match, state, step, stepId });
+	}
 
+	private async _archiveThread(
+		{ match, state, step, stepId }: HookOptions,
+		includeStatus = true,
+	): Promise<void> {
 		const { threadId } = state;
 		if (!threadId) return;
 		await this._notify(step, `hook-archive-${stepId}`, async () =>
 			updateDiscordThread(threadId, {
 				archived: true,
-				tagNames: buildThreadTags(match, this.tier),
+				tagNames: buildThreadTags(match, this.tier, includeStatus),
 			}),
 		);
 	}
 
+	// TODO(@nurodev): post a Discord component message once one exists for delays.
 	private async _onDelayed(
 		step: WorkflowStep,
 		stepId: string | number,
@@ -523,24 +588,37 @@ export class MatchTrackerWorkflow extends WorkflowEntrypoint<Env, WorkflowParams
 		const post: CachedPost = await this._notify(
 			step,
 			`hook-map-${stepId}`,
-			async () => {
+			async (idempotencyKey) => {
 				console.debug(`${this._tag} Map ${mapNumber} complete`);
 				const message = buildMapCompleteMessage(match, mapNumber);
 				if (!message) return null;
 
-				return sendDiscordMessage(message, this._threadTarget(match, state));
+				return sendDiscordMessage(message, {
+					...this._threadTarget(match, state),
+					idempotencyKey,
+				});
 			},
 		);
 		state.threadId = readPost(post)?.channelId ?? state.threadId;
 	}
 
+	/**
+	 * Runs one Discord write as its own retried step. Keep one write per step,
+	 * so a retry never repeats another write. `write` gets a key that is the
+	 * same on every attempt, so a retry of a post that landed returns the first
+	 * post. A write that still fails after its retries, or fails with a
+	 * permanent 4xx, is logged and skipped, so one lost notification doesn't
+	 * end the tracker.
+	 */
 	private async _notify<T extends Rpc.Serializable<T>>(
 		step: WorkflowStep,
 		name: string,
-		write: () => Promise<T>,
+		write: (idempotencyKey: string) => Promise<T>,
 	): Promise<T | null> {
 		try {
-			return (await step.do(name, RETRY_CONFIG, write)) as T;
+			return (await step.do(name, RETRY_CONFIG, () =>
+				write(`${this.instanceId}/${name}`),
+			)) as T;
 		} catch (err) {
 			console.error(
 				`${this._tag} ${name} failed after retries: ${err instanceof Error ? err.message : String(err)}`,
