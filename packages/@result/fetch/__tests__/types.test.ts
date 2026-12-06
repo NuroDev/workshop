@@ -10,17 +10,14 @@ import type {
 	TimeoutError,
 	ValidationError,
 } from '#/index.ts';
-import {
-	safeFetch,
-	type FetchError,
-	type FetchErrorFor,
-	type FetchSuccess,
-} from '#/index.ts';
+import { safeFetch } from '#/index.ts';
+import type { FetchError, FetchErrorFor, FetchSuccess } from '#/index.ts';
 
 const URL = 'https://api.example.com/x';
 
 describe('FetchSuccess<O>', () => {
 	it('is Response when neither as nor schema is set', () => {
+		// oxlint-disable-next-line typescript/no-empty-object-type -- `{}` is the option shape with no keys set.
 		expectTypeOf<FetchSuccess<{}>>().toEqualTypeOf<Response>();
 	});
 
@@ -56,6 +53,7 @@ describe('FetchSuccess<O>', () => {
 
 describe('FetchErrorFor<O>', () => {
 	it('is just NetworkError | HttpError when no relevant options are set', () => {
+		// oxlint-disable-next-line typescript/no-empty-object-type -- `{}` is the option shape with no keys set.
 		expectTypeOf<FetchErrorFor<{}>>().toEqualTypeOf<NetworkError | HttpError>();
 	});
 

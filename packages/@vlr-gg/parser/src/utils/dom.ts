@@ -1,11 +1,5 @@
-import {
-	type AnyNode,
-	type ChildNode,
-	type Document,
-	type Element,
-	isTag,
-	isText,
-} from 'domhandler';
+import { isTag, isText } from 'domhandler';
+import type { AnyNode, Document, Element } from 'domhandler';
 import { parseDocument } from 'htmlparser2';
 
 /**
@@ -112,7 +106,7 @@ export function querySelectorAll(
 			results.push(node as Element);
 		}
 		if ('children' in node && node.children) {
-			for (const child of node.children as Array<ChildNode>) {
+			for (const child of node.children) {
 				walk(child);
 			}
 		}
@@ -142,7 +136,7 @@ export function querySelector(
 			return node as Element;
 		}
 		if ('children' in node && node.children) {
-			for (const child of node.children as Array<ChildNode>) {
+			for (const child of node.children) {
 				const found = walk(child);
 				if (found) return found;
 			}
@@ -174,7 +168,7 @@ export function getText(node: AnyNode | null | undefined): string {
 			parts.push(n.data);
 		}
 		if ('children' in n && n.children) {
-			for (const child of n.children as Array<ChildNode>) {
+			for (const child of n.children) {
 				walk(child);
 			}
 		}
@@ -232,7 +226,7 @@ export function hasClass(node: AnyNode | null | undefined, className: string): b
  */
 export function getChildren(node: AnyNode | Document): Array<Element> {
 	if (!('children' in node) || !node.children) return [];
-	return (node.children as Array<ChildNode>).filter(isTag);
+	return node.children.filter(isTag);
 }
 
 /**
@@ -282,7 +276,7 @@ export function extractSlugFromUrl(url: string): string {
  * @returns The parsed number, or `undefined` if the result is `NaN`.
  */
 export function parseNumber(text: string): number | undefined {
-	const cleaned = text.replace(/[,%]/g, '').trim();
+	const cleaned = text.replaceAll(/[,%]/g, '').trim();
 	const num = Number.parseFloat(cleaned);
 	return Number.isNaN(num) ? undefined : num;
 }
@@ -298,7 +292,7 @@ export function parseNumber(text: string): number | undefined {
  * @returns The parsed integer, or `undefined` if the result is `NaN`.
  */
 export function parseIntSafe(text: string): number | undefined {
-	const cleaned = text.replace(/[,]/g, '').trim();
+	const cleaned = text.replaceAll(/[,]/g, '').trim();
 	const num = Number.parseInt(cleaned, 10);
 	return Number.isNaN(num) ? undefined : num;
 }

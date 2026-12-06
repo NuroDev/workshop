@@ -90,6 +90,9 @@ export function useUniverse(): {
 						handleWave(data.d);
 						break;
 					}
+					default: {
+						break;
+					}
 				}
 			});
 

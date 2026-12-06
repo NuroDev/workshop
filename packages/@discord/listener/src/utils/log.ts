@@ -1,5 +1,5 @@
-const LOG_PREFIX = '\x1b[38;2;88;101;242m';
-const LOG_SUFFIX = '\x1b[0m';
+const LOG_PREFIX = '\u001b[38;2;88;101;242m';
+const LOG_SUFFIX = '\u001b[0m';
 
 export const log = {
 	debug: (...args: Array<unknown>) =>
