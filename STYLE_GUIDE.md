@@ -1,4 +1,4 @@
-# Style Guide
+# Style guide
 
 Coding conventions for the workshop monorepo. Global agent instructions apply by default; this file documents the workshop-specific overrides and emphasis.
 
@@ -14,10 +14,12 @@ Configured in the root `vite.config.ts` under `fmt`, run through Vite+.
 - **Bracket spacing**: `{ foo }`
 - **Bracket same line**: true (JSX closing `>` on same line)
 - **Print width**: 90
+- **Line endings**: LF
 - **Single attribute per line**: true (JSX)
-- **Sort imports**: `builtin → external → [internal, subpath] → [parent, sibling, index] → unknown`, with newlines between groups, alphabetical
+- **Sort imports**: on, with Oxfmt's default groups
 - **Sort `package.json`**: yes
-- **Sort Tailwind classes** in `clsx`, `cn`, `cva`, `tw`
+- **Sort Tailwind classes** in `clsx`, `cn`, `cva`
+- **Astro**: `.astro` files are formatted too
 
 ## Linting (oxlint)
 
@@ -29,7 +31,7 @@ Notable rules:
 - **`func-style`**: prefer `function` declarations, arrow functions allowed
 - **`consistent-type-definitions`**: use `interface` over `type` aliases for object shapes
 - **`array-type`**: generic form (`Array<T>` over `T[]`)
-- **`arrow-body-style`**: `as-needed`, but require `return` for object literals
+- **`arrow-body-style`**: `as-needed`; object literals may use the concise `() => ({ ... })` form
 - **`no-param-reassign`**: error
 - **`no-shadow`**: error
 - **`prefer-template`**: warn
@@ -51,29 +53,29 @@ Run `pnpm check` to verify; `pnpm format` and `pnpm lint` to auto-fix.
 - `strict` mode is on, plus `noUncheckedIndexedAccess` and `isolatedModules` (root `tsconfig.json`)
 - **Module resolution**: `bundler`
 - **No `any`**: prefer `unknown` and narrow
-- **Local imports**: The `#/*` alias covers a workspace's whole `src/` tree through its `package.json` `imports` field, and `#/tests/*` covers `__tests__/`; every specifier carries its extension, such as `#/utils/log.ts`, `#/components/Card.tsx`, `#/styles/global.css`, or `#/tests/mocks/server.ts`. Relative imports remain only for paths outside both trees
-- **`@total-typescript/ts-reset`** is loaded via `types`: be aware of its overrides (e.g. stricter `Array.includes`, no `any` from `JSON.parse`)
+- **Local imports**: The `#/*` alias covers a workspace's whole `src/` tree through its `package.json` `imports` field, and `#/tests/*` covers `__tests__/`. Every specifier carries its extension, such as `#/utils/log.ts`, `#/components/Card.tsx`, `#/styles/global.css`, or `#/tests/mocks/server.ts`. Relative imports remain only for paths outside both trees
+- **`@total-typescript/ts-reset`** is loaded via `types`. Expect its overrides, such as stricter `Array.includes` and no `any` from `JSON.parse`
 
 ## Preferred libraries
 
-Pinned in the root `package.json` catalog so versions stay aligned across workspaces:
+Pinned in the root catalog in `pnpm-workspace.yaml` so versions stay aligned across workspaces:
 
-| Need                       | Library                                                                                |
-| -------------------------- | -------------------------------------------------------------------------------------- |
-| Coverage                   | `@vitest/coverage-v8`                                                                  |
-| HTTP framework             | `hono` (`@hono/zod-openapi` for OpenAPI, `@hono/zod-validator` for request validation) |
-| HTTP mocking               | `msw`                                                                                  |
-| Library build              | Vite+ Pack                                                                             |
-| ORM                        | `drizzle-orm` + `drizzle-kit`                                                          |
-| Result/error handling      | `better-result`                                                                        |
-| Schema validation          | `zod`                                                                                  |
-| Styling (where applicable) | `tailwindcss` + `@tailwindcss/vite`                                                    |
-| Tests                      | `vitest` + `@cloudflare/vitest-pool-workers` for Workers                               |
-| Version bumping            | `bumpp`                                                                                |
-| Workers build/deploy       | `cf`.                                                                                  |
-| Workers runtime types      | `@cloudflare/workers-types`                                                            |
+| Need                       | Library                                                           |
+| -------------------------- | ----------------------------------------------------------------- |
+| Class names                | `cnfast`                                                          |
+| Coverage                   | `@vitest/coverage-v8`                                             |
+| HTTP framework             | `hono` (`@hono/zod-validator` for request validation)             |
+| HTTP mocking               | `msw` (`@msw/cloudflare` in Worker tests)                         |
+| Library build              | Vite+ Pack                                                        |
+| Result/error handling      | `better-result`                                                   |
+| Schema validation          | `zod`                                                             |
+| Styling (where applicable) | `tailwindcss` and `@tailwindcss/vite`                             |
+| Tests                      | Vite+ Test (`vitest`) and `@cloudflare/vitest-plugin` for Workers |
+| Version bumping            | `bumpp`                                                           |
+| Workers build/deploy       | `cf`                                                              |
+| Workers runtime types      | `@cloudflare/workers-types`                                       |
 
-When you need a new shared dep, add it to the catalog rather than pinning a per-workspace version.
+When you need a new shared dependency, add it to the catalog rather than pinning a per-workspace version.
 
 ## Patterns
 
@@ -81,18 +83,18 @@ When you need a new shared dep, add it to the catalog rather than pinning a per-
 - **Async functions**: prefer returning a `Result` from `better-result` over throwing
 - **Early returns**: prefer over nested conditionals
 - **Const over let**: always
-- **Imports**: use directory package aliases inside a workspace and package names across workspaces
+- **Imports**: use `#/` package imports with file extensions inside a workspace and package names across workspaces
 - **Sorted keys**: object keys alphabetical where practical (lint rule `sort-keys: warn`); `package.json` uses its preferred ordering
 
-## Comments & docs
+## Comments and docs
 
 - **Inline comments**: only for non-obvious _why_
-- **JSDoc**: only for public-facing APIs of published packages
+- **JSDoc**: on exported functions and classes; the custom `bombshell-dev/require-export-jsdoc` rule in `rules/plugin.mjs` warns when one is missing
 - **TODOs**: `TODO(@username)` format
 
 ## Don'ts
 
 - No `any`, no `console.log` in production paths, no callback nesting beyond two levels
-- No `rm -rf`: use `trash`
+- Use `trash`, not `rm -rf`
 - Don't bypass `--no-verify` on git hooks
 - Don't add a dependency without a clear reason; prefer the catalog

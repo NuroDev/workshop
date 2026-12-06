@@ -2,15 +2,15 @@
 import { getCollection } from 'astro:content';
 import { env } from 'cloudflare:workers';
 
-import { Building } from '#/components/Widgets/Building.tsx';
-import { filterPosts } from '#/utils/content.ts';
-import { Music } from '#/components/Widgets/Music.tsx';
-import Document from '#/layouts/Document.astro';
 import Footer from '#/components/Footer.astro';
 import Head from '#/components/Head.astro';
 import Hero from '#/components/Hero.astro';
+import { Building } from '#/components/Widgets/Building.tsx';
 import List from '#/components/Widgets/List.astro';
+import { Music } from '#/components/Widgets/Music.tsx';
 import Timeline from '#/components/Widgets/Timeline.astro';
+import Document from '#/layouts/Document.astro';
+import { filterPosts } from '#/utils/content.ts';
 import { fetchPresenceData } from '#/utils/dora.ts';
 
 export const prerender = false;
@@ -34,20 +34,41 @@ const [events, posts, presenceData] = await Promise.all([
 <Head />
 
 <Document>
-	<main class="flex flex-col h-full mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-10 pb-8">
+	<main class='mx-auto flex h-full max-w-4xl flex-col space-y-10 px-4 py-16 pb-8 sm:px-6 lg:px-8'>
 		<Hero />
 
-		<div class="grid grid-cols-1 md:grid-cols-10 gap-6 z-10">
-			<List class="md:col-span-6 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="posts" items={posts} title="Posts" href="/posts" />
-			<Timeline class="md:col-span-4 max-h-80 min-h-52 md:min-h-80 scrollbar-hidden" id="events" events={events} title="Events" />
-			<Building client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
-			<Music client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
+		<div class='z-10 grid grid-cols-1 gap-6 md:grid-cols-10'>
+			<List
+				class='scrollbar-hidden max-h-80 min-h-52 md:col-span-6 md:min-h-80'
+				id='posts'
+				items={posts}
+				title='Posts'
+				href='/posts'
+			/>
+			<Timeline
+				class='scrollbar-hidden max-h-80 min-h-52 md:col-span-4 md:min-h-80'
+				id='events'
+				events={events}
+				title='Events'
+			/>
+			<Building
+				client:load
+				initial={presenceData}
+				userId={env.DISCORD_USER_ID}
+			/>
+			<Music
+				client:load
+				initial={presenceData}
+				userId={env.DISCORD_USER_ID}
+			/>
 		</div>
 	</main>
 
-	<Footer class="max-w-4xl">
-		<div class="mt-8 md:order-1 md:mt-0">
-			<p class="text-center text-xs leading-5 text-gray-400 font-medium">&copy; {new Date().getFullYear()}</p>
+	<Footer class='max-w-4xl'>
+		<div class='mt-8 md:order-1 md:mt-0'>
+			<p class='text-center text-xs leading-5 font-medium text-gray-400'>
+				&copy; {new Date().getFullYear()}
+			</p>
 		</div>
 	</Footer>
 </Document>

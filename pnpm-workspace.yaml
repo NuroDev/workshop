@@ -4,7 +4,6 @@ packages:
     - ./packages/@result/*
     - ./packages/@vlr-gg/*
     - ./packages/@workers/*
-    - ./scripts
     - ./workers/*
 
 allowBuilds:

@@ -20,11 +20,11 @@ export type ScheduleHandler<E = Cloudflare.Env> = (
 ) => void | Promise<void>;
 
 /**
- * Creates a type-safe scheduled task handler with proper type inference.
+ * Creates a type-safe scheduled task handler with type inference.
  *
- * This is a helper function that provides better IDE autocomplete and type checking
- * when defining scheduled task handlers. It's an identity function that returns the
- * handler unchanged but with explicit type information.
+ * This identity function returns the handler unchanged but with explicit type
+ * information, which gives IDE autocomplete and type checking when defining
+ * scheduled task handlers.
  *
  * @template E - The environment bindings type (defaults to Env)
  *
@@ -63,9 +63,9 @@ export const createTask = <E = Cloudflare.Env>(
 /**
  * Controller for managing and executing scheduled tasks in Cloudflare Workers.
  *
- * This class provides a fluent API for registering cron job handlers and automatically
- * matches them to the appropriate cron schedule at runtime. Multiple handlers can be
- * registered for the same schedule and will be executed in parallel.
+ * This class registers cron job handlers through a fluent API and, at runtime,
+ * matches each cron trigger to the handlers registered for its schedule. Multiple
+ * handlers registered for the same schedule run in parallel.
  *
  * @template E - The environment bindings type (defaults to Env)
  *
@@ -103,10 +103,10 @@ export class ScheduleController<E = Cloudflare.Env> {
 	/**
 	 * Registers a scheduled task handler for a specific cron schedule.
 	 *
-	 * Multiple handlers can be registered for the same schedule - they will all
-	 * execute in parallel when the cron triggers.
+	 * Multiple handlers can be registered for the same schedule. They all execute
+	 * in parallel when the cron triggers.
 	 *
-	 * @param schedule - Cron expression (e.g., '* /30 * * * *' for every 30 minutes)
+	 * @param schedule - Cron expression (for example, '* /30 * * * *' for every 30 minutes)
 	 * @param handler - The handler function to execute when the cron triggers
 	 *
 	 * @returns The ScheduleController instance for method chaining

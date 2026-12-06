@@ -16,7 +16,7 @@ function generateMeteorId(): string {
 }
 
 function generateWave(): MeteorWave {
-	const count = Math.floor(Math.random() * 8) + 8; // 8-15 meteors
+	const count = Math.floor(Math.random() * 8) + 8; // 8 to 15 meteors
 	const meteors: Array<Meteor> = [];
 
 	for (let i = 0; i < count; i++) {
@@ -127,6 +127,6 @@ export class Universe extends DurableObject<Env> {
 		_ws: WebSocket,
 		_message: string | ArrayBuffer,
 	): Promise<void> {
-		// Heartbeat messages require no response — they just keep the connection alive
+		// Heartbeat messages require no response. They only keep the connection alive
 	}
 }

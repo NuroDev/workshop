@@ -12,8 +12,8 @@ import { z } from 'zod';
 const GREENHOUSE_BOARD = 'cloudflare';
 
 /**
- * `content=true` includes `departments`, `offices`, and the full listing body
- * — the fields the Trust & Safety / London filter needs.
+ * `content=true` includes `departments`, `offices`, and the full listing body,
+ * the fields the Trust & Safety / London filter needs.
  */
 const JOBS_URL = `https://boards-api.greenhouse.io/v1/boards/${GREENHOUSE_BOARD}/jobs?content=true`;
 
@@ -62,8 +62,8 @@ export type GreenhouseJob = z.infer<typeof GreenhouseJobSchema>;
  * Fetches and validates Cloudflare's open roles from the Greenhouse API.
  *
  * Returns a {@link Result} so the caller (the workflow) can throw on error and
- * let the step retry. A schema mismatch surfaces as an error here rather than
- * silently parsing garbage downstream.
+ * let the step retry. A schema mismatch returns an `Err` here rather than
+ * passing unvalidated data downstream.
  *
  * @returns `Ok` with the validated job list, or `Err` describing the failure.
  */
