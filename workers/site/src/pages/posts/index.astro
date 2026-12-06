@@ -13,13 +13,17 @@ import { filterPosts } from '#/utils/content.ts';
 const [posts, archivedPosts] = await Promise.all([
 	getCollection('posts', filterPosts({ archived: false })).then((p) =>
 		p
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.toSorted(
+				(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+			)
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 
 	getCollection('posts', (post) => post.data.archived).then((p) =>
 		p
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.toSorted(
+				(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+			)
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 ]);

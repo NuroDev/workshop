@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { BIRTHDAY } from '#/constants.ts';
-import { type BirthdayDate, isBirthday } from '#/utils/birthday.ts';
+import { isBirthday } from '#/utils/birthday.ts';
+import type { BirthdayDate } from '#/utils/birthday.ts';
 
 // Dates are built with the numeric constructor (`new Date(year, monthIndex, day)`),
 // which is 0-based in the month position and interpreted in local time. This avoids

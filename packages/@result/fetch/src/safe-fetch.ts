@@ -7,9 +7,8 @@ import {
 	ParseError,
 	TimeoutError,
 	ValidationError,
-	type BodyFormat,
-	type FetchError,
 } from '#/errors.ts';
+import type { BodyFormat, FetchError } from '#/errors.ts';
 
 /**
  * Maps a {@link BodyFormat} literal to the value returned by the matching
@@ -175,7 +174,7 @@ export async function safeFetch(
 	let response: Response;
 	try {
 		response = await fetch(input, { ...requestInit, signal });
-	} catch (cause) {
+	} catch (error) {
 		if (signal?.aborted) {
 			const reason: unknown = signal.reason;
 			const isTimeout =
@@ -193,7 +192,7 @@ export async function safeFetch(
 
 		return Result.err(
 			new NetworkError({
-				cause,
+				cause: error,
 				url,
 			}),
 		);
@@ -213,11 +212,11 @@ export async function safeFetch(
 	let body: unknown;
 	try {
 		body = await response[effectiveAs]();
-	} catch (cause) {
+	} catch (error) {
 		return Result.err(
 			new ParseError({
 				as: effectiveAs,
-				cause,
+				cause: error,
 				url,
 			}),
 		);
@@ -226,10 +225,10 @@ export async function safeFetch(
 	if (schema) {
 		try {
 			return Result.ok(schema.parse(body));
-		} catch (cause) {
+		} catch (error) {
 			return Result.err(
 				new ValidationError({
-					cause,
+					cause: error,
 					url,
 				}),
 			);
@@ -245,7 +244,7 @@ function defaultAcceptStatus(status: number): boolean {
 
 function resolveUrl(input: RequestInfo | URL): string {
 	if (typeof input === 'string') return input;
-	if (input instanceof URL) return input.toString();
+	if ('href' in input) return input.href;
 	return input.url;
 }
 

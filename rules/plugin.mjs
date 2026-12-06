@@ -2,6 +2,15 @@
  * @see https://github.com/bombshell-dev/tools/blob/b0e4a9fbcc1989c9005e5e2ce186f184633f725d/rules/plugin.js
  */
 
+function isExported(node) {
+	const parent = node.parent;
+	if (!parent) return false;
+	return (
+		parent.type === 'ExportNamedDeclaration' ||
+		parent.type === 'ExportDefaultDeclaration'
+	);
+}
+
 /** @type {import('vite-plus/lint/plugins').Plugin} */
 const plugin = {
 	meta: {
@@ -39,15 +48,6 @@ const plugin = {
 						}
 					}
 					return false;
-				}
-
-				function isExported(node) {
-					const parent = node.parent;
-					if (!parent) return false;
-					return (
-						parent.type === 'ExportNamedDeclaration' ||
-						parent.type === 'ExportDefaultDeclaration'
-					);
 				}
 
 				function check(node) {
