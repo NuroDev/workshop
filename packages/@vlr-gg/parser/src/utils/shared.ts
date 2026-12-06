@@ -60,7 +60,7 @@ export function extractIdFromAnchor(el: Element): number | null {
  * @returns The cleaned string.
  */
 export function normalizeText(text: string): string {
-	return text.replace(/\s+/g, ' ').trim();
+	return text.replaceAll(/\s+/g, ' ').trim();
 }
 
 /**
@@ -90,7 +90,7 @@ export function parseVlrTimestamp(raw: string | undefined): string | undefined {
 	});
 
 	const hourInEastern = Number.parseInt(formatter.format(dateEST), 10);
-	const originalHour = Number.parseInt(raw.split(' ')[1]!, 10);
+	const originalHour = Number.parseInt(raw.split(' ')[1] ?? '', 10);
 	if (hourInEastern !== originalHour) {
 		// EDT (UTC-4) applies instead
 		const isoEDT = `${raw.replace(' ', 'T')}-04:00`;
@@ -191,7 +191,7 @@ function parseCurrencyAmount(str: string): { currency: string; value: number } |
 	if (!match?.[1]) return null;
 
 	const hasDollarSign = trimmed.startsWith('$');
-	const value = Number(match[1].replace(/,/g, ''));
+	const value = Number(match[1].replaceAll(',', ''));
 	const currency = match[2] ?? (hasDollarSign ? 'USD' : null);
 
 	if (currency === null || Number.isNaN(value)) return null;

@@ -6,6 +6,8 @@ import { createTask, ScheduleController } from '#/schedule-controller.ts';
 
 const executionCtx = createExecutionContext();
 
+function noop(): void {}
+
 describe('createTask', () => {
 	it('returns the provided handler unchanged', () => {
 		const handler = vi.fn();
@@ -70,8 +72,8 @@ describe('ScheduleController#scheduled', () => {
 	});
 
 	it('runs matching handlers in parallel', async () => {
-		let resolveFirst: () => void = () => {};
-		let resolveSecond: () => void = () => {};
+		let resolveFirst: () => void = noop;
+		let resolveSecond: () => void = noop;
 
 		const started = new Array<number>();
 		const app = new ScheduleController()

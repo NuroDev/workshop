@@ -202,7 +202,9 @@ const GatewayPayloadSchema = z.discriminatedUnion('op', [
 
 export const RawGatewayPayloadSchema = z
 	.string()
-	.pipe(z.transform((str: string) => JSON.parse(str)).pipe(GatewayPayloadSchema));
+	.pipe(
+		z.transform((str: string): unknown => JSON.parse(str)).pipe(GatewayPayloadSchema),
+	);
 
 /**
  * The subset of a gateway frame that is shared by every opcode.

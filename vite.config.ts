@@ -68,6 +68,13 @@ export default defineConfig({
 				},
 			},
 			{
+				// The listener marks its runtime hooks deprecated for consumers, not for its own classes.
+				files: ['packages/@discord/listener/src/**'],
+				rules: {
+					'typescript/no-deprecated': 'off',
+				},
+			},
+			{
 				files: ['workers/site/**'],
 				rules: {
 					// Preact and Satori accept HTML attribute names that React rejects.
@@ -99,6 +106,8 @@ export default defineConfig({
 				rules: {
 					// Tests narrow Result unions with `if` before asserting on the variant.
 					'vitest/no-conditional-expect': 'off',
+					// `vi.fn(impl)` already infers its type, and bare stubs are only asserted on.
+					'vitest/require-mock-type-parameters': 'off',
 					// Pinning Zod's error wording would couple tests to the library's messages.
 					'vitest/require-to-throw-message': 'off',
 					// Vitest's `expect(value, message)` takes a second argument.
@@ -106,6 +115,13 @@ export default defineConfig({
 						'error',
 						{
 							maxArgs: 2,
+						},
+					],
+					// Drift tests name suites after their page manifests.
+					'vitest/valid-title': [
+						'error',
+						{
+							ignoreTypeOfDescribeName: true,
 						},
 					],
 				},
@@ -224,6 +240,13 @@ export default defineConfig({
 					allowExpressions: true,
 				},
 			],
+			// Astro types `App.Locals` by extending an interface through declaration merging.
+			'typescript/no-empty-object-type': [
+				'error',
+				{
+					allowInterfaces: 'with-single-extends',
+				},
+			],
 			// Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
 			'typescript/no-unsafe-type-assertion': 'off',
 			'unicorn/filename-case': [
@@ -234,6 +257,8 @@ export default defineConfig({
 			],
 			'unicorn/no-lonely-if': 'error',
 			'unicorn/no-nested-ternary': 'error',
+			// Its defaults strip the repo's `1_000` separators and split hex signatures and colours.
+			'unicorn/numeric-separators-style': 'off',
 			'unicorn/prefer-node-protocol': 'error',
 			'unicorn/switch-case-braces': 'error',
 			'vite-plus/prefer-vite-plus-imports': 'error',
@@ -242,7 +267,8 @@ export default defineConfig({
 	run: {
 		tasks: {
 			'repo:check': {
-				command: 'vp check',
+				// Type-aware lint rules need built workspace packages and generated types.
+				command: 'vp run -r task:typecheck && vp check',
 			},
 			'repo:format': {
 				cache: false,
