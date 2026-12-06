@@ -85,7 +85,7 @@ export async function transformPresenceUpdateToDora(
 				};
 				break;
 			}
-			// Misc (VSCode, games, etc)
+			// Other activities, such as VSCode and games
 			default: {
 				// Visual Studio Code
 				if (activity.application_id === '383226320970055681') {
@@ -159,8 +159,8 @@ export async function transformPresenceUpdateToDora(
  * `DoraUser` shape used to enrich subsequent presence updates.
  *
  * Avatar URL is built against Discord's CDN and stored as a 128px webp, or
- * `null` when the member has no custom avatar (`global_name` is preferred
- * for display name; `null` if unset).
+ * `null` when the member has no custom avatar. The display name comes from
+ * `global_name`, or is `null` if unset.
  *
  * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
  *

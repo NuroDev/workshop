@@ -56,7 +56,7 @@ describe('parseMatchDetail', () => {
 		const match = result.unwrap();
 
 		// MIBR Academy won 2-1 (they have more map wins)
-		// Map 1 (Breeze): MIBR 10 - 13 2Game → 2Game wins
+		// Map 1 (Breeze): MIBR 10 - 13 2Game, so 2Game wins
 		// Only 1 map in fixture, so we test what we have
 		expect(match.team1.score).toBeDefined();
 		expect(match.team2.score).toBeDefined();
@@ -205,7 +205,7 @@ describe('parseMatchDetail', () => {
 		);
 		const [map1] = result.unwrap().maps as [ParsedMatchMap];
 
-		// Breeze finished 10-13 → 23 played rounds
+		// Breeze finished 10-13, so 23 rounds were played
 		expect(map1.rounds).toHaveLength(23);
 
 		expect(map1.rounds[0]).toEqual({
@@ -509,13 +509,13 @@ describe('parseMatchDetail', () => {
 		expect(match.maps).toHaveLength(1);
 
 		const [map1] = match.maps as [ParsedMatchMap];
-		// Team1: 14 = 6 + 6 + 2 → ot should be 2
+		// Team1: 14 = 6 + 6 + 2, so ot should be 2
 		expect(map1.team1Score.total).toBe(14);
 		expect(map1.team1Score.atk).toBe(6);
 		expect(map1.team1Score.def).toBe(6);
 		expect(map1.team1Score.ot).toBe(2);
 
-		// Team2: 12 = 6 + 6 + 0 → after normalization, ot should be 0 (not undefined)
+		// Team2: 12 = 6 + 6 + 0, so after normalization ot should be 0 (not undefined)
 		expect(map1.team2Score.total).toBe(12);
 		expect(map1.team2Score.atk).toBe(6);
 		expect(map1.team2Score.def).toBe(6);

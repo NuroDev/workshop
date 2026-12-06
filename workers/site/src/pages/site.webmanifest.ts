@@ -4,8 +4,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '#/constants.ts';
 
 export const prerender = true;
 
-// Note: We cannot currently load the colors from the Tailwind CSS config
-// because it the `tailwindcss/loadConfig` relies entirely on Node.js which
+// We cannot currently load the colors from the Tailwind CSS config
+// because `tailwindcss/loadConfig` relies on Node.js, which
 // is not compatible with the Cloudflare environment.
 export const GET: APIRoute = () =>
 	Response.json({
