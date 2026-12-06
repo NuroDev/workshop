@@ -51,7 +51,6 @@ export default defineConfig({
 		ignorePatterns: installedSkillPaths,
 		jsPlugins: [
 			'./rules/plugin.mjs',
-			'./rules/workflows.mjs',
 			{
 				name: 'vite-plus',
 				specifier: 'vite-plus/oxlint-plugin',
@@ -164,7 +163,6 @@ export default defineConfig({
 			'unicorn/prefer-node-protocol': 'error',
 			'unicorn/switch-case-braces': 'error',
 			'vite-plus/prefer-vite-plus-imports': 'error',
-			'workflows/deterministic-replay': 'error',
 		},
 	},
 	run: {
@@ -195,7 +193,6 @@ export default defineConfig({
 			'packages/@vlr-gg/parser',
 			'packages/@vlr-gg/vlr-client',
 			'packages/@workers/utils',
-			'rules',
 			'workers/cf-careers-forwarder',
 			'workers/site',
 			'workers/syno-registry',
