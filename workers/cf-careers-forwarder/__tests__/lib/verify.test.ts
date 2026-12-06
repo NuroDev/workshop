@@ -19,10 +19,10 @@ async function sign(message: string): Promise<string> {
 }
 
 beforeAll(async () => {
-	keyPair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
+	keyPair = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
 		'sign',
 		'verify',
-	])) as CryptoKeyPair;
+	]);
 	const raw = await crypto.subtle.exportKey('raw', keyPair.publicKey);
 	publicKeyHex = bytesToHex(new Uint8Array(raw));
 });

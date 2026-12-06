@@ -31,7 +31,9 @@ export async function getStaticPaths(): Promise<
 	return (
 		posts
 			// Sort by date
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.toSorted(
+				(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+			)
 			// Map to paths
 			.map((props) => ({
 				cacheKey: props.digest,

@@ -91,7 +91,11 @@ type BatchMethods<H extends Record<string, unknown>> = {
  * ]);
  * ```
  */
-export class QueueController<E = Cloudflare.Env, H extends Record<string, unknown> = {}> {
+export class QueueController<
+	E = Cloudflare.Env,
+	// oxlint-disable-next-line typescript/no-empty-object-type -- A new controller has no handlers.
+	H extends Record<string, unknown> = {},
+> {
 	private _binding: KeysOfType<E, Queue>;
 	private _handlers = new Map<
 		string,
@@ -202,7 +206,7 @@ export class QueueController<E = Cloudflare.Env, H extends Record<string, unknow
 							payload: 'payload' in msg ? msg.payload : undefined,
 							type,
 						},
-						...(msg.options || {}),
+						...msg.options,
 					})),
 				);
 			},

@@ -32,6 +32,7 @@ export const app = new Hono<{ Bindings: Env }>()
 						401,
 					);
 				}
+				return undefined;
 			},
 		),
 		async (c) => {

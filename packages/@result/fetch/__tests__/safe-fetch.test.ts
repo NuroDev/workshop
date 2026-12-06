@@ -153,7 +153,9 @@ describe('safeFetch', () => {
 		it('returns Err(TimeoutError) when timeout elapses', async () => {
 			server.use(
 				http.get(`${BASE}/slow`, async () => {
-					await new Promise((resolve) => setTimeout(resolve, 200));
+					await new Promise((resolve) => {
+						setTimeout(resolve, 200);
+					});
 					return HttpResponse.text('done');
 				}),
 			);
@@ -172,7 +174,9 @@ describe('safeFetch', () => {
 		it('returns Err(AbortError) when caller signal aborts', async () => {
 			server.use(
 				http.get(`${BASE}/cancel-me`, async () => {
-					await new Promise((resolve) => setTimeout(resolve, 200));
+					await new Promise((resolve) => {
+						setTimeout(resolve, 200);
+					});
 					return HttpResponse.text('done');
 				}),
 			);

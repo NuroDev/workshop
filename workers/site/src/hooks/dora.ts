@@ -1,8 +1,5 @@
-import {
-	ListenerDispatchType,
-	ListenerOpCodes,
-	type ListenerPayload,
-} from '@discord/listener/websockets';
+import { ListenerDispatchType, ListenerOpCodes } from '@discord/listener/websockets';
+import type { ListenerPayload } from '@discord/listener/websockets';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
@@ -103,7 +100,7 @@ export function useDora<T extends object = object>(
 		});
 
 		socket.addEventListener('message', (event) => {
-			const data = JSON.parse(event.data) as ListenerPayload;
+			const data = JSON.parse(event.data as string) as ListenerPayload;
 
 			switch (data.op) {
 				case ListenerOpCodes.Hello: {
@@ -130,6 +127,10 @@ export function useDora<T extends object = object>(
 					)
 						break;
 					setPresence(data.d as T);
+					break;
+				}
+				default: {
+					break;
 				}
 			}
 		});
