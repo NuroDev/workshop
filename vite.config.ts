@@ -1,3 +1,5 @@
+import { availableParallelism } from 'node:os';
+
 import { defineConfig } from 'vite-plus';
 
 import skillsLock from './skills-lock.json';
@@ -185,8 +187,9 @@ export default defineConfig({
 		},
 	},
 	test: {
-		// Keep forked workers below Node's shared output-stream listener limit.
-		maxWorkers: 10,
+		// Keep forked workers below Node's shared output-stream listener limit,
+		// and no more than the machine has cores.
+		maxWorkers: Math.min(10, availableParallelism()),
 		projects: [
 			'packages/@discord/listener',
 			'packages/@result/fetch',
