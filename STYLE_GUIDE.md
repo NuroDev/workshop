@@ -23,7 +23,7 @@ Configured in the root `vite.config.ts` under `fmt`, run through Vite+.
 
 ## Linting (oxlint)
 
-Configured in the root `vite.config.ts` under `lint`, run through Vite+.
+Configured in the root `vite.config.ts` under `lint`, run through Vite+. It extends `@cloudflare/oxlint-config`, which adds type-aware rules for unsafe `any`, floating promises, exhaustive switches, and type-only imports. Rules that don't fit the repo are turned off or narrowed in `vite.config.ts` with a comment that gives the reason.
 
 Notable rules:
 

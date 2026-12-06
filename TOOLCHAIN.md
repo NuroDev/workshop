@@ -33,7 +33,7 @@ Run any script with `pnpm <script>`.
 | ------------------------------------ | -------- | ------------------------------------------------------ | ------------------------------------------------- |
 | `task:build`                         | yes      | Workspace dependency builds                            | `vp build`, `vp pack`, or `astro build`           |
 | `task:cf-typegen`                    | no       | None                                                   | `cf workers types`                                |
-| `repo:check`                         | yes      | None                                                   | `vp check`, preserving formatting and lint checks |
+| `repo:check`                         | yes      | Every workspace's `task:typecheck`                     | `vp check`, preserving formatting and lint checks |
 | `task:deploy`, `task:deploy:preview` | no       | The Worker's build and type check                      | `cf deploy`, `cf previews deploy`                 |
 | `task:dev`                           | no       | Workspace dependency builds                            | Vite+, Pack watch mode, or Astro                  |
 | `task:preview`                       | no       | Workspace dependency builds                            | `vp preview` or `astro preview`                   |
@@ -65,6 +65,7 @@ Astro workspaces use TypeScript 6 from `catalog:astro` because `astro check` cur
 
 - Vite+ bundles Oxfmt and Oxlint. Run `pnpm exec vp --version` to see the installed versions.
 - Shared configuration lives in the root `vite.config.ts` under `fmt` and `lint`.
+- `lint` extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) through its `vite-plus` entry. The preset enables type-aware rules, so `pnpm check` runs every workspace's `task:typecheck` first to build workspace packages and generate Cloudflare and Astro types. Repository rules and overrides in `vite.config.ts` take precedence over the preset.
 - Oxfmt formats `.astro` files through the same commands. It uses the site's existing `@astrojs/compiler-rs` dependency and leaves Astro code fences in Markdown out of the opt-in.
 - Existing formatting preferences, ignored fixtures, lint rules, and the custom `rules/plugin.mjs` plugin are preserved.
 - Use `pnpm check`, `pnpm format`, and `pnpm lint`. Type checking remains a separate workspace task so the existing TypeScript compiler and framework checks retain their behavior.
