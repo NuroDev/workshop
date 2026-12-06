@@ -33,12 +33,12 @@ workshop/
 
 Workspace globs (`packages` in `pnpm-workspace.yaml`):
 
-- `./packages/*` — flat-scope packages (currently unused)
-- `./packages/@discord/*` — `@discord`-scoped packages
-- `./packages/@result/*` — `@result`-scoped packages (`better-result`-flavoured utilities)
-- `./packages/@vlr-gg/*` — `@vlr-gg`-scoped packages
-- `./packages/@workers/*` — `@workers`-scoped packages
-- `./workers/*` — Cloudflare Workers
+- `./packages/*`: flat-scope packages (currently unused)
+- `./packages/@discord/*`: `@discord`-scoped packages
+- `./packages/@result/*`: `@result`-scoped packages (`better-result`-flavoured utilities)
+- `./packages/@vlr-gg/*`: `@vlr-gg`-scoped packages
+- `./packages/@workers/*`: `@workers`-scoped packages
+- `./workers/*`: Cloudflare Workers
 
 All workspaces are private and never published; scopes are organisational only.
 
@@ -73,7 +73,7 @@ Every package and worker has:
 - A single `#/*` alias mapped to `./src/*`, plus `#/tests/*` mapped to `./__tests__/*`, through its package.json `imports` field
 - An `__tests__/` folder for `*.test.ts` files
 
-`workers/pds` is the exception: it only re-exports `@getcirrus/pds`, so it has no `imports` map and no tests.
+`workers/pds` is the exception. It only re-exports `@getcirrus/pds`, so it has no `imports` map and no tests.
 
 Workers additionally have:
 
@@ -84,7 +84,7 @@ Workers additionally have:
 ## Naming
 
 - **Directories**: kebab-case, lowercase
-- **Files**: kebab-case (camelCase or PascalCase only for components / class files where the framework expects it)
+- **Files**: kebab-case (camelCase or PascalCase only for component or class files where the framework expects it)
 - **Workspaces**: scope-prefixed where applicable (`@workers/valor`, `@discord/listener`, `@vlr-gg/parser`)
 
 See [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) for full coding conventions.
@@ -97,13 +97,13 @@ To update the installed skills, run `npx skills update --project`. Review the ch
 
 ## Where things live
 
-| Need                            | Location                                                   |
-| ------------------------------- | ---------------------------------------------------------- |
-| Add a new shared library        | `packages/<scope>/<name>/`                                 |
-| Patch a third-party package     | `patches/` + `pnpm-workspace.yaml` → `patchedDependencies` |
-| Workspace-wide architecture     | `ARCHITECTURE.md`                                          |
-| Workspace-wide coding style     | `STYLE_GUIDE.md`                                           |
-| Build, test, and deployment     | `TOOLCHAIN.md`                                             |
-| Add a new Worker                | `workers/<name>/`                                          |
-| Pin a shared dependency version | `pnpm-workspace.yaml` → `catalog`                          |
-| Workspace-specific commands     | that workspace's `AGENTS.md`                               |
+| Need                            | Location                                                      |
+| ------------------------------- | ------------------------------------------------------------- |
+| Add a new shared library        | `packages/<scope>/<name>/`                                    |
+| Patch a third-party package     | `patches/` and `patchedDependencies` in `pnpm-workspace.yaml` |
+| Workspace-wide architecture     | `ARCHITECTURE.md`                                             |
+| Workspace-wide coding style     | `STYLE_GUIDE.md`                                              |
+| Build, test, and deployment     | `TOOLCHAIN.md`                                                |
+| Add a new Worker                | `workers/<name>/`                                             |
+| Pin a shared dependency version | `catalog` in `pnpm-workspace.yaml`                            |
+| Workspace-specific commands     | that workspace's `AGENTS.md`                                  |

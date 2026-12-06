@@ -5,7 +5,7 @@
 export const greenhouseJobsFixture = {
 	jobs: [
 		{
-			// Trust & Safety + London → MATCH
+			// Trust & Safety + London: MATCH
 			absolute_url: 'https://boards.greenhouse.io/cloudflare/jobs/1001',
 			departments: [{ name: 'Legal, Policy, Trust & Safety' }],
 			id: 1001,
@@ -14,7 +14,7 @@ export const greenhouseJobsFixture = {
 			updated_at: '2026-06-19T14:39:05-04:00',
 		},
 		{
-			// Trust & Safety but no London office → no match
+			// Trust & Safety but no London office: no match
 			absolute_url: 'https://boards.greenhouse.io/cloudflare/jobs/1002',
 			departments: [{ name: 'Legal, Policy, Trust & Safety' }],
 			id: 1002,
@@ -23,7 +23,7 @@ export const greenhouseJobsFixture = {
 			updated_at: '2026-06-18T10:00:00-04:00',
 		},
 		{
-			// London but not Trust & Safety → no match
+			// London but not Trust & Safety: no match
 			absolute_url: 'https://boards.greenhouse.io/cloudflare/jobs/1003',
 			departments: [{ name: 'Field Sales' }],
 			id: 1003,
@@ -32,7 +32,7 @@ export const greenhouseJobsFixture = {
 			updated_at: '2026-06-17T09:00:00-04:00',
 		},
 		{
-			// Neither → no match; also exercises null offices (transform → [])
+			// Neither: no match. Also exercises null offices, which the transform maps to [].
 			absolute_url: 'https://boards.greenhouse.io/cloudflare/jobs/1004',
 			departments: [{ name: 'Engineering' }],
 			id: 1004,
@@ -41,7 +41,7 @@ export const greenhouseJobsFixture = {
 			updated_at: '2026-06-16T09:00:00-04:00',
 		},
 		{
-			// "Trust and Safety" (word form) + "London, UK" → MATCH via normalization
+			// "Trust and Safety" (word form) + "London, UK": MATCH via normalization
 			absolute_url: 'https://boards.greenhouse.io/cloudflare/jobs/1005',
 			departments: [{ name: 'Trust and Safety' }],
 			id: 1005,

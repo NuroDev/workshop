@@ -26,7 +26,7 @@ const DsmNumberSchema = z.preprocess((value) => {
 /**
  * The catalog request. Package Center also sends `language`, `minor`,
  * `timezone`, `unique` and `package_update_channel`, which this registry has
- * no use for: there is one package, described in one language, on the stable
+ * no use for. There is one package, described in one language, on the stable
  * channel.
  *
  * `major` is sent by every DSM version seen in the wild, but it is optional in

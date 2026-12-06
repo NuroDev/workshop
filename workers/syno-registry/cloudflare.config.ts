@@ -16,7 +16,7 @@ export default defineConfig(() => ({
 				enabled: true,
 			},
 		},
-		// `workers.dev` route must stay enabled: the URL added to Package Center
+		// `workers.dev` route must stay enabled. The URL added to Package Center
 		// as a package source is `https://syno-registry.<subdomain>.workers.dev`.
 		workersDev: true,
 	},

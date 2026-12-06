@@ -27,7 +27,7 @@ const TAILSCALE_ARCHS = new Set([
 
 /**
  * Platforms covered by one of Tailscale's generic builds. PowerPC platforms
- * (`powerpc`, `ppc824x`, `ppc853x`, `ppc854x`, `qoriq`) are absent on purpose:
+ * (`powerpc`, `ppc824x`, `ppc853x`, `ppc854x`, `qoriq`) are absent on purpose.
  * Tailscale ships no build for them.
  */
 const ARCH_FAMILIES = {

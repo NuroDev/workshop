@@ -23,7 +23,7 @@ export type SynologyPackageIndex = z.infer<typeof TailscalePackagesSchema>['SPKs
  * Reads the Synology section of Tailscale's release index.
  *
  * Returns a {@link Result} so the caller can answer Package Center with a 502
- * rather than an empty catalog: an empty catalog reads as "Tailscale was
+ * rather than an empty catalog. An empty catalog reads as "Tailscale was
  * removed" and would silently hide an installed package's updates.
  */
 export async function fetchSynologyPackages(): Promise<
