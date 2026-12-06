@@ -10,15 +10,14 @@ import {
 } from 'vite-plus/test';
 
 import { server } from '#/tests/mocks/server.ts';
-import { type EngineFaults, type EngineRun, runWorkflow } from '#/tests/replay/engine.ts';
-import {
-	type DiscordFault,
-	fakeForum,
-	type Forum,
-	type MatchPage,
-	serveTimeline,
-	TAGS,
-	type TimelinePhase,
+import { runWorkflow } from '#/tests/replay/engine.ts';
+import type { EngineFaults, EngineRun } from '#/tests/replay/engine.ts';
+import { fakeForum, serveTimeline, TAGS } from '#/tests/replay/fakes.ts';
+import type {
+	DiscordFault,
+	Forum,
+	MatchPage,
+	TimelinePhase,
 } from '#/tests/replay/fakes.ts';
 import { MatchTrackerWorkflow } from '#/workflows/match-tracker.workflow.ts';
 
@@ -258,11 +257,13 @@ const KNOWN_FINDINGS: Array<{ fault: FaultKind; reason: RegExp; scenario?: strin
 
 const reproduced = new Set<(typeof KNOWN_FINDINGS)[number]>();
 
-function assertKept(
+// The counterexample for every promise broken that is not a known finding, or
+// an empty string when the run kept them all.
+function unexpectedBreaks(
 	scenario: Scenario,
 	trial: Trial,
 	{ detail, fault }: { detail: string; fault: FaultKind },
-): void {
+): string {
 	const broken = brokenPromises(scenario, trial).filter((reason) => {
 		const known = KNOWN_FINDINGS.find(
 			(finding) =>
@@ -273,10 +274,9 @@ function assertKept(
 		if (known) reproduced.add(known);
 		return !known;
 	});
-	expect(
-		broken,
-		`Match that ${scenario.name}, ${detail}:\n${broken.join('\n')}\n\n${describeForum(trial)}`,
-	).toEqual([]);
+	return broken.length === 0
+		? ''
+		: `Match that ${scenario.name}, ${detail}:\n${broken.join('\n')}\n\n${describeForum(trial)}`;
 }
 
 /**
@@ -300,7 +300,10 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 
 	afterAll(() => {
 		const stale = KNOWN_FINDINGS.filter((finding) => !reproduced.has(finding));
-		expect(stale, 'Known findings that no longer reproduce; delete them').toEqual([]);
+		if (stale.length > 0)
+			throw new Error(
+				`Known findings that no longer reproduce; delete them: ${stale.map(({ reason }) => String(reason)).join(', ')}`,
+			);
 	});
 
 	describe.each(SCENARIOS)('a match that $name', (scenario) => {
@@ -309,7 +312,12 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 				evictAtBoundary: null,
 				failDiscordWrite: null,
 			});
-			assertKept(scenario, trial, { detail: 'with no faults', fault: 'none' });
+			expect(
+				unexpectedBreaks(scenario, trial, {
+					detail: 'with no faults',
+					fault: 'none',
+				}),
+			).toBe('');
 		});
 
 		it('keeps its promises when evicted at any step boundary', async () => {
@@ -325,10 +333,12 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 					evictAtBoundary: boundary,
 					failDiscordWrite: null,
 				});
-				assertKept(scenario, trial, {
-					detail: `evicted at boundary ${boundary}`,
-					fault: 'eviction',
-				});
+				expect(
+					unexpectedBreaks(scenario, trial, {
+						detail: `evicted at boundary ${boundary}`,
+						fault: 'eviction',
+					}),
+				).toBe('');
 			}
 		});
 
@@ -345,10 +355,12 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 					evictAtBoundary: null,
 					failDiscordWrite: { applied: false, write },
 				});
-				assertKept(scenario, trial, {
-					detail: `Discord write ${write} failing once`,
-					fault: 'discord-write',
-				});
+				expect(
+					unexpectedBreaks(scenario, trial, {
+						detail: `Discord write ${write} failing once`,
+						fault: 'discord-write',
+					}),
+				).toBe('');
 			}
 		});
 
@@ -365,10 +377,12 @@ describe('MatchTrackerWorkflow under replay and faults', () => {
 					evictAtBoundary: null,
 					failDiscordWrite: { applied: true, write },
 				});
-				assertKept(scenario, trial, {
-					detail: `Discord write ${write} landing, then answering 503`,
-					fault: 'discord-write-applied',
-				});
+				expect(
+					unexpectedBreaks(scenario, trial, {
+						detail: `Discord write ${write} landing, then answering 503`,
+						fault: 'discord-write-applied',
+					}),
+				).toBe('');
 			}
 		});
 	});

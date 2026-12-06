@@ -38,7 +38,7 @@ class Suspend extends Error {
 	override name = 'Suspend';
 }
 
-type StepCallback = () => Promise<unknown> | unknown;
+type StepCallback = () => unknown;
 
 type Settled = { error: Error } | { value: unknown };
 
@@ -82,6 +82,7 @@ function advanceClock(ms: number): void {
 // structured-cloneable value, but valor keeps step results to plain JSON.
 function persist(name: string, value: unknown): unknown {
 	if (value === undefined) return undefined;
+	// oxlint-disable-next-line unicorn/prefer-structured-clone -- The JSON round trip is the house rule this checks.
 	const restored: unknown = JSON.parse(JSON.stringify(value));
 	try {
 		expect(restored).toEqual(value);
@@ -173,7 +174,8 @@ export async function runWorkflow<T>(
 						journal.set(name, { value: persist(name, await callback()) });
 						break;
 					} catch (error) {
-						if (error instanceof ReplayViolation) violate(error.message);
+						if (error instanceof Error && error.name === 'ReplayViolation')
+							violate(error.message);
 						if (attempt >= retries.limit) {
 							journal.set(name, {
 								error:
