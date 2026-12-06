@@ -1,10 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
-import {
-	GatewayDispatchEvents,
-	type GatewayDispatchPayload,
-	GatewayOpcodes,
-	type GatewaySendPayload,
-} from 'discord-api-types/v10';
+import { GatewayDispatchEvents, GatewayOpcodes } from 'discord-api-types/v10';
+import type { GatewayDispatchPayload, GatewaySendPayload } from 'discord-api-types/v10';
 
 import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#/schemas/discord.ts';
 import { GATEWAY_INTENTS } from '#/utils/constants.ts';
@@ -29,7 +25,7 @@ interface Session {
  *
  * Subclasses implement `onStartup` (to set credentials) and `onDispatch`
  * (to react to gateway events). The `@deprecated`-marked methods are
- * public only because the DO runtime needs them — do not override.
+ * public only because the DO runtime needs them. Do not override them.
  */
 export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E> {
 	private _gatewayUrl: string | null = null;
@@ -46,14 +42,14 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 
 		if (url) this._gatewayUrl = url;
 
-		this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
+		void this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
 			// Restore the previous session state from storage, if it exists and is still valid
 			const [previousSession, gatewayUrl] = await Promise.all([
 				this.ctx.storage.get<Session>('gateway:session'),
 				getGatewayUrl(),
 			]);
 			if (previousSession) {
-				// Discord sessions typically expire after ~5 minutes of inactivity
+				// Discord sessions typically expire after about 5 minutes of inactivity
 				// Don't attempt to resume if session is older than 4 minutes
 				const sessionAge = Date.now() - previousSession.createdAt;
 				const maxSessionAge = 4 * 60 * 1_000; // 4 minutes
@@ -91,9 +87,9 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 	 * WebSocket connection.
 	 *
 	 * Subclasses override this to keep an environment from holding a gateway
-	 * session — for example Cloudflare Previews, which share the production
-	 * bot token and must not compete with the production listener for the
-	 * same gateway session.
+	 * session. For example, Cloudflare Previews share the production bot token
+	 * and must not compete with the production listener for the same gateway
+	 * session.
 	 */
 	protected get gatewayEnabled(): boolean {
 		return true;
@@ -165,7 +161,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 				log.info('Gateway connection established');
 			});
 
-			socket.addEventListener('message', async (event): Promise<void> => {
+			const onMessage = async (event: MessageEvent): Promise<void> => {
 				let parsed = false;
 				try {
 					const payload = await RawGatewayPayloadSchema.parseAsync(event.data);
@@ -192,7 +188,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 									JSON.stringify({
 										d: {
 											seq: this._lastSequence as number,
-											session_id: this._sessionId as string,
+											session_id: this._sessionId,
 											token: this._token as string,
 										},
 										op: GatewayOpcodes.Resume,
@@ -263,6 +259,9 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 									log.info('Session `Resumed` event successfully');
 									break;
 								}
+								default: {
+									break;
+								}
 							}
 
 							await this.onDispatch(payload as GatewayDispatchPayload);
@@ -311,6 +310,10 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 
 					log.error('Error handling message', error);
 				}
+			};
+
+			socket.addEventListener('message', (event): void => {
+				void onMessage(event);
 			});
 
 			socket.addEventListener('close', (event): void => {
@@ -321,7 +324,7 @@ export class DiscordGatewayListener<E = Cloudflare.Env> extends DurableObject<E>
 				this._socket = null;
 
 				// Schedule reconnection after 5 seconds
-				this.ctx.storage.setAlarm(Date.now() + 5_000);
+				void this.ctx.storage.setAlarm(Date.now() + 5_000);
 			});
 
 			socket.addEventListener('error', (event): void => {

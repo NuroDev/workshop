@@ -12,7 +12,7 @@ const { class: className } = Astro.props;
 
 const socialLinks = await getCollection('socialLinks').then((arr) =>
 	// Sort the social links alphabetically by name
-	arr.sort((a, b) => a.data.name.localeCompare(b.data.name)),
+	arr.toSorted((a, b) => a.data.name.localeCompare(b.data.name)),
 );
 ---
 

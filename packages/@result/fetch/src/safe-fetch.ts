@@ -7,9 +7,8 @@ import {
 	ParseError,
 	TimeoutError,
 	ValidationError,
-	type BodyFormat,
-	type FetchError,
 } from '#/errors.ts';
+import type { BodyFormat, FetchError } from '#/errors.ts';
 
 /**
  * Maps a {@link BodyFormat} literal to the value returned by the matching
@@ -46,7 +45,7 @@ export interface SafeFetchOptions extends RequestInit {
 
 	/**
 	 * Validator applied to the parsed body. Any object exposing a
-	 * `parse(input: unknown): T` method works — zod, valibot, arktype, or a
+	 * `parse(input: unknown): T` method works, such as zod, valibot, arktype, or a
 	 * hand-rolled validator. When provided without `as`, `as` defaults to
 	 * `'json'`. Throws inside `parse` are caught and surfaced as
 	 * `Err(ValidationError)`.
@@ -55,8 +54,8 @@ export interface SafeFetchOptions extends RequestInit {
 
 	/**
 	 * Request timeout in milliseconds. Composed with `signal` via
-	 * {@link AbortSignal.any}, so a caller-provided abort and a timeout are
-	 * disambiguated into `AbortError` vs `TimeoutError`.
+	 * {@link AbortSignal.any}, so `safeFetch` reports a caller-provided abort as
+	 * `AbortError` and a timeout as `TimeoutError`.
 	 */
 	timeout?: number;
 }
@@ -65,9 +64,9 @@ export interface SafeFetchOptions extends RequestInit {
  * Computes the success type produced by {@link safeFetch} from the option
  * shape.
  *
- * - `schema: { parse }` → the schema's parsed return type
- * - `as: F` → {@link BodyFormatReturnType} for `F`
- * - neither → `Response`
+ * - `schema: { parse }`: the schema's parsed return type
+ * - `as: F`: {@link BodyFormatReturnType} for `F`
+ * - neither: `Response`
  */
 export type FetchSuccess<O> = O extends {
 	schema: { parse: (input: unknown) => infer T };
@@ -82,13 +81,13 @@ export type FetchSuccess<O> = O extends {
  * shape. An error tag is only included when the option that triggers it is
  * present:
  *
- * - {@link NetworkError}, {@link HttpError} — always possible
- * - {@link TimeoutError} — when `timeout` is set
- * - {@link AbortError} — when `signal` is set
- * - {@link ParseError} — when `as` or `schema` is set
- * - {@link ValidationError} — when `schema` is set
+ * - {@link NetworkError}, {@link HttpError}: always possible
+ * - {@link TimeoutError}: when `timeout` is set
+ * - {@link AbortError}: when `signal` is set
+ * - {@link ParseError}: when `as` or `schema` is set
+ * - {@link ValidationError}: when `schema` is set
  *
- * Narrowing is shape-based: an option typed as e.g. `AbortSignal | undefined`
+ * Narrowing is shape-based: an option typed as, for example, `AbortSignal | undefined`
  * does not include {@link AbortError} unless its type is provably assignable
  * to `AbortSignal`. Pass options as object literals (or assert the shape) to
  * get the tightest union.
@@ -112,15 +111,15 @@ export type FetchErrorFor<O> =
  *
  * The returned `Result`'s success and error types are derived from `init`:
  *
- * - Success: {@link FetchSuccess} — `Response`, the body-reader return type,
- *   or the schema's parse return type.
- * - Error: {@link FetchErrorFor} — only the error tags whose triggering
- *   option is present in `init`.
+ * - Success: {@link FetchSuccess}, which is `Response`, the body-reader
+ *   return type, or the schema's parse return type.
+ * - Error: {@link FetchErrorFor}, which has only the error tags whose
+ *   triggering option is present in `init`.
  *
  * @param input - The URL, {@link URL} instance, or {@link Request} to send.
  * @param init  - Standard {@link RequestInit} fields plus `acceptStatus`, `as`, `schema`, and `timeout`.
  *
- * @returns A promise that resolves to a {@link Result} — `Ok` on success, `Err` on any failure.
+ * @returns A promise that resolves to a {@link Result}: `Ok` on success, `Err` on any failure.
  *
  * @example Plain `Response` — only `NetworkError | HttpError`
  * ```ts
@@ -175,7 +174,7 @@ export async function safeFetch(
 	let response: Response;
 	try {
 		response = await fetch(input, { ...requestInit, signal });
-	} catch (cause) {
+	} catch (error) {
 		if (signal?.aborted) {
 			const reason: unknown = signal.reason;
 			const isTimeout =
@@ -193,7 +192,7 @@ export async function safeFetch(
 
 		return Result.err(
 			new NetworkError({
-				cause,
+				cause: error,
 				url,
 			}),
 		);
@@ -213,11 +212,11 @@ export async function safeFetch(
 	let body: unknown;
 	try {
 		body = await response[effectiveAs]();
-	} catch (cause) {
+	} catch (error) {
 		return Result.err(
 			new ParseError({
 				as: effectiveAs,
-				cause,
+				cause: error,
 				url,
 			}),
 		);
@@ -226,10 +225,10 @@ export async function safeFetch(
 	if (schema) {
 		try {
 			return Result.ok(schema.parse(body));
-		} catch (cause) {
+		} catch (error) {
 			return Result.err(
 				new ValidationError({
-					cause,
+					cause: error,
 					url,
 				}),
 			);
@@ -245,7 +244,7 @@ function defaultAcceptStatus(status: number): boolean {
 
 function resolveUrl(input: RequestInfo | URL): string {
 	if (typeof input === 'string') return input;
-	if (input instanceof URL) return input.toString();
+	if ('href' in input) return input.href;
 	return input.url;
 }
 

@@ -1,11 +1,5 @@
-import {
-	type AnyNode,
-	type ChildNode,
-	type Document,
-	type Element,
-	isTag,
-	isText,
-} from 'domhandler';
+import { isTag, isText } from 'domhandler';
+import type { AnyNode, Document, Element } from 'domhandler';
 import { parseDocument } from 'htmlparser2';
 
 /**
@@ -28,7 +22,7 @@ export function parseHtml(html: string): Document {
  * {@link querySelector} twice instead.
  *
  * @param node - The DOM node to test.
- * @param selector - A simple selector string (e.g. `'div.foo#bar[data-id="1"]'`).
+ * @param selector - A simple selector string (for example, `'div.foo#bar[data-id="1"]'`).
  *
  * @returns `true` if the node is an element matching the selector.
  */
@@ -97,7 +91,7 @@ function matchesSelector(node: AnyNode, selector: string): boolean {
  * matches. See {@link matchesSelector} for supported selector syntax.
  *
  * @param root - The node or document to search within.
- * @param selector - A simple selector string (e.g. `'div.foo#bar[data-id="1"]'`).
+ * @param selector - A simple selector string (for example, `'div.foo#bar[data-id="1"]'`).
  *
  * @returns All matching elements in document order.
  */
@@ -112,7 +106,7 @@ export function querySelectorAll(
 			results.push(node as Element);
 		}
 		if ('children' in node && node.children) {
-			for (const child of node.children as Array<ChildNode>) {
+			for (const child of node.children) {
 				walk(child);
 			}
 		}
@@ -129,7 +123,7 @@ export function querySelectorAll(
  * See {@link matchesSelector} for supported selector syntax.
  *
  * @param root - The node or document to search within.
- * @param selector - A simple selector string (e.g. `'a.match-item'`).
+ * @param selector - A simple selector string (for example, `'a.match-item'`).
  *
  * @returns The first matching element, or `null` if none is found.
  */
@@ -142,7 +136,7 @@ export function querySelector(
 			return node as Element;
 		}
 		if ('children' in node && node.children) {
-			for (const child of node.children as Array<ChildNode>) {
+			for (const child of node.children) {
 				const found = walk(child);
 				if (found) return found;
 			}
@@ -174,7 +168,7 @@ export function getText(node: AnyNode | null | undefined): string {
 			parts.push(n.data);
 		}
 		if ('children' in n && n.children) {
-			for (const child of n.children as Array<ChildNode>) {
+			for (const child of n.children) {
 				walk(child);
 			}
 		}
@@ -191,7 +185,7 @@ export function getText(node: AnyNode | null | undefined): string {
  * does not have the specified attribute.
  *
  * @param node - The node to read from.
- * @param name - The attribute name (e.g. `'href'`, `'data-game-id'`).
+ * @param name - The attribute name (for example, `'href'`, `'data-game-id'`).
  *
  * @returns The resolved attribute or undefined.
  */
@@ -232,7 +226,7 @@ export function hasClass(node: AnyNode | null | undefined, className: string): b
  */
 export function getChildren(node: AnyNode | Document): Array<Element> {
 	if (!('children' in node) || !node.children) return [];
-	return (node.children as Array<ChildNode>).filter(isTag);
+	return node.children.filter(isTag);
 }
 
 /**
@@ -282,7 +276,7 @@ export function extractSlugFromUrl(url: string): string {
  * @returns The parsed number, or `undefined` if the result is `NaN`.
  */
 export function parseNumber(text: string): number | undefined {
-	const cleaned = text.replace(/[,%]/g, '').trim();
+	const cleaned = text.replaceAll(/[,%]/g, '').trim();
 	const num = Number.parseFloat(cleaned);
 	return Number.isNaN(num) ? undefined : num;
 }
@@ -298,7 +292,7 @@ export function parseNumber(text: string): number | undefined {
  * @returns The parsed integer, or `undefined` if the result is `NaN`.
  */
 export function parseIntSafe(text: string): number | undefined {
-	const cleaned = text.replace(/[,]/g, '').trim();
+	const cleaned = text.replaceAll(/[,]/g, '').trim();
 	const num = Number.parseInt(cleaned, 10);
 	return Number.isNaN(num) ? undefined : num;
 }

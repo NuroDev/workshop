@@ -1,4 +1,5 @@
 import { Result } from 'better-result';
+import type { AnyNode } from 'domhandler';
 
 import type { ParsedMatchesItem } from '#/types/matches.ts';
 import {
@@ -12,6 +13,15 @@ import {
 	querySelectorAll,
 } from '#/utils/dom.ts';
 import { normalizeText, normalizeUrl, parseMatchStatus } from '#/utils/shared.ts';
+
+function getWinningTeam(
+	team1El: AnyNode | undefined,
+	team2El: AnyNode | undefined,
+): 'team1' | 'team2' | null {
+	if (hasClass(team1El, 'mod-winner')) return 'team1';
+	if (hasClass(team2El, 'mod-winner')) return 'team2';
+	return null;
+}
 
 /**
  * Parses the VLR.gg `/matches` or `/matches/results` page HTML
@@ -46,11 +56,7 @@ export function parseMatches(html: string): Result<Array<ParsedMatchesItem>, Err
 			const [team1El, team2El] = querySelectorAll(el, 'div.match-item-vs-team');
 
 			// Winner marker (`mod-winner` on the team block, completed rows only)
-			const winningTeam = hasClass(team1El, 'mod-winner')
-				? ('team1' as const)
-				: hasClass(team2El, 'mod-winner')
-					? ('team2' as const)
-					: null;
+			const winningTeam = getWinningTeam(team1El, team2El);
 
 			// A marked winner means the row is decided even when the status
 			// text is missing or unrecognized.
@@ -80,7 +86,7 @@ export function parseMatches(html: string): Result<Array<ParsedMatchesItem>, Err
 				? Number.parseInt(getText(score2El).trim(), 10)
 				: null;
 
-			// Event (name + series). The event name lives as a trailing text node
+			// Event (name and series). The event name is a trailing text node
 			// of `.match-item-event`, alongside an inner `.match-item-event-series`
 			// element holding the series label.
 			const eventEl = querySelector(el, 'div.match-item-event');

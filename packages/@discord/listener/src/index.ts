@@ -1,7 +1,5 @@
-import {
-	GatewayDispatchEvents,
-	type GatewayDispatchPayload,
-} from 'discord-api-types/v10';
+import { GatewayDispatchEvents } from 'discord-api-types/v10';
+import type { GatewayDispatchPayload } from 'discord-api-types/v10';
 
 import { DiscordGatewayListener } from '#/listener.ts';
 import type { DoraPresenceData, DoraUser } from '#/schemas/dora.ts';
@@ -11,11 +9,18 @@ import {
 	transformGuildMemberUpdateToDoraUser,
 	transformPresenceUpdateToDora,
 } from '#/utils/transformers.ts';
-import { ListenerOpCodes, type ListenerPayload } from '#/websockets.ts';
+import { ListenerOpCodes } from '#/websockets.ts';
+import type { ListenerPayload } from '#/websockets.ts';
 
 export type { DoraPresenceData } from '#/schemas/dora.ts';
 
 const STORAGE_KEY_PREFIX = 'presence:dora:';
+
+interface SocketAttachment {
+	connectedAt: number;
+	connectionId: string;
+	subscribedUserId?: string;
+}
 
 /**
  * Durable Object that bridges Discord Gateway presence events into the
@@ -40,9 +45,8 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 	 * @deprecated Do not override internal methods
 	 */
 	override async onStartup(): Promise<void> {
-		// Note: This check is done inside of `onStartup` since `this.token` will
-		// not be set until after the class is instantiated, so we need to perform
-		// this check outside the scope of the class constructor.
+		// This check runs in `onStartup` because `this.token` is not set until after
+		// the class is instantiated, so it cannot run in the class constructor.
 		if (!this.token) throw new Error('No or invalid bot token provided.');
 
 		this.setToken(this.token);
@@ -61,7 +65,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 				break;
 			}
 			case GatewayDispatchEvents.PresenceUpdate: {
-				// Transform the data to the Dora structure & store it in KV
+				// Transform the data to the Dora structure and store it in KV
 				const userId = payload.d.user.id;
 				const user = await this.ctx.storage.get<DoraUser>(`user:${userId}`);
 				const data = await transformPresenceUpdateToDora(payload.d, user);
@@ -78,7 +82,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 				const sockets = this.ctx.getWebSockets();
 				for (const ws of sockets) {
 					try {
-						const attachment = ws.deserializeAttachment();
+						const attachment = ws.deserializeAttachment() as SocketAttachment;
 
 						// Check if this connection is subscribed to this user
 						if (attachment.subscribedUserId === userId) {
@@ -95,6 +99,9 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 				);
 				break;
 			}
+			default: {
+				break;
+			}
 		}
 	}
 
@@ -102,7 +109,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 	 * Read the most recently stored presence snapshot for a Discord user.
 	 *
 	 * Returns `null` if the user has never produced a `PRESENCE_UPDATE`
-	 * (or if the stored value is missing/invalid).
+	 * (or if the stored value is missing or invalid).
 	 *
 	 * @param id - The unique ID of the Discord user
 	 */
@@ -171,7 +178,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 
 		try {
 			const data = await RawWebsocketPayloadSchema.parseAsync(message);
-			const attachment = ws.deserializeAttachment();
+			const attachment = ws.deserializeAttachment() as SocketAttachment;
 
 			switch (data.op) {
 				case ListenerOpCodes.Initialize: {
@@ -203,6 +210,9 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 							op: ListenerOpCodes.Heartbeat,
 						} satisfies ListenerPayload),
 					);
+					break;
+				}
+				default: {
 					break;
 				}
 			}

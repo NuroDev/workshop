@@ -33,12 +33,12 @@ async function signedRequest(
 }
 
 beforeAll(async () => {
-	keyPair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
+	keyPair = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
 		'sign',
 		'verify',
-	])) as CryptoKeyPair;
+	]);
 	const raw = await crypto.subtle.exportKey('raw', keyPair.publicKey);
-	// The generated `Env` types vars as their `""` literal — cast to override.
+	// The generated `Env` types vars as their `""` literal, so cast to override.
 	testEnv = { ...env, DISCORD_PUBLIC_KEY: bytesToHex(new Uint8Array(raw)) } as Env;
 });
 
@@ -79,7 +79,7 @@ describe('POST /interactions', () => {
 		);
 
 		expect(response.status).toBe(200);
-		const body = (await response.json()) as { type: number };
+		const body = await response.json<{ type: number }>();
 		expect(body.type).toBe(7);
 
 		const ignored = await env.CAREERS_STATE.get(IGNORED_KEY, 'json');

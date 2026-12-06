@@ -1,5 +1,5 @@
 export interface BirthdayDate {
-	/** 1-based day of the month (1–31). */
+	/** 1-based day of the month (1 to 31). */
 	day: number;
 	/** 1-based month (1 = January, 12 = December). */
 	month: number;

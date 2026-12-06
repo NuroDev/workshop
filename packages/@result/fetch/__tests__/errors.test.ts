@@ -8,8 +8,8 @@ import {
 	ParseError,
 	TimeoutError,
 	ValidationError,
-	type FetchError,
 } from '#/index.ts';
+import type { FetchError } from '#/index.ts';
 
 describe('tagged errors', () => {
 	it('NetworkError carries a derived message and cause', () => {

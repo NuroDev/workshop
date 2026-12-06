@@ -1,3 +1,4 @@
+import { ActivityType } from 'discord-api-types/v10';
 import type {
 	GatewayGuildMemberUpdateDispatchData,
 	GatewayPresenceUpdate,
@@ -5,7 +6,8 @@ import type {
 
 import type { DoraUser } from '#/schemas/dora.ts';
 import type { DoraPresenceData } from '#/schemas/dora.ts';
-import { ReadableStatusEnum, type Status } from '#/schemas/utils.ts';
+import { ReadableStatusEnum } from '#/schemas/utils.ts';
+import type { Status } from '#/schemas/utils.ts';
 import { getImageMetadata } from '#/utils/spotify.ts';
 
 /**
@@ -36,7 +38,7 @@ export async function transformPresenceUpdateToDora(
 	for (const activity of data.activities ?? []) {
 		switch (activity.type) {
 			// Spotify
-			case 2: {
+			case ActivityType.Listening: {
 				const artworkId = activity.assets?.large_image?.replace('spotify:', '');
 				const artworkUrl = `https://i.scdn.co/image/${artworkId}`;
 				const dimensions = await getImageMetadata(artworkUrl);
@@ -63,7 +65,7 @@ export async function transformPresenceUpdateToDora(
 				break;
 			}
 			// Custom Status
-			case 4: {
+			case ActivityType.Custom: {
 				const emojiId = activity.emoji?.id as string;
 				const assetUrl = new URL(
 					`https://cdn.discordapp.com/emojis/${emojiId}.webp`,
@@ -85,7 +87,7 @@ export async function transformPresenceUpdateToDora(
 				};
 				break;
 			}
-			// Misc (VSCode, games, etc)
+			// Other activities, such as VSCode and games
 			default: {
 				// Visual Studio Code
 				if (activity.application_id === '383226320970055681') {
@@ -124,7 +126,7 @@ export async function transformPresenceUpdateToDora(
 						end: activity.timestamps?.end,
 						start: activity.timestamps?.start,
 					},
-					type: activity.type as 0 | 1 | 5 | 3,
+					type: activity.type,
 				});
 				break;
 			}
@@ -159,8 +161,8 @@ export async function transformPresenceUpdateToDora(
  * `DoraUser` shape used to enrich subsequent presence updates.
  *
  * Avatar URL is built against Discord's CDN and stored as a 128px webp, or
- * `null` when the member has no custom avatar (`global_name` is preferred
- * for display name; `null` if unset).
+ * `null` when the member has no custom avatar. The display name comes from
+ * `global_name`, or is `null` if unset.
  *
  * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
  *

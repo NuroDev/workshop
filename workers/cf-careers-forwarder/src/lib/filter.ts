@@ -3,13 +3,13 @@ import type { GreenhouseJob } from '#/lib/greenhouse.ts';
 /**
  * Trust & Safety lives under Greenhouse's `Legal, Policy, Trust & Safety` department.
  *
- * We match the normalized department name containing this phrase so the filter survives
- * the department being renamed around its edges.
+ * We match the normalized department name containing this phrase so the filter keeps
+ * working when the words around the phrase change.
  */
 const TRUST_SAFETY_DEPARTMENT = 'trust & safety';
 
 /**
- * London is matched against the role's office names (e.g. `London, United Kingdom`)
+ * London is matched against the role's office names (for example, `London, United Kingdom`)
  */
 const LONDON_OFFICE = 'london';
 
@@ -20,14 +20,14 @@ const LONDON_OFFICE = 'london';
 function normalize(value: string): string {
 	return value
 		.toLowerCase()
-		.replace(/\band\b/g, '&')
-		.replace(/\s+/g, ' ')
+		.replaceAll(/\band\b/g, '&')
+		.replaceAll(/\s+/g, ' ')
 		.trim();
 }
 
 /**
  * Whether a role is in the Trust & Safety department **and** has a London
- * office — the two conditions we watch for.
+ * office.
  *
  * @param job - A validated Greenhouse job.
  *

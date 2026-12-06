@@ -2,7 +2,7 @@ import { defineConfig } from 'vite-plus';
 
 /**
  * The site worker uses Astro's Cloudflare adapter, which pulls build-time
- * virtual imports (e.g. `virtual:astro-cloudflare:config`) into `src/worker.ts`.
+ * virtual imports (for example, `virtual:astro-cloudflare:config`) into `src/worker.ts`.
  *
  * Those break `@cloudflare/vitest-plugin` because the pool loads the
  * worker's main script at test start.

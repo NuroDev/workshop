@@ -1,5 +1,5 @@
-import type { JSX } from 'astro/jsx-runtime';
 import { cn } from 'cnfast';
+import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 
 import { BIRTHDAY } from '#/constants.ts';
@@ -23,8 +23,8 @@ const LAUNCH_Y_MAX_VH = 90;
 const PIECE_COUNT = 250;
 
 interface ConfettiPiece {
-	animationDelay: number; // s, [0, 0.6) — burst window
-	animationDuration: number; // s, [3, 5) — total flight time
+	animationDelay: number; // s, [0, 0.6), burst window
+	animationDuration: number; // s, [3, 5), total flight time
 	color: string; // one of CONFETTI_COLORS
 	drift: number; // vw, signed; extra horizontal travel during the fall
 	id: string; // `confetti-${String(i)}`
@@ -80,7 +80,7 @@ export function Confetti(): JSX.Element | null {
 	const [finished, setFinished] = useState<boolean>(false);
 
 	useEffect(() => {
-		if (!celebrate) return;
+		if (!celebrate) return undefined;
 
 		const timer = window.setTimeout(() => {
 			setFinished(true);

@@ -7,9 +7,9 @@ import { extractIdFromUrl, getAttribute } from '#/utils/dom.ts';
 /**
  * Normalizes a URL to an absolute form.
  *
- * - Protocol-relative (`//owcdn.net/...`) → `https://owcdn.net/...`
- * - Site-relative (`/596426/...`) → `https://www.vlr.gg/596426/...`
- * - Already absolute → unchanged
+ * - Protocol-relative (`//owcdn.net/...`) becomes `https://owcdn.net/...`
+ * - Site-relative (`/596426/...`) becomes `https://www.vlr.gg/596426/...`
+ * - Already absolute stays unchanged
  *
  * @param url - The raw URL string to normalize.
  *
@@ -25,7 +25,7 @@ export function normalizeUrl(url: string | undefined | null): string | null {
 /**
  * Parses a duration string in `MM:SS` format to total seconds.
  *
- * @param str - The duration string (e.g. `"50:13"`).
+ * @param str - The duration string (for example, `"50:13"`).
  *
  * @returns The total seconds, or `undefined` if the input is invalid.
  */
@@ -60,7 +60,7 @@ export function extractIdFromAnchor(el: Element): number | null {
  * @returns The cleaned string.
  */
 export function normalizeText(text: string): string {
-	return text.replace(/\s+/g, ' ').trim();
+	return text.replaceAll(/\s+/g, ' ').trim();
 }
 
 /**
@@ -70,7 +70,7 @@ export function normalizeText(text: string): string {
  * (`America/New_York`). This function determines the correct UTC offset
  * (EST = UTC-5, EDT = UTC-4) and returns the true UTC time.
  *
- * @param raw - The raw timestamp string (e.g. `"2026-03-07 12:00:00"`).
+ * @param raw - The raw timestamp string (for example, `"2026-03-07 12:00:00"`).
  *
  * @returns An ISO 8601 UTC string, or `undefined` if the input is empty.
  */
@@ -90,7 +90,7 @@ export function parseVlrTimestamp(raw: string | undefined): string | undefined {
 	});
 
 	const hourInEastern = Number.parseInt(formatter.format(dateEST), 10);
-	const originalHour = Number.parseInt(raw.split(' ')[1]!, 10);
+	const originalHour = Number.parseInt(raw.split(' ')[1] ?? '', 10);
 	if (hourInEastern !== originalHour) {
 		// EDT (UTC-4) applies instead
 		const isoEDT = `${raw.replace(' ', 'T')}-04:00`;
@@ -103,7 +103,7 @@ export function parseVlrTimestamp(raw: string | undefined): string | undefined {
 /**
  * Parses a VLR.gg event status string into a normalized status value.
  *
- * @param text - The raw status text (e.g. `'ongoing'`, `'completed'`).
+ * @param text - The raw status text (for example, `'ongoing'`, `'completed'`).
  *
  * @returns One of `'upcoming'`, `'ongoing'`, or `'completed'`.
  */
@@ -118,7 +118,7 @@ export function parseEventStatus(text: string): EventStatus {
  * Extracts a region code from a VLR.gg flag element.
  *
  * Flag elements use the pattern `<i class="flag mod-{code}">` where
- * `{code}` is a two-letter region/country code (e.g. `"br"`, `"us"`).
+ * `{code}` is a two-letter region/country code (for example, `"br"`, `"us"`).
  *
  * @param el - The flag element, or `null`.
  *
@@ -191,7 +191,7 @@ function parseCurrencyAmount(str: string): { currency: string; value: number } |
 	if (!match?.[1]) return null;
 
 	const hasDollarSign = trimmed.startsWith('$');
-	const value = Number(match[1].replace(/,/g, ''));
+	const value = Number(match[1].replaceAll(',', ''));
 	const currency = match[2] ?? (hasDollarSign ? 'USD' : null);
 
 	if (currency === null || Number.isNaN(value)) return null;
@@ -203,10 +203,10 @@ function parseCurrencyAmount(str: string): { currency: string; value: number } |
  * Parses a raw prize string into a structured {@link EventPrize}.
  *
  * Handles formats:
- * - `"TBD"` → `'TBD'`
- * - `"$67,091"` → `{ currency: 'USD', value: 67091 }`
- * - `"405,000 BRL ~ $67,091 USD"` → `{ currency: 'USD', value: 67091, local: { currency: 'BRL', value: 405000 } }`
- * - Unrecognizable → `{ raw: "..." }`
+ * - `"TBD"` becomes `'TBD'`
+ * - `"$67,091"` becomes `{ currency: 'USD', value: 67091 }`
+ * - `"405,000 BRL ~ $67,091 USD"` becomes `{ currency: 'USD', value: 67091, local: { currency: 'BRL', value: 405000 } }`
+ * - Unrecognizable text becomes `{ raw: "..." }`
  *
  * @param raw - The raw prize text.
  *
@@ -237,7 +237,7 @@ export function parseEventPrize(raw: string): EventPrize {
 				if (leftIsUsd) {
 					return { currency: left.currency, local: right, value: left.value };
 				}
-				// Neither is USD — first is primary
+				// Neither is USD, so the first is primary
 				return { currency: left.currency, local: right, value: left.value };
 			}
 
@@ -259,7 +259,7 @@ export function parseEventPrize(raw: string): EventPrize {
 /**
  * Parses a VLR.gg match status string into a normalized status value.
  *
- * @param text - The raw status text (e.g. `'live'`, `'final'`).
+ * @param text - The raw status text (for example, `'live'`, `'final'`).
  *
  * @returns One of `'upcoming'`, `'live'`, or `'completed'`.
  */
