@@ -1,7 +1,5 @@
-import {
-	GatewayDispatchEvents,
-	type GatewayDispatchPayload,
-} from 'discord-api-types/v10';
+import { GatewayDispatchEvents } from 'discord-api-types/v10';
+import type { GatewayDispatchPayload } from 'discord-api-types/v10';
 
 import { DiscordGatewayListener } from '#/listener.ts';
 import type { DoraPresenceData, DoraUser } from '#/schemas/dora.ts';
@@ -11,11 +9,18 @@ import {
 	transformGuildMemberUpdateToDoraUser,
 	transformPresenceUpdateToDora,
 } from '#/utils/transformers.ts';
-import { ListenerOpCodes, type ListenerPayload } from '#/websockets.ts';
+import { ListenerOpCodes } from '#/websockets.ts';
+import type { ListenerPayload } from '#/websockets.ts';
 
 export type { DoraPresenceData } from '#/schemas/dora.ts';
 
 const STORAGE_KEY_PREFIX = 'presence:dora:';
+
+interface SocketAttachment {
+	connectedAt: number;
+	connectionId: string;
+	subscribedUserId?: string;
+}
 
 /**
  * Durable Object that bridges Discord Gateway presence events into the
@@ -77,7 +82,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 				const sockets = this.ctx.getWebSockets();
 				for (const ws of sockets) {
 					try {
-						const attachment = ws.deserializeAttachment();
+						const attachment = ws.deserializeAttachment() as SocketAttachment;
 
 						// Check if this connection is subscribed to this user
 						if (attachment.subscribedUserId === userId) {
@@ -92,6 +97,9 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 				log.info(
 					`Broadcasted presence update for user ${userId} to ${broadcastCount} client(s)`,
 				);
+				break;
+			}
+			default: {
 				break;
 			}
 		}
@@ -170,7 +178,7 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 
 		try {
 			const data = await RawWebsocketPayloadSchema.parseAsync(message);
-			const attachment = ws.deserializeAttachment();
+			const attachment = ws.deserializeAttachment() as SocketAttachment;
 
 			switch (data.op) {
 				case ListenerOpCodes.Initialize: {
@@ -202,6 +210,9 @@ export class DoraListener<E = Cloudflare.Env> extends DiscordGatewayListener<E> 
 							op: ListenerOpCodes.Heartbeat,
 						} satisfies ListenerPayload),
 					);
+					break;
+				}
+				default: {
 					break;
 				}
 			}

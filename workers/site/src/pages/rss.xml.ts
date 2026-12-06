@@ -20,14 +20,19 @@ export const GET: APIRoute = async (context) => {
 	await Promise.all(
 		posts.map(async (post) => {
 			const { remarkPluginFrontmatter } = await render(post);
-			lastModifiedAtMap.set(post.id, remarkPluginFrontmatter.lastModified ?? null);
+			lastModifiedAtMap.set(
+				post.id,
+				(remarkPluginFrontmatter.lastModified as string | undefined) ?? null,
+			);
 		}),
 	);
 
 	return rss({
 		description: SITE_DESCRIPTION,
 		items: posts
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.toSorted(
+				(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+			)
 			.map((post): RSSFeedItem => {
 				const lastModifiedAt = lastModifiedAtMap.get(post.id);
 

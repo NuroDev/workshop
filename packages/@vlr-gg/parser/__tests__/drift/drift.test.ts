@@ -15,7 +15,7 @@ describe.skipIf(!enabled)('HTML drift detection', () => {
 			it('snapshot passes all selector checks (sanity)', () => {
 				const html = readFileSync(
 					new URL(manifest.snapshotFile, SNAPSHOT_DIR),
-					'utf-8',
+					'utf8',
 				);
 
 				const failures = assertSelectorsPresent(html, manifest.selectors);
