@@ -10,7 +10,7 @@ Use the Node.js version in `engines` and the [pnpm](https://pnpm.io/) version in
 pnpm install
 ```
 
-## Project Structure
+## Project structure
 
 ```
 workshop/
@@ -41,7 +41,7 @@ See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for what each workspace does.
 | `pnpm build`            | Build all packages via Vite+ tasks                     |
 | `pnpm build:<worker>`   | Build one Worker (any directory name under `workers/`) |
 | `pnpm cf-typegen`       | Generate Cloudflare Worker type definitions            |
-| `pnpm check`            | Vite+ format check + lint                              |
+| `pnpm check`            | Vite+ format check and lint                            |
 | `pnpm deploy:<worker>`  | Deploy one Worker with the cf CLI                      |
 | `pnpm dev`              | Build shared packages, then run every dev task         |
 | `pnpm format`           | Auto-format with Vite+                                 |

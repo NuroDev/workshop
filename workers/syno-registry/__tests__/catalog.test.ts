@@ -128,9 +128,9 @@ describe('catalog', () => {
 	});
 
 	/**
-	 * The typed client only builds requests the routes accept, so the wire
-	 * format Package Center actually sends — a urlencoded form body, and query
-	 * parameters this registry has no schema for — is exercised directly.
+	 * The typed client only builds requests the routes accept, so these tests send
+	 * Package Center's wire format directly: a urlencoded form body, and query
+	 * parameters this registry has no schema for.
 	 */
 	it('ignores the parameters it has no use for, and an unreadable major', async () => {
 		useIndex({ archs: { dsm7: 'x86_64' }, version: '1.104.1' });

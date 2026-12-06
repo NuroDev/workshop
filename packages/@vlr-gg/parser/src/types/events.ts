@@ -47,7 +47,7 @@ export interface ParsedEventsItem {
 	prize: EventPrize | null;
 
 	/**
-	 * Region flag code (e.g. `"br"`, `"us"`)
+	 * Region flag code (for example, `"br"`, `"us"`)
 	 */
 	region: string | null;
 

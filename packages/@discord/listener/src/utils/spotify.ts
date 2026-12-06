@@ -9,9 +9,9 @@ const FALLBACK_METADATA = {
 /**
  * Fetches an image and extracts its metadata by parsing the image format header.
  *
- * This function efficiently reads only the image metadata (header bytes) rather than
- * decoding the entire image, making it suitable for edge environments like Cloudflare
- * Workers. It supports PNG, JPEG, and WebP formats.
+ * This function reads only the image metadata (header bytes) instead of decoding
+ * the entire image, so it suits edge environments like Cloudflare Workers. It
+ * supports PNG, JPEG, and WebP formats.
  *
  * @param url - The URL of the image to fetch and analyze
  *

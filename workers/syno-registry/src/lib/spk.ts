@@ -9,7 +9,7 @@ const DigestSchema = z.object({
 
 export type SpkDigest = z.infer<typeof DigestSchema>;
 
-/** A year: an SPK filename carries its version, so a digest never changes. */
+/** A year. An SPK filename carries its version, so a digest never changes. */
 const DIGEST_MAX_AGE = 31_536_000;
 
 function toHex(buffer: ArrayBuffer): string {

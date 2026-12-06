@@ -14,7 +14,7 @@ export default defineConfig({
 	plugins: lazyPlugins(() => [cloudflare()]),
 	resolve: {
 		alias: {
-			// Required for dev mode - pino (used by @atproto) doesn't work in Workers
+			// Required for dev mode because pino (used by @atproto) doesn't work in Workers
 			pino: 'pino/browser.js',
 		},
 	},
