@@ -18,13 +18,15 @@ export const prerender = false;
 const [events, posts, presenceData] = await Promise.all([
 	getCollection('events').then((e) =>
 		e
-			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+			.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 			.map(({ data }) => data)
 			.filter((event) => event.hidden === false),
 	),
 	getCollection('posts', filterPosts({ archived: false })).then((p) =>
 		p
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+			.toSorted(
+				(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+			)
 			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
 	),
 	fetchPresenceData(env.DISCORD_USER_ID),

@@ -96,7 +96,7 @@ function mockDiscord(): Array<DiscordRequest> {
 		request: Pick<Request, 'json' | 'method' | 'url'>,
 	): Promise<void> {
 		requests.push({
-			body: (await request.json()) as Record<string, unknown>,
+			body: await request.json<Record<string, unknown>>(),
 			method: request.method,
 			path: new URL(request.url).pathname.replace('/api/v10', ''),
 		});

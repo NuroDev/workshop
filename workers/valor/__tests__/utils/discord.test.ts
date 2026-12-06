@@ -186,7 +186,7 @@ describe('message layouts', () => {
 			for (const component of flatten(message.components)) {
 				expect(component).not.toHaveProperty('custom_id');
 				switch (component.type) {
-					case 17:
+					case 17: {
 						expect(component).toEqual({
 							accent_color: 0xfe5360,
 							components: expect.any(Array),
@@ -198,7 +198,8 @@ describe('message layouts', () => {
 							),
 						).toBe(true);
 						break;
-					case 9:
+					}
+					case 9: {
 						expect(component).toEqual({
 							accessory: {
 								media: { url: 'https://cdn.example.com/logo.png' },
@@ -208,26 +209,30 @@ describe('message layouts', () => {
 							type: 9,
 						});
 						break;
-					case 10:
+					}
+					case 10: {
 						expect(component).toEqual({
 							content: expect.any(String),
 							type: 10,
 						});
 						break;
-					case 11:
+					}
+					case 11: {
 						expect(component).toEqual({
 							media: { url: 'https://cdn.example.com/logo.png' },
 							type: 11,
 						});
 						break;
-					case 14:
+					}
+					case 14: {
 						expect(component).toEqual({
 							divider: true,
 							spacing: 1,
 							type: 14,
 						});
 						break;
-					case 1:
+					}
+					case 1: {
 						expect(component).toEqual({
 							components: expect.any(Array),
 							type: 1,
@@ -247,7 +252,8 @@ describe('message layouts', () => {
 							},
 						]);
 						break;
-					case 2:
+					}
+					case 2: {
 						expect(component).toEqual({
 							label: expect.stringMatching(/^(View Match|Watch Stream)$/),
 							style: 5,
@@ -255,8 +261,10 @@ describe('message layouts', () => {
 							url: expect.any(String),
 						});
 						break;
-					default:
+					}
+					default: {
 						throw new Error(`Unexpected component type ${component.type}`);
+					}
 				}
 			}
 		},
@@ -274,7 +282,9 @@ describe('buildMatchStartMessage', () => {
 				}),
 			),
 		);
-		expect(text).toContain('Best of 5 | Scheduled <t:1767268800:F> | Patch 12\\.01');
+		expect(text).toContain(
+			String.raw`Best of 5 | Scheduled <t:1767268800:F> | Patch 12\.01`,
+		);
 		expect(text).toContain(updated);
 	});
 
@@ -887,24 +897,24 @@ describe('sendDiscordMessage', () => {
 	});
 });
 
+function threadId(createdAt: number): string {
+	return String((BigInt(createdAt) - 1_420_070_400_000n) << 22n);
+}
+
+function mockActiveThreads(
+	threads: Array<{ id: string; name: string; parent_id: string }>,
+): void {
+	server.use(
+		http.get(`${api}/channels/100`, () =>
+			HttpResponse.json({ ...forum, guild_id: '10' }),
+		),
+		http.get(`${api}/guilds/10/threads/active`, () =>
+			HttpResponse.json({ members: [], threads }),
+		),
+	);
+}
+
 describe('sendDiscordMessage retries', () => {
-	function threadId(createdAt: number): string {
-		return String((BigInt(createdAt) - 1_420_070_400_000n) << 22n);
-	}
-
-	function mockActiveThreads(
-		threads: Array<{ id: string; name: string; parent_id: string }>,
-	): void {
-		server.use(
-			http.get(`${api}/channels/100`, () =>
-				HttpResponse.json({ ...forum, guild_id: '10' }),
-			),
-			http.get(`${api}/guilds/10/threads/active`, () =>
-				HttpResponse.json({ members: [], threads }),
-			),
-		);
-	}
-
 	it('sends the same nonce for the same key and a different one for another key', async () => {
 		const nonces: Array<unknown> = [];
 		server.use(

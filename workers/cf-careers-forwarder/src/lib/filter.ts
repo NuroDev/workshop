@@ -20,8 +20,8 @@ const LONDON_OFFICE = 'london';
 function normalize(value: string): string {
 	return value
 		.toLowerCase()
-		.replace(/\band\b/g, '&')
-		.replace(/\s+/g, ' ')
+		.replaceAll(/\band\b/g, '&')
+		.replaceAll(/\s+/g, ' ')
 		.trim();
 }
 

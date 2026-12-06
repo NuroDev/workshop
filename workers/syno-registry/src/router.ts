@@ -1,6 +1,7 @@
 import type { Hook } from '@hono/zod-validator';
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type Env as HonoEnv } from 'hono';
+import { Hono } from 'hono';
+import type { Env as HonoEnv } from 'hono';
 import { z } from 'zod';
 
 // Package Center renders `thumbnail` in the browser, so any image URL works.

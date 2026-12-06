@@ -53,4 +53,8 @@ export type ListenerPayload = z.infer<typeof ListenerPayloadSchema>;
 
 export const RawWebsocketPayloadSchema = z
 	.string()
-	.pipe(z.transform((str: string) => JSON.parse(str)).pipe(ListenerPayloadSchema));
+	.pipe(
+		z
+			.transform((str: string): unknown => JSON.parse(str))
+			.pipe(ListenerPayloadSchema),
+	);

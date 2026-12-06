@@ -1,3 +1,4 @@
+import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 import skillsLock from './skills-lock.json';
@@ -45,16 +46,86 @@ export default defineConfig({
 			correctness: 'error',
 			suspicious: 'warn',
 		},
+		env: cloudflare.env,
+		extends: [cloudflare],
 		globals: {
 			Astro: 'readonly',
 		},
-		ignorePatterns: installedSkillPaths,
+		ignorePatterns: [...cloudflare.ignorePatterns, ...installedSkillPaths],
 		jsPlugins: [
 			'./rules/plugin.mjs',
 			'./rules/workflows.mjs',
 			{
 				name: 'vite-plus',
 				specifier: 'vite-plus/oxlint-plugin',
+			},
+		],
+		overrides: [
+			{
+				// The cf config imports its Worker entrypoint as a namespace.
+				files: ['**/cloudflare.config.ts'],
+				rules: {
+					'import/no-namespace': 'off',
+				},
+			},
+			{
+				// The listener marks its runtime hooks deprecated for consumers, not for its own classes.
+				files: ['packages/@discord/listener/src/**'],
+				rules: {
+					'typescript/no-deprecated': 'off',
+				},
+			},
+			{
+				files: ['workers/site/**'],
+				rules: {
+					// Preact and Satori accept HTML attribute names that React rejects.
+					'react/no-unknown-property': [
+						'error',
+						{
+							ignore: ['class', 'crossorigin', 'referrerpolicy', 'tw'],
+						},
+					],
+				},
+			},
+			{
+				// STYLE_GUIDE allows PascalCase for framework component files.
+				files: ['workers/site/src/components/**', 'workers/site/src/layouts/**'],
+				rules: {
+					'unicorn/filename-case': [
+						'error',
+						{
+							cases: {
+								kebabCase: true,
+								pascalCase: true,
+							},
+						},
+					],
+				},
+			},
+			{
+				files: ['**/__tests__/**'],
+				rules: {
+					// Tests narrow Result unions with `if` before asserting on the variant.
+					'vitest/no-conditional-expect': 'off',
+					// `vi.fn(impl)` already infers its type, and bare stubs are only asserted on.
+					'vitest/require-mock-type-parameters': 'off',
+					// Pinning Zod's error wording would couple tests to the library's messages.
+					'vitest/require-to-throw-message': 'off',
+					// Vitest's `expect(value, message)` takes a second argument.
+					'vitest/valid-expect': [
+						'error',
+						{
+							maxArgs: 2,
+						},
+					],
+					// Drift tests name suites after their page manifests.
+					'vitest/valid-title': [
+						'error',
+						{
+							ignoreTypeOfDescribeName: true,
+						},
+					],
+				},
 			},
 		],
 		plugins: ['import', 'jsx-a11y', 'node', 'oxc', 'react', 'typescript'],
@@ -99,6 +170,13 @@ export default defineConfig({
 				},
 			],
 			'max-statements': 'off',
+			// STYLE_GUIDE bans `console.log`; Workers Logs collect the other levels.
+			'no-console': [
+				'error',
+				{
+					allow: ['debug', 'error', 'info', 'warn'],
+				},
+			],
 			'no-default-export': 'off',
 			'no-else-return': 'error',
 			'no-inferrable-types': 'error',
@@ -140,6 +218,16 @@ export default defineConfig({
 			'prefer-enum-initializers': 'error',
 			'prefer-object-spread': 'off',
 			'prefer-template': 'warn',
+			// Assertions are narrowed by 'typescript/no-unsafe-type-assertion', which is also off.
+			'quality/no-chained-type-assertions': 'off',
+			// Conditional spreads are the idiomatic way to omit optional keys.
+			'quality/no-conditional-empty-object-spread': 'off',
+			// Conflicts with 'typescript/explicit-function-return-type'.
+			'quality/no-known-value-widening': 'off',
+			// Validator contracts such as `parse: (input: unknown) => unknown` are unknown by design.
+			'quality/no-unknown-returns': 'off',
+			// JSON request bodies are open `Record<string, unknown>` payloads.
+			'quality/no-unsafe-dictionary-type': 'off',
 			'react/no-array-index-key': 'warn',
 			'react/react-in-jsx-scope': 'off',
 			'react/self-closing-comp': 'error',
@@ -153,6 +241,15 @@ export default defineConfig({
 					allowExpressions: true,
 				},
 			],
+			// Astro types `App.Locals` by extending an interface through declaration merging.
+			'typescript/no-empty-object-type': [
+				'error',
+				{
+					allowInterfaces: 'with-single-extends',
+				},
+			],
+			// Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
+			'typescript/no-unsafe-type-assertion': 'off',
 			'unicorn/filename-case': [
 				'error',
 				{
@@ -161,6 +258,8 @@ export default defineConfig({
 			],
 			'unicorn/no-lonely-if': 'error',
 			'unicorn/no-nested-ternary': 'error',
+			// Its defaults strip the repo's `1_000` separators and split hex signatures and colours.
+			'unicorn/numeric-separators-style': 'off',
 			'unicorn/prefer-node-protocol': 'error',
 			'unicorn/switch-case-braces': 'error',
 			'vite-plus/prefer-vite-plus-imports': 'error',
@@ -170,7 +269,8 @@ export default defineConfig({
 	run: {
 		tasks: {
 			'repo:check': {
-				command: 'vp check',
+				// Type-aware lint rules need built workspace packages and generated types.
+				command: 'vp run -r task:typecheck && vp check',
 			},
 			'repo:format': {
 				cache: false,
