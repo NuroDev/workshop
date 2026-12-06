@@ -263,7 +263,11 @@ export function buildThreadName(match: Match): string {
  * @param tier - Discovery tier, or null when unknown.
  * @returns Tag names in display order; tags missing from the forum are skipped later.
  */
-export function buildThreadTags(match: Match, tier: EventTier | null): Array<string> {
+export function buildThreadTags(
+	match: Match,
+	tier: EventTier | null,
+	includeStatus = true,
+): Array<string> {
 	const event = match.eventName ?? '';
 	const eventType = EVENT_TYPE_TAGS.find(([, pattern]) => pattern.test(event))?.[0];
 	const region =
@@ -273,7 +277,7 @@ export function buildThreadTags(match: Match, tier: EventTier | null): Array<str
 		region,
 		eventType,
 		tier ? TIER_TAGS[tier] : null,
-		STATUS_TAGS[match.status] ?? 'Live',
+		includeStatus ? (STATUS_TAGS[match.status] ?? 'Live') : null,
 	].filter((tag) => typeof tag === 'string');
 }
 

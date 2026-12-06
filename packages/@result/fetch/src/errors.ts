@@ -7,7 +7,7 @@ import { TaggedError } from 'better-result';
 export type BodyFormat = 'arrayBuffer' | 'blob' | 'formData' | 'json' | 'text';
 
 /**
- * The underlying `fetch` call rejected before a response was received — DNS
+ * The underlying `fetch` call rejected before a response was received: DNS
  * failure, connection refused, TLS error, or any other transport-level
  * problem.
  *
@@ -94,8 +94,8 @@ export class AbortError extends TaggedError('AbortError')<{
 
 /**
  * The server returned a response whose status was rejected by `acceptStatus`
- * (default: anything outside 200–299). The original {@link Response} is
- * attached so consumers can read the body, headers, etc.
+ * (default: anything outside 200 to 299). The original {@link Response} is
+ * attached so consumers can read the body, headers, and other fields.
  *
  * @example
  * ```ts
@@ -130,8 +130,8 @@ export class HttpError extends TaggedError('HttpError')<{
 }
 
 /**
- * The body reader (`response.json()`, `response.text()`, etc.) threw — most
- * commonly a malformed JSON payload.
+ * The body reader, such as `response.json()` or `response.text()`, threw. The
+ * most common cause is a malformed JSON payload.
  *
  * @example
  * ```ts

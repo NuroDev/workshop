@@ -47,8 +47,8 @@ export function parseEvent(html: string, eventId: number): Result<ParsedEvent, E
 		const logoSrc = imgEl ? getAttribute(imgEl, 'src') : undefined;
 		const logo = normalizeUrl(logoSrc);
 
-		// Header meta items (Dates, Prize, Region) — each a bare `div` wrapping a
-		// `div.label` + `div.value` pair, so iterate the meta container's children.
+		// Header meta items (Dates, Prize, Region) are each a bare `div` wrapping a
+		// `div.label` and `div.value` pair, so iterate the meta container's children.
 		const metaEl = querySelector(doc, 'div.event-header-main-meta');
 		const metaItems = metaEl ? getChildren(metaEl) : [];
 		let dates: EventDateRange | null = null;

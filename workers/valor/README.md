@@ -28,17 +28,17 @@ The bot needs View Channel, Send Messages, Send Messages in Threads, Create Publ
 | `pnpm build`      | Bundle the Worker with Vite and the Cloudflare plugin                 |
 | `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
 | `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
-| `pnpm dev`        | Local dev with `pnpm dev` (see below)                                 |
-| `pnpm preview`    | Preview the built Worker locally with `vite preview`                  |
+| `pnpm dev`        | Start the local dev server with `vp dev` (see below)                  |
+| `pnpm preview`    | Preview the built Worker locally with `vp preview`                    |
 | `pnpm test`       | Run vitest once                                                       |
 | `pnpm test:watch` | Run vitest in watch mode                                              |
 | `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
 
-Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
+Run `pnpm check`, `pnpm format`, and `pnpm lint` from the monorepo root.
 
 ### Triggering discovery locally
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, kick off a run manually with:
+Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, start a run manually with:
 
 ```sh
 cf workflows trigger valor-match-discovery
@@ -46,7 +46,7 @@ cf workflows trigger valor-match-discovery
 
 Inspect runs with `cf workflows instances list valor-match-discovery`.
 
-## Project Structure
+## Project structure
 
 ```text
 src/
@@ -55,8 +55,8 @@ src/
 │   ├── match-tracker-helpers.ts  # Stale detection, sleep helpers, round counting
 │   └── matches.ts                # Discovery building blocks (fetch / select / dispatch)
 ├── workflows/
-│   ├── match-discovery.ts        # `MatchDiscoveryWorkflow` — hourly cron-triggered discovery
-│   └── match-tracker.ts          # `MatchTrackerWorkflow` — per-match polling state machine
+│   ├── match-discovery.workflow.ts  # `MatchDiscoveryWorkflow` — hourly cron-triggered discovery
+│   └── match-tracker.workflow.ts    # `MatchTrackerWorkflow` — per-match polling state machine
 └── index.ts                      # Workflow class exports + 404 fetch handler
 ```
 
@@ -74,11 +74,11 @@ cron schedule (0 * * * *) on the MATCH_DISCOVERY binding
 
 Each step retries independently, so a transient VLR.gg outage no longer drops the whole hourly run.
 
-The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. are excluded by filtering against the events list. Pass `{ tier: null }` to dispatch any live/upcoming match regardless of tier.
+The default tier is **VCT only**. Filtering against the events list excludes Challengers (VCL), Game Changers, T3, and other tiers. Pass `{ tier: null }` to dispatch any live/upcoming match regardless of tier.
 
 ### Workflow state machine
 
-`MatchTrackerWorkflow` (`src/workflows/match-tracker.ts`) polls a single match through its lifecycle and acts on each transition:
+`MatchTrackerWorkflow` (`src/workflows/match-tracker.workflow.ts`) polls a single match through its lifecycle and acts on each transition:
 
 | Hook            | Fires when                                                              |
 | :-------------- | :---------------------------------------------------------------------- |
@@ -88,7 +88,7 @@ The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. 
 | `onRoundUpdate` | A new round completes (cumulative round count grows between polls)      |
 | `onMapComplete` | A later map becomes active, indicating the previous map has finished    |
 
-Each match gets one thread in the `DISCORD_CHANNEL_ID` forum. The first post for a match (normally `onStart`) creates the thread (`POST /channels/{forum}/threads`) named after the teams, event, and stage (cut to 100 characters), and the hook step's cached result keeps the returned thread id, so replays and retries post into the same thread instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
+Each match gets one thread in the `DISCORD_CHANNEL_ID` forum. The first post for a match (normally `onStart`) creates the thread (`POST /channels/{forum}/threads`) named after the teams, event, and stage (cut to 100 characters). The hook step's cached result keeps the returned thread id, so replays and retries post into the same thread instead of creating another. Instances started before threads existed cached only a channel message id for `onStart`; they skip scoreboard edits of that old message and their next post opens the match thread.
 
 Threads are tagged by name from the forum's `available_tags`: region (Americas, EMEA, Pacific, China, or International for Masters and Champions), event type (Kickoff, Stage, Masters, Champions), the tier discovery passed (VCT), and a status (Live, then Completed or Forfeited). `onComplete` retags the thread and archives it in its own `hook-archive-*` step; the thread is not locked, so a reply reopens it. Tags the forum doesn't have are skipped.
 
@@ -98,28 +98,29 @@ Bot requests set `IS_COMPONENTS_V2` (`flags: 32768`) and explicitly restrict `al
 
 Key behaviors:
 
-- **Polling**: 30 s default interval, 6 h max lifetime → up to 720 iterations per match.
+- **Fast polling**: 30 s default interval, up to 720 iterations per match (six hours of 30 s sleeps). Waiting for a scheduled start can add time.
 - **Smart upcoming sleep**: for starts more than 30 minutes away, sleep until 30 minutes before the scheduled start, then slow-poll every 5 minutes to catch early starts. Recently passed starts are polled immediately.
-- **Stale detection**: a `live` match still showing as such >24 h after its scheduled start exits with `status: 'stale'`.
-- **Soft fetch**: in-loop fetch failures are swallowed and counted; after 5 consecutive nulls the workflow exits with `status: 'max_poll_overrun'`.
+- **Stale detection**: a fresh `live` response more than 24 hours past its scheduled start ends fast polling. The fetch step saves the stale decision, so a replay after a postponement doesn't re-evaluate an earlier response against the new time. Earlier fetch steps that don't contain the decision can still replay.
+- **Result rechecks**: when fast polling ends because of staleness, the iteration cap, or five consecutive fetch failures, a tracker with a thread checks VLR every 30 minutes for up to 48 more hours. A confirmed result posts and archives normally. If VLR cancels the match or no result arrives by the deadline, the tracker archives the thread without a status tag. It doesn't label an unconfirmed result Completed or Forfeited.
 
 ### VLR.gg quirk
 
-The `data-utc-ts` attribute on match pages is **mislabeled** — it actually contains US Eastern time, not UTC. The parser handles this; logs and `step.sleepUntil` use true UTC.
+The `data-utc-ts` attribute on match pages is **mislabeled**. It contains US Eastern time, not UTC. The parser handles this; logs and `step.sleepUntil` use true UTC.
 
-## Internal Dependencies
+## Internal dependencies
 
-- `@vlr-gg/parser` — HTML parser for VLR.gg pages
-- `@vlr-gg/vlr-client` — typed HTTP client for VLR.gg endpoints
+- `@result/fetch`: non-throwing `fetch` for Discord requests
+- `@vlr-gg/parser`: HTML parser for VLR.gg pages
+- `@vlr-gg/vlr-client`: typed HTTP client for VLR.gg endpoints
 
-## Cloudflare Bindings
+## Cloudflare bindings
 
 Defined in `cloudflare.config.ts`:
 
-- `DISCORD_BOT_TOKEN` — required secret; the bot that posts match threads
-- `DISCORD_CHANNEL_ID` — required secret; the forum channel that holds the threads
-- `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
-- `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`
+- `DISCORD_BOT_TOKEN`: required secret; the bot that posts match threads
+- `DISCORD_CHANNEL_ID`: required secret; the forum channel that holds the threads
+- `MATCH_DISCOVERY`: Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
+- `MATCH_TRACKER`: Workflow binding for `MatchTrackerWorkflow`
 
 ## Testing
 
@@ -134,4 +135,4 @@ Before deploying Discord changes, use the bot in a disposable forum channel to v
 
 ## License
 
-[MIT](../../LICENSE)
+MIT
