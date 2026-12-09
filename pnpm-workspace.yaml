@@ -19,13 +19,20 @@ minimumReleaseAge: 1440 # 1 day, in minutes
 minimumReleaseAgeExclude:
     - '@astrojs/*'
     - '@cloudflare/*'
+    - '@oxfmt/*'
+    - '@oxlint/*'
+    - '@tsrs/*'
     - '@vitest/*'
     - '@voidzero-dev/*'
     - astro
     - cf
     - miniflare
+    - oxfmt
+    - oxlint
+    - tsrs
     - vite
     - vite-plus
+    - vitest
     - workerd
     - wrangler
 pmOnFail: ignore
@@ -80,7 +87,3 @@ overrides:
     '@atproto/lex-json@0.0.0': 0.0.3
     vite@*: 'catalog:'
     vitest@*: 'catalog:'
-
-peerDependencyRules:
-    allowAny:
-        - vite

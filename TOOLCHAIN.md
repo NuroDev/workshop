@@ -14,7 +14,7 @@ The tools that build, check, test, and deploy the workshop monorepo.
 - **Build scripts**: pnpm blocks dependency lifecycle scripts by default. Allowed ones are listed in the `allowBuilds` map of `pnpm-workspace.yaml` (`esbuild`, `msw`, `sharp`, `workerd`).
 - **Supply-chain settings** (in `pnpm-workspace.yaml`; pnpm reads only auth/registry settings from `.npmrc`):
     - `minimumReleaseAge: 1440`: a 1-day cooldown; the lockfile won't resolve package versions younger than this. Expect dependency bumps to lag the absolute latest.
-    - `minimumReleaseAgeExclude`: packages exempt from the cooldown, mostly the Vite+, Vitest, Astro, and Cloudflare toolchain packages that move together.
+    - `minimumReleaseAgeExclude`: packages exempt from the cooldown, mostly the Vite+ (with the Oxlint, Oxfmt, and tsrs versions it pins), Vitest, Astro, and Cloudflare toolchain packages that move together. `vp migrate` maintains the Vite+ and Vitest entries.
     - `blockExoticSubdeps: true`: transitive dependencies may not use exotic specifiers (`git:`, tarball URLs); only direct dependencies can.
 
 Run any script with `pnpm <script>`.
@@ -22,9 +22,9 @@ Run any script with `pnpm <script>`.
 ## Unified toolchain: Vite+
 
 - **Version**: `vite-plus` is pinned to an exact version in the root pnpm catalog and referenced with `catalog:` in every workspace. Run `pnpm exec vp --version` to see it and the versions of the tools it bundles.
-- **Config**: root `vite.config.ts` owns shared `fmt`, `lint`, root test projects, and repository tasks. Workspace `vite.config.ts` files own their `run.tasks`, Vite plugins, Pack settings, and package tests.
+- **Config**: root `vite.config.ts` owns shared `fmt`, `lint`, root test projects, and repository tasks. Workspace `vite.config.ts` files own their `run.tasks`, Vite plugins, Pack settings, and package tests. `vp check`, `vp run`, `vp pack`, and `vp staged` read their blocks without running Vite plugin hooks, so write those settings directly in the block; a plugin cannot add or change them.
 - **Commands**: existing `pnpm <script>` entrypoints delegate to `vp run`. Workspace tasks use `task:` names so scripts can delegate without conflicting with task names. Root-only tasks use `repo:` names.
-- **Dependency resolution**: the default catalog aliases `vite` to `@voidzero-dev/vite-plus-core`. Root `vite@*` and `vitest@*` overrides keep integrations on the catalog versions, and `peerDependencyRules.allowAny` accepts the alias for packages that peer-depend on `vite`.
+- **Dependency resolution**: the default catalog aliases `vite` to `@voidzero-dev/vite-plus-core`. Root `vite@*` and `vitest@*` overrides keep integrations on the catalog versions. The alias's version tracks the bundled Vite (`8.4.2000` is Vite `8.4.2`), so packages that peer-depend on `vite` accept it without a peer rule. Packages whose dependencies peer-depend on `vitest`, such as `@vitest/coverage-v8`, also declare `vitest` directly, following the [migration rules](https://viteplus.dev/guide/migrate-rules#when-vitest-is-directly-required).
 - **Cache**: `node_modules/.vite/task-cache` at the workspace root, already ignored with `node_modules/`. Clear it with `pnpm exec vp cache clean`.
 
 ### Run tasks
