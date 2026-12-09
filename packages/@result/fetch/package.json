@@ -31,7 +31,6 @@
 		"msw": "catalog:",
 		"typescript": "catalog:",
 		"vite-plus": "catalog:",
-		"vitest": "catalog:",
 		"zod": "catalog:"
 	}
 }
