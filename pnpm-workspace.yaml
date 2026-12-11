@@ -73,7 +73,7 @@ catalogs:
         '@astrojs/check': ^0.9.12
         '@astrojs/cloudflare': beta
         '@astrojs/compiler-rs': ^0.5.3
-        astro: beta
+        astro: ^7.5.0
         # Pinned to 6.x: `astro check` refuses TypeScript 7, and `@astrojs/check`
         # peer-requires `^5 || ^6`. Bump once Astro supports TypeScript 7.
         typescript: 6.0.3
