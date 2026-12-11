@@ -22,7 +22,11 @@ const [events, posts, presenceData] = await Promise.all([
 			.map(({ data }) => data)
 			.filter((event) => event.hidden === false),
 	),
-	getCollection('posts', filterPosts({ archived: false })).then((p) =>
+	getCollection({
+		content: false,
+		filter: filterPosts({ archived: false }),
+		name: 'posts',
+	}).then((p) =>
 		p
 			.toSorted(
 				(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),

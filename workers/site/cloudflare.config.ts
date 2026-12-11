@@ -10,6 +10,10 @@ export default defineConfig((ctx) => ({
 		domains: ctx.isPreview ? [] : ['nuro.dev'],
 		entrypoint,
 		env: {
+			COLLECTIONS: bindings.d1({
+				id: '00000000-0000-0000-0000-000000000000',
+				name: 'site-collections',
+			}),
 			DISCORD_USER_ID: bindings.text('84300695947218944'),
 			DORA: bindings.durableObject({
 				exportName: 'Dora',

@@ -67,6 +67,9 @@ catalogs:
     hono:
       specifier: ^4.13.21
       version: 4.13.21
+    miniflare:
+      specifier: ^5.20261123.1-beta
+      version: 5.20261123.1-beta
     msw:
       specifier: ^3.0.7
       version: 3.0.7
@@ -377,6 +380,9 @@ importers:
       lucide-preact:
         specifier: ^1.75.0
         version: 1.78.0(preact@11.2.0)
+      miniflare:
+        specifier: 'catalog:'
+        version: 5.20261123.1-beta(@types/node@26.6.6)
       preact:
         specifier: ^11.2.0
         version: 11.2.0(preact-render-to-string@6.8.2)

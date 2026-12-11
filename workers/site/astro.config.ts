@@ -41,6 +41,7 @@ export default defineConfig({
 		enabled: false,
 	},
 	experimental: {
+		collectionStorageDrivers: true,
 		incrementalBuild: true,
 	},
 	fonts: [

@@ -2,6 +2,9 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
+import { d1 } from '#/collection-storage/d1/index.ts';
+import { COLLECTIONS_DATABASE_ID } from '#/constants.ts';
+
 const events = defineCollection({
 	loader: glob({ base: './src/content/events', pattern: '**/[^_]*.json' }),
 	schema: z
@@ -29,6 +32,10 @@ const posts = defineCollection({
 			title: z.string(),
 		})
 		.strict(),
+	storage: d1({
+		binding: 'COLLECTIONS',
+		databaseId: COLLECTIONS_DATABASE_ID,
+	}),
 });
 
 const socialLinks = defineCollection({

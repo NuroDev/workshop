@@ -4,6 +4,10 @@
 	"private": true,
 	"type": "module",
 	"imports": {
+		"#/collection-storage/d1/entrypoint": {
+			"workerd": "./src/collection-storage/d1/entrypoint.workerd.ts",
+			"default": "./src/collection-storage/d1/entrypoint.node.ts"
+		},
 		"#/*": "./src/*",
 		"#/tests/*": "./__tests__/*"
 	},
@@ -40,6 +44,7 @@
 		"date-fns": "^4.4.0",
 		"file-type": "^22.3.0",
 		"lucide-preact": "^1.75.0",
+		"miniflare": "catalog:",
 		"preact": "^11.2.0",
 		"rehype-accessible-emojis": "^0.3.2",
 		"rehype-autolink-headings": "^7.1.0",

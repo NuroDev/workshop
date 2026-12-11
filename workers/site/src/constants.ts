@@ -19,3 +19,8 @@ export const BIRTHDAY: BirthdayDate = {
 	day: 9,
 	month: 8,
 };
+
+/**
+ * Placeholder ID of the D1 database that keeps the posts collection. Not a real database.
+ */
+export const COLLECTIONS_DATABASE_ID = '00000000-0000-0000-0000-000000000000';
