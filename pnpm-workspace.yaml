@@ -85,5 +85,8 @@ overrides:
     '@atproto/lex-cbor@0.0.0': 0.0.3
     '@atproto/lex-data@0.0.0': 0.0.3
     '@atproto/lex-json@0.0.0': 0.0.3
+    # TODO(@nurodev): Remove when svgo and node-html-parser move to css-select 7, which accepts css-what 8.
+    # css-what <8.1.0 is affected by GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff.
+    'css-what@<8.1.0': ^8.1.0
     vite@*: 'catalog:'
     vitest@*: 'catalog:'
