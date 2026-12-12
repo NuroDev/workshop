@@ -17,13 +17,13 @@ function resolveFromPackageRoot(relativePath: string) {
 	return fileURLToPath(new URL(`../${relativePath}`, import.meta.url));
 }
 
-const exportTargets = Object.entries(pkg.exports);
-const builtTargets = exportTargets.filter(([, target]) => DIST_TARGET.test(target));
-const staticTargets = exportTargets.filter(([, target]) => !DIST_TARGET.test(target));
+const publishedTargets = Object.entries(pkg.publishConfig.exports);
+const builtTargets = publishedTargets.filter(([, target]) => DIST_TARGET.test(target));
+const staticTargets = publishedTargets.filter(([, target]) => !DIST_TARGET.test(target));
 
 describe('package exports', () => {
 	it('exposes the shared tsconfig, the Vite+ presets and the root entry', () => {
-		expect(Object.keys(pkg.exports)).toEqual([
+		expect(Object.keys(pkg.publishConfig.exports)).toEqual([
 			'.',
 			'./package.json',
 			'./tsconfig.json',
@@ -31,15 +31,29 @@ describe('package exports', () => {
 		]);
 	});
 
+	it('exposes the same subpaths inside the workspace as it publishes', () => {
+		expect(Object.keys(pkg.exports)).toEqual(Object.keys(pkg.publishConfig.exports));
+	});
+
+	it.each(Object.entries(pkg.exports))(
+		'%s resolves without a build inside the workspace',
+		(_subpath, target) => {
+			expect(target).not.toMatch(DIST_TARGET);
+			expect(existsSync(resolveFromPackageRoot(target))).toBe(true);
+		},
+	);
+
 	it.each(staticTargets)('%s points at a file that exists', (_subpath, target) => {
 		expect(existsSync(resolveFromPackageRoot(target))).toBe(true);
 	});
 
 	it.each(builtTargets)(
-		'%s is built from a source entry that exists',
-		(_subpath, target) => {
+		'%s is built from the source entry the workspace resolves',
+		(subpath, target) => {
 			const entry = DIST_TARGET.exec(target)?.groups?.['entry'];
-			expect(existsSync(resolveFromPackageRoot(`src/${entry}.ts`))).toBe(true);
+			expect([`./src/${entry}.ts`, `./src/${entry}/index.ts`]).toContain(
+				pkg.exports[subpath as keyof typeof pkg.exports],
+			);
 		},
 	);
 
