@@ -1,16 +1,4 @@
 {
-	"compilerOptions": {
-		"allowImportingTsExtensions": true,
-		"forceConsistentCasingInFileNames": true,
-		"isolatedModules": true,
-		"module": "ESNext",
-		"moduleResolution": "bundler",
-		"noEmit": true,
-		"noUncheckedIndexedAccess": true,
-		"resolveJsonModule": true,
-		"skipLibCheck": true,
-		"strict": true,
-		"target": "ESNext",
-		"types": ["@total-typescript/ts-reset"]
-	}
+	// TODO(@nurodev): Is this (a workspace tsconfig) really needed?
+	"extends": ["@nurodev/workspace/tsconfig.json"]
 }
