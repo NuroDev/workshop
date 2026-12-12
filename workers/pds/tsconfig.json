@@ -1,7 +1,4 @@
 {
-	"extends": "../../tsconfig.json",
-	"compilerOptions": {
-		"types": ["@types/node"]
-	},
-	"include": [".cloudflare/types/index.d.ts", "src", "vite.config.ts"]
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"include": [".cloudflare/types", "src", "*.config.ts"]
 }

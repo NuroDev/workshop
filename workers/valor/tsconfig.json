@@ -1,8 +1,0 @@
-{
-	"extends": "../../tsconfig.json",
-	"compilerOptions": {
-		"types": ["@types/node"]
-	},
-	"include": [".cloudflare/types/index.d.ts", "src", "vite.config.ts"],
-	"exclude": ["node_modules"]
-}

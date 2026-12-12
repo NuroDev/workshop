@@ -1,6 +1,0 @@
-{
-	"$schema": "../../../.astro/collections/socialLinks.schema.json",
-	"icon": "simple-icons:bluesky",
-	"name": "Bluesky",
-	"url": "https://bsky.app/profile/nuro.dev"
-}

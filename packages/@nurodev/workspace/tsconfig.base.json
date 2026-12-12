@@ -1,0 +1,27 @@
+{
+	"compilerOptions": {
+		// TODO(@nurodev): Add a reasoning for needing this
+		"allowImportingTsExtensions": true,
+		"forceConsistentCasingInFileNames": true,
+		// TODO(@nurodev): Add a reasoning for needing this
+		"isolatedModules": true,
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		// TODO(@nurodev): Add a reasoning for needing this
+		"noEmit": true,
+		// TODO(@nurodev): Add a reasoning for needing this
+		"noUncheckedIndexedAccess": true,
+		// TODO(@nurodev): Add a reasoning for needing this
+		"resolveJsonModule": true,
+		// TODO(@nurodev): Add a reasoning for needing this
+		"skipLibCheck": true,
+		"strict": true,
+		"target": "ESNext",
+		"types": [
+			// TODO(@nurodev): Add a reasoning for needing this
+			"@total-typescript/ts-reset",
+			// TODO(@nurodev): Add a reasoning for needing this
+			"node"
+		]
+	}
+}

@@ -1,5 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { defineConfig, lazyPlugins } from 'vite-plus';
+import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
 	build: {
@@ -11,7 +11,7 @@ export default defineConfig({
 			},
 		},
 	},
-	plugins: lazyPlugins(() => [cloudflare()]),
+	plugins: [cloudflare()],
 	resolve: {
 		alias: {
 			// Required for dev mode because pino (used by @atproto) doesn't work in Workers
