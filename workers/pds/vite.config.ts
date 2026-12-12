@@ -1,4 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
+import { task } from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
@@ -20,62 +21,13 @@ export default defineConfig({
 	},
 	run: {
 		tasks: {
-			'task:build': {
-				cache: {
-					env: ['CLOUDFLARE_PREVIEW_BUILD'],
-					input: [
-						{
-							auto: true,
-						},
-						'!.cloudflare/**',
-					],
-				},
-				command: 'vp build',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:cf-typegen': {
-				cache: false,
-				command: 'cf workers types',
-			},
-			'task:deploy': {
-				cache: false,
-				command: 'cf deploy',
-				dependsOn: ['task:build', 'task:typecheck'],
-			},
-			'task:deploy:preview': {
-				cache: false,
-				command: 'cf previews deploy',
-				dependsOn: ['task:build', 'task:typecheck'],
-			},
-			'task:dev': {
-				cache: false,
-				command: 'vp dev',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:preview': {
-				cache: false,
-				command: 'vp preview',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:typecheck': {
-				command: 'tsc --noEmit',
-				dependsOn: ['task:cf-typegen'],
-			},
+			'task:build': task.build(),
+			'task:cf-typegen': task.typegen(),
+			'task:deploy': task.deploy(),
+			'task:deploy:preview': task.deploy({ preview: true }),
+			'task:dev': task.dev(),
+			'task:preview': task.preview(),
+			'task:typecheck': task.typecheck({ dependsOn: ['task:cf-typegen'] }),
 		},
 	},
 });

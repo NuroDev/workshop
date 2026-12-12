@@ -1,8 +1,7 @@
-import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import type { OxfmtConfig } from 'vite-plus/fmt';
-import type { OxlintConfig } from 'vite-plus/lint';
 
 // TODO(@nurodev): Study all new added properties
+
 export const oxfmt = {
 	arrowParens: 'always',
 	astro: true,
@@ -40,9 +39,3 @@ export const oxfmt = {
 	trailingComma: 'all',
 	useTabs: true,
 } satisfies OxfmtConfig;
-
-export const oxlint = {
-	env: cloudflare.env,
-	extends: cloudflare.extends,
-	ignorePatterns: [...cloudflare.ignorePatterns],
-} satisfies OxlintConfig;

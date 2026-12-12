@@ -1,15 +1,18 @@
 import { defineConfig } from 'vite-plus';
 
+import { task } from '#/vite-plus/index.ts';
+
 export default defineConfig({
 	pack: {
 		clean: true,
 		dts: true,
 		entry: {
 			index: 'src/index.ts',
-			'vite-plus': 'src/vite-plus.ts',
+			'vite-plus': 'src/vite-plus/index.ts',
 		},
 		exports: {
 			packageJson: true,
+			devExports: true,
 			enabled: true,
 			customExports: (exports) => {
 				Object.assign(exports, {
@@ -23,46 +26,20 @@ export default defineConfig({
 	plugins: [],
 	run: {
 		tasks: {
-			'task:build': {
-				command: 'vp pack',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:dev': {
-				cache: false,
-				command: 'vp pack --watch --no-clean',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:test': {
-				cache: false,
-				command: 'vp test run',
-			},
-			'task:test:coverage': {
-				cache: false,
-				command: 'vp test run --coverage',
-			},
-			'task:test:watch': {
-				cache: false,
-				command: 'vp test',
-			},
-			'task:typecheck': {
-				command: 'tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
+			'task:build': task.pack(),
+			'task:dev': task.pack({
+				watch: true,
+			}),
+			'task:test': task.test(),
+			'task:test:coverage': task.test({
+				coverage: true,
+			}),
+			'task:test:watch': task.test({
+				watch: true,
+			}),
+			'task:typecheck': task.typecheck({
+				projects: ['tsconfig.json', '__tests__/tsconfig.json'],
+			}),
 		},
 	},
 	test: {
