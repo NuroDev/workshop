@@ -1,0 +1,240 @@
+import cloudflare from '@cloudflare/oxlint-config/vite-plus';
+import { format } from 'vite-plus/fmt';
+import { describe, expect, it } from 'vite-plus/test';
+
+import { oxfmt, oxlint } from '#/vite-plus.ts';
+
+const PRINT_WIDTH = 90;
+
+/**
+ * Formats source text with the shared `oxfmt` preset.
+ *
+ * @param fileName File name used to pick the parser, it is never read from disk
+ * @param source Source text to format
+ * @returns The formatted code and any errors the formatter reported
+ */
+async function formatWithPreset(
+	fileName: string,
+	source: string,
+): Promise<ReturnType<typeof format>> {
+	return format(fileName, source, oxfmt);
+}
+
+/**
+ * Builds a single-line call statement whose width is controlled by its second argument.
+ *
+ * A length of 23 fills the print width exactly, each extra character adds one column.
+ *
+ * @param secondArgumentLength Number of characters in the second string argument
+ * @returns The statement, terminated with a newline
+ */
+function createCallStatement(secondArgumentLength: number): string {
+	return `const value = call('${'x'.repeat(40)}', '${'y'.repeat(secondArgumentLength)}');\n`;
+}
+
+describe('oxfmt', () => {
+	it('formats TypeScript to the house style', async () => {
+		const source = [
+			'export function getUser(id: string) {',
+			'  const user = {id, name: "Ben", tags: ["a", "b"]}',
+			'  return [user].map(u => u.name)',
+			'}',
+			'',
+		].join('\n');
+
+		const result = await formatWithPreset('user.ts', source);
+
+		expect(result.errors).toEqual([]);
+		expect(result.code).toBe(
+			[
+				'export function getUser(id: string) {',
+				"\tconst user = { id, name: 'Ben', tags: ['a', 'b'] };",
+				'\treturn [user].map((u) => u.name);',
+				'}',
+				'',
+			].join('\n'),
+		);
+	});
+
+	it('adds trailing commas when a structure breaks across lines', async () => {
+		const source = `export const config = {alpha: "${'a'.repeat(30)}", beta: "${'b'.repeat(30)}", gamma: 1}\n`;
+		const result = await formatWithPreset('config.ts', source);
+
+		expect(result.code).toBe(
+			[
+				'export const config = {',
+				`\talpha: '${'a'.repeat(30)}',`,
+				`\tbeta: '${'b'.repeat(30)}',`,
+				'\tgamma: 1,',
+				'};',
+				'',
+			].join('\n'),
+		);
+	});
+
+	it('keeps a line that exactly fills the print width', async () => {
+		const source = createCallStatement(23);
+		expect(source.trimEnd()).toHaveLength(PRINT_WIDTH);
+
+		const result = await formatWithPreset('width.ts', source);
+		expect(result.code).toBe(source);
+	});
+
+	it('breaks a line that is one column over the print width', async () => {
+		const source = createCallStatement(24);
+		expect(source.trimEnd()).toHaveLength(PRINT_WIDTH + 1);
+
+		const result = await formatWithPreset('width.ts', source);
+		expect(result.code).toBe(
+			[
+				'const value = call(',
+				`\t'${'x'.repeat(40)}',`,
+				`\t'${'y'.repeat(24)}',`,
+				');',
+				'',
+			].join('\n'),
+		);
+	});
+
+	it('sorts imports', async () => {
+		const source = "import { z } from 'zod';\nimport { a } from 'a';\n";
+		const result = await formatWithPreset('imports.ts', source);
+
+		expect(result.code).toBe("import { a } from 'a';\nimport { z } from 'zod';\n");
+	});
+
+	it('normalises CRLF line endings to LF', async () => {
+		const result = await formatWithPreset(
+			'endings.ts',
+			'const a = 1;\r\nconst b = 2;\r\n',
+		);
+
+		expect(result.code).toBe('const a = 1;\nconst b = 2;\n');
+	});
+
+	it('puts each JSX attribute on its own line with single quotes', async () => {
+		const source = `export const App = () => <a href="/x" className="link" target="_blank">hi</a>\n`;
+		const result = await formatWithPreset('app.tsx', source);
+
+		expect(result.code).toBe(
+			[
+				'export const App = () => (',
+				'\t<a',
+				"\t\thref='/x'",
+				"\t\tclassName='link'",
+				"\t\ttarget='_blank'>",
+				'\t\thi',
+				'\t</a>',
+				');',
+				'',
+			].join('\n'),
+		);
+	});
+
+	it.each(['clsx', 'cn', 'cva'])(
+		'sorts Tailwind classes inside %s()',
+		async (helper) => {
+			const source = `export const A = () => <div className={${helper}('p-4 flex mt-2')} />;\n`;
+			const result = await formatWithPreset('classes.tsx', source);
+
+			expect(result.code).toBe(
+				`export const A = () => <div className={${helper}('mt-2 flex p-4')} />;\n`,
+			);
+		},
+	);
+
+	it('leaves Tailwind classes alone inside an unlisted helper', async () => {
+		const source = `export const A = () => <div className={join('p-4 flex mt-2')} />;\n`;
+		const result = await formatWithPreset('classes.tsx', source);
+
+		expect(result.code).toBe(source);
+	});
+
+	it('normalises JSDoc comments', async () => {
+		const source = [
+			'/**',
+			' * Gets a user.',
+			' * @param id the id',
+			' * @returns   the user',
+			' */',
+			'export function getUser(id: string) {',
+			'\treturn id;',
+			'}',
+			'',
+		].join('\n');
+		const result = await formatWithPreset('jsdoc.ts', source);
+
+		expect(result.code).toBe(
+			[
+				'/**',
+				' * Gets a user.',
+				' *',
+				' * @param id The id',
+				' * @returns The user',
+				' */',
+				'export function getUser(id: string) {',
+				'\treturn id;',
+				'}',
+				'',
+			].join('\n'),
+		);
+	});
+
+	it('is idempotent', async () => {
+		const source = [
+			'import {z} from "zod"',
+			'import {a} from "a"',
+			'/** @returns the thing */',
+			'export const App = () => <a href="/x" className={cn("p-4 flex")} target="_blank">{a(z)}</a>',
+			'',
+		].join('\n');
+
+		const first = await formatWithPreset('app.tsx', source);
+		const second = await formatWithPreset('app.tsx', first.code);
+
+		expect(first.errors).toEqual([]);
+		expect(second.code).toBe(first.code);
+	});
+
+	it('returns an empty file unchanged', async () => {
+		const result = await formatWithPreset('empty.ts', '');
+		expect(result).toEqual({ code: '', errors: [] });
+	});
+
+	it('reports a syntax error and leaves the source untouched', async () => {
+		const source = 'const = ;';
+		const result = await formatWithPreset('broken.ts', source);
+
+		expect(result.code).toBe(source);
+		expect(result.errors).toHaveLength(1);
+		expect(result.errors[0]?.message).toBe('Unexpected token');
+	});
+
+	it('reports an unsupported file type and leaves the source untouched', async () => {
+		const result = await formatWithPreset('notes.unknown', 'x');
+
+		expect(result.code).toBe('x');
+		expect(result.errors[0]?.message).toBe('Unsupported file type: notes.unknown');
+	});
+
+	it.each(['pnpm-lock.yaml', 'skills-lock.json'])(
+		'ignores the generated %s',
+		(fileName) => {
+			expect(oxfmt.ignorePatterns).toContain(fileName);
+		},
+	);
+});
+
+describe('oxlint', () => {
+	it('uses the Cloudflare environment', () => {
+		expect(oxlint.env).toEqual(cloudflare.env);
+	});
+
+	it('uses the Cloudflare ignore patterns', () => {
+		expect(oxlint.ignorePatterns).toEqual(cloudflare.ignorePatterns);
+	});
+
+	it('does not share its ignore patterns array with the Cloudflare config', () => {
+		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
+	});
+});
