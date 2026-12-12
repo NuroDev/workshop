@@ -43,8 +43,8 @@ verifyStoreIntegrity: true
 
 catalog:
     '@cloudflare/oxlint-config': ^0.2.0
-    '@cloudflare/vite-plugin': ^2.0.0-rc.5
-    '@cloudflare/vitest-plugin': ^1.8.5
+    '@cloudflare/vite-plugin': ^2.0.3
+    '@cloudflare/vitest-plugin': ^1.11.3
     '@cloudflare/workers-types': ^5.20261119.1
     '@hono/zod-validator': ^0.9.1
     '@msw/cloudflare': ^0.2.0
@@ -55,7 +55,7 @@ catalog:
     '@vitest/coverage-v8': 5.1.2
     better-result: ^3.0.1
     bumpp: ^11.0.1
-    cf: ^1.0.0-rc.2
+    cf: ^1.1.0
     cnfast: ^0.2.0
     discord-api-types: 0.38.60
     hono: ^4.13.21
