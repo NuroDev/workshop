@@ -1,5 +1,7 @@
 import { app } from '#/router.ts';
 
-export default {
+const worker: ExportedHandler<Env> = {
 	fetch: app.fetch,
-} satisfies ExportedHandler<Env>;
+};
+
+export default worker;
