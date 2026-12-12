@@ -2,6 +2,8 @@ import { app } from '#/router.ts';
 
 export { CareersForwarderWorkflow } from './workflows/careers-forwarder.workflow';
 
-export default {
+const worker: ExportedHandler<Env> = {
 	fetch: app.fetch,
-} satisfies ExportedHandler<Env>;
+};
+
+export default worker;
