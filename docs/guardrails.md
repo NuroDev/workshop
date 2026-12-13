@@ -42,7 +42,6 @@ Do not add a sentence to `CLAUDE.md` for something a check can catch.
 
 These conventions still depend on the author. Each is a candidate for a guardrail when code that needs it arrives.
 
-- A function name starts with a verb, such as `getUserById`.
 - A function that can fail returns a `Result` from `better-result`.
 - A schema is the source of truth, and types derive from it.
 - A Hono router chains its handlers.

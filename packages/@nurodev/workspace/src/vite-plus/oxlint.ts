@@ -49,6 +49,7 @@ export const oxlint = {
 		'nurodev/prefer-satisfies': 'warn',
 		'nurodev/prefer-test-context-expect': 'error',
 		'nurodev/require-jsdoc': 'error',
+		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
 		'object-shorthand': ['error', 'properties'],
 		'sort-keys': 'error',
