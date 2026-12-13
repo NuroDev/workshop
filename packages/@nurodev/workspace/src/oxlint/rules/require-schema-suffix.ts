@@ -2,11 +2,13 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 /**
- * Matches a call such as `z.toJSONSchema(User)`, which returns a JSON Schema document.
+ * Matches a call that reads a schema instead of building one, such as
+ * `UserSchema.parse(input)` or `z.toJSONSchema(UserSchema)`.
  */
-const JSON_SCHEMA_CALL = /JSONSchema$/iu;
+const SCHEMA_CONSUMER_CALL =
+	/^(?:(?:safe)?(?:parse|decode|encode)(?:Async)?|assert|flatten|getDefaults?|getFallbacks?|is|spa|summarize|\w+Error|\w*JSONSchema)$/iu;
 const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
-const SCHEMA_SUFFIX = /._?schema$/iu;
+const SCHEMA_SUFFIX = /Schema$/u;
 
 /**
  * Finds the identifier that a chain of calls and member accesses starts from.
@@ -20,12 +22,12 @@ function getChainRoot(call: ESTree.CallExpression): ESTree.Node {
 	return root;
 }
 
-function isJsonSchemaCall({ callee }: ESTree.CallExpression): boolean {
+function isSchemaConsumerCall({ callee }: ESTree.CallExpression): boolean {
 	const name = callee.type === 'MemberExpression' ? callee.property : callee;
-	return name.type === 'Identifier' && JSON_SCHEMA_CALL.test(name.name);
+	return name.type === 'Identifier' && SCHEMA_CONSUMER_CALL.test(name.name);
 }
 
-export const noSchemaSuffix = defineRule({
+export const requireSchemaSuffix = defineRule({
 	create: (context) => {
 		const roots = new Set<string>();
 
@@ -50,14 +52,18 @@ export const noSchemaSuffix = defineRule({
 					return;
 				}
 
+				if (isSchemaConsumerCall(init)) {
+					return;
+				}
+
 				roots.add(id.name);
-				if (!SCHEMA_SUFFIX.test(id.name) || isJsonSchemaCall(init)) {
+				if (SCHEMA_SUFFIX.test(id.name)) {
 					return;
 				}
 
 				context.report({
 					data: { name: id.name },
-					messageId: 'noSchemaSuffix',
+					messageId: 'requireSchemaSuffix',
 					node: id,
 				});
 			},
@@ -65,10 +71,10 @@ export const noSchemaSuffix = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Disallow a \`Schema\` suffix on the name of a schema, so the schema and its type share one name.`,
+			description: `Require a \`Schema\` suffix on the name of a schema, so the schema and the type derived from it have distinct names.`,
 		},
 		messages: {
-			noSchemaSuffix: `Drop the \`Schema\` suffix from \`{{name}}\`. A schema and the type derived from it share one PascalCase name.`,
+			requireSchemaSuffix: `Add a \`Schema\` suffix to \`{{name}}\`. A schema is named after the type derived from it, plus \`Schema\`.`,
 		},
 		type: 'suggestion',
 	},

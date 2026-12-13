@@ -16,7 +16,7 @@ function getChainRoot(call: ESTree.CallExpression): ESTree.Node {
 }
 
 /**
- * Checks for a type such as `z.infer<typeof User>`, which takes `typeof name` as an
+ * Checks for a type such as `z.infer<typeof UserSchema>`, which takes `typeof name` as an
  * argument.
  */
 function isDerivedFrom(type: ESTree.TSType, name: string): boolean {
@@ -36,7 +36,7 @@ function isDerivedFrom(type: ESTree.TSType, name: string): boolean {
  * Collects the top-level schemas of a file.
  *
  * A schema is a variable initialized by a call chain that starts from a `zod` or
- * `valibot` import, or from another schema, such as `User.extend({})`.
+ * `valibot` import, or from another schema, such as `UserSchema.extend({})`.
  */
 function getSchemaNames(statements: Array<ESTree.Node>): Set<string> {
 	const roots = new Set<string>();
@@ -95,19 +95,20 @@ export const preferInferredSchemaType = defineRule({
 				}
 
 				const { name } = statement.id;
-				if (!schemas.has(name)) {
+				const schema = `${name}Schema`;
+				if (!schemas.has(schema)) {
 					continue;
 				}
 
 				if (
 					statement.type === 'TSTypeAliasDeclaration' &&
-					isDerivedFrom(statement.typeAnnotation, name)
+					isDerivedFrom(statement.typeAnnotation, schema)
 				) {
 					continue;
 				}
 
 				context.report({
-					data: { name },
+					data: { name, schema },
 					messageId: 'preferInferredSchemaType',
 					node: statement.id,
 				});
@@ -116,10 +117,10 @@ export const preferInferredSchemaType = defineRule({
 	}),
 	meta: {
 		docs: {
-			description: `Require a type that shares its name with a schema to derive from that schema.`,
+			description: `Require a type to derive from the schema named after it, as \`User\` derives from \`UserSchema\`.`,
 		},
 		messages: {
-			preferInferredSchemaType: `Derive the type \`{{name}}\` from the schema \`{{name}}\`, as in \`z.infer<typeof {{name}}>\` or \`v.InferOutput<typeof {{name}}>\`.`,
+			preferInferredSchemaType: `Derive the type \`{{name}}\` from the schema \`{{schema}}\`, as in \`z.infer<typeof {{schema}}>\` or \`v.InferOutput<typeof {{schema}}>\`.`,
 		},
 		type: 'suggestion',
 	},

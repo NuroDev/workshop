@@ -151,7 +151,6 @@ export const oxlint = {
 		'no-var': 'error',
 		'node/no-path-concat': 'error',
 		'nurodev/no-object-spread': 'error',
-		'nurodev/no-schema-suffix': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/no-try-catch': 'error',
 		'nurodev/prefer-arrow-property': 'error',
@@ -163,6 +162,7 @@ export const oxlint = {
 		'nurodev/prefer-satisfies': 'warn',
 		'nurodev/prefer-test-context-expect': 'error',
 		'nurodev/require-jsdoc': 'error',
+		'nurodev/require-schema-suffix': 'error',
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
 		'object-shorthand': ['error', 'properties'],

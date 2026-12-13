@@ -45,4 +45,4 @@ Do not add a sentence to `CLAUDE.md` for something a check can catch.
 These conventions still depend on the author. Each is a candidate for a guardrail when code that needs it arrives.
 
 - A function that awaits a promise that can reject returns a `Result` from `better-result`. Checks already forbid `throw` and `try`/`catch`.
-- A schema is the source of truth, and types derive from it. Checks already forbid a `Schema` suffix on the name of a schema, and cover a type that shares a file and a name with its schema.
+- A schema is the source of truth, and types derive from it. Checks already require a `Schema` suffix on the name of a schema, and cover a type that shares a file with the schema named after it.
