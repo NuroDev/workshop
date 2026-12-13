@@ -3,7 +3,9 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 const HONO_MODULE = /^hono(?:\/|$)/u;
 const OPENAPI_MODULE = '@hono/zod-openapi';
-/** The methods that return a router with a new type. */
+/**
+ * The methods that return a router with a new type.
+ */
 const ROUTE_METHODS = new Set([
 	'all',
 	'basePath',
@@ -21,7 +23,9 @@ const ROUTE_METHODS = new Set([
 	'use',
 ]);
 
-/** Finds the expression that a chain of calls and member accesses starts from. */
+/**
+ * Finds the expression that a chain of calls and member accesses starts from.
+ */
 function getChainRoot(expression: ESTree.Expression): ESTree.Node {
 	let root: ESTree.Node = expression;
 	while (root.type === 'CallExpression' || root.type === 'MemberExpression') {
@@ -31,7 +35,9 @@ function getChainRoot(expression: ESTree.Expression): ESTree.Node {
 	return root;
 }
 
-/** Names the router class that a module exports, or `undefined` for any other module. */
+/**
+ * Names the router class that a module exports, or `undefined` for any other module.
+ */
 function getRouterClass(source: string): string | undefined {
 	if (source === OPENAPI_MODULE) {
 		return 'OpenAPIHono';

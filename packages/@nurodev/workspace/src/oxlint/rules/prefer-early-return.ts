@@ -8,7 +8,9 @@ const JUMP_STATEMENTS = new Set([
 	'ThrowStatement',
 ]);
 
-/** Checks whether a branch already leaves its scope, which makes it a guard. */
+/**
+ * Checks whether a branch already leaves its scope, which makes it a guard.
+ */
 function endsWithJump(branch: ESTree.Statement): boolean {
 	const last = branch.type === 'BlockStatement' ? branch.body.at(-1) : branch;
 

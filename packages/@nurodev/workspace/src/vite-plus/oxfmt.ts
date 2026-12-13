@@ -1,13 +1,14 @@
 import type { OxfmtConfig } from 'vite-plus/fmt';
 
-// TODO(@nurodev): Study all new added properties
-
 export const oxfmt = {
 	arrowParens: 'always',
 	astro: true,
 	bracketSameLine: true,
 	bracketSpacing: true,
+	embeddedLanguageFormatting: 'auto',
 	endOfLine: 'lf',
+	experimentalOperatorPosition: 'end',
+	htmlWhitespaceSensitivity: 'css',
 	ignorePatterns: [
 		'.agents/skills/**',
 		'.astro/**/*',
@@ -17,8 +18,22 @@ export const oxfmt = {
 		'pnpm-lock.yaml',
 		'skills-lock.json',
 	],
-	jsdoc: true,
+	insertFinalNewline: true,
+	jsdoc: {
+		addDefaultToDescription: true,
+		bracketSpacing: false,
+		capitalizeDescriptions: true,
+		commentLineStrategy: 'multiline',
+		descriptionTag: false,
+		descriptionWithDot: false,
+		keepUnparsableExampleIndent: false,
+		lineWrappingStyle: 'greedy',
+		preferCodeFences: false,
+		separateReturnsFromParam: false,
+		separateTagGroups: false,
+	},
 	jsxSingleQuote: true,
+	objectWrap: 'preserve',
 	overrides: [
 		{
 			files: ['**/*.astro'],
@@ -28,12 +43,17 @@ export const oxfmt = {
 		},
 	],
 	printWidth: 90,
+	proseWrap: 'preserve',
+	quoteProps: 'as-needed',
 	semi: true,
 	singleAttributePerLine: true,
 	singleQuote: true,
 	sortImports: true,
+	sortPackageJson: true,
 	sortTailwindcss: {
 		functions: ['clsx', 'cn', 'cva'],
+		preserveDuplicates: false,
+		preserveWhitespace: false,
 	},
 	tabWidth: 4,
 	trailingComma: 'all',

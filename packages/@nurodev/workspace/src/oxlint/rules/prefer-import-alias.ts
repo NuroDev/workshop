@@ -7,9 +7,13 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const RELATIVE_SPECIFIER = /^\.{1,2}\//u;
 
 interface Alias {
-	/** File URL the alias points at, up to its wildcard. */
+	/**
+	 * File URL the alias points at, up to its wildcard.
+	 */
 	directory: string;
-	/** Alias up to its wildcard, such as `#/`. */
+	/**
+	 * Alias up to its wildcard, such as `#/`.
+	 */
 	prefix: string;
 }
 

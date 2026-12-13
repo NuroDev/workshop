@@ -3,7 +3,9 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
 
-/** Finds the identifier that a chain of calls and member accesses starts from. */
+/**
+ * Finds the identifier that a chain of calls and member accesses starts from.
+ */
 function getChainRoot(call: ESTree.CallExpression): ESTree.Node {
 	let root: ESTree.Node = call;
 	while (root.type === 'CallExpression' || root.type === 'MemberExpression') {
