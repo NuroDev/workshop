@@ -1,7 +1,6 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
-import { noSchemaSuffix } from '#/oxlint/rules/no-schema-suffix.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
@@ -13,6 +12,7 @@ import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts'
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
+import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
 export default definePlugin({
@@ -21,7 +21,6 @@ export default definePlugin({
 	},
 	rules: {
 		'no-object-spread': noObjectSpread,
-		'no-schema-suffix': noSchemaSuffix,
 		'no-throw': noThrow,
 		'no-try-catch': noTryCatch,
 		'prefer-arrow-property': preferArrowProperty,
@@ -33,6 +32,7 @@ export default definePlugin({
 		'prefer-satisfies': preferSatisfies,
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-jsdoc': requireJsdoc,
+		'require-schema-suffix': requireSchemaSuffix,
 		'verb-first-function-name': verbFirstFunctionName,
 	},
 });
