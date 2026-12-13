@@ -46,6 +46,7 @@ export const oxlint = {
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/prefer-arrow-property': 'error',
+		'nurodev/prefer-chained-hono-routes': 'error',
 		'nurodev/prefer-early-return': 'error',
 		'nurodev/prefer-import-alias': 'warn',
 		'nurodev/prefer-inferred-schema-type': 'error',
