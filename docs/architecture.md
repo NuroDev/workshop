@@ -28,7 +28,7 @@ A `package.json` script never runs a tool directly. Each script runs a Vite+ tas
 
 Workspaces build their task definitions with the `task.*` helpers in [`tasks.ts`](../packages/@nurodev/workspace/src/vite-plus/tasks.ts). A helper owns the command, the cache setting, and the dependency order. To change how every workspace builds or typechecks, change the helper.
 
-Most helpers depend on `task:build` of the workspace's own workspace dependencies. Vite+ therefore builds a shared package before the Worker that imports it. Vite+ caches `task:build` and `task:typecheck`, and replays the cached output when the inputs did not change. Tests, dev servers, deploys, and type generation always run.
+The build helpers, `task.build()` and `task.pack()`, depend on `task:build` of the workspace's own workspace dependencies, so Vite+ builds a shared package before the workspace that imports it. Typechecking, dev servers, and previews do not, because workspace packages export TypeScript source inside the repository. Vite+ caches `task:build` and `task:typecheck`, and replays the cached output when the inputs did not change. Tests, dev servers, deploys, and type generation always run.
 
 ## The shared tooling package
 

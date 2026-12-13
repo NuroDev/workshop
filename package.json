@@ -7,7 +7,7 @@
 		"cf-typegen": "vp run -r task:cf-typegen",
 		"check": "vp run repo:check",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
-		"dev": "vp run --filter './packages/**' task:build && vp run -r --parallel task:dev",
+		"dev": "vp run -r --parallel task:dev",
 		"format": "vp run repo:format",
 		"lint": "vp run repo:lint",
 		"prepare": "vp config --hooks --no-agent",
