@@ -35,6 +35,7 @@ export default defineConfig({
 	test: {
 		maxWorkers: availableParallelism(),
 		projects: [
+			'packages/@nurodev/discord-rich-presence',
 			'packages/@nurodev/workers-utils',
 			'packages/@nurodev/workspace',
 			'workers/pds',
