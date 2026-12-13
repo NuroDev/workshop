@@ -7,8 +7,9 @@ Recipes for common changes. Read [architecture.md](./architecture.md) first if a
 Run both commands before you finish. CI runs the same two.
 
 ```bash
-pnpm check    # typecheck, format check, lint
-pnpm test     # every test project
+pnpm check         # typecheck, format check, lint
+pnpm test          # every test project
+pnpm test:coverage # every covered workspace, held to the coverage thresholds
 ```
 
 `pnpm format` and `pnpm lint` fix what they can. A lint warning fails `pnpm check`.

@@ -30,6 +30,10 @@ export default defineConfig({
 				cache: false,
 				command: 'vp test run',
 			},
+			'repo:test:coverage': {
+				cache: false,
+				command: 'vp test run --coverage',
+			},
 		},
 	},
 	test: {
