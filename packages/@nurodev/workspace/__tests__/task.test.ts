@@ -140,4 +140,10 @@ describe('task.typegen', () => {
 	it('generates Worker types uncached', ({ expect }) => {
 		expect(task.typegen()).toEqual({ cache: false, command: 'cf workers types' });
 	});
+
+	it('passes dependencies through', ({ expect }) => {
+		expect(task.typegen({ dependsOn: ['task:build'] }).dependsOn).toEqual([
+			'task:build',
+		]);
+	});
 });

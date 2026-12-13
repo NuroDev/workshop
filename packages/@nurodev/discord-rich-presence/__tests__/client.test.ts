@@ -182,6 +182,7 @@ describe('createClient', () => {
 		});
 
 		client.close();
+		client.close();
 		vi.advanceTimersByTime(60_000);
 
 		expect(client.status).toBe('disconnected');

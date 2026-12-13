@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterAll, it } from 'vite-plus/test';
 
-import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
+import { getImportAlias, preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
@@ -36,6 +36,25 @@ writeManifest(ALIASED_PACKAGE, {
 writeManifest(NESTED_PACKAGE, {});
 writeManifest(PLAIN_PACKAGE, {});
 
+const BROKEN_PACKAGE = new URL('broken/', FIXTURE_ROOT);
+const BARE_PACKAGE = new URL('bare/', FIXTURE_ROOT);
+const STRING_IMPORTS_PACKAGE = new URL('string-imports/', FIXTURE_ROOT);
+
+/**
+ * Writes a `package.json` with the given text into a fixture directory.
+ *
+ * @param directory Directory of the fixture package, with a trailing slash
+ * @param manifest The text of the manifest
+ */
+function writeRawManifest(directory: URL, manifest: string): void {
+	mkdirSync(directory, { recursive: true });
+	writeFileSync(new URL('package.json', directory), manifest);
+}
+
+writeRawManifest(BROKEN_PACKAGE, '{');
+writeRawManifest(BARE_PACKAGE, '{}');
+writeRawManifest(STRING_IMPORTS_PACKAGE, '{ "imports": "./src/*" }');
+
 afterAll(() => {
 	rmSync(FIXTURE_ROOT, {
 		force: true,
@@ -48,6 +67,10 @@ const testFile = fileURLToPath(new URL('__tests__/feature.test.ts', ALIASED_PACK
 
 it('is a warning in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/prefer-import-alias']).toBe('warn');
+});
+
+it('finds no alias for a file outside every package', ({ expect }) => {
+	expect(getImportAlias('./helper.ts', '/index.ts')).toBeUndefined();
 });
 
 ruleTester.run('prefer-import-alias', preferImportAlias, {
@@ -182,6 +205,21 @@ ruleTester.run('prefer-import-alias', preferImportAlias, {
 			code: "import { helper } from './helper.ts';",
 			filename: fileURLToPath(new URL('index.ts', NESTED_PACKAGE)),
 			name: 'a relative import in a nested package, which ignores the outer aliases',
+		},
+		{
+			code: "import { helper } from './helper.ts';",
+			filename: fileURLToPath(new URL('src/index.ts', BROKEN_PACKAGE)),
+			name: 'a relative import in a package whose manifest is not JSON',
+		},
+		{
+			code: "import { helper } from './helper.ts';",
+			filename: fileURLToPath(new URL('src/index.ts', BARE_PACKAGE)),
+			name: 'a relative import in a package with no `imports` field',
+		},
+		{
+			code: "import { helper } from './helper.ts';",
+			filename: fileURLToPath(new URL('src/index.ts', STRING_IMPORTS_PACKAGE)),
+			name: 'a relative import in a package whose `imports` field is not an object',
 		},
 		{
 			code: 'const helper = await import(path);',

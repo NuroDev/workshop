@@ -6,6 +6,7 @@ import { assert, beforeEach, describe, it, vi } from 'vite-plus/test';
 import type { MockInstance } from 'vite-plus/test';
 import { z } from 'zod';
 
+import { DiscordGateway } from '#/gateway.ts';
 import { server } from '#/tests/mocks/server.ts';
 import type { TestRichPresence } from '#/tests/worker.ts';
 import { RichPresenceDispatchType, RichPresenceOpCodes } from '#/utils/protocol.ts';
@@ -21,6 +22,10 @@ const FrameSchema = z.object({
 type Frame = z.infer<typeof FrameSchema>;
 
 interface Gateway {
+	/**
+	 * Dispatches an event on the gateway socket of the Durable Object
+	 */
+	dispatch: (event: Event) => void;
 	/**
 	 * Frames the Durable Object sent to the gateway, in order
 	 */
@@ -48,6 +53,9 @@ function parseFrame(data: unknown): Frame {
  */
 function createGateway(): Gateway {
 	const gateway: Gateway = {
+		dispatch: () => {
+			assert.fail('The Durable Object has not connected to the gateway');
+		},
 		received: [],
 		send: () => {
 			assert.fail('The Durable Object has not connected to the gateway');
@@ -63,6 +71,9 @@ function createGateway(): Gateway {
 			super();
 
 			gateway.urls.push(url);
+			gateway.dispatch = (event): void => {
+				this.dispatchEvent(event);
+			};
 			gateway.send = (data): void => {
 				this.dispatchEvent(new MessageEvent('message', { data }));
 			};
@@ -106,6 +117,46 @@ async function startRichPresence(
 	});
 
 	return stub;
+}
+
+/**
+ * Gateway that keeps the base `onStartup` and `onDispatch` hooks, and sets no token
+ */
+class BareGateway extends DiscordGateway {}
+
+/**
+ * Gateway that must not hold a gateway session
+ */
+class DisabledGateway extends DiscordGateway {
+	protected override get gatewayEnabled(): boolean {
+		return false;
+	}
+}
+
+/**
+ * Gateway whose dispatch handler always fails
+ */
+class FailingGateway extends DiscordGateway {
+	override async onDispatch(): Promise<void> {
+		throw new Error('dispatch failed');
+	}
+}
+
+/**
+ * Starts a gateway of another class inside the Durable Object of a rich presence
+ * instance, and waits for its startup to finish. The gateway socket then belongs to the
+ * new gateway when it opens one.
+ */
+async function startGateway(
+	stub: DurableObjectStub<TestRichPresence>,
+	Gateway: new (state: DurableObjectState, env: Cloudflare.Env) => DiscordGateway,
+): Promise<void> {
+	await runInDurableObject(stub, (_instance, state) => {
+		const started = new Gateway(state, env);
+		assert(started, 'The gateway started');
+	});
+	// A request waits for the startup that blocks the Durable Object.
+	await readHealth(stub);
 }
 
 /**
@@ -467,6 +518,129 @@ describe('DiscordGateway', () => {
 		});
 	});
 
+	it('logs when the gateway socket opens', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		const infoLog = createConsoleSpy('info');
+
+		await runInDurableObject(stub, () => {
+			gateway.dispatch(new Event('open'));
+		});
+
+		expect(infoLog).toHaveBeenCalledWith(
+			expect.any(String),
+			'Gateway connection established',
+		);
+	});
+
+	it('reports an error on the gateway socket', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+
+		await runInDurableObject(stub, () => {
+			gateway.dispatch(new Event('error'));
+		});
+
+		expect(errorLog).toHaveBeenCalledTimes(1);
+		await expect(readHealth(stub)).resolves.toMatchObject({ connected: true });
+	});
+
+	it('ignores a frame it does not model that has no sequence', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		const debugLog = createConsoleSpy('debug');
+
+		await sendFrame(stub, gateway, { op: 99 });
+
+		await vi.waitFor(() => {
+			expect(debugLog).toHaveBeenCalledTimes(1);
+		});
+		expect(errorLog).not.toHaveBeenCalled();
+		await expect(readHealth(stub)).resolves.toMatchObject({ lastSequence: null });
+	});
+
+	it('stores the session again when its alarm finds none', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+
+		await sendFrame(stub, gateway, createHello());
+		await sendFrame(stub, gateway, createReady(5));
+		await vi.waitFor(async () => {
+			await expect(readHealth(stub)).resolves.toMatchObject({ lastSequence: 5 });
+		});
+		await runInDurableObject(stub, async (_instance, state) => {
+			await state.storage.delete('session');
+		});
+
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+
+		const session = await runInDurableObject(stub, async (_instance, state) =>
+			state.storage.get('session'),
+		);
+		expect(session).toMatchObject({
+			createdAt: expect.any(Number),
+			lastSequence: 5,
+			sessionId: 'session-1',
+		});
+	});
+
+	it('reports a dispatch that its handler fails on', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await startGateway(stub, FailingGateway);
+
+		await sendFrame(stub, gateway, createReady(1));
+
+		await vi.waitFor(() => {
+			expect(errorLog).toHaveBeenCalledWith(
+				expect.any(String),
+				'Error handling message',
+				expect.objectContaining({
+					cause: expect.objectContaining({ message: 'dispatch failed' }),
+				}),
+			);
+		});
+	});
+
+	it('identifies and resumes with an empty token when none is set', async ({
+		expect,
+	}) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await startGateway(stub, BareGateway);
+
+		await sendFrame(stub, gateway, createHello());
+		await sendFrame(stub, gateway, createReady(2));
+		await sendFrame(stub, gateway, createHello());
+
+		await vi.waitFor(() => {
+			expect(gateway.received).toEqual([
+				expect.objectContaining({
+					d: expect.objectContaining({ token: '' }),
+					op: GatewayOpcodes.Identify,
+				}),
+				{
+					d: {
+						seq: 2,
+						session_id: 'session-1',
+						token: '',
+					},
+					op: GatewayOpcodes.Resume,
+				},
+			]);
+		});
+		expect(errorLog).not.toHaveBeenCalled();
+	});
+
+	it('does not connect when the gateway is disabled', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+
+		await startGateway(stub, DisabledGateway);
+
+		expect(gateway.urls).toHaveLength(1);
+	});
+
 	it('schedules a retry when the gateway socket cannot be opened', async ({
 		expect,
 	}) => {
@@ -640,6 +814,87 @@ describe('DiscordRichPresence', () => {
 			});
 		});
 		expect(other.frames).toHaveLength(2);
+	});
+
+	it('ignores a client frame that only the Durable Object sends', async ({
+		expect,
+	}) => {
+		const stub = await startRichPresence(createGateway());
+		const client = await connectClient(stub);
+
+		client.socket.send(
+			JSON.stringify({
+				d: {
+					heartbeatInterval: 1,
+				},
+				op: RichPresenceOpCodes.Hello,
+			}),
+		);
+		client.socket.send(
+			JSON.stringify({
+				op: RichPresenceOpCodes.Heartbeat,
+			}),
+		);
+
+		await vi.waitFor(() => {
+			expect(client.frames).toHaveLength(2);
+		});
+		expect(client.frames[1]).toEqual({ op: RichPresenceOpCodes.Heartbeat });
+		expect(errorLog).not.toHaveBeenCalled();
+	});
+
+	it('reports a client it cannot broadcast to', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await connectClient(stub);
+		await runInDurableObject(stub, (_instance, state) => {
+			for (const socket of state.getWebSockets()) socket.serializeAttachment({});
+		});
+
+		await sendFrame(stub, gateway, createPresenceUpdate(1));
+
+		await vi.waitFor(() => {
+			expect(errorLog).toHaveBeenCalledWith(
+				expect.any(String),
+				'Error broadcasting to client',
+				expect.anything(),
+			);
+		});
+	});
+
+	it('closes a client socket that errors', async ({ expect }) => {
+		const stub = await startRichPresence(createGateway());
+
+		const closed = await runInDurableObject(stub, async (instance) => {
+			const { 0: clientSocket, 1: serverSocket } = new WebSocketPair();
+			clientSocket.accept();
+			serverSocket.accept();
+			const close = new Promise<CloseEvent>((resolve) => {
+				clientSocket.addEventListener('close', resolve);
+			});
+
+			// oxlint-disable-next-line typescript/no-deprecated -- The runtime calls this handler when a client socket errors, which a test cannot trigger.
+			instance.webSocketError(serverSocket, new Error('socket failed'));
+
+			const { code, reason } = await close;
+			return { code, reason };
+		});
+
+		expect(closed).toEqual({ code: 1011, reason: 'Internal error' });
+		expect(errorLog).toHaveBeenCalledTimes(1);
+	});
+
+	it('refuses to start without a bot token', async ({ expect }) => {
+		const stub = await startRichPresence(createGateway());
+
+		await runInDurableObject(stub, (instance) => {
+			instance.token = '';
+
+			expect(() => {
+				// oxlint-disable-next-line typescript/no-deprecated -- The gateway calls this hook while the Durable Object starts, where a failure would break the instance under test.
+				instance.onStartup();
+			}).toThrow('No or invalid bot token provided.');
+		});
 	});
 
 	it('ignores a client message that is not a string', async ({ expect }) => {

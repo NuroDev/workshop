@@ -122,5 +122,15 @@ ruleTester.run('prefer-chained-hono-routes', preferChainedHonoRoutes, {
 			filename: 'server.ts',
 			name: 'a `Hono` class from another module',
 		},
+		{
+			code: "import { Hono } from 'hono';\nconst app = new Hono();\nstart(app);",
+			filename: 'server.ts',
+			name: 'a statement that calls a plain function',
+		},
+		{
+			code: "import { Hono } from 'hono';\nlet app;\nconst { routes } = config;",
+			filename: 'server.ts',
+			name: 'a declaration with no initializer or a destructured name',
+		},
 	],
 });
