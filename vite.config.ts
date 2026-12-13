@@ -34,7 +34,11 @@ export default defineConfig({
 	},
 	test: {
 		maxWorkers: availableParallelism(),
-		projects: ['packages/@nurodev/workspace', 'workers/pds'],
+		projects: [
+			'packages/@nurodev/workers-utils',
+			'packages/@nurodev/workspace',
+			'workers/pds',
+		],
 		silent: 'passed-only',
 	},
 });

@@ -1,0 +1,249 @@
+import type { StandardSchemaV1 } from '@standard-schema/spec';
+import { Result } from 'better-result';
+import { env as workerEnv } from 'cloudflare:workers';
+
+export interface QueueBody {
+	payload?: unknown;
+	type: string;
+}
+
+type KeysOfType<T, V> = {
+	[K in keyof T]: T[K] extends V ? K : never;
+}[keyof T];
+
+interface BaseQueueContext<E> {
+	env: E;
+	executionCtx: ExecutionContext;
+	message: Message<QueueBody>;
+}
+
+type QueueContext<E, P = never> = [P] extends [never]
+	? BaseQueueContext<E>
+	: [P] extends [undefined]
+		? BaseQueueContext<E>
+		: BaseQueueContext<E> & { payload: P };
+
+type EmptyQueueHandler<E> = (context: QueueContext<E>) => void | Promise<void>;
+
+type SchemaQueueHandler<E, S extends StandardSchemaV1> = (
+	context: QueueContext<E, StandardSchemaV1.InferOutput<S>>,
+) => void | Promise<void>;
+
+type PayloadQueueHandler<E, P> = (context: QueueContext<E, P>) => void | Promise<void>;
+
+type AnyQueueHandler<E> =
+	| EmptyQueueHandler<E>
+	| SchemaQueueHandler<E, StandardSchemaV1>
+	| PayloadQueueHandler<E, unknown>;
+
+type SendMethods<H extends Record<string, unknown>> = {
+	[K in keyof H]: H[K] extends void
+		? () => Promise<void>
+		: H[K] extends undefined
+			? () => Promise<void>
+			: (payload: H[K], options?: QueueSendOptions) => Promise<void>;
+};
+
+type BatchMessageItem<T> = T extends undefined
+	? { options?: QueueSendOptions }
+	: { payload: T; options?: QueueSendOptions };
+
+type BatchMethods<H extends Record<string, unknown>> = {
+	[K in keyof H]: (messages: Array<BatchMessageItem<H[K]>>) => Promise<void>;
+};
+
+function isSchema(value: unknown): value is StandardSchemaV1 {
+	return (
+		(typeof value === 'object' || typeof value === 'function') &&
+		value !== null &&
+		'~standard' in value
+	);
+}
+
+/**
+ * Controller for producing and consuming typed Cloudflare Queue messages.
+ *
+ * Handlers are registered against a message `type` string, optionally with a [Standard
+ * Schema](https://standardschema.dev) validator for the payload. The registered types are
+ * tracked in the instance type, so `send` and `batch` expose one type-safe method per
+ * registered message type.
+ *
+ * Messages are acked once their handler resolves, and retried after 30 seconds if the
+ * handler throws, the payload fails validation, or no handler is registered for the
+ * message type.
+ *
+ * @example
+ * 	```ts
+ * 	import { z } from 'zod';
+ *
+ * 	const app = new QueueController('MY_QUEUE')
+ * 	.handler('pruneCache', async (c) => {
+ * 	await c.env.CACHE.delete('key');
+ * 	})
+ * 	.handler('sendEmail', z.object({ to: z.string() }), async (c) => {
+ * 	// `c.payload` is typed as `{ to: string }`
+ * 	console.info(`Emailing ${c.payload.to}`);
+ * 	});
+ *
+ * 	export default {
+ * 	queue: app.queue,
+ * 	} satisfies ExportedHandler<Env>;
+ * 	```
+ *
+ * @example
+ * 	```ts
+ * 	// Producing messages from anywhere in the worker
+ * 	await app.send.pruneCache();
+ * 	await app.send.sendEmail({ to: 'hello@example.com' }, { delaySeconds: 60 });
+ *
+ * 	await app.batch.sendEmail([
+ * 		{ payload: { to: 'a@example.com' } },
+ * 		{ payload: { to: 'b@example.com' }, options: { delaySeconds: 60 } },
+ * 	]);
+ * 	```;
+ *
+ * @template E - The environment bindings type (defaults to `Cloudflare.Env`)
+ * @template H - Map of registered message types to their payloads (inferred)
+ */
+export class QueueController<
+	E = Cloudflare.Env,
+	// oxlint-disable-next-line typescript/no-empty-object-type -- A new controller has no handlers.
+	H extends Record<string, unknown> = {},
+> {
+	private _binding: KeysOfType<E, Queue>;
+	private _handlers = new Map<string, AnyQueueHandler<E>>();
+	private _schemas = new Map<string, StandardSchemaV1>();
+
+	constructor(binding: NoInfer<KeysOfType<E, Queue>>) {
+		this._binding = binding;
+	}
+
+	handler<T extends string>(
+		type: T,
+		handler: EmptyQueueHandler<E>,
+	): QueueController<E, H & Record<T, void>>;
+
+	handler<T extends string, S extends StandardSchemaV1>(
+		type: T,
+		schema: S,
+		handler: SchemaQueueHandler<E, S>,
+	): QueueController<E, H & Record<T, StandardSchemaV1.InferOutput<S>>>;
+
+	handler<T extends string, S extends StandardSchemaV1>(
+		type: T,
+		schemaOrHandler: S | EmptyQueueHandler<E> | PayloadQueueHandler<E, unknown>,
+		maybeHandler?: SchemaQueueHandler<E, S> | EmptyQueueHandler<E>,
+	): QueueController<
+		E,
+		H & Record<T, S extends StandardSchemaV1 ? StandardSchemaV1.InferOutput<S> : void>
+	> {
+		if (!isSchema(schemaOrHandler)) {
+			this._handlers.set(type, schemaOrHandler);
+			return this;
+		}
+
+		this._schemas.set(type, schemaOrHandler);
+		if (maybeHandler) {
+			this._handlers.set(type, maybeHandler);
+		}
+
+		return this;
+	}
+
+	private get _queue(): Queue {
+		// oxlint-disable-next-line nurodev/prefer-satisfies -- `E` is a type parameter, so the type of the runtime `env` cannot prove the binding is a queue.
+		const queues = workerEnv as unknown as Record<KeysOfType<E, Queue>, Queue>;
+		return queues[this._binding];
+	}
+
+	private async _handleMessage(
+		handler: AnyQueueHandler<E>,
+		{ env, executionCtx, message }: BaseQueueContext<E>,
+	): Promise<Result<void, unknown>> {
+		const { payload, type } = message.body;
+		const schema = this._schemas.get(type);
+
+		const outcome = await Result.tryPromise({
+			catch: (cause) => cause,
+			try: async (): Promise<Result<void, Error>> => {
+				const validation = await schema?.['~standard'].validate(payload);
+				if (validation?.issues) {
+					return Result.err(
+						new Error(
+							`Invalid payload: ${validation.issues.map((issue) => issue.message).join(', ')}`,
+						),
+					);
+				}
+
+				await handler({
+					env,
+					executionCtx,
+					message,
+					payload: validation ? validation.value : payload,
+				});
+
+				return Result.ok();
+			},
+		});
+
+		return outcome.andThen((result) => result);
+	}
+
+	get queue(): ExportedHandlerQueueHandler<E, QueueBody> {
+		return async (batch, env, ctx) => {
+			for (const message of batch.messages) {
+				const { type } = message.body;
+
+				const handler = this._handlers.get(type);
+				if (!handler) {
+					// oxlint-disable-next-line no-console -- An unhandled message type is a deployment fault the operator has to see.
+					console.error(`No handler found for message type: ${type}`);
+					message.retry({ delaySeconds: 30 });
+					continue;
+				}
+
+				// oxlint-disable-next-line no-await-in-loop -- Messages are handled one at a time, in batch order.
+				const result = await this._handleMessage(handler, {
+					env,
+					executionCtx: ctx,
+					message,
+				});
+				if (result.isErr()) {
+					// oxlint-disable-next-line no-console -- The error is swallowed to retry the message, so the log is its only trace.
+					console.error(`Error processing message type ${type}:`, result.error);
+					message.retry({ delaySeconds: 30 });
+					continue;
+				}
+
+				message.ack();
+			}
+		};
+	}
+
+	get send(): SendMethods<H> {
+		// oxlint-disable-next-line nurodev/prefer-satisfies -- The proxy answers for every registered type, so its target stays empty.
+		return new Proxy({} as SendMethods<H>, {
+			get: (_, type) => async (payload?: unknown, options?: QueueSendOptions) => {
+				await this._queue.send({ payload, type }, options);
+			},
+		});
+	}
+
+	get batch(): BatchMethods<H> {
+		// oxlint-disable-next-line nurodev/prefer-satisfies -- The proxy answers for every registered type, so its target stays empty.
+		return new Proxy({} as BatchMethods<H>, {
+			get: (_, type) => async (messages: Array<BatchMessageItem<unknown>>) => {
+				await this._queue.sendBatch(
+					messages.map((msg) => ({
+						body: {
+							payload: 'payload' in msg ? msg.payload : undefined,
+							type,
+						},
+						contentType: msg.options?.contentType,
+						delaySeconds: msg.options?.delaySeconds,
+					})),
+				);
+			},
+		});
+	}
+}

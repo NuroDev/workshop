@@ -40,4 +40,4 @@ jobs:
             - name: Test
               run: pnpm test
             - name: Publish
-              run: pnpm --filter @nurodev/workspace publish --no-git-checks
+              run: pnpm --recursive publish --no-git-checks
