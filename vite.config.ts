@@ -1,6 +1,6 @@
 import { availableParallelism } from 'node:os';
 
-import { oxfmt, oxlint } from '@nurodev/workspace/vite-plus';
+import { coverage, oxfmt, oxlint } from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 // Keep Wrangler errors visible without repeated secret-source notices.
@@ -37,6 +37,11 @@ export default defineConfig({
 		},
 	},
 	test: {
+		coverage: {
+			include: ['packages/**/src/**/*.ts', 'workers/**/src/**/*.ts'],
+			provider: coverage.provider,
+			thresholds: coverage.thresholds,
+		},
 		maxWorkers: availableParallelism(),
 		projects: [
 			'packages/@nurodev/discord-rich-presence',
