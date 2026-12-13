@@ -8,6 +8,7 @@ import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts'
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
+import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
 export default definePlugin({
 	meta: {
@@ -22,5 +23,6 @@ export default definePlugin({
 		'prefer-satisfies': preferSatisfies,
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-jsdoc': requireJsdoc,
+		'verb-first-function-name': verbFirstFunctionName,
 	},
 });
