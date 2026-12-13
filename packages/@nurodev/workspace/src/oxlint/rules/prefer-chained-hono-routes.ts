@@ -1,7 +1,7 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-const HONO_MODULE = /^hono(?:\/|$)/;
+const HONO_MODULE = /^hono(?:\/|$)/u;
 const OPENAPI_MODULE = '@hono/zod-openapi';
 /** The methods that return a router with a new type. */
 const ROUTE_METHODS = new Set([

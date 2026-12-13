@@ -47,7 +47,7 @@ export const preferNamedTestCases = defineRule({
 					: undefined;
 
 			const positional = tuple ?? pattern;
-			if (positional === undefined || positional === null) {
+			if (positional === undefined) {
 				return;
 			}
 

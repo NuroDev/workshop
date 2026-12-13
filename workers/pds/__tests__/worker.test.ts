@@ -28,7 +28,7 @@ describe('cloudflare.config.ts', () => {
 	});
 
 	it('lists every secret binding in `.env.example`, without a value', ({ expect }) => {
-		const secrets = [...config.matchAll(/(?<name>\w+): bindings\.secret\(\)/g)].map(
+		const secrets = [...config.matchAll(/(?<name>\w+): bindings\.secret\(\)/gu)].map(
 			(match) => match.groups?.['name'],
 		);
 		const example = envExample

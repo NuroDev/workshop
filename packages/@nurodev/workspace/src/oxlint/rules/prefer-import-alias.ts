@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-const RELATIVE_SPECIFIER = /^\.{1,2}\//;
+const RELATIVE_SPECIFIER = /^\.{1,2}\//u;
 
 interface Alias {
 	/** Absolute directory the alias points at. */

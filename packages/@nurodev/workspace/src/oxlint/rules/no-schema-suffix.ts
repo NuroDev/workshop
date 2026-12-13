@@ -2,9 +2,9 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 /** Matches a call such as `z.toJSONSchema(User)`, which returns a JSON Schema document. */
-const JSON_SCHEMA_CALL = /JSONSchema$/i;
-const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/;
-const SCHEMA_SUFFIX = /._?schema$/i;
+const JSON_SCHEMA_CALL = /JSONSchema$/iu;
+const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
+const SCHEMA_SUFFIX = /._?schema$/iu;
 
 /** Finds the identifier that a chain of calls and member accesses starts from. */
 function getChainRoot(call: ESTree.CallExpression): ESTree.Node {
