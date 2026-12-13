@@ -29,10 +29,12 @@ export const oxlint = {
 			},
 		},
 		{
-			// `describe` and `it` already use both levels.
 			files: ['**/__tests__/**'],
 			rules: {
+				// `describe` and `it` already use both levels.
 				'max-nested-callbacks': 'off',
+				// A test fails by throwing.
+				'nurodev/no-throw': 'off',
 			},
 		},
 	],
@@ -42,6 +44,7 @@ export const oxlint = {
 		'max-nested-callbacks': ['error', { max: 2 }],
 		'no-else-return': 'error',
 		'nurodev/no-object-spread': 'error',
+		'nurodev/no-throw': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-early-return': 'error',
 		'nurodev/prefer-import-alias': 'warn',
