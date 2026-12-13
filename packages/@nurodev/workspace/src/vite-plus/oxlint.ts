@@ -2,21 +2,20 @@ import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 
 export const oxlint = {
-	...cloudflare,
+	env: cloudflare.env,
+	extends: [cloudflare],
 	ignorePatterns: [...cloudflare.ignorePatterns],
 	jsPlugins: [
-		...(cloudflare.jsPlugins ?? []),
 		{
 			name: 'nurodev',
 			specifier: import.meta.resolve('@nurodev/workspace/oxlint/plugin'),
 		},
 	],
 	options: {
-		...cloudflare.options,
+		typeAware: true,
 		typeCheck: true,
 	},
 	overrides: [
-		...(cloudflare.overrides ?? []),
 		{
 			// The cf config imports its Worker entrypoint as a namespace.
 			files: ['**/cloudflare.config.ts'],
@@ -26,7 +25,7 @@ export const oxlint = {
 		},
 	],
 	rules: {
-		...cloudflare.rules,
+		'nurodev/no-object-spread': 'error',
 		'nurodev/prefer-import-alias': 'warn',
 	},
 } satisfies OxlintConfig;

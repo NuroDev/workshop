@@ -234,11 +234,8 @@ describe('oxlint', () => {
 		expect(oxlint.ignorePatterns).toEqual(cloudflare.ignorePatterns);
 	});
 
-	it('carries the Cloudflare rules', () => {
-		expect(oxlint.rules).toMatchObject(cloudflare.rules ?? {});
-		expect(oxlint.overrides).toEqual(
-			expect.arrayContaining(cloudflare.overrides ?? []),
-		);
+	it('extends the Cloudflare config', () => {
+		expect(oxlint.extends).toEqual([cloudflare]);
 	});
 
 	it('allows the namespace import of a Worker entrypoint in the cf config', () => {

@@ -141,11 +141,15 @@ export function test(options: TestTaskOptions = {}): Task {
 		...(options.coverage ? ['--coverage'] : []),
 	].join(' ');
 
-	return {
+	const task: Task = {
 		cache: false,
 		command,
-		...(options.dependsOn && { dependsOn: options.dependsOn }),
 	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
 }
 
 /**
@@ -170,9 +174,13 @@ export function typecheck(options: TypecheckTaskOptions = {}): Task {
  * @returns The task definition
  */
 export function typegen(options: TaskOptions = {}): Task {
-	return {
+	const task: Task = {
 		cache: false,
 		command: 'cf workers types',
-		...(options.dependsOn && { dependsOn: options.dependsOn }),
 	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
 }
