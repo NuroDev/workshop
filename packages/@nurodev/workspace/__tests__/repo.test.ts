@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +54,21 @@ function readManifest(path: string): Manifest {
 
 function isManifest(value: unknown): value is Manifest {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Runs the `commit-msg` hook on a subject line.
+ *
+ * @param subject First line of a commit message or a pull request title
+ * @returns Whether the hook accepts the subject
+ */
+function isAcceptedSubject(subject: string): boolean {
+	const hook = spawnSync('sh', ['.vite-hooks/commit-msg', '/dev/stdin'], {
+		cwd: REPO_ROOT,
+		input: `${subject}\n\nBody text.\n`,
+	});
+
+	return hook.status === 0;
 }
 
 const workingTreeFiles = execFileSync(
@@ -197,6 +212,44 @@ describe('workflows', () => {
 		expect(unpinned, 'pin these as `owner/repo@<40-character sha> # vX.Y.Z`').toEqual(
 			[],
 		);
+	});
+});
+
+describe('commit messages', () => {
+	it.for([
+		'feat: add a lint rule',
+		'fix(pds): use the right deploy command',
+		'chore(deps): update dependency hono to v5',
+		'refactor(workspace)!: rename the task helpers',
+		"Merge remote-tracking branch 'origin/main' into phoenix",
+	])('accepts "%s"', (subject, { expect }) => {
+		expect(isAcceptedSubject(subject)).toBe(true);
+	});
+
+	it.for([
+		'Minor refactoring',
+		'Feat: add a lint rule',
+		'feat add a lint rule',
+		'feat:add a lint rule',
+		'feat(): add a lint rule',
+		'feature: add a lint rule',
+	])('rejects "%s"', (subject, { expect }) => {
+		expect(isAcceptedSubject(subject)).toBe(false);
+	});
+
+	it('installs the hook on `pnpm install`', ({ expect }) => {
+		expect(readManifest('package.json').scripts?.['prepare']).toBe(
+			'vp config --hooks --no-agent',
+		);
+	});
+
+	it('runs the hook on the pull request title and on each commit in CI', ({
+		expect,
+	}) => {
+		const workflow = readRepoFile('.github/workflows/semantic-prefix.yml');
+
+		expect(workflow).toContain('types: [edited, opened, reopened, synchronize]');
+		expect(workflow.match(/sh \.vite-hooks\/commit-msg/g)).toHaveLength(2);
 	});
 });
 

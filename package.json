@@ -10,6 +10,7 @@
 		"dev": "vp run --filter './packages/**' task:build && vp run -r --parallel task:dev",
 		"format": "vp run repo:format",
 		"lint": "vp run repo:lint",
+		"prepare": "vp config --hooks --no-agent",
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
 		"release": "bumpp",
 		"test": "vp run repo:test",

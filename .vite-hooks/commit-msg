@@ -1,0 +1,15 @@
+# Checks that the first line of a commit message starts with a semantic prefix.
+# CI runs this script on a pull request title too.
+subject=$(head -n 1 "$1")
+
+case "$subject" in
+	'Merge '*) exit 0 ;;
+esac
+
+pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^() ]+\))?!?: [^ ]'
+if printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+	exit 0
+fi
+
+echo "Start the subject with a semantic prefix, such as \`feat:\` or \`fix(pds):\`. Got: $subject" >&2
+exit 1
