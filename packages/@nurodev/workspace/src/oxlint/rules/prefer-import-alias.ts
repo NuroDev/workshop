@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
@@ -7,17 +7,17 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const RELATIVE_SPECIFIER = /^\.{1,2}\//u;
 
 interface Alias {
-	/** Absolute directory the alias points at. */
+	/** File URL the alias points at, up to its wildcard. */
 	directory: string;
 	/** Alias up to its wildcard, such as `#/`. */
 	prefix: string;
 }
 
-function findPackageRoot(filename: string): string | undefined {
-	let directory = dirname(filename);
-	while (!existsSync(join(directory, 'package.json'))) {
-		const parent = dirname(directory);
-		if (parent === directory) {
+function findPackageRoot(file: URL): URL | undefined {
+	let directory = new URL('.', file);
+	while (!existsSync(new URL('package.json', directory))) {
+		const parent = new URL('..', directory);
+		if (parent.href === directory.href) {
 			return undefined;
 		}
 
@@ -32,14 +32,14 @@ function findPackageRoot(filename: string): string | undefined {
  *
  * Only string targets with a trailing wildcard are aliases, such as `"#/*": "./src/*"`.
  *
- * @param packageRoot Absolute directory holding the `package.json`
+ * @param packageRoot Directory holding the `package.json`
  * @returns The aliases, most specific directory first
  */
-function readAliases(packageRoot: string): Array<Alias> {
+function readAliases(packageRoot: URL): Array<Alias> {
 	let manifest: unknown;
 	// oxlint-disable-next-line nurodev/no-try-catch -- A lint plugin stays free of runtime dependencies such as `better-result`.
 	try {
-		manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+		manifest = JSON.parse(readFileSync(new URL('package.json', packageRoot), 'utf8'));
 	} catch {
 		return [];
 	}
@@ -58,7 +58,7 @@ function readAliases(packageRoot: string): Array<Alias> {
 			typeof target === 'string' && key.endsWith('*') && target.endsWith('*')
 				? [
 						{
-							directory: resolve(packageRoot, target.slice(0, -1)),
+							directory: new URL(target.slice(0, -1), packageRoot).href,
 							prefix: key.slice(0, -1),
 						},
 					]
@@ -79,7 +79,8 @@ export function getImportAlias(specifier: string, filename: string): string | un
 		return undefined;
 	}
 
-	const packageRoot = findPackageRoot(filename);
+	const file = pathToFileURL(filename);
+	const packageRoot = findPackageRoot(file);
 	if (packageRoot === undefined) {
 		return undefined;
 	}
@@ -87,12 +88,12 @@ export function getImportAlias(specifier: string, filename: string): string | un
 	const queryStart = specifier.indexOf('?');
 	const path = queryStart === -1 ? specifier : specifier.slice(0, queryStart);
 	const query = queryStart === -1 ? '' : specifier.slice(queryStart);
-	const target = resolve(dirname(filename), path);
+	const target = new URL(path, file).href;
 
 	for (const alias of readAliases(packageRoot)) {
-		const subpath = relative(alias.directory, target);
-		if (subpath !== '' && !subpath.startsWith('..') && !isAbsolute(subpath)) {
-			return `${alias.prefix}${subpath.split(sep).join('/')}${query}`;
+		if (target.startsWith(alias.directory) && target !== alias.directory) {
+			const subpath = decodeURI(target.slice(alias.directory.length));
+			return `${alias.prefix}${subpath}${query}`;
 		}
 	}
 

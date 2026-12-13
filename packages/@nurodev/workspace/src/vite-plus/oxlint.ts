@@ -61,9 +61,85 @@ export const oxlint = {
 		'vitest',
 	],
 	rules: {
-		'func-style': ['error', 'declaration', { allowArrowFunctions: true }],
-		'max-nested-callbacks': ['error', { max: 2 }],
+		'@typescript-eslint/no-deprecated': 'warn',
+		'array-type': [
+			'warn',
+			{
+				default: 'generic',
+			},
+		],
+		'arrow-body-style': [
+			'warn',
+			'as-needed',
+			{
+				requireReturnForObjectLiteral: false,
+			},
+		],
+		'consistent-generic-constructors': 'warn',
+		'consistent-type-definitions': ['warn', 'interface'],
+		curly: 'off',
+		'default-param-last': 'error',
+		eqeqeq: 'warn',
+		'func-style': [
+			'error',
+			'declaration',
+			{
+				allowArrowFunctions: true,
+			},
+		],
+		'id-length': 'off',
+		'import/no-commonjs': 'error',
+		'import/no-named-export': 'off',
+		'import/no-unassigned-import': 'off',
+		'jsx-a11y/control-has-associated-label': 'off',
+		'jsx-a11y/no-autofocus': 'off',
+		'max-nested-callbacks': [
+			'error',
+			{
+				max: 2,
+			},
+		],
+		'max-params': [
+			'error',
+			{
+				max: 3,
+			},
+		],
+		'max-statements': 'off',
+		'no-default-export': 'off',
 		'no-else-return': 'error',
+		'no-inferrable-types': 'error',
+		'no-magic-numbers': 'off',
+		'no-param-reassign': 'error',
+		'no-restricted-imports': [
+			'error',
+			{
+				paths: [
+					{
+						message: `Use File URLs (\`new URL()\`) instead. Only use \`fileURLToPath()\` at third-party module boundaries.`,
+						name: 'node:path',
+					},
+					{
+						message: `Use File URLs (\`new URL()\`) instead. Only use \`fileURLToPath()\` at third-party module boundaries.`,
+						name: 'path',
+					},
+					{
+						message: 'Use File URLs (`new URL()`) instead.',
+						name: 'node:path/posix',
+					},
+					{
+						message: 'Use File URLs (`new URL()`) instead.',
+						name: 'node:path/win32',
+					},
+				],
+			},
+		],
+		'no-shadow': 'error',
+		'no-ternary': 'off',
+		'no-underscore-dangle': 'off',
+		'no-unnecessary-template-expression': 'error',
+		'no-var': 'error',
+		'node/no-path-concat': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-schema-suffix': 'error',
 		'nurodev/no-throw': 'error',
@@ -80,10 +156,55 @@ export const oxlint = {
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
 		'object-shorthand': ['error', 'properties'],
+		'prefer-as-const': 'error',
+		'prefer-const': 'error',
+		'prefer-enum-initializers': 'error',
+		'prefer-object-spread': 'off',
+		'prefer-template': 'warn',
+		// Assertions are narrowed by 'typescript/no-unsafe-type-assertion', which is also off.
+		'quality/no-chained-type-assertions': 'off',
+		// Conditional spreads are the idiomatic way to omit optional keys.
+		'quality/no-conditional-empty-object-spread': 'off',
+		// Conflicts with 'typescript/explicit-function-return-type'.
+		'quality/no-known-value-widening': 'off',
+		// Validator contracts such as `parse: (input: unknown) => unknown` are unknown by design.
+		'quality/no-unknown-returns': 'off',
+		// JSON request bodies are open `Record<string, unknown>` payloads.
+		'quality/no-unsafe-dictionary-type': 'off',
+		'react/no-array-index-key': 'warn',
+		'react/react-in-jsx-scope': 'off',
+		'react/self-closing-comp': 'error',
+		'sort-imports': 'off',
 		'sort-keys': 'error',
-		'typescript/explicit-function-return-type': 'warn',
+		'triple-slash-reference': 'off',
+		'typescript/consistent-type-imports': 'error',
+		'typescript/explicit-function-return-type': [
+			'warn',
+			{
+				allowExpressions: true,
+			},
+		],
 		'typescript/no-deprecated': 'error',
-		'unicorn/filename-case': ['error', { case: 'kebabCase' }],
+		// Astro types `App.Locals` by extending an interface through declaration merging.
+		'typescript/no-empty-object-type': [
+			'error',
+			{
+				allowInterfaces: 'with-single-extends',
+			},
+		],
+		'typescript/no-unsafe-type-assertion': 'off', // Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
+		'unicorn/filename-case': [
+			'error',
+			{
+				case: 'kebabCase',
+			},
+		],
+		'unicorn/no-lonely-if': 'error',
+		'unicorn/no-nested-ternary': 'error',
+		// Its defaults strip the repo's `1_000` separators and split hex signatures and colours.
+		'unicorn/numeric-separators-style': 'off',
+		'unicorn/prefer-node-protocol': 'error',
+		'unicorn/switch-case-braces': 'error',
 		'vite-plus/prefer-vite-plus-imports': 'error',
 	},
 } satisfies OxlintConfig;
