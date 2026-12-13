@@ -27,5 +27,6 @@ export const oxlint = {
 	rules: {
 		'nurodev/no-object-spread': 'error',
 		'nurodev/prefer-import-alias': 'warn',
+		'typescript/explicit-function-return-type': 'warn',
 	},
 } satisfies OxlintConfig;

@@ -238,6 +238,10 @@ describe('oxlint', () => {
 		expect(oxlint.extends).toEqual([cloudflare]);
 	});
 
+	it('warns on functions without an explicit return type', () => {
+		expect(oxlint.rules['typescript/explicit-function-return-type']).toBe('warn');
+	});
+
 	it('allows the namespace import of a Worker entrypoint in the cf config', () => {
 		expect(oxlint.overrides).toContainEqual({
 			files: ['**/cloudflare.config.ts'],

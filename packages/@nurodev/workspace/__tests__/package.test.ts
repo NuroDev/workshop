@@ -13,7 +13,7 @@ const DIST_TARGET = /^\.\/dist\/(?<entry>.+)\.mjs$/;
  * @param relativePath Path relative to the package root, such as an export target
  * @returns The absolute path on disk
  */
-function resolveFromPackageRoot(relativePath: string) {
+function resolveFromPackageRoot(relativePath: string): string {
 	return fileURLToPath(new URL(`../${relativePath}`, import.meta.url));
 }
 

@@ -120,10 +120,10 @@ export const preferImportAlias = defineRule({
 		}
 
 		return {
-			ExportAllDeclaration: (node) => check(node.source),
-			ExportNamedDeclaration: (node) => check(node.source),
-			ImportDeclaration: (node) => check(node.source),
-			ImportExpression: (node) => check(node.source),
+			ExportAllDeclaration: (node): void => check(node.source),
+			ExportNamedDeclaration: (node): void => check(node.source),
+			ImportDeclaration: (node): void => check(node.source),
+			ImportExpression: (node): void => check(node.source),
 		};
 	},
 	meta: {
