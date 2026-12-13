@@ -4,6 +4,13 @@ import type { OxlintConfig } from 'vite-plus/lint';
 export const oxlint = {
 	...cloudflare,
 	ignorePatterns: [...cloudflare.ignorePatterns],
+	jsPlugins: [
+		...(cloudflare.jsPlugins ?? []),
+		{
+			name: 'nurodev',
+			specifier: import.meta.resolve('@nurodev/workspace/oxlint/plugin'),
+		},
+	],
 	options: {
 		...cloudflare.options,
 		typeCheck: true,
@@ -18,4 +25,8 @@ export const oxlint = {
 			},
 		},
 	],
+	rules: {
+		...cloudflare.rules,
+		'nurodev/prefer-import-alias': 'warn',
+	},
 } satisfies OxlintConfig;

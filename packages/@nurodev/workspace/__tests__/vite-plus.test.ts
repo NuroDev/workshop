@@ -235,7 +235,7 @@ describe('oxlint', () => {
 	});
 
 	it('carries the Cloudflare rules', () => {
-		expect(oxlint.rules).toEqual(cloudflare.rules);
+		expect(oxlint.rules).toMatchObject(cloudflare.rules ?? {});
 		expect(oxlint.overrides).toEqual(
 			expect.arrayContaining(cloudflare.overrides ?? []),
 		);

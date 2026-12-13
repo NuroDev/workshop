@@ -12,6 +12,7 @@
 	},
 	"exports": {
 		".": "./src/index.ts",
+		"./oxlint/plugin": "./src/oxlint/plugin.ts",
 		"./package.json": "./package.json",
 		"./tsconfig.json": "./tsconfig.base.json",
 		"./vite-plus": "./src/vite-plus/index.ts"
@@ -19,6 +20,7 @@
 	"publishConfig": {
 		"exports": {
 			".": "./dist/index.mjs",
+			"./oxlint/plugin": "./dist/oxlint/plugin.mjs",
 			"./package.json": "./package.json",
 			"./tsconfig.json": "./tsconfig.base.json",
 			"./vite-plus": "./dist/vite-plus.mjs"
@@ -40,5 +42,8 @@
 		"@types/node": "catalog:tools",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
+	},
+	"inlinedDependencies": {
+		"@oxlint/plugins": "1.97.0"
 	}
 }

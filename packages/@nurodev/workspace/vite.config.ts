@@ -8,6 +8,7 @@ export default defineConfig({
 		dts: true,
 		entry: {
 			index: 'src/index.ts',
+			'oxlint/plugin': 'src/oxlint/plugin.ts',
 			'vite-plus': 'src/vite-plus/index.ts',
 		},
 		exports: {
