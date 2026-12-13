@@ -162,7 +162,9 @@ const VERBS = new Set([
 	'write',
 ]);
 
-/** Matches the first word of a camelCase name that has two or more words. */
+/**
+ * Matches the first word of a camelCase name that has two or more words.
+ */
 const FIRST_WORD = /^[a-z]+(?=[A-Z])/u;
 
 export const verbFirstFunctionName = defineRule({

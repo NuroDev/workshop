@@ -4,7 +4,9 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const TABLE_METHODS = new Set(['each', 'for']);
 const TEST_FUNCTIONS = new Set(['describe', 'it', 'test']);
 
-/** Checks for a table call such as `it.for(cases)` or `describe.skip.each(cases)`. */
+/**
+ * Checks for a table call such as `it.for(cases)` or `describe.skip.each(cases)`.
+ */
 function isTableCall(node: ESTree.Expression): node is ESTree.CallExpression {
 	if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') {
 		return false;

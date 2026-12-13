@@ -5,29 +5,41 @@ type Task = Exclude<TaskDefinition, string | Array<string>>;
 export type DependsOn = NonNullable<Task['dependsOn']>;
 
 export interface TaskOptions {
-	/** Extra tasks to run first, appended to the helper's own defaults. */
+	/**
+	 * Extra tasks to run first, appended to the helper's own defaults.
+	 */
 	dependsOn?: DependsOn;
 }
 
 export interface DeployTaskOptions extends TaskOptions {
-	/** Upload a Cloudflare preview instead of deploying to production. */
+	/**
+	 * Upload a Cloudflare preview instead of deploying to production.
+	 */
 	preview?: boolean;
 }
 
 export interface PackTaskOptions extends TaskOptions {
-	/** Rebuild on change, without cleaning the output other workspaces import. */
+	/**
+	 * Rebuild on change, without cleaning the output other workspaces import.
+	 */
 	watch?: boolean;
 }
 
 export interface TestTaskOptions extends TaskOptions {
-	/** Collect coverage. */
+	/**
+	 * Collect coverage.
+	 */
 	coverage?: boolean;
-	/** Keep running and re-run on change. */
+	/**
+	 * Keep running and re-run on change.
+	 */
 	watch?: boolean;
 }
 
 export interface TypecheckTaskOptions extends TaskOptions {
-	/** Tsconfig files to check. Defaults to the workspace's `tsconfig.json`. */
+	/**
+	 * Tsconfig files to check. Defaults to the workspace's `tsconfig.json`.
+	 */
 	projects?: Array<string>;
 }
 

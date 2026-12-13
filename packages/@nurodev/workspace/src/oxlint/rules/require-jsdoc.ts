@@ -3,7 +3,9 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 interface Documentable {
 	kind: 'class' | 'function';
-	/** Binding name, or `undefined` for an anonymous default export. */
+	/**
+	 * Binding name, or `undefined` for an anonymous default export.
+	 */
 	name: string | undefined;
 	node: ESTree.Node;
 }
@@ -67,7 +69,9 @@ function getDocumentables(declaration: ESTree.Node): Array<Documentable> {
 	];
 }
 
-/** Collects the local names that `export { name }` and `export default name` export. */
+/**
+ * Collects the local names that `export { name }` and `export default name` export.
+ */
 function getNamesExportedByReference(program: ESTree.Program): Set<string> {
 	const names = new Set<string>();
 
