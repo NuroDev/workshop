@@ -18,7 +18,9 @@ function getChainRoot(call: ESTree.CallExpression): ESTree.Node {
  * argument.
  */
 function isDerivedFrom(type: ESTree.TSType, name: string): boolean {
-	if (type.type !== 'TSTypeReference' || !type.typeArguments) return false;
+	if (type.type !== 'TSTypeReference' || !type.typeArguments) {
+		return false;
+	}
 
 	return type.typeArguments.params.some(
 		(argument) =>
