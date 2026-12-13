@@ -43,7 +43,7 @@ Do not add a sentence to `CLAUDE.md` for something a check can catch.
 These conventions still depend on the author. Each is a candidate for a guardrail when code that needs it arrives.
 
 - A function that catches an error or awaits a promise that can reject returns a `Result` from `better-result`. A check already forbids `throw`.
-- A schema is the source of truth, and types derive from it.
+- A schema is the source of truth, and types derive from it. A check already covers a type that shares a file and a name with its schema.
 - A Hono router chains its handlers.
 - A commit message and a pull request title start with a semantic prefix, such as `feat:` or `fix(pds):`.
 - Test coverage stays at or above 80%.

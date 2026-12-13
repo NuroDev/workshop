@@ -48,6 +48,7 @@ export const oxlint = {
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-early-return': 'error',
 		'nurodev/prefer-import-alias': 'warn',
+		'nurodev/prefer-inferred-schema-type': 'error',
 		'nurodev/prefer-named-test-cases': 'error',
 		'nurodev/prefer-satisfies': 'warn',
 		'nurodev/prefer-test-context-expect': 'error',
