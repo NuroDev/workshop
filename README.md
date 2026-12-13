@@ -24,3 +24,7 @@ pnpm dev      # every dev task
 ## Workspaces
 
 Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Worker documents its own setup and secrets in its README.
+
+## Releasing
+
+`@nurodev/workspace` is the only published package. `pnpm release` runs [bumpp](https://github.com/antfu-collective/bumpp), which prompts for the next version, then commits, tags `v<version>`, and pushes. The tag triggers `.github/workflows/release.yml`, which publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers).

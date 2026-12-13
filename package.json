@@ -11,11 +11,13 @@
 		"format": "vp run repo:format",
 		"lint": "vp run repo:lint",
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
+		"release": "bumpp",
 		"test": "vp run repo:test",
 		"typecheck": "vp run -r task:typecheck"
 	},
 	"devDependencies": {
 		"@nurodev/workspace": "workspace:",
+		"bumpp": "catalog:tools",
 		"cf": "catalog:cloudflare",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
