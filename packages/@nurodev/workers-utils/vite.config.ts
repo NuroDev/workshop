@@ -1,6 +1,5 @@
-import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { coverage, task } from '@nurodev/workspace/vite-plus';
-import { defineConfig } from 'vite-plus';
+import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
 	pack: {
@@ -21,25 +20,19 @@ export default defineConfig({
 		},
 		format: 'esm',
 	},
-	plugins: [
-		cloudflareTest({
-			miniflare: {
-				compatibilityDate: '2026-10-01',
-				compatibilityFlags: [
-					// 'enable_nodejs_fs_module',
-					// 'enable_nodejs_http_modules',
-					// 'enable_nodejs_perf_hooks_module',
-					// 'enable_nodejs_process_v2',
-					// 'enable_nodejs_tty_module',
-					// 'enable_nodejs_v8_module',
-					// 'nodejs_compat',
-				],
-				queueProducers: {
-					MY_QUEUE: 'my-queue',
+	plugins: lazyPlugins(async () => {
+		const { cloudflareTest } = await import('@cloudflare/vitest-plugin');
+		return [
+			cloudflareTest({
+				miniflare: {
+					compatibilityDate: '2026-10-01',
+					queueProducers: {
+						MY_QUEUE: 'my-queue',
+					},
 				},
-			},
-		}),
-	],
+			}),
+		];
+	}),
 	run: {
 		tasks: {
 			'task:build': task.pack(),
