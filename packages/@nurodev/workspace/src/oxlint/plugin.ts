@@ -1,6 +1,7 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
+import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
@@ -16,6 +17,7 @@ export default definePlugin({
 	},
 	rules: {
 		'no-object-spread': noObjectSpread,
+		'no-throw': noThrow,
 		'prefer-arrow-property': preferArrowProperty,
 		'prefer-early-return': preferEarlyReturn,
 		'prefer-import-alias': preferImportAlias,
