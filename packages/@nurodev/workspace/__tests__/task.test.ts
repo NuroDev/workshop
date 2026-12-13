@@ -52,15 +52,23 @@ describe('task.dev and task.preview', () => {
 		{ definition: task.dev(), name: 'dev' },
 		{ definition: task.preview(), name: 'preview' },
 	])(
-		'$name runs uncached after workspace dependencies',
+		'$name runs uncached without building workspace dependencies',
 		({ definition, name }, { expect }) => {
 			expect(definition).toEqual({
 				cache: false,
 				command: `vp ${name}`,
-				dependsOn: [WORKSPACE_BUILDS],
 			});
 		},
 	);
+
+	it('passes dependencies through', ({ expect }) => {
+		expect(task.dev({ dependsOn: ['task:cf-typegen'] }).dependsOn).toEqual([
+			'task:cf-typegen',
+		]);
+		expect(task.preview({ dependsOn: ['task:build'] }).dependsOn).toEqual([
+			'task:build',
+		]);
+	});
 });
 
 describe('task.pack', () => {
@@ -103,11 +111,18 @@ describe('task.test', () => {
 });
 
 describe('task.typecheck', () => {
-	it('checks the default project after workspace dependencies', ({ expect }) => {
+	it('checks the default project without building workspace dependencies', ({
+		expect,
+	}) => {
 		expect(task.typecheck()).toEqual({
 			command: 'tsrs -b tsconfig.json --noEmit --fast',
-			dependsOn: [WORKSPACE_BUILDS],
 		});
+	});
+
+	it('passes dependencies through', ({ expect }) => {
+		expect(task.typecheck({ dependsOn: ['task:cf-typegen'] }).dependsOn).toEqual([
+			'task:cf-typegen',
+		]);
 	});
 
 	it('checks each listed project', ({ expect }) => {

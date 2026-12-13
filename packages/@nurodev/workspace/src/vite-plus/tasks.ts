@@ -92,17 +92,21 @@ export function deploy(options: DeployTaskOptions = {}): Task {
 }
 
 /**
- * Runs the `vp dev` server, after building workspace dependencies.
+ * Runs the `vp dev` server.
  *
  * @param options Extra dependencies
  * @returns The task definition
  */
 export function dev(options: TaskOptions = {}): Task {
-	return {
+	const task: Task = {
 		cache: false,
 		command: 'vp dev',
-		dependsOn: [...getWorkspaceBuilds(), ...(options.dependsOn ?? [])],
 	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
 }
 
 /**
@@ -128,17 +132,21 @@ export function pack(options: PackTaskOptions = {}): Task {
 }
 
 /**
- * Serves the production build with `vp preview`, after building workspace dependencies.
+ * Serves the production build with `vp preview`.
  *
  * @param options Extra dependencies
  * @returns The task definition
  */
 export function preview(options: TaskOptions = {}): Task {
-	return {
+	const task: Task = {
 		cache: false,
 		command: 'vp preview',
-		dependsOn: [...getWorkspaceBuilds(), ...(options.dependsOn ?? [])],
 	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
 }
 
 /**
@@ -165,7 +173,9 @@ export function test(options: TestTaskOptions = {}): Task {
 }
 
 /**
- * Typechecks with `tsrs -b --noEmit --fast`, after building workspace dependencies.
+ * Typechecks with `tsrs -b --noEmit --fast`.
+ *
+ * Workspace packages export TypeScript source, so no build has to run first.
  *
  * @param options Tsconfig projects and extra dependencies
  * @returns The task definition
@@ -173,10 +183,14 @@ export function test(options: TestTaskOptions = {}): Task {
 export function typecheck(options: TypecheckTaskOptions = {}): Task {
 	const projects = options.projects ?? ['tsconfig.json'];
 
-	return {
+	const task: Task = {
 		command: ['tsrs -b', ...projects, '--noEmit --fast'].join(' '),
-		dependsOn: [...getWorkspaceBuilds(), ...(options.dependsOn ?? [])],
 	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
 }
 
 /**
