@@ -246,7 +246,10 @@ describe('oxlint', () => {
 	});
 
 	it('warns on functions without an explicit return type', ({ expect }) => {
-		expect(oxlint.rules['typescript/explicit-function-return-type']).toBe('warn');
+		expect(oxlint.rules['typescript/explicit-function-return-type']).toEqual([
+			'warn',
+			{ allowExpressions: true },
+		]);
 	});
 
 	it('errors on deprecated APIs', ({ expect }) => {

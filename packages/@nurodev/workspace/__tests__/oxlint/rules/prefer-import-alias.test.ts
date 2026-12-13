@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterAll, it } from 'vite-plus/test';
 
@@ -8,22 +8,22 @@ import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
-const FIXTURE_ROOT = mkdtempSync(join(tmpdir(), 'oxlint-plugin-'));
-const ALIASED_PACKAGE = join(FIXTURE_ROOT, 'aliased');
-const NESTED_PACKAGE = join(ALIASED_PACKAGE, 'src', 'nested');
-const PLAIN_PACKAGE = join(FIXTURE_ROOT, 'plain');
+const FIXTURE_ROOT = pathToFileURL(`${mkdtempSync(`${tmpdir()}/oxlint-plugin-`)}/`);
+const ALIASED_PACKAGE = new URL('aliased/', FIXTURE_ROOT);
+const NESTED_PACKAGE = new URL('src/nested/', ALIASED_PACKAGE);
+const PLAIN_PACKAGE = new URL('plain/', FIXTURE_ROOT);
 
 type ImportTarget = string | { default: string };
 
 /**
  * Writes a `package.json` into a fixture directory, creating the directory first.
  *
- * @param directory Absolute directory of the fixture package
+ * @param directory Directory of the fixture package, with a trailing slash
  * @param imports The `imports` field of the manifest
  */
-function writeManifest(directory: string, imports: Record<string, ImportTarget>): void {
+function writeManifest(directory: URL, imports: Record<string, ImportTarget>): void {
 	mkdirSync(directory, { recursive: true });
-	writeFileSync(join(directory, 'package.json'), JSON.stringify({ imports }));
+	writeFileSync(new URL('package.json', directory), JSON.stringify({ imports }));
 }
 
 writeManifest(ALIASED_PACKAGE, {
@@ -43,8 +43,8 @@ afterAll(() => {
 	});
 });
 
-const sourceFile = join(ALIASED_PACKAGE, 'src', 'feature', 'index.ts');
-const testFile = join(ALIASED_PACKAGE, '__tests__', 'feature.test.ts');
+const sourceFile = fileURLToPath(new URL('src/feature/index.ts', ALIASED_PACKAGE));
+const testFile = fileURLToPath(new URL('__tests__/feature.test.ts', ALIASED_PACKAGE));
 
 it('is a warning in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/prefer-import-alias']).toBe('warn');
@@ -175,12 +175,12 @@ ruleTester.run('prefer-import-alias', preferImportAlias, {
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: join(PLAIN_PACKAGE, 'src', 'index.ts'),
+			filename: fileURLToPath(new URL('src/index.ts', PLAIN_PACKAGE)),
 			name: 'a relative import in a package with no aliases',
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: join(NESTED_PACKAGE, 'index.ts'),
+			filename: fileURLToPath(new URL('index.ts', NESTED_PACKAGE)),
 			name: 'a relative import in a nested package, which ignores the outer aliases',
 		},
 		{

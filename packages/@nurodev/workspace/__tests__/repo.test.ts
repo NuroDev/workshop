@@ -1,7 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { describe, it } from 'vite-plus/test';
 
@@ -9,7 +7,7 @@ import { coverage } from '#/vite-plus/index.ts';
 
 import rootConfig from '../../../../vite.config.ts';
 
-const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+const REPO_ROOT = new URL('../../../../', import.meta.url);
 const DEPENDENCY_FIELDS = [
 	'dependencies',
 	'devDependencies',
@@ -36,7 +34,7 @@ type Manifest = Partial<
  * @returns The file contents
  */
 function readRepoFile(path: string): string {
-	return readFileSync(join(REPO_ROOT, path), 'utf8');
+	return readFileSync(new URL(path, REPO_ROOT), 'utf8');
 }
 
 /**
@@ -79,10 +77,12 @@ const workingTreeFiles = execFileSync(
 	{ cwd: REPO_ROOT, encoding: 'utf8' },
 )
 	.split('\n')
-	.filter((file) => file !== '' && existsSync(join(REPO_ROOT, file)));
+	.filter((file) => file !== '' && existsSync(new URL(file, REPO_ROOT)));
 
 const manifests = workingTreeFiles.filter((file) => file.endsWith('package.json'));
-const workspaces = manifests.map((file) => dirname(file)).filter((dir) => dir !== '.');
+const workspaces = manifests
+	.filter((file) => file.includes('/'))
+	.map((file) => file.slice(0, file.lastIndexOf('/')));
 const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
 const testedWorkspaces = workspaces.filter((dir) =>
 	workingTreeFiles.some((file) => file.startsWith(`${dir}/__tests__/`)),
@@ -129,7 +129,7 @@ describe('tests', () => {
 		'%s holds coverage to the shared thresholds',
 		async (dir, { expect }) => {
 			const { default: config } = await import(
-				join(REPO_ROOT, dir, 'vite.config.ts')
+				new URL(`${dir}/vite.config.ts`, REPO_ROOT).href
 			);
 
 			expect(config.test.coverage).toBe(coverage);
@@ -313,7 +313,8 @@ describe('prose', () => {
 					const target = match.groups?.['target']?.split('#')[0] ?? '';
 					const isLocal = target !== '' && !/^[a-z]+:/u.test(target);
 
-					return isLocal && !existsSync(join(REPO_ROOT, dirname(file), target))
+					return isLocal &&
+						!existsSync(new URL(target, new URL(file, REPO_ROOT)))
 						? [`${file} -> ${target}`]
 						: [];
 				}),
