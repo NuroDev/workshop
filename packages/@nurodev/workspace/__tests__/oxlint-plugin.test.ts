@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it } from 'vite-plus/test';
 import plugin from '#/oxlint/plugin.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
+import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 RuleTester.describe = describe;
@@ -62,6 +63,10 @@ describe('nurodev plugin', () => {
 
 	it('errors on object spread', () => {
 		expect(oxlint.rules['nurodev/no-object-spread']).toBe('error');
+	});
+
+	it('warns on type assertions', () => {
+		expect(oxlint.rules['nurodev/prefer-satisfies']).toBe('warn');
 	});
 
 	it('warns on relative imports an alias covers', () => {
@@ -263,6 +268,89 @@ new RuleTester().run('prefer-import-alias', preferImportAlias, {
 			code: 'export const helper = 1;',
 			filename: sourceFile,
 			name: 'an export with no source',
+		},
+	],
+});
+
+new RuleTester().run('prefer-satisfies', preferSatisfies, {
+	invalid: [
+		{
+			code: "const config = { name: 'a' } as Config;",
+			errors: [{ messageId: 'preferSatisfies' }],
+			filename: 'config.ts',
+			name: 'an `as` assertion',
+		},
+		{
+			code: "const config = <Config>{ name: 'a' };",
+			errors: 1,
+			filename: 'config.ts',
+			name: 'an angle-bracket assertion',
+		},
+		{
+			code: 'const names = [] as Array<string>;',
+			errors: 1,
+			filename: 'names.ts',
+			name: 'an assertion to a generic type',
+		},
+		{
+			code: "const name = 'a' as string;",
+			errors: 1,
+			filename: 'name.ts',
+			name: 'an assertion to a keyword type',
+		},
+		{
+			code: "call({ name: 'a' } as Config);",
+			errors: 1,
+			filename: 'call.ts',
+			name: 'an assertion in an argument',
+		},
+		{
+			code: "const config = { name: 'a' } as const as Config;",
+			errors: 1,
+			filename: 'config.ts',
+			name: 'an assertion after `as const`',
+		},
+	],
+	valid: [
+		{
+			code: "const config = { name: 'a' } satisfies Config;",
+			filename: 'config.ts',
+			name: 'a `satisfies` expression',
+		},
+		{
+			code: "const config: Config = { name: 'a' };",
+			filename: 'config.ts',
+			name: 'a type annotation',
+		},
+		{
+			code: "const names = ['a', 'b'] as const;",
+			filename: 'names.ts',
+			name: 'an `as const` assertion',
+		},
+		{
+			code: "const names = <const>['a', 'b'];",
+			filename: 'names.ts',
+			name: 'an angle-bracket const assertion',
+		},
+		{
+			code: "const names = ['a', 'b'] as const satisfies Array<string>;",
+			filename: 'names.ts',
+			name: '`as const` followed by `satisfies`',
+		},
+		{
+			code: 'const manifest = JSON.parse(text) as unknown;',
+			filename: 'manifest.ts',
+			name: 'an assertion to `unknown`',
+		},
+		{
+			code: 'const value = input as any;',
+			filename: 'value.ts',
+			name: 'an assertion to `any`',
+		},
+		{
+			code: "import * as path from 'node:path';",
+			filename: 'path.ts',
+			name: 'a namespace import',
 		},
 	],
 });
