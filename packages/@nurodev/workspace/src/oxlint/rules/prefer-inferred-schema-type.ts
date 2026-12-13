@@ -1,7 +1,7 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/;
+const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
 
 /** Finds the identifier that a chain of calls and member accesses starts from. */
 function getChainRoot(call: ESTree.CallExpression): ESTree.Node {

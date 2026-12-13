@@ -5,7 +5,7 @@ import { describe, it } from 'vite-plus/test';
 
 import pkg from '../package.json' with { type: 'json' };
 
-const DIST_TARGET = /^\.\/dist\/(?<entry>.+)\.mjs$/;
+const DIST_TARGET = /^\.\/dist\/(?<entry>.+)\.mjs$/u;
 
 /**
  * Resolves a path relative to the package root into an absolute filesystem path.

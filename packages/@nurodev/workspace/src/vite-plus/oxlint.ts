@@ -2,6 +2,12 @@ import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 
 export const oxlint = {
+	categories: {
+		correctness: 'error',
+		nursery: 'error',
+		perf: 'warn',
+		suspicious: 'warn',
+	},
 	env: cloudflare.env,
 	extends: [cloudflare],
 	ignorePatterns: [...cloudflare.ignorePatterns],

@@ -16,14 +16,14 @@ const DEPENDENCY_FIELDS = [
 	'optionalDependencies',
 	'peerDependencies',
 ] as const satisfies Array<string>;
-const EM_DASH = /\u2014/;
-const MARKDOWN_LINK = /\]\((?<target>[^)\s]+)\)/g;
-const ACTION_USES = /^\s*(?:- )?uses: (?<action>\S+)(?<comment>.*)$/;
-const PINNED_ACTION = /^[^@\s]+@[0-9a-f]{40}$/;
-const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/;
-const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/;
-const TODO_FORMAT = /TODO\(@[\w-]+\):? /;
-const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/;
+const EM_DASH = /\u2014/u;
+const MARKDOWN_LINK = /\]\((?<target>[^)\s]+)\)/gu;
+const ACTION_USES = /^\s*(?:- )?uses: (?<action>\S+)(?<comment>.*)$/u;
+const PINNED_ACTION = /^[^@\s]+@[0-9a-f]{40}$/u;
+const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/u;
+const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/u;
+const TODO_FORMAT = /TODO\(@[\w-]+\):? /u;
+const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/u;
 
 type Manifest = Partial<
 	Record<(typeof DEPENDENCY_FIELDS)[number] | 'scripts', Record<string, string>>
@@ -97,7 +97,7 @@ describe('dependencies', () => {
 		const pinned = DEPENDENCY_FIELDS.flatMap((field) =>
 			Object.entries(manifest[field] ?? {}),
 		).flatMap(([name, spec]) =>
-			/^(catalog|workspace):/.test(spec) ? [] : [`${name}@${spec}`],
+			/^(catalog|workspace):/u.test(spec) ? [] : [`${name}@${spec}`],
 		);
 
 		expect(pinned, 'move these versions into a pnpm-workspace.yaml catalog').toEqual(
@@ -107,19 +107,19 @@ describe('dependencies', () => {
 
 	it('keeps supply-chain hardening on', ({ expect }) => {
 		const settings = readRepoFile('pnpm-workspace.yaml');
-		const releaseAge = /^minimumReleaseAge: (?<minutes>\d+)/m.exec(settings);
+		const releaseAge = /^minimumReleaseAge: (?<minutes>\d+)/mu.exec(settings);
 
 		expect(Number(releaseAge?.groups?.['minutes'])).toBeGreaterThanOrEqual(1440);
-		expect(settings).toMatch(/^blockExoticSubdeps: true$/m);
-		expect(settings).toMatch(/^dangerouslyAllowAllBuilds: false$/m);
-		expect(settings).toMatch(/^strictDepBuilds: true$/m);
+		expect(settings).toMatch(/^blockExoticSubdeps: true$/mu);
+		expect(settings).toMatch(/^dangerouslyAllowAllBuilds: false$/mu);
+		expect(settings).toMatch(/^strictDepBuilds: true$/mu);
 	});
 });
 
 describe('tests', () => {
 	it('live in a `__tests__` folder', ({ expect }) => {
 		const misplaced = workingTreeFiles.filter(
-			(file) => /\.test\.[cm]?[jt]sx?$/.test(file) && !file.includes('__tests__/'),
+			(file) => /\.test\.[cm]?[jt]sx?$/u.test(file) && !file.includes('__tests__/'),
 		);
 
 		expect(misplaced).toEqual([]);
@@ -178,7 +178,7 @@ describe('workspaces', () => {
 	);
 
 	it('dry-runs a deploy of every Worker in CI', ({ expect }) => {
-		const matrix = /^\s+worker: \[(?<workers>.*)\]$/m.exec(
+		const matrix = /^\s+worker: \[(?<workers>.*)\]$/mu.exec(
 			readRepoFile('.github/workflows/ci.yml'),
 		);
 		const deployed = matrix?.groups?.['workers']
@@ -213,14 +213,17 @@ describe('workspaces', () => {
 describe('workflows', () => {
 	it('pins every action to a commit SHA with a version comment', ({ expect }) => {
 		const workflows = workingTreeFiles.filter((file) =>
-			/^\.github\/workflows\/.+\.ya?ml$/.test(file),
+			/^\.github\/workflows\/.+\.ya?ml$/u.test(file),
 		);
 		const unpinned = workflows.flatMap((file) =>
 			readRepoFile(file)
 				.split('\n')
 				.flatMap((line, index) => {
 					const uses = ACTION_USES.exec(line)?.groups;
-					if (uses === undefined || uses['action']?.startsWith('./')) {
+					if (uses === undefined) {
+						return [];
+					}
+					if (uses['action']?.startsWith('./') === true) {
 						return [];
 					}
 
@@ -272,14 +275,14 @@ describe('commit messages', () => {
 		const workflow = readRepoFile('.github/workflows/semantic-prefix.yml');
 
 		expect(workflow).toContain('types: [edited, opened, reopened, synchronize]');
-		expect(workflow.match(/sh \.vite-hooks\/commit-msg/g)).toHaveLength(2);
+		expect(workflow.match(/sh \.vite-hooks\/commit-msg/gu)).toHaveLength(2);
 	});
 });
 
 describe('comments', () => {
 	it('attributes every TODO as TODO(@github-username)', ({ expect }) => {
 		const sources = workingTreeFiles.filter((file) =>
-			/\.(ts|tsx|js|mjs|json|jsonc|ya?ml)$/.test(file),
+			/\.(ts|tsx|js|mjs|json|jsonc|ya?ml)$/u.test(file),
 		);
 		const unattributed = sources.flatMap((file) =>
 			readRepoFile(file)
@@ -296,7 +299,7 @@ describe('comments', () => {
 describe('prose', () => {
 	it('has no em dashes in docs or source', ({ expect }) => {
 		const offenders = workingTreeFiles
-			.filter((file) => /\.(md|ts|tsx|js|mjs|json|jsonc)$/.test(file))
+			.filter((file) => /\.(md|ts|tsx|js|mjs|json|jsonc)$/u.test(file))
 			.filter((file) => EM_DASH.test(readRepoFile(file)));
 
 		expect(offenders, 'use a comma or a separate sentence').toEqual([]);
@@ -308,7 +311,7 @@ describe('prose', () => {
 			.flatMap((file) =>
 				[...readRepoFile(file).matchAll(MARKDOWN_LINK)].flatMap((match) => {
 					const target = match.groups?.['target']?.split('#')[0] ?? '';
-					const isLocal = target !== '' && !/^[a-z]+:/.test(target);
+					const isLocal = target !== '' && !/^[a-z]+:/u.test(target);
 
 					return isLocal && !existsSync(join(REPO_ROOT, dirname(file), target))
 						? [`${file} -> ${target}`]
