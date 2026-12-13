@@ -2,7 +2,7 @@
 
 This repository enforces a convention with a check, not with a paragraph. A check fails in front of the person or agent who broke the convention, at the moment they broke it. A paragraph depends on someone reading it first.
 
-`pnpm check` and `pnpm test` run every check below.
+`pnpm check` and `pnpm test` run every check below. The commit message check also runs in a Git hook and in CI, where the real messages are.
 
 ## Where each check lives
 
@@ -13,6 +13,7 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 | Shape of code that no built-in rule covers                     | Custom lint rule                     | [`src/oxlint/rules`](../packages/@nurodev/workspace/src/oxlint/rules)     |
 | Types                                                          | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
 | Structure of the repository: files, manifests, workflows, docs | Repository test                      | [`repo.test.ts`](../packages/@nurodev/workspace/__tests__/repo.test.ts)   |
+| Subject of a commit message or a pull request title            | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
 | An invariant of one Worker                                     | Test in that Worker                  | [`worker.test.ts`](../workers/pds/__tests__/worker.test.ts)               |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
@@ -44,5 +45,4 @@ These conventions still depend on the author. Each is a candidate for a guardrai
 
 - A function that catches an error or awaits a promise that can reject returns a `Result` from `better-result`. A check already forbids `throw`.
 - A schema is the source of truth, and types derive from it. A check already covers a type that shares a file and a name with its schema.
-- A commit message and a pull request title start with a semantic prefix, such as `feat:` or `fix(pds):`.
 - Test coverage stays at or above 80%.
