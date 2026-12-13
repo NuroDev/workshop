@@ -6,7 +6,7 @@ import type { ESTree } from 'vite-plus/lint/plugins';
  *
  * `as const` narrows instead of checking, and `as unknown` or `as any` erase the type.
  */
-function isExempt(type: ESTree.TSType): boolean {
+function isUnreplaceableBySatisfies(type: ESTree.TSType): boolean {
 	if (type.type === 'TSUnknownKeyword' || type.type === 'TSAnyKeyword') {
 		return true;
 	}
@@ -21,7 +21,7 @@ function isExempt(type: ESTree.TSType): boolean {
 export const preferSatisfies = defineRule({
 	create(context) {
 		function check(node: ESTree.TSAsExpression | ESTree.TSTypeAssertion): void {
-			if (!isExempt(node.typeAnnotation)) {
+			if (!isUnreplaceableBySatisfies(node.typeAnnotation)) {
 				context.report({
 					messageId: 'preferSatisfies',
 					node,

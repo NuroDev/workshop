@@ -17,11 +17,7 @@
 		"skipLibCheck": true,
 		"strict": true,
 		"target": "ESNext",
-		"types": [
-			// TODO(@nurodev): Add a reasoning for needing this
-			"node"
-		]
+		"types": ["node"]
 	},
-	// Loads `@total-typescript/ts-reset` from this package, so consumers don't need it installed
 	"files": ["./ts-reset.d.ts"]
 }

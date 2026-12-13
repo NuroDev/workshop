@@ -21,15 +21,16 @@ async function formatWithPreset(
 }
 
 /**
- * Builds a single-line call statement whose width is controlled by its second argument.
+ * Builds a single-line call statement of an exact width.
  *
- * A length of 23 fills the print width exactly, each extra character adds one column.
- *
- * @param secondArgumentLength Number of characters in the second string argument
+ * @param width Number of columns the statement fills
  * @returns The statement, terminated with a newline
  */
-function createCallStatement(secondArgumentLength: number): string {
-	return `const value = call('${'x'.repeat(40)}', '${'y'.repeat(secondArgumentLength)}');\n`;
+function createCallStatement(width: number): string {
+	const prefix = `const value = call('${'x'.repeat(40)}', '`;
+	const suffix = `');`;
+	const fill = 'y'.repeat(width - prefix.length - suffix.length);
+	return `${prefix}${fill}${suffix}\n`;
 }
 
 describe('oxfmt', () => {
@@ -73,7 +74,7 @@ describe('oxfmt', () => {
 	});
 
 	it('keeps a line that exactly fills the print width', async () => {
-		const source = createCallStatement(23);
+		const source = createCallStatement(PRINT_WIDTH);
 		expect(source.trimEnd()).toHaveLength(PRINT_WIDTH);
 
 		const result = await formatWithPreset('width.ts', source);
@@ -81,7 +82,7 @@ describe('oxfmt', () => {
 	});
 
 	it('breaks a line that is one column over the print width', async () => {
-		const source = createCallStatement(24);
+		const source = createCallStatement(PRINT_WIDTH + 1);
 		expect(source.trimEnd()).toHaveLength(PRINT_WIDTH + 1);
 
 		const result = await formatWithPreset('width.ts', source);
