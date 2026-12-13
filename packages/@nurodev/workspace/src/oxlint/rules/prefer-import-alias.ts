@@ -99,7 +99,7 @@ export function getImportAlias(specifier: string, filename: string): string | un
 }
 
 export const preferImportAlias = defineRule({
-	create(context) {
+	create: (context) => {
 		function check(source: ESTree.Expression | null): void {
 			if (source?.type !== 'Literal' || typeof source.value !== 'string') {
 				return;

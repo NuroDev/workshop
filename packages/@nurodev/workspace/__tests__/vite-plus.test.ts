@@ -1,6 +1,6 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { format } from 'vite-plus/fmt';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, it } from 'vite-plus/test';
 
 import { oxfmt, oxlint } from '#/vite-plus/index.ts';
 
@@ -34,7 +34,7 @@ function createCallStatement(width: number): string {
 }
 
 describe('oxfmt', () => {
-	it('formats TypeScript to the house style', async () => {
+	it('formats TypeScript to the house style', async ({ expect }) => {
 		const source = [
 			'export function getUser(id: string) {',
 			'  const user = {id, name: "Ben", tags: ["a", "b"]}',
@@ -57,7 +57,9 @@ describe('oxfmt', () => {
 		);
 	});
 
-	it('adds trailing commas when a structure breaks across lines', async () => {
+	it('adds trailing commas when a structure breaks across lines', async ({
+		expect,
+	}) => {
 		const source = `export const config = {alpha: "${'a'.repeat(30)}", beta: "${'b'.repeat(30)}", gamma: 1}\n`;
 		const result = await formatWithPreset('config.ts', source);
 
@@ -73,7 +75,7 @@ describe('oxfmt', () => {
 		);
 	});
 
-	it('keeps a line that exactly fills the print width', async () => {
+	it('keeps a line that exactly fills the print width', async ({ expect }) => {
 		const source = createCallStatement(PRINT_WIDTH);
 		expect(source.trimEnd()).toHaveLength(PRINT_WIDTH);
 
@@ -81,7 +83,7 @@ describe('oxfmt', () => {
 		expect(result.code).toBe(source);
 	});
 
-	it('breaks a line that is one column over the print width', async () => {
+	it('breaks a line that is one column over the print width', async ({ expect }) => {
 		const source = createCallStatement(PRINT_WIDTH + 1);
 		expect(source.trimEnd()).toHaveLength(PRINT_WIDTH + 1);
 
@@ -97,14 +99,14 @@ describe('oxfmt', () => {
 		);
 	});
 
-	it('sorts imports', async () => {
+	it('sorts imports', async ({ expect }) => {
 		const source = "import { z } from 'zod';\nimport { a } from 'a';\n";
 		const result = await formatWithPreset('imports.ts', source);
 
 		expect(result.code).toBe("import { a } from 'a';\nimport { z } from 'zod';\n");
 	});
 
-	it('normalises CRLF line endings to LF', async () => {
+	it('normalises CRLF line endings to LF', async ({ expect }) => {
 		const result = await formatWithPreset(
 			'endings.ts',
 			'const a = 1;\r\nconst b = 2;\r\n',
@@ -113,7 +115,9 @@ describe('oxfmt', () => {
 		expect(result.code).toBe('const a = 1;\nconst b = 2;\n');
 	});
 
-	it('puts each JSX attribute on its own line with single quotes', async () => {
+	it('puts each JSX attribute on its own line with single quotes', async ({
+		expect,
+	}) => {
 		const source = `export const App = () => <a href="/x" className="link" target="_blank">hi</a>\n`;
 		const result = await formatWithPreset('app.tsx', source);
 
@@ -132,9 +136,9 @@ describe('oxfmt', () => {
 		);
 	});
 
-	it.each(['clsx', 'cn', 'cva'])(
+	it.for(['clsx', 'cn', 'cva'])(
 		'sorts Tailwind classes inside %s()',
-		async (helper) => {
+		async (helper, { expect }) => {
 			const source = `export const A = () => <div className={${helper}('p-4 flex mt-2')} />;\n`;
 			const result = await formatWithPreset('classes.tsx', source);
 
@@ -144,14 +148,14 @@ describe('oxfmt', () => {
 		},
 	);
 
-	it('leaves Tailwind classes alone inside an unlisted helper', async () => {
+	it('leaves Tailwind classes alone inside an unlisted helper', async ({ expect }) => {
 		const source = `export const A = () => <div className={join('p-4 flex mt-2')} />;\n`;
 		const result = await formatWithPreset('classes.tsx', source);
 
 		expect(result.code).toBe(source);
 	});
 
-	it('normalises JSDoc comments', async () => {
+	it('normalises JSDoc comments', async ({ expect }) => {
 		const source = [
 			'/**',
 			' * Gets a user.',
@@ -181,7 +185,7 @@ describe('oxfmt', () => {
 		);
 	});
 
-	it('is idempotent', async () => {
+	it('is idempotent', async ({ expect }) => {
 		const source = [
 			'import {z} from "zod"',
 			'import {a} from "a"',
@@ -197,12 +201,12 @@ describe('oxfmt', () => {
 		expect(second.code).toBe(first.code);
 	});
 
-	it('returns an empty file unchanged', async () => {
+	it('returns an empty file unchanged', async ({ expect }) => {
 		const result = await formatWithPreset('empty.ts', '');
 		expect(result).toEqual({ code: '', errors: [] });
 	});
 
-	it('reports a syntax error and leaves the source untouched', async () => {
+	it('reports a syntax error and leaves the source untouched', async ({ expect }) => {
 		const source = 'const = ;';
 		const result = await formatWithPreset('broken.ts', source);
 
@@ -211,39 +215,45 @@ describe('oxfmt', () => {
 		expect(result.errors[0]?.message).toBe('Unexpected token');
 	});
 
-	it('reports an unsupported file type and leaves the source untouched', async () => {
+	it('reports an unsupported file type and leaves the source untouched', async ({
+		expect,
+	}) => {
 		const result = await formatWithPreset('notes.unknown', 'x');
 
 		expect(result.code).toBe('x');
 		expect(result.errors[0]?.message).toBe('Unsupported file type: notes.unknown');
 	});
 
-	it.each(['pnpm-lock.yaml', 'skills-lock.json'])(
+	it.for(['pnpm-lock.yaml', 'skills-lock.json'])(
 		'ignores the generated %s',
-		(fileName) => {
+		(fileName, { expect }) => {
 			expect(oxfmt.ignorePatterns).toContain(fileName);
 		},
 	);
 });
 
 describe('oxlint', () => {
-	it('uses the Cloudflare environment', () => {
+	it('uses the Cloudflare environment', ({ expect }) => {
 		expect(oxlint.env).toEqual(cloudflare.env);
 	});
 
-	it('uses the Cloudflare ignore patterns', () => {
+	it('uses the Cloudflare ignore patterns', ({ expect }) => {
 		expect(oxlint.ignorePatterns).toEqual(cloudflare.ignorePatterns);
 	});
 
-	it('extends the Cloudflare config', () => {
+	it('extends the Cloudflare config', ({ expect }) => {
 		expect(oxlint.extends).toEqual([cloudflare]);
 	});
 
-	it('warns on functions without an explicit return type', () => {
+	it('warns on functions without an explicit return type', ({ expect }) => {
 		expect(oxlint.rules['typescript/explicit-function-return-type']).toBe('warn');
 	});
 
-	it('errors on upstream imports that Vite+ wraps', () => {
+	it('errors on deprecated APIs', ({ expect }) => {
+		expect(oxlint.rules['typescript/no-deprecated']).toBe('error');
+	});
+
+	it('errors on upstream imports that Vite+ wraps', ({ expect }) => {
 		expect(oxlint.jsPlugins).toContainEqual({
 			name: 'vite-plus',
 			specifier: 'vite-plus/oxlint-plugin',
@@ -251,22 +261,26 @@ describe('oxlint', () => {
 		expect(oxlint.rules['vite-plus/prefer-vite-plus-imports']).toBe('error');
 	});
 
-	it('allows the namespace import of a Worker entrypoint in the cf config', () => {
+	it('allows the namespace import of a Worker entrypoint in the cf config', ({
+		expect,
+	}) => {
 		expect(oxlint.overrides).toContainEqual({
 			files: ['**/cloudflare.config.ts'],
 			rules: { 'import/no-namespace': 'off' },
 		});
 	});
 
-	it('lints and typechecks with type information', () => {
+	it('lints and typechecks with type information', ({ expect }) => {
 		expect(oxlint.options).toMatchObject({ typeAware: true, typeCheck: true });
 	});
 
-	it('fails the check on warnings', () => {
+	it('fails the check on warnings', ({ expect }) => {
 		expect(oxlint.options.denyWarnings).toBe(true);
 	});
 
-	it('does not share its ignore patterns array with the Cloudflare config', () => {
+	it('does not share its ignore patterns array with the Cloudflare config', ({
+		expect,
+	}) => {
 		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
 	});
 });

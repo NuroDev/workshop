@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, it } from 'vite-plus/test';
 
 import rootConfig from '../../../../vite.config.ts';
 
@@ -72,7 +72,7 @@ const testedWorkspaces = workspaces.filter((dir) =>
 );
 
 describe('dependencies', () => {
-	it.each(manifests)('%s takes every version from a catalog', (file) => {
+	it.for(manifests)('%s takes every version from a catalog', (file, { expect }) => {
 		const manifest = readManifest(file);
 		const pinned = DEPENDENCY_FIELDS.flatMap((field) =>
 			Object.entries(manifest[field] ?? {}),
@@ -85,7 +85,7 @@ describe('dependencies', () => {
 		);
 	});
 
-	it('keeps supply-chain hardening on', () => {
+	it('keeps supply-chain hardening on', ({ expect }) => {
 		const settings = readRepoFile('pnpm-workspace.yaml');
 		const releaseAge = /^minimumReleaseAge: (?<minutes>\d+)/m.exec(settings);
 
@@ -97,7 +97,7 @@ describe('dependencies', () => {
 });
 
 describe('tests', () => {
-	it('live in a `__tests__` folder', () => {
+	it('live in a `__tests__` folder', ({ expect }) => {
 		const misplaced = workingTreeFiles.filter(
 			(file) => /\.test\.[cm]?[jt]sx?$/.test(file) && !file.includes('__tests__/'),
 		);
@@ -105,13 +105,13 @@ describe('tests', () => {
 		expect(misplaced).toEqual([]);
 	});
 
-	it.each(testedWorkspaces)('%s is a root test project', (dir) => {
+	it.for(testedWorkspaces)('%s is a root test project', (dir, { expect }) => {
 		expect(rootConfig.test?.projects).toContain(dir);
 	});
 
-	it.each(testedWorkspaces)(
+	it.for(testedWorkspaces)(
 		'%s typechecks its tests and defines `task:test`',
-		(dir) => {
+		(dir, { expect }) => {
 			const config = readRepoFile(`${dir}/vite.config.ts`);
 
 			expect(workingTreeFiles).toContain(`${dir}/__tests__/tsconfig.json`);
@@ -122,18 +122,24 @@ describe('tests', () => {
 });
 
 describe('workspaces', () => {
-	it.each(workspaces)('%s defines the tasks the root scripts fan out to', (dir) => {
-		const config = readRepoFile(`${dir}/vite.config.ts`);
+	it.for(workspaces)(
+		'%s defines the tasks the root scripts fan out to',
+		(dir, { expect }) => {
+			const config = readRepoFile(`${dir}/vite.config.ts`);
 
-		expect(config).toContain("'task:build'");
-		expect(config).toContain("'task:typecheck'");
-	});
+			expect(config).toContain("'task:build'");
+			expect(config).toContain("'task:typecheck'");
+		},
+	);
 
-	it.each(workers)('%s is configured through `cloudflare.config.ts`', (dir) => {
-		expect(workingTreeFiles).toContain(`${dir}/cloudflare.config.ts`);
-	});
+	it.for(workers)(
+		'%s is configured through `cloudflare.config.ts`',
+		(dir, { expect }) => {
+			expect(workingTreeFiles).toContain(`${dir}/cloudflare.config.ts`);
+		},
+	);
 
-	it('dry-runs a deploy of every Worker in CI', () => {
+	it('dry-runs a deploy of every Worker in CI', ({ expect }) => {
 		const matrix = /^\s+worker: \[(?<workers>.*)\]$/m.exec(
 			readRepoFile('.github/workflows/ci.yml'),
 		);
@@ -146,25 +152,28 @@ describe('workspaces', () => {
 		);
 	});
 
-	it.each(workers)('%s has root build, deploy and preview scripts', (dir) => {
-		const name = dir.replace('workers/', '');
+	it.for(workers)(
+		'%s has root build, deploy and preview scripts',
+		(dir, { expect }) => {
+			const name = dir.replace('workers/', '');
 
-		expect(Object.keys(readManifest('package.json').scripts ?? {})).toEqual(
-			expect.arrayContaining([
-				`build:${name}`,
-				`deploy:${name}`,
-				`preview:${name}`,
-			]),
-		);
-	});
+			expect(Object.keys(readManifest('package.json').scripts ?? {})).toEqual(
+				expect.arrayContaining([
+					`build:${name}`,
+					`deploy:${name}`,
+					`preview:${name}`,
+				]),
+			);
+		},
+	);
 
-	it('has no Wrangler config', () => {
+	it('has no Wrangler config', ({ expect }) => {
 		expect(workingTreeFiles.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
 	});
 });
 
 describe('workflows', () => {
-	it('pins every action to a commit SHA with a version comment', () => {
+	it('pins every action to a commit SHA with a version comment', ({ expect }) => {
 		const workflows = workingTreeFiles.filter((file) =>
 			/^\.github\/workflows\/.+\.ya?ml$/.test(file),
 		);
@@ -192,7 +201,7 @@ describe('workflows', () => {
 });
 
 describe('comments', () => {
-	it('attributes every TODO as TODO(@github-username)', () => {
+	it('attributes every TODO as TODO(@github-username)', ({ expect }) => {
 		const sources = workingTreeFiles.filter((file) =>
 			/\.(ts|tsx|js|mjs|json|jsonc|ya?ml)$/.test(file),
 		);
@@ -209,7 +218,7 @@ describe('comments', () => {
 });
 
 describe('prose', () => {
-	it('has no em dashes in docs or source', () => {
+	it('has no em dashes in docs or source', ({ expect }) => {
 		const offenders = workingTreeFiles
 			.filter((file) => /\.(md|ts|tsx|js|mjs|json|jsonc)$/.test(file))
 			.filter((file) => EM_DASH.test(readRepoFile(file)));
@@ -217,7 +226,7 @@ describe('prose', () => {
 		expect(offenders, 'use a comma or a separate sentence').toEqual([]);
 	});
 
-	it('only links to files that exist', () => {
+	it('only links to files that exist', ({ expect }) => {
 		const broken = workingTreeFiles
 			.filter((file) => file.endsWith('.md'))
 			.flatMap((file) =>

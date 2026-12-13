@@ -1,10 +1,10 @@
-import { expect, it } from 'vite-plus/test';
+import { it } from 'vite-plus/test';
 
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
-it('is a warning in the shared preset', () => {
+it('is a warning in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/prefer-satisfies']).toBe('warn');
 });
 

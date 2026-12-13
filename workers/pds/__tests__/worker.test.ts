@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, it } from 'vite-plus/test';
 
 import envExample from '../.env.example?raw';
 import config from '../cloudflare.config.ts?raw';
@@ -10,7 +10,9 @@ const sources = import.meta.glob<string>('../src/**', {
 });
 
 describe('entrypoint', () => {
-	it('is only a re-export of `@getcirrus/pds`, which owns routing, storage and identity', () => {
+	it('is only a re-export of `@getcirrus/pds`, which owns routing, storage and identity', ({
+		expect,
+	}) => {
 		expect(Object.keys(sources)).toEqual(['../src/index.ts']);
 		expect(sources['../src/index.ts']?.trim()).toBe(
 			"export { default, AccountDurableObject } from '@getcirrus/pds';",
@@ -19,11 +21,13 @@ describe('entrypoint', () => {
 });
 
 describe('cloudflare.config.ts', () => {
-	it('never moves `DATA_LOCATION`, which pins where the live account data is stored', () => {
+	it('never moves `DATA_LOCATION`, which pins where the live account data is stored', ({
+		expect,
+	}) => {
 		expect(config).toContain("DATA_LOCATION: bindings.text('eu')");
 	});
 
-	it('lists every secret binding in `.env.example`, without a value', () => {
+	it('lists every secret binding in `.env.example`, without a value', ({ expect }) => {
 		const secrets = [...config.matchAll(/(?<name>\w+): bindings\.secret\(\)/g)].map(
 			(match) => match.groups?.['name'],
 		);
