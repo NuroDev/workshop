@@ -234,6 +234,24 @@ describe('oxlint', () => {
 		expect(oxlint.ignorePatterns).toEqual(cloudflare.ignorePatterns);
 	});
 
+	it('carries the Cloudflare rules', () => {
+		expect(oxlint.rules).toEqual(cloudflare.rules);
+		expect(oxlint.overrides).toEqual(
+			expect.arrayContaining(cloudflare.overrides ?? []),
+		);
+	});
+
+	it('allows the namespace import of a Worker entrypoint in the cf config', () => {
+		expect(oxlint.overrides).toContainEqual({
+			files: ['**/cloudflare.config.ts'],
+			rules: { 'import/no-namespace': 'off' },
+		});
+	});
+
+	it('lints and typechecks with type information', () => {
+		expect(oxlint.options).toMatchObject({ typeAware: true, typeCheck: true });
+	});
+
 	it('does not share its ignore patterns array with the Cloudflare config', () => {
 		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
 	});

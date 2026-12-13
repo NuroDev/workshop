@@ -23,7 +23,7 @@
 		"@nurodev/workspace": "workspace:",
 		"@types/node": "catalog:tools",
 		"cf": "catalog:cloudflare",
-		"typescript": "catalog:tools",
+		"tsrs": "catalog:tools",
 		"vite": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	}

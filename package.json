@@ -17,6 +17,7 @@
 	"devDependencies": {
 		"@nurodev/workspace": "workspace:",
 		"cf": "catalog:cloudflare",
+		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	},
 	"engines": {

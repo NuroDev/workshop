@@ -38,7 +38,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "catalog:tools",
-		"typescript": "catalog:tools",
+		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	}
 }
