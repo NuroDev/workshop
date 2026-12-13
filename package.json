@@ -17,6 +17,7 @@
 	},
 	"devDependencies": {
 		"@nurodev/workspace": "workspace:",
+		"@types/node": "catalog:tools",
 		"bumpp": "catalog:tools",
 		"cf": "catalog:cloudflare",
 		"tsrs": "catalog:tools",

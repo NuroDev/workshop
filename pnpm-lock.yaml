@@ -53,6 +53,9 @@ importers:
       '@nurodev/workspace':
         specifier: 'workspace:'
         version: link:packages/@nurodev/workspace
+      '@types/node':
+        specifier: catalog:tools
+        version: 26.6.12
       bumpp:
         specifier: catalog:tools
         version: 12.3.0
