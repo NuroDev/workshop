@@ -162,5 +162,10 @@ ruleTester.run('require-jsdoc', requireJsdoc, {
 			filename: 'config.ts',
 			name: 'a default-exported call',
 		},
+		{
+			code: 'export let handler;',
+			filename: 'user.ts',
+			name: 'an exported variable with no initializer',
+		},
 	],
 });

@@ -95,5 +95,10 @@ ruleTester.run('prefer-inferred-schema-type', preferInferredSchemaType, {
 			filename: 'user.ts',
 			name: 'a value that is not a call',
 		},
+		{
+			code: "import { create } from 'other';\nconst UserSchema = create({});\ntype User = { name: string };",
+			filename: 'user.ts',
+			name: 'a schema-like value from another module',
+		},
 	],
 });

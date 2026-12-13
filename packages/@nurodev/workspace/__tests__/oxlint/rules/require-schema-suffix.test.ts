@@ -94,5 +94,15 @@ ruleTester.run('require-schema-suffix', requireSchemaSuffix, {
 			filename: 'user.ts',
 			name: 'a value that no schema library built',
 		},
+		{
+			code: "import { object } from 'other';\nconst user = object({});",
+			filename: 'user.ts',
+			name: 'a call to an import from another module',
+		},
+		{
+			code: "import { z } from 'zod';\nconst limit = 10;\nconst { shape } = z.object({});",
+			filename: 'user.ts',
+			name: 'a value that is not a call, and a destructured name',
+		},
 	],
 });

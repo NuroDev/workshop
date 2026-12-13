@@ -46,6 +46,12 @@ ruleTester.run('prefer-named-test-cases', preferNamedTestCases, {
 			filename: 'a.test.ts',
 			name: 'inline tuples behind a modifier',
 		},
+		{
+			code: "it.for(cases)('%s', function ([input]) {});",
+			errors: 1,
+			filename: 'a.test.ts',
+			name: 'a destructured tuple in a function expression',
+		},
 	],
 	valid: [
 		{
@@ -72,6 +78,16 @@ ruleTester.run('prefer-named-test-cases', preferNamedTestCases, {
 			code: 'for (const [key, value] of [[1, 2]]) {}\nlist.each([[1, 2]])(([a]) => {});',
 			filename: 'a.ts',
 			name: 'tuples outside a test table',
+		},
+		{
+			code: "it.for([{ input: 1 }])('$input', handler);",
+			filename: 'a.test.ts',
+			name: 'a table with a callback defined elsewhere',
+		},
+		{
+			code: "suite.create(options)('adds', ([input]) => {});",
+			filename: 'a.test.ts',
+			name: 'a call returned by a method that is not a table',
 		},
 	],
 });

@@ -122,6 +122,23 @@ describe('getImageMetadata', () => {
 		});
 	});
 
+	it('returns the fallback for a WebP chunk it does not read', async ({ expect }) => {
+		const buffer = new ArrayBuffer(32);
+		const view = new DataView(buffer);
+		view.setUint32(0, 0x52494646);
+		view.setUint32(8, 0x57454250);
+		// `VP8X`
+		view.setUint32(12, 0x56503858);
+		server.use(http.get(URL_PATTERN, () => HttpResponse.arrayBuffer(buffer)));
+
+		const result = await getImageMetadata('https://example.com/image.webp');
+		expect(result).toEqual({
+			height: 640,
+			mimeType: 'image/jpeg',
+			width: 640,
+		});
+	});
+
 	it('returns the fallback for a truncated image', async ({ expect }) => {
 		const buffer = new ArrayBuffer(4);
 		new DataView(buffer).setUint32(0, 0x89504e47);
