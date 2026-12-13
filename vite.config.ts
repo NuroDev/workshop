@@ -36,7 +36,7 @@ export default defineConfig({
 	test: {
 		// Keep forked workers below Node's shared output-stream listener limit.
 		maxWorkers: availableParallelism(),
-		projects: ['packages/@nurodev/workspace'],
+		projects: ['packages/@nurodev/workspace', 'workers/pds'],
 		silent: 'passed-only',
 	},
 });

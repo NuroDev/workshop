@@ -197,10 +197,17 @@ dig TXT _atproto.alice.example.com
 │   └── index.ts          # Worker entry point (re-exports PDS)
 ├── cloudflare.config.ts  # Cloudflare Worker configuration
 ├── vite.config.ts        # Vite+ tasks and the Cloudflare Vite plugin
-├── .dev.vars             # Local secrets (not committed)
+├── .env                  # Local secrets (not committed)
 ├── .env.example          # Names of the local secrets
 └── package.json
 ```
+
+## Cloudflare build watch paths
+
+These are dashboard settings, so nothing in the repo checks them. Update them when the Worker's workspace dependencies change.
+
+- Include (repository-relative): `workers/pds/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `vite.config.ts`, `tsconfig.json`
+- Exclude: none
 
 ## Troubleshooting
 

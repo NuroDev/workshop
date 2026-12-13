@@ -23,6 +23,7 @@ export default defineConfig((ctx) => ({
 			BLOBS: bindings.r2({
 				name: ctx.isPreview ? 'pds-preview-blobs' : 'pds-blobs',
 			}),
+			// Pins Durable Object placement. Changing it after go-live strands the account data.
 			DATA_LOCATION: bindings.text('eu'),
 			DID: bindings.text('did:plc:qrn3aabiuek2nu2nb4nxtorp'),
 			EMAIL: bindings.text('ben@nuro.dev'),

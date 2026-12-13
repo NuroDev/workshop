@@ -9,10 +9,19 @@ catalogs:
     '@cloudflare/vite-plugin':
       specifier: ^2.0.3
       version: 2.0.3
+    '@cloudflare/vitest-plugin':
+      specifier: ^1.11.3
+      version: 1.11.3
     cf:
       specifier: ^1.1.0
       version: 1.1.0
   tools:
+    '@cloudflare/oxlint-config':
+      specifier: ^0.2.0
+      version: 0.2.0
+    '@total-typescript/ts-reset':
+      specifier: ^0.6.1
+      version: 0.6.1
     '@types/node':
       specifier: ^26.6.12
       version: 26.6.12
@@ -25,6 +34,10 @@ catalogs:
     vite-plus:
       specifier: 1.10.0
       version: 1.10.0
+  utils:
+    '@getcirrus/pds':
+      specifier: ^0.20.2
+      version: 0.20.2
 
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
@@ -47,10 +60,10 @@ importers:
   packages/@nurodev/workspace:
     dependencies:
       '@cloudflare/oxlint-config':
-        specifier: ^0.2.0
+        specifier: catalog:tools
         version: 0.2.0(oxlint@1.97.0(vite-plus@1.10.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(typescript@7.0.2)))(tsrs@7.1.0-rc.1)(vite-plus@1.10.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(typescript@7.0.2))
       '@total-typescript/ts-reset':
-        specifier: ^0.6.1
+        specifier: catalog:tools
         version: 0.6.1
     devDependencies:
       '@types/node':
@@ -66,12 +79,15 @@ importers:
   workers/pds:
     dependencies:
       '@getcirrus/pds':
-        specifier: ^0.20.2
+        specifier: catalog:utils
         version: 0.20.2(@atcute/lexicon-doc@2.2.1(@atcute/lexicons@1.3.1))(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2))
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: catalog:cloudflare
         version: 2.0.3(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.0.2))(workerd@1.20261208.1)
+      '@cloudflare/vitest-plugin':
+        specifier: catalog:cloudflare
+        version: 1.11.3(@types/node@26.6.12)(vitest@5.1.2)
       '@nurodev/workspace':
         specifier: 'workspace:'
         version: link:../../packages/@nurodev/workspace
@@ -346,6 +362,11 @@ packages:
     resolution: {integrity: sha512-pHVIppqwp3C1yldPAawlV6k8U3chL7NMFqhRfinksDJQCgNbLSS8rGYThxB4rZzOohe4mykO2RiJYhwNNQSNbg==}
     peerDependencies:
       vite: ^7.0.0 || ^8.0.0
+
+  '@cloudflare/vitest-plugin@1.11.3':
+    resolution: {integrity: sha512-52s6ushNz9dXK5IDWL+HKdhulSalEAm4fUk6P0EdF9wDnKfC1KTiGsNOh9rgCWI2JCFofK7OtGDA5G6QuLeC6w==}
+    peerDependencies:
+      vitest: 5.1.2
 
   '@cloudflare/workerd-darwin-64@1.20261208.1':
     resolution: {integrity: sha512-lUJd9RX0Br8dO7ck9eq7U0LJarHAau54RX70HZRhTTjrYesfD0uFbaJojgEm5LcPY5swkj90qKiGmg38wFe4Aw==}
@@ -1601,6 +1622,9 @@ packages:
   citty@0.1.6:
     resolution: {integrity: sha512-tskPPKEs8D2KPafUypv2gxwJP8h/OaJmC82QQGGDQcHvXX43xF2VDACcJVmZ0EuSxkpO9Kc4MlrA3q0+FG58AQ==}
 
+  cjs-module-lexer@1.2.3:
+    resolution: {integrity: sha512-0TNiGstbQmCFwt4akjjBg5pLRTSyj/PkWQ1ZoO2zntmg9yLqSRxwEa4iCfQLGjqhiqBfOJa7W/E8wfGrTDmlZQ==}
+
   cliui@6.0.0:
     resolution: {integrity: sha512-t6wbgtoCXvAzst7QgXxJYqPt0usEfbgQdftEPbLL/cvv6HPE5VgvqCuAIDR0NgU52ds6rFwqrgakNLrHEjCbrQ==}
 
@@ -2743,6 +2767,19 @@ snapshots:
       - utf-8-validate
       - workerd
 
+  '@cloudflare/vitest-plugin@1.11.3(@types/node@26.6.12)(vitest@5.1.2)':
+    dependencies:
+      cjs-module-lexer: 1.2.3
+      esbuild: 0.28.2
+      miniflare: 5.20261208.1(@types/node@26.6.12)
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.0.2))
+      zod: 4.6.6
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
+
   '@cloudflare/workerd-darwin-64@1.20261208.1':
     optional: true
 
@@ -3660,6 +3697,8 @@ snapshots:
   citty@0.1.6:
     dependencies:
       consola: 3.4.2
+
+  cjs-module-lexer@1.2.3: {}
 
   cliui@6.0.0:
     dependencies:
