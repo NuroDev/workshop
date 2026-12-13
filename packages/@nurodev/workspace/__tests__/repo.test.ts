@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, it } from 'vite-plus/test';
 
+import { coverage } from '#/vite-plus/index.ts';
+
 import rootConfig from '../../../../vite.config.ts';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -85,6 +87,9 @@ const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
 const testedWorkspaces = workspaces.filter((dir) =>
 	workingTreeFiles.some((file) => file.startsWith(`${dir}/__tests__/`)),
 );
+const coveredWorkspaces = workspaces.filter(
+	(dir) => readManifest(`${dir}/package.json`).scripts?.['test:coverage'] !== undefined,
+);
 
 describe('dependencies', () => {
 	it.for(manifests)('%s takes every version from a catalog', (file, { expect }) => {
@@ -118,6 +123,24 @@ describe('tests', () => {
 		);
 
 		expect(misplaced).toEqual([]);
+	});
+
+	it.for(coveredWorkspaces)(
+		'%s holds coverage to the shared thresholds',
+		async (dir, { expect }) => {
+			const { default: config } = await import(
+				join(REPO_ROOT, dir, 'vite.config.ts')
+			);
+
+			expect(config.test.coverage).toBe(coverage);
+		},
+	);
+
+	it('measures coverage in CI', ({ expect }) => {
+		expect(coveredWorkspaces).not.toEqual([]);
+		expect(readRepoFile('.github/workflows/ci.yml')).toContain(
+			'run: pnpm -r test:coverage',
+		);
 	});
 
 	it.for(testedWorkspaces)('%s is a root test project', (dir, { expect }) => {

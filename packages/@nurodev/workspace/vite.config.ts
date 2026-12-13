@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite-plus';
 
-import { task } from '#/vite-plus/index.ts';
+import { coverage, task } from '#/vite-plus/index.ts';
 
 export default defineConfig({
 	pack: {
@@ -49,10 +49,7 @@ export default defineConfig({
 		},
 	},
 	test: {
-		coverage: {
-			include: ['src/**/*.ts'],
-			provider: 'v8',
-		},
+		coverage,
 		include: ['__tests__/**/*.test.ts'],
 		name: '@nurodev/workspace',
 	},
