@@ -48,7 +48,7 @@ when generating absolute URLs.
 ## Step 3: Deploy
 
 ```sh
-pnpm deploy
+pnpm run deploy
 ```
 
 Verify both hostnames respond:

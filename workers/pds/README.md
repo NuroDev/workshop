@@ -63,7 +63,7 @@ When running `pds init`, answer "Yes" when asked if you want to deploy to Cloudf
 Then deploy the worker:
 
 ```bash
-pnpm deploy
+pnpm run deploy
 ```
 
 Finally, configure DNS to point your domain to the worker.
@@ -84,7 +84,7 @@ This detects your existing account, generates new signing keys, and configures t
 ### Step 2: Deploy and transfer data
 
 ```bash
-pnpm deploy                  # Deploy the worker
+pnpm run deploy              # Deploy the worker
 pnpm pds migrate                 # Transfer data from source PDS
 ```
 
@@ -121,7 +121,7 @@ Check that the account is active and your handle resolves correctly.
 
 ```bash
 pnpm pds init                    # Configure + deploy secrets (answer "Yes" to deploy)
-pnpm deploy                  # Deploy the worker
+pnpm run deploy              # Deploy the worker
 pnpm pds migrate                 # Transfer data from source PDS
 pnpm pds identity                # Update DID document (requires email)
 pnpm pds activate                # Enable writes
@@ -213,7 +213,7 @@ These are dashboard settings, so nothing in the repo checks them. Update them wh
 
 ### "PDS not responding"
 
-Ensure the worker is deployed (`pnpm deploy`) or the dev server is running (`pnpm dev`).
+Ensure the worker is deployed (`pnpm run deploy`) or the dev server is running (`pnpm dev`).
 
 ### "Failed to resolve handle"
 
