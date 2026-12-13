@@ -242,6 +242,14 @@ describe('oxlint', () => {
 		expect(oxlint.rules['typescript/explicit-function-return-type']).toBe('warn');
 	});
 
+	it('errors on upstream imports that Vite+ wraps', () => {
+		expect(oxlint.jsPlugins).toContainEqual({
+			name: 'vite-plus',
+			specifier: 'vite-plus/oxlint-plugin',
+		});
+		expect(oxlint.rules['vite-plus/prefer-vite-plus-imports']).toBe('error');
+	});
+
 	it('allows the namespace import of a Worker entrypoint in the cf config', () => {
 		expect(oxlint.overrides).toContainEqual({
 			files: ['**/cloudflare.config.ts'],
