@@ -3,7 +3,7 @@ import { defineRule } from 'vite-plus/lint/plugins';
 export const noObjectSpread = defineRule({
 	create(context) {
 		return {
-			ObjectExpression(node) {
+			ObjectExpression(node): void {
 				for (const property of node.properties) {
 					if (property.type === 'SpreadElement') {
 						context.report({
