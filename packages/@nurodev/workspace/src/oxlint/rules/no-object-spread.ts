@@ -4,7 +4,9 @@ export const noObjectSpread = defineRule({
 	create: (context) => ({
 		ObjectExpression: (node): void => {
 			for (const property of node.properties) {
-				if (property.type !== 'SpreadElement') continue;
+				if (property.type !== 'SpreadElement') {
+					continue;
+				}
 
 				context.report({
 					messageId: 'noObjectSpread',

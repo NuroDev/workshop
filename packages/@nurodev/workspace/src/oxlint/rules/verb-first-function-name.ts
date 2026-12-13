@@ -168,10 +168,14 @@ const FIRST_WORD = /^[a-z]+(?=[A-Z])/;
 export const verbFirstFunctionName = defineRule({
 	create: (context) => {
 		function check(id: ESTree.Node | null): void {
-			if (id?.type !== 'Identifier') return;
+			if (id?.type !== 'Identifier') {
+				return;
+			}
 
 			const word = FIRST_WORD.exec(id.name)?.[0];
-			if (word === undefined || VERBS.has(word)) return;
+			if (word === undefined || VERBS.has(word)) {
+				return;
+			}
 
 			context.report({
 				data: { name: id.name, word },

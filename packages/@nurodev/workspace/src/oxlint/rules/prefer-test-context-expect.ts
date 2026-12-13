@@ -5,7 +5,9 @@ const TEST_MODULES = new Set(['vite-plus/test', 'vitest']);
 export const preferTestContextExpect = defineRule({
 	create: (context) => ({
 		ImportDeclaration: (node): void => {
-			if (!TEST_MODULES.has(node.source.value)) return;
+			if (!TEST_MODULES.has(node.source.value)) {
+				return;
+			}
 
 			for (const specifier of node.specifiers) {
 				if (

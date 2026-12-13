@@ -84,7 +84,9 @@ function getNamesExportedByReference(program: ESTree.Program): Set<string> {
 		}
 
 		for (const specifier of statement.specifiers) {
-			if (specifier.local.type !== 'Identifier') continue;
+			if (specifier.local.type !== 'Identifier') {
+				continue;
+			}
 
 			names.add(specifier.local.name);
 		}
