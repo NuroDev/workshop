@@ -3,6 +3,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noSchemaSuffix } from '#/oxlint/rules/no-schema-suffix.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
+import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
@@ -22,6 +23,7 @@ export default definePlugin({
 		'no-object-spread': noObjectSpread,
 		'no-schema-suffix': noSchemaSuffix,
 		'no-throw': noThrow,
+		'no-try-catch': noTryCatch,
 		'prefer-arrow-property': preferArrowProperty,
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
 		'prefer-early-return': preferEarlyReturn,
