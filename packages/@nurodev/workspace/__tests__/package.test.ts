@@ -60,6 +60,6 @@ describe('package exports', () => {
 	);
 
 	it('only publishes the build output alongside the static exports', () => {
-		expect(pkg.files).toEqual(['dist']);
+		expect(pkg.files).toEqual(['dist', 'ts-reset.d.ts', 'tsconfig.base.json']);
 	});
 });
