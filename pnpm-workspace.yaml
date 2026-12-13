@@ -7,7 +7,6 @@ allowBuilds:
     esbuild: true
     workerd: true
 
-# Supply-chain hardening
 blockExoticSubdeps: true
 dangerouslyAllowAllBuilds: false
 minimumReleaseAge: 1440 # 1 day, in minutes

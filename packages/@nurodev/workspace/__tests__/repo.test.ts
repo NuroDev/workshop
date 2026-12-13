@@ -56,8 +56,7 @@ function isManifest(value: unknown): value is Manifest {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// Tracked and untracked files, minus anything gitignored and anything deleted on disk.
-const files = execFileSync(
+const workingTreeFiles = execFileSync(
 	'git',
 	['ls-files', '--cached', '--others', '--exclude-standard'],
 	{ cwd: REPO_ROOT, encoding: 'utf8' },
@@ -65,11 +64,11 @@ const files = execFileSync(
 	.split('\n')
 	.filter((file) => file !== '' && existsSync(join(REPO_ROOT, file)));
 
-const manifests = files.filter((file) => file.endsWith('package.json'));
+const manifests = workingTreeFiles.filter((file) => file.endsWith('package.json'));
 const workspaces = manifests.map((file) => dirname(file)).filter((dir) => dir !== '.');
 const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
 const testedWorkspaces = workspaces.filter((dir) =>
-	files.some((file) => file.startsWith(`${dir}/__tests__/`)),
+	workingTreeFiles.some((file) => file.startsWith(`${dir}/__tests__/`)),
 );
 
 describe('dependencies', () => {
@@ -99,7 +98,7 @@ describe('dependencies', () => {
 
 describe('tests', () => {
 	it('live in a `__tests__` folder', () => {
-		const misplaced = files.filter(
+		const misplaced = workingTreeFiles.filter(
 			(file) => /\.test\.[cm]?[jt]sx?$/.test(file) && !file.includes('__tests__/'),
 		);
 
@@ -115,7 +114,7 @@ describe('tests', () => {
 		(dir) => {
 			const config = readRepoFile(`${dir}/vite.config.ts`);
 
-			expect(files).toContain(`${dir}/__tests__/tsconfig.json`);
+			expect(workingTreeFiles).toContain(`${dir}/__tests__/tsconfig.json`);
 			expect(config).toContain('__tests__/tsconfig.json');
 			expect(config).toContain("'task:test'");
 		},
@@ -131,7 +130,7 @@ describe('workspaces', () => {
 	});
 
 	it.each(workers)('%s is configured through `cloudflare.config.ts`', (dir) => {
-		expect(files).toContain(`${dir}/cloudflare.config.ts`);
+		expect(workingTreeFiles).toContain(`${dir}/cloudflare.config.ts`);
 	});
 
 	it('dry-runs a deploy of every Worker in CI', () => {
@@ -160,13 +159,13 @@ describe('workspaces', () => {
 	});
 
 	it('has no Wrangler config', () => {
-		expect(files.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
+		expect(workingTreeFiles.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
 	});
 });
 
 describe('workflows', () => {
 	it('pins every action to a commit SHA with a version comment', () => {
-		const workflows = files.filter((file) =>
+		const workflows = workingTreeFiles.filter((file) =>
 			/^\.github\/workflows\/.+\.ya?ml$/.test(file),
 		);
 		const unpinned = workflows.flatMap((file) =>
@@ -194,7 +193,7 @@ describe('workflows', () => {
 
 describe('comments', () => {
 	it('attributes every TODO as TODO(@github-username)', () => {
-		const sources = files.filter((file) =>
+		const sources = workingTreeFiles.filter((file) =>
 			/\.(ts|tsx|js|mjs|json|jsonc|ya?ml)$/.test(file),
 		);
 		const unattributed = sources.flatMap((file) =>
@@ -211,7 +210,7 @@ describe('comments', () => {
 
 describe('prose', () => {
 	it('has no em dashes in docs or source', () => {
-		const offenders = files
+		const offenders = workingTreeFiles
 			.filter((file) => /\.(md|ts|tsx|js|mjs|json|jsonc)$/.test(file))
 			.filter((file) => EM_DASH.test(readRepoFile(file)));
 
@@ -219,7 +218,7 @@ describe('prose', () => {
 	});
 
 	it('only links to files that exist', () => {
-		const broken = files
+		const broken = workingTreeFiles
 			.filter((file) => file.endsWith('.md'))
 			.flatMap((file) =>
 				[...readRepoFile(file).matchAll(MARKDOWN_LINK)].flatMap((match) => {

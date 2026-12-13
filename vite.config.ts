@@ -16,7 +16,6 @@ export default defineConfig({
 	run: {
 		tasks: {
 			'repo:check': {
-				// Type-aware lint rules need built workspace packages and generated types.
 				command: 'vp run -r task:typecheck && vp check',
 			},
 			'repo:format': {
@@ -34,7 +33,6 @@ export default defineConfig({
 		},
 	},
 	test: {
-		// Keep forked workers below Node's shared output-stream listener limit.
 		maxWorkers: availableParallelism(),
 		projects: ['packages/@nurodev/workspace', 'workers/pds'],
 		silent: 'passed-only',
