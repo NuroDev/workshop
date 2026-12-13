@@ -48,6 +48,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	},
