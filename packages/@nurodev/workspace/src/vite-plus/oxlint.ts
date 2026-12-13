@@ -44,6 +44,7 @@ export const oxlint = {
 		'max-nested-callbacks': ['error', { max: 2 }],
 		'no-else-return': 'error',
 		'nurodev/no-object-spread': 'error',
+		'nurodev/no-schema-suffix': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-chained-hono-routes': 'error',
