@@ -261,6 +261,10 @@ describe('oxlint', () => {
 		expect(oxlint.options).toMatchObject({ typeAware: true, typeCheck: true });
 	});
 
+	it('fails the check on warnings', () => {
+		expect(oxlint.options.denyWarnings).toBe(true);
+	});
+
 	it('does not share its ignore patterns array with the Cloudflare config', () => {
 		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
 	});

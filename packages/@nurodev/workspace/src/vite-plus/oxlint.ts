@@ -16,6 +16,7 @@ export const oxlint = {
 		},
 	],
 	options: {
+		denyWarnings: true,
 		typeAware: true,
 		typeCheck: true,
 	},
@@ -27,12 +28,24 @@ export const oxlint = {
 				'import/no-namespace': 'off',
 			},
 		},
+		{
+			// `describe` and `it` already use both levels.
+			files: ['**/__tests__/**'],
+			rules: {
+				'max-nested-callbacks': 'off',
+			},
+		},
 	],
 	rules: {
+		'func-style': ['error', 'declaration', { allowArrowFunctions: true }],
+		'max-nested-callbacks': ['error', { max: 2 }],
+		'no-else-return': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/prefer-import-alias': 'warn',
 		'nurodev/prefer-satisfies': 'warn',
+		'sort-keys': 'error',
 		'typescript/explicit-function-return-type': 'warn',
+		'unicorn/filename-case': ['error', { case: 'kebabCase' }],
 		'vite-plus/prefer-vite-plus-imports': 'error',
 	},
 } satisfies OxlintConfig;

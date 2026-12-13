@@ -17,8 +17,8 @@ export const oxfmt = {
 		'pnpm-lock.yaml',
 		'skills-lock.json',
 	],
-	jsxSingleQuote: true,
 	jsdoc: true,
+	jsxSingleQuote: true,
 	overrides: [
 		{
 			files: ['**/*.astro'],
