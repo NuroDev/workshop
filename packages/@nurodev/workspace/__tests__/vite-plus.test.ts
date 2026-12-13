@@ -2,7 +2,7 @@ import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { format } from 'vite-plus/fmt';
 import { describe, it } from 'vite-plus/test';
 
-import { oxfmt, oxlint } from '#/vite-plus/index.ts';
+import { coverage, oxfmt, oxlint } from '#/vite-plus/index.ts';
 
 const PRINT_WIDTH = 90;
 
@@ -283,4 +283,13 @@ describe('oxlint', () => {
 	}) => {
 		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
 	});
+});
+
+describe('coverage preset', () => {
+	it.for(['branches', 'functions', 'lines', 'statements'] as const)(
+		'fails a run below 80% of %s',
+		(metric, { expect }) => {
+			expect(coverage.thresholds[metric]).toBe(80);
+		},
+	);
 });

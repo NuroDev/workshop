@@ -14,6 +14,7 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 | Types                                                          | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
 | Structure of the repository: files, manifests, workflows, docs | Repository test                      | [`repo.test.ts`](../packages/@nurodev/workspace/__tests__/repo.test.ts)   |
 | Subject of a commit message or a pull request title            | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
+| Test coverage of a workspace                                   | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
 | An invariant of one Worker                                     | Test in that Worker                  | [`worker.test.ts`](../workers/pds/__tests__/worker.test.ts)               |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
@@ -45,4 +46,3 @@ These conventions still depend on the author. Each is a candidate for a guardrai
 
 - A function that catches an error or awaits a promise that can reject returns a `Result` from `better-result`. A check already forbids `throw`.
 - A schema is the source of truth, and types derive from it. A check already covers a type that shares a file and a name with its schema.
-- Test coverage stays at or above 80%.
