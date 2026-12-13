@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { format } from 'vite-plus/fmt';
 import { describe, it } from 'vite-plus/test';
@@ -5,6 +7,97 @@ import { describe, it } from 'vite-plus/test';
 import { coverage, oxfmt, oxlint } from '#/vite-plus/index.ts';
 
 const PRINT_WIDTH = 90;
+const REPO_ROOT = new URL('../../../../', import.meta.url);
+const RESOLVED_SEVERITIES = { error: 'deny', off: 'allow', warn: 'warn' };
+
+type Severity = keyof typeof RESOLVED_SEVERITIES;
+
+interface ResolvedConfig {
+	rules: Record<string, unknown>;
+}
+
+function isResolvedConfig(value: unknown): value is ResolvedConfig {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'rules' in value &&
+		typeof value.rules === 'object' &&
+		value.rules !== null
+	);
+}
+
+/**
+ * Asks Oxlint for the config it resolves at the repository root, which extends the
+ * preset.
+ *
+ * Oxlint prints the `jsx-a11y` plugin as `jsx_a11y`, so its rules are renamed back.
+ *
+ * @returns The resolved rules, keyed by the name Oxlint gives each rule
+ */
+function readResolvedRules(): Record<string, unknown> {
+	const config: unknown = JSON.parse(
+		execFileSync('node_modules/.bin/vp', ['lint', '--print-config'], {
+			cwd: REPO_ROOT,
+			encoding: 'utf8',
+		}),
+	);
+	if (!isResolvedConfig(config)) {
+		throw new TypeError('`vp lint --print-config` did not print a config');
+	}
+
+	return Object.fromEntries(
+		Object.entries(config.rules).map(([name, setting]) => [
+			name.replace(/^jsx_a11y\//u, 'jsx-a11y/'),
+			setting,
+		]),
+	);
+}
+
+/**
+ * Finds the name Oxlint resolves a preset rule to, such as `typescript/array-type` for
+ * `array-type`.
+ *
+ * @param name Rule name as the preset writes it
+ * @param resolvedRules The rules Oxlint resolved
+ * @returns The resolved name, or `undefined` when Oxlint resolves no such rule
+ */
+function findResolvedName(
+	name: string,
+	resolvedRules: Record<string, unknown>,
+): string | undefined {
+	if (name in resolvedRules) {
+		return name;
+	}
+
+	const matches = Object.keys(resolvedRules).filter((resolved) =>
+		resolved.endsWith(`/${name}`),
+	);
+
+	return matches.length === 1 ? matches[0] : undefined;
+}
+
+/**
+ * Reads the severity Oxlint resolved for a rule.
+ *
+ * Oxlint leaves a rule of a JS plugin out of the resolved config when the rule is off, so
+ * a missing rule counts as `allow`.
+ *
+ * @param setting Resolved setting of the rule, a severity or a severity with options
+ * @returns The resolved severity
+ */
+function getResolvedSeverity(setting: unknown): unknown {
+	const severity: unknown = Array.isArray(setting) ? setting[0] : setting;
+	return severity ?? 'allow';
+}
+
+const resolvedRules = readResolvedRules();
+const presetRules = Object.entries<Severity | [Severity, ...Array<unknown>]>(
+	oxlint.rules,
+).map(([name, setting]) => ({
+	name,
+	resolvedName: findResolvedName(name, resolvedRules),
+	severity: Array.isArray(setting) ? setting[0] : setting,
+}));
 
 /**
  * Formats source text with the shared `oxfmt` preset.
@@ -285,6 +378,22 @@ describe('oxlint', () => {
 		expect,
 	}) => {
 		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
+	});
+
+	it.for(presetRules)(
+		'resolves $name to the severity the preset sets',
+		({ name, resolvedName, severity }, { expect }) => {
+			expect(getResolvedSeverity(resolvedRules[resolvedName ?? name])).toBe(
+				RESOLVED_SEVERITIES[severity],
+			);
+		},
+	);
+
+	it('sets no rule under two names', ({ expect }) => {
+		const names = presetRules.map(({ name, resolvedName }) => resolvedName ?? name);
+		const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
+
+		expect(duplicates, 'two keys of the preset set the same rule').toEqual([]);
 	});
 });
 

@@ -28,9 +28,9 @@ export const oxlint = {
 	},
 	overrides: [
 		{
-			// The cf config imports its Worker entrypoint as a namespace.
 			files: ['**/cloudflare.config.ts'],
 			rules: {
+				// The cf config imports its Worker entrypoint as a namespace.
 				'import/no-namespace': 'off',
 			},
 		},
@@ -61,7 +61,6 @@ export const oxlint = {
 		'vitest',
 	],
 	rules: {
-		'@typescript-eslint/no-deprecated': 'warn',
 		'array-type': [
 			'warn',
 			{
@@ -77,6 +76,7 @@ export const oxlint = {
 		],
 		'consistent-generic-constructors': 'warn',
 		'consistent-type-definitions': ['warn', 'interface'],
+		// A one-line guard may omit its braces.
 		curly: 'off',
 		'default-param-last': 'error',
 		eqeqeq: 'warn',
@@ -87,11 +87,16 @@ export const oxlint = {
 				allowArrowFunctions: true,
 			},
 		],
+		// Short names such as `z`, `v` and `id` are idiomatic.
 		'id-length': 'off',
 		'import/no-commonjs': 'error',
+		// Named exports are the house style.
 		'import/no-named-export': 'off',
+		// Side-effect imports load `ts-reset` and stylesheets.
 		'import/no-unassigned-import': 'off',
+		// It cannot see a label that a composed component provides.
 		'jsx-a11y/control-has-associated-label': 'off',
+		// A dialog or search field focuses its first input on purpose.
 		'jsx-a11y/no-autofocus': 'off',
 		'max-nested-callbacks': [
 			'error',
@@ -105,10 +110,13 @@ export const oxlint = {
 				max: 3,
 			},
 		],
+		// The length of a function is a review call, not a count.
 		'max-statements': 'off',
+		// Config files and Worker entrypoints must export a default.
 		'no-default-export': 'off',
 		'no-else-return': 'error',
 		'no-inferrable-types': 'error',
+		// It flags status codes, sizes and thresholds that read clearly in place.
 		'no-magic-numbers': 'off',
 		'no-param-reassign': 'error',
 		'no-restricted-imports': [
@@ -135,7 +143,9 @@ export const oxlint = {
 			},
 		],
 		'no-shadow': 'error',
+		// A single ternary is fine. `unicorn/no-nested-ternary` forbids nesting them.
 		'no-ternary': 'off',
+		// A leading underscore marks a parameter that is unused on purpose.
 		'no-underscore-dangle': 'off',
 		'no-unnecessary-template-expression': 'error',
 		'no-var': 'error',
@@ -159,6 +169,7 @@ export const oxlint = {
 		'prefer-as-const': 'error',
 		'prefer-const': 'error',
 		'prefer-enum-initializers': 'error',
+		// `nurodev/no-object-spread` forbids the spread this rule asks for.
 		'prefer-object-spread': 'off',
 		'prefer-template': 'warn',
 		// Assertions are narrowed by 'typescript/no-unsafe-type-assertion', which is also off.
@@ -172,10 +183,13 @@ export const oxlint = {
 		// JSON request bodies are open `Record<string, unknown>` payloads.
 		'quality/no-unsafe-dictionary-type': 'off',
 		'react/no-array-index-key': 'warn',
+		// The automatic JSX runtime needs no `React` import.
 		'react/react-in-jsx-scope': 'off',
 		'react/self-closing-comp': 'error',
+		// The formatter sorts imports.
 		'sort-imports': 'off',
 		'sort-keys': 'error',
+		// Ambient `.d.ts` files pull in framework types with a reference directive.
 		'triple-slash-reference': 'off',
 		'typescript/consistent-type-imports': 'error',
 		'typescript/explicit-function-return-type': [
