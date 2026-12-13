@@ -14,6 +14,7 @@
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
 		"release": "bumpp",
 		"test": "vp run repo:test",
+		"test:coverage": "vp run repo:test:coverage",
 		"typecheck": "vp run -r task:typecheck"
 	},
 	"devDependencies": {
