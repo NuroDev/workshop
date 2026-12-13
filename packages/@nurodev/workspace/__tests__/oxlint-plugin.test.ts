@@ -6,6 +6,7 @@ import { RuleTester } from 'vite-plus/lint/plugins-dev';
 import { afterAll, describe, expect, it } from 'vite-plus/test';
 
 import plugin from '#/oxlint/plugin.ts';
+import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
@@ -59,9 +60,65 @@ describe('nurodev plugin', () => {
 		});
 	});
 
+	it('errors on object spread', () => {
+		expect(oxlint.rules['nurodev/no-object-spread']).toBe('error');
+	});
+
 	it('warns on relative imports an alias covers', () => {
 		expect(oxlint.rules['nurodev/prefer-import-alias']).toBe('warn');
 	});
+});
+
+new RuleTester().run('no-object-spread', noObjectSpread, {
+	invalid: [
+		{
+			code: 'const copy = { ...original };',
+			errors: [{ messageId: 'noObjectSpread' }],
+			name: 'a copy',
+		},
+		{
+			code: 'const merged = { ...defaults, name, ...overrides };',
+			errors: 2,
+			name: 'every spread in a merge',
+		},
+		{
+			code: 'const task = { command, ...(dependsOn && { dependsOn }) };',
+			errors: 1,
+			name: 'a conditional spread',
+		},
+		{
+			code: 'const config = { options: { ...base.options, strict: true } };',
+			errors: 1,
+			name: 'a spread in a nested object',
+		},
+		{
+			code: 'call({ ...options });',
+			errors: 1,
+			name: 'a spread in an argument',
+		},
+	],
+	valid: [
+		{
+			code: 'const config = { name, options: base.options };',
+			name: 'explicit properties',
+		},
+		{
+			code: 'const all = [...first, ...second];',
+			name: 'an array spread',
+		},
+		{
+			code: 'call(...args);',
+			name: 'an argument spread',
+		},
+		{
+			code: 'const { name, ...rest } = user;',
+			name: 'object rest destructuring',
+		},
+		{
+			code: 'function pick({ name, ...rest }) { return rest; }',
+			name: 'object rest in a parameter',
+		},
+	],
 });
 
 new RuleTester().run('prefer-import-alias', preferImportAlias, {
