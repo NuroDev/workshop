@@ -79,3 +79,7 @@ overrides:
 peerDependencyRules:
     allowAny:
         - vite
+
+permissions:
+    '@cloudflare/oxlint-config':
+        skills: false
