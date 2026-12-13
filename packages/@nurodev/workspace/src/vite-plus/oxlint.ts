@@ -10,6 +10,10 @@ export const oxlint = {
 			name: 'nurodev',
 			specifier: import.meta.resolve('@nurodev/workspace/oxlint/plugin'),
 		},
+		{
+			name: 'vite-plus',
+			specifier: 'vite-plus/oxlint-plugin',
+		},
 	],
 	options: {
 		typeAware: true,
@@ -29,5 +33,6 @@ export const oxlint = {
 		'nurodev/prefer-import-alias': 'warn',
 		'nurodev/prefer-satisfies': 'warn',
 		'typescript/explicit-function-return-type': 'warn',
+		'vite-plus/prefer-vite-plus-imports': 'error',
 	},
 } satisfies OxlintConfig;
