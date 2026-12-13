@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, expect, it } from 'vite-plus/test';
+import { afterAll, it } from 'vite-plus/test';
 
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
@@ -46,7 +46,7 @@ afterAll(() => {
 const sourceFile = join(ALIASED_PACKAGE, 'src', 'feature', 'index.ts');
 const testFile = join(ALIASED_PACKAGE, '__tests__', 'feature.test.ts');
 
-it('is a warning in the shared preset', () => {
+it('is a warning in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/prefer-import-alias']).toBe('warn');
 });
 

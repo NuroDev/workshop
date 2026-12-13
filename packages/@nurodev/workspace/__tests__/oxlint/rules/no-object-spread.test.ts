@@ -1,10 +1,10 @@
-import { expect, it } from 'vite-plus/test';
+import { it } from 'vite-plus/test';
 
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
-it('is an error in the shared preset', () => {
+it('is an error in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/no-object-spread']).toBe('error');
 });
 

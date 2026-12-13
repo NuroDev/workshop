@@ -19,14 +19,14 @@ function isUnreplaceableBySatisfies(type: ESTree.TSType): boolean {
 }
 
 export const preferSatisfies = defineRule({
-	create(context) {
+	create: (context) => {
 		function check(node: ESTree.TSAsExpression | ESTree.TSTypeAssertion): void {
-			if (!isUnreplaceableBySatisfies(node.typeAnnotation)) {
-				context.report({
-					messageId: 'preferSatisfies',
-					node,
-				});
-			}
+			if (isUnreplaceableBySatisfies(node.typeAnnotation)) return;
+
+			context.report({
+				messageId: 'preferSatisfies',
+				node,
+			});
 		}
 
 		return {
