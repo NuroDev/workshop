@@ -35,6 +35,8 @@ export const oxlint = {
 				'max-nested-callbacks': 'off',
 				// A test fails by throwing.
 				'nurodev/no-throw': 'off',
+				// A test may catch an error to assert on it.
+				'nurodev/no-try-catch': 'off',
 			},
 		},
 	],
@@ -46,6 +48,7 @@ export const oxlint = {
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-schema-suffix': 'error',
 		'nurodev/no-throw': 'error',
+		'nurodev/no-try-catch': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-chained-hono-routes': 'error',
 		'nurodev/prefer-early-return': 'error',
