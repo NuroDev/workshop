@@ -14,6 +14,9 @@ const DEPENDENCY_FIELDS = [
 	'optionalDependencies',
 	'peerDependencies',
 ] as const satisfies Array<string>;
+const ACTION_USES = /^\s*(?:- )?uses: (?<action>\S+)(?<comment>.*)$/;
+const PINNED_ACTION = /^[^@\s]+@[0-9a-f]{40}$/;
+const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/;
 const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/;
 const TODO_FORMAT = /TODO\(@[\w-]+\):? /;
 const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/;
@@ -144,6 +147,34 @@ describe('workspaces', () => {
 
 	it('has no Wrangler config', () => {
 		expect(files.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
+	});
+});
+
+describe('workflows', () => {
+	it('pins every action to a commit SHA with a version comment', () => {
+		const workflows = files.filter((file) =>
+			/^\.github\/workflows\/.+\.ya?ml$/.test(file),
+		);
+		const unpinned = workflows.flatMap((file) =>
+			readRepoFile(file)
+				.split('\n')
+				.flatMap((line, index) => {
+					const uses = ACTION_USES.exec(line)?.groups;
+					if (uses === undefined || uses['action']?.startsWith('./')) {
+						return [];
+					}
+
+					const pinned =
+						PINNED_ACTION.test(uses['action'] ?? '') &&
+						VERSION_COMMENT.test(uses['comment'] ?? '');
+
+					return pinned ? [] : [`${file}:${index + 1}`];
+				}),
+		);
+
+		expect(unpinned, 'pin these as `owner/repo@<40-character sha> # vX.Y.Z`').toEqual(
+			[],
+		);
 	});
 });
 
