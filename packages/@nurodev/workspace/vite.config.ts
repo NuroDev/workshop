@@ -5,6 +5,9 @@ import { task } from '#/vite-plus/index.ts';
 export default defineConfig({
 	pack: {
 		clean: true,
+		deps: {
+			onlyBundle: ['@oxlint/plugins'],
+		},
 		dts: true,
 		entry: {
 			index: 'src/index.ts',
