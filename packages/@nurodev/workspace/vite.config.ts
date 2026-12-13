@@ -18,7 +18,9 @@ export default defineConfig({
 				Object.assign(exports, {
 					'./tsconfig.json': './tsconfig.base.json',
 				});
-				return Object.fromEntries(Object.entries(exports).toSorted());
+				return Object.fromEntries(
+					Object.entries(exports).toSorted(([a], [b]) => a.localeCompare(b)),
+				);
 			},
 		},
 		format: 'esm',

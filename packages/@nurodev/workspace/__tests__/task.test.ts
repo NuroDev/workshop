@@ -100,7 +100,7 @@ describe('task.test', () => {
 describe('task.typecheck', () => {
 	it('checks the default project after workspace dependencies', () => {
 		expect(task.typecheck()).toEqual({
-			command: 'tsc --noEmit',
+			command: 'tsrs -b tsconfig.json --noEmit --fast',
 			dependsOn: [WORKSPACE_BUILDS],
 		});
 	});
@@ -111,7 +111,7 @@ describe('task.typecheck', () => {
 		});
 
 		expect(definition.command).toBe(
-			'tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json',
+			'tsrs -b tsconfig.json __tests__/tsconfig.json --noEmit --fast',
 		);
 	});
 });

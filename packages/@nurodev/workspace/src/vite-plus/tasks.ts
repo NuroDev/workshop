@@ -1,7 +1,7 @@
 import type { UserConfig } from 'vite-plus';
 
 type TaskDefinition = NonNullable<NonNullable<UserConfig['run']>['tasks']>[string];
-type Task = Exclude<TaskDefinition, string | string[]>;
+type Task = Exclude<TaskDefinition, string | Array<string>>;
 export type DependsOn = NonNullable<Task['dependsOn']>;
 
 export interface TaskOptions {
@@ -28,7 +28,7 @@ export interface TestTaskOptions extends TaskOptions {
 
 export interface TypecheckTaskOptions extends TaskOptions {
 	/** Tsconfig files to check. Defaults to the workspace's `tsconfig.json`. */
-	projects?: string[];
+	projects?: Array<string>;
 }
 
 function getWorkspaceBuilds(): DependsOn {
@@ -149,16 +149,16 @@ export function test(options: TestTaskOptions = {}): Task {
 }
 
 /**
- * Typechecks with `tsc --noEmit`, after building workspace dependencies.
+ * Typechecks with `tsrs -b --noEmit --fast`, after building workspace dependencies.
  *
  * @param options Tsconfig projects and extra dependencies
  * @returns The task definition
  */
 export function typecheck(options: TypecheckTaskOptions = {}): Task {
-	const projects = (options.projects ?? []).map((project) => `-p ${project}`);
+	const projects = options.projects ?? ['tsconfig.json'];
 
 	return {
-		command: ['tsc --noEmit', ...projects].join(' '),
+		command: ['tsrs -b', ...projects, '--noEmit --fast'].join(' '),
 		dependsOn: [...getWorkspaceBuilds(), ...(options.dependsOn ?? [])],
 	};
 }

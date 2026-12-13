@@ -18,6 +18,7 @@ function resolveFromPackageRoot(relativePath: string) {
 }
 
 const publishedTargets = Object.entries(pkg.publishConfig.exports);
+const workspaceTargets: Record<string, string> = pkg.exports;
 const builtTargets = publishedTargets.filter(([, target]) => DIST_TARGET.test(target));
 const staticTargets = publishedTargets.filter(([, target]) => !DIST_TARGET.test(target));
 
@@ -52,7 +53,7 @@ describe('package exports', () => {
 		(subpath, target) => {
 			const entry = DIST_TARGET.exec(target)?.groups?.['entry'];
 			expect([`./src/${entry}.ts`, `./src/${entry}/index.ts`]).toContain(
-				pkg.exports[subpath as keyof typeof pkg.exports],
+				workspaceTargets[subpath],
 			);
 		},
 	);

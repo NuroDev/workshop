@@ -32,6 +32,25 @@ function readRepoFile(path: string): string {
 	return readFileSync(join(REPO_ROOT, path), 'utf8');
 }
 
+/**
+ * Reads and parses a `package.json` relative to the repository root.
+ *
+ * @param path Path relative to the repository root
+ * @returns The parsed manifest
+ */
+function readManifest(path: string): Manifest {
+	const manifest: unknown = JSON.parse(readRepoFile(path));
+	if (!isManifest(manifest)) {
+		throw new TypeError(`${path} is not a JSON object`);
+	}
+
+	return manifest;
+}
+
+function isManifest(value: unknown): value is Manifest {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 // Tracked and untracked files, minus anything gitignored and anything deleted on disk.
 const files = execFileSync(
 	'git',
@@ -50,12 +69,12 @@ const testedWorkspaces = workspaces.filter((dir) =>
 
 describe('dependencies', () => {
 	it.each(manifests)('%s takes every version from a catalog', (file) => {
-		const manifest = JSON.parse(readRepoFile(file)) as Manifest;
+		const manifest = readManifest(file);
 		const pinned = DEPENDENCY_FIELDS.flatMap((field) =>
 			Object.entries(manifest[field] ?? {}),
-		)
-			.filter(([, spec]) => !/^(catalog|workspace):/.test(spec))
-			.map(([name, spec]) => `${name}@${spec}`);
+		).flatMap(([name, spec]) =>
+			/^(catalog|workspace):/.test(spec) ? [] : [`${name}@${spec}`],
+		);
 
 		expect(pinned, 'move these versions into a pnpm-workspace.yaml catalog').toEqual(
 			[],
