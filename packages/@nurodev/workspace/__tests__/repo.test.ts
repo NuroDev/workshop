@@ -1,0 +1,146 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vite-plus/test';
+
+import rootConfig from '../../../../vite.config.ts';
+
+const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+const DEPENDENCY_FIELDS = [
+	'dependencies',
+	'devDependencies',
+	'optionalDependencies',
+	'peerDependencies',
+] as const satisfies Array<string>;
+const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/;
+const TODO_FORMAT = /TODO\(@[\w-]+\):? /;
+const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/;
+
+type Manifest = Partial<
+	Record<(typeof DEPENDENCY_FIELDS)[number], Record<string, string>>
+>;
+
+/**
+ * Reads a file relative to the repository root.
+ *
+ * @param path Path relative to the repository root
+ * @returns The file contents
+ */
+function readRepoFile(path: string): string {
+	return readFileSync(join(REPO_ROOT, path), 'utf8');
+}
+
+// Tracked and untracked files, minus anything gitignored and anything deleted on disk.
+const files = execFileSync(
+	'git',
+	['ls-files', '--cached', '--others', '--exclude-standard'],
+	{ cwd: REPO_ROOT, encoding: 'utf8' },
+)
+	.split('\n')
+	.filter((file) => file !== '' && existsSync(join(REPO_ROOT, file)));
+
+const manifests = files.filter((file) => file.endsWith('package.json'));
+const workspaces = manifests.map((file) => dirname(file)).filter((dir) => dir !== '.');
+const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
+const testedWorkspaces = workspaces.filter((dir) =>
+	files.some((file) => file.startsWith(`${dir}/__tests__/`)),
+);
+
+describe('dependencies', () => {
+	it.each(manifests)('%s takes every version from a catalog', (file) => {
+		const manifest = JSON.parse(readRepoFile(file)) as Manifest;
+		const pinned = DEPENDENCY_FIELDS.flatMap((field) =>
+			Object.entries(manifest[field] ?? {}),
+		)
+			.filter(([, spec]) => !/^(catalog|workspace):/.test(spec))
+			.map(([name, spec]) => `${name}@${spec}`);
+
+		expect(pinned, 'move these versions into a pnpm-workspace.yaml catalog').toEqual(
+			[],
+		);
+	});
+
+	it('keeps supply-chain hardening on', () => {
+		const settings = readRepoFile('pnpm-workspace.yaml');
+		const releaseAge = /^minimumReleaseAge: (?<minutes>\d+)/m.exec(settings);
+
+		expect(Number(releaseAge?.groups?.['minutes'])).toBeGreaterThanOrEqual(1440);
+		expect(settings).toMatch(/^blockExoticSubdeps: true$/m);
+		expect(settings).toMatch(/^dangerouslyAllowAllBuilds: false$/m);
+		expect(settings).toMatch(/^strictDepBuilds: true$/m);
+	});
+});
+
+describe('tests', () => {
+	it('live in a `__tests__` folder', () => {
+		const misplaced = files.filter(
+			(file) => /\.test\.[cm]?[jt]sx?$/.test(file) && !file.includes('__tests__/'),
+		);
+
+		expect(misplaced).toEqual([]);
+	});
+
+	it.each(testedWorkspaces)('%s is a root test project', (dir) => {
+		expect(rootConfig.test?.projects).toContain(dir);
+	});
+
+	it.each(testedWorkspaces)(
+		'%s typechecks its tests and defines `task:test`',
+		(dir) => {
+			const config = readRepoFile(`${dir}/vite.config.ts`);
+
+			expect(files).toContain(`${dir}/__tests__/tsconfig.json`);
+			expect(config).toContain('__tests__/tsconfig.json');
+			expect(config).toContain("'task:test'");
+		},
+	);
+});
+
+describe('workspaces', () => {
+	it.each(workspaces)('%s defines the tasks the root scripts fan out to', (dir) => {
+		const config = readRepoFile(`${dir}/vite.config.ts`);
+
+		expect(config).toContain("'task:build'");
+		expect(config).toContain("'task:typecheck'");
+	});
+
+	it.each(workers)('%s is configured through `cloudflare.config.ts`', (dir) => {
+		expect(files).toContain(`${dir}/cloudflare.config.ts`);
+	});
+
+	it('dry-runs a deploy of every Worker in CI', () => {
+		const matrix = /^\s+worker: \[(?<workers>.*)\]$/m.exec(
+			readRepoFile('.github/workflows/ci.yml'),
+		);
+		const deployed = matrix?.groups?.['workers']
+			?.split(',')
+			.map((name) => name.trim());
+
+		expect(deployed?.toSorted()).toEqual(
+			workers.map((dir) => dir.replace('workers/', '')).toSorted(),
+		);
+	});
+
+	it('has no Wrangler config', () => {
+		expect(files.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
+	});
+});
+
+describe('comments', () => {
+	it('attributes every TODO as TODO(@github-username)', () => {
+		const sources = files.filter((file) =>
+			/\.(ts|tsx|js|mjs|json|jsonc|ya?ml)$/.test(file),
+		);
+		const unattributed = sources.flatMap((file) =>
+			readRepoFile(file)
+				.split('\n')
+				.map((line, index) => ({ line, location: `${file}:${index + 1}` }))
+				.filter(({ line }) => TODO_COMMENT.test(line) && !TODO_FORMAT.test(line))
+				.map(({ location }) => location),
+		);
+
+		expect(unattributed).toEqual([]);
+	});
+});

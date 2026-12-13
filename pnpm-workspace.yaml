@@ -48,6 +48,8 @@ catalogs:
         '@msw/cloudflare': ^0.2.0
         cf: ^1.1.0
     tools:
+        '@cloudflare/oxlint-config': ^0.2.0
+        '@total-typescript/ts-reset': ^0.6.1
         # Must match Vite+'s bundled Vitest version: https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages
         '@vitest/coverage-v8': 5.1.2
         '@tailwindcss/vite': ^4.3.5
@@ -59,6 +61,7 @@ catalogs:
         vite-plus: 1.10.0
         vitest: 5.1.2
     utils:
+        '@getcirrus/pds': ^0.20.2
         '@hono/zod-validator': ^0.9.1
         '@standard-schema/spec': ^1.1.0
         better-result: ^3.0.1

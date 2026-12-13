@@ -11,13 +11,15 @@
 		"dev": "vp run task:dev",
 		"pds": "pds",
 		"preview": "vp run task:preview",
+		"test": "vp run task:test",
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
-		"@getcirrus/pds": "^0.20.2"
+		"@getcirrus/pds": "catalog:utils"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "catalog:cloudflare",
+		"@cloudflare/vitest-plugin": "catalog:cloudflare",
 		"@nurodev/workspace": "workspace:",
 		"@types/node": "catalog:tools",
 		"cf": "catalog:cloudflare",
