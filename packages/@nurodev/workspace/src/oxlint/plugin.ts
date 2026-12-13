@@ -5,6 +5,7 @@ import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
+import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-type.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
@@ -21,6 +22,7 @@ export default definePlugin({
 		'prefer-arrow-property': preferArrowProperty,
 		'prefer-early-return': preferEarlyReturn,
 		'prefer-import-alias': preferImportAlias,
+		'prefer-inferred-schema-type': preferInferredSchemaType,
 		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
 		'prefer-test-context-expect': preferTestContextExpect,
