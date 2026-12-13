@@ -26,6 +26,7 @@ describe('package exports', () => {
 	it('exposes the shared tsconfig, the Vite+ presets and the root entry', () => {
 		expect(Object.keys(pkg.publishConfig.exports)).toEqual([
 			'.',
+			'./oxlint/plugin',
 			'./package.json',
 			'./tsconfig.json',
 			'./vite-plus',
