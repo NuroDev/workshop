@@ -62,6 +62,8 @@ When no built-in rule fits, write a custom rule.
 4. Create `__tests__/oxlint/rules/<rule-name>.test.ts`. Use the shared `ruleTester`, and give valid and invalid cases.
 5. Run `pnpm check`. Fix each violation that the rule finds in the repository in the same change.
 
-## Release `@nurodev/workspace`
+## Release the published packages
 
-Run `pnpm release`. [bumpp](https://github.com/antfu-collective/bumpp) prompts for the version, commits, tags, and pushes. The tag publishes the package.
+Run `pnpm release`. [bumpp](https://github.com/antfu-collective/bumpp) prompts for the version, commits, tags, and pushes. The tag publishes every package that is not `private`, all at the same version.
+
+To publish a new package, add its `package.json` to `files` in [`bump.config.ts`](../bump.config.ts), and add a trusted publisher for it on npm.

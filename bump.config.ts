@@ -2,5 +2,8 @@ import { defineConfig } from 'bumpp';
 
 export default defineConfig({
 	commit: 'chore(workspace): release v%s',
-	files: ['packages/@nurodev/workspace/package.json'],
+	files: [
+		'packages/@nurodev/workers-utils/package.json',
+		'packages/@nurodev/workspace/package.json',
+	],
 });

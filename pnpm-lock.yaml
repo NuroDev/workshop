@@ -12,6 +12,9 @@ catalogs:
     '@cloudflare/vitest-plugin':
       specifier: ^1.11.3
       version: 1.11.3
+    '@cloudflare/workers-types':
+      specifier: ^5.20261210.1
+      version: 5.20261210.1
     cf:
       specifier: ^1.1.0
       version: 1.1.0
@@ -44,6 +47,15 @@ catalogs:
     '@getcirrus/pds':
       specifier: ^0.20.2
       version: 0.20.2
+    '@standard-schema/spec':
+      specifier: ^1.1.0
+      version: 1.1.0
+    better-result:
+      specifier: ^3.0.1
+      version: 3.0.1
+    zod:
+      specifier: ^4.6.7
+      version: 4.6.7
 
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
@@ -71,6 +83,40 @@ importers:
       vite-plus:
         specifier: catalog:tools
         version: 1.10.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/@nurodev/workers-utils:
+    dependencies:
+      better-result:
+        specifier: catalog:utils
+        version: 3.0.1
+    devDependencies:
+      '@cloudflare/vitest-plugin':
+        specifier: catalog:cloudflare
+        version: 1.11.3(@types/node@26.6.12)(vitest@5.1.2)
+      '@cloudflare/workers-types':
+        specifier: catalog:cloudflare
+        version: 5.20261210.1
+      '@nurodev/workspace':
+        specifier: 'workspace:'
+        version: link:../workspace
+      '@standard-schema/spec':
+        specifier: catalog:utils
+        version: 1.1.0
+      '@types/node':
+        specifier: catalog:tools
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: catalog:tools
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      tsrs:
+        specifier: catalog:tools
+        version: 7.1.0-rc.1
+      vite-plus:
+        specifier: catalog:tools
+        version: 1.10.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      zod:
+        specifier: catalog:utils
+        version: 4.6.7
 
   packages/@nurodev/workspace:
     dependencies:
@@ -435,6 +481,9 @@ packages:
 
   '@cloudflare/workers-types@5.20261208.1':
     resolution: {integrity: sha512-ydbxtJZ76JPAYAOsziih9KRqm3V+e7/qdKwPu7hl3yaEbINqwM+QzdzT9Y1o5hhEgUEZANtF2BjCYrFJCZt38w==}
+
+  '@cloudflare/workers-types@5.20261210.1':
+    resolution: {integrity: sha512-Vd0mQBI15mjxeXNt8Md6pALkdVQmVoMzN96TEFQscaku8O//kbYFBQI9KDLMPFNZs2sEFutGhwWgYiS0sfgsGg==}
 
   '@cloudflare/workers-utils@0.64.0':
     resolution: {integrity: sha512-zTdNDrMpMIjDNU1dAT82/oiPbzdZEQLCQ4cW2FahzfPu0TeyjDRvbfk633MCqcu4W+LOAMYixLQv6fzbEzQJAg==}
@@ -1528,6 +1577,9 @@ packages:
     resolution: {integrity: sha512-GlF5wPWnSa/X5LKM1o0wz0suXIINz1iHRLvTS+sLyi7XPbe5ycmYI3DlZqVGZZtDgl4DmasFg7gOB3JYbphV5g==}
     hasBin: true
 
+  better-result@3.0.1:
+    resolution: {integrity: sha512-rnCeqEXkKPHmz5MO5ZroPRDyHe4YvlNPyy7qj8cVcWs/GnvSvC3086G74/220W+wWcIWlXgzvcjskFV0A4blUQ==}
+
   buffer@6.0.3:
     resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
 
@@ -2386,6 +2438,9 @@ packages:
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@atcute/atproto@3.1.12(@atcute/lexicons@1.3.1)':
@@ -2791,6 +2846,8 @@ snapshots:
     optional: true
 
   '@cloudflare/workers-types@5.20261208.1': {}
+
+  '@cloudflare/workers-types@5.20261210.1': {}
 
   '@cloudflare/workers-utils@0.64.0(vitest@5.1.2)':
     dependencies:
@@ -3629,6 +3686,8 @@ snapshots:
   base64-js@1.5.1: {}
 
   bcryptjs@3.0.3: {}
+
+  better-result@3.0.1: {}
 
   buffer@6.0.3:
     dependencies:
@@ -4501,3 +4560,5 @@ snapshots:
   zod@3.25.76: {}
 
   zod@4.6.6: {}
+
+  zod@4.6.7: {}
