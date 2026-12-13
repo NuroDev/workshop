@@ -12,9 +12,6 @@ export default defineConfig({
 			'vite-plus': 'src/vite-plus/index.ts',
 		},
 		exports: {
-			packageJson: true,
-			devExports: true,
-			enabled: true,
 			customExports: (exports) => {
 				Object.assign(exports, {
 					'./tsconfig.json': './tsconfig.base.json',
@@ -23,6 +20,9 @@ export default defineConfig({
 					Object.entries(exports).toSorted(([a], [b]) => a.localeCompare(b)),
 				);
 			},
+			devExports: true,
+			enabled: true,
+			packageJson: true,
 		},
 		format: 'esm',
 	},
