@@ -14,6 +14,8 @@ const DEPENDENCY_FIELDS = [
 	'optionalDependencies',
 	'peerDependencies',
 ] as const satisfies Array<string>;
+const EM_DASH = /\u2014/;
+const MARKDOWN_LINK = /\]\((?<target>[^)\s]+)\)/g;
 const ACTION_USES = /^\s*(?:- )?uses: (?<action>\S+)(?<comment>.*)$/;
 const PINNED_ACTION = /^[^@\s]+@[0-9a-f]{40}$/;
 const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/;
@@ -22,7 +24,7 @@ const TODO_FORMAT = /TODO\(@[\w-]+\):? /;
 const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/;
 
 type Manifest = Partial<
-	Record<(typeof DEPENDENCY_FIELDS)[number], Record<string, string>>
+	Record<(typeof DEPENDENCY_FIELDS)[number] | 'scripts', Record<string, string>>
 >;
 
 /**
@@ -145,6 +147,18 @@ describe('workspaces', () => {
 		);
 	});
 
+	it.each(workers)('%s has root build, deploy and preview scripts', (dir) => {
+		const name = dir.replace('workers/', '');
+
+		expect(Object.keys(readManifest('package.json').scripts ?? {})).toEqual(
+			expect.arrayContaining([
+				`build:${name}`,
+				`deploy:${name}`,
+				`preview:${name}`,
+			]),
+		);
+	});
+
 	it('has no Wrangler config', () => {
 		expect(files.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
 	});
@@ -192,5 +206,32 @@ describe('comments', () => {
 		);
 
 		expect(unattributed).toEqual([]);
+	});
+});
+
+describe('prose', () => {
+	it('has no em dashes in docs or source', () => {
+		const offenders = files
+			.filter((file) => /\.(md|ts|tsx|js|mjs|json|jsonc)$/.test(file))
+			.filter((file) => EM_DASH.test(readRepoFile(file)));
+
+		expect(offenders, 'use a comma or a separate sentence').toEqual([]);
+	});
+
+	it('only links to files that exist', () => {
+		const broken = files
+			.filter((file) => file.endsWith('.md'))
+			.flatMap((file) =>
+				[...readRepoFile(file).matchAll(MARKDOWN_LINK)].flatMap((match) => {
+					const target = match.groups?.['target']?.split('#')[0] ?? '';
+					const isLocal = target !== '' && !/^[a-z]+:/.test(target);
+
+					return isLocal && !existsSync(join(REPO_ROOT, dirname(file), target))
+						? [`${file} -> ${target}`]
+						: [];
+				}),
+			);
+
+		expect(broken).toEqual([]);
 	});
 });
