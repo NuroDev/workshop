@@ -41,6 +41,8 @@ export const oxlint = {
 				'max-nested-callbacks': 'off',
 				// A test fails by throwing.
 				'nurodev/no-throw': 'off',
+				// A test fails by throwing, and asserts that a schema throws.
+				'nurodev/no-throwing-parse': 'off',
 				// A test may catch an error to assert on it.
 				'nurodev/no-try-catch': 'off',
 				// A test asserts on a config that turns a rule off.
@@ -154,6 +156,7 @@ export const oxlint = {
 		'node/no-path-concat': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-throw': 'error',
+		'nurodev/no-throwing-parse': 'error',
 		'nurodev/no-try-catch': 'error',
 		'nurodev/no-workspace-tool-config': 'error',
 		'nurodev/prefer-arrow-property': 'error',
