@@ -43,6 +43,8 @@ export const oxlint = {
 				'nurodev/no-throw': 'off',
 				// A test may catch an error to assert on it.
 				'nurodev/no-try-catch': 'off',
+				// A test asserts on a config that turns a rule off.
+				'nurodev/require-rule-off-reason': 'off',
 			},
 		},
 	],
@@ -164,6 +166,7 @@ export const oxlint = {
 		'nurodev/prefer-shared-coverage': 'error',
 		'nurodev/prefer-test-context-expect': 'error',
 		'nurodev/require-jsdoc': 'error',
+		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-schema-suffix': 'error',
 		'nurodev/require-secret-example': 'error',
 		'nurodev/require-workspace-tasks': 'error',
@@ -210,7 +213,8 @@ export const oxlint = {
 				allowInterfaces: 'with-single-extends',
 			},
 		],
-		'typescript/no-unsafe-type-assertion': 'off', // Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
+		// Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
+		'typescript/no-unsafe-type-assertion': 'off',
 		'unicorn/filename-case': [
 			'error',
 			{
