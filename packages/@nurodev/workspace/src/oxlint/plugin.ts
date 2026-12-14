@@ -15,6 +15,7 @@ import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
+import { requireSecretExample } from '#/oxlint/rules/require-secret-example.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
@@ -38,6 +39,7 @@ export default definePlugin({
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-jsdoc': requireJsdoc,
 		'require-schema-suffix': requireSchemaSuffix,
+		'require-secret-example': requireSecretExample,
 		'require-workspace-tasks': requireWorkspaceTasks,
 		'verb-first-function-name': verbFirstFunctionName,
 	},
