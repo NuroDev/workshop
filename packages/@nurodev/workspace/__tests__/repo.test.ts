@@ -3,8 +3,6 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { describe, it } from 'vite-plus/test';
 
-import { coverage } from '#/vite-plus/index.ts';
-
 import rootConfig from '../../../../vite.config.ts';
 
 const REPO_ROOT = new URL('../../../../', import.meta.url);
@@ -126,17 +124,6 @@ describe('tests', () => {
 
 		expect(misplaced).toEqual([]);
 	});
-
-	it.for(coveredWorkspaces)(
-		'%s holds coverage to the shared thresholds',
-		async (dir, { expect }) => {
-			const { default: config } = await import(
-				new URL(`${dir}/vite.config.ts`, REPO_ROOT).href
-			);
-
-			expect(config.test.coverage).toBe(coverage);
-		},
-	);
 
 	it('measures coverage in CI', ({ expect }) => {
 		expect(coveredWorkspaces).not.toEqual([]);

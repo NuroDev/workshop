@@ -161,6 +161,7 @@ export const oxlint = {
 		'nurodev/prefer-inferred-schema-type': 'error',
 		'nurodev/prefer-named-test-cases': 'error',
 		'nurodev/prefer-satisfies': 'warn',
+		'nurodev/prefer-shared-coverage': 'error',
 		'nurodev/prefer-test-context-expect': 'error',
 		'nurodev/require-jsdoc': 'error',
 		'nurodev/require-schema-suffix': 'error',
