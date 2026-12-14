@@ -165,6 +165,7 @@ export const oxlint = {
 		'nurodev/prefer-test-context-expect': 'error',
 		'nurodev/require-jsdoc': 'error',
 		'nurodev/require-schema-suffix': 'error',
+		'nurodev/require-secret-example': 'error',
 		'nurodev/require-workspace-tasks': 'error',
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
