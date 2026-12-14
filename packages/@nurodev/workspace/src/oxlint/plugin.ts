@@ -13,6 +13,7 @@ import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
+import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
 export default definePlugin({
@@ -33,6 +34,7 @@ export default definePlugin({
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-jsdoc': requireJsdoc,
 		'require-schema-suffix': requireSchemaSuffix,
+		'require-workspace-tasks': requireWorkspaceTasks,
 		'verb-first-function-name': verbFirstFunctionName,
 	},
 });

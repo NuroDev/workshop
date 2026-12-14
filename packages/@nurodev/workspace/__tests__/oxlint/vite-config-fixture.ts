@@ -1,0 +1,41 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { afterAll } from 'vite-plus/test';
+
+const FIXTURE_ROOT = pathToFileURL(`${mkdtempSync(`${tmpdir()}/oxlint-plugin-`)}/`);
+
+mkdirSync(new URL('workspaces/tested/__tests__/', FIXTURE_ROOT), { recursive: true });
+mkdirSync(new URL('workspaces/untested/', FIXTURE_ROOT), { recursive: true });
+writeFileSync(new URL('pnpm-workspace.yaml', FIXTURE_ROOT), '');
+
+afterAll(() => {
+	rmSync(FIXTURE_ROOT, {
+		force: true,
+		recursive: true,
+	});
+});
+
+/**
+ * The `vite.config.ts` beside `pnpm-workspace.yaml`.
+ */
+export const rootConfig = fileURLToPath(new URL('vite.config.ts', FIXTURE_ROOT));
+/**
+ * The `vite.config.ts` of a workspace that has a `__tests__` folder.
+ */
+export const testedConfig = fileURLToPath(
+	new URL('workspaces/tested/vite.config.ts', FIXTURE_ROOT),
+);
+/**
+ * The `vite.config.ts` of a workspace that has no tests.
+ */
+export const untestedConfig = fileURLToPath(
+	new URL('workspaces/untested/vite.config.ts', FIXTURE_ROOT),
+);
+/**
+ * A source file of a workspace, which is not a config file.
+ */
+export const sourceFile = fileURLToPath(
+	new URL('workspaces/tested/src/index.ts', FIXTURE_ROOT),
+);
