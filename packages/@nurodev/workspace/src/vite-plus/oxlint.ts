@@ -45,6 +45,8 @@ export const oxlint = {
 				'nurodev/no-throwing-parse': 'off',
 				// A test may catch an error to assert on it.
 				'nurodev/no-try-catch': 'off',
+				// A test lets a failed request fail the test.
+				'nurodev/no-unwrapped-fetch': 'off',
 				// A test asserts on a config that turns a rule off.
 				'nurodev/require-rule-off-reason': 'off',
 			},
@@ -158,6 +160,7 @@ export const oxlint = {
 		'nurodev/no-throw': 'error',
 		'nurodev/no-throwing-parse': 'error',
 		'nurodev/no-try-catch': 'error',
+		'nurodev/no-unwrapped-fetch': 'error',
 		'nurodev/no-workspace-tool-config': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-chained-hono-routes': 'error',

@@ -4,6 +4,7 @@ import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
+import { noUnwrappedFetch } from '#/oxlint/rules/no-unwrapped-fetch.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
@@ -30,6 +31,7 @@ export default definePlugin({
 		'no-throw': noThrow,
 		'no-throwing-parse': noThrowingParse,
 		'no-try-catch': noTryCatch,
+		'no-unwrapped-fetch': noUnwrappedFetch,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
 		'prefer-arrow-property': preferArrowProperty,
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
