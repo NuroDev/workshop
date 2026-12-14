@@ -153,6 +153,7 @@ export const oxlint = {
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/no-try-catch': 'error',
+		'nurodev/no-workspace-tool-config': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-chained-hono-routes': 'error',
 		'nurodev/prefer-early-return': 'error',
