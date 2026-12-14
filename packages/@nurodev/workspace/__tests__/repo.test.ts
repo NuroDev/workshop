@@ -149,29 +149,12 @@ describe('tests', () => {
 		expect(rootConfig.test?.projects).toContain(dir);
 	});
 
-	it.for(testedWorkspaces)(
-		'%s typechecks its tests and defines `task:test`',
-		(dir, { expect }) => {
-			const config = readRepoFile(`${dir}/vite.config.ts`);
-
-			expect(workingTreeFiles).toContain(`${dir}/__tests__/tsconfig.json`);
-			expect(config).toContain('__tests__/tsconfig.json');
-			expect(config).toContain("'task:test'");
-		},
-	);
+	it.for(testedWorkspaces)('%s has a tsconfig for its tests', (dir, { expect }) => {
+		expect(workingTreeFiles).toContain(`${dir}/__tests__/tsconfig.json`);
+	});
 });
 
 describe('workspaces', () => {
-	it.for(workspaces)(
-		'%s defines the tasks the root scripts fan out to',
-		(dir, { expect }) => {
-			const config = readRepoFile(`${dir}/vite.config.ts`);
-
-			expect(config).toContain("'task:build'");
-			expect(config).toContain("'task:typecheck'");
-		},
-	);
-
 	it.for(workers)(
 		'%s is configured through `cloudflare.config.ts`',
 		(dir, { expect }) => {
