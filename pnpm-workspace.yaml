@@ -41,6 +41,7 @@ catalogs:
         '@astrojs/cloudflare': 15.0.0
         astro: 7.5.1
     cloudflare:
+        '@cloudflare/test-server': '^0.1.8'
         '@cloudflare/vite-plugin': ^2.0.3
         '@cloudflare/vitest-plugin': ^1.11.3
         '@cloudflare/workers-types': ^5.20261210.1
