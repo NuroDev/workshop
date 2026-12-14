@@ -17,11 +17,15 @@ const GatewayResponseSchema = z.object({
  * @returns The Discord gateway URL
  */
 export async function getGatewayUrl(): Promise<string> {
-	const result = await fetchBody(DISCORD_API_GATEWAY_URL, async (response) =>
-		GatewayResponseSchema.parse(await response.json()),
+	const body = await fetchBody(DISCORD_API_GATEWAY_URL, async (response) =>
+		response.json(),
 	);
-	if (result.isOk()) return result.value.url;
+	const gateway = GatewayResponseSchema.safeParse(body.unwrapOr(undefined));
+	if (gateway.success) return gateway.data.url;
 
-	log.warn('Failed to fetch gateway URL, using default endpoint.', result.error);
+	log.warn(
+		'Failed to fetch gateway URL, using default endpoint.',
+		body.isErr() ? body.error : gateway.error,
+	);
 	return DEFAULT_GATEWAY_ENDPOINT;
 }

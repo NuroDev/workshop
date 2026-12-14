@@ -226,8 +226,15 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 	}
 
 	private async _handleClientMessage(ws: WebSocket, message: string): Promise<void> {
-		const data = await RawWebsocketPayloadSchema.parseAsync(message);
-		const attachment = SocketAttachmentSchema.parse(ws.deserializeAttachment());
+		const payload = await RawWebsocketPayloadSchema.safeParseAsync(message);
+		const socket = SocketAttachmentSchema.safeParse(ws.deserializeAttachment());
+		if (!payload.success || !socket.success) {
+			log.error('Invalid client WebSocket message', payload.error ?? socket.error);
+			return;
+		}
+
+		const { data } = payload;
+		const { data: attachment } = socket;
 
 		switch (data.op) {
 			case RichPresenceOpCodes.Initialize: {

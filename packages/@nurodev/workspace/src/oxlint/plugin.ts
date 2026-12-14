@@ -2,6 +2,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
+import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
@@ -27,6 +28,7 @@ export default definePlugin({
 	rules: {
 		'no-object-spread': noObjectSpread,
 		'no-throw': noThrow,
+		'no-throwing-parse': noThrowingParse,
 		'no-try-catch': noTryCatch,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
 		'prefer-arrow-property': preferArrowProperty,
