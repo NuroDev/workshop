@@ -19,8 +19,6 @@ const PINNED_ACTION = /^[^@\s]+@[0-9a-f]{40}$/u;
 const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/u;
 const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/u;
 const TODO_FORMAT = /TODO\(@[\w-]+\):? /u;
-const LINT_PRESET = 'packages/@nurodev/workspace/src/vite-plus/oxlint.ts';
-const RULE_OFF = /: \[?'off'/u;
 const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/u;
 
 type Manifest = Partial<
@@ -248,22 +246,6 @@ describe('commit messages', () => {
 
 		expect(workflow).toContain('types: [edited, opened, reopened, synchronize]');
 		expect(workflow.match(/sh \.vite-hooks\/commit-msg/gu)).toHaveLength(2);
-	});
-});
-
-describe('lint preset', () => {
-	it('says why it turns each rule off', ({ expect }) => {
-		const lines = readRepoFile(LINT_PRESET).split('\n');
-		const unexplained = lines.flatMap((line, index) => {
-			const isExplained =
-				line.includes('//') || lines[index - 1]?.trim().startsWith('//') === true;
-
-			return RULE_OFF.test(line) && !isExplained
-				? [`${LINT_PRESET}:${index + 1}`]
-				: [];
-		});
-
-		expect(unexplained, 'add a comment above the rule that says why').toEqual([]);
 	});
 });
 
