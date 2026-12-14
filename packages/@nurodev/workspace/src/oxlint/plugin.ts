@@ -11,6 +11,7 @@ import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-type.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
+import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
@@ -33,6 +34,7 @@ export default definePlugin({
 		'prefer-inferred-schema-type': preferInferredSchemaType,
 		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
+		'prefer-shared-coverage': preferSharedCoverage,
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-jsdoc': requireJsdoc,
 		'require-schema-suffix': requireSchemaSuffix,
