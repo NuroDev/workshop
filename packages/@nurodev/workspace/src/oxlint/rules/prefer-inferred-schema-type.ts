@@ -2,6 +2,7 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
+const SCHEMA_SUFFIX = /Schema$/u;
 
 /**
  * Finds the identifier that a chain of calls and member accesses starts from.
@@ -36,7 +37,8 @@ function isDerivedFrom(type: ESTree.TSType, name: string): boolean {
  * Collects the top-level schemas of a file.
  *
  * A schema is a variable initialized by a call chain that starts from a `zod` or
- * `valibot` import, or from another schema, such as `UserSchema.extend({})`.
+ * `valibot` import, or from another schema, such as `UserSchema.extend({})`. An import
+ * from another module whose name ends in `Schema` is a schema too.
  */
 function getSchemaNames(statements: Array<ESTree.Node>): Set<string> {
 	const roots = new Set<string>();
@@ -44,12 +46,16 @@ function getSchemaNames(statements: Array<ESTree.Node>): Set<string> {
 
 	for (const statement of statements) {
 		if (statement.type === 'ImportDeclaration') {
-			if (!SCHEMA_MODULE.test(statement.source.value)) {
-				continue;
+			const isSchemaModule = SCHEMA_MODULE.test(statement.source.value);
+			const imported = statement.specifiers.map(({ local }) => local.name);
+			const importedSchemas = isSchemaModule
+				? []
+				: imported.filter((name) => SCHEMA_SUFFIX.test(name));
+			for (const name of isSchemaModule ? imported : importedSchemas) {
+				roots.add(name);
 			}
-
-			for (const specifier of statement.specifiers) {
-				roots.add(specifier.local.name);
+			for (const name of importedSchemas) {
+				schemas.add(name);
 			}
 		}
 
