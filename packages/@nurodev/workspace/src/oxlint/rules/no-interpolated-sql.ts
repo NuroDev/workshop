@@ -1,6 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { getLastName } from '#/oxlint/utils/chain.ts';
+
 const DATABASE_NAME = /^(?:database|db|sql)$/iu;
 /**
  * The methods that take SQL text, and whether only a database object has them. `exec`
@@ -12,20 +14,6 @@ const SQL_METHODS = new Map([
 	['raw', true],
 	['unsafe', true],
 ]);
-
-/**
- * Reads the name an expression ends in, such as `sql` for `this.ctx.storage.sql`.
- */
-function getTrailingName(expression: ESTree.Node): string | undefined {
-	if (expression.type === 'Identifier') {
-		return expression.name;
-	}
-
-	return expression.type === 'MemberExpression' &&
-		expression.property.type === 'Identifier'
-		? expression.property.name
-		: undefined;
-}
 
 function isBuiltFromValues(text: ESTree.Node | undefined): boolean {
 	return (
@@ -47,7 +35,7 @@ export const noInterpolatedSql = defineRule({
 			}
 
 			const needsDatabase = SQL_METHODS.get(callee.property.name);
-			const isDatabase = DATABASE_NAME.test(getTrailingName(callee.object) ?? '');
+			const isDatabase = DATABASE_NAME.test(getLastName(callee.object) ?? '');
 			if (needsDatabase === undefined || (needsDatabase && !isDatabase)) {
 				return;
 			}
