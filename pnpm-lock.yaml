@@ -198,9 +198,6 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: catalog:cloudflare
         version: 2.0.3(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261208.1)
-      '@cloudflare/vitest-plugin':
-        specifier: catalog:cloudflare
-        version: 1.11.3(@types/node@26.6.12)(vitest@5.1.2)
       '@nurodev/workspace':
         specifier: 'workspace:'
         version: link:../../packages/@nurodev/workspace

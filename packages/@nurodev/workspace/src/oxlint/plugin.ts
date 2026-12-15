@@ -26,6 +26,7 @@ import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requirePinnedBinding } from '#/oxlint/rules/require-pinned-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
+import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
@@ -66,6 +67,7 @@ export default definePlugin({
 		'require-jsdoc': requireJsdoc,
 		'require-pinned-binding': requirePinnedBinding,
 		'require-preview-isolation': requirePreviewIsolation,
+		'require-reexport-only': requireReexportOnly,
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-schema-suffix': requireSchemaSuffix,
 		'require-schemas-folder': requireSchemasFolder,

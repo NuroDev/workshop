@@ -23,6 +23,16 @@ export default defineConfig({
 					],
 				},
 			},
+			{
+				files: ['workers/pds/src/**'],
+				rules: {
+					// `@getcirrus/pds` owns routing, storage and identity.
+					'nurodev/require-reexport-only': [
+						'error',
+						{ from: '@getcirrus/pds' },
+					],
+				},
+			},
 		],
 	},
 	run: {
@@ -59,7 +69,6 @@ export default defineConfig({
 			'packages/@nurodev/discord-rich-presence',
 			'packages/@nurodev/workers-utils',
 			'packages/@nurodev/workspace',
-			'workers/pds',
 		],
 		silent: 'passed-only',
 	},
