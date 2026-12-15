@@ -25,6 +25,7 @@ export default defineConfig((ctx) => ({
 			}),
 			// Pins Durable Object placement. Changing it after go-live strands the account data.
 			DATA_LOCATION: bindings.text('eu'),
+			// The permanent identity of the account. Never change it.
 			DID: bindings.text('did:plc:qrn3aabiuek2nu2nb4nxtorp'),
 			EMAIL: bindings.text('ben@nuro.dev'),
 			HANDLE: bindings.text(ROOT_DOMAIN),
