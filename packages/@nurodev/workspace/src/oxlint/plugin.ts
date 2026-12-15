@@ -14,10 +14,13 @@ import { noInterfacePrefix } from '#/oxlint/rules/no-interface-prefix.ts';
 import { noInternalOverride } from '#/oxlint/rules/no-internal-override.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
-import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noReachableImport } from '#/oxlint/rules/no-reachable-import.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
+import { noMismatchedRuleMessages } from '#/oxlint/rules/oxlint/no-mismatched-rule-messages.ts';
+import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
+import { requireRegisteredRule } from '#/oxlint/rules/oxlint/require-registered-rule.ts';
+import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
@@ -27,15 +30,12 @@ import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { requireBundledVersion } from '#/oxlint/rules/require-bundled-version.ts';
 import { requireCatalogVersion } from '#/oxlint/rules/require-catalog-version.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
-import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireKebabCaseRoute } from '#/oxlint/rules/require-kebab-case-route.ts';
 import { requireMatchingExports } from '#/oxlint/rules/require-matching-exports.ts';
 import { requirePublishedFiles } from '#/oxlint/rules/require-published-files.ts';
 import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
-import { requireRegisteredRule } from '#/oxlint/rules/require-registered-rule.ts';
 import { requireReleaseFiles } from '#/oxlint/rules/require-release-files.ts';
-import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
@@ -76,10 +76,13 @@ export default definePlugin({
 		'no-internal-override': noInternalOverride,
 		'no-interpolated-sql': noInterpolatedSql,
 		'no-invalid-example': noInvalidExample,
-		'no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'no-object-spread': noObjectSpread,
 		'no-reachable-import': noReachableImport,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
+		'oxlint/no-mismatched-rule-messages': noMismatchedRuleMessages,
+		'oxlint/require-disable-reason': requireDisableReason,
+		'oxlint/require-registered-rule': requireRegisteredRule,
+		'oxlint/require-rule-off-reason': requireRuleOffReason,
 		'prefer-arrow-property': preferArrowProperty,
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
 		'prefer-early-return': preferEarlyReturn,
@@ -89,15 +92,12 @@ export default definePlugin({
 		'require-bundled-version': requireBundledVersion,
 		'require-catalog-version': requireCatalogVersion,
 		'require-constant-case': requireConstantCase,
-		'require-disable-reason': requireDisableReason,
 		'require-jsdoc': requireJsdoc,
 		'require-kebab-case-route': requireKebabCaseRoute,
 		'require-matching-exports': requireMatchingExports,
 		'require-published-files': requirePublishedFiles,
 		'require-reexport-only': requireReexportOnly,
-		'require-registered-rule': requireRegisteredRule,
 		'require-release-files': requireReleaseFiles,
-		'require-rule-off-reason': requireRuleOffReason,
 		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,
 		'require-todo-owner': requireTodoOwner,

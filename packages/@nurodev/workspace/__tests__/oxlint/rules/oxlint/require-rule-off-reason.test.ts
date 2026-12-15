@@ -1,22 +1,24 @@
 import { it } from 'vite-plus/test';
 
-import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
+import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-rule-off-reason']).toBe('error');
+	expect(oxlint.rules['nurodev/oxlint/require-rule-off-reason']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/require-rule-off-reason': 'off' }),
+			rules: expect.objectContaining({
+				'nurodev/oxlint/require-rule-off-reason': 'off',
+			}),
 		}),
 	);
 });
-ruleTester.run('require-rule-off-reason', requireRuleOffReason, {
+ruleTester.run('oxlint/require-rule-off-reason', requireRuleOffReason, {
 	invalid: [
 		{
 			code: "const config = { rules: { 'no-console': 'off' } };",

@@ -42,7 +42,7 @@ export const oxlint = {
 				// A test prepares and inspects storage that the code under test owns.
 				'nurodev/cloudflare/no-raw-storage-access': 'off',
 				// A test asserts on a config that turns a rule off.
-				'nurodev/require-rule-off-reason': 'off',
+				'nurodev/oxlint/require-rule-off-reason': 'off',
 				// A test fails by throwing, and unwraps a `Result` it expects to be ok.
 				'nurodev/result/no-result-unwrap': 'off',
 				// A test fails by throwing.
@@ -182,10 +182,13 @@ export const oxlint = {
 		'nurodev/no-internal-override': 'error',
 		'nurodev/no-interpolated-sql': 'error',
 		'nurodev/no-invalid-example': 'error',
-		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-reachable-import': 'error',
 		'nurodev/no-workspace-tool-config': 'error',
+		'nurodev/oxlint/no-mismatched-rule-messages': 'error',
+		'nurodev/oxlint/require-disable-reason': 'error',
+		'nurodev/oxlint/require-registered-rule': 'error',
+		'nurodev/oxlint/require-rule-off-reason': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-chained-hono-routes': 'error',
 		'nurodev/prefer-early-return': 'error',
@@ -195,15 +198,12 @@ export const oxlint = {
 		'nurodev/require-bundled-version': 'error',
 		'nurodev/require-catalog-version': 'error',
 		'nurodev/require-constant-case': 'error',
-		'nurodev/require-disable-reason': 'error',
 		'nurodev/require-jsdoc': 'error',
 		'nurodev/require-kebab-case-route': 'error',
 		'nurodev/require-matching-exports': 'error',
 		'nurodev/require-published-files': 'error',
 		'nurodev/require-reexport-only': 'error',
-		'nurodev/require-registered-rule': 'error',
 		'nurodev/require-release-files': 'error',
-		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-snake-case-table': 'error',
 		'nurodev/require-test-projects': 'error',
 		'nurodev/require-todo-owner': 'error',
@@ -288,7 +288,7 @@ export const oxlint = {
 				case: 'kebabCase',
 			},
 		],
-		// `nurodev/require-disable-reason` checks this, and also accepts a rule in a group.
+		// `nurodev/oxlint/require-disable-reason` checks this, and also accepts a rule in a group.
 		'unicorn/no-abusive-eslint-disable': 'off',
 		'unicorn/no-lonely-if': 'error',
 		'unicorn/no-nested-ternary': 'error',
