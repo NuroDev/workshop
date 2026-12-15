@@ -1,69 +1,28 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-
-import { afterAll, it } from 'vite-plus/test';
+import { it } from 'vite-plus/test';
 
 import { getImportAlias, preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
+import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
-const FIXTURE_ROOT = pathToFileURL(`${mkdtempSync(`${tmpdir()}/oxlint-plugin-`)}/`);
-const ALIASED_PACKAGE = new URL('aliased/', FIXTURE_ROOT);
-const NESTED_PACKAGE = new URL('src/nested/', ALIASED_PACKAGE);
-const PLAIN_PACKAGE = new URL('plain/', FIXTURE_ROOT);
-
-type ImportTarget = string | { default: string };
-
-/**
- * Writes a `package.json` into a fixture directory, creating the directory first.
- *
- * @param directory Directory of the fixture package, with a trailing slash
- * @param imports The `imports` field of the manifest
- */
-function writeManifest(directory: URL, imports: Record<string, ImportTarget>): void {
-	mkdirSync(directory, { recursive: true });
-	writeFileSync(new URL('package.json', directory), JSON.stringify({ imports }));
-}
-
-writeManifest(ALIASED_PACKAGE, {
-	'#/*': './src/*',
-	'#/conditional/*': { default: './conditional/*' },
-	'#/exact': './exact.ts',
-	'#/tests/*': './__tests__/*',
-	'#/utils/*': './src/utils/*',
+const resolveFixture = createFixture({
+	'aliased/package.json': JSON.stringify({
+		imports: {
+			'#/*': './src/*',
+			'#/conditional/*': { default: './conditional/*' },
+			'#/exact': './exact.ts',
+			'#/tests/*': './__tests__/*',
+			'#/utils/*': './src/utils/*',
+		},
+	}),
+	'aliased/src/nested/package.json': '{ "imports": {} }',
+	'bare/package.json': '{}',
+	'broken/package.json': '{',
+	'plain/package.json': '{ "imports": {} }',
+	'string-imports/package.json': '{ "imports": "./src/*" }',
 });
-writeManifest(NESTED_PACKAGE, {});
-writeManifest(PLAIN_PACKAGE, {});
-
-const BROKEN_PACKAGE = new URL('broken/', FIXTURE_ROOT);
-const BARE_PACKAGE = new URL('bare/', FIXTURE_ROOT);
-const STRING_IMPORTS_PACKAGE = new URL('string-imports/', FIXTURE_ROOT);
-
-/**
- * Writes a `package.json` with the given text into a fixture directory.
- *
- * @param directory Directory of the fixture package, with a trailing slash
- * @param manifest The text of the manifest
- */
-function writeRawManifest(directory: URL, manifest: string): void {
-	mkdirSync(directory, { recursive: true });
-	writeFileSync(new URL('package.json', directory), manifest);
-}
-
-writeRawManifest(BROKEN_PACKAGE, '{');
-writeRawManifest(BARE_PACKAGE, '{}');
-writeRawManifest(STRING_IMPORTS_PACKAGE, '{ "imports": "./src/*" }');
-
-afterAll(() => {
-	rmSync(FIXTURE_ROOT, {
-		force: true,
-		recursive: true,
-	});
-});
-
-const sourceFile = fileURLToPath(new URL('src/feature/index.ts', ALIASED_PACKAGE));
-const testFile = fileURLToPath(new URL('__tests__/feature.test.ts', ALIASED_PACKAGE));
+const sourceFile = resolveFixture('aliased/src/feature/index.ts');
+const testFile = resolveFixture('aliased/__tests__/feature.test.ts');
 
 it('is a warning in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/prefer-import-alias']).toBe('warn');
@@ -198,27 +157,27 @@ ruleTester.run('prefer-import-alias', preferImportAlias, {
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: fileURLToPath(new URL('src/index.ts', PLAIN_PACKAGE)),
+			filename: resolveFixture('plain/src/index.ts'),
 			name: 'a relative import in a package with no aliases',
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: fileURLToPath(new URL('index.ts', NESTED_PACKAGE)),
+			filename: resolveFixture('aliased/src/nested/index.ts'),
 			name: 'a relative import in a nested package, which ignores the outer aliases',
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: fileURLToPath(new URL('src/index.ts', BROKEN_PACKAGE)),
+			filename: resolveFixture('broken/src/index.ts'),
 			name: 'a relative import in a package whose manifest is not JSON',
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: fileURLToPath(new URL('src/index.ts', BARE_PACKAGE)),
+			filename: resolveFixture('bare/src/index.ts'),
 			name: 'a relative import in a package with no `imports` field',
 		},
 		{
 			code: "import { helper } from './helper.ts';",
-			filename: fileURLToPath(new URL('src/index.ts', STRING_IMPORTS_PACKAGE)),
+			filename: resolveFixture('string-imports/src/index.ts'),
 			name: 'a relative import in a package whose `imports` field is not an object',
 		},
 		{

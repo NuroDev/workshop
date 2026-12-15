@@ -1,45 +1,17 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-
-import { afterAll, it } from 'vite-plus/test';
+import { it } from 'vite-plus/test';
 
 import { requireSecretExample } from '#/oxlint/rules/cloudflare/require-secret-example.ts';
+import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
-const FIXTURE_ROOT = pathToFileURL(`${mkdtempSync(`${tmpdir()}/oxlint-plugin-`)}/`);
-
-/**
- * Creates a fixture Worker, with a `.env.example` when one is given.
- *
- * @param name Directory name of the Worker
- * @param example The text of its `.env.example`, or `undefined` for none
- * @returns Absolute path of the Worker's `cloudflare.config.ts`
- */
-function createWorker(name: string, example?: string): string {
-	const directory = new URL(`${name}/`, FIXTURE_ROOT);
-	mkdirSync(directory, { recursive: true });
-	if (example !== undefined) {
-		writeFileSync(new URL('.env.example', directory), example);
-	}
-
-	return fileURLToPath(new URL('cloudflare.config.ts', directory));
-}
-
-const documented = createWorker(
-	'documented',
-	'# Set with `cf secrets`\nAUTH_TOKEN=\n\nJWT_SECRET =\n',
-);
-const undocumented = createWorker('undocumented');
-const valued = createWorker('valued', 'AUTH_TOKEN=hunter2=\nJWT_SECRET=\n');
-
-afterAll(() => {
-	rmSync(FIXTURE_ROOT, {
-		force: true,
-		recursive: true,
-	});
+const resolveFixture = createFixture({
+	'documented/.env.example': '# Set with `cf secrets`\nAUTH_TOKEN=\n\nJWT_SECRET =\n',
+	'valued/.env.example': 'AUTH_TOKEN=hunter2=\nJWT_SECRET=\n',
 });
+const documented = resolveFixture('documented/cloudflare.config.ts');
+const undocumented = resolveFixture('undocumented/cloudflare.config.ts');
+const valued = resolveFixture('valued/cloudflare.config.ts');
 
 const CONFIG = `export default defineConfig(() => ({ worker: { env: { AUTH_TOKEN: bindings.secret(), HANDLE: bindings.text('nuro.dev'), JWT_SECRET: bindings.secret() } } }));`;
 
@@ -96,7 +68,7 @@ ruleTester.run('cloudflare/require-secret-example', requireSecretExample, {
 		},
 		{
 			code: CONFIG,
-			filename: fileURLToPath(new URL('undocumented/src/index.ts', FIXTURE_ROOT)),
+			filename: resolveFixture('undocumented/src/index.ts'),
 			name: 'a file that is not a Cloudflare config',
 		},
 	],
