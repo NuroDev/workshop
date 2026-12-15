@@ -7,6 +7,7 @@ import { noRelativeAlarmTime } from '#/oxlint/rules/cloudflare/no-relative-alarm
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/no-unguarded-constructor-alarm.ts';
 import { noUnsupportedSql } from '#/oxlint/rules/cloudflare/no-unsupported-sql.ts';
 import { preferServiceRpc } from '#/oxlint/rules/cloudflare/prefer-service-rpc.ts';
+import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/require-alarm-handler.ts';
 import { requireAlarmRearm } from '#/oxlint/rules/cloudflare/require-alarm-rearm.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/cloudflare/require-cloudflare-config.ts';
 import { requireCompatibilityDate } from '#/oxlint/rules/cloudflare/require-compatibility-date.ts';
@@ -72,6 +73,7 @@ export default definePlugin({
 		'cloudflare/no-unguarded-constructor-alarm': noUnguardedConstructorAlarm,
 		'cloudflare/no-unsupported-sql': noUnsupportedSql,
 		'cloudflare/prefer-service-rpc': preferServiceRpc,
+		'cloudflare/require-alarm-handler': requireAlarmHandler,
 		'cloudflare/require-alarm-rearm': requireAlarmRearm,
 		'cloudflare/require-cloudflare-config': requireCloudflareConfig,
 		'cloudflare/require-compatibility-date': requireCompatibilityDate,

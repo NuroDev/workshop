@@ -30,3 +30,16 @@ export function findMember(node: ESTree.Node): ESTree.ClassElement | undefined {
 		(member) => member.start <= node.start && node.end <= member.end,
 	);
 }
+
+/**
+ * Finds the innermost class around a node.
+ *
+ * @param node Node to start from
+ * @returns The class, or `undefined` when the node is not inside a class
+ */
+export function findClass(node: ESTree.Node): ESTree.Class | undefined {
+	const owner = findClassBody(node)?.parent;
+	return owner?.type === 'ClassDeclaration' || owner?.type === 'ClassExpression'
+		? owner
+		: undefined;
+}
