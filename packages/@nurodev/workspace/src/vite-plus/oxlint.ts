@@ -159,6 +159,7 @@ export const oxlint = {
 		'node/no-path-concat': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/no-handwritten-schema-type': 'error',
+		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-plain-secret-binding': 'error',
 		'nurodev/no-throw': 'error',
