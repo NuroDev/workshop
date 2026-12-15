@@ -9,7 +9,7 @@ How the repository fits together, and why. For task recipes, read [development.m
 - `packages/*` and `packages/@nurodev/*` hold shared TypeScript packages.
 - `workers/*` holds Cloudflare Workers, one directory per Worker.
 
-Two workspaces exist today. [`@nurodev/workspace`](../packages/@nurodev/workspace) is the shared tooling package. [`@workers/pds`](../workers/pds) is an AT Protocol Personal Data Server.
+[`@nurodev/workspace`](../packages/@nurodev/workspace) is the shared tooling package. [`@nurodev/discord-rich-presence`](../packages/@nurodev/discord-rich-presence) and [`@nurodev/workers-utils`](../packages/@nurodev/workers-utils) are libraries for Workers. [`@workers/pds`](../workers/pds) is an AT Protocol Personal Data Server.
 
 ## One toolchain: Vite+
 
