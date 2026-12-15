@@ -6,10 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 interface Manifest {
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
+	exports?: Record<string, unknown>;
 	imports?: Record<string, unknown>;
 	optionalDependencies?: Record<string, string>;
 	peerDependencies?: Record<string, string>;
 	private?: boolean;
+	publishConfig?: { exports?: Record<string, unknown> };
 	scripts?: Record<string, string>;
 }
 

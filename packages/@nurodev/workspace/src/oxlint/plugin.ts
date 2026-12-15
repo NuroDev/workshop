@@ -32,6 +32,7 @@ import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireKebabCaseRoute } from '#/oxlint/rules/require-kebab-case-route.ts';
+import { requireMatchingExports } from '#/oxlint/rules/require-matching-exports.ts';
 import { requirePinnedBinding } from '#/oxlint/rules/require-pinned-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
 import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
@@ -86,6 +87,7 @@ export default definePlugin({
 		'require-disable-reason': requireDisableReason,
 		'require-jsdoc': requireJsdoc,
 		'require-kebab-case-route': requireKebabCaseRoute,
+		'require-matching-exports': requireMatchingExports,
 		'require-pinned-binding': requirePinnedBinding,
 		'require-preview-isolation': requirePreviewIsolation,
 		'require-reexport-only': requireReexportOnly,
