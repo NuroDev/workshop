@@ -2,6 +2,7 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getStorageMethod } from '#/oxlint/utils/durable-object.ts';
+import { getStepMethod } from '#/oxlint/utils/workflow.ts';
 
 /**
  * The smallest number that is a plausible time in milliseconds, which is in 2001. A delay
@@ -18,7 +19,7 @@ const OPERATIONS = new Map<string, (left: number, right: number) => number>([
 
 export const noRelativeAlarmTime = defineRule({
 	create: (context) => {
-		const calls: Array<ESTree.CallExpression> = [];
+		const times: Array<{ messageId: string; time: ESTree.Node }> = [];
 		const constants = new Map<string, number | undefined>();
 
 		/**
@@ -44,24 +45,26 @@ export const noRelativeAlarmTime = defineRule({
 
 		return {
 			CallExpression: (node): void => {
-				if (getStorageMethod(node) !== 'setAlarm') {
+				const isAlarm = getStorageMethod(node) === 'setAlarm';
+				const isSleep = getStepMethod(node) === 'sleepUntil';
+				const time = node.arguments[isAlarm ? 0 : 1];
+				if ((!isAlarm && !isSleep) || !time) {
 					return;
 				}
 
-				calls.push(node);
+				times.push({
+					messageId: isAlarm ? 'noRelativeAlarmTime' : 'noRelativeSleepTime',
+					time,
+				});
 			},
 			'Program:exit': (): void => {
-				for (const node of calls) {
-					const [time] = node.arguments;
+				for (const { messageId, time } of times) {
 					const value = computeNumber(time);
 					if (value === undefined || value >= MIN_EPOCH_TIME) {
 						continue;
 					}
 
-					context.report({
-						messageId: 'noRelativeAlarmTime',
-						node: time ?? node,
-					});
+					context.report({ messageId, node: time });
 				}
 			},
 			VariableDeclaration: (node): void => {
@@ -83,10 +86,11 @@ export const noRelativeAlarmTime = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Disallow a delay as the time of \`setAlarm()\`, which takes milliseconds since the Unix epoch.`,
+			description: `Disallow a delay as the time of \`setAlarm()\` or \`step.sleepUntil()\`, which take milliseconds since the Unix epoch.`,
 		},
 		messages: {
 			noRelativeAlarmTime: `\`setAlarm()\` takes a time, not a delay. This time is in the past, so the alarm runs at once. Add the delay to \`Date.now()\`.`,
+			noRelativeSleepTime: `\`step.sleepUntil()\` takes a time, not a delay. This time is in the past, so the call throws. Use \`step.sleep()\` for a delay.`,
 		},
 		type: 'problem',
 	},

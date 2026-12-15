@@ -28,6 +28,11 @@ ruleTester.run('cloudflare/no-relative-alarm-time', noRelativeAlarmTime, {
 			errors: 1,
 			name: 'a time in seconds',
 		},
+		{
+			code: "const MINUTE = 60_000; step.sleepUntil('wait', 5 * MINUTE);",
+			errors: [{ messageId: 'noRelativeSleepTime' }],
+			name: 'a delay for a Workflow that sleeps until a time',
+		},
 	],
 	valid: [
 		{
@@ -45,6 +50,10 @@ ruleTester.run('cloudflare/no-relative-alarm-time', noRelativeAlarmTime, {
 		{
 			code: 'clock.setAlarm(5); setAlarm(5); storage.setAlarmCount(5); storage[setAlarm](5);',
 			name: 'a method of another object',
+		},
+		{
+			code: "step.sleepUntil('wait', 1_893_456_000_000); step.sleepUntil('wait', dueAt); step.sleepUntil('wait', new Date(2030, 1)); step.sleepUntil(5); step.sleep('wait', 60_000); other.sleepUntil('wait', 5);",
+			name: 'a Workflow that sleeps until a time, or for a delay',
 		},
 	],
 });
