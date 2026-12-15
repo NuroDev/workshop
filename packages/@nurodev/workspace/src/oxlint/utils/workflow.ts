@@ -3,16 +3,19 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 import { getLastName } from '#/oxlint/utils/chain.ts';
 
 /**
- * Tells whether a call is `step.do()`, which runs a callback once and saves its result.
+ * Reads the method that a call invokes on the `step` of a Workflow, such as `sleep` for
+ * `step.sleep()`.
+ *
+ * @param call Call to read
+ * @returns The name of the method, or `undefined` for a call of another object
  */
-function isStepDo(call: ESTree.CallExpression): boolean {
+export function getStepMethod(call: ESTree.CallExpression): string | undefined {
 	const { callee } = call;
-	return (
-		callee.type === 'MemberExpression' &&
+	return callee.type === 'MemberExpression' &&
 		!callee.computed &&
-		getLastName(callee.object) === 'step' &&
-		getLastName(callee) === 'do'
-	);
+		getLastName(callee.object) === 'step'
+		? getLastName(callee)
+		: undefined;
 }
 
 /**
@@ -29,7 +32,11 @@ export function findEnclosingStep(node: ESTree.Node): ESTree.CallExpression | un
 	let isInFunction = false;
 	let current: ESTree.Node | null = node;
 	while (current) {
-		if (isInFunction && current.type === 'CallExpression' && isStepDo(current)) {
+		if (
+			isInFunction &&
+			current.type === 'CallExpression' &&
+			getStepMethod(current) === 'do'
+		) {
 			return current;
 		}
 
