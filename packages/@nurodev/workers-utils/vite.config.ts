@@ -6,6 +6,7 @@ export default defineConfig({
 		clean: true,
 		deps: {
 			neverBundle: ['cloudflare:workers'],
+			onlyBundle: ['@standard-schema/spec'],
 		},
 		dts: true,
 		entry: {
