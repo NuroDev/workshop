@@ -55,6 +55,10 @@ export const requireWorkspaceTasks = defineRule({
 				}
 
 				const hasTests = hasSibling(context.filename, '__tests__');
+				if (hasTests && !hasSibling(context.filename, TEST_PROJECT)) {
+					context.report({ messageId: 'missingTestTsconfig', node: config });
+				}
+
 				const tasks = findObject(config, ['run', 'tasks']);
 				const required = hasTests
 					? [...REQUIRED_TASKS, TEST_TASK]
@@ -104,6 +108,7 @@ export const requireWorkspaceTasks = defineRule({
 		messages: {
 			missingTask: `Define \`{{task}}\` under \`run.tasks\`. The root scripts run this task in every workspace.`,
 			missingTestProject: `List \`${TEST_PROJECT}\` in \`projects\`, so \`task:typecheck\` checks the tests.`,
+			missingTestTsconfig: `Create \`${TEST_PROJECT}\` that extends \`@nurodev/workspace/tsconfig.json\`, so the tests are typechecked.`,
 			preferTaskHelper: `Build the task with a \`task.*\` helper from \`@nurodev/workspace/vite-plus\`, which owns the command, the cache and the dependency order.`,
 			unreadableConfig: `Export \`defineConfig\` called with an object, or with an arrow function that returns an object, so the lint rules can read the config.`,
 		},

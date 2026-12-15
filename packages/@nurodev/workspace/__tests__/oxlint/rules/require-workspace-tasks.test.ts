@@ -6,6 +6,7 @@ import {
 	rootConfig,
 	sourceFile,
 	testedConfig,
+	uncheckedConfig,
 	untestedConfig,
 } from '#/tests/oxlint/vite-config-fixture.ts';
 import { oxlint } from '#/vite-plus/index.ts';
@@ -18,6 +19,12 @@ it('is an error in the shared preset', ({ expect }) => {
 
 ruleTester.run('require-workspace-tasks', requireWorkspaceTasks, {
 	invalid: [
+		{
+			code: `export default defineConfig({ run: { tasks: { ${TESTED_TASKS} } } });`,
+			errors: [{ messageId: 'missingTestTsconfig' }],
+			filename: uncheckedConfig,
+			name: 'a tested workspace without a `tsconfig.json` for its tests',
+		},
 		{
 			code: "export default defineConfig({ run: { tasks: { 'task:build': task.pack() } } });",
 			errors: [{ data: { task: 'task:typecheck' }, messageId: 'missingTask' }],
