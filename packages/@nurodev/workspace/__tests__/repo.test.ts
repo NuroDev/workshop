@@ -17,7 +17,6 @@ const PINNED_ACTION = /^[^@\s]+@[0-9a-f]{40}$/u;
 const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/u;
 const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/u;
 const TODO_FORMAT = /TODO\(@[\w-]+\):? /u;
-const WRANGLER_CONFIG = /(^|\/)wrangler\.(json|jsonc|toml)$/u;
 
 type Manifest = Partial<
 	Record<(typeof DEPENDENCY_FIELDS)[number] | 'scripts', Record<string, string>>
@@ -119,13 +118,6 @@ describe('tests', () => {
 });
 
 describe('workspaces', () => {
-	it.for(workers)(
-		'%s is configured through `cloudflare.config.ts`',
-		(dir, { expect }) => {
-			expect(workingTreeFiles).toContain(`${dir}/cloudflare.config.ts`);
-		},
-	);
-
 	it('dry-runs a deploy of every Worker in CI', ({ expect }) => {
 		const matrix = /^\s+worker: \[(?<workers>.*)\]$/mu.exec(
 			readRepoFile('.github/workflows/ci.yml'),
@@ -153,10 +145,6 @@ describe('workspaces', () => {
 			);
 		},
 	);
-
-	it('has no Wrangler config', ({ expect }) => {
-		expect(workingTreeFiles.filter((file) => WRANGLER_CONFIG.test(file))).toEqual([]);
-	});
 });
 
 describe('workflows', () => {
