@@ -168,6 +168,7 @@ export const oxlint = {
 		'no-unnecessary-template-expression': 'error',
 		'no-var': 'error',
 		'node/no-path-concat': 'error',
+		'nurodev/cloudflare/no-async-transaction-sync': 'error',
 		'nurodev/cloudflare/no-plain-secret-binding': 'error',
 		'nurodev/cloudflare/no-raw-storage-access': 'error',
 		'nurodev/cloudflare/no-relative-alarm-time': 'error',

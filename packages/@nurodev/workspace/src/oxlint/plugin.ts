@@ -1,5 +1,6 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
+import { noAsyncTransactionSync } from '#/oxlint/rules/cloudflare/no-async-transaction-sync.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { noRawStorageAccess } from '#/oxlint/rules/cloudflare/no-raw-storage-access.ts';
 import { noRelativeAlarmTime } from '#/oxlint/rules/cloudflare/no-relative-alarm-time.ts';
@@ -63,6 +64,7 @@ export default definePlugin({
 		name: 'nurodev',
 	},
 	rules: {
+		'cloudflare/no-async-transaction-sync': noAsyncTransactionSync,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/no-raw-storage-access': noRawStorageAccess,
 		'cloudflare/no-relative-alarm-time': noRelativeAlarmTime,
