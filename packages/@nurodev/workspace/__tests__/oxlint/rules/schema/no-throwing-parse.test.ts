@@ -1,23 +1,23 @@
 import { it } from 'vite-plus/test';
 
-import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
+import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-throwing-parse']).toBe('error');
+	expect(oxlint.rules['nurodev/schema/no-throwing-parse']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/no-throwing-parse': 'off' }),
+			rules: expect.objectContaining({ 'nurodev/schema/no-throwing-parse': 'off' }),
 		}),
 	);
 });
 
-ruleTester.run('no-throwing-parse', noThrowingParse, {
+ruleTester.run('schema/no-throwing-parse', noThrowingParse, {
 	invalid: [
 		{
 			code: 'const user = UserSchema.parse(input);',
