@@ -33,10 +33,15 @@ export default defineConfig({
 			{
 				files: ['workers/pds/cloudflare.config.ts'],
 				rules: {
-					// `DATA_LOCATION` pins where the live account data is stored.
+					// `DATA_LOCATION` is where the live account data is stored, and `DID` is the permanent identity of the account.
 					'nurodev/require-pinned-binding': [
 						'error',
-						{ bindings: { DATA_LOCATION: 'eu' } },
+						{
+							bindings: {
+								DATA_LOCATION: 'eu',
+								DID: 'did:plc:qrn3aabiuek2nu2nb4nxtorp',
+							},
+						},
 					],
 				},
 			},
