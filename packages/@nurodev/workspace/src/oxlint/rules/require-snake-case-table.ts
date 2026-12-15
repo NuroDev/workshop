@@ -1,6 +1,7 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 
-const PLURAL_SNAKE_CASE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*s$/u;
+const PLURAL = /(?:children|criteria|data|media|men|people|s)$/u;
+const SNAKE_CASE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u;
 const TABLE_BUILDERS = new Set(['mysqlTable', 'pgTable', 'sqliteTable']);
 
 export const requireSnakeCaseTable = defineRule({
@@ -12,7 +13,7 @@ export const requireSnakeCaseTable = defineRule({
 				!TABLE_BUILDERS.has(node.callee.name) ||
 				name?.type !== 'Literal' ||
 				typeof name.value !== 'string' ||
-				PLURAL_SNAKE_CASE.test(name.value)
+				(SNAKE_CASE.test(name.value) && PLURAL.test(name.value))
 			) {
 				return;
 			}
