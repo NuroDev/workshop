@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 
-import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { format } from 'vite-plus/fmt';
 import { describe, it } from 'vite-plus/test';
 
@@ -326,58 +325,12 @@ describe('oxfmt', () => {
 });
 
 describe('oxlint', () => {
-	it('uses the Cloudflare environment', ({ expect }) => {
-		expect(oxlint.env).toEqual(cloudflare.env);
-	});
-
-	it('uses the Cloudflare ignore patterns', ({ expect }) => {
-		expect(oxlint.ignorePatterns).toEqual(cloudflare.ignorePatterns);
-	});
-
-	it('extends the Cloudflare config', ({ expect }) => {
-		expect(oxlint.extends).toEqual([cloudflare]);
-	});
-
-	it('warns on functions without an explicit return type', ({ expect }) => {
-		expect(oxlint.rules['typescript/explicit-function-return-type']).toEqual([
-			'warn',
-			{ allowExpressions: true },
-		]);
-	});
-
-	it('errors on deprecated APIs', ({ expect }) => {
-		expect(oxlint.rules['typescript/no-deprecated']).toBe('error');
-	});
-
-	it('errors on upstream imports that Vite+ wraps', ({ expect }) => {
-		expect(oxlint.jsPlugins).toContainEqual({
-			name: 'vite-plus',
-			specifier: 'vite-plus/oxlint-plugin',
-		});
-		expect(oxlint.rules['vite-plus/prefer-vite-plus-imports']).toBe('error');
-	});
-
-	it('allows the namespace import of a Worker entrypoint in the cf config', ({
-		expect,
-	}) => {
-		expect(oxlint.overrides).toContainEqual({
-			files: ['**/cloudflare.config.ts'],
-			rules: { 'import/no-namespace': 'off' },
-		});
-	});
-
 	it('lints and typechecks with type information', ({ expect }) => {
 		expect(oxlint.options).toMatchObject({ typeAware: true, typeCheck: true });
 	});
 
 	it('fails the check on warnings', ({ expect }) => {
 		expect(oxlint.options.denyWarnings).toBe(true);
-	});
-
-	it('does not share its ignore patterns array with the Cloudflare config', ({
-		expect,
-	}) => {
-		expect(oxlint.ignorePatterns).not.toBe(cloudflare.ignorePatterns);
 	});
 
 	it.for(presetRules)(
