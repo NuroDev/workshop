@@ -26,6 +26,7 @@ import { preferServiceRpc } from '#/oxlint/rules/prefer-service-rpc.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { preferTestClient } from '#/oxlint/rules/prefer-test-client.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
+import { requireCatalogVersion } from '#/oxlint/rules/require-catalog-version.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/require-cloudflare-config.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
@@ -78,6 +79,7 @@ export default definePlugin({
 		'prefer-shared-coverage': preferSharedCoverage,
 		'prefer-test-client': preferTestClient,
 		'prefer-test-context-expect': preferTestContextExpect,
+		'require-catalog-version': requireCatalogVersion,
 		'require-cloudflare-config': requireCloudflareConfig,
 		'require-constant-case': requireConstantCase,
 		'require-disable-reason': requireDisableReason,

@@ -4,12 +4,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'vite-plus/test';
 
 const REPO_ROOT = new URL('../../../../', import.meta.url);
-const DEPENDENCY_FIELDS = [
-	'dependencies',
-	'devDependencies',
-	'optionalDependencies',
-	'peerDependencies',
-] as const satisfies Array<string>;
 const EM_DASH = /\u2014/u;
 const MARKDOWN_LINK = /\]\((?<target>[^)\s]+)\)/gu;
 const ACTION_USES = /^\s*(?:- )?uses: (?<action>\S+)(?<comment>.*)$/u;
@@ -18,9 +12,9 @@ const VERSION_COMMENT = /^ # v\d+\.\d+\.\d+$/u;
 const TODO_COMMENT = /(\/\/|\/\*|^\s*\*|#)\s*TODO\b/u;
 const TODO_FORMAT = /TODO\(@[\w-]+\):? /u;
 
-type Manifest = Partial<
-	Record<(typeof DEPENDENCY_FIELDS)[number] | 'scripts', Record<string, string>>
->;
+interface Manifest {
+	scripts?: Record<string, string>;
+}
 
 /**
  * Reads a file relative to the repository root.
@@ -74,9 +68,8 @@ const workingTreeFiles = execFileSync(
 	.split('\n')
 	.filter((file) => file !== '' && existsSync(new URL(file, REPO_ROOT)));
 
-const manifests = workingTreeFiles.filter((file) => file.endsWith('package.json'));
-const workspaces = manifests
-	.filter((file) => file.includes('/'))
+const workspaces = workingTreeFiles
+	.filter((file) => file.endsWith('/package.json'))
 	.map((file) => file.slice(0, file.lastIndexOf('/')));
 const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
 const coveredWorkspaces = workspaces.filter(
@@ -84,19 +77,6 @@ const coveredWorkspaces = workspaces.filter(
 );
 
 describe('dependencies', () => {
-	it.for(manifests)('%s takes every version from a catalog', (file, { expect }) => {
-		const manifest = readManifest(file);
-		const pinned = DEPENDENCY_FIELDS.flatMap((field) =>
-			Object.entries(manifest[field] ?? {}),
-		).flatMap(([name, spec]) =>
-			/^(catalog|workspace):/u.test(spec) ? [] : [`${name}@${spec}`],
-		);
-
-		expect(pinned, 'move these versions into a pnpm-workspace.yaml catalog').toEqual(
-			[],
-		);
-	});
-
 	it('keeps supply-chain hardening on', ({ expect }) => {
 		const settings = readRepoFile('pnpm-workspace.yaml');
 		const releaseAge = /^minimumReleaseAge: (?<minutes>\d+)/mu.exec(settings);
