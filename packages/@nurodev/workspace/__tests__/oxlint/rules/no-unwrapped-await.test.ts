@@ -15,6 +15,12 @@ const resolveFixture = createFixture({
 	'package.json': JSON.stringify({ imports: { '#/*': './*' } }),
 	'package.ts':
 		"import start, { load } from 'loader'; export { load, start }; export { load as reload } from 'loader';",
+	'packages/shared/index.ts': 'export async function load() {}',
+	'packages/shared/package.json': JSON.stringify({
+		exports: { '.': './index.ts' },
+		name: '@scope/shared',
+	}),
+	'pnpm-workspace.yaml': '',
 	'value.ts':
 		'export const load = cache(async () => {}); export class Loader {} export default cache(load);',
 });
@@ -139,6 +145,11 @@ ruleTester.run('no-unwrapped-await', noUnwrappedAwait, {
 		},
 	],
 	valid: [
+		{
+			code: createAwaitedImport('{ load }', '@scope/shared'),
+			filename,
+			name: 'an awaited function of another workspace, which the rules also check',
+		},
 		...[
 			{ clause: '{ load }', specifier: './load.ts' },
 			{ clause: '{ loadLater as load }', specifier: '#/load.ts' },

@@ -1,4 +1,4 @@
-import { readStatements, resolveLocalImport } from '#/oxlint/utils/module-graph.ts';
+import { readStatements, resolveSourceImport } from '#/oxlint/utils/module-graph.ts';
 import type { Statement } from '#/oxlint/utils/module-graph.ts';
 
 const LOCAL_SPECIFIER = /^[.#~]/u;
@@ -45,7 +45,7 @@ export interface ImportReference {
 }
 
 /**
- * What a name stands for. A declaration of a package is not looked up.
+ * What a name stands for. A declaration of an npm package is not looked up.
  */
 type Declaration =
 	| { file: URL; kind: 'local'; node: DefaultExport | NonNullable<Variable['init']> }
@@ -195,11 +195,11 @@ export function findDeclaration(
 	seen = new Set<string>(),
 ): Declaration | undefined {
 	const { importer, name, specifier } = reference;
-	if (!LOCAL_SPECIFIER.test(specifier)) {
+	const file = resolveSourceImport(specifier, importer);
+	if (file === undefined && !LOCAL_SPECIFIER.test(specifier)) {
 		return { kind: 'package' };
 	}
 
-	const file = resolveLocalImport(specifier, importer);
 	const key = `${file?.href} ${name}`;
 	if (file === undefined || name === undefined || seen.has(key)) {
 		return undefined;

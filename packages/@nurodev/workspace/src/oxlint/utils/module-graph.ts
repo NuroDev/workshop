@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseSync } from 'vite-plus';
 
 import { findManifest, readManifest } from '#/oxlint/utils/manifest.ts';
+import { findRepositoryRoot, listWorkspaces } from '#/oxlint/utils/workspace.ts';
 
 export type Statement = ReturnType<typeof parseSync>['program']['body'][number];
 
@@ -51,16 +52,65 @@ function resolveAlias(specifier: string, importer: URL): URL | undefined {
 }
 
 /**
- * Resolves an import of a file in the same package, relative or through an alias.
+ * Finds the manifest of the workspace that a specifier such as
+ * `@nurodev/workers-utils/queues` names.
  *
  * @param specifier The text of the import
  * @param importer File URL of the file that holds the import
- * @returns The file, or `undefined` for a package or a file that does not exist
+ * @returns File URL of the `package.json`, or `undefined` for an npm package
  */
-export function resolveLocalImport(specifier: string, importer: URL): URL | undefined {
-	const relative = specifier.startsWith('.') ? new URL(specifier, importer) : undefined;
-	const file = specifier.startsWith('#') ? resolveAlias(specifier, importer) : relative;
+export function findWorkspaceManifest(specifier: string, importer: URL): URL | undefined {
+	const root = findRepositoryRoot(new URL('.', importer));
+	if (root === undefined) {
+		return undefined;
+	}
 
+	return listWorkspaces(root)
+		.map((workspace) => new URL(`${workspace}/package.json`, root))
+		.find((manifest) => {
+			const { name } = readManifest(manifest);
+			return (
+				name !== undefined &&
+				(specifier === name || specifier.startsWith(`${name}/`))
+			);
+		});
+}
+
+/**
+ * Resolves a specifier such as `@nurodev/workers-utils/queues` through the `exports`
+ * field of the workspace that it names.
+ */
+function resolveWorkspacePackage(specifier: string, importer: URL): URL | undefined {
+	const manifest = findWorkspaceManifest(specifier, importer);
+	if (manifest === undefined) {
+		return undefined;
+	}
+
+	const { exports = {}, name = '' } = readManifest(manifest);
+	const target = exports[`.${specifier.slice(name.length)}`];
+	return typeof target === 'string' ? new URL(target, manifest) : undefined;
+}
+
+/**
+ * Resolves an import of a file in this repository, which is relative, through an alias,
+ * or from another workspace.
+ *
+ * @param specifier The text of the import
+ * @param importer File URL of the file that holds the import
+ * @returns The file, or `undefined` for an npm package or a file that does not exist
+ */
+export function resolveSourceImport(specifier: string, importer: URL): URL | undefined {
+	function resolveFile(): URL | undefined {
+		if (specifier.startsWith('.')) {
+			return new URL(specifier, importer);
+		}
+
+		return specifier.startsWith('#')
+			? resolveAlias(specifier, importer)
+			: resolveWorkspacePackage(specifier, importer);
+	}
+
+	const file = resolveFile();
 	return file && existsSync(file) ? file : undefined;
 }
 
@@ -105,7 +155,7 @@ export function listRuntimeImports<T extends ImportingStatement>(
 }
 
 /**
- * Follows an import through the files of the package until it reaches a specifier that
+ * Follows an import through the files of the repository until it reaches a specifier that
  * matches.
  *
  * @param specifier The import to start from
@@ -127,7 +177,7 @@ export function findImportPath(
 			return current.path;
 		}
 
-		const file = resolveLocalImport(current.specifier, current.importer);
+		const file = resolveSourceImport(current.specifier, current.importer);
 		if (file === undefined || seen.has(file.href)) {
 			continue;
 		}

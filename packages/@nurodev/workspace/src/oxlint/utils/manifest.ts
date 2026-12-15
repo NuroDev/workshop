@@ -8,6 +8,7 @@ interface Manifest {
 	devDependencies?: Record<string, string>;
 	exports?: Record<string, unknown>;
 	imports?: Record<string, unknown>;
+	name?: string;
 	optionalDependencies?: Record<string, string>;
 	peerDependencies?: Record<string, string>;
 	private?: boolean;
