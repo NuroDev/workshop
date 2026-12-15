@@ -1,5 +1,9 @@
+import { pathToFileURL } from 'node:url';
+
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
+
+import { isPublicFile } from '#/oxlint/utils/module-graph.ts';
 
 interface Documentable {
 	kind: 'class' | 'function';
@@ -101,6 +105,10 @@ function getNamesExportedByReference(program: ESTree.Program): Set<string> {
 
 export const requireJsdoc = defineRule({
 	create: (context) => {
+		if (!isPublicFile(pathToFileURL(context.filename))) {
+			return {};
+		}
+
 		function hasJsdoc(statement: ESTree.Node): boolean {
 			const comment = context.sourceCode.getCommentsBefore(statement).at(-1);
 			return comment?.type === 'Block' && comment.value.startsWith('*');
@@ -150,7 +158,7 @@ export const requireJsdoc = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Require a JSDoc comment on an exported function or class.`,
+			description: `Require a JSDoc comment on a function or class that a package exports, which is one in an entry point of its \`package.json\` or in a file that an entry point re-exports.`,
 		},
 		messages: {
 			requireJsdoc: `Add a JSDoc comment to the exported {{kind}} \`{{name}}\`.`,
