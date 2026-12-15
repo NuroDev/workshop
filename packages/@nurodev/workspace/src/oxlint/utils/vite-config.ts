@@ -21,6 +21,20 @@ export function isWorkspaceViteConfig(filename: string): boolean {
 }
 
 /**
+ * Tells whether a file is the `vite.config.ts` of the repository root, which sits beside
+ * `pnpm-workspace.yaml`.
+ *
+ * @param filename Absolute path of the linted file
+ * @returns Whether the file configures the whole repository
+ */
+export function isRootViteConfig(filename: string): boolean {
+	return (
+		VITE_CONFIG.test(filename) &&
+		existsSync(new URL('pnpm-workspace.yaml', pathToFileURL(filename)))
+	);
+}
+
+/**
  * Tells whether a file has a sibling that exists on disk.
  *
  * @param filename Absolute path of the linted file

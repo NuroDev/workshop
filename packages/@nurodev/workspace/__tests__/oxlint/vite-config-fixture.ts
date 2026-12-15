@@ -9,6 +9,8 @@ const FIXTURE_ROOT = pathToFileURL(`${mkdtempSync(`${tmpdir()}/oxlint-plugin-`)}
 mkdirSync(new URL('workspaces/tested/__tests__/', FIXTURE_ROOT), { recursive: true });
 mkdirSync(new URL('workspaces/untested/', FIXTURE_ROOT), { recursive: true });
 writeFileSync(new URL('pnpm-workspace.yaml', FIXTURE_ROOT), '');
+writeFileSync(new URL('workspaces/tested/package.json', FIXTURE_ROOT), '{}');
+writeFileSync(new URL('workspaces/untested/package.json', FIXTURE_ROOT), '{}');
 
 afterAll(() => {
 	rmSync(FIXTURE_ROOT, {
