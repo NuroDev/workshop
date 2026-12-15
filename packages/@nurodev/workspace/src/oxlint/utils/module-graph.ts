@@ -6,6 +6,8 @@ import { parseSync } from 'vite-plus';
 import { findManifest, readManifest } from '#/oxlint/utils/manifest.ts';
 import { findRepositoryRoot, listWorkspaces } from '#/oxlint/utils/workspace.ts';
 
+const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
+
 export type Statement = ReturnType<typeof parseSync>['program']['body'][number];
 
 /**
@@ -193,4 +195,45 @@ export function findImportPath(
 	}
 
 	return undefined;
+}
+
+/**
+ * Tells whether a package exports the contents of a file, as an entry point in the
+ * `exports` of its `package.json` or through `export ... from` in one.
+ *
+ * @param file File URL of the file to check
+ * @returns Whether another package can import from the file
+ */
+export function isPublicFile(file: URL): boolean {
+	const manifest = findManifest(new URL('.', file));
+	if (manifest === undefined) {
+		return false;
+	}
+
+	const queue = Object.values(readManifest(manifest).exports ?? {})
+		.filter((target) => typeof target === 'string')
+		.filter((target) => SOURCE_FILE.test(target))
+		.map((target) => new URL(target, manifest))
+		.filter((entry) => existsSync(entry));
+	const seen = new Set<string>();
+
+	for (const current of queue) {
+		if (current.href === file.href) {
+			return true;
+		}
+		if (seen.has(current.href)) {
+			continue;
+		}
+
+		seen.add(current.href);
+		const reExports = readStatements(current).filter(
+			({ type }) => type !== 'ImportDeclaration',
+		);
+		for (const { specifier } of listRuntimeImports(reExports)) {
+			const source = resolveSourceImport(specifier, current);
+			if (source) queue.push(source);
+		}
+	}
+
+	return false;
 }
