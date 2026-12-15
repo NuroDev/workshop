@@ -43,6 +43,7 @@ function readAliases(packageRoot: URL): Array<Alias> {
 	let manifest: unknown;
 	// oxlint-disable-next-line nurodev/result/no-try-catch -- A lint plugin stays free of runtime dependencies such as `better-result`.
 	try {
+		// oxlint-disable-next-line nurodev/schema/no-throwing-parse -- A lint plugin stays free of runtime dependencies such as `better-result`.
 		manifest = JSON.parse(readFileSync(new URL('package.json', packageRoot), 'utf8'));
 	} catch {
 		return [];

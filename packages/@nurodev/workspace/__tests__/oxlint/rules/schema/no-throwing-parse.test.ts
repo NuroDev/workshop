@@ -101,6 +101,29 @@ ruleTester.run('schema/no-throwing-parse', noThrowingParse, {
 			filename: 'user.ts',
 			name: 'a parse under a string key',
 		},
+		{
+			code: 'const value = JSON.parse(text);',
+			errors: [{ messageId: 'noThrowingJsonParse' }],
+			filename: 'user.ts',
+			name: 'a `JSON.parse`',
+		},
+		{
+			code: "import { z } from 'zod'; const user = z.object({ id: z.string() }).parse(input);",
+			errors: [
+				{
+					data: { method: 'parse', safeMethod: 'safeParse' },
+					messageId: 'noThrowingParse',
+				},
+			],
+			filename: 'user.ts',
+			name: 'a parse of a schema that has no name',
+		},
+		{
+			code: "import * as v from 'valibot'; const user = await v.parseAsync(User, input);",
+			errors: 1,
+			filename: 'user.ts',
+			name: 'the `parseAsync` function of Valibot',
+		},
 	],
 	valid: [
 		{
@@ -129,9 +152,19 @@ ruleTester.run('schema/no-throwing-parse', noThrowingParse, {
 			name: 'a parse nested inside a `Result.try` callback',
 		},
 		{
-			code: 'const value = JSON.parse(text); const date = Date.parse(text); const url = parse(text);',
+			code: "import { z } from 'other'; const date = Date.parse(text); const url = parse(text); const value = z.parse(text);",
 			filename: 'user.ts',
 			name: 'a parse that does not belong to a schema',
+		},
+		{
+			code: "import { z } from 'zod'; const value = Result.try(() => JSON.parse(text)); const user = z.object({}).safeParse(input); const text = JSON.stringify(user);",
+			filename: 'user.ts',
+			name: 'a `JSON.parse` in a `Result.try` callback, and a safe parse of a schema that has no name',
+		},
+		{
+			code: "await step.do('load', async () => UserSchema.parse(JSON.parse(await readText())));",
+			filename: 'order.ts',
+			name: 'a parse in a Workflow step, which a throw fails',
 		},
 		{
 			code: 'const parse = UserSchema[method](input); const parsed = schemas[0].parse(input);',
