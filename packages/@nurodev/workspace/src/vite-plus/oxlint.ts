@@ -169,6 +169,7 @@ export const oxlint = {
 		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-plain-secret-binding': 'error',
+		'nurodev/no-reachable-import': 'error',
 		'nurodev/no-result-unwrap': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/no-throwing-parse': 'error',

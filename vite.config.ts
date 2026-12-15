@@ -14,6 +14,13 @@ export default defineConfig({
 		ignorePatterns: oxlint.ignorePatterns,
 		overrides: [
 			{
+				files: ['packages/@nurodev/discord-rich-presence/src/client.ts'],
+				rules: {
+					// A browser loads this entry, and the schema library would bloat its bundle.
+					'nurodev/no-reachable-import': ['error', { packages: ['zod'] }],
+				},
+			},
+			{
 				files: ['workers/pds/cloudflare.config.ts'],
 				rules: {
 					// `DATA_LOCATION` pins where the live account data is stored.

@@ -52,7 +52,7 @@
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	},
-	"inlinedDependencies": {
-		"@oxlint/plugins": "1.97.0"
+	"peerDependencies": {
+		"vite-plus": "catalog:tools"
 	}
 }
