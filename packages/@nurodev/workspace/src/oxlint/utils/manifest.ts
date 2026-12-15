@@ -45,6 +45,7 @@ export function findManifest(directory: URL): URL | undefined {
  * @returns The manifest, empty when the file does not hold an object
  */
 export function readManifest(file: URL): Manifest {
+	// oxlint-disable-next-line nurodev/schema/no-throwing-parse -- A lint plugin stays free of runtime dependencies such as `better-result`.
 	const manifest: unknown = JSON.parse(readFileSync(file, 'utf8'));
 	return isManifest(manifest) ? manifest : {};
 }
