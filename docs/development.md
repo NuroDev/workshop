@@ -67,4 +67,4 @@ When no built-in rule fits, write a custom rule.
 
 Run `pnpm release`. [bumpp](https://github.com/antfu-collective/bumpp) prompts for the version, commits, tags, and pushes. The tag publishes every package that is not `private`, all at the same version.
 
-To publish a new package, add its `package.json` to `files` in [`bump.config.ts`](../bump.config.ts), and add a trusted publisher for it on npm.
+To publish a new package, set `private` to `false` and add its `package.json` to `files` in [`bump.config.ts`](../bump.config.ts), which the lint rule `nurodev/require-release-files` checks. Then add a trusted publisher for it on npm.

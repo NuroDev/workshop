@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import { defineRule } from 'vite-plus/lint/plugins';
@@ -9,32 +9,7 @@ import {
 	findProperty,
 	isRootViteConfig,
 } from '#/oxlint/utils/vite-config.ts';
-
-const SKIPPED_DIRECTORY = /^(?:\..*|node_modules)$/u;
-
-/**
- * Lists the workspaces under a directory that have a `__tests__` folder.
- *
- * A workspace is a directory that holds a `package.json`. The search does not look inside
- * a workspace for another one.
- *
- * @param directory File URL of the directory to search, with a trailing slash
- * @param prefix Path of the directory relative to the repository root
- * @returns The path of each tested workspace, relative to the repository root
- */
-function listTestedWorkspaces(directory: URL, prefix = ''): Array<string> {
-	return readdirSync(directory, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory() && !SKIPPED_DIRECTORY.test(entry.name))
-		.flatMap((entry) => {
-			const path = `${prefix}${entry.name}`;
-			const workspace = new URL(`${entry.name}/`, directory);
-			if (!existsSync(new URL('package.json', workspace))) {
-				return listTestedWorkspaces(workspace, `${path}/`);
-			}
-
-			return existsSync(new URL('__tests__', workspace)) ? [path] : [];
-		});
-}
+import { listWorkspaces } from '#/oxlint/utils/workspace.ts';
 
 export const requireTestProjects = defineRule({
 	create: (context) => {
@@ -56,7 +31,11 @@ export const requireTestProjects = defineRule({
 				);
 
 				const root = new URL('.', pathToFileURL(context.filename));
-				const tested = new Set(listTestedWorkspaces(root));
+				const tested = new Set(
+					listWorkspaces(root).filter((workspace) =>
+						existsSync(new URL(`${workspace}/__tests__`, root)),
+					),
+				);
 				const missing = tested.difference(
 					new Set(listed.map(({ workspace }) => workspace)),
 				);

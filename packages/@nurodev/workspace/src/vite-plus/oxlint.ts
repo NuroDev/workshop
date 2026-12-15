@@ -198,6 +198,7 @@ export const oxlint = {
 		'nurodev/require-pinned-binding': 'error',
 		'nurodev/require-preview-isolation': 'error',
 		'nurodev/require-reexport-only': 'error',
+		'nurodev/require-release-files': 'error',
 		'nurodev/require-result-method': 'error',
 		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-schema-suffix': 'error',
