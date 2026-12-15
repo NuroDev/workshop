@@ -223,7 +223,7 @@ export const oxlint = {
 		// `nurodev/no-object-spread` forbids the spread this rule asks for.
 		'prefer-object-spread': 'off',
 		'prefer-template': 'warn',
-		// Assertions are narrowed by 'typescript/no-unsafe-type-assertion', which is also off.
+		// `nurodev/prefer-satisfies` reports the assertions that this rule would.
 		'quality/no-chained-type-assertions': 'off',
 		// Conditional spreads are the idiomatic way to omit optional keys.
 		'quality/no-conditional-empty-object-spread': 'off',
@@ -259,7 +259,7 @@ export const oxlint = {
 				allowInterfaces: 'with-single-extends',
 			},
 		],
-		// Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
+		// `nurodev/prefer-satisfies` reports every assertion that this rule would.
 		'typescript/no-unsafe-type-assertion': 'off',
 		'typescript/only-throw-error': 'error',
 		'typescript/prefer-nullish-coalescing': 'error',
