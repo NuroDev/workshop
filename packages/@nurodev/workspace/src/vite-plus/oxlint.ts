@@ -199,7 +199,6 @@ export const oxlint = {
 		'nurodev/prefer-chained-hono-routes': 'error',
 		'nurodev/prefer-early-return': 'error',
 		'nurodev/prefer-import-alias': 'warn',
-		'nurodev/prefer-satisfies': 'warn',
 		'nurodev/prefer-shared-coverage': 'error',
 		'nurodev/require-bundled-version': 'error',
 		'nurodev/require-catalog-version': 'error',
@@ -236,7 +235,7 @@ export const oxlint = {
 		'prefer-const': 'error',
 		'prefer-enum-initializers': 'error',
 		'prefer-template': 'warn',
-		// `nurodev/prefer-satisfies` reports the assertions that this rule would.
+		// `typescript/no-unsafe-type-assertion` reports the assertions that this rule would.
 		'quality/no-chained-type-assertions': 'off',
 		// Conditional spreads are the idiomatic way to omit optional keys.
 		'quality/no-conditional-empty-object-spread': 'off',
@@ -274,8 +273,7 @@ export const oxlint = {
 			},
 		],
 		'typescript/no-mixed-enums': 'error',
-		// `nurodev/prefer-satisfies` reports every assertion that this rule would.
-		'typescript/no-unsafe-type-assertion': 'off',
+		'typescript/no-unsafe-type-assertion': 'error',
 		'typescript/only-throw-error': 'error',
 		'typescript/prefer-nullish-coalescing': 'error',
 		'typescript/prefer-readonly': 'error',
