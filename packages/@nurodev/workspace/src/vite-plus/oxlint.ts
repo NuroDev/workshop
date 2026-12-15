@@ -96,6 +96,7 @@ export const oxlint = {
 		// Short names such as `z`, `v` and `id` are idiomatic.
 		'id-length': 'off',
 		'import/no-commonjs': 'error',
+		'import/no-cycle': 'error',
 		// Named exports are the house style.
 		'import/no-named-export': 'off',
 		// Side-effect imports load `ts-reset` and stylesheets.
