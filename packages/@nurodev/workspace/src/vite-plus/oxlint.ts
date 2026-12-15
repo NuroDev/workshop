@@ -182,6 +182,7 @@ export const oxlint = {
 		'nurodev/require-schema-suffix': 'error',
 		'nurodev/require-schemas-folder': 'error',
 		'nurodev/require-secret-example': 'error',
+		'nurodev/require-todo-owner': 'error',
 		'nurodev/require-workspace-tasks': 'error',
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
