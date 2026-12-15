@@ -57,7 +57,7 @@ Prefer a built-in Oxlint rule. Run `pnpm exec vp lint --rules` to list them, the
 
 When no built-in rule fits, write a custom rule.
 
-1. Create `src/oxlint/rules/<rule-name>.ts` in `@nurodev/workspace`. Export the rule from `defineRule`.
+1. Create `src/oxlint/rules/<rule-name>.ts` in `@nurodev/workspace`. Export the rule from `defineRule`. When the rule belongs to a group, such as `cloudflare` or `result`, put the file in the folder of that group. The group is then part of `<rule-name>`, as in `cloudflare/require-pinned-binding`.
 2. Register the rule in [`plugin.ts`](../packages/@nurodev/workspace/src/oxlint/plugin.ts).
 3. Enable `nurodev/<rule-name>` in `oxlint.ts`.
 4. Create `__tests__/oxlint/rules/<rule-name>.test.ts`. Use the shared `ruleTester`, and give valid and invalid cases. The lint rule `nurodev/require-registered-rule` checks steps 2 to 4.
