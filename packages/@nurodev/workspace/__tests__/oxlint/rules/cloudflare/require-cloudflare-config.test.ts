@@ -1,6 +1,6 @@
 import { it } from 'vite-plus/test';
 
-import { requireCloudflareConfig } from '#/oxlint/rules/require-cloudflare-config.ts';
+import { requireCloudflareConfig } from '#/oxlint/rules/cloudflare/require-cloudflare-config.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import {
 	configuredWorkerConfig,
@@ -15,10 +15,10 @@ import { oxlint } from '#/vite-plus/index.ts';
 const CONFIG = 'export default defineConfig({ plugins: [] });';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-cloudflare-config']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/require-cloudflare-config']).toBe('error');
 });
 
-ruleTester.run('require-cloudflare-config', requireCloudflareConfig, {
+ruleTester.run('cloudflare/require-cloudflare-config', requireCloudflareConfig, {
 	invalid: [
 		{
 			code: CONFIG,

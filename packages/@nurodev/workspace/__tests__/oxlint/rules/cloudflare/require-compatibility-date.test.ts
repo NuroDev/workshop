@@ -1,16 +1,16 @@
 import { it } from 'vite-plus/test';
 
-import { requireCompatibilityDate } from '#/oxlint/rules/require-compatibility-date.ts';
+import { requireCompatibilityDate } from '#/oxlint/rules/cloudflare/require-compatibility-date.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 const OPTIONS = [{ date: '2026-10-01' }];
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-compatibility-date']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/require-compatibility-date']).toBe('error');
 });
 
-ruleTester.run('require-compatibility-date', requireCompatibilityDate, {
+ruleTester.run('cloudflare/require-compatibility-date', requireCompatibilityDate, {
 	invalid: [
 		{
 			code: "export default defineConfig({ worker: { compatibilityDate: '2026-09-01' } });",

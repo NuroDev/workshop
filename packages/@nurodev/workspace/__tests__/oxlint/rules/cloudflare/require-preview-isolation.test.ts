@@ -1,16 +1,16 @@
 import { it } from 'vite-plus/test';
 
-import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
+import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 const CONFIG_FILE = '/workers/pds/cloudflare.config.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-preview-isolation']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/require-preview-isolation']).toBe('error');
 });
 
-ruleTester.run('require-preview-isolation', requirePreviewIsolation, {
+ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, {
 	invalid: [
 		{
 			code: "export default defineConfig({ worker: { env: { BLOBS: bindings.r2({ name: 'pds-blobs' }) } } });",

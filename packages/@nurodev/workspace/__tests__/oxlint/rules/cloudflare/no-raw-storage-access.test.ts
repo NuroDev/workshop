@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { noRawStorageAccess } from '#/oxlint/rules/no-raw-storage-access.ts';
+import { noRawStorageAccess } from '#/oxlint/rules/cloudflare/no-raw-storage-access.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-raw-storage-access']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/no-raw-storage-access']).toBe('error');
 });
 
-ruleTester.run('no-raw-storage-access', noRawStorageAccess, {
+ruleTester.run('cloudflare/no-raw-storage-access', noRawStorageAccess, {
 	invalid: [
 		{
 			code: "class Counter extends DurableObject { async load() { return this.ctx.storage.get<number>('count'); } }",

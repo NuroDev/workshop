@@ -1,16 +1,16 @@
 import { it } from 'vite-plus/test';
 
-import { requirePinnedBinding } from '#/oxlint/rules/require-pinned-binding.ts';
+import { requirePinnedBinding } from '#/oxlint/rules/cloudflare/require-pinned-binding.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 const OPTIONS = [{ bindings: { DATA_LOCATION: 'eu' } }];
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-pinned-binding']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/require-pinned-binding']).toBe('error');
 });
 
-ruleTester.run('require-pinned-binding', requirePinnedBinding, {
+ruleTester.run('cloudflare/require-pinned-binding', requirePinnedBinding, {
 	invalid: [
 		{
 			code: "export default defineConfig({ worker: { env: { DATA_LOCATION: bindings.text('us') } } });",

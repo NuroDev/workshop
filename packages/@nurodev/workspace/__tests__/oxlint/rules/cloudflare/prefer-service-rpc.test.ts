@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { preferServiceRpc } from '#/oxlint/rules/prefer-service-rpc.ts';
+import { preferServiceRpc } from '#/oxlint/rules/cloudflare/prefer-service-rpc.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/prefer-service-rpc']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/prefer-service-rpc']).toBe('error');
 });
 
-ruleTester.run('prefer-service-rpc', preferServiceRpc, {
+ruleTester.run('cloudflare/prefer-service-rpc', preferServiceRpc, {
 	invalid: [
 		{
 			code: 'const response = await env.AUTH.fetch(request);',

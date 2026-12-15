@@ -48,7 +48,7 @@ Copy the shape of [`workers/pds`](../workers/pds).
 2. Configure the Worker in `cloudflare.config.ts`. Do not add a Wrangler config.
 3. List the name of each secret in `.env.example`, without a value.
 4. Add `build:<name>`, `deploy:<name>`, and `preview:<name>` scripts to the root `package.json`.
-5. Add `<name>` to the `worker` matrix in [`ci.yml`](../.github/workflows/ci.yml). The lint rule `nurodev/require-worker-wiring` checks steps 4 and 5.
+5. Add `<name>` to the `worker` matrix in [`ci.yml`](../.github/workflows/ci.yml). The lint rule `nurodev/cloudflare/require-worker-wiring` checks steps 4 and 5.
 6. Write a README that covers setup, secrets, and operations.
 
 ## Add a lint rule
