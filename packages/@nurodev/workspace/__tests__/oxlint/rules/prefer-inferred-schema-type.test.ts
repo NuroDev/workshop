@@ -11,6 +11,29 @@ it('is an error in the shared preset', ({ expect }) => {
 ruleTester.run('prefer-inferred-schema-type', preferInferredSchemaType, {
 	invalid: [
 		{
+			code: "import { UserSchema } from '#/schemas/user.ts';\nexport interface User { name: string }",
+			errors: [
+				{
+					data: { name: 'User', schema: 'UserSchema' },
+					messageId: 'preferInferredSchemaType',
+				},
+			],
+			filename: 'user.ts',
+			name: 'a hand-written type beside the import of its schema',
+		},
+		{
+			code: "import type { UserSchema as AccountSchema } from '#/schemas/user.ts';\ntype Account = { name: string };",
+			errors: 1,
+			filename: 'user.ts',
+			name: 'a hand-written type beside a renamed type import of its schema',
+		},
+		{
+			code: "import { z } from 'zod';\nimport { UserSchema } from '#/schemas/user.ts';\nconst AdminSchema = UserSchema.extend({ role: z.string() });\ntype Admin = { name: string; role: string };",
+			errors: 1,
+			filename: 'user.ts',
+			name: 'a schema built from an imported schema',
+		},
+		{
 			code: "import { z } from 'zod';\nconst UserSchema = z.object({ name: z.string() });\ntype User = { name: string };",
 			errors: [
 				{
@@ -65,6 +88,21 @@ ruleTester.run('prefer-inferred-schema-type', preferInferredSchemaType, {
 		},
 	],
 	valid: [
+		{
+			code: "import type { z } from 'zod';\nimport type { UserSchema } from '#/schemas/user.ts';\nexport type User = z.infer<typeof UserSchema>;",
+			filename: 'user.ts',
+			name: 'a type inferred from an imported schema',
+		},
+		{
+			code: "import { UserSchema } from '#/schemas/user.ts';\ninterface Options { schema: typeof UserSchema }",
+			filename: 'user.ts',
+			name: 'a type that no imported schema is named after',
+		},
+		{
+			code: "import { userschema } from '#/schemas/user.ts';\ninterface user { name: string }",
+			filename: 'user.ts',
+			name: 'an import that only ends in a lowercase `schema`',
+		},
 		{
 			code: "import { z } from 'zod';\nexport const UserSchema = z.object({ name: z.string() });\nexport type User = z.infer<typeof UserSchema>;",
 			filename: 'user.ts',
