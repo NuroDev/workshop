@@ -411,7 +411,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 			}
 		}
 
-		// oxlint-disable-next-line nurodev/prefer-satisfies -- The schema models a subset of each dispatch payload, so its output type is narrower than Discord's.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The schema models a subset of each dispatch payload, so its output type is narrower than Discord's.
 		await this.onDispatch(payload as unknown as GatewayDispatchPayload);
 	}
 }

@@ -31,7 +31,6 @@ import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
-import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { requireBundledVersion } from '#/oxlint/rules/require-bundled-version.ts';
 import { requireCatalogVersion } from '#/oxlint/rules/require-catalog-version.ts';
@@ -98,7 +97,6 @@ export default definePlugin({
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
 		'prefer-early-return': preferEarlyReturn,
 		'prefer-import-alias': preferImportAlias,
-		'prefer-satisfies': preferSatisfies,
 		'prefer-shared-coverage': preferSharedCoverage,
 		'require-bundled-version': requireBundledVersion,
 		'require-catalog-version': requireCatalogVersion,

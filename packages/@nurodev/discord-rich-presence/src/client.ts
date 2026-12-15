@@ -55,7 +55,7 @@ function parsePayload(data: unknown): RichPresencePayload | null {
 		return null;
 	}
 
-	// oxlint-disable-next-line nurodev/prefer-satisfies -- The Durable Object builds every frame from this type. Validating it again would bundle the schema library into the client.
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The Durable Object builds every frame from this type. Validating it again would bundle the schema library into the client.
 	return payload as RichPresencePayload;
 }
 
@@ -126,7 +126,7 @@ export function createClient(options: RichPresenceClientOptions): RichPresenceCl
 			case RichPresenceOpCodes.Dispatch: {
 				if (payload.t === RichPresenceDispatchType.Error) break;
 
-				// oxlint-disable-next-line nurodev/prefer-satisfies -- The Durable Object validates a presence before it sends one. Validating it again would bundle the schema library into the client.
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The Durable Object validates a presence before it sends one. Validating it again would bundle the schema library into the client.
 				options.onPresence(payload.d as RichPresenceData | null);
 				break;
 			}

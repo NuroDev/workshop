@@ -151,7 +151,7 @@ export class QueueController<
 	}
 
 	private get _queue(): Queue {
-		// oxlint-disable-next-line nurodev/prefer-satisfies -- `E` is a type parameter, so the type of the runtime `env` cannot prove the binding is a queue.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `E` is a type parameter, so the type of the runtime `env` cannot prove the binding is a queue.
 		const queues = workerEnv as unknown as Record<KeysOfType<E, Queue>, Queue>;
 		return queues[this._binding];
 	}
@@ -221,7 +221,7 @@ export class QueueController<
 	}
 
 	get send(): SendMethods<H> {
-		// oxlint-disable-next-line nurodev/prefer-satisfies -- The proxy answers for every registered type, so its target stays empty.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
 		return new Proxy({} as SendMethods<H>, {
 			get: (_, type) => async (payload?: unknown, options?: QueueSendOptions) => {
 				await this._queue.send({ payload, type }, options);
@@ -230,7 +230,7 @@ export class QueueController<
 	}
 
 	get batch(): BatchMethods<H> {
-		// oxlint-disable-next-line nurodev/prefer-satisfies -- The proxy answers for every registered type, so its target stays empty.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
 		return new Proxy({} as BatchMethods<H>, {
 			get: (_, type) => async (messages: Array<BatchMessageItem<unknown>>) => {
 				await this._queue.sendBatch(
