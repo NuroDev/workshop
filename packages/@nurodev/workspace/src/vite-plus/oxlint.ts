@@ -198,6 +198,7 @@ export const oxlint = {
 		'nurodev/require-bundled-version': 'error',
 		'nurodev/require-catalog-version': 'error',
 		'nurodev/require-cloudflare-config': 'error',
+		'nurodev/require-compatibility-date': 'error',
 		'nurodev/require-constant-case': 'error',
 		'nurodev/require-disable-reason': 'error',
 		'nurodev/require-jsdoc': 'error',

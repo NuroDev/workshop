@@ -30,6 +30,7 @@ import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expe
 import { requireBundledVersion } from '#/oxlint/rules/require-bundled-version.ts';
 import { requireCatalogVersion } from '#/oxlint/rules/require-catalog-version.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/require-cloudflare-config.ts';
+import { requireCompatibilityDate } from '#/oxlint/rules/require-compatibility-date.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
@@ -87,6 +88,7 @@ export default definePlugin({
 		'require-bundled-version': requireBundledVersion,
 		'require-catalog-version': requireCatalogVersion,
 		'require-cloudflare-config': requireCloudflareConfig,
+		'require-compatibility-date': requireCompatibilityDate,
 		'require-constant-case': requireConstantCase,
 		'require-disable-reason': requireDisableReason,
 		'require-jsdoc': requireJsdoc,
