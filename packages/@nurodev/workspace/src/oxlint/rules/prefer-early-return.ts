@@ -28,6 +28,21 @@ function endsWithJump(branch: ESTree.Statement): boolean {
 	return last !== undefined && JUMP_STATEMENTS.has(last.type);
 }
 
+/**
+ * Lists the statements of a branch, with or without braces.
+ */
+function getStatements(branch: ESTree.Statement): Array<ESTree.Statement> {
+	return branch.type === 'BlockStatement' ? branch.body : [branch];
+}
+
+/**
+ * Checks whether a branch is one call or assignment, which nests no further code.
+ */
+function isSingleExpression(branch: ESTree.Statement): boolean {
+	const [first, ...others] = getStatements(branch);
+	return first?.type === 'ExpressionStatement' && others.length === 0;
+}
+
 export const preferEarlyReturn = defineRule({
 	create: (context) => {
 		const { sourceCode } = context;
@@ -57,9 +72,7 @@ export const preferEarlyReturn = defineRule({
 		 * declare prevents when an enclosing scope already has that name.
 		 */
 		function isMovable(branch: ESTree.IfStatement): boolean {
-			const { consequent } = branch;
-			const statements =
-				consequent.type === 'BlockStatement' ? consequent.body : [consequent];
+			const statements = getStatements(branch.consequent);
 			const declared = statements.flatMap((statement) =>
 				sourceCode.getDeclaredVariables(statement).map(({ name }) => name),
 			);
@@ -91,7 +104,7 @@ export const preferEarlyReturn = defineRule({
 				return;
 			}
 
-			if (endsWithJump(last.consequent)) {
+			if (endsWithJump(last.consequent) || isSingleExpression(last.consequent)) {
 				return;
 			}
 
@@ -136,7 +149,7 @@ export const preferEarlyReturn = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Prefer an early \`return\` or \`continue\` over an \`if\` that wraps the rest of a function or loop body.`,
+			description: `Prefer an early \`return\` or \`continue\` over an \`if\` that wraps the rest of a function or loop body. An \`if\` around one call or assignment is exempt.`,
 		},
 		fixable: 'code',
 		messages: {

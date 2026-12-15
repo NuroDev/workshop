@@ -79,15 +79,13 @@ export const requireMatchingExports = defineRule({
 							node,
 						});
 					}
-					if (!(published && published[subpath] !== target)) {
-						continue;
+					if (published && published[subpath] !== target) {
+						context.report({
+							data: { field: 'publishConfig.exports', subpath, target },
+							messageId: 'wrongTarget',
+							node,
+						});
 					}
-
-					context.report({
-						data: { field: 'publishConfig.exports', subpath, target },
-						messageId: 'wrongTarget',
-						node,
-					});
 				}
 
 				const built = new Set(entries.map(({ subpath }) => subpath));
