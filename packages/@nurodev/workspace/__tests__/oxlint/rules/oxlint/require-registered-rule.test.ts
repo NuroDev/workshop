@@ -1,6 +1,6 @@
 import { it } from 'vite-plus/test';
 
-import { requireRegisteredRule } from '#/oxlint/rules/require-registered-rule.ts';
+import { requireRegisteredRule } from '#/oxlint/rules/oxlint/require-registered-rule.ts';
 import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
@@ -19,10 +19,10 @@ const resolveFixture = createFixture({
 });
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-registered-rule']).toBe('error');
+	expect(oxlint.rules['nurodev/oxlint/require-registered-rule']).toBe('error');
 });
 
-ruleTester.run('require-registered-rule', requireRegisteredRule, {
+ruleTester.run('oxlint/require-registered-rule', requireRegisteredRule, {
 	invalid: [
 		{
 			code: "export default definePlugin({ rules: { 'no-throw': noThrow, 'no-with': noWith } });",

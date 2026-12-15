@@ -1,6 +1,6 @@
 import { it } from 'vite-plus/test';
 
-import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
+import { noMismatchedRuleMessages } from '#/oxlint/rules/oxlint/no-mismatched-rule-messages.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
@@ -15,10 +15,10 @@ function createRule(report: string): string {
 }
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-mismatched-rule-messages']).toBe('error');
+	expect(oxlint.rules['nurodev/oxlint/no-mismatched-rule-messages']).toBe('error');
 });
 
-ruleTester.run('no-mismatched-rule-messages', noMismatchedRuleMessages, {
+ruleTester.run('oxlint/no-mismatched-rule-messages', noMismatchedRuleMessages, {
 	invalid: [
 		{
 			code: createRule("'missing'"),

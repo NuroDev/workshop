@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
+import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-disable-reason']).toBe('error');
+	expect(oxlint.rules['nurodev/oxlint/require-disable-reason']).toBe('error');
 });
 
-ruleTester.run('require-disable-reason', requireDisableReason, {
+ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 	invalid: [
 		{
 			code: '// oxlint-disable-next-line no-console\nconsole.log(1);',
