@@ -39,6 +39,8 @@ export const oxlint = {
 			rules: {
 				// `describe` and `it` already use both levels.
 				'max-nested-callbacks': 'off',
+				// A test prepares and inspects storage that the code under test owns.
+				'nurodev/no-raw-storage-access': 'off',
 				// A test fails by throwing, and unwraps a `Result` it expects to be ok.
 				'nurodev/no-result-unwrap': 'off',
 				// A test fails by throwing.
@@ -173,6 +175,7 @@ export const oxlint = {
 		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-plain-secret-binding': 'error',
+		'nurodev/no-raw-storage-access': 'error',
 		'nurodev/no-reachable-import': 'error',
 		'nurodev/no-result-unwrap': 'error',
 		'nurodev/no-throw': 'error',
