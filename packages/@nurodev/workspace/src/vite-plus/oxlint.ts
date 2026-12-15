@@ -171,6 +171,7 @@ export const oxlint = {
 		'nurodev/cloudflare/no-plain-secret-binding': 'error',
 		'nurodev/cloudflare/no-raw-storage-access': 'error',
 		'nurodev/cloudflare/no-relative-alarm-time': 'error',
+		'nurodev/cloudflare/no-unguarded-constructor-alarm': 'error',
 		'nurodev/cloudflare/prefer-service-rpc': 'error',
 		'nurodev/cloudflare/require-cloudflare-config': 'error',
 		'nurodev/cloudflare/require-compatibility-date': 'error',
