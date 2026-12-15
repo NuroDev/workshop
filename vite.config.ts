@@ -28,16 +28,6 @@ export default defineConfig({
 					],
 				},
 			},
-			{
-				files: ['workers/pds/src/**'],
-				rules: {
-					// `@getcirrus/pds` owns routing, storage and identity.
-					'nurodev/require-reexport-only': [
-						'error',
-						{ from: '@getcirrus/pds' },
-					],
-				},
-			},
 		],
 	},
 	run: {

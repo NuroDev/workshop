@@ -33,7 +33,6 @@ import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireKebabCaseRoute } from '#/oxlint/rules/require-kebab-case-route.ts';
 import { requireMatchingExports } from '#/oxlint/rules/require-matching-exports.ts';
 import { requirePublishedFiles } from '#/oxlint/rules/require-published-files.ts';
-import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
 import { requireReleaseFiles } from '#/oxlint/rules/require-release-files.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
@@ -95,7 +94,6 @@ export default definePlugin({
 		'require-kebab-case-route': requireKebabCaseRoute,
 		'require-matching-exports': requireMatchingExports,
 		'require-published-files': requirePublishedFiles,
-		'require-reexport-only': requireReexportOnly,
 		'require-release-files': requireReleaseFiles,
 		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,

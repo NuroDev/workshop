@@ -201,7 +201,6 @@ export const oxlint = {
 		'nurodev/require-kebab-case-route': 'error',
 		'nurodev/require-matching-exports': 'error',
 		'nurodev/require-published-files': 'error',
-		'nurodev/require-reexport-only': 'error',
 		'nurodev/require-release-files': 'error',
 		'nurodev/require-snake-case-table': 'error',
 		'nurodev/require-test-projects': 'error',
