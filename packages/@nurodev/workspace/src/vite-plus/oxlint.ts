@@ -173,6 +173,7 @@ export const oxlint = {
 		'nurodev/cloudflare/no-relative-alarm-time': 'error',
 		'nurodev/cloudflare/no-unguarded-constructor-alarm': 'error',
 		'nurodev/cloudflare/prefer-service-rpc': 'error',
+		'nurodev/cloudflare/require-alarm-rearm': 'error',
 		'nurodev/cloudflare/require-cloudflare-config': 'error',
 		'nurodev/cloudflare/require-compatibility-date': 'error',
 		'nurodev/cloudflare/require-preview-isolation': 'error',
