@@ -60,7 +60,7 @@ When no built-in rule fits, write a custom rule.
 1. Create `src/oxlint/rules/<rule-name>.ts` in `@nurodev/workspace`. Export the rule from `defineRule`.
 2. Register the rule in [`plugin.ts`](../packages/@nurodev/workspace/src/oxlint/plugin.ts).
 3. Enable `nurodev/<rule-name>` in `oxlint.ts`.
-4. Create `__tests__/oxlint/rules/<rule-name>.test.ts`. Use the shared `ruleTester`, and give valid and invalid cases.
+4. Create `__tests__/oxlint/rules/<rule-name>.test.ts`. Use the shared `ruleTester`, and give valid and invalid cases. The lint rule `nurodev/require-registered-rule` checks steps 2 to 4.
 5. Run `pnpm check`. Fix each violation that the rule finds in the repository in the same change.
 
 ## Release the published packages
