@@ -725,28 +725,100 @@ describe('DiscordGateway', () => {
 		await expect(readHealth(stub)).resolves.toMatchObject({ lastSequence: null });
 	});
 
-	it('stores the session again when its alarm finds none', async ({ expect }) => {
+	it('resumes the stored session after a restart', async ({ expect }) => {
 		const gateway = createGateway();
 		const stub = await startRichPresence(gateway);
-
-		await sendFrame(stub, gateway, createHello());
-		await sendFrame(stub, gateway, createReady(5));
+		await sendFrame(stub, gateway, createReady(7));
 		await vi.waitFor(async () => {
-			await expect(readHealth(stub)).resolves.toMatchObject({ lastSequence: 5 });
+			await expect(readHealth(stub)).resolves.toMatchObject({ lastSequence: 7 });
 		});
+
+		await startGateway(stub, BareGateway);
+		await sendFrame(stub, gateway, createHello());
+
+		expect(gateway.urls.at(-1)).toContain('wss://resume.gateway.test');
+		await vi.waitFor(() => {
+			expect(gateway.received).toEqual([
+				{
+					d: {
+						seq: 7,
+						session_id: 'session-1',
+						token: '',
+					},
+					op: GatewayOpcodes.Resume,
+				},
+			]);
+		});
+	});
+
+	it.for([
+		{ minutes: 3, name: 'resumes', opcode: GatewayOpcodes.Resume },
+		{ minutes: 5, name: 'does not resume', opcode: GatewayOpcodes.Identify },
+	])(
+		'$name a session that was last active $minutes minutes ago',
+		async ({ minutes, opcode }, { expect }) => {
+			const gateway = createGateway();
+			const stub = await startRichPresence(gateway);
+			await sendFrame(stub, gateway, createHello());
+			await sendFrame(stub, gateway, createReady(7));
+			await vi.waitFor(async () => {
+				await expect(readHealth(stub)).resolves.toMatchObject({
+					lastSequence: 7,
+				});
+			});
+
+			// The alarm sends a heartbeat, which is the last activity of the session.
+			const now = Date.now();
+			const clock = vi.spyOn(Date, 'now').mockReturnValue(now - minutes * 60_000);
+			await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+			clock.mockReturnValue(now);
+
+			await startGateway(stub, BareGateway);
+			gateway.received.length = 0;
+			await sendFrame(stub, gateway, createHello());
+
+			await vi.waitFor(() => {
+				expect(gateway.received).toEqual([
+					expect.objectContaining({ op: opcode }),
+				]);
+			});
+		},
+	);
+
+	it('does not restore a session that Discord invalidated', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await sendFrame(stub, gateway, createReady(7));
+		await sendFrame(stub, gateway, {
+			d: false,
+			op: GatewayOpcodes.InvalidSession,
+			s: null,
+			t: null,
+		});
+		await vi.waitFor(async () => {
+			await expect(readHealth(stub)).resolves.toMatchObject({ connected: false });
+		});
+
+		await startGateway(stub, BareGateway);
+
+		expect(gateway.urls).toHaveLength(2);
+		expect(gateway.urls[1]).toContain(GATEWAY_URL);
+	});
+
+	it('identifies again when the stored session is not valid', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
 		await runInDurableObject(stub, async (_instance, state) => {
-			await state.storage.delete('session');
+			await state.storage.put('session', { sessionId: 'session-1' });
 		});
 
-		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+		await startGateway(stub, BareGateway);
+		await sendFrame(stub, gateway, createHello());
 
-		const session = await runInDurableObject(stub, async (_instance, state) =>
-			state.storage.get('session'),
-		);
-		expect(session).toMatchObject({
-			createdAt: expect.any(Number),
-			lastSequence: 5,
-			sessionId: 'session-1',
+		await vi.waitFor(() => {
+			expect(gateway.received).toEqual([
+				expect.objectContaining({ op: GatewayOpcodes.Identify }),
+			]);
 		});
 	});
 

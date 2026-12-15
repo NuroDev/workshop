@@ -9,22 +9,17 @@ import type { GatewayDispatchPayload, GatewaySendPayload } from 'discord-api-typ
 
 import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#/schemas/discord.ts';
 import type { GatewayPayload } from '#/schemas/discord.ts';
+import type { Session } from '#/schemas/session.ts';
 import { DEFAULT_GATEWAY_ENDPOINT, GATEWAY_INTENTS } from '#/utils/constants.ts';
 import { getGatewayUrl } from '#/utils/gateway.ts';
 import { log } from '#/utils/log.ts';
-
-interface Session {
-	createdAt: number;
-	id: string;
-	lastSequence: number;
-	resumeUrl: string;
-}
+import { deleteEntry, readEntry, SESSION_ENTRY, writeEntry } from '#/utils/storage.ts';
 
 type GatewayDispatch = Extract<GatewayPayload, { op: GatewayOpcodes.Dispatch }>;
 
 // Discord sessions typically expire after about 5 minutes of inactivity, so a
-// session older than 4 minutes is not resumed.
-const MAX_SESSION_AGE = 4 * 60 * 1_000;
+// session that was last active more than 4 minutes ago is not resumed.
+const MAX_SESSION_IDLE_TIME = 4 * 60 * 1_000;
 
 // A new connection fails the same way after one of these, for example because of a wrong
 // token. Discord resets the token of a bot that identifies too often, so do not retry.
@@ -59,7 +54,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 	private _heartbeatInterval: number | null = null;
 	private _lastSequence: number | null = null;
 	private _resumeUrl: string | null = null;
-	private _session: Session | null = null;
 	private _sessionId: string | null = null;
 	private _socket: WebSocket | null = null;
 	private _token: string | null = null;
@@ -72,7 +66,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		void this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
 			// Restore the previous session state from storage, if it exists and is still valid
 			const [previousSession, gatewayUrl] = await Promise.all([
-				this.ctx.storage.get<Session>('gateway:session'),
+				readEntry(this.ctx.storage, SESSION_ENTRY),
 				getGatewayUrl(),
 			]);
 			if (previousSession) await this._restoreSession(previousSession);
@@ -131,16 +125,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		log.info('Sending `Heartbeat` event');
 		this._sendHeartbeat();
 
-		// Update last sequence in storage.
-		if (this._sessionId) {
-			const existingSession = await this.ctx.storage.get<Session>('session');
-			await this.ctx.storage.put('session', {
-				createdAt: existingSession?.createdAt ?? Date.now(),
-				lastSequence: this._lastSequence,
-				resumeUrl: this._resumeUrl,
-				sessionId: this._sessionId,
-			});
-		}
+		await this._storeSession();
 
 		// Set the alarm to send the next heartbeat.
 		if (!this._heartbeatInterval) return;
@@ -171,26 +156,37 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		this._token = token;
 	}
 
-	private async _restoreSession(previousSession: Session): Promise<void> {
-		const sessionAge = Date.now() - previousSession.createdAt;
-		const age = `${Math.round(sessionAge / 1000)}s`;
+	private async _restoreSession(session: Session): Promise<void> {
+		const idleTime = Date.now() - session.lastActiveAt;
+		const idle = `${Math.round(idleTime / 1000)}s`;
 
-		if (sessionAge >= MAX_SESSION_AGE) {
-			log.info('Session is too old. Creating a new session', { age });
-			await this.ctx.storage.delete('gateway:session');
+		if (idleTime >= MAX_SESSION_IDLE_TIME) {
+			log.info('Session is too old. Creating a new session', { idle });
+			await deleteEntry(this.ctx.storage, SESSION_ENTRY);
 			return;
 		}
 
-		this._session = {
-			createdAt: previousSession.createdAt,
-			id: previousSession.id,
-			lastSequence: previousSession.lastSequence,
-			resumeUrl: previousSession.resumeUrl,
-		};
+		this._lastSequence = session.lastSequence;
+		this._resumeUrl = session.resumeUrl;
+		this._sessionId = session.sessionId;
 
 		log.info('Restored session from storage', {
-			age,
-			sessionId: this._session.id,
+			idle,
+			sessionId: session.sessionId,
+		});
+	}
+
+	/**
+	 * Stores the current session, so the Durable Object can resume it after a restart.
+	 */
+	private async _storeSession(): Promise<void> {
+		if (!this._sessionId || !this._resumeUrl) return;
+
+		await writeEntry(this.ctx.storage, SESSION_ENTRY, {
+			lastActiveAt: Date.now(),
+			lastSequence: this._lastSequence,
+			resumeUrl: this._resumeUrl,
+			sessionId: this._sessionId,
 		});
 	}
 
@@ -265,7 +261,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		this._resumeUrl = null;
 		this._sessionId = null;
 
-		await this.ctx.storage.delete('session');
+		await deleteEntry(this.ctx.storage, SESSION_ENTRY);
 	}
 
 	private _send(payload: GatewaySendPayload): void {
@@ -402,12 +398,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 				this._sessionId = payload.d.session_id;
 				this._resumeUrl = payload.d.resume_gateway_url;
 
-				await this.ctx.storage.put('session', {
-					createdAt: Date.now(),
-					lastSequence: this._lastSequence,
-					resumeUrl: this._resumeUrl,
-					sessionId: this._sessionId,
-				});
+				await this._storeSession();
 
 				break;
 			}
