@@ -62,49 +62,65 @@ export function findEnclosingStep(node: ESTree.Node): ESTree.CallExpression | un
 }
 
 /**
- * Tells whether a function takes the `step` of a Workflow, as `run()` and its helpers do.
+ * Finds the parameter of a function that is named `step`, or that holds a property of
+ * that name.
  */
-function hasStepParameter(node: ESTree.Node): boolean {
+function findStepParameter(node: ESTree.Node): ESTree.Node | undefined {
 	const isFunction =
 		node.type === 'ArrowFunctionExpression' ||
 		node.type === 'FunctionDeclaration' ||
 		node.type === 'FunctionExpression';
-	return (
-		isFunction &&
-		node.params.some((param) => {
-			if (param.type === 'ObjectPattern') {
-				return param.properties.some(
-					(property) =>
-						property.type === 'Property' &&
-						getLastName(property.value) === 'step',
-				);
-			}
+	if (!isFunction) {
+		return undefined;
+	}
 
-			return param.type === 'Identifier' && param.name === 'step';
-		})
-	);
+	return node.params.find((param) => {
+		if (param.type === 'ObjectPattern') {
+			return param.properties.some(
+				(property) =>
+					property.type === 'Property' &&
+					getLastName(property.value) === 'step',
+			);
+		}
+
+		return param.type === 'Identifier' && param.name === 'step';
+	});
 }
 
 /**
- * Tells whether a Workflow runs a node again each time it resumes. It does so for all the
- * code around its steps, and reads the saved result of a step that is done.
+ * Lists the functions around a node that take a `step`, as the `run()` of a Workflow and
+ * its helpers do. The `step` may also be something else, such as a page of a form.
  *
- * @param node Node to check
- * @returns Whether a function that takes a `step` contains the node, and no step runs it
+ * @param node Node to start from
+ * @returns The functions, innermost first
  */
-export function isReplayed(node: ESTree.Node): boolean {
-	if (findEnclosingStep(node) !== undefined) {
-		return false;
-	}
-
+export function listStepFunctions(node: ESTree.Node): Array<ESTree.Node> {
+	const functions: Array<ESTree.Node> = [];
 	let current: ESTree.Node | null = node;
 	while (current) {
-		if (hasStepParameter(current)) {
-			return true;
+		if (findStepParameter(current) !== undefined) {
+			functions.push(current);
 		}
 
 		current = current.parent;
 	}
 
-	return false;
+	return functions;
+}
+
+/**
+ * Tells whether the type of a `step` parameter says that it is the one of a Workflow.
+ *
+ * @param node Function that takes the parameter
+ * @returns Whether the type is `WorkflowStep`
+ */
+export function hasWorkflowStepType(node: ESTree.Node): boolean {
+	const param = findStepParameter(node);
+	const type =
+		param?.type === 'Identifier' ? param.typeAnnotation?.typeAnnotation : undefined;
+	return (
+		type?.type === 'TSTypeReference' &&
+		type.typeName.type === 'Identifier' &&
+		type.typeName.name === 'WorkflowStep'
+	);
 }

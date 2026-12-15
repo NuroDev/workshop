@@ -2,7 +2,12 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getLastName } from '#/oxlint/utils/chain.ts';
-import { isReplayed } from '#/oxlint/utils/workflow.ts';
+import {
+	findEnclosingStep,
+	hasWorkflowStepType,
+	isStepCall,
+	listStepFunctions,
+} from '#/oxlint/utils/workflow.ts';
 
 const NONDETERMINISTIC_CALLS = new Set([
 	'Date.now',
@@ -14,20 +19,16 @@ const NONDETERMINISTIC_CALLS = new Set([
 
 export const noNondeterministicWorkflow = defineRule({
 	create: (context) => {
-		function check(node: ESTree.Node, call: string): void {
-			if (!isReplayed(node)) {
-				return;
-			}
-
-			context.report({
-				data: { call },
-				messageId: 'noNondeterministicWorkflow',
-				node,
-			});
-		}
+		const calls: Array<{ call: string; node: ESTree.Node }> = [];
+		const workflows = new Set<ESTree.Node>();
 
 		return {
 			CallExpression: (node): void => {
+				if (isStepCall(node)) {
+					const [workflow] = listStepFunctions(node);
+					if (workflow) workflows.add(workflow);
+				}
+
 				const { callee } = node;
 				if (callee.type !== 'MemberExpression' || callee.computed) {
 					return;
@@ -38,14 +39,30 @@ export const noNondeterministicWorkflow = defineRule({
 					return;
 				}
 
-				check(node, `${name}()`);
+				calls.push({ call: `${name}()`, node });
 			},
 			NewExpression: (node): void => {
 				if (getLastName(node.callee) !== 'Date' || node.arguments.length > 0) {
 					return;
 				}
 
-				check(node, 'new Date()');
+				calls.push({ call: 'new Date()', node });
+			},
+			'Program:exit': (): void => {
+				for (const { call, node } of calls) {
+					const isInWorkflow = listStepFunctions(node).some(
+						(owner) => workflows.has(owner) || hasWorkflowStepType(owner),
+					);
+					if (!isInWorkflow || findEnclosingStep(node) !== undefined) {
+						continue;
+					}
+
+					context.report({
+						data: { call },
+						messageId: 'noNondeterministicWorkflow',
+						node,
+					});
+				}
 			},
 		};
 	},
