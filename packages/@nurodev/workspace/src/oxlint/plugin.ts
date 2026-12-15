@@ -41,6 +41,7 @@ import { requireMatchingExports } from '#/oxlint/rules/require-matching-exports.
 import { requirePinnedBinding } from '#/oxlint/rules/require-pinned-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
 import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
+import { requireRegisteredRule } from '#/oxlint/rules/require-registered-rule.ts';
 import { requireReleaseFiles } from '#/oxlint/rules/require-release-files.ts';
 import { requireResultMethod } from '#/oxlint/rules/require-result-method.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
@@ -101,6 +102,7 @@ export default definePlugin({
 		'require-pinned-binding': requirePinnedBinding,
 		'require-preview-isolation': requirePreviewIsolation,
 		'require-reexport-only': requireReexportOnly,
+		'require-registered-rule': requireRegisteredRule,
 		'require-release-files': requireReleaseFiles,
 		'require-result-method': requireResultMethod,
 		'require-rule-off-reason': requireRuleOffReason,
