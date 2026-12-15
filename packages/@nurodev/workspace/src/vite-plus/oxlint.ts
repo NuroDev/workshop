@@ -104,6 +104,8 @@ export const oxlint = {
 		'import/extensions': ['error', 'always', { ignorePackages: true }],
 		'import/no-commonjs': 'error',
 		'import/no-cycle': 'error',
+		'import/no-duplicates': 'error',
+		'import/no-mutable-exports': 'error',
 		// Named exports are the house style.
 		'import/no-named-export': 'off',
 		// Side-effect imports load `ts-reset` and stylesheets.
@@ -235,11 +237,13 @@ export const oxlint = {
 		// The automatic JSX runtime needs no `React` import.
 		'react/react-in-jsx-scope': 'off',
 		'react/self-closing-comp': 'error',
+		'require-unicode-regexp': 'error',
 		// The formatter sorts imports.
 		'sort-imports': 'off',
 		'sort-keys': 'error',
 		// Ambient `.d.ts` files pull in framework types with a reference directive.
 		'triple-slash-reference': 'off',
+		'typescript/consistent-type-exports': 'error',
 		'typescript/consistent-type-imports': 'error',
 		'typescript/explicit-function-return-type': [
 			'warn',
@@ -257,6 +261,9 @@ export const oxlint = {
 		],
 		// Narrowing every DOM, fixture, and mock assertion would be a large rewrite.
 		'typescript/no-unsafe-type-assertion': 'off',
+		'typescript/only-throw-error': 'error',
+		'typescript/prefer-nullish-coalescing': 'error',
+		'unicorn/explicit-timer-delay': 'error',
 		'unicorn/filename-case': [
 			'error',
 			{
