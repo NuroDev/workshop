@@ -288,6 +288,8 @@ export const oxlint = {
 				case: 'kebabCase',
 			},
 		],
+		// `nurodev/require-disable-reason` checks this, and also accepts a rule in a group.
+		'unicorn/no-abusive-eslint-disable': 'off',
 		'unicorn/no-lonely-if': 'error',
 		'unicorn/no-nested-ternary': 'error',
 		// Its defaults strip the repo's `1_000` separators and split hex signatures and colours.
