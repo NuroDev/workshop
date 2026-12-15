@@ -256,7 +256,7 @@ describe('readGatewayEnvelope', () => {
 		});
 	});
 
-	it('reads the envelope of a control frame', ({ expect }) => {
+	it('reads the envelope of a heartbeat frame', ({ expect }) => {
 		const raw = JSON.stringify({
 			d: 1,
 			op: GatewayOpcodes.Heartbeat,
@@ -271,7 +271,7 @@ describe('readGatewayEnvelope', () => {
 		});
 	});
 
-	it('reads the envelope of a control frame', ({ expect }) => {
+	it('reads the envelope of a reconnect frame', ({ expect }) => {
 		const raw = JSON.stringify({
 			d: null,
 			op: GatewayOpcodes.Reconnect,

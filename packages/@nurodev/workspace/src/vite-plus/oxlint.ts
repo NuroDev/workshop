@@ -222,6 +222,7 @@ export const oxlint = {
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
 		'object-shorthand': ['error', 'properties'],
+		'oxc/branches-sharing-code': 'error',
 		'prefer-as-const': 'error',
 		'prefer-const': 'error',
 		'prefer-enum-initializers': 'error',
@@ -256,6 +257,7 @@ export const oxlint = {
 				allowExpressions: true,
 			},
 		],
+		'typescript/method-signature-style': 'error',
 		'typescript/no-deprecated': 'error',
 		// Astro types `App.Locals` by extending an interface through declaration merging.
 		'typescript/no-empty-object-type': [
@@ -264,12 +266,17 @@ export const oxlint = {
 				allowInterfaces: 'with-single-extends',
 			},
 		],
+		'typescript/no-mixed-enums': 'error',
 		// `nurodev/prefer-satisfies` reports every assertion that this rule would.
 		'typescript/no-unsafe-type-assertion': 'off',
 		'typescript/only-throw-error': 'error',
 		'typescript/prefer-nullish-coalescing': 'error',
 		'typescript/prefer-readonly': 'error',
 		'typescript/promise-function-async': 'error',
+		'typescript/restrict-plus-operands': 'error',
+		'typescript/strict-void-return': 'error',
+		'unicorn/consistent-assert': 'error',
+		'unicorn/custom-error-definition': 'error',
 		'unicorn/explicit-timer-delay': 'error',
 		'unicorn/filename-case': [
 			'error',
@@ -284,5 +291,6 @@ export const oxlint = {
 		'unicorn/prefer-node-protocol': 'error',
 		'unicorn/switch-case-braces': 'error',
 		'vite-plus/prefer-vite-plus-imports': 'error',
+		'vitest/no-identical-title': 'error',
 	},
 } satisfies OxlintConfig;
