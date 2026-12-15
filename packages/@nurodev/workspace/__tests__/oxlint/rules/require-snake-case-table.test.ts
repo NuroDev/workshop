@@ -10,6 +10,12 @@ it('is an error in the shared preset', ({ expect }) => {
 
 ruleTester.run('require-snake-case-table', requireSnakeCaseTable, {
 	invalid: [
+		...['person', 'userData', 'People', 'people_group'].map((name) => ({
+			code: `const table = sqliteTable('${name}', {});`,
+			errors: [{ data: { name }, messageId: 'requireSnakeCaseTable' }],
+			filename: 'schema.ts',
+			name: `${name}, beside the irregular plurals`,
+		})),
 		{
 			code: "const userProfiles = sqliteTable('userProfiles', { id: integer().primaryKey() });",
 			errors: [
@@ -38,6 +44,11 @@ ruleTester.run('require-snake-case-table', requireSnakeCaseTable, {
 		},
 	],
 	valid: [
+		...['people', 'user_data', 'order_metadata', 'children'].map((name) => ({
+			code: `const table = sqliteTable('${name}', {});`,
+			filename: 'schema.ts',
+			name: `${name}, a plural that does not end in \`s\``,
+		})),
 		{
 			code: "const users = sqliteTable('users', { id: integer().primaryKey() }); const profiles = pgTable('user_profiles', { id: serial().primaryKey() });",
 			filename: 'tables.ts',
