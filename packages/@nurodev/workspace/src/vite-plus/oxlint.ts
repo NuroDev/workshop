@@ -172,6 +172,7 @@ export const oxlint = {
 		'nurodev/no-handwritten-schema-type': 'error',
 		'nurodev/no-interface-prefix': 'error',
 		'nurodev/no-interpolated-sql': 'error',
+		'nurodev/no-invalid-example': 'error',
 		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-plain-secret-binding': 'error',

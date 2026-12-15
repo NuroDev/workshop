@@ -4,6 +4,7 @@ import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/no-interface-prefix.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
+import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
 import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
@@ -62,6 +63,7 @@ export default definePlugin({
 		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-interface-prefix': noInterfacePrefix,
 		'no-interpolated-sql': noInterpolatedSql,
+		'no-invalid-example': noInvalidExample,
 		'no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'no-object-spread': noObjectSpread,
 		'no-plain-secret-binding': noPlainSecretBinding,

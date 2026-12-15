@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { describe, it } from 'vite-plus/test';
 
+import { listExampleProblems } from '#/oxlint/utils/example.ts';
+
 const REPO_ROOT = new URL('../../../../', import.meta.url);
 const EM_DASH = /\u2014/u;
 const MARKDOWN_LINK = /\]\((?<target>[^)\s]+)\)/gu;
@@ -206,6 +208,18 @@ describe('prose', () => {
 						? [`${file} -> ${target}`]
 						: [];
 				}),
+			);
+
+		expect(broken).toEqual([]);
+	});
+
+	it('has no code example that cannot work', ({ expect }) => {
+		const broken = workingTreeFiles
+			.filter((file) => file.endsWith('.md'))
+			.flatMap((file) =>
+				listExampleProblems(readRepoFile(file), new URL(file, REPO_ROOT)).map(
+					(problem) => `${file}: ${problem}`,
+				),
 			);
 
 		expect(broken).toEqual([]);
