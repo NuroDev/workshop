@@ -4,9 +4,11 @@ import { existsSync, readFileSync } from 'node:fs';
  * The fields of a `package.json` that the rules read.
  */
 interface Manifest {
+	bin?: Record<string, string> | string;
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
 	exports?: Record<string, unknown>;
+	files?: Array<string>;
 	imports?: Record<string, unknown>;
 	name?: string;
 	optionalDependencies?: Record<string, string>;
