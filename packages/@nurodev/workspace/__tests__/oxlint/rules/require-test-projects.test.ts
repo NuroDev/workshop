@@ -12,7 +12,7 @@ it('is an error in the shared preset', ({ expect }) => {
 ruleTester.run('require-test-projects', requireTestProjects, {
 	invalid: [
 		{
-			code: 'export default defineConfig({ test: { projects: [] } });',
+			code: "export default defineConfig({ test: { projects: ['workspaces/unchecked'] } });",
 			errors: [
 				{ data: { workspace: 'workspaces/tested' }, messageId: 'missingProject' },
 			],
@@ -21,12 +21,12 @@ ruleTester.run('require-test-projects', requireTestProjects, {
 		},
 		{
 			code: 'export default defineConfig({ plugins: [] });',
-			errors: [{ messageId: 'missingProject' }],
+			errors: [{ messageId: 'missingProject' }, { messageId: 'missingProject' }],
 			filename: rootConfig,
 			name: 'a root config without `test.projects`',
 		},
 		{
-			code: "export default defineConfig({ test: { projects: ['workspaces/tested', 'workspaces/untested'] } });",
+			code: "export default defineConfig({ test: { projects: ['workspaces/tested', 'workspaces/unchecked', 'workspaces/untested'] } });",
 			errors: [
 				{ data: { workspace: 'workspaces/untested' }, messageId: 'staleProject' },
 			],
@@ -34,7 +34,7 @@ ruleTester.run('require-test-projects', requireTestProjects, {
 			name: 'a project that has no `__tests__` folder',
 		},
 		{
-			code: "export default defineConfig({ test: { projects: ['workspaces/tested', 'workspaces/removed'] } });",
+			code: "export default defineConfig({ test: { projects: ['workspaces/tested', 'workspaces/unchecked', 'workspaces/removed'] } });",
 			errors: [
 				{ data: { workspace: 'workspaces/removed' }, messageId: 'staleProject' },
 			],
@@ -44,12 +44,12 @@ ruleTester.run('require-test-projects', requireTestProjects, {
 	],
 	valid: [
 		{
-			code: "export default defineConfig({ test: { projects: ['workspaces/tested'] } });",
+			code: "export default defineConfig({ test: { projects: ['workspaces/tested', 'workspaces/unchecked'] } });",
 			filename: rootConfig,
 			name: 'a root config that lists each tested workspace',
 		},
 		{
-			code: "export default defineConfig({ test: { projects: ['workspaces/tested', ...extraProjects] } });",
+			code: "export default defineConfig({ test: { projects: ['workspaces/tested', 'workspaces/unchecked', ...extraProjects] } });",
 			filename: rootConfig,
 			name: 'a project that is not a string',
 		},

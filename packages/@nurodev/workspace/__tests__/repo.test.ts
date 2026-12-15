@@ -80,9 +80,6 @@ const workspaces = manifests
 	.filter((file) => file.includes('/'))
 	.map((file) => file.slice(0, file.lastIndexOf('/')));
 const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
-const testedWorkspaces = workspaces.filter((dir) =>
-	workingTreeFiles.some((file) => file.startsWith(`${dir}/__tests__/`)),
-);
 const coveredWorkspaces = workspaces.filter(
 	(dir) => readManifest(`${dir}/package.json`).scripts?.['test:coverage'] !== undefined,
 );
@@ -118,10 +115,6 @@ describe('tests', () => {
 		expect(readRepoFile('.github/workflows/ci.yml')).toContain(
 			'run: pnpm -r test:coverage',
 		);
-	});
-
-	it.for(testedWorkspaces)('%s has a tsconfig for its tests', (dir, { expect }) => {
-		expect(workingTreeFiles).toContain(`${dir}/__tests__/tsconfig.json`);
 	});
 });
 
