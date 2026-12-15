@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
+import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-schema-suffix']).toBe('error');
+	expect(oxlint.rules['nurodev/schema/require-schema-suffix']).toBe('error');
 });
 
-ruleTester.run('require-schema-suffix', requireSchemaSuffix, {
+ruleTester.run('schema/require-schema-suffix', requireSchemaSuffix, {
 	invalid: [
 		{
 			code: "import { z } from 'zod';\nconst User = z.object({ name: z.string() });",

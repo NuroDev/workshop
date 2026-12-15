@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
+import { noHandwrittenSchemaType } from '#/oxlint/rules/schema/no-handwritten-schema-type.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-handwritten-schema-type']).toBe('error');
+	expect(oxlint.rules['nurodev/schema/no-handwritten-schema-type']).toBe('error');
 });
 
-ruleTester.run('no-handwritten-schema-type', noHandwrittenSchemaType, {
+ruleTester.run('schema/no-handwritten-schema-type', noHandwrittenSchemaType, {
 	invalid: [
 		{
 			code: 'export interface User { id: string }',

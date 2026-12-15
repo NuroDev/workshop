@@ -45,8 +45,6 @@ export const oxlint = {
 				'nurodev/no-result-unwrap': 'off',
 				// A test fails by throwing.
 				'nurodev/no-throw': 'off',
-				// A test fails by throwing, and asserts that a schema throws.
-				'nurodev/no-throwing-parse': 'off',
 				// A test may catch an error to assert on it.
 				'nurodev/no-try-catch': 'off',
 				// A test lets a rejected promise fail the test.
@@ -57,6 +55,8 @@ export const oxlint = {
 				'nurodev/require-result-method': 'off',
 				// A test asserts on a config that turns a rule off.
 				'nurodev/require-rule-off-reason': 'off',
+				// A test fails by throwing, and asserts that a schema throws.
+				'nurodev/schema/no-throwing-parse': 'off',
 			},
 		},
 	],
@@ -178,7 +178,6 @@ export const oxlint = {
 		'nurodev/cloudflare/require-secret-example': 'error',
 		'nurodev/cloudflare/require-worker-wiring': 'error',
 		'nurodev/no-em-dash': 'error',
-		'nurodev/no-handwritten-schema-type': 'error',
 		'nurodev/no-interface-prefix': 'error',
 		'nurodev/no-internal-override': 'error',
 		'nurodev/no-interpolated-sql': 'error',
@@ -188,7 +187,6 @@ export const oxlint = {
 		'nurodev/no-reachable-import': 'error',
 		'nurodev/no-result-unwrap': 'error',
 		'nurodev/no-throw': 'error',
-		'nurodev/no-throwing-parse': 'error',
 		'nurodev/no-try-catch': 'error',
 		'nurodev/no-unwrapped-await': 'error',
 		'nurodev/no-unwrapped-fetch': 'error',
@@ -197,7 +195,6 @@ export const oxlint = {
 		'nurodev/prefer-chained-hono-routes': 'error',
 		'nurodev/prefer-early-return': 'error',
 		'nurodev/prefer-import-alias': 'warn',
-		'nurodev/prefer-inferred-schema-type': 'error',
 		'nurodev/prefer-named-test-cases': 'error',
 		'nurodev/prefer-satisfies': 'warn',
 		'nurodev/prefer-shared-coverage': 'error',
@@ -216,13 +213,16 @@ export const oxlint = {
 		'nurodev/require-release-files': 'error',
 		'nurodev/require-result-method': 'error',
 		'nurodev/require-rule-off-reason': 'error',
-		'nurodev/require-schema-suffix': 'error',
-		'nurodev/require-schemas-folder': 'error',
 		'nurodev/require-snake-case-table': 'error',
 		'nurodev/require-test-projects': 'error',
 		'nurodev/require-tests-folder': 'error',
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/require-workspace-tasks': 'error',
+		'nurodev/schema/no-handwritten-schema-type': 'error',
+		'nurodev/schema/no-throwing-parse': 'error',
+		'nurodev/schema/prefer-inferred-schema-type': 'error',
+		'nurodev/schema/require-schema-suffix': 'error',
+		'nurodev/schema/require-schemas-folder': 'error',
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
 		'object-shorthand': ['error', 'properties'],

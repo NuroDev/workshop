@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-type.ts';
+import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/prefer-inferred-schema-type']).toBe('error');
+	expect(oxlint.rules['nurodev/schema/prefer-inferred-schema-type']).toBe('error');
 });
 
-ruleTester.run('prefer-inferred-schema-type', preferInferredSchemaType, {
+ruleTester.run('schema/prefer-inferred-schema-type', preferInferredSchemaType, {
 	invalid: [
 		{
 			code: "import { UserSchema } from '#/schemas/user.ts';\nexport interface User { name: string }",

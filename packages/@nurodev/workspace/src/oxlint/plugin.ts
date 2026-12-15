@@ -10,7 +10,6 @@ import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-previ
 import { requireSecretExample } from '#/oxlint/rules/cloudflare/require-secret-example.ts';
 import { requireWorkerWiring } from '#/oxlint/rules/cloudflare/require-worker-wiring.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
-import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/no-interface-prefix.ts';
 import { noInternalOverride } from '#/oxlint/rules/no-internal-override.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
@@ -20,7 +19,6 @@ import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noReachableImport } from '#/oxlint/rules/no-reachable-import.ts';
 import { noResultUnwrap } from '#/oxlint/rules/no-result-unwrap.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
-import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
 import { noUnwrappedAwait } from '#/oxlint/rules/no-unwrapped-await.ts';
 import { noUnwrappedFetch } from '#/oxlint/rules/no-unwrapped-fetch.ts';
@@ -29,7 +27,6 @@ import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
-import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-type.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
@@ -48,13 +45,16 @@ import { requireRegisteredRule } from '#/oxlint/rules/require-registered-rule.ts
 import { requireReleaseFiles } from '#/oxlint/rules/require-release-files.ts';
 import { requireResultMethod } from '#/oxlint/rules/require-result-method.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
-import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
-import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
 import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
+import { noHandwrittenSchemaType } from '#/oxlint/rules/schema/no-handwritten-schema-type.ts';
+import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
+import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
+import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
+import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
 export default definePlugin({
@@ -72,7 +72,6 @@ export default definePlugin({
 		'cloudflare/require-secret-example': requireSecretExample,
 		'cloudflare/require-worker-wiring': requireWorkerWiring,
 		'no-em-dash': noEmDash,
-		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-interface-prefix': noInterfacePrefix,
 		'no-internal-override': noInternalOverride,
 		'no-interpolated-sql': noInterpolatedSql,
@@ -82,7 +81,6 @@ export default definePlugin({
 		'no-reachable-import': noReachableImport,
 		'no-result-unwrap': noResultUnwrap,
 		'no-throw': noThrow,
-		'no-throwing-parse': noThrowingParse,
 		'no-try-catch': noTryCatch,
 		'no-unwrapped-await': noUnwrappedAwait,
 		'no-unwrapped-fetch': noUnwrappedFetch,
@@ -91,7 +89,6 @@ export default definePlugin({
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
 		'prefer-early-return': preferEarlyReturn,
 		'prefer-import-alias': preferImportAlias,
-		'prefer-inferred-schema-type': preferInferredSchemaType,
 		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
 		'prefer-shared-coverage': preferSharedCoverage,
@@ -110,13 +107,16 @@ export default definePlugin({
 		'require-release-files': requireReleaseFiles,
 		'require-result-method': requireResultMethod,
 		'require-rule-off-reason': requireRuleOffReason,
-		'require-schema-suffix': requireSchemaSuffix,
-		'require-schemas-folder': requireSchemasFolder,
 		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,
 		'require-tests-folder': requireTestsFolder,
 		'require-todo-owner': requireTodoOwner,
 		'require-workspace-tasks': requireWorkspaceTasks,
+		'schema/no-handwritten-schema-type': noHandwrittenSchemaType,
+		'schema/no-throwing-parse': noThrowingParse,
+		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
+		'schema/require-schema-suffix': requireSchemaSuffix,
+		'schema/require-schemas-folder': requireSchemasFolder,
 		'verb-first-function-name': verbFirstFunctionName,
 	},
 });

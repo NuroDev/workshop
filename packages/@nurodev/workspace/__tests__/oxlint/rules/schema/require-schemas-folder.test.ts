@@ -1,16 +1,16 @@
 import { it } from 'vite-plus/test';
 
-import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
+import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 const SOURCE_FILE = '/packages/presence/src/utils/gateway.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-schemas-folder']).toBe('error');
+	expect(oxlint.rules['nurodev/schema/require-schemas-folder']).toBe('error');
 });
 
-ruleTester.run('require-schemas-folder', requireSchemasFolder, {
+ruleTester.run('schema/require-schemas-folder', requireSchemasFolder, {
 	invalid: [
 		{
 			code: "import { z } from 'zod';\nconst UserSchema = z.object({ id: z.string() });",
