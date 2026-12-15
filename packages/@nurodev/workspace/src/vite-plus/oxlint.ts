@@ -39,6 +39,8 @@ export const oxlint = {
 			rules: {
 				// `describe` and `it` already use both levels.
 				'max-nested-callbacks': 'off',
+				// A test fails by throwing, and unwraps a `Result` it expects to be ok.
+				'nurodev/no-result-unwrap': 'off',
 				// A test fails by throwing.
 				'nurodev/no-throw': 'off',
 				// A test fails by throwing, and asserts that a schema throws.
@@ -165,6 +167,7 @@ export const oxlint = {
 		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-plain-secret-binding': 'error',
+		'nurodev/no-result-unwrap': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/no-throwing-parse': 'error',
 		'nurodev/no-try-catch': 'error',
