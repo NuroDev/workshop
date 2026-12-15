@@ -40,6 +40,12 @@ ruleTester.run('no-interpolated-sql', noInterpolatedSql, {
 			filename: 'user.ts',
 			name: 'unsafe SQL of a client',
 		},
+		{
+			code: "env.DB.prepare('SELECT * FROM users ' + 'WHERE id = ' + id + ' LIMIT 1'); env.DB.prepare('SELECT * ' + `FROM users WHERE id = ${id}`);",
+			errors: 2,
+			filename: 'user.ts',
+			name: 'a value among concatenated strings',
+		},
 	],
 	valid: [
 		{
@@ -51,6 +57,11 @@ ruleTester.run('no-interpolated-sql', noInterpolatedSql, {
 			code: 'const users = env.DB.prepare(`SELECT *\n FROM users`);',
 			filename: 'user.ts',
 			name: 'a template literal without values',
+		},
+		{
+			code: "const users = env.DB.prepare('SELECT id ' + 'FROM users ' + `WHERE id = ?`);",
+			filename: 'user.ts',
+			name: 'a concatenation of fixed strings',
 		},
 		{
 			code: 'this.ctx.storage.sql.exec(SELECT_USER, id);',
