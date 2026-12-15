@@ -16,6 +16,7 @@ import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts'
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
+import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
@@ -45,6 +46,7 @@ export default definePlugin({
 		'prefer-satisfies': preferSatisfies,
 		'prefer-shared-coverage': preferSharedCoverage,
 		'prefer-test-context-expect': preferTestContextExpect,
+		'require-constant-case': requireConstantCase,
 		'require-disable-reason': requireDisableReason,
 		'require-jsdoc': requireJsdoc,
 		'require-rule-off-reason': requireRuleOffReason,
