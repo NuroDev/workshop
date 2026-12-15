@@ -8,6 +8,7 @@ import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts'
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
+import { noUnwrappedAwait } from '#/oxlint/rules/no-unwrapped-await.ts';
 import { noUnwrappedFetch } from '#/oxlint/rules/no-unwrapped-fetch.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
@@ -45,6 +46,7 @@ export default definePlugin({
 		'no-throw': noThrow,
 		'no-throwing-parse': noThrowingParse,
 		'no-try-catch': noTryCatch,
+		'no-unwrapped-await': noUnwrappedAwait,
 		'no-unwrapped-fetch': noUnwrappedFetch,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
 		'prefer-arrow-property': preferArrowProperty,
