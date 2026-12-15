@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { preferTestClient } from '#/oxlint/rules/prefer-test-client.ts';
+import { preferTestClient } from '#/oxlint/rules/test/prefer-test-client.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/prefer-test-client']).toBe('error');
+	expect(oxlint.rules['nurodev/test/prefer-test-client']).toBe('error');
 });
 
-ruleTester.run('prefer-test-client', preferTestClient, {
+ruleTester.run('test/prefer-test-client', preferTestClient, {
 	invalid: [
 		{
 			code: "const response = await app.request('/users');",

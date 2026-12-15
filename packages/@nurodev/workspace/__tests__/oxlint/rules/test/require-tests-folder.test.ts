@@ -1,16 +1,16 @@
 import { it } from 'vite-plus/test';
 
-import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
+import { requireTestsFolder } from '#/oxlint/rules/test/require-tests-folder.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 const CODE = "it('works', () => {});";
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-tests-folder']).toBe('error');
+	expect(oxlint.rules['nurodev/test/require-tests-folder']).toBe('error');
 });
 
-ruleTester.run('require-tests-folder', requireTestsFolder, {
+ruleTester.run('test/require-tests-folder', requireTestsFolder, {
 	invalid: [
 		{
 			code: CODE,
