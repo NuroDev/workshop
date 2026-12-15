@@ -24,7 +24,6 @@ import { noInternalOverride } from '#/oxlint/rules/no-internal-override.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
-import { noMismatchedRuleMessages } from '#/oxlint/rules/oxlint/no-mismatched-rule-messages.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireRegisteredRule } from '#/oxlint/rules/oxlint/require-registered-rule.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
@@ -92,7 +91,6 @@ export default definePlugin({
 		'no-interpolated-sql': noInterpolatedSql,
 		'no-invalid-example': noInvalidExample,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
-		'oxlint/no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-registered-rule': requireRegisteredRule,
 		'oxlint/require-rule-off-reason': requireRuleOffReason,

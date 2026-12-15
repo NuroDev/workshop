@@ -192,7 +192,6 @@ export const oxlint = {
 		'nurodev/no-interpolated-sql': 'error',
 		'nurodev/no-invalid-example': 'error',
 		'nurodev/no-workspace-tool-config': 'error',
-		'nurodev/oxlint/no-mismatched-rule-messages': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-registered-rule': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
