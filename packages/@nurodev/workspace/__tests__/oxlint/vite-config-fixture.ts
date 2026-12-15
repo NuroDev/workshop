@@ -9,7 +9,13 @@ const FIXTURE_ROOT = pathToFileURL(`${mkdtempSync(`${tmpdir()}/oxlint-plugin-`)}
 mkdirSync(new URL('workspaces/tested/__tests__/', FIXTURE_ROOT), { recursive: true });
 mkdirSync(new URL('workspaces/unchecked/__tests__/', FIXTURE_ROOT), { recursive: true });
 mkdirSync(new URL('workspaces/untested/', FIXTURE_ROOT), { recursive: true });
+mkdirSync(new URL('workers/configured/', FIXTURE_ROOT), { recursive: true });
+mkdirSync(new URL('workers/unconfigured/', FIXTURE_ROOT), { recursive: true });
+mkdirSync(new URL('workers/wrangled/', FIXTURE_ROOT), { recursive: true });
 writeFileSync(new URL('pnpm-workspace.yaml', FIXTURE_ROOT), '');
+writeFileSync(new URL('workers/configured/cloudflare.config.ts', FIXTURE_ROOT), '');
+writeFileSync(new URL('workers/wrangled/cloudflare.config.ts', FIXTURE_ROOT), '');
+writeFileSync(new URL('workers/wrangled/wrangler.jsonc', FIXTURE_ROOT), '{}');
 writeFileSync(new URL('workspaces/tested/package.json', FIXTURE_ROOT), '{}');
 writeFileSync(new URL('workspaces/tested/__tests__/tsconfig.json', FIXTURE_ROOT), '{}');
 writeFileSync(new URL('workspaces/unchecked/package.json', FIXTURE_ROOT), '{}');
@@ -49,4 +55,23 @@ export const untestedConfig = fileURLToPath(
  */
 export const sourceFile = fileURLToPath(
 	new URL('workspaces/tested/src/index.ts', FIXTURE_ROOT),
+);
+/**
+ * The `vite.config.ts` of a Worker that has a `cloudflare.config.ts`.
+ */
+export const configuredWorkerConfig = fileURLToPath(
+	new URL('workers/configured/vite.config.ts', FIXTURE_ROOT),
+);
+/**
+ * The `vite.config.ts` of a Worker that has no `cloudflare.config.ts`.
+ */
+export const unconfiguredWorkerConfig = fileURLToPath(
+	new URL('workers/unconfigured/vite.config.ts', FIXTURE_ROOT),
+);
+/**
+ * The `vite.config.ts` of a Worker that has a `cloudflare.config.ts` and a Wrangler
+ * config.
+ */
+export const wrangledWorkerConfig = fileURLToPath(
+	new URL('workers/wrangled/vite.config.ts', FIXTURE_ROOT),
 );
