@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
+import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/prefer-named-test-cases']).toBe('error');
+	expect(oxlint.rules['nurodev/test/prefer-named-test-cases']).toBe('error');
 });
 
-ruleTester.run('prefer-named-test-cases', preferNamedTestCases, {
+ruleTester.run('test/prefer-named-test-cases', preferNamedTestCases, {
 	invalid: [
 		{
 			code: "it.for([[1, 'one'], [2, 'two']])('%i is %s', ([input, expected], { expect }) => {});",

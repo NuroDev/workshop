@@ -22,11 +22,8 @@ import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
 import { preferEarlyReturn } from '#/oxlint/rules/prefer-early-return.ts';
 import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
-import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
-import { preferTestClient } from '#/oxlint/rules/prefer-test-client.ts';
-import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireBundledVersion } from '#/oxlint/rules/require-bundled-version.ts';
 import { requireCatalogVersion } from '#/oxlint/rules/require-catalog-version.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
@@ -41,7 +38,6 @@ import { requireReleaseFiles } from '#/oxlint/rules/require-release-files.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
-import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
 import { noResultUnwrap } from '#/oxlint/rules/result/no-result-unwrap.ts';
@@ -55,6 +51,10 @@ import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
+import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
+import { preferTestClient } from '#/oxlint/rules/test/prefer-test-client.ts';
+import { preferTestContextExpect } from '#/oxlint/rules/test/prefer-test-context-expect.ts';
+import { requireTestsFolder } from '#/oxlint/rules/test/require-tests-folder.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
 export default definePlugin({
@@ -84,11 +84,8 @@ export default definePlugin({
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
 		'prefer-early-return': preferEarlyReturn,
 		'prefer-import-alias': preferImportAlias,
-		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
 		'prefer-shared-coverage': preferSharedCoverage,
-		'prefer-test-client': preferTestClient,
-		'prefer-test-context-expect': preferTestContextExpect,
 		'require-bundled-version': requireBundledVersion,
 		'require-catalog-version': requireCatalogVersion,
 		'require-constant-case': requireConstantCase,
@@ -103,7 +100,6 @@ export default definePlugin({
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,
-		'require-tests-folder': requireTestsFolder,
 		'require-todo-owner': requireTodoOwner,
 		'require-workspace-tasks': requireWorkspaceTasks,
 		'result/no-result-unwrap': noResultUnwrap,
@@ -117,6 +113,10 @@ export default definePlugin({
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
 		'schema/require-schema-suffix': requireSchemaSuffix,
 		'schema/require-schemas-folder': requireSchemasFolder,
+		'test/prefer-named-test-cases': preferNamedTestCases,
+		'test/prefer-test-client': preferTestClient,
+		'test/prefer-test-context-expect': preferTestContextExpect,
+		'test/require-tests-folder': requireTestsFolder,
 		'verb-first-function-name': verbFirstFunctionName,
 	},
 });

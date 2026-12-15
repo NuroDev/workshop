@@ -1,14 +1,14 @@
 import { it } from 'vite-plus/test';
 
-import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
+import { preferTestContextExpect } from '#/oxlint/rules/test/prefer-test-context-expect.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/prefer-test-context-expect']).toBe('error');
+	expect(oxlint.rules['nurodev/test/prefer-test-context-expect']).toBe('error');
 });
 
-ruleTester.run('prefer-test-context-expect', preferTestContextExpect, {
+ruleTester.run('test/prefer-test-context-expect', preferTestContextExpect, {
 	invalid: [
 		{
 			code: "import { expect, it } from 'vite-plus/test';",
