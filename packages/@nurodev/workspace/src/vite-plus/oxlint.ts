@@ -263,6 +263,7 @@ export const oxlint = {
 		'typescript/no-unsafe-type-assertion': 'off',
 		'typescript/only-throw-error': 'error',
 		'typescript/prefer-nullish-coalescing': 'error',
+		'typescript/promise-function-async': 'error',
 		'unicorn/explicit-timer-delay': 'error',
 		'unicorn/filename-case': [
 			'error',

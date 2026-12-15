@@ -82,13 +82,13 @@ describe('ScheduleController#scheduled', () => {
 
 		const started = new Array<number>();
 		const app = new ScheduleController()
-			.task('*/5 * * * *', () => {
+			.task('*/5 * * * *', async () => {
 				started.push(1);
 				return new Promise<void>((resolve) => {
 					resolveFirst = resolve;
 				});
 			})
-			.task('*/5 * * * *', () => {
+			.task('*/5 * * * *', async () => {
 				started.push(2);
 				return new Promise<void>((resolve) => {
 					resolveSecond = resolve;
