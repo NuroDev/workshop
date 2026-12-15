@@ -34,6 +34,7 @@ import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts'
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
 import { requireSecretExample } from '#/oxlint/rules/require-secret-example.ts';
+import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
 import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
@@ -79,6 +80,7 @@ export default definePlugin({
 		'require-schema-suffix': requireSchemaSuffix,
 		'require-schemas-folder': requireSchemasFolder,
 		'require-secret-example': requireSecretExample,
+		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,
 		'require-tests-folder': requireTestsFolder,
 		'require-todo-owner': requireTodoOwner,
