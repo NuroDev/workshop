@@ -15,11 +15,23 @@ const SQL_METHODS = new Map([
 	['unsafe', true],
 ]);
 
+/**
+ * Tells whether a part of a text is anything but fixed text.
+ */
+function hasValue(part: ESTree.Node): boolean {
+	if (part.type === 'TemplateLiteral') {
+		return part.expressions.length > 0;
+	}
+	if (part.type === 'BinaryExpression' && part.operator === '+') {
+		return hasValue(part.left) || hasValue(part.right);
+	}
+
+	return part.type !== 'Literal';
+}
+
 function isBuiltFromValues(text: ESTree.Node | undefined): boolean {
-	return (
-		(text?.type === 'TemplateLiteral' && text.expressions.length > 0) ||
-		(text?.type === 'BinaryExpression' && text.operator === '+')
-	);
+	const isBuilt = text?.type === 'TemplateLiteral' || text?.type === 'BinaryExpression';
+	return isBuilt && hasValue(text);
 }
 
 export const noInterpolatedSql = defineRule({
