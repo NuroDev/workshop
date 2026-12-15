@@ -159,7 +159,7 @@ export class ScheduleController<E = Cloudflare.Env> {
 			if (jobs.length <= 0) return;
 
 			await Promise.all(
-				jobs.map((handler) =>
+				jobs.map(async (handler) =>
 					handler({
 						controller,
 						env,
