@@ -1,22 +1,24 @@
 import { it } from 'vite-plus/test';
 
-import { noUnwrappedFetch } from '#/oxlint/rules/no-unwrapped-fetch.ts';
+import { noUnwrappedFetch } from '#/oxlint/rules/result/no-unwrapped-fetch.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-unwrapped-fetch']).toBe('error');
+	expect(oxlint.rules['nurodev/result/no-unwrapped-fetch']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/no-unwrapped-fetch': 'off' }),
+			rules: expect.objectContaining({
+				'nurodev/result/no-unwrapped-fetch': 'off',
+			}),
 		}),
 	);
 });
-ruleTester.run('no-unwrapped-fetch', noUnwrappedFetch, {
+ruleTester.run('result/no-unwrapped-fetch', noUnwrappedFetch, {
 	invalid: [
 		{
 			code: 'const response = await fetch(url);',

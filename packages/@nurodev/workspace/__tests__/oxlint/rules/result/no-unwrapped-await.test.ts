@@ -1,6 +1,6 @@
 import { it } from 'vite-plus/test';
 
-import { noUnwrappedAwait } from '#/oxlint/rules/no-unwrapped-await.ts';
+import { noUnwrappedAwait } from '#/oxlint/rules/result/no-unwrapped-await.ts';
 import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
@@ -38,19 +38,21 @@ function createAwaitedImport(clause: string, specifier: string): string {
 }
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-unwrapped-await']).toBe('error');
+	expect(oxlint.rules['nurodev/result/no-unwrapped-await']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/no-unwrapped-await': 'off' }),
+			rules: expect.objectContaining({
+				'nurodev/result/no-unwrapped-await': 'off',
+			}),
 		}),
 	);
 });
 
-ruleTester.run('no-unwrapped-await', noUnwrappedAwait, {
+ruleTester.run('result/no-unwrapped-await', noUnwrappedAwait, {
 	invalid: [
 		{
 			code: 'async function getUser(response: Response): Promise<unknown> { return await response.json(); }',

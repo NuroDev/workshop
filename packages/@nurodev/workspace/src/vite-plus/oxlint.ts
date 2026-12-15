@@ -41,20 +41,20 @@ export const oxlint = {
 				'max-nested-callbacks': 'off',
 				// A test prepares and inspects storage that the code under test owns.
 				'nurodev/cloudflare/no-raw-storage-access': 'off',
-				// A test fails by throwing, and unwraps a `Result` it expects to be ok.
-				'nurodev/no-result-unwrap': 'off',
-				// A test fails by throwing.
-				'nurodev/no-throw': 'off',
-				// A test may catch an error to assert on it.
-				'nurodev/no-try-catch': 'off',
-				// A test lets a rejected promise fail the test.
-				'nurodev/no-unwrapped-await': 'off',
-				// A test lets a failed request fail the test.
-				'nurodev/no-unwrapped-fetch': 'off',
-				// A test lets a rejected promise fail the test.
-				'nurodev/require-result-method': 'off',
 				// A test asserts on a config that turns a rule off.
 				'nurodev/require-rule-off-reason': 'off',
+				// A test fails by throwing, and unwraps a `Result` it expects to be ok.
+				'nurodev/result/no-result-unwrap': 'off',
+				// A test fails by throwing.
+				'nurodev/result/no-throw': 'off',
+				// A test may catch an error to assert on it.
+				'nurodev/result/no-try-catch': 'off',
+				// A test lets a rejected promise fail the test.
+				'nurodev/result/no-unwrapped-await': 'off',
+				// A test lets a failed request fail the test.
+				'nurodev/result/no-unwrapped-fetch': 'off',
+				// A test lets a rejected promise fail the test.
+				'nurodev/result/require-result-method': 'off',
 				// A test fails by throwing, and asserts that a schema throws.
 				'nurodev/schema/no-throwing-parse': 'off',
 			},
@@ -185,11 +185,6 @@ export const oxlint = {
 		'nurodev/no-mismatched-rule-messages': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-reachable-import': 'error',
-		'nurodev/no-result-unwrap': 'error',
-		'nurodev/no-throw': 'error',
-		'nurodev/no-try-catch': 'error',
-		'nurodev/no-unwrapped-await': 'error',
-		'nurodev/no-unwrapped-fetch': 'error',
 		'nurodev/no-workspace-tool-config': 'error',
 		'nurodev/prefer-arrow-property': 'error',
 		'nurodev/prefer-chained-hono-routes': 'error',
@@ -211,13 +206,18 @@ export const oxlint = {
 		'nurodev/require-reexport-only': 'error',
 		'nurodev/require-registered-rule': 'error',
 		'nurodev/require-release-files': 'error',
-		'nurodev/require-result-method': 'error',
 		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-snake-case-table': 'error',
 		'nurodev/require-test-projects': 'error',
 		'nurodev/require-tests-folder': 'error',
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/require-workspace-tasks': 'error',
+		'nurodev/result/no-result-unwrap': 'error',
+		'nurodev/result/no-throw': 'error',
+		'nurodev/result/no-try-catch': 'error',
+		'nurodev/result/no-unwrapped-await': 'error',
+		'nurodev/result/no-unwrapped-fetch': 'error',
+		'nurodev/result/require-result-method': 'error',
 		'nurodev/schema/no-handwritten-schema-type': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',
 		'nurodev/schema/prefer-inferred-schema-type': 'error',

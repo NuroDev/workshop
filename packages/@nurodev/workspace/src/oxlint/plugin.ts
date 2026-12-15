@@ -17,11 +17,6 @@ import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
 import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noReachableImport } from '#/oxlint/rules/no-reachable-import.ts';
-import { noResultUnwrap } from '#/oxlint/rules/no-result-unwrap.ts';
-import { noThrow } from '#/oxlint/rules/no-throw.ts';
-import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
-import { noUnwrappedAwait } from '#/oxlint/rules/no-unwrapped-await.ts';
-import { noUnwrappedFetch } from '#/oxlint/rules/no-unwrapped-fetch.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
 import { preferArrowProperty } from '#/oxlint/rules/prefer-arrow-property.ts';
 import { preferChainedHonoRoutes } from '#/oxlint/rules/prefer-chained-hono-routes.ts';
@@ -43,13 +38,18 @@ import { requirePublishedFiles } from '#/oxlint/rules/require-published-files.ts
 import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
 import { requireRegisteredRule } from '#/oxlint/rules/require-registered-rule.ts';
 import { requireReleaseFiles } from '#/oxlint/rules/require-release-files.ts';
-import { requireResultMethod } from '#/oxlint/rules/require-result-method.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
 import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
+import { noResultUnwrap } from '#/oxlint/rules/result/no-result-unwrap.ts';
+import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
+import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
+import { noUnwrappedAwait } from '#/oxlint/rules/result/no-unwrapped-await.ts';
+import { noUnwrappedFetch } from '#/oxlint/rules/result/no-unwrapped-fetch.ts';
+import { requireResultMethod } from '#/oxlint/rules/result/require-result-method.ts';
 import { noHandwrittenSchemaType } from '#/oxlint/rules/schema/no-handwritten-schema-type.ts';
 import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
@@ -79,11 +79,6 @@ export default definePlugin({
 		'no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'no-object-spread': noObjectSpread,
 		'no-reachable-import': noReachableImport,
-		'no-result-unwrap': noResultUnwrap,
-		'no-throw': noThrow,
-		'no-try-catch': noTryCatch,
-		'no-unwrapped-await': noUnwrappedAwait,
-		'no-unwrapped-fetch': noUnwrappedFetch,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
 		'prefer-arrow-property': preferArrowProperty,
 		'prefer-chained-hono-routes': preferChainedHonoRoutes,
@@ -105,13 +100,18 @@ export default definePlugin({
 		'require-reexport-only': requireReexportOnly,
 		'require-registered-rule': requireRegisteredRule,
 		'require-release-files': requireReleaseFiles,
-		'require-result-method': requireResultMethod,
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,
 		'require-tests-folder': requireTestsFolder,
 		'require-todo-owner': requireTodoOwner,
 		'require-workspace-tasks': requireWorkspaceTasks,
+		'result/no-result-unwrap': noResultUnwrap,
+		'result/no-throw': noThrow,
+		'result/no-try-catch': noTryCatch,
+		'result/no-unwrapped-await': noUnwrappedAwait,
+		'result/no-unwrapped-fetch': noUnwrappedFetch,
+		'result/require-result-method': requireResultMethod,
 		'schema/no-handwritten-schema-type': noHandwrittenSchemaType,
 		'schema/no-throwing-parse': noThrowingParse,
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,

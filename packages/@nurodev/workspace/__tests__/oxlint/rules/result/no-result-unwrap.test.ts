@@ -1,23 +1,23 @@
 import { it } from 'vite-plus/test';
 
-import { noResultUnwrap } from '#/oxlint/rules/no-result-unwrap.ts';
+import { noResultUnwrap } from '#/oxlint/rules/result/no-result-unwrap.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-result-unwrap']).toBe('error');
+	expect(oxlint.rules['nurodev/result/no-result-unwrap']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/no-result-unwrap': 'off' }),
+			rules: expect.objectContaining({ 'nurodev/result/no-result-unwrap': 'off' }),
 		}),
 	);
 });
 
-ruleTester.run('no-result-unwrap', noResultUnwrap, {
+ruleTester.run('result/no-result-unwrap', noResultUnwrap, {
 	invalid: [
 		{
 			code: 'const user = loadUser().unwrap();',

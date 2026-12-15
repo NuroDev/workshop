@@ -1,23 +1,23 @@
 import { it } from 'vite-plus/test';
 
-import { noThrow } from '#/oxlint/rules/no-throw.ts';
+import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-throw']).toBe('error');
+	expect(oxlint.rules['nurodev/result/no-throw']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/no-throw': 'off' }),
+			rules: expect.objectContaining({ 'nurodev/result/no-throw': 'off' }),
 		}),
 	);
 });
 
-ruleTester.run('no-throw', noThrow, {
+ruleTester.run('result/no-throw', noThrow, {
 	invalid: [
 		{
 			code: "function getUser(id) { throw new Error('not found'); }",

@@ -41,7 +41,7 @@ function findPackageRoot(file: URL): URL | undefined {
  */
 function readAliases(packageRoot: URL): Array<Alias> {
 	let manifest: unknown;
-	// oxlint-disable-next-line nurodev/no-try-catch -- A lint plugin stays free of runtime dependencies such as `better-result`.
+	// oxlint-disable-next-line nurodev/result/no-try-catch -- A lint plugin stays free of runtime dependencies such as `better-result`.
 	try {
 		manifest = JSON.parse(readFileSync(new URL('package.json', packageRoot), 'utf8'));
 	} catch {
