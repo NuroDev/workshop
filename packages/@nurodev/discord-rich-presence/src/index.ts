@@ -3,7 +3,7 @@ import { GatewayDispatchEvents } from 'discord-api-types/v10';
 import type { GatewayDispatchPayload } from 'discord-api-types/v10';
 
 import { DiscordGateway } from '#/gateway.ts';
-import type { RichPresenceData, RichPresenceUser } from '#/schemas/presence.ts';
+import type { RichPresenceData } from '#/schemas/presence.ts';
 import {
 	RichPresenceDispatchType,
 	RichPresenceOpCodes,
@@ -13,13 +13,17 @@ import {
 import type { RichPresencePayload, SocketAttachment } from '#/schemas/websocket.ts';
 import { log } from '#/utils/log.ts';
 import {
+	getPresenceEntry,
+	getUserEntry,
+	readEntry,
+	writeEntry,
+} from '#/utils/storage.ts';
+import {
 	transformGuildMemberUpdate,
 	transformPresenceUpdate,
 } from '#/utils/transformers.ts';
 
 export type { RichPresenceData, RichPresenceUser } from '#/schemas/presence.ts';
-
-const STORAGE_KEY_PREFIX = 'presence:';
 
 /**
  * Durable Object that turns Discord Gateway presence events into `RichPresenceData`
@@ -74,18 +78,16 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 			case GatewayDispatchEvents.GuildMemberUpdate: {
 				const userId = payload.d.user.id;
 				const data = transformGuildMemberUpdate(payload.d);
-				await this.ctx.storage.put(`user:${userId}`, data);
+				await writeEntry(this.ctx.storage, getUserEntry(userId), data);
 				log.info(`Updating metadata for user ${userId}`);
 				break;
 			}
 			case GatewayDispatchEvents.PresenceUpdate: {
 				// Transform the data to the `RichPresenceData` shape and store it
 				const userId = payload.d.user.id;
-				const user = await this.ctx.storage.get<RichPresenceUser>(
-					`user:${userId}`,
-				);
+				const user = await readEntry(this.ctx.storage, getUserEntry(userId));
 				const data = await transformPresenceUpdate(payload.d, user);
-				await this.ctx.storage.put(`${STORAGE_KEY_PREFIX}${userId}`, data);
+				await writeEntry(this.ctx.storage, getPresenceEntry(userId), data);
 
 				const broadcastCount = this._broadcastPresence(userId, data);
 				log.info(
@@ -108,9 +110,7 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 	 * @returns The stored presence, or `null`
 	 */
 	public async getPresence(id: string): Promise<RichPresenceData | null> {
-		const data = await this.ctx.storage.get<RichPresenceData>(
-			`${STORAGE_KEY_PREFIX}${id}`,
-		);
+		const data = await readEntry(this.ctx.storage, getPresenceEntry(id));
 		if (!data) {
 			log.warn('Invalid user presence data retrieved from storage', {
 				data: null,
@@ -250,8 +250,9 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 					`Client ${attachment.connectionId} subscribed to user ${userId}`,
 				);
 
-				const presence = await this.ctx.storage.get<RichPresenceData>(
-					`${STORAGE_KEY_PREFIX}${userId}`,
+				const presence = await readEntry(
+					this.ctx.storage,
+					getPresenceEntry(userId),
 				);
 				ws.send(
 					JSON.stringify({
