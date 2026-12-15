@@ -250,9 +250,11 @@ describe('commit messages', () => {
 });
 
 describe('comments', () => {
-	it('attributes every TODO as TODO(@github-username)', ({ expect }) => {
+	it('attributes every TODO as TODO(@github-username) in the files Oxlint cannot read', ({
+		expect,
+	}) => {
 		const sources = workingTreeFiles.filter((file) =>
-			/\.(ts|tsx|js|mjs|json|jsonc|ya?ml)$/u.test(file),
+			/\.(json|jsonc|ya?ml)$/u.test(file),
 		);
 		const unattributed = sources.flatMap((file) =>
 			readRepoFile(file)
