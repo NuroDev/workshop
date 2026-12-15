@@ -1,6 +1,6 @@
 import { it } from 'vite-plus/test';
 
-import { requireWorkerWiring } from '#/oxlint/rules/require-worker-wiring.ts';
+import { requireWorkerWiring } from '#/oxlint/rules/cloudflare/require-worker-wiring.ts';
 import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
@@ -25,10 +25,10 @@ const resolveFixture = createFixture({
 const CODE = 'export default defineConfig({});';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-worker-wiring']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/require-worker-wiring']).toBe('error');
 });
 
-ruleTester.run('require-worker-wiring', requireWorkerWiring, {
+ruleTester.run('cloudflare/require-worker-wiring', requireWorkerWiring, {
 	invalid: [
 		{
 			code: CODE,

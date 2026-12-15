@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterAll, it } from 'vite-plus/test';
 
-import { requireSecretExample } from '#/oxlint/rules/require-secret-example.ts';
+import { requireSecretExample } from '#/oxlint/rules/cloudflare/require-secret-example.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
@@ -44,10 +44,10 @@ afterAll(() => {
 const CONFIG = `export default defineConfig(() => ({ worker: { env: { AUTH_TOKEN: bindings.secret(), HANDLE: bindings.text('nuro.dev'), JWT_SECRET: bindings.secret() } } }));`;
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-secret-example']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/require-secret-example']).toBe('error');
 });
 
-ruleTester.run('require-secret-example', requireSecretExample, {
+ruleTester.run('cloudflare/require-secret-example', requireSecretExample, {
 	invalid: [
 		{
 			code: CONFIG,

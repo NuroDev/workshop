@@ -1,5 +1,14 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
+import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
+import { noRawStorageAccess } from '#/oxlint/rules/cloudflare/no-raw-storage-access.ts';
+import { preferServiceRpc } from '#/oxlint/rules/cloudflare/prefer-service-rpc.ts';
+import { requireCloudflareConfig } from '#/oxlint/rules/cloudflare/require-cloudflare-config.ts';
+import { requireCompatibilityDate } from '#/oxlint/rules/cloudflare/require-compatibility-date.ts';
+import { requirePinnedBinding } from '#/oxlint/rules/cloudflare/require-pinned-binding.ts';
+import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
+import { requireSecretExample } from '#/oxlint/rules/cloudflare/require-secret-example.ts';
+import { requireWorkerWiring } from '#/oxlint/rules/cloudflare/require-worker-wiring.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/no-interface-prefix.ts';
@@ -8,8 +17,6 @@ import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
 import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
-import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
-import { noRawStorageAccess } from '#/oxlint/rules/no-raw-storage-access.ts';
 import { noReachableImport } from '#/oxlint/rules/no-reachable-import.ts';
 import { noResultUnwrap } from '#/oxlint/rules/no-result-unwrap.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
@@ -25,21 +32,16 @@ import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-type.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
-import { preferServiceRpc } from '#/oxlint/rules/prefer-service-rpc.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { preferTestClient } from '#/oxlint/rules/prefer-test-client.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireBundledVersion } from '#/oxlint/rules/require-bundled-version.ts';
 import { requireCatalogVersion } from '#/oxlint/rules/require-catalog-version.ts';
-import { requireCloudflareConfig } from '#/oxlint/rules/require-cloudflare-config.ts';
-import { requireCompatibilityDate } from '#/oxlint/rules/require-compatibility-date.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requireKebabCaseRoute } from '#/oxlint/rules/require-kebab-case-route.ts';
 import { requireMatchingExports } from '#/oxlint/rules/require-matching-exports.ts';
-import { requirePinnedBinding } from '#/oxlint/rules/require-pinned-binding.ts';
-import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
 import { requirePublishedFiles } from '#/oxlint/rules/require-published-files.ts';
 import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
 import { requireRegisteredRule } from '#/oxlint/rules/require-registered-rule.ts';
@@ -48,12 +50,10 @@ import { requireResultMethod } from '#/oxlint/rules/require-result-method.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
-import { requireSecretExample } from '#/oxlint/rules/require-secret-example.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.ts';
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
 import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
-import { requireWorkerWiring } from '#/oxlint/rules/require-worker-wiring.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
@@ -62,6 +62,15 @@ export default definePlugin({
 		name: 'nurodev',
 	},
 	rules: {
+		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
+		'cloudflare/no-raw-storage-access': noRawStorageAccess,
+		'cloudflare/prefer-service-rpc': preferServiceRpc,
+		'cloudflare/require-cloudflare-config': requireCloudflareConfig,
+		'cloudflare/require-compatibility-date': requireCompatibilityDate,
+		'cloudflare/require-pinned-binding': requirePinnedBinding,
+		'cloudflare/require-preview-isolation': requirePreviewIsolation,
+		'cloudflare/require-secret-example': requireSecretExample,
+		'cloudflare/require-worker-wiring': requireWorkerWiring,
 		'no-em-dash': noEmDash,
 		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-interface-prefix': noInterfacePrefix,
@@ -70,8 +79,6 @@ export default definePlugin({
 		'no-invalid-example': noInvalidExample,
 		'no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'no-object-spread': noObjectSpread,
-		'no-plain-secret-binding': noPlainSecretBinding,
-		'no-raw-storage-access': noRawStorageAccess,
 		'no-reachable-import': noReachableImport,
 		'no-result-unwrap': noResultUnwrap,
 		'no-throw': noThrow,
@@ -87,21 +94,16 @@ export default definePlugin({
 		'prefer-inferred-schema-type': preferInferredSchemaType,
 		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
-		'prefer-service-rpc': preferServiceRpc,
 		'prefer-shared-coverage': preferSharedCoverage,
 		'prefer-test-client': preferTestClient,
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-bundled-version': requireBundledVersion,
 		'require-catalog-version': requireCatalogVersion,
-		'require-cloudflare-config': requireCloudflareConfig,
-		'require-compatibility-date': requireCompatibilityDate,
 		'require-constant-case': requireConstantCase,
 		'require-disable-reason': requireDisableReason,
 		'require-jsdoc': requireJsdoc,
 		'require-kebab-case-route': requireKebabCaseRoute,
 		'require-matching-exports': requireMatchingExports,
-		'require-pinned-binding': requirePinnedBinding,
-		'require-preview-isolation': requirePreviewIsolation,
 		'require-published-files': requirePublishedFiles,
 		'require-reexport-only': requireReexportOnly,
 		'require-registered-rule': requireRegisteredRule,
@@ -110,12 +112,10 @@ export default definePlugin({
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-schema-suffix': requireSchemaSuffix,
 		'require-schemas-folder': requireSchemasFolder,
-		'require-secret-example': requireSecretExample,
 		'require-snake-case-table': requireSnakeCaseTable,
 		'require-test-projects': requireTestProjects,
 		'require-tests-folder': requireTestsFolder,
 		'require-todo-owner': requireTodoOwner,
-		'require-worker-wiring': requireWorkerWiring,
 		'require-workspace-tasks': requireWorkspaceTasks,
 		'verb-first-function-name': verbFirstFunctionName,
 	},

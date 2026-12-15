@@ -1,16 +1,16 @@
 import { it } from 'vite-plus/test';
 
-import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
+import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
 
 const CONFIG_FILE = '/workers/pds/cloudflare.config.ts';
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/no-plain-secret-binding']).toBe('error');
+	expect(oxlint.rules['nurodev/cloudflare/no-plain-secret-binding']).toBe('error');
 });
 
-ruleTester.run('no-plain-secret-binding', noPlainSecretBinding, {
+ruleTester.run('cloudflare/no-plain-secret-binding', noPlainSecretBinding, {
 	invalid: [
 		{
 			code: "export default defineConfig({ worker: { env: { JWT_SECRET: bindings.text('hunter2') } } });",

@@ -17,7 +17,7 @@ export default defineConfig({
 				files: ['**/cloudflare.config.ts', '**/vite.config.ts'],
 				rules: {
 					// Tests must run on the same version of the Workers runtime as production.
-					'nurodev/require-compatibility-date': [
+					'nurodev/cloudflare/require-compatibility-date': [
 						'error',
 						{ date: '2026-10-01' },
 					],
@@ -34,7 +34,7 @@ export default defineConfig({
 				files: ['workers/pds/cloudflare.config.ts'],
 				rules: {
 					// `DATA_LOCATION` is where the live account data is stored, and `DID` is the permanent identity of the account.
-					'nurodev/require-pinned-binding': [
+					'nurodev/cloudflare/require-pinned-binding': [
 						'error',
 						{
 							bindings: {
