@@ -1,18 +1,19 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 
-import { findEnclosingStep, getStepMethod } from '#/oxlint/utils/workflow.ts';
-
-const STEP_METHODS = new Set(['do', 'sleep', 'sleepUntil', 'waitForEvent']);
+import { findEnclosingStep, getStepMethod, isStepCall } from '#/oxlint/utils/workflow.ts';
 
 export const noNestedStep = defineRule({
 	create: (context) => ({
 		CallExpression: (node): void => {
-			const method = getStepMethod(node) ?? '';
-			if (!STEP_METHODS.has(method) || findEnclosingStep(node) === undefined) {
+			if (!isStepCall(node) || findEnclosingStep(node) === undefined) {
 				return;
 			}
 
-			context.report({ data: { method }, messageId: 'noNestedStep', node });
+			context.report({
+				data: { method: getStepMethod(node) },
+				messageId: 'noNestedStep',
+				node,
+			});
 		},
 	}),
 	meta: {

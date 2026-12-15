@@ -2,6 +2,8 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getLastName } from '#/oxlint/utils/chain.ts';
 
+const STEP_METHODS = new Set(['do', 'sleep', 'sleepUntil', 'waitForEvent']);
+
 /**
  * Reads the method that a call invokes on the `step` of a Workflow, such as `sleep` for
  * `step.sleep()`.
@@ -16,6 +18,16 @@ export function getStepMethod(call: ESTree.CallExpression): string | undefined {
 		getLastName(callee.object) === 'step'
 		? getLastName(callee)
 		: undefined;
+}
+
+/**
+ * Tells whether a call is a step of a Workflow, such as `step.do()` or `step.sleep()`.
+ *
+ * @param call Call to check
+ * @returns Whether the Workflow runs the call as a step
+ */
+export function isStepCall(call: ESTree.CallExpression): boolean {
+	return STEP_METHODS.has(getStepMethod(call) ?? '');
 }
 
 /**
