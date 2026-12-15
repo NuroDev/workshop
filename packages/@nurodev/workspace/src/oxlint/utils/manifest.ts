@@ -10,6 +10,7 @@ interface Manifest {
 	optionalDependencies?: Record<string, string>;
 	peerDependencies?: Record<string, string>;
 	private?: boolean;
+	scripts?: Record<string, string>;
 }
 
 function isManifest(value: unknown): value is Manifest {

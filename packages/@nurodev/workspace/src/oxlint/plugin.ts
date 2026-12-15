@@ -45,6 +45,7 @@ import { requireSnakeCaseTable } from '#/oxlint/rules/require-snake-case-table.t
 import { requireTestProjects } from '#/oxlint/rules/require-test-projects.ts';
 import { requireTestsFolder } from '#/oxlint/rules/require-tests-folder.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
+import { requireWorkerWiring } from '#/oxlint/rules/require-worker-wiring.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
@@ -98,6 +99,7 @@ export default definePlugin({
 		'require-test-projects': requireTestProjects,
 		'require-tests-folder': requireTestsFolder,
 		'require-todo-owner': requireTodoOwner,
+		'require-worker-wiring': requireWorkerWiring,
 		'require-workspace-tasks': requireWorkspaceTasks,
 		'verb-first-function-name': verbFirstFunctionName,
 	},

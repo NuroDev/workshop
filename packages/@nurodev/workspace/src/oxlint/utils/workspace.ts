@@ -24,3 +24,20 @@ export function listWorkspaces(directory: URL, prefix = ''): Array<string> {
 				: listWorkspaces(workspace, `${path}/`);
 		});
 }
+
+/**
+ * Finds the root of the repository that holds a directory, which is the directory of
+ * `pnpm-workspace.yaml`.
+ *
+ * @param directory File URL of the directory, with a trailing slash
+ * @returns File URL of the root with a trailing slash, or `undefined` outside a
+ *   repository
+ */
+export function findRepositoryRoot(directory: URL): URL | undefined {
+	if (existsSync(new URL('pnpm-workspace.yaml', directory))) {
+		return directory;
+	}
+
+	const parent = new URL('..', directory);
+	return parent.href === directory.href ? undefined : findRepositoryRoot(parent);
+}
