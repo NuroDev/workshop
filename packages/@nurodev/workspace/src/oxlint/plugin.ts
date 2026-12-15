@@ -19,6 +19,7 @@ import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expe
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireDisableReason } from '#/oxlint/rules/require-disable-reason.ts';
 import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
+import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
 import { requireSecretExample } from '#/oxlint/rules/require-secret-example.ts';
@@ -49,6 +50,7 @@ export default definePlugin({
 		'require-constant-case': requireConstantCase,
 		'require-disable-reason': requireDisableReason,
 		'require-jsdoc': requireJsdoc,
+		'require-preview-isolation': requirePreviewIsolation,
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-schema-suffix': requireSchemaSuffix,
 		'require-secret-example': requireSecretExample,

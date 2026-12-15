@@ -176,6 +176,7 @@ export const oxlint = {
 		'nurodev/require-constant-case': 'error',
 		'nurodev/require-disable-reason': 'error',
 		'nurodev/require-jsdoc': 'error',
+		'nurodev/require-preview-isolation': 'error',
 		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-schema-suffix': 'error',
 		'nurodev/require-secret-example': 'error',
