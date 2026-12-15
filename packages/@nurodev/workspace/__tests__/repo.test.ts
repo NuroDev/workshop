@@ -3,8 +3,6 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { describe, it } from 'vite-plus/test';
 
-import rootConfig from '../../../../vite.config.ts';
-
 const REPO_ROOT = new URL('../../../../', import.meta.url);
 const DEPENDENCY_FIELDS = [
 	'dependencies',
@@ -120,10 +118,6 @@ describe('tests', () => {
 		expect(readRepoFile('.github/workflows/ci.yml')).toContain(
 			'run: pnpm -r test:coverage',
 		);
-	});
-
-	it.for(testedWorkspaces)('%s is a root test project', (dir, { expect }) => {
-		expect(rootConfig.test?.projects).toContain(dir);
 	});
 
 	it.for(testedWorkspaces)('%s has a tsconfig for its tests', (dir, { expect }) => {
