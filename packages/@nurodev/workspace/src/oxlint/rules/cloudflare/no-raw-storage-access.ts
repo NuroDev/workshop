@@ -1,22 +1,11 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { getLastName } from '#/oxlint/utils/chain.ts';
+
 const STORAGE_FILE = /[\\/]storage\.ts$/u;
 const ENTRY_METHODS = new Set(['delete', 'get', 'list', 'put', 'transaction']);
 const STATE_NAMES = new Set(['ctx', 'state']);
-
-/**
- * Reads the name that a member access ends in, such as `storage` for `this.ctx.storage`.
- */
-function getLastName(node: ESTree.Node): string | undefined {
-	if (node.type === 'Identifier') {
-		return node.name;
-	}
-
-	return node.type === 'MemberExpression' && node.property.type === 'Identifier'
-		? node.property.name
-		: undefined;
-}
 
 /**
  * Tells whether an expression is the storage of a Durable Object, such as
