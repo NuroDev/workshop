@@ -83,6 +83,26 @@ function isValueProperty(
 }
 
 /**
+ * Reads the name of a property, written as an identifier or as a string.
+ *
+ * @param property Property of an object literal, or member of a class
+ * @returns The name, or `undefined` when it is computed
+ */
+export function getPropertyName(property: {
+	computed: boolean;
+	key: ESTree.Node;
+}): string | undefined {
+	const { computed, key } = property;
+	if (key.type === 'Identifier') {
+		return computed ? undefined : key.name;
+	}
+
+	return key.type === 'Literal' && typeof key.value === 'string'
+		? key.value
+		: undefined;
+}
+
+/**
  * Finds a property of an object literal by its name.
  *
  * @param object Object literal to search
