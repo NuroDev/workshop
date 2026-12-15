@@ -119,6 +119,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 		if (this._socket.readyState !== WebSocket.OPEN) {
 			log.warn('WebSocket not open, skipping heartbeat');
+			// oxlint-disable-next-line nurodev/cloudflare/require-alarm-rearm -- The socket sets the next alarm when it says `Hello` or closes.
 			return;
 		}
 
@@ -128,6 +129,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		await this._storeSession();
 
 		// Set the alarm to send the next heartbeat.
+		// oxlint-disable-next-line nurodev/cloudflare/require-alarm-rearm -- `Hello` brings the interval, and sets the next alarm.
 		if (!this._heartbeatInterval) return;
 
 		await this.ctx.storage.setAlarm(Date.now() + this._heartbeatInterval);
