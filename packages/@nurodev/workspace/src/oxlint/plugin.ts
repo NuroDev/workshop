@@ -6,6 +6,7 @@ import { noNondeterministicWorkflow } from '#/oxlint/rules/cloudflare/no-nondete
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { noRawStorageAccess } from '#/oxlint/rules/cloudflare/no-raw-storage-access.ts';
 import { noRelativeAlarmTime } from '#/oxlint/rules/cloudflare/no-relative-alarm-time.ts';
+import { noStepClosureMutation } from '#/oxlint/rules/cloudflare/no-step-closure-mutation.ts';
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/no-unguarded-constructor-alarm.ts';
 import { noUnsupportedSql } from '#/oxlint/rules/cloudflare/no-unsupported-sql.ts';
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/prefer-hibernatable-websocket.ts';
@@ -75,6 +76,7 @@ export default definePlugin({
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/no-raw-storage-access': noRawStorageAccess,
 		'cloudflare/no-relative-alarm-time': noRelativeAlarmTime,
+		'cloudflare/no-step-closure-mutation': noStepClosureMutation,
 		'cloudflare/no-unguarded-constructor-alarm': noUnguardedConstructorAlarm,
 		'cloudflare/no-unsupported-sql': noUnsupportedSql,
 		'cloudflare/prefer-hibernatable-websocket': preferHibernatableWebsocket,
