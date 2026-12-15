@@ -33,9 +33,20 @@ function isModuleLevel(declaration: ESTree.Node): boolean {
 	);
 }
 
+/**
+ * Converts a camelCase or PascalCase name to UPPER_SNAKE_CASE.
+ */
+function toConstantCase(name: string): string {
+	return name
+		.replaceAll(/(?<lower>[a-z0-9])(?<upper>[A-Z])/gu, '$<lower>_$<upper>')
+		.replaceAll(/(?<upper>[A-Z])(?<word>[A-Z][a-z])/gu, '$<upper>_$<word>')
+		.toUpperCase();
+}
+
 export const requireConstantCase = defineRule({
 	create: (context) => ({
 		VariableDeclarator: (node): void => {
+			const { sourceCode } = context;
 			const declaration = node.parent;
 			if (
 				declaration.type !== 'VariableDeclaration' ||
@@ -51,8 +62,49 @@ export const requireConstantCase = defineRule({
 				return;
 			}
 
+			const { name } = node.id;
+			const constantName = toConstantCase(name);
+			const identifiers = sourceCode
+				.getDeclaredVariables(node)
+				.flatMap((variable) => variable.references)
+				.map((reference) => reference.identifier);
+			// A rename would change what the module exports, or collide with a name in use.
+			const isRenamable =
+				CONSTANT_CASE.test(constantName) &&
+				!sourceCode.text.includes(constantName) &&
+				declaration.parent.type !== 'ExportNamedDeclaration' &&
+				identifiers.every(
+					(identifier) => identifier.parent.type !== 'ExportSpecifier',
+				);
+
 			context.report({
-				data: { name: node.id.name },
+				data: { name },
+				fix: (fixer) => {
+					if (!isRenamable) {
+						return null;
+					}
+
+					const starts = new Set<number>();
+					return [node.id, ...identifiers].flatMap((identifier) => {
+						const [start] = identifier.range;
+						if (starts.has(start)) {
+							return [];
+						}
+
+						starts.add(start);
+						const { parent } = identifier;
+						const isShorthand =
+							parent.type === 'Property' && parent.shorthand;
+
+						// The range of a declared name also covers its type annotation.
+						return [
+							fixer.replaceTextRange(
+								[start, start + name.length],
+								isShorthand ? `${name}: ${constantName}` : constantName,
+							),
+						];
+					});
+				},
 				messageId: 'requireConstantCase',
 				node: node.id,
 			});
@@ -62,6 +114,7 @@ export const requireConstantCase = defineRule({
 		docs: {
 			description: `Require a module-level constant that holds a primitive literal to be named in UPPER_SNAKE_CASE.`,
 		},
+		fixable: 'code',
 		messages: {
 			requireConstantCase: `Name the constant \`{{name}}\` in UPPER_SNAKE_CASE, as in \`MAX_RETRIES\`.`,
 		},
