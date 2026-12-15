@@ -230,7 +230,6 @@ export const oxlint = {
 		'nurodev/test/prefer-test-client': 'error',
 		'nurodev/test/prefer-test-context-expect': 'error',
 		'nurodev/test/require-tests-folder': 'error',
-		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
 		'object-shorthand': ['error', 'properties'],
 		'oxc/branches-sharing-code': 'error',
