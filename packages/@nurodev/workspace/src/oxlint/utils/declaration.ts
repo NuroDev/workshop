@@ -24,7 +24,10 @@ interface ImportSpecifier {
 	type: string;
 }
 
-interface Module {
+/**
+ * A file and its top-level statements.
+ */
+export interface Module {
 	file: URL;
 	statements: Array<Statement>;
 }
@@ -68,11 +71,17 @@ export function getImportedName(specifier: ImportSpecifier): string | undefined 
 
 /**
  * Finds what a name at the top level of a file stands for.
+ *
+ * @param name The name to look up
+ * @param module The file to look in
+ * @param seen The lookups that led here, which ends a cycle of re-exports
+ * @returns The declaration, or `undefined` for a global and for an import that leads
+ *   nowhere
  */
-function findBinding(
+export function findBinding(
 	name: string,
 	module: Module,
-	seen: Set<string>,
+	seen = new Set<string>(),
 ): Declaration | undefined {
 	const { file, statements } = module;
 	for (const statement of statements) {

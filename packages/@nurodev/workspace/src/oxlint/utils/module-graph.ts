@@ -65,14 +65,24 @@ export function resolveLocalImport(specifier: string, importer: URL): URL | unde
 }
 
 /**
- * Parses a file with Oxc.
+ * Parses the text of a file with Oxc.
+ *
+ * @param file File URL the text belongs to, which is not read
+ * @param text The text to parse
+ * @returns The top-level statements of the file
+ */
+export function parseStatements(file: URL, text: string): Array<Statement> {
+	return parseSync(fileURLToPath(file), text).program.body;
+}
+
+/**
+ * Reads a file and parses it with Oxc.
  *
  * @param file File URL to read
  * @returns The top-level statements of the file
  */
 export function readStatements(file: URL): Array<Statement> {
-	const path = fileURLToPath(file);
-	return parseSync(path, readFileSync(file, 'utf8')).program.body;
+	return parseStatements(file, readFileSync(file, 'utf8'));
 }
 
 /**
