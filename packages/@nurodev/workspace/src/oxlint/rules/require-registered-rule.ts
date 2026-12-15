@@ -15,15 +15,20 @@ const PRESET_FILE = /[\\/]src[\\/]vite-plus[\\/]oxlint\.ts$/u;
 const RULE_PREFIX = 'nurodev/';
 
 /**
- * Lists the rules that a directory holds a file for.
+ * Lists the rules that a directory holds a file for. A file in a subdirectory holds a
+ * rule of that group, such as `cloudflare/no-plain-secret-binding`.
  *
  * @param directory File URL of the directory, with a trailing slash
  * @param extension The extension that follows the name of the rule
  * @returns The names of the rules
  */
 function listRuleFiles(directory: URL, extension: string): Set<string> {
-	const files = readdirSync(directory).filter((file) => file.endsWith(extension));
-	return new Set(files.map((file) => file.slice(0, -extension.length)));
+	const files = readdirSync(directory, { encoding: 'utf8', recursive: true });
+	return new Set(
+		files
+			.filter((file) => file.endsWith(extension))
+			.map((file) => file.slice(0, -extension.length).replaceAll('\\', '/')),
+	);
 }
 
 /**
@@ -117,10 +122,10 @@ export const requireRegisteredRule = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Require each file in \`src/oxlint/rules\` to be registered in the plugin, set in the shared preset, and tested, all under the name of the file.`,
+			description: `Require each file in \`src/oxlint/rules\` to be registered in the plugin, set in the shared preset, and tested, all under the path of the file in that folder.`,
 		},
 		messages: {
-			missingSource: `\`{{name}}\` has no file in \`src/oxlint/rules\`. Name the file after the rule, or remove this entry.`,
+			missingSource: `\`{{name}}\` has no file in \`src/oxlint/rules\`. Name the file after the rule, with its group as the folder, or remove this entry.`,
 			missingTest: `Test \`{{name}}\` in \`__tests__/oxlint/rules/{{name}}.test.ts\`.`,
 			staleTest: `\`__tests__/oxlint/rules/{{name}}.test.ts\` tests a rule that does not exist. Rename or remove the test.`,
 			unregisteredRule: `Register \`{{name}}\` in \`rules\`. The plugin does not have the rule until it is listed.`,
