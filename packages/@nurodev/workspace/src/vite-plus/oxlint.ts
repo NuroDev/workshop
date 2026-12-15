@@ -195,6 +195,7 @@ export const oxlint = {
 		'nurodev/prefer-shared-coverage': 'error',
 		'nurodev/prefer-test-client': 'error',
 		'nurodev/prefer-test-context-expect': 'error',
+		'nurodev/require-bundled-version': 'error',
 		'nurodev/require-catalog-version': 'error',
 		'nurodev/require-cloudflare-config': 'error',
 		'nurodev/require-constant-case': 'error',
