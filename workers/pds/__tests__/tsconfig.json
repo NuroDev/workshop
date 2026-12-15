@@ -1,8 +1,0 @@
-{
-	"extends": "@nurodev/workspace/tsconfig.json",
-	"compilerOptions": {
-		"types": ["vite-plus/client"]
-	},
-	"include": ["*.ts"],
-	"exclude": ["node_modules"]
-}
