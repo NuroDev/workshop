@@ -191,7 +191,6 @@ export const oxlint = {
 		'nurodev/no-internal-override': 'error',
 		'nurodev/no-interpolated-sql': 'error',
 		'nurodev/no-invalid-example': 'error',
-		'nurodev/no-object-spread': 'error',
 		'nurodev/no-workspace-tool-config': 'error',
 		'nurodev/oxlint/no-mismatched-rule-messages': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
@@ -238,8 +237,6 @@ export const oxlint = {
 		'prefer-as-const': 'error',
 		'prefer-const': 'error',
 		'prefer-enum-initializers': 'error',
-		// `nurodev/no-object-spread` forbids the spread this rule asks for.
-		'prefer-object-spread': 'off',
 		'prefer-template': 'warn',
 		// `nurodev/prefer-satisfies` reports the assertions that this rule would.
 		'quality/no-chained-type-assertions': 'off',
