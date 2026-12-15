@@ -15,7 +15,6 @@ import { noInternalOverride } from '#/oxlint/rules/no-internal-override.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
-import { noReachableImport } from '#/oxlint/rules/no-reachable-import.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/no-workspace-tool-config.ts';
 import { noMismatchedRuleMessages } from '#/oxlint/rules/oxlint/no-mismatched-rule-messages.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
@@ -48,6 +47,7 @@ import { noUnwrappedFetch } from '#/oxlint/rules/result/no-unwrapped-fetch.ts';
 import { requireResultMethod } from '#/oxlint/rules/result/require-result-method.ts';
 import { noHandwrittenSchemaType } from '#/oxlint/rules/schema/no-handwritten-schema-type.ts';
 import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
+import { noZodInClient } from '#/oxlint/rules/schema/no-zod-in-client.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
@@ -77,7 +77,6 @@ export default definePlugin({
 		'no-interpolated-sql': noInterpolatedSql,
 		'no-invalid-example': noInvalidExample,
 		'no-object-spread': noObjectSpread,
-		'no-reachable-import': noReachableImport,
 		'no-workspace-tool-config': noWorkspaceToolConfig,
 		'oxlint/no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'oxlint/require-disable-reason': requireDisableReason,
@@ -110,6 +109,7 @@ export default definePlugin({
 		'result/require-result-method': requireResultMethod,
 		'schema/no-handwritten-schema-type': noHandwrittenSchemaType,
 		'schema/no-throwing-parse': noThrowingParse,
+		'schema/no-zod-in-client': noZodInClient,
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
 		'schema/require-schema-suffix': requireSchemaSuffix,
 		'schema/require-schemas-folder': requireSchemasFolder,
