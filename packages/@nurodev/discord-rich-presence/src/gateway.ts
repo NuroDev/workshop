@@ -1,6 +1,10 @@
 import { Result } from 'better-result';
 import { DurableObject } from 'cloudflare:workers';
-import { GatewayDispatchEvents, GatewayOpcodes } from 'discord-api-types/v10';
+import {
+	GatewayCloseCodes,
+	GatewayDispatchEvents,
+	GatewayOpcodes,
+} from 'discord-api-types/v10';
 import type { GatewayDispatchPayload, GatewaySendPayload } from 'discord-api-types/v10';
 
 import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#/schemas/discord.ts';
@@ -21,6 +25,22 @@ type GatewayDispatch = Extract<GatewayPayload, { op: GatewayOpcodes.Dispatch }>;
 // Discord sessions typically expire after about 5 minutes of inactivity, so a
 // session older than 4 minutes is not resumed.
 const MAX_SESSION_AGE = 4 * 60 * 1_000;
+
+// A new connection fails the same way after one of these, for example because of a wrong
+// token. Discord resets the token of a bot that identifies too often, so do not retry.
+const FATAL_CLOSE_CODES = new Set<number>([
+	GatewayCloseCodes.AuthenticationFailed,
+	GatewayCloseCodes.InvalidShard,
+	GatewayCloseCodes.ShardingRequired,
+	GatewayCloseCodes.InvalidAPIVersion,
+	GatewayCloseCodes.InvalidIntents,
+	GatewayCloseCodes.DisallowedIntents,
+]);
+
+const ENDED_SESSION_CLOSE_CODES = new Set<number>([
+	GatewayCloseCodes.InvalidSeq,
+	GatewayCloseCodes.SessionTimedOut,
+]);
 
 /**
  * Base Durable Object that maintains a persistent connection to the Discord Gateway
@@ -98,13 +118,17 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 	 * @deprecated Do not override internal methods
 	 */
 	public async alarm(): Promise<void> {
-		log.info('Sending `Heartbeat` event');
+		if (!this._socket) {
+			if (this.gatewayEnabled) await this._connect();
+			return;
+		}
 
-		if (this._socket?.readyState !== WebSocket.OPEN) {
+		if (this._socket.readyState !== WebSocket.OPEN) {
 			log.warn('WebSocket not open, skipping heartbeat');
 			return;
 		}
 
+		log.info('Sending `Heartbeat` event');
 		this._sendHeartbeat();
 
 		// Update last sequence in storage.
@@ -194,12 +218,14 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 		const socket = new WebSocket(socketUrl.href);
 		this._socket = socket;
+		let hasAnswered = false;
 
 		socket.addEventListener('open', (): void => {
 			log.info('Gateway connection established');
 		});
 
 		socket.addEventListener('message', (event): void => {
+			hasAnswered = true;
 			void this._receiveFrame(event.data);
 		});
 
@@ -208,15 +234,38 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 				code: event.code,
 				reason: event.reason,
 			});
-			this._socket = null;
-
-			// Schedule reconnection after 5 seconds
-			void this.ctx.storage.setAlarm(Date.now() + 5_000);
+			void this._handleClose(event.code, hasAnswered);
 		});
 
 		socket.addEventListener('error', (event): void => {
 			log.error('WebSocket error', event);
 		});
+	}
+
+	private async _handleClose(code: number, hasAnswered: boolean): Promise<void> {
+		this._socket = null;
+
+		if (FATAL_CLOSE_CODES.has(code)) {
+			log.error('Discord refused the connection, not reconnecting', { code });
+			await this.ctx.storage.deleteAlarm();
+			return;
+		}
+
+		// Without a session, the next connection uses the main gateway URL and identifies
+		if (!hasAnswered || ENDED_SESSION_CLOSE_CODES.has(code)) {
+			await this._clearSession();
+		}
+
+		// Schedule reconnection after 5 seconds
+		await this.ctx.storage.setAlarm(Date.now() + 5_000);
+	}
+
+	private async _clearSession(): Promise<void> {
+		this._lastSequence = null;
+		this._resumeUrl = null;
+		this._sessionId = null;
+
+		await this.ctx.storage.delete('session');
 	}
 
 	private _send(payload: GatewaySendPayload): void {
@@ -287,10 +336,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 			case GatewayOpcodes.InvalidSession: {
 				log.warn('Invalid session, reconnecting with new session');
 
-				this._resumeUrl = null;
-				this._sessionId = null;
-
-				await this.ctx.storage.delete('session');
+				await this._clearSession();
 
 				this._socket?.close();
 

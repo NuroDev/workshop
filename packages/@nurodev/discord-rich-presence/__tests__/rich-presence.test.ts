@@ -1,6 +1,10 @@
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { GatewayDispatchEvents, GatewayOpcodes } from 'discord-api-types/v10';
+import {
+	GatewayCloseCodes,
+	GatewayDispatchEvents,
+	GatewayOpcodes,
+} from 'discord-api-types/v10';
 import { http, HttpResponse } from 'msw/http';
 import { assert, beforeEach, describe, it, vi } from 'vite-plus/test';
 import type { MockInstance } from 'vite-plus/test';
@@ -26,6 +30,10 @@ interface Gateway {
 	 * Dispatches an event on the gateway socket of the Durable Object
 	 */
 	dispatch: (event: Event) => void;
+	/**
+	 * The `readyState` that each new connection starts in
+	 */
+	readyState: number;
 	/**
 	 * Frames the Durable Object sent to the gateway, in order
 	 */
@@ -56,6 +64,7 @@ function createGateway(): Gateway {
 		dispatch: () => {
 			assert.fail('The Durable Object has not connected to the gateway');
 		},
+		readyState: WebSocket.OPEN,
 		received: [],
 		send: () => {
 			assert.fail('The Durable Object has not connected to the gateway');
@@ -65,7 +74,7 @@ function createGateway(): Gateway {
 
 	class GatewaySocket extends EventTarget {
 		static readonly OPEN = WebSocket.OPEN;
-		readyState: number = WebSocket.OPEN;
+		readyState: number = gateway.readyState;
 
 		constructor(url: string) {
 			super();
@@ -185,6 +194,22 @@ async function sendFrame(
 	frame: unknown,
 ): Promise<void> {
 	await sendData(stub, gateway, JSON.stringify(frame));
+}
+
+/**
+ * Closes the gateway socket from the side of Discord, and waits until the Durable Object
+ * has handled it.
+ */
+async function closeGateway(
+	stub: DurableObjectStub<TestRichPresence>,
+	gateway: Gateway,
+	code: number,
+): Promise<void> {
+	await runInDurableObject(stub, () => {
+		gateway.dispatch(new CloseEvent('close', { code }));
+	});
+	// A request waits for the storage operations of the close handler.
+	await readHealth(stub);
 }
 
 async function readHealth(stub: DurableObjectStub<TestRichPresence>): Promise<unknown> {
@@ -492,7 +517,9 @@ describe('DiscordGateway', () => {
 		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
 	});
 
-	it('skips the heartbeat when the gateway socket is closed', async ({ expect }) => {
+	it('reconnects when its alarm runs after the gateway socket closed', async ({
+		expect,
+	}) => {
 		const gateway = createGateway();
 		const stub = await startRichPresence(gateway);
 
@@ -504,7 +531,146 @@ describe('DiscordGateway', () => {
 		});
 
 		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+
+		expect(gateway.urls).toHaveLength(2);
 		expect(gateway.received).toEqual([]);
+		await expect(readHealth(stub)).resolves.toMatchObject({ connected: true });
+	});
+
+	it.for([
+		{ code: GatewayCloseCodes.AuthenticationFailed, name: 'a wrong token' },
+		{ code: GatewayCloseCodes.DisallowedIntents, name: 'a disallowed intent' },
+	])('does not reconnect after $name', async ({ code }, { expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await sendFrame(stub, gateway, createHello());
+
+		await closeGateway(stub, gateway, code);
+
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(false);
+		expect(gateway.urls).toHaveLength(1);
+		expect(errorLog).toHaveBeenCalledTimes(1);
+	});
+
+	it('resumes on the resume URL after the connection drops', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await sendFrame(stub, gateway, createReady(3));
+
+		await closeGateway(stub, gateway, 1006);
+		await runDurableObjectAlarm(stub);
+		await sendFrame(stub, gateway, createHello());
+
+		expect(gateway.urls[1]).toContain('wss://resume.gateway.test');
+		await vi.waitFor(() => {
+			expect(gateway.received).toEqual([
+				expect.objectContaining({ op: GatewayOpcodes.Resume }),
+			]);
+		});
+	});
+
+	it.for([
+		{
+			end: async (
+				stub: DurableObjectStub<TestRichPresence>,
+				gateway: Gateway,
+			): Promise<void> => {
+				await sendFrame(stub, gateway, {
+					d: false,
+					op: GatewayOpcodes.InvalidSession,
+					s: null,
+					t: null,
+				});
+			},
+			name: 'Discord invalidates the session',
+		},
+		{
+			end: async (
+				stub: DurableObjectStub<TestRichPresence>,
+				gateway: Gateway,
+			): Promise<void> => {
+				await closeGateway(stub, gateway, GatewayCloseCodes.InvalidSeq);
+			},
+			name: 'Discord rejects the sequence',
+		},
+		{
+			end: async (
+				stub: DurableObjectStub<TestRichPresence>,
+				gateway: Gateway,
+			): Promise<void> => {
+				await closeGateway(stub, gateway, 1006);
+				await runDurableObjectAlarm(stub);
+				await closeGateway(stub, gateway, 1006);
+			},
+			name: 'the resume URL does not answer',
+		},
+	])('starts a new session when $name', async ({ end }, { expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await sendFrame(stub, gateway, createReady(3));
+
+		await end(stub, gateway);
+		await vi.waitFor(async () => {
+			await expect(readHealth(stub)).resolves.toEqual({
+				connected: false,
+				lastSequence: null,
+				sessionId: null,
+			});
+		});
+		await runDurableObjectAlarm(stub);
+		await sendFrame(stub, gateway, createHello());
+
+		expect(gateway.urls.at(-1)).toContain(GATEWAY_URL);
+		await vi.waitFor(() => {
+			expect(gateway.received).toEqual([
+				expect.objectContaining({ op: GatewayOpcodes.Identify }),
+			]);
+		});
+	});
+
+	it('keeps sending heartbeats', async ({ expect }) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await sendFrame(stub, gateway, createHello());
+
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+
+		expect(gateway.received.slice(1)).toEqual([
+			{ d: null, op: GatewayOpcodes.Heartbeat },
+			{ d: null, op: GatewayOpcodes.Heartbeat },
+		]);
+	});
+
+	it('waits when its alarm runs while the gateway socket connects', async ({
+		expect,
+	}) => {
+		const gateway = createGateway();
+		gateway.readyState = WebSocket.CONNECTING;
+		const stub = await startRichPresence(gateway);
+		await runInDurableObject(stub, async (_instance, state) => {
+			await state.storage.setAlarm(Date.now() + 60_000);
+		});
+
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+
+		expect(gateway.urls).toHaveLength(1);
+		expect(gateway.received).toEqual([]);
+	});
+
+	it('does not reconnect from its alarm when the gateway is disabled', async ({
+		expect,
+	}) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+
+		await runInDurableObject(stub, async (_instance, state) => {
+			const disabled = new DisabledGateway(state, env);
+			// oxlint-disable-next-line typescript/no-deprecated -- The runtime calls this handler, and only on the instance it created.
+			await disabled.alarm();
+		});
+
+		expect(gateway.urls).toHaveLength(1);
 	});
 
 	it('reports a gateway frame that is not a string', async ({ expect }) => {
@@ -657,7 +823,10 @@ describe('DiscordGateway', () => {
 		await expect(readHealth(stub)).resolves.toMatchObject({ connected: false });
 		expect(gateway.urls).toEqual([]);
 		expect(errorLog).toHaveBeenCalledTimes(1);
+
+		const recovered = createGateway();
 		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+		expect(recovered.urls).toHaveLength(1);
 	});
 });
 
