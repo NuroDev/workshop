@@ -174,6 +174,7 @@ export const oxlint = {
 		'nurodev/cloudflare/no-plain-secret-binding': 'error',
 		'nurodev/cloudflare/no-raw-storage-access': 'error',
 		'nurodev/cloudflare/no-relative-alarm-time': 'error',
+		'nurodev/cloudflare/no-step-closure-mutation': 'error',
 		'nurodev/cloudflare/no-unguarded-constructor-alarm': 'error',
 		'nurodev/cloudflare/no-unsupported-sql': 'error',
 		'nurodev/cloudflare/prefer-hibernatable-websocket': 'error',
