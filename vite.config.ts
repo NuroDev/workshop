@@ -12,6 +12,18 @@ export default defineConfig({
 		env: oxlint.env,
 		extends: [oxlint],
 		ignorePatterns: oxlint.ignorePatterns,
+		overrides: [
+			{
+				files: ['workers/pds/cloudflare.config.ts'],
+				rules: {
+					// `DATA_LOCATION` pins where the live account data is stored.
+					'nurodev/require-pinned-binding': [
+						'error',
+						{ bindings: { DATA_LOCATION: 'eu' } },
+					],
+				},
+			},
+		],
 	},
 	run: {
 		tasks: {
