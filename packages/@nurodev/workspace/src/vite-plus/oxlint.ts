@@ -156,6 +156,7 @@ export const oxlint = {
 		'no-unnecessary-template-expression': 'error',
 		'no-var': 'error',
 		'node/no-path-concat': 'error',
+		'nurodev/no-handwritten-schema-type': 'error',
 		'nurodev/no-object-spread': 'error',
 		'nurodev/no-throw': 'error',
 		'nurodev/no-throwing-parse': 'error',
