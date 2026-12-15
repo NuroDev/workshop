@@ -180,6 +180,7 @@ export const oxlint = {
 		'nurodev/require-preview-isolation': 'error',
 		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-schema-suffix': 'error',
+		'nurodev/require-schemas-folder': 'error',
 		'nurodev/require-secret-example': 'error',
 		'nurodev/require-workspace-tasks': 'error',
 		'nurodev/verb-first-function-name': 'error',

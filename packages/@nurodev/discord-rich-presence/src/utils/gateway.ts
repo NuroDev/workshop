@@ -1,12 +1,7 @@
-import { z } from 'zod';
-
+import { GatewayResponseSchema } from '#/schemas/discord.ts';
 import { DEFAULT_GATEWAY_ENDPOINT, DISCORD_API_GATEWAY_URL } from '#/utils/constants.ts';
 import { fetchBody } from '#/utils/fetch.ts';
 import { log } from '#/utils/log.ts';
-
-const GatewayResponseSchema = z.object({
-	url: z.string(),
-});
 
 /**
  * Retrieves the Discord gateway URL from the official Discord API endpoint.

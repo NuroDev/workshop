@@ -7,6 +7,10 @@ import { z } from 'zod';
 
 import { JsonStringSchema, StatusSchema, UnixTimestampSchema } from '#/schemas/utils.ts';
 
+export const GatewayResponseSchema = z.object({
+	url: z.string(),
+});
+
 export const CustomStatusEmojiSchema = z.object({
 	animated: z.boolean(),
 	id: z.string(),

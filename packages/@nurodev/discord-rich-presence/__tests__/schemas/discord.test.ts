@@ -6,9 +6,22 @@ import {
 	ActivitySchema,
 	CustomStatusEmojiSchema,
 	DispatchPresenceUpdateSchema,
+	GatewayResponseSchema,
 	RawGatewayPayloadSchema,
 	readGatewayEnvelope,
 } from '#/schemas/discord.ts';
+
+describe('GatewayResponseSchema', () => {
+	it('accepts a response with a gateway URL', ({ expect }) => {
+		expect(GatewayResponseSchema.parse({ url: 'wss://gateway.discord.gg' })).toEqual({
+			url: 'wss://gateway.discord.gg',
+		});
+	});
+
+	it('rejects a response with no URL', ({ expect }) => {
+		expect(() => GatewayResponseSchema.parse({})).toThrow(ZodError);
+	});
+});
 
 describe('CustomStatusEmojiSchema', () => {
 	it('accepts a well-formed emoji', ({ expect }) => {
