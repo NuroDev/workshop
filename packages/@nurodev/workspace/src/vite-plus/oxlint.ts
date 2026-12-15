@@ -173,6 +173,7 @@ export const oxlint = {
 		'nurodev/cloudflare/no-raw-storage-access': 'error',
 		'nurodev/cloudflare/no-relative-alarm-time': 'error',
 		'nurodev/cloudflare/no-unguarded-constructor-alarm': 'error',
+		'nurodev/cloudflare/no-unsupported-sql': 'error',
 		'nurodev/cloudflare/prefer-service-rpc': 'error',
 		'nurodev/cloudflare/require-alarm-rearm': 'error',
 		'nurodev/cloudflare/require-cloudflare-config': 'error',
