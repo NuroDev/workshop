@@ -181,7 +181,6 @@ export const oxlint = {
 		'nurodev/cloudflare/prefer-hibernatable-websocket': 'error',
 		'nurodev/cloudflare/prefer-service-rpc': 'error',
 		'nurodev/cloudflare/require-alarm-handler': 'error',
-		'nurodev/cloudflare/require-alarm-rearm': 'error',
 		'nurodev/cloudflare/require-cloudflare-config': 'error',
 		'nurodev/cloudflare/require-compatibility-date': 'error',
 		'nurodev/cloudflare/require-preview-isolation': 'error',

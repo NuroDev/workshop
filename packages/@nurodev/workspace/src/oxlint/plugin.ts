@@ -13,7 +13,6 @@ import { noUnsupportedSql } from '#/oxlint/rules/cloudflare/no-unsupported-sql.t
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/prefer-hibernatable-websocket.ts';
 import { preferServiceRpc } from '#/oxlint/rules/cloudflare/prefer-service-rpc.ts';
 import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/require-alarm-handler.ts';
-import { requireAlarmRearm } from '#/oxlint/rules/cloudflare/require-alarm-rearm.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/cloudflare/require-cloudflare-config.ts';
 import { requireCompatibilityDate } from '#/oxlint/rules/cloudflare/require-compatibility-date.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
@@ -84,7 +83,6 @@ export default definePlugin({
 		'cloudflare/prefer-hibernatable-websocket': preferHibernatableWebsocket,
 		'cloudflare/prefer-service-rpc': preferServiceRpc,
 		'cloudflare/require-alarm-handler': requireAlarmHandler,
-		'cloudflare/require-alarm-rearm': requireAlarmRearm,
 		'cloudflare/require-cloudflare-config': requireCloudflareConfig,
 		'cloudflare/require-compatibility-date': requireCompatibilityDate,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
