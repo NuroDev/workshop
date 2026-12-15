@@ -14,8 +14,4 @@ describe('package exports', () => {
 			'./vite-plus',
 		]);
 	});
-
-	it('only publishes the build output alongside the static exports', ({ expect }) => {
-		expect(pkg.files).toEqual(['dist', 'ts-reset.d.ts', 'tsconfig.base.json']);
-	});
 });

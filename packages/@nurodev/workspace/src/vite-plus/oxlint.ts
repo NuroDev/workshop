@@ -208,6 +208,7 @@ export const oxlint = {
 		'nurodev/require-matching-exports': 'error',
 		'nurodev/require-pinned-binding': 'error',
 		'nurodev/require-preview-isolation': 'error',
+		'nurodev/require-published-files': 'error',
 		'nurodev/require-reexport-only': 'error',
 		'nurodev/require-registered-rule': 'error',
 		'nurodev/require-release-files': 'error',
