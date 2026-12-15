@@ -1,6 +1,6 @@
 import { it } from 'vite-plus/test';
 
-import { requireResultMethod } from '#/oxlint/rules/require-result-method.ts';
+import { requireResultMethod } from '#/oxlint/rules/result/require-result-method.ts';
 import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
@@ -21,19 +21,21 @@ const filename = resolveFixture('user.ts');
 const METHOD = "async load(): Promise<void> { await this.kv.get('user'); }";
 
 it('is an error in the shared preset', ({ expect }) => {
-	expect(oxlint.rules['nurodev/require-result-method']).toBe('error');
+	expect(oxlint.rules['nurodev/result/require-result-method']).toBe('error');
 });
 
 it('is off in tests', ({ expect }) => {
 	expect(oxlint.overrides).toContainEqual(
 		expect.objectContaining({
 			files: ['**/__tests__/**'],
-			rules: expect.objectContaining({ 'nurodev/require-result-method': 'off' }),
+			rules: expect.objectContaining({
+				'nurodev/result/require-result-method': 'off',
+			}),
 		}),
 	);
 });
 
-ruleTester.run('require-result-method', requireResultMethod, {
+ruleTester.run('result/require-result-method', requireResultMethod, {
 	invalid: [
 		{
 			code: `class User { ${METHOD} }`,
@@ -124,7 +126,7 @@ ruleTester.run('require-result-method', requireResultMethod, {
 		{
 			code: "async function load(): Promise<void> { await kv.get('user'); }",
 			filename,
-			name: 'a function, which `no-unwrapped-await` checks',
+			name: 'a function, which `result/no-unwrapped-await` checks',
 		},
 	],
 });
