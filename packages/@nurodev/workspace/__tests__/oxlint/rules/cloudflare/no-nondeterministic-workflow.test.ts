@@ -26,13 +26,15 @@ ruleTester.run('cloudflare/no-nondeterministic-workflow', noNondeterministicWork
 			name: 'a time in the name of a step',
 		},
 		{
-			code: 'async function track(match, step) { const id = crypto.randomUUID(); const now = new Date(); } const poll = async ({ step }) => { performance.now(); globalThis.crypto.getRandomValues(bytes); };',
+			code: 'async function track(match: Match, step: WorkflowStep) { const id = crypto.randomUUID(); const now = new Date(); } const poll = async ({ step }) => { await step.sleep(name, delay); performance.now(); globalThis.crypto.getRandomValues(bytes); };',
 			errors: 4,
+			filename: 'order.ts',
 			name: 'a helper that takes the step',
 		},
 		{
-			code: 'class Order extends WorkflowEntrypoint { async run(event, step) { const ids = event.payload.items.map(() => crypto.randomUUID()); } }',
+			code: 'class Order extends WorkflowEntrypoint { async run(event: Event, step: WorkflowStep) { const ids = event.payload.items.map(() => crypto.randomUUID()); await charge(step, ids); } }',
 			errors: 1,
+			filename: 'order.ts',
 			name: 'a callback outside the steps',
 		},
 	],
@@ -52,6 +54,15 @@ ruleTester.run('cloudflare/no-nondeterministic-workflow', noNondeterministicWork
 		{
 			code: 'const start = Date.now(); function createId() { return crypto.randomUUID(); } export default { fetch: () => new Response(Math.random()) };',
 			name: 'code outside a Workflow',
+		},
+		{
+			code: 'const keyed = steps.map((step) => ({ id: crypto.randomUUID(), title: step.title })); function renderStep({ step }: Props) { return Date.now() - step.startedAt; } function startStep(step: WizardStep) { step.start(new Date()); }',
+			filename: 'wizard.ts',
+			name: 'a `step` that is not the one of a Workflow',
+		},
+		{
+			code: "async function run(event, step) { await step.do('charge', async () => charge()); } const ids = steps.map((step) => crypto.randomUUID());",
+			name: 'another `step` in the file of a Workflow',
 		},
 	],
 });
