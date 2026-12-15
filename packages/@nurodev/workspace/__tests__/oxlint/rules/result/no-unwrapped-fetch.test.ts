@@ -60,5 +60,10 @@ ruleTester.run('result/no-unwrapped-fetch', noUnwrappedFetch, {
 			filename: 'user.ts',
 			name: 'a reference to `fetch` that does not call it',
 		},
+		{
+			code: "await step.do('load', async () => { const response = await fetch(url); return response.status; });",
+			filename: 'order.ts',
+			name: 'a fetch in a Workflow step, which a rejection fails',
+		},
 	],
 });

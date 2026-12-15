@@ -114,6 +114,18 @@ ruleTester.run('result/no-unwrapped-await', noUnwrappedAwait, {
 			filename: 'user.ts',
 			name: 'an await in the callback of another `Result` method',
 		},
+		{
+			code: 'async function getUser(env: Env): Promise<unknown> { await env.API.load().catch(); return await env.API.load().catch(() => null).then(read); }',
+			errors: 2,
+			filename: 'user.ts',
+			name: 'a `catch` without a handler, and a `catch` before another call',
+		},
+		{
+			code: "async function charge(event: Event, step: WorkflowStep): Promise<void> { await env.API.charge(); await step.prompt(); await step.do('charge', async () => null); }",
+			errors: 2,
+			filename: 'order.ts',
+			name: 'awaits beside the steps of a Workflow',
+		},
 		...[
 			{
 				clause: '{ load }',
@@ -214,6 +226,21 @@ ruleTester.run('result/no-unwrapped-await', noUnwrappedAwait, {
 			code: "class Account { async alarm(): Promise<void> { await this.ctx.storage.put('key', 1); const save = async (): Promise<void> => { await this.ctx.storage.deleteAll(); }; await save(); } }",
 			filename: 'user.ts',
 			name: 'an await inside a class, whose methods the runtime calls',
+		},
+		{
+			code: 'async function getUser(env: Env): Promise<unknown> { return await env.API.load().catch(() => null); }',
+			filename: 'user.ts',
+			name: 'a promise with a `catch` handler',
+		},
+		{
+			code: "async function charge(step: WorkflowStep): Promise<void> { await step.do('charge', async () => { const response = await env.API.charge(); return await response.json(); }); }",
+			filename: 'order.ts',
+			name: 'an await in a Workflow step, which a rejection fails',
+		},
+		{
+			code: "async function wait(step: WorkflowStep): Promise<void> { await step.sleep('wait', '1 hour'); await step.sleepUntil('due', date); await step.waitForEvent('paid', { type: 'paid' }); await Promise.all([step.do('a', async () => null), step.do('b', async () => null)]); }",
+			filename: 'order.ts',
+			name: 'the steps of a Workflow, whose failure ends the Workflow',
 		},
 	],
 });

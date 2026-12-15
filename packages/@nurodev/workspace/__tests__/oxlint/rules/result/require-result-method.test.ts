@@ -128,5 +128,10 @@ ruleTester.run('result/require-result-method', requireResultMethod, {
 			filename,
 			name: 'a function, which `result/no-unwrapped-await` checks',
 		},
+		{
+			code: "class Charger { async charge(step: WorkflowStep): Promise<void> { await step.do('charge', async () => { await this.api.charge(); }); } }",
+			filename,
+			name: 'a Workflow step and an await in it',
+		},
 	],
 });

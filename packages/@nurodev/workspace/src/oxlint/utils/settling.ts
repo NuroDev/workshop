@@ -2,10 +2,11 @@ import { pathToFileURL } from 'node:url';
 
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { getChainRoot } from '#/oxlint/utils/chain.ts';
+import { getChainRoot, getLastName } from '#/oxlint/utils/chain.ts';
 import { findClassBody } from '#/oxlint/utils/class.ts';
 import { findDeclaration, getImportedName } from '#/oxlint/utils/declaration.ts';
 import type { ImportReference } from '#/oxlint/utils/declaration.ts';
+import { isStepCall } from '#/oxlint/utils/workflow.ts';
 
 const SETTLING_METHODS = new Set(['safeParseAsync']);
 const FUNCTION_TYPES = new Set([
@@ -28,8 +29,9 @@ interface SettlingCheck {
 	 */
 	addVariable: (node: ESTree.VariableDeclarator) => void;
 	/**
-	 * Tells whether a promise settles without rejecting. Call it once the visitors have
-	 * seen the whole file.
+	 * Tells whether a promise settles without rejecting, or is a step of a Workflow,
+	 * whose failure has to end the Workflow. Call it once the visitors have seen the
+	 * whole file.
 	 */
 	isSettling: (expression: ESTree.Node) => boolean;
 }
@@ -79,6 +81,18 @@ function isOwnMethodCall(call: ESTree.CallExpression): boolean {
 }
 
 /**
+ * Tells whether a call ends in `.catch(handler)`. Without a handler, `catch()` passes the
+ * rejection on.
+ */
+function isCaught(call: ESTree.CallExpression): boolean {
+	return (
+		call.callee.type === 'MemberExpression' &&
+		getLastName(call.callee) === 'catch' &&
+		call.arguments.length > 0
+	);
+}
+
+/**
  * Tells whether an import stands for a function that this repository declares, so the
  * lint rules also check its body.
  */
@@ -123,7 +137,11 @@ export function createSettlingCheck(filename: string): SettlingCheck {
 			return isSettlingFunction(callee.name);
 		}
 
-		if (isOwnMethodCall(expression)) {
+		if (
+			isOwnMethodCall(expression) ||
+			isStepCall(expression) ||
+			isCaught(expression)
+		) {
 			return true;
 		}
 

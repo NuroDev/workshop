@@ -9,6 +9,7 @@ import type { Module } from '#/oxlint/utils/declaration.ts';
 import { parseStatements, readStatements } from '#/oxlint/utils/module-graph.ts';
 import { isInsideResultCallback } from '#/oxlint/utils/result.ts';
 import { createSettlingCheck } from '#/oxlint/utils/settling.ts';
+import { findEnclosingStep } from '#/oxlint/utils/workflow.ts';
 
 interface Superclass {
 	name?: unknown;
@@ -95,6 +96,7 @@ export const requireResultMethod = defineRule({
 					(node) =>
 						isInsideMethod(node) &&
 						!isInsideResultCallback(node) &&
+						findEnclosingStep(node) === undefined &&
 						!settling.isSettling(node.argument),
 				);
 				if (unwrapped.length === 0) {
@@ -123,7 +125,7 @@ export const requireResultMethod = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Disallow an \`await\` that can reject in a method outside a \`Result.tryPromise\` callback, so a method that can fail returns a \`Result\`. A class that extends a class of a package is exempt, because the package calls its methods.`,
+			description: `Disallow an \`await\` that can reject in a method outside a \`Result.tryPromise\` callback, so a method that can fail returns a \`Result\`. A class that extends a class of a package is exempt, because the package calls its methods. So is a Workflow step, because it fails by rejecting.`,
 		},
 		messages: {
 			requireResultMethod: `This promise can reject. Await it inside a \`Result.tryPromise\` callback, and return the \`Result\` from the method, so the caller handles the failure.`,

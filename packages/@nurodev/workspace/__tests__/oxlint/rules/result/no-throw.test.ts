@@ -43,6 +43,12 @@ ruleTester.run('result/no-throw', noThrow, {
 			filename: 'user.ts',
 			name: 'a throw at the top level',
 		},
+		{
+			code: "async function run(event, step) { if (!event.payload) { throw new NonRetryableError('empty'); } await step.do('charge', async () => charge()); }",
+			errors: 1,
+			filename: 'order.ts',
+			name: 'a throw beside the steps of a Workflow',
+		},
 	],
 	valid: [
 		{
@@ -54,6 +60,11 @@ ruleTester.run('result/no-throw', noThrow, {
 			code: 'function readManifest(path) { try { return parse(path); } catch { return undefined; } }',
 			filename: 'manifest.ts',
 			name: 'a `try` that handles its error',
+		},
+		{
+			code: "class Order extends WorkflowEntrypoint { async run(event, step) { await step.do('charge', async () => { const response = await charge(); if (!response.ok) { throw new NonRetryableError('declined'); } }); } }",
+			filename: 'order.ts',
+			name: 'a throw in a Workflow step, which fails the step',
 		},
 	],
 });
