@@ -25,9 +25,23 @@ export const preferSatisfies = defineRule({
 				return;
 			}
 
+			const { sourceCode } = context;
+			const checked = `${sourceCode.getText(node.expression)} satisfies ${sourceCode.getText(node.typeAnnotation)}`;
+
 			context.report({
 				messageId: 'preferSatisfies',
 				node,
+				suggest: [
+					{
+						// `satisfies` binds more loosely than the `<Type>value` form it replaces.
+						fix: (fixer) =>
+							fixer.replaceText(
+								node,
+								node.type === 'TSAsExpression' ? checked : `(${checked})`,
+							),
+						messageId: 'useSatisfies',
+					},
+				],
 			});
 		}
 
@@ -40,8 +54,10 @@ export const preferSatisfies = defineRule({
 		docs: {
 			description: `Prefer \`satisfies\` over a type assertion.`,
 		},
+		hasSuggestions: true,
 		messages: {
 			preferSatisfies: `Use \`satisfies\` or a type annotation instead of a type assertion.`,
+			useSatisfies: `Check the value with \`satisfies\`, which keeps its own type.`,
 		},
 		type: 'suggestion',
 	},

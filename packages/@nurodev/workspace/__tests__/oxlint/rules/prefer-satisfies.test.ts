@@ -12,13 +12,33 @@ ruleTester.run('prefer-satisfies', preferSatisfies, {
 	invalid: [
 		{
 			code: "const config = { name: 'a' } as Config;",
-			errors: [{ messageId: 'preferSatisfies' }],
+			errors: [
+				{
+					messageId: 'preferSatisfies',
+					suggestions: [
+						{
+							messageId: 'useSatisfies',
+							output: "const config = { name: 'a' } satisfies Config;",
+						},
+					],
+				},
+			],
 			filename: 'config.ts',
 			name: 'an `as` assertion',
 		},
 		{
 			code: "const config = <Config>{ name: 'a' };",
-			errors: 1,
+			errors: [
+				{
+					messageId: 'preferSatisfies',
+					suggestions: [
+						{
+							messageId: 'useSatisfies',
+							output: "const config = ({ name: 'a' } satisfies Config);",
+						},
+					],
+				},
+			],
 			filename: 'config.ts',
 			name: 'an angle-bracket assertion',
 		},
@@ -42,7 +62,17 @@ ruleTester.run('prefer-satisfies', preferSatisfies, {
 		},
 		{
 			code: "const config = { name: 'a' } as const as Config;",
-			errors: 1,
+			errors: [
+				{
+					messageId: 'preferSatisfies',
+					suggestions: [
+						{
+							messageId: 'useSatisfies',
+							output: "const config = { name: 'a' } as const satisfies Config;",
+						},
+					],
+				},
+			],
 			filename: 'config.ts',
 			name: 'an assertion after `as const`',
 		},
