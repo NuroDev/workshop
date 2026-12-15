@@ -64,18 +64,32 @@ ruleTester.run('prefer-arrow-property', preferArrowProperty, {
 			output: 'const object = { foo: async (a = (1 + 2)) => { /* keep */ return a; } };',
 		},
 		{
-			code: 'const object = { foo() { return this.bar; } };',
+			code: "const object = { foo() { return 'this'; } };",
 			errors: 1,
 			filename: 'object.ts',
-			name: 'a method that reads `this`, which has no fix',
+			name: 'a method with the text `this` in a string, which has no fix',
 			output: null,
 		},
 		{
-			code: 'const object = { foo() { return arguments.length; } };',
+			code: 'const object = { foo() { return class { bar = this.baz; static { this.qux(); } read() { return this.bar; } }; } };',
 			errors: 1,
 			filename: 'object.ts',
-			name: 'a method that reads `arguments`, which has no fix',
+			name: 'a method around a class that reads its own `this`',
 			output: null,
+		},
+		{
+			code: 'const object = { foo() { return function () { return this.bar + arguments.length; }; } };',
+			errors: 1,
+			filename: 'object.ts',
+			name: 'a method around a function that reads its own `this` and `arguments`',
+			output: null,
+		},
+		{
+			code: 'const root = this; const object = { foo() { return import.meta.url; } };',
+			errors: 1,
+			filename: 'object.ts',
+			name: 'a method that reads `import.meta`, beside a `this` outside any function',
+			output: 'const root = this; const object = { foo: () => { return import.meta.url; } };',
 		},
 		{
 			code: 'const object = { foo: function walk(node) { return walk(node.parent); } };',
@@ -122,6 +136,21 @@ ruleTester.run('prefer-arrow-property', preferArrowProperty, {
 			code: 'class User { getName() {} }',
 			filename: 'user.ts',
 			name: 'a class method',
+		},
+		{
+			code: 'const object = { foo() { return this.bar; }, baz: function () { return () => this.bar; } };',
+			filename: 'object.ts',
+			name: 'a function that reads `this`, also through an arrow function',
+		},
+		{
+			code: 'const object = { foo() { return arguments.length; }, baz() { return () => arguments[0]; } };',
+			filename: 'object.ts',
+			name: 'a function that reads `arguments`',
+		},
+		{
+			code: 'const object = { foo() { return super.foo(); }, bar: function () { return new.target; } };',
+			filename: 'object.ts',
+			name: 'a function that reads `super` or `new.target`',
 		},
 	],
 });
