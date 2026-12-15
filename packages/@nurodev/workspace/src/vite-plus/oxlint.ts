@@ -196,6 +196,7 @@ export const oxlint = {
 		'nurodev/require-schema-suffix': 'error',
 		'nurodev/require-schemas-folder': 'error',
 		'nurodev/require-secret-example': 'error',
+		'nurodev/require-snake-case-table': 'error',
 		'nurodev/require-test-projects': 'error',
 		'nurodev/require-tests-folder': 'error',
 		'nurodev/require-todo-owner': 'error',
