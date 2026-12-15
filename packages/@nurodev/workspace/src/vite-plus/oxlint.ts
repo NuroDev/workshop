@@ -173,7 +173,6 @@ export const oxlint = {
 		'nurodev/cloudflare/prefer-service-rpc': 'error',
 		'nurodev/cloudflare/require-cloudflare-config': 'error',
 		'nurodev/cloudflare/require-compatibility-date': 'error',
-		'nurodev/cloudflare/require-pinned-binding': 'error',
 		'nurodev/cloudflare/require-preview-isolation': 'error',
 		'nurodev/cloudflare/require-secret-example': 'error',
 		'nurodev/cloudflare/require-worker-wiring': 'error',

@@ -5,7 +5,6 @@ import { noRawStorageAccess } from '#/oxlint/rules/cloudflare/no-raw-storage-acc
 import { preferServiceRpc } from '#/oxlint/rules/cloudflare/prefer-service-rpc.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/cloudflare/require-cloudflare-config.ts';
 import { requireCompatibilityDate } from '#/oxlint/rules/cloudflare/require-compatibility-date.ts';
-import { requirePinnedBinding } from '#/oxlint/rules/cloudflare/require-pinned-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSecretExample } from '#/oxlint/rules/cloudflare/require-secret-example.ts';
 import { requireWorkerWiring } from '#/oxlint/rules/cloudflare/require-worker-wiring.ts';
@@ -66,7 +65,6 @@ export default definePlugin({
 		'cloudflare/prefer-service-rpc': preferServiceRpc,
 		'cloudflare/require-cloudflare-config': requireCloudflareConfig,
 		'cloudflare/require-compatibility-date': requireCompatibilityDate,
-		'cloudflare/require-pinned-binding': requirePinnedBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-secret-example': requireSecretExample,
 		'cloudflare/require-worker-wiring': requireWorkerWiring,

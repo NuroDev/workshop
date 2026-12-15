@@ -6,16 +6,15 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 
 ## Where each check lives
 
-| Kind of convention                                             | Mechanism                               | Source of truth                                                           |
-| -------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
-| Layout of code: quotes, tabs, import order                     | Formatter                               | [`oxfmt.ts`](../packages/@nurodev/workspace/src/vite-plus/oxfmt.ts)       |
-| Shape of code inside one file                                  | Lint rule, built-in or from a preset    | [`oxlint.ts`](../packages/@nurodev/workspace/src/vite-plus/oxlint.ts)     |
-| Shape of code that no built-in rule covers                     | Custom lint rule                        | [`src/oxlint/rules`](../packages/@nurodev/workspace/src/oxlint/rules)     |
-| Types                                                          | `tsrs`, strict mode                     | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
-| Structure of the repository: files, manifests, workflows, docs | Repository test                         | [`repo.test.ts`](../packages/@nurodev/workspace/__tests__/repo.test.ts)   |
-| Subject of a commit message or a pull request title            | Git hook and CI job                     | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
-| Test coverage of a workspace                                   | Vitest threshold                        | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
-| An invariant of one workspace                                  | Lint rule with options, set at the root | [`vite.config.ts`](../vite.config.ts)                                     |
+| Kind of convention                                             | Mechanism                            | Source of truth                                                           |
+| -------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
+| Layout of code: quotes, tabs, import order                     | Formatter                            | [`oxfmt.ts`](../packages/@nurodev/workspace/src/vite-plus/oxfmt.ts)       |
+| Shape of code inside one file                                  | Lint rule, built-in or from a preset | [`oxlint.ts`](../packages/@nurodev/workspace/src/vite-plus/oxlint.ts)     |
+| Shape of code that no built-in rule covers                     | Custom lint rule                     | [`src/oxlint/rules`](../packages/@nurodev/workspace/src/oxlint/rules)     |
+| Types                                                          | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
+| Structure of the repository: files, manifests, workflows, docs | Repository test                      | [`repo.test.ts`](../packages/@nurodev/workspace/__tests__/repo.test.ts)   |
+| Subject of a commit message or a pull request title            | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
+| Test coverage of a workspace                                   | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
 
