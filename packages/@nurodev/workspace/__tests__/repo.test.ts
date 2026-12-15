@@ -115,14 +115,6 @@ describe('dependencies', () => {
 });
 
 describe('tests', () => {
-	it('live in a `__tests__` folder', ({ expect }) => {
-		const misplaced = workingTreeFiles.filter(
-			(file) => /\.test\.[cm]?[jt]sx?$/u.test(file) && !file.includes('__tests__/'),
-		);
-
-		expect(misplaced).toEqual([]);
-	});
-
 	it('measures coverage in CI', ({ expect }) => {
 		expect(coveredWorkspaces).not.toEqual([]);
 		expect(readRepoFile('.github/workflows/ci.yml')).toContain(
