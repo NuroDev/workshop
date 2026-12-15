@@ -183,6 +183,7 @@ export const oxlint = {
 		'nurodev/prefer-named-test-cases': 'error',
 		'nurodev/prefer-satisfies': 'warn',
 		'nurodev/prefer-shared-coverage': 'error',
+		'nurodev/prefer-test-client': 'error',
 		'nurodev/prefer-test-context-expect': 'error',
 		'nurodev/require-cloudflare-config': 'error',
 		'nurodev/require-constant-case': 'error',

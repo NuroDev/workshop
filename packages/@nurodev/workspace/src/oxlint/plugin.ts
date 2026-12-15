@@ -21,6 +21,7 @@ import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-
 import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
+import { preferTestClient } from '#/oxlint/rules/prefer-test-client.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/require-cloudflare-config.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
@@ -67,6 +68,7 @@ export default definePlugin({
 		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
 		'prefer-shared-coverage': preferSharedCoverage,
+		'prefer-test-client': preferTestClient,
 		'prefer-test-context-expect': preferTestContextExpect,
 		'require-cloudflare-config': requireCloudflareConfig,
 		'require-constant-case': requireConstantCase,
