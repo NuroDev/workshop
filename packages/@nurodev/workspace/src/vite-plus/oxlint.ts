@@ -170,6 +170,7 @@ export const oxlint = {
 		'node/no-path-concat': 'error',
 		'nurodev/cloudflare/no-plain-secret-binding': 'error',
 		'nurodev/cloudflare/no-raw-storage-access': 'error',
+		'nurodev/cloudflare/no-relative-alarm-time': 'error',
 		'nurodev/cloudflare/prefer-service-rpc': 'error',
 		'nurodev/cloudflare/require-cloudflare-config': 'error',
 		'nurodev/cloudflare/require-compatibility-date': 'error',

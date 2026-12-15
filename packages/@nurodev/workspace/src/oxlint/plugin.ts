@@ -2,6 +2,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { noRawStorageAccess } from '#/oxlint/rules/cloudflare/no-raw-storage-access.ts';
+import { noRelativeAlarmTime } from '#/oxlint/rules/cloudflare/no-relative-alarm-time.ts';
 import { preferServiceRpc } from '#/oxlint/rules/cloudflare/prefer-service-rpc.ts';
 import { requireCloudflareConfig } from '#/oxlint/rules/cloudflare/require-cloudflare-config.ts';
 import { requireCompatibilityDate } from '#/oxlint/rules/cloudflare/require-compatibility-date.ts';
@@ -62,6 +63,7 @@ export default definePlugin({
 	rules: {
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/no-raw-storage-access': noRawStorageAccess,
+		'cloudflare/no-relative-alarm-time': noRelativeAlarmTime,
 		'cloudflare/prefer-service-rpc': preferServiceRpc,
 		'cloudflare/require-cloudflare-config': requireCloudflareConfig,
 		'cloudflare/require-compatibility-date': requireCompatibilityDate,
