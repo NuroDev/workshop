@@ -5,6 +5,7 @@ import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-ty
 import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
+import { noResultUnwrap } from '#/oxlint/rules/no-result-unwrap.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
@@ -43,6 +44,7 @@ export default definePlugin({
 		'no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'no-object-spread': noObjectSpread,
 		'no-plain-secret-binding': noPlainSecretBinding,
+		'no-result-unwrap': noResultUnwrap,
 		'no-throw': noThrow,
 		'no-throwing-parse': noThrowingParse,
 		'no-try-catch': noTryCatch,
