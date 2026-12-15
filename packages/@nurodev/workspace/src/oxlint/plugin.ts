@@ -3,6 +3,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/no-interface-prefix.ts';
+import { noInternalOverride } from '#/oxlint/rules/no-internal-override.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noInvalidExample } from '#/oxlint/rules/no-invalid-example.ts';
 import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
@@ -62,6 +63,7 @@ export default definePlugin({
 		'no-em-dash': noEmDash,
 		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-interface-prefix': noInterfacePrefix,
+		'no-internal-override': noInternalOverride,
 		'no-interpolated-sql': noInterpolatedSql,
 		'no-invalid-example': noInvalidExample,
 		'no-mismatched-rule-messages': noMismatchedRuleMessages,
