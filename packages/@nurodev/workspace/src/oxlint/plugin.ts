@@ -23,6 +23,7 @@ import { requireJsdoc } from '#/oxlint/rules/require-jsdoc.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
+import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
 import { requireSecretExample } from '#/oxlint/rules/require-secret-example.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/require-workspace-tasks.ts';
 import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
@@ -55,6 +56,7 @@ export default definePlugin({
 		'require-preview-isolation': requirePreviewIsolation,
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-schema-suffix': requireSchemaSuffix,
+		'require-schemas-folder': requireSchemasFolder,
 		'require-secret-example': requireSecretExample,
 		'require-workspace-tasks': requireWorkspaceTasks,
 		'verb-first-function-name': verbFirstFunctionName,
