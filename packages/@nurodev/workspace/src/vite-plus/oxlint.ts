@@ -51,6 +51,8 @@ export const oxlint = {
 				'nurodev/no-unwrapped-await': 'off',
 				// A test lets a failed request fail the test.
 				'nurodev/no-unwrapped-fetch': 'off',
+				// A test lets a rejected promise fail the test.
+				'nurodev/require-result-method': 'off',
 				// A test asserts on a config that turns a rule off.
 				'nurodev/require-rule-off-reason': 'off',
 			},
@@ -196,6 +198,7 @@ export const oxlint = {
 		'nurodev/require-pinned-binding': 'error',
 		'nurodev/require-preview-isolation': 'error',
 		'nurodev/require-reexport-only': 'error',
+		'nurodev/require-result-method': 'error',
 		'nurodev/require-rule-off-reason': 'error',
 		'nurodev/require-schema-suffix': 'error',
 		'nurodev/require-schemas-folder': 'error',

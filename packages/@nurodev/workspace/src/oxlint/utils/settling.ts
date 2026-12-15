@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getChainRoot } from '#/oxlint/utils/chain.ts';
+import { findClassBody } from '#/oxlint/utils/class.ts';
 import { findDeclaration, getImportedName } from '#/oxlint/utils/declaration.ts';
 import type { ImportReference } from '#/oxlint/utils/declaration.ts';
 
@@ -50,6 +51,34 @@ function getPromiseCombinator(call: ESTree.CallExpression): string | undefined {
 }
 
 /**
+ * Tells whether a call invokes a method of the class around it, as `this.load()` does. A
+ * field may hold any function, so it does not count.
+ */
+function isOwnMethodCall(call: ESTree.CallExpression): boolean {
+	const { callee } = call;
+	if (
+		callee.type !== 'MemberExpression' ||
+		callee.object.type !== 'ThisExpression' ||
+		callee.computed
+	) {
+		return false;
+	}
+
+	const body = findClassBody(call);
+	const name = callee.property.name;
+	return (
+		body !== undefined &&
+		!body.body.some(
+			(member) =>
+				member.type === 'PropertyDefinition' &&
+				!member.computed &&
+				'name' in member.key &&
+				member.key.name === name,
+		)
+	);
+}
+
+/**
  * Tells whether an import stands for a function that this repository declares, so the
  * lint rules also check its body.
  */
@@ -92,6 +121,10 @@ export function createSettlingCheck(filename: string): SettlingCheck {
 		const { callee } = expression;
 		if (callee.type === 'Identifier') {
 			return isSettlingFunction(callee.name);
+		}
+
+		if (isOwnMethodCall(expression)) {
+			return true;
 		}
 
 		const combinator = getPromiseCombinator(expression);

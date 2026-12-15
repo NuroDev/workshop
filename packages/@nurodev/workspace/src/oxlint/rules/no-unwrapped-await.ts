@@ -1,21 +1,9 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { findClassBody } from '#/oxlint/utils/class.ts';
 import { isInsideResultCallback } from '#/oxlint/utils/result.ts';
 import { createSettlingCheck } from '#/oxlint/utils/settling.ts';
-
-function isInsideClass(node: ESTree.Node): boolean {
-	let current: ESTree.Node | null = node.parent;
-	while (current) {
-		if (current.type === 'ClassBody') {
-			return true;
-		}
-
-		current = current.parent;
-	}
-
-	return false;
-}
 
 export const noUnwrappedAwait = defineRule({
 	create: (context) => {
@@ -32,7 +20,7 @@ export const noUnwrappedAwait = defineRule({
 				for (const node of awaits) {
 					if (
 						settling.isSettling(node.argument) ||
-						isInsideClass(node) ||
+						findClassBody(node) !== undefined ||
 						isInsideResultCallback(node)
 					) {
 						continue;

@@ -34,6 +34,7 @@ import { requireKebabCaseRoute } from '#/oxlint/rules/require-kebab-case-route.t
 import { requirePinnedBinding } from '#/oxlint/rules/require-pinned-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/require-preview-isolation.ts';
 import { requireReexportOnly } from '#/oxlint/rules/require-reexport-only.ts';
+import { requireResultMethod } from '#/oxlint/rules/require-result-method.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/require-rule-off-reason.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/require-schemas-folder.ts';
@@ -84,6 +85,7 @@ export default definePlugin({
 		'require-pinned-binding': requirePinnedBinding,
 		'require-preview-isolation': requirePreviewIsolation,
 		'require-reexport-only': requireReexportOnly,
+		'require-result-method': requireResultMethod,
 		'require-rule-off-reason': requireRuleOffReason,
 		'require-schema-suffix': requireSchemaSuffix,
 		'require-schemas-folder': requireSchemasFolder,
