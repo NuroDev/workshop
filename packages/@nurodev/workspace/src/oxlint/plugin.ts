@@ -2,6 +2,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
+import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
 import { noTryCatch } from '#/oxlint/rules/no-try-catch.ts';
@@ -33,6 +34,7 @@ export default definePlugin({
 	rules: {
 		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-object-spread': noObjectSpread,
+		'no-plain-secret-binding': noPlainSecretBinding,
 		'no-throw': noThrow,
 		'no-throwing-parse': noThrowingParse,
 		'no-try-catch': noTryCatch,
