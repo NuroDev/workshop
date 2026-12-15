@@ -1,8 +1,35 @@
 import { it } from 'vite-plus/test';
 
 import { noUnwrappedAwait } from '#/oxlint/rules/no-unwrapped-await.ts';
+import { createFixture } from '#/tests/oxlint/fixture.ts';
 import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 import { oxlint } from '#/vite-plus/index.ts';
+
+const resolveFixture = createFixture({
+	'barrel.ts':
+		"export * from './cycle.ts'; export * from 'loader'; export * from './load.ts'; export { load as renamed } from './load.ts';",
+	'cycle.ts': "export * from './barrel.ts';",
+	'default.ts': 'async function load() {} export default load;',
+	'load.ts':
+		'export async function load() {} export const loadLater = async () => {}; export default async function () {}',
+	'package.json': JSON.stringify({ imports: { '#/*': './*' } }),
+	'package.ts':
+		"import start, { load } from 'loader'; export { load, start }; export { load as reload } from 'loader';",
+	'value.ts':
+		'export const load = cache(async () => {}); export class Loader {} export default cache(load);',
+});
+const filename = resolveFixture('user.ts');
+
+/**
+ * Writes a file that imports one function and awaits it.
+ *
+ * @param clause The import clause, which names the function `load`
+ * @param specifier The file to import it from
+ * @returns The source text
+ */
+function createAwaitedImport(clause: string, specifier: string): string {
+	return `import ${clause} from '${specifier}'; export async function getUser(): Promise<unknown> { return await load(); }`;
+}
 
 it('is an error in the shared preset', ({ expect }) => {
 	expect(oxlint.rules['nurodev/no-unwrapped-await']).toBe('error');
@@ -79,8 +106,52 @@ ruleTester.run('no-unwrapped-await', noUnwrappedAwait, {
 			filename: 'user.ts',
 			name: 'an await in the callback of another `Result` method',
 		},
+		...[
+			{
+				clause: '{ load }',
+				name: 'a re-exported import',
+				specifier: './package.ts',
+			},
+			{
+				clause: '{ reload as load }',
+				name: 'a re-export',
+				specifier: '#/package.ts',
+			},
+			{ clause: '{ start as load }', name: 'a default', specifier: './package.ts' },
+			{ clause: '{ other as load }', name: 'a star', specifier: './barrel.ts' },
+		].map(({ clause, name, specifier }) => ({
+			code: createAwaitedImport(clause, specifier),
+			errors: 1,
+			filename,
+			name: `an awaited function of a package that the workspace passes on through ${name}`,
+		})),
+		{
+			code: createAwaitedImport('{ load }', './value.ts'),
+			errors: 1,
+			filename,
+			name: 'an awaited import that is not declared as a function',
+		},
+		{
+			code: createAwaitedImport('load', './value.ts'),
+			errors: 1,
+			filename,
+			name: 'an awaited default import that is not declared as a function',
+		},
 	],
 	valid: [
+		...[
+			{ clause: '{ load }', specifier: './load.ts' },
+			{ clause: '{ loadLater as load }', specifier: '#/load.ts' },
+			{ clause: 'load', specifier: './load.ts' },
+			{ clause: 'load', specifier: './default.ts' },
+			{ clause: '{ load }', specifier: './barrel.ts' },
+			{ clause: '{ renamed as load }', specifier: './barrel.ts' },
+			{ clause: '{ missing as load }', specifier: './load.ts' },
+		].map(({ clause, specifier }) => ({
+			code: createAwaitedImport(clause, specifier),
+			filename,
+			name: `\`import ${clause}\` from '${specifier}', which leads to a function of the workspace or to nothing`,
+		})),
 		{
 			code: 'async function getUser(response: Response): Promise<unknown> { return Result.tryPromise(async () => await response.json()); }',
 			filename: 'user.ts',

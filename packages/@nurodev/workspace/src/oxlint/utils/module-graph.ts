@@ -5,7 +5,7 @@ import { parseSync } from 'vite-plus';
 
 import { findManifest, readManifest } from '#/oxlint/utils/manifest.ts';
 
-type Statement = ReturnType<typeof parseSync>['program']['body'][number];
+export type Statement = ReturnType<typeof parseSync>['program']['body'][number];
 
 /**
  * The parts of a statement that say what it imports. The statements that a rule visits
@@ -57,7 +57,7 @@ function resolveAlias(specifier: string, importer: URL): URL | undefined {
  * @param importer File URL of the file that holds the import
  * @returns The file, or `undefined` for a package or a file that does not exist
  */
-function resolveLocalImport(specifier: string, importer: URL): URL | undefined {
+export function resolveLocalImport(specifier: string, importer: URL): URL | undefined {
 	const relative = specifier.startsWith('.') ? new URL(specifier, importer) : undefined;
 	const file = specifier.startsWith('#') ? resolveAlias(specifier, importer) : relative;
 
@@ -70,7 +70,7 @@ function resolveLocalImport(specifier: string, importer: URL): URL | undefined {
  * @param file File URL to read
  * @returns The top-level statements of the file
  */
-function readStatements(file: URL): Array<Statement> {
+export function readStatements(file: URL): Array<Statement> {
 	const path = fileURLToPath(file);
 	return parseSync(path, readFileSync(file, 'utf8')).program.body;
 }
