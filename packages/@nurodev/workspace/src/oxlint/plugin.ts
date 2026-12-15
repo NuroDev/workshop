@@ -20,6 +20,7 @@ import { preferImportAlias } from '#/oxlint/rules/prefer-import-alias.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/prefer-inferred-schema-type.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/prefer-named-test-cases.ts';
 import { preferSatisfies } from '#/oxlint/rules/prefer-satisfies.ts';
+import { preferServiceRpc } from '#/oxlint/rules/prefer-service-rpc.ts';
 import { preferSharedCoverage } from '#/oxlint/rules/prefer-shared-coverage.ts';
 import { preferTestClient } from '#/oxlint/rules/prefer-test-client.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/prefer-test-context-expect.ts';
@@ -67,6 +68,7 @@ export default definePlugin({
 		'prefer-inferred-schema-type': preferInferredSchemaType,
 		'prefer-named-test-cases': preferNamedTestCases,
 		'prefer-satisfies': preferSatisfies,
+		'prefer-service-rpc': preferServiceRpc,
 		'prefer-shared-coverage': preferSharedCoverage,
 		'prefer-test-client': preferTestClient,
 		'prefer-test-context-expect': preferTestContextExpect,

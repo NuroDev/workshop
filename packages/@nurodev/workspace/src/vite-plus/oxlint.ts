@@ -182,6 +182,7 @@ export const oxlint = {
 		'nurodev/prefer-inferred-schema-type': 'error',
 		'nurodev/prefer-named-test-cases': 'error',
 		'nurodev/prefer-satisfies': 'warn',
+		'nurodev/prefer-service-rpc': 'error',
 		'nurodev/prefer-shared-coverage': 'error',
 		'nurodev/prefer-test-client': 'error',
 		'nurodev/prefer-test-context-expect': 'error',
