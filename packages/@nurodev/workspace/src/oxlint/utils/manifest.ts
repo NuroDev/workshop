@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
  */
 interface Manifest {
 	imports?: Record<string, unknown>;
+	private?: boolean;
 }
 
 function isManifest(value: unknown): value is Manifest {
