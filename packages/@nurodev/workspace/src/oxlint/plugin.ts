@@ -7,6 +7,7 @@ import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noMismatchedRuleMessages } from '#/oxlint/rules/no-mismatched-rule-messages.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
+import { noReachableImport } from '#/oxlint/rules/no-reachable-import.ts';
 import { noResultUnwrap } from '#/oxlint/rules/no-result-unwrap.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
@@ -56,6 +57,7 @@ export default definePlugin({
 		'no-mismatched-rule-messages': noMismatchedRuleMessages,
 		'no-object-spread': noObjectSpread,
 		'no-plain-secret-binding': noPlainSecretBinding,
+		'no-reachable-import': noReachableImport,
 		'no-result-unwrap': noResultUnwrap,
 		'no-throw': noThrow,
 		'no-throwing-parse': noThrowingParse,

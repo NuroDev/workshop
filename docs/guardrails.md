@@ -15,7 +15,7 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 | Structure of the repository: files, manifests, workflows, docs | Repository test                         | [`repo.test.ts`](../packages/@nurodev/workspace/__tests__/repo.test.ts)   |
 | Subject of a commit message or a pull request title            | Git hook and CI job                     | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
 | Test coverage of a workspace                                   | Vitest threshold                        | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
-| An invariant of one Worker                                     | Lint rule with options, set at the root | [`vite.config.ts`](../vite.config.ts)                                     |
+| An invariant of one workspace                                  | Lint rule with options, set at the root | [`vite.config.ts`](../vite.config.ts)                                     |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
 
@@ -27,7 +27,7 @@ When you correct the same mistake a second time, encode the correction. Pick the
 
 1. A type that makes the mistake fail to compile.
 2. A built-in lint rule.
-3. A custom lint rule, when the mistake is visible in one file's syntax.
+3. A custom lint rule, when the mistake is visible in the syntax of one file. A rule may also read the files that the linted file imports or configures.
 4. A repository test, when the mistake is about which files exist or what a config file contains.
 
 [development.md](./development.md#add-a-lint-rule) has the steps for a lint rule. Land the guardrail together with the fixes for what it finds, so the check starts green.
