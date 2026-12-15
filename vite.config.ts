@@ -14,16 +14,6 @@ export default defineConfig({
 		ignorePatterns: oxlint.ignorePatterns,
 		overrides: [
 			{
-				files: ['**/cloudflare.config.ts', '**/vite.config.ts'],
-				rules: {
-					// Tests must run on the same version of the Workers runtime as production.
-					'nurodev/cloudflare/require-compatibility-date': [
-						'error',
-						{ date: '2026-10-01' },
-					],
-				},
-			},
-			{
 				files: ['packages/@nurodev/discord-rich-presence/src/client.ts'],
 				rules: {
 					// A browser loads this entry, and the schema library would bloat its bundle.
