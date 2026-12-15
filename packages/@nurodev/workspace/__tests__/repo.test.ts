@@ -269,9 +269,9 @@ describe('comments', () => {
 });
 
 describe('prose', () => {
-	it('has no em dashes in docs or source', ({ expect }) => {
+	it('has no em dashes in the files Oxlint cannot read', ({ expect }) => {
 		const offenders = workingTreeFiles
-			.filter((file) => /\.(md|ts|tsx|js|mjs|json|jsonc)$/u.test(file))
+			.filter((file) => /\.(md|json|jsonc)$/u.test(file))
 			.filter((file) => EM_DASH.test(readRepoFile(file)));
 
 		expect(offenders, 'use a comma or a separate sentence').toEqual([]);

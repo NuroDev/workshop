@@ -1,5 +1,6 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
+import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/no-plain-secret-binding.ts';
@@ -34,6 +35,7 @@ export default definePlugin({
 		name: 'nurodev',
 	},
 	rules: {
+		'no-em-dash': noEmDash,
 		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-object-spread': noObjectSpread,
 		'no-plain-secret-binding': noPlainSecretBinding,
