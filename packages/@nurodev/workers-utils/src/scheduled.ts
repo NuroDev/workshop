@@ -97,7 +97,7 @@ export const createTask = <E = Cloudflare.Env>(
  * @template E - The environment bindings type (defaults to Env)
  */
 export class ScheduleController<E = Cloudflare.Env> {
-	private _jobs = new Map<string, Array<ScheduleHandler<E>>>();
+	private readonly _jobs = new Map<string, Array<ScheduleHandler<E>>>();
 
 	/**
 	 * Registers a scheduled task handler for a specific cron schedule.

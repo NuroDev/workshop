@@ -110,9 +110,9 @@ export class QueueController<
 	// oxlint-disable-next-line typescript/no-empty-object-type -- A new controller has no handlers.
 	H extends Record<string, unknown> = {},
 > {
-	private _binding: KeysOfType<E, Queue>;
-	private _handlers = new Map<string, AnyQueueHandler<E>>();
-	private _schemas = new Map<string, StandardSchemaV1>();
+	private readonly _binding: KeysOfType<E, Queue>;
+	private readonly _handlers = new Map<string, AnyQueueHandler<E>>();
+	private readonly _schemas = new Map<string, StandardSchemaV1>();
 
 	constructor(binding: NoInfer<KeysOfType<E, Queue>>) {
 		this._binding = binding;
