@@ -12,6 +12,18 @@ const resolveFixture = createFixture({
 	'package.json': JSON.stringify({
 		imports: { '#/*': './src/*', '#/tests/*': './__tests__/*' },
 	}),
+	'packages/shared/package.json': JSON.stringify({
+		exports: {
+			'.': './src/index.ts',
+			'./missing': './src/missing.ts',
+			'./small': './src/small.ts',
+		},
+		name: '@scope/shared',
+	}),
+	'packages/shared/src/index.ts': "export { z } from 'zod';",
+	'packages/shared/src/small.ts': 'export const SIZE = 1;',
+	'packages/unnamed/package.json': '{}',
+	'pnpm-workspace.yaml': '',
 	'src/barrel.ts': "export * from './schema.ts';",
 	'src/cycle.ts': "import './cycle.ts'; import 'hono';",
 	'src/schema.ts': "import { z } from 'zod'; export const UserSchema = z.string();",
@@ -68,6 +80,18 @@ ruleTester.run('no-reachable-import', noReachableImport, {
 			name: 'a re-export',
 			options: OPTIONS,
 		},
+		{
+			code: "import { z } from '@scope/shared';",
+			errors: [
+				{
+					data: { name: 'zod', path: '@scope/shared -> zod' },
+					messageId: 'noReachableImport',
+				},
+			],
+			filename,
+			name: 'an import through another workspace',
+			options: OPTIONS,
+		},
 	],
 	valid: [
 		{
@@ -86,6 +110,12 @@ ruleTester.run('no-reachable-import', noReachableImport, {
 			code: "import './missing.ts'; import '~/missing.ts'; import '#missing';",
 			filename,
 			name: 'files that do not exist',
+			options: OPTIONS,
+		},
+		{
+			code: "import '@scope/shared/small'; import '@scope/shared/missing'; import '@scope/shared/unknown'; import '@scope/shared-other';",
+			filename,
+			name: 'a workspace that does not load the package, and subpaths that lead nowhere',
 			options: OPTIONS,
 		},
 		{
