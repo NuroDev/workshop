@@ -62,7 +62,6 @@ import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-case
 import { preferTestClient } from '#/oxlint/rules/test/prefer-test-client.ts';
 import { preferTestContextExpect } from '#/oxlint/rules/test/prefer-test-context-expect.ts';
 import { requireTestsFolder } from '#/oxlint/rules/test/require-tests-folder.ts';
-import { verbFirstFunctionName } from '#/oxlint/rules/verb-first-function-name.ts';
 
 export default definePlugin({
 	meta: {
@@ -131,6 +130,5 @@ export default definePlugin({
 		'test/prefer-test-client': preferTestClient,
 		'test/prefer-test-context-expect': preferTestContextExpect,
 		'test/require-tests-folder': requireTestsFolder,
-		'verb-first-function-name': verbFirstFunctionName,
 	},
 });
