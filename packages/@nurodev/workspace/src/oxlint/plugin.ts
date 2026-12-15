@@ -1,5 +1,6 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
+import { noHandwrittenSchemaType } from '#/oxlint/rules/no-handwritten-schema-type.ts';
 import { noObjectSpread } from '#/oxlint/rules/no-object-spread.ts';
 import { noThrow } from '#/oxlint/rules/no-throw.ts';
 import { noThrowingParse } from '#/oxlint/rules/no-throwing-parse.ts';
@@ -28,6 +29,7 @@ export default definePlugin({
 		name: 'nurodev',
 	},
 	rules: {
+		'no-handwritten-schema-type': noHandwrittenSchemaType,
 		'no-object-spread': noObjectSpread,
 		'no-throw': noThrow,
 		'no-throwing-parse': noThrowingParse,
