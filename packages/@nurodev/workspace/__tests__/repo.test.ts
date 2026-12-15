@@ -71,7 +71,6 @@ const workingTreeFiles = execFileSync(
 const workspaces = workingTreeFiles
 	.filter((file) => file.endsWith('/package.json'))
 	.map((file) => file.slice(0, file.lastIndexOf('/')));
-const workers = workspaces.filter((dir) => dir.startsWith('workers/'));
 const coveredWorkspaces = workspaces.filter(
 	(dir) => readManifest(`${dir}/package.json`).scripts?.['test:coverage'] !== undefined,
 );
@@ -95,36 +94,6 @@ describe('tests', () => {
 			'run: pnpm -r test:coverage',
 		);
 	});
-});
-
-describe('workspaces', () => {
-	it('dry-runs a deploy of every Worker in CI', ({ expect }) => {
-		const matrix = /^\s+worker: \[(?<workers>.*)\]$/mu.exec(
-			readRepoFile('.github/workflows/ci.yml'),
-		);
-		const deployed = matrix?.groups?.['workers']
-			?.split(',')
-			.map((name) => name.trim());
-
-		expect(deployed?.toSorted()).toEqual(
-			workers.map((dir) => dir.replace('workers/', '')).toSorted(),
-		);
-	});
-
-	it.for(workers)(
-		'%s has root build, deploy and preview scripts',
-		(dir, { expect }) => {
-			const name = dir.replace('workers/', '');
-
-			expect(Object.keys(readManifest('package.json').scripts ?? {})).toEqual(
-				expect.arrayContaining([
-					`build:${name}`,
-					`deploy:${name}`,
-					`preview:${name}`,
-				]),
-			);
-		},
-	);
 });
 
 describe('workflows', () => {

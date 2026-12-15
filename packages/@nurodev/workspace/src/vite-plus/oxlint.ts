@@ -209,6 +209,7 @@ export const oxlint = {
 		'nurodev/require-test-projects': 'error',
 		'nurodev/require-tests-folder': 'error',
 		'nurodev/require-todo-owner': 'error',
+		'nurodev/require-worker-wiring': 'error',
 		'nurodev/require-workspace-tasks': 'error',
 		'nurodev/verb-first-function-name': 'error',
 		// `nurodev/prefer-arrow-property` owns functions, so only shorthand properties are required.
