@@ -17,7 +17,7 @@ How the repository fits together, and why. For task recipes, read [development.m
 
 Import the Vite+ entry, never the bundled tool. Tests import `vite-plus/test`, not `vitest`. The lint rule `vite-plus/prefer-vite-plus-imports` reports the wrong import.
 
-The catalog pins `vite-plus`, `vitest`, `@vitest/coverage-v8`, and `tsrs` to exact versions, because each must match the version that Vite+ bundles. Bump them together. The lint rule `nurodev/require-bundled-version` reports one that does not match.
+The catalog pins `vite-plus`, `vitest`, `@vitest/coverage-v8`, and `tsrs` to exact versions, because each must match the version that Vite+ bundles. Bump them together. No check reports a mismatch.
 
 ## Tasks
 
@@ -37,7 +37,7 @@ The build helpers, `task.build()` and `task.pack()`, depend on `task:build` of t
 | Export                             | Contents                                                        |
 | ---------------------------------- | --------------------------------------------------------------- |
 | `@nurodev/workspace/vite-plus`     | The `task` helpers, the `oxfmt` preset, and the `oxlint` preset |
-| `@nurodev/workspace/oxlint/plugin` | The `nurodev` lint plugin and its custom rules                  |
+| `@nurodev/workspace/oxlint/plugin` | The `nurodev` lint plugin, which has no rules yet               |
 | `@nurodev/workspace/tsconfig.json` | The base `tsconfig` that every workspace extends                |
 
 The root `vite.config.ts` applies the two presets to the whole repository. No workspace has its own format or lint configuration.

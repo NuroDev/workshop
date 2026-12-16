@@ -14,8 +14,6 @@ pnpm test:coverage # every covered workspace, held to the coverage thresholds
 
 `pnpm format` and `pnpm lint` fix what they can. A lint warning fails `pnpm check`.
 
-When a repository test fails, its name and message say which convention you broke. Fix the code, not the test.
-
 ## Run one thing
 
 ```bash
@@ -48,7 +46,7 @@ Copy the shape of [`workers/pds`](../workers/pds).
 2. Configure the Worker in `cloudflare.config.ts`. Do not add a Wrangler config.
 3. List the name of each secret in `.env.example`, without a value.
 4. Add `build:<name>`, `deploy:<name>`, and `preview:<name>` scripts to the root `package.json`.
-5. Add `<name>` to the `worker` matrix in [`ci.yml`](../.github/workflows/ci.yml). The lint rule `nurodev/cloudflare/require-worker-wiring` checks steps 4 and 5.
+5. Add `<name>` to the `worker` matrix in [`ci.yml`](../.github/workflows/ci.yml).
 6. Write a README that covers setup, secrets, and operations.
 
 ## Add a lint rule
@@ -57,14 +55,14 @@ Prefer a built-in Oxlint rule. Run `pnpm exec vp lint --rules` to list them, the
 
 When no built-in rule fits, write a custom rule.
 
-1. Create `src/oxlint/rules/<rule-name>.ts` in `@nurodev/workspace`. Export the rule from `defineRule`. When the rule belongs to a group, such as `cloudflare` or `result`, put the file in the folder of that group. The group is then part of `<rule-name>`, as in `cloudflare/require-worker-wiring`.
+1. Create `src/oxlint/rules/<rule-name>.ts` in `@nurodev/workspace`. Export the rule from `defineRule`.
 2. Register the rule in [`plugin.ts`](../packages/@nurodev/workspace/src/oxlint/plugin.ts).
 3. Enable `nurodev/<rule-name>` in `oxlint.ts`.
-4. Create `__tests__/oxlint/rules/<rule-name>.test.ts`. Use the shared `ruleTester`, and give valid and invalid cases. The lint rule `nurodev/oxlint/require-registered-rule` checks steps 2 to 4.
+4. Create `__tests__/oxlint/rules/<rule-name>.test.ts`. Use `RuleTester` from `vite-plus/lint/plugins-dev`, and give valid and invalid cases.
 5. Run `pnpm check`. Fix each violation that the rule finds in the repository in the same change.
 
 ## Release the published packages
 
 Run `pnpm release`. [bumpp](https://github.com/antfu-collective/bumpp) prompts for the version, commits, tags, and pushes. The tag publishes every package that is not `private`, all at the same version.
 
-To publish a new package, set `private` to `false` and add its `package.json` to `files` in [`bump.config.ts`](../bump.config.ts), which the lint rule `nurodev/require-release-files` checks. Then add a trusted publisher for it on npm.
+To publish a new package, set `private` to `false` and add its `package.json` to `files` in [`bump.config.ts`](../bump.config.ts). Then add a trusted publisher for it on npm.
