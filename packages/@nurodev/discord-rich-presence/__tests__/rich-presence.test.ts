@@ -11,6 +11,9 @@ import type { MockInstance } from 'vite-plus/test';
 import { z } from 'zod';
 
 import { DiscordGateway } from '#/gateway.ts';
+import type { GatewayHealth } from '#/gateway.ts';
+import type { GatewayPayload } from '#/schemas/discord.ts';
+import type { Status } from '#/schemas/utils.ts';
 import { server } from '#/tests/mocks/server.ts';
 import type { TestRichPresence } from '#/tests/worker.ts';
 import { RichPresenceDispatchType, RichPresenceOpCodes } from '#/utils/protocol.ts';
@@ -212,12 +215,14 @@ async function closeGateway(
 	await readHealth(stub);
 }
 
-async function readHealth(stub: DurableObjectStub<TestRichPresence>): Promise<unknown> {
+async function readHealth(
+	stub: DurableObjectStub<TestRichPresence>,
+): Promise<GatewayHealth> {
 	const response = await stub.fetch('https://rich-presence.test/');
-	return response.json();
+	return response.json<GatewayHealth>();
 }
 
-function createHello(): unknown {
+function createHello(): GatewayPayload {
 	return {
 		d: {
 			_trace: [],
@@ -229,7 +234,7 @@ function createHello(): unknown {
 	};
 }
 
-function createReady(sequence: number): unknown {
+function createReady(sequence: number): GatewayPayload {
 	return {
 		d: {
 			_trace: [],
@@ -242,7 +247,10 @@ function createReady(sequence: number): unknown {
 	};
 }
 
-function createPresenceUpdate(sequence: number, status = 'online'): unknown {
+function createPresenceUpdate(
+	sequence: number,
+	status: Status = 'online',
+): GatewayPayload {
 	return {
 		d: {
 			activities: [],

@@ -52,14 +52,6 @@ type BatchMethods<H extends Record<string, unknown>> = {
 	[K in keyof H]: (messages: Array<BatchMessageItem<H[K]>>) => Promise<void>;
 };
 
-function isSchema(value: unknown): value is StandardSchemaV1 {
-	return (
-		(typeof value === 'object' || typeof value === 'function') &&
-		value !== null &&
-		'~standard' in value
-	);
-}
-
 /**
  * Controller for producing and consuming typed Cloudflare Queue messages.
  *
@@ -137,7 +129,7 @@ export class QueueController<
 		E,
 		H & Record<T, S extends StandardSchemaV1 ? StandardSchemaV1.InferOutput<S> : void>
 	> {
-		if (!isSchema(schemaOrHandler)) {
+		if (!('~standard' in schemaOrHandler)) {
 			this._handlers.set(type, schemaOrHandler);
 			return this;
 		}
@@ -152,7 +144,7 @@ export class QueueController<
 
 	private get _queue(): Queue {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `E` is a type parameter, so the type of the runtime `env` cannot prove the binding is a queue.
-		const queues = workerEnv as unknown as Record<KeysOfType<E, Queue>, Queue>;
+		const queues = workerEnv as Record<KeysOfType<E, Queue>, Queue>;
 		return queues[this._binding];
 	}
 

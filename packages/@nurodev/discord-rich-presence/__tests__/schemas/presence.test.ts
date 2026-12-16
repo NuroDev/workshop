@@ -2,6 +2,7 @@ import { describe, it } from 'vite-plus/test';
 import { ZodError } from 'zod';
 
 import { RichPresenceDataSchema, RichPresenceUserSchema } from '#/schemas/presence.ts';
+import type { RichPresenceData } from '#/schemas/presence.ts';
 
 const sampleAsset = {
 	height: 128,
@@ -44,9 +45,17 @@ describe('RichPresenceUserSchema', () => {
 	});
 });
 
+/**
+ * A presence whose `spotify` and `status` may be invalid
+ */
+interface PresenceInput extends Omit<RichPresenceData, 'spotify' | 'status'> {
+	spotify: unknown;
+	status: unknown;
+}
+
 function createPresence(
-	overrides: { spotify?: unknown; status?: unknown } = {},
-): Record<string, unknown> {
+	overrides: Partial<Pick<PresenceInput, 'spotify' | 'status'>> = {},
+): PresenceInput {
 	return {
 		activeOn: {
 			desktop: true,

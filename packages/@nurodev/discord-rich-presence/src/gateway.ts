@@ -15,6 +15,15 @@ import { getGatewayUrl } from '#/utils/gateway.ts';
 import { log } from '#/utils/log.ts';
 import { deleteEntry, readEntry, SESSION_ENTRY, writeEntry } from '#/utils/storage.ts';
 
+/**
+ * Connection state of the gateway socket.
+ */
+export interface GatewayHealth {
+	connected: boolean;
+	lastSequence: number | null;
+	sessionId: string | null;
+}
+
 type GatewayDispatch = Extract<GatewayPayload, { op: GatewayOpcodes.Dispatch }>;
 
 // Discord sessions typically expire after about 5 minutes of inactivity, so a
@@ -96,11 +105,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 	/**
 	 * Connection state of the gateway socket, for health checks.
 	 */
-	public get gatewayHealth(): {
-		connected: boolean;
-		lastSequence: number | null;
-		sessionId: string | null;
-	} {
+	public get gatewayHealth(): GatewayHealth {
 		return {
 			connected: this._socket !== null,
 			lastSequence: this._lastSequence,
@@ -412,6 +417,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		}
 
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The schema models a subset of each dispatch payload, so its output type is narrower than Discord's.
-		await this.onDispatch(payload as unknown as GatewayDispatchPayload);
+		await this.onDispatch(payload as GatewayDispatchPayload);
 	}
 }
