@@ -47,7 +47,7 @@ export interface RichPresenceClient {
 function parsePayload(data: unknown): RichPresencePayload | null {
 	if (typeof data !== 'string') return null;
 
-	const parsed = Result.try((): unknown => JSON.parse(data));
+	const parsed = Result.try<unknown>(() => JSON.parse(data));
 	if (parsed.isErr()) return null;
 
 	const payload = parsed.value;
