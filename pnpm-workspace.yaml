@@ -87,3 +87,7 @@ overrides:
     '@atproto/lex-json@0.0.0': 0.0.3
     vite@*: 'catalog:'
     vitest@*: 'catalog:'
+
+patchedDependencies:
+    # TODO(@nurodev): Remove when `@getcirrus/pds` uses an `@atcute/identity-resolver` that accepts `application/did+json`.
+    '@atcute/identity-resolver@1.2.3': patches/@atcute__identity-resolver@1.2.3.patch
