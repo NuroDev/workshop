@@ -137,8 +137,8 @@ Used by Workers shipping a frontend to compose Tailwind class strings.
 
 ## Patches
 
-- No dependencies are patched.
-- If one is needed, run `pnpm patch <pkg>`; pnpm writes the diff to `patches/` and wires it up via `patchedDependencies` in `pnpm-workspace.yaml`.
+- `@atcute/identity-resolver` (used by `@getcirrus/pds`): accepts DID documents served as `application/did+json`. Without it, the PDS can't proxy to services such as Tangled and reports `DID not found`.
+- To patch another, run `pnpm patch <pkg>`; pnpm writes the diff to `patches/` and wires it up via `patchedDependencies` in `pnpm-workspace.yaml`.
 
 ## Continuous integration
 
