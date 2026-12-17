@@ -2,6 +2,8 @@
 	"compilerOptions": {
 		// TODO(@nurodev): Add a reasoning for needing this
 		"allowImportingTsExtensions": true,
+		// TODO(@nurodev): Add a reasoning for needing this
+		"erasableSyntaxOnly": true,
 		"forceConsistentCasingInFileNames": true,
 		// TODO(@nurodev): Add a reasoning for needing this
 		"isolatedModules": true,
