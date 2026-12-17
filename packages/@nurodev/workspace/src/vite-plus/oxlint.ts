@@ -214,7 +214,7 @@ export const oxlint = {
 				case: 'kebabCase',
 			},
 		],
-		'unicorn/no-abusive-eslint-disable': 'error',
+		'unicorn/no-abusive-eslint-disable': 'off',
 		'unicorn/no-lonely-if': 'error',
 		'unicorn/no-nested-ternary': 'error',
 		'unicorn/no-single-promise-in-promise-methods': 'error',
