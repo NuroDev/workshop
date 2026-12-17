@@ -52,13 +52,12 @@ export async function readEntry<T>(
 	entry: StorageEntry<T>,
 ): Promise<T | undefined> {
 	return storage.get(entry.key).then((value) => {
-		if (value === undefined) return undefined;
+		const parsed = value === undefined ? undefined : entry.schema.safeParse(value);
+		if (parsed?.success === false) {
+			log.warn(`Ignoring an invalid value stored under ${entry.key}`, parsed.error);
+		}
 
-		const parsed = entry.schema.safeParse(value);
-		if (parsed.success) return parsed.data;
-
-		log.warn(`Ignoring an invalid value stored under ${entry.key}`, parsed.error);
-		return undefined;
+		return parsed?.success ? parsed.data : undefined;
 	});
 }
 

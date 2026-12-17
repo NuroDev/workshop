@@ -163,6 +163,12 @@ export const oxlint = {
 			},
 		],
 		'typescript/consistent-generic-constructors': 'error',
+		'typescript/consistent-return': [
+			'error',
+			{
+				treatUndefinedAsUnspecified: true,
+			},
+		],
 		'typescript/consistent-type-definitions': ['error', 'interface'],
 		'typescript/consistent-type-exports': 'error',
 		'typescript/consistent-type-imports': 'error',
