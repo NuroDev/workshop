@@ -35,6 +35,13 @@ export const oxlint = {
 			},
 		},
 		{
+			// The root `vite.config.ts` sits in no folder, so it is the one config this skips.
+			files: ['*/**/vite.config.ts'],
+			rules: {
+				'nurodev/vite-plus/no-workspace-tool-config': 'error',
+			},
+		},
+		{
 			files: ['**/__tests__/**'],
 			rules: {
 				// TODO(@nurodev): Remove this once tests have been restructured to remove the nesting.
