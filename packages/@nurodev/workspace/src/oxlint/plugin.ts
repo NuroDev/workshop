@@ -1,5 +1,6 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
+import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
@@ -16,6 +17,7 @@ export default definePlugin({
 		name: 'nurodev',
 	},
 	rules: {
+		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,
