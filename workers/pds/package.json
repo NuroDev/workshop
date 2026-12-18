@@ -4,7 +4,8 @@
 	"private": true,
 	"type": "module",
 	"imports": {
-		"#/*": "./src/*"
+		"#/*": "./src/*",
+		"#/cloudflare.config.ts": "./cloudflare.config.ts"
 	},
 	"scripts": {
 		"build": "vp run task:build",
@@ -14,12 +15,15 @@
 		"dev": "vp run task:dev",
 		"pds": "pds",
 		"preview": "vp run task:preview",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
 		"@getcirrus/pds": "catalog:utils"
 	},
 	"devDependencies": {
+		"@cloudflare/test-server": "catalog:cloudflare",
 		"@cloudflare/vite-plugin": "catalog:cloudflare",
 		"@nurodev/workspace": "workspace:",
 		"@types/node": "catalog:tools",
