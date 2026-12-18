@@ -14,6 +14,10 @@ pnpm test:coverage # every covered workspace, held to the coverage thresholds
 
 `pnpm format` and `pnpm lint` fix what they can. A lint warning fails `pnpm check`.
 
+## Start from a clean slate
+
+`pnpm clean` deletes every `node_modules`, `dist`, `coverage`, `*.tsbuildinfo`, and generated `.cloudflare` output, including the Vite+ task cache inside `node_modules/.vite`. It keeps `.env` files and local Worker data in `.cloudflare/state`. Run `pnpm install` afterwards.
+
 ## Run one thing
 
 ```bash

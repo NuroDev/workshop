@@ -6,6 +6,7 @@
 		"build:pds": "vp run --filter '@workers/pds' task:build",
 		"cf-typegen": "vp run workspace:cf-typegen",
 		"check": "vp run workspace:check",
+		"clean": "node scripts/clean.mts",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
 		"dev": "vp run workspace:dev",
 		"format": "vp run workspace:format",
