@@ -137,8 +137,14 @@ describe('task.typecheck', () => {
 });
 
 describe('task.typegen', () => {
-	it('generates Worker types uncached', ({ expect }) => {
-		expect(task.typegen()).toEqual({ cache: false, command: 'cf workers types' });
+	it('generates Worker types cached, ignoring other generated files', ({ expect }) => {
+		expect(task.typegen()).toEqual({
+			cache: {
+				input: [{ auto: true }, '!.cloudflare/**'],
+				output: ['.cloudflare/types/**'],
+			},
+			command: 'cf workers types',
+		});
 	});
 
 	it('passes dependencies through', ({ expect }) => {
