@@ -162,6 +162,7 @@ export const oxlint = {
 		'jsx-a11y/control-has-associated-label': 'off',
 		'jsx-a11y/no-autofocus': 'off',
 		'node/no-path-concat': 'error',
+		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/require-todo-owner': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
