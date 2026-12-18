@@ -24,9 +24,9 @@ The catalog pins `vite-plus`, `vitest`, `@vitest/coverage-v8`, and `tsrs` to exa
 A `package.json` script never runs a tool directly. Each script runs a Vite+ task, and the task is defined under `run.tasks` in a `vite.config.ts`.
 
 - `task:*` tasks belong to one workspace. Root scripts such as `pnpm build` run the same task name in every workspace, so a workspace takes part by defining that name.
-- `repo:*` tasks belong to the root [`vite.config.ts`](../vite.config.ts) and act on the whole repository.
+- `workspace:*` tasks belong to the root [`vite.config.ts`](../vite.config.ts) and act on the whole repository.
 
-Workspaces build their task definitions with the `task.*` helpers in [`tasks.ts`](../packages/@nurodev/workspace/src/vite-plus/tasks.ts). A helper owns the command, the cache setting, and the dependency order. To change how every workspace builds or typechecks, change the helper.
+Workspaces and the root build their task definitions with the `task.*` helpers in [`tasks.ts`](../packages/@nurodev/workspace/src/vite-plus/tasks.ts). A helper owns the command, the cache setting, and the dependency order. To change how every workspace builds or typechecks, change the helper.
 
 The build helpers, `task.build()` and `task.pack()`, depend on `task:build` of the workspace's own workspace dependencies, so Vite+ builds a shared package before the workspace that imports it. Typechecking, dev servers, and previews do not, because workspace packages export TypeScript source inside the repository. Vite+ caches `task:build` and `task:typecheck`, and replays the cached output when the inputs did not change. Tests, dev servers, deploys, and type generation always run.
 
