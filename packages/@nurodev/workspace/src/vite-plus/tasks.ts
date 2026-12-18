@@ -196,7 +196,8 @@ export function typecheck(options: TypecheckTaskOptions = {}): Task {
  * Regenerates Worker binding types with the `cf` CLI.
  *
  * The cache ignores generated `.cloudflare` files and restores `.cloudflare/types` on a
- * hit.
+ * hit. It is also keyed on the lockfile, because the generated runtime types come from
+ * the installed workerd version.
  *
  * @param options Extra dependencies
  * @returns The task definition
@@ -209,6 +210,10 @@ export function typegen(options: TaskOptions = {}): Task {
 					auto: true,
 				},
 				'!.cloudflare/**',
+				{
+					base: 'workspace',
+					pattern: 'pnpm-lock.yaml',
+				},
 			],
 			output: ['.cloudflare/types/**'],
 		},
