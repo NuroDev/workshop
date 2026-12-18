@@ -23,14 +23,17 @@ export default defineConfig(async () => {
 		},
 		run: {
 			tasks: {
-				'workspace:check': task.check(),
-				'workspace:format': task.format(),
-				'workspace:lint': task.lint(),
-				'workspace:test': task.test(),
-				'workspace:test:coverage': task.test({
+				'workspace:build': task.workspace.build(),
+				'workspace:cf-typegen': task.workspace.typegen(),
+				'workspace:check': task.workspace.check(),
+				'workspace:dev': task.workspace.dev(),
+				'workspace:format': task.workspace.format(),
+				'workspace:lint': task.workspace.lint(),
+				'workspace:test': task.workspace.test(),
+				'workspace:test:coverage': task.workspace.test({
 					coverage: true,
 				}),
-				'workspace:typecheck': task.typecheck(),
+				'workspace:typecheck': task.workspace.typecheck(),
 			},
 		},
 		test: {
