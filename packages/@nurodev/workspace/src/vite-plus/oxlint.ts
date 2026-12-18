@@ -38,7 +38,7 @@ export const oxlint = {
 			files: ['**/__tests__/**'],
 			rules: {
 				// TODO(@nurodev): Remove this once tests have been restructured to remove the nesting.
-				'max-nested-callbacks': 'off',
+				'eslint/max-nested-callbacks': 'off',
 				// Tests narrow Result unions with `if` before asserting on the variant.
 				'vitest/no-conditional-expect': 'off',
 				'vitest/no-identical-title': 'error',
@@ -174,6 +174,7 @@ export const oxlint = {
 		'jsx-a11y/no-autofocus': 'off',
 		'node/no-path-concat': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
+		'nurodev/oxlint/require-group-prefix': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
 		'nurodev/require-todo-owner': 'error',
 		'oxc/branches-sharing-code': 'error',
