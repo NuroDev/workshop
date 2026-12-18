@@ -31,6 +31,12 @@ jobs:
                   cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
+            - name: Restore Vite+ task cache
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: node_modules/.vite/task-cache
+                  key: vp-task-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+                  restore-keys: vp-task-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             - name: Typecheck, check formatting and lint
               run: pnpm check
             - name: Build
@@ -68,6 +74,13 @@ jobs:
                   cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
+            # Restore only, so this job never races `verify` to save the same key.
+            - name: Restore Vite+ task cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: node_modules/.vite/task-cache
+                  key: vp-task-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+                  restore-keys: vp-task-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             - name: Build
               run: pnpm run build:${{ matrix.worker }}
             - name: Deploy (dry run)
