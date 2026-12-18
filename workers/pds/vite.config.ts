@@ -1,7 +1,7 @@
-import { task } from '@nurodev/workspace/vite-plus';
+import { coverage, task } from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
 	build: {
 		rolldownOptions: {
 			output: {
@@ -12,6 +12,8 @@ export default defineConfig({
 		},
 	},
 	plugins: lazyPlugins(async () => {
+		if (mode === 'test') return [];
+
 		const { cloudflare } = await import('@cloudflare/vite-plugin');
 		return [cloudflare()];
 	}),
@@ -29,9 +31,22 @@ export default defineConfig({
 			'task:deploy:preview': task.deploy({ preview: true }),
 			'task:dev': task.dev(),
 			'task:preview': task.preview(),
+			'task:test': task.test({
+				dependsOn: ['task:build'],
+			}),
+			'task:test:coverage': task.test({
+				coverage: true,
+				dependsOn: ['task:build'],
+			}),
 			'task:typecheck': task.typecheck({
 				dependsOn: ['task:cf-typegen'],
+				projects: ['tsconfig.json', '__tests__/tsconfig.json'],
 			}),
 		},
 	},
-});
+	test: {
+		coverage,
+		include: ['__tests__/**/*.test.ts'],
+		name: '@workers/pds',
+	},
+}));
