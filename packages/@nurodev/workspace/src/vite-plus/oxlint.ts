@@ -202,6 +202,7 @@ export const oxlint = {
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/result/no-throw': 'error',
 		'nurodev/result/no-try-catch': 'error',
+		'nurodev/result/prefer-match': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',
 		'nurodev/schema/require-schemas-folder': 'error',
