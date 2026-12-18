@@ -71,6 +71,7 @@ export const oxlint = {
 				requireReturnForObjectLiteral: false,
 			},
 		],
+		// A one-line guard may omit its braces.
 		'eslint/curly': 'off',
 		'eslint/default-param-last': 'error',
 		'eslint/eqeqeq': 'error',
@@ -81,6 +82,7 @@ export const oxlint = {
 				allowArrowFunctions: true,
 			},
 		],
+		// Short names such as `z`, `v` and `id` are idiomatic.
 		'eslint/id-length': 'off',
 		'eslint/max-nested-callbacks': [
 			'error',
@@ -94,9 +96,11 @@ export const oxlint = {
 				max: 3,
 			},
 		],
+		// The length of a function is a review call, not a count.
 		'eslint/max-statements': 'off',
 		'eslint/no-else-return': 'error',
 		'eslint/no-eval': 'error',
+		// It flags status codes, sizes and thresholds that read clearly in place.
 		'eslint/no-magic-numbers': 'off',
 		'eslint/no-param-reassign': 'error',
 		'eslint/no-restricted-imports': [
@@ -134,7 +138,9 @@ export const oxlint = {
 			},
 		],
 		'eslint/no-shadow': 'error',
+		// A single ternary is fine. `unicorn/no-nested-ternary` forbids nesting them.
 		'eslint/no-ternary': 'off',
+		// A leading underscore marks a parameter that is unused on purpose.
 		'eslint/no-underscore-dangle': 'off',
 		'eslint/no-var': 'error',
 		'eslint/object-shorthand': ['error', 'properties'],
@@ -142,6 +148,7 @@ export const oxlint = {
 		'eslint/prefer-object-spread': 'off',
 		'eslint/prefer-template': 'error',
 		'eslint/require-unicode-regexp': 'error',
+		// The formatter sorts imports.
 		'eslint/sort-imports': 'off',
 		'eslint/sort-keys': 'error',
 		'import/extensions': [
@@ -154,19 +161,25 @@ export const oxlint = {
 		'import/newline-after-import': 'error',
 		'import/no-commonjs': 'error',
 		'import/no-cycle': 'error',
+		// Config files and Worker entrypoints must export a default.
 		'import/no-default-export': 'off',
 		'import/no-duplicates': 'error',
 		'import/no-mutable-exports': 'error',
+		// Named exports are the house style.
 		'import/no-named-export': 'off',
 		'import/no-unassigned-import': 'off',
+		// It cannot see a label that a composed component provides.
 		'jsx-a11y/control-has-associated-label': 'off',
+		// A dialog or search field focuses its first input on purpose.
 		'jsx-a11y/no-autofocus': 'off',
 		'node/no-path-concat': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
+		'nurodev/oxlint/require-rule-off-reason': 'error',
 		'nurodev/require-todo-owner': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
 		'react/no-array-index-key': 'error',
+		// The automatic JSX runtime needs no `React` import.
 		'react/react-in-jsx-scope': 'off',
 		'react/self-closing-comp': 'error',
 		'typescript/array-type': [
@@ -243,6 +256,7 @@ export const oxlint = {
 		'unicorn/no-unnecessary-await': 'error',
 		'unicorn/numeric-separators-style': 'off',
 		'unicorn/prefer-node-protocol': 'error',
+		// Only really used for scripts now, which most runtimes now support.
 		'unicorn/prefer-top-level-await': 'off',
 		'unicorn/switch-case-braces': 'error',
 		'vite-plus/prefer-vite-plus-imports': 'error',
