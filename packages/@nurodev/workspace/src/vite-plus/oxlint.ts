@@ -119,6 +119,11 @@ export const oxlint = {
 						message: `Use File URLs (\`new URL()\`) instead.`,
 						name: 'node:path/win32',
 					},
+					{
+						importNames: ['expect'],
+						message: `Destructure \`expect\` from the test context instead, like \`it('...', ({ expect }) => {})\`.`,
+						name: 'vite-plus/test',
+					},
 				],
 				patterns: [
 					{
