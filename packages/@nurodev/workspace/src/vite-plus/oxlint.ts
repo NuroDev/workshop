@@ -189,6 +189,7 @@ export const oxlint = {
 		'jsx-a11y/no-autofocus': 'off',
 		'node/no-path-concat': 'error',
 		'nurodev/avoid-returning-undefined': 'error',
+		'nurodev/cloudflare/durable-objects/no-interval': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
