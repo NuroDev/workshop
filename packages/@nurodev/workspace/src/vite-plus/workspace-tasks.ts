@@ -1,5 +1,5 @@
 import { test as testWorkspace } from '#/vite-plus/tasks.ts';
-import type { Task, TaskOptions } from '#/vite-plus/tasks.ts';
+import type { Task, TaskOptions, TestTaskOptions } from '#/vite-plus/tasks.ts';
 
 function withDependsOn(task: Task, options: TaskOptions): Task {
 	if (options.dependsOn) {
@@ -87,9 +87,24 @@ export function lint(options: TaskOptions = {}): Task {
 }
 
 /**
- * Runs every test project with `vp test`, once unless `watch` is set.
+ * Builds every Worker, then runs every test project with `vp test`, once unless `watch`
+ * is set.
+ *
+ * The tests of a Worker run its build output.
+ *
+ * @param options Coverage, watch mode and extra dependencies
+ * @returns The task definition
  */
-export const test = testWorkspace;
+export function test(options: TestTaskOptions = {}): Task {
+	const task = testWorkspace(options);
+
+	return {
+		...task,
+		command: ["vp run --filter './workers/*' task:build", task.command]
+			.flat()
+			.join(' && '),
+	};
+}
 
 /**
  * Runs `task:typecheck` in every workspace, then typechecks the config files of the
