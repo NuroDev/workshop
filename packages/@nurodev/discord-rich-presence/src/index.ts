@@ -191,7 +191,7 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 	 */
 	public override webSocketError(ws: WebSocket, error: unknown): void {
 		log.error('Client WebSocket error', error);
-		ws.close(1011, 'Internal error');
+		ws.close(1_011, 'Internal error');
 	}
 
 	/**
