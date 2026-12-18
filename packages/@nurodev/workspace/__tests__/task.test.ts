@@ -142,10 +142,16 @@ describe('task.typecheck', () => {
 });
 
 describe('task.typegen', () => {
-	it('generates Worker types cached, ignoring other generated files', ({ expect }) => {
+	it('generates Worker types cached on the lockfile, ignoring other generated files', ({
+		expect,
+	}) => {
 		expect(task.typegen()).toEqual({
 			cache: {
-				input: [{ auto: true }, '!.cloudflare/**'],
+				input: [
+					{ auto: true },
+					'!.cloudflare/**',
+					{ base: 'workspace', pattern: 'pnpm-lock.yaml' },
+				],
 				output: ['.cloudflare/types/**'],
 			},
 			command: 'cf workers types',
