@@ -204,6 +204,7 @@ export const oxlint = {
 		'nurodev/result/no-try-catch': 'error',
 		'nurodev/result/prefer-match': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',
+		'nurodev/schema/prefer-inferred-schema-type': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',
 		'nurodev/schema/require-schemas-folder': 'error',
 		'nurodev/typescript/no-interface-prefix': 'error',
