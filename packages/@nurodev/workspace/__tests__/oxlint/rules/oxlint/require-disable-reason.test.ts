@@ -34,8 +34,14 @@ ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 			name: 'a disable with an empty reason',
 		},
 		{
+			code: '// oxlint-disable-next-line -- The operator has to see this.\nconsole.log(1);',
+			errors: [{ messageId: 'requireRuleName' }],
+			filename: 'log.ts',
+			name: 'a disable that gives a reason and names no rule',
+		},
+		{
 			code: '/* oxlint-disable */\nconsole.log(1);',
-			errors: [{ column: 2, endColumn: 18, messageId: 'requireDisableReason' }],
+			errors: [{ column: 2, endColumn: 18, messageId: 'requireRuleName' }],
 			filename: 'log.ts',
 			name: 'a file-wide disable that names no rule, reported inside the comment so that it cannot hide the report',
 		},
@@ -55,6 +61,11 @@ ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 			code: '// oxlint-disable-next-line no-console, no-alert -- The operator has to see this.\nconsole.log(1);',
 			filename: 'log.ts',
 			name: 'a disable that names two rules and gives a reason',
+		},
+		{
+			code: '// oxlint-disable-next-line nurodev/result/no-throw -- The caller expects it.\nconsole.log(1);',
+			filename: 'log.ts',
+			name: 'a disable that names a rule in a group',
 		},
 		{
 			code: '// Explains what oxlint-disable does.\n/* oxlint-enable no-console */\n// oxlint-disabled\nconsole.log(1);',
