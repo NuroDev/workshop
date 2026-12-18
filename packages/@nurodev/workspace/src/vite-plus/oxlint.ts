@@ -248,6 +248,7 @@ export const oxlint = {
 				case: 'kebabCase',
 			},
 		],
+		// It reports a grouped name such as `nurodev/oxlint/require-disable-reason` as naming no rule. That rule checks this instead.
 		'unicorn/no-abusive-eslint-disable': 'off',
 		'unicorn/no-lonely-if': 'error',
 		'unicorn/no-nested-ternary': 'error',
