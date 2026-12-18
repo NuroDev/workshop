@@ -192,6 +192,7 @@ export const oxlint = {
 		'nurodev/avoid-returning-undefined': 'error',
 		'nurodev/cloudflare/durable-objects/no-interval': 'error',
 		'nurodev/cloudflare/durable-objects/no-unguarded-constructor-alarm': 'error',
+		'nurodev/cloudflare/durable-objects/prefer-hibernatable-websocket': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
