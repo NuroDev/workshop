@@ -46,6 +46,8 @@ export const oxlint = {
 			rules: {
 				// TODO(@nurodev): Remove this once tests have been restructured to remove the nesting.
 				'eslint/max-nested-callbacks': 'off',
+				// A test fails by throwing, and a mock throws to stand in for a failure.
+				'nurodev/result/no-throw': 'off',
 				// Tests narrow Result unions with `if` before asserting on the variant.
 				'vitest/no-conditional-expect': 'off',
 				'vitest/no-identical-title': 'error',
@@ -185,6 +187,7 @@ export const oxlint = {
 		'nurodev/oxlint/require-group-prefix': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
 		'nurodev/require-todo-owner': 'error',
+		'nurodev/result/no-throw': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
 		'react/no-array-index-key': 'error',
