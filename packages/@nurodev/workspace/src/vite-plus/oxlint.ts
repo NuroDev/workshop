@@ -196,6 +196,7 @@ export const oxlint = {
 		'nurodev/result/no-try-catch': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',
+		'nurodev/typescript/no-interface-prefix': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
 		'react/no-array-index-key': 'error',
