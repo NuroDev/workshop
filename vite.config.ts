@@ -1,6 +1,6 @@
 import { availableParallelism } from 'node:os';
 
-import { coverage, oxfmt, oxlint } from '@nurodev/workspace/vite-plus';
+import { coverage, oxfmt, oxlint, task } from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 // Keep Wrangler errors visible without repeated secret-source notices.
@@ -34,6 +34,7 @@ export default defineConfig({
 				cache: false,
 				command: 'vp test run --coverage',
 			},
+			'repo:typecheck': task.typecheck(),
 		},
 	},
 	test: {
