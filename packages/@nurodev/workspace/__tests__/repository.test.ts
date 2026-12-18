@@ -3,6 +3,7 @@ import { glob, readFile } from 'node:fs/promises';
 import { describe, it } from 'vite-plus/test';
 
 const ROOT = new URL('../../../../', import.meta.url);
+const CATALOG_ENTRY = /^ {8}'?(?<name>[^':\s]+)'?: '?(?<version>[^'\n]+)'?$/gmu;
 const DEPENDENCY_FIELDS = [
 	'dependencies',
 	'devDependencies',
@@ -90,6 +91,41 @@ describe('every package.json', () => {
 			);
 		},
 	);
+});
+
+describe('the catalogs', () => {
+	it('give each tool that Vite+ bundles the version that Vite+ uses', async ({
+		expect,
+	}) => {
+		const dependencies = await readEntries('node_modules/vite-plus/package.json', [
+			'dependencies',
+		]);
+		const bundled = new Map(
+			dependencies.map(([name, version]) => [
+				name,
+				typeof version === 'string' ? version.replace(/^=/u, '') : '',
+			]),
+		);
+		const workspace = await read('pnpm-workspace.yaml');
+
+		const mismatched = workspace
+			.matchAll(CATALOG_ENTRY)
+			.map((match) => ({
+				name: match.groups?.name ?? '',
+				version: match.groups?.version ?? '',
+			}))
+			.filter(({ name, version }) => {
+				// A Vitest package that Vite+ does not bundle still has to match its Vitest.
+				const expected =
+					bundled.get(name) ??
+					(name.startsWith('@vitest/') ? bundled.get('vitest') : undefined);
+
+				return expected !== undefined && version !== expected;
+			})
+			.map(({ name, version }) => `${name}: ${version}`);
+
+		expect([...mismatched]).toEqual([]);
+	});
 });
 
 describe('every Worker', () => {

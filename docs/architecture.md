@@ -17,7 +17,7 @@ How the repository fits together, and why. For task recipes, read [development.m
 
 Import the Vite+ entry, never the bundled tool. Tests import `vite-plus/test`, not `vitest`. The lint rule `vite-plus/prefer-vite-plus-imports` reports the wrong import.
 
-The catalog pins `vite-plus`, `vitest`, `@vitest/coverage-v8`, and `tsrs` to exact versions, because each must match the version that Vite+ bundles. Bump them together. No check reports a mismatch.
+The catalog pins `vite-plus`, `vitest`, `@vitest/coverage-v8`, and `tsrs` to exact versions, because each must match the version that Vite+ bundles. Bump them together. The repository test fails on a mismatch.
 
 ## Tasks
 
