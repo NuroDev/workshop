@@ -47,6 +47,14 @@ async function readEntries(
 	return listEntries(value);
 }
 
+/**
+ * Lists the files that an `exports` value points at, through any conditions it nests.
+ */
+function listTargets(value: unknown): Array<string> {
+	if (typeof value === 'string') return [value];
+	return listEntries(value).flatMap(([, nested]) => listTargets(nested));
+}
+
 const manifestPaths = await find('{packages,workers}/**/package.json');
 const manifests = ['package.json', ...manifestPaths].map((path) => ({ path }));
 
@@ -89,6 +97,27 @@ describe('every package.json', () => {
 			expect(published.map(([name]) => name)).toEqual(
 				declared.map(([name]) => name),
 			);
+		},
+	);
+
+	it.for(manifests)(
+		'$path ships every file that its published exports point at',
+		async ({ path }, { expect }) => {
+			const files = await readEntries(path, ['files']);
+			const exported = await readEntries(path, ['publishConfig', 'exports']);
+
+			const shipped = ['package.json', ...files.map(([, file]) => String(file))];
+			const missing = exported
+				.flatMap(([, value]) => listTargets(value))
+				.map((target) => target.replace(/^\.\//u, ''))
+				.filter(
+					(target) =>
+						!shipped.some(
+							(file) => target === file || target.startsWith(`${file}/`),
+						),
+				);
+
+			expect(missing).toEqual([]);
 		},
 	);
 });
