@@ -12,13 +12,13 @@ ruleTester.run('no-em-dash', noEmDash, {
 			name: 'a comment',
 		},
 		{
-			code: `const a = 'fast ${EM_DASH} and correct';`,
+			code: /* javascript */ `const a = 'fast ${EM_DASH} and correct';`,
 			errors: 1,
 			filename: 'prose.ts',
 			name: 'a string',
 		},
 		{
-			code: `const a = \`one ${EM_DASH} two\`;\n/** Three ${EM_DASH} four. */\nconst b = 2;`,
+			code: /* javascript */ `const a = \`one ${EM_DASH} two\`;\n/** Three ${EM_DASH} four. */\nconst b = 2;`,
 			errors: [
 				{ line: 1, messageId: 'noEmDash' },
 				{ line: 2, messageId: 'noEmDash' },
@@ -34,7 +34,7 @@ ruleTester.run('no-em-dash', noEmDash, {
 			name: 'a hyphen and an en dash',
 		},
 		{
-			code: String.raw`const EM_DASH = /\u2014/u;`,
+			code: /* javascript */ `const EM_DASH = /\\u2014/u;`,
 			filename: 'prose.ts',
 			name: 'an escape sequence for an em dash',
 		},

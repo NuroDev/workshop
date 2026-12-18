@@ -10,13 +10,13 @@ ruleTester.run('require-todo-owner', requireTodoOwner, {
 			name: 'a line comment with no owner',
 		},
 		{
-			code: '/* TODO remove this */\nconst a = 1;',
+			code: /* javascript */ `/* TODO remove this */\nconst a = 1;`,
 			errors: 1,
 			filename: 'todo.ts',
 			name: 'a block comment with no owner',
 		},
 		{
-			code: '/**\n * Gets a user.\n *\n * TODO: Cache the user.\n */\nfunction getUser() {}',
+			code: /* javascript */ `/**\n * Gets a user.\n *\n * TODO: Cache the user.\n */\nfunction getUser() {}`,
 			errors: 1,
 			filename: 'todo.ts',
 			name: 'a line of a JSDoc comment with no owner',
@@ -41,7 +41,7 @@ ruleTester.run('require-todo-owner', requireTodoOwner, {
 			name: 'a line comment with an owner',
 		},
 		{
-			code: '/**\n * Gets a user.\n *\n * TODO(@nuro-dev) Cache the user.\n */\nfunction getUser() {}',
+			code: /* javascript */ `/**\n * Gets a user.\n *\n * TODO(@nuro-dev) Cache the user.\n */\nfunction getUser() {}`,
 			filename: 'todo.ts',
 			name: 'a JSDoc line with an owner and no colon',
 		},

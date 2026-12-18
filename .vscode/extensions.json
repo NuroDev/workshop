@@ -1,6 +1,7 @@
 {
 	"recommendations": [
 		"astro-build.astro-vscode",
+		"bierner.comment-tagged-templates",
 		"bradlc.vscode-tailwindcss",
 		"TypeScriptTeam.native-preview",
 		"VoidZero.vite-plus-extension-pack"
