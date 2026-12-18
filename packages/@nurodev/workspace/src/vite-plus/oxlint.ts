@@ -180,6 +180,15 @@ export const oxlint = {
 				treatUndefinedAsUnspecified: true,
 			},
 		],
+		'typescript/consistent-type-assertions': [
+			'error',
+			// Steers object and array literals to `satisfies` instead of `as`.
+			{
+				arrayLiteralTypeAssertions: 'never',
+				assertionStyle: 'as',
+				objectLiteralTypeAssertions: 'never',
+			},
+		],
 		'typescript/consistent-type-definitions': ['error', 'interface'],
 		'typescript/consistent-type-exports': 'error',
 		'typescript/consistent-type-imports': 'error',

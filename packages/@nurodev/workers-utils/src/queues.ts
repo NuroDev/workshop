@@ -213,7 +213,7 @@ export class QueueController<
 	}
 
 	get send(): SendMethods<H> {
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
+		// oxlint-disable-next-line typescript/consistent-type-assertions, typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
 		return new Proxy({} as SendMethods<H>, {
 			get: (_, type) => async (payload?: unknown, options?: QueueSendOptions) => {
 				await this._queue.send({ payload, type }, options);
@@ -222,7 +222,7 @@ export class QueueController<
 	}
 
 	get batch(): BatchMethods<H> {
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
+		// oxlint-disable-next-line typescript/consistent-type-assertions, typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
 		return new Proxy({} as BatchMethods<H>, {
 			get: (_, type) => async (messages: Array<BatchMessageItem<unknown>>) => {
 				await this._queue.sendBatch(
