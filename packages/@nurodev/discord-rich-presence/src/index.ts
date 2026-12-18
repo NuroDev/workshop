@@ -218,8 +218,14 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 				return true;
 			});
 
-			if (sent.isErr()) log.error('Error broadcasting to client', sent.error);
-			else if (sent.value) broadcastCount++;
+			sent.match({
+				err: (error): void => {
+					log.error('Error broadcasting to client', error);
+				},
+				ok: (isSent): void => {
+					if (isSent) broadcastCount++;
+				},
+			});
 		}
 
 		return broadcastCount;
