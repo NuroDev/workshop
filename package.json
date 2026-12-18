@@ -2,12 +2,12 @@
 	"name": "workshop",
 	"private": true,
 	"scripts": {
-		"build": "vp run -r --concurrency-limit 10 task:build",
+		"build": "vp run workspace:build",
 		"build:pds": "vp run --filter '@workers/pds' task:build",
-		"cf-typegen": "vp run -r task:cf-typegen",
+		"cf-typegen": "vp run workspace:cf-typegen",
 		"check": "vp run workspace:check",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
-		"dev": "vp run -r --parallel task:dev",
+		"dev": "vp run workspace:dev",
 		"format": "vp run workspace:format",
 		"lint": "vp run workspace:lint",
 		"prepare": "vp config --hooks --no-agent",
@@ -15,7 +15,7 @@
 		"release": "bumpp",
 		"test": "vp run workspace:test",
 		"test:coverage": "vp run workspace:test:coverage",
-		"typecheck": "vp run -r task:typecheck"
+		"typecheck": "vp run workspace:typecheck"
 	},
 	"devDependencies": {
 		"@nurodev/workspace": "workspace:",
