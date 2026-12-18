@@ -15,26 +15,14 @@ export default defineConfig({
 	},
 	run: {
 		tasks: {
-			'repo:check': {
-				command: 'vp run -r task:typecheck && vp check',
-			},
-			'repo:format': {
-				cache: false,
-				command: 'vp fmt',
-			},
-			'repo:lint': {
-				cache: false,
-				command: 'vp lint --fix',
-			},
-			'repo:test': {
-				cache: false,
-				command: 'vp test run',
-			},
-			'repo:test:coverage': {
-				cache: false,
-				command: 'vp test run --coverage',
-			},
-			'repo:typecheck': task.typecheck(),
+			'workspace:check': task.check(),
+			'workspace:format': task.format(),
+			'workspace:lint': task.lint(),
+			'workspace:test': task.test(),
+			'workspace:test:coverage': task.test({
+				coverage: true,
+			}),
+			'workspace:typecheck': task.typecheck(),
 		},
 	},
 	test: {
