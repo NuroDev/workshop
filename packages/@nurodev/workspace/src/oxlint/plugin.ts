@@ -6,6 +6,7 @@ import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.t
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
+import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
 
 export default definePlugin({
@@ -19,6 +20,7 @@ export default definePlugin({
 		'oxlint/require-rule-off-reason': requireRuleOffReason,
 		'require-todo-owner': requireTodoOwner,
 		'result/no-throw': noThrow,
+		'result/no-try-catch': noTryCatch,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
 	},
 });
