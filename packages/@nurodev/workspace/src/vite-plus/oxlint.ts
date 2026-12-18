@@ -189,6 +189,7 @@ export const oxlint = {
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/result/no-throw': 'error',
 		'nurodev/result/no-try-catch': 'error',
+		'nurodev/schema/require-schema-suffix': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
 		'react/no-array-index-key': 'error',

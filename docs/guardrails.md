@@ -41,4 +41,4 @@ Do not add a sentence to `CLAUDE.md` for something a check can catch.
 These conventions depend on the author.
 
 - A function that can fail returns a `Result` from `better-result`. Lint rules forbid `throw` and `try` with a `catch`, but no check sees a call that throws or rejects on its own.
-- A schema is the source of truth, and types derive from it. The name of a schema ends in `Schema`.
+- A schema is the source of truth, and types derive from it.
