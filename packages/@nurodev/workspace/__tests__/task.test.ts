@@ -33,6 +33,22 @@ describe('task.build', () => {
 	});
 });
 
+describe('task.check', () => {
+	it('typechecks every workspace before vp check, with the default cache', ({
+		expect,
+	}) => {
+		expect(task.check()).toEqual({
+			command: 'vp run -r task:typecheck && vp check',
+		});
+	});
+
+	it('passes dependencies through', ({ expect }) => {
+		expect(task.check({ dependsOn: ['task:cf-typegen'] }).dependsOn).toEqual([
+			'task:cf-typegen',
+		]);
+	});
+});
+
 describe('task.deploy', () => {
 	it('deploys uncached after building and typechecking', ({ expect }) => {
 		expect(task.deploy()).toEqual({
@@ -66,6 +82,27 @@ describe('task.dev and task.preview', () => {
 			'task:cf-typegen',
 		]);
 		expect(task.preview({ dependsOn: ['task:build'] }).dependsOn).toEqual([
+			'task:build',
+		]);
+	});
+});
+
+describe('task.format and task.lint', () => {
+	it.for([
+		{ command: 'vp fmt', definition: task.format(), name: 'format' },
+		{ command: 'vp lint --fix', definition: task.lint(), name: 'lint' },
+	])('$name runs $command uncached', ({ command, definition }, { expect }) => {
+		expect(definition).toEqual({
+			cache: false,
+			command,
+		});
+	});
+
+	it('passes dependencies through', ({ expect }) => {
+		expect(task.format({ dependsOn: ['task:build'] }).dependsOn).toEqual([
+			'task:build',
+		]);
+		expect(task.lint({ dependsOn: ['task:build'] }).dependsOn).toEqual([
 			'task:build',
 		]);
 	});
