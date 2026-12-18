@@ -48,6 +48,8 @@ export default defineConfig({
 	test: {
 		coverage,
 		include: ['__tests__/**/*.test.ts'],
+		// The tests share no global state, so files can reuse a worker.
+		isolate: false,
 		name: '@nurodev/workspace',
 	},
 });
