@@ -3,6 +3,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 import { avoidReturningUndefined } from '#/oxlint/rules/avoid-returning-undefined.ts';
 import { noInterval } from '#/oxlint/rules/cloudflare/durable-objects/no-interval.ts';
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
+import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
@@ -28,6 +29,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/no-interval': noInterval,
 		'cloudflare/durable-objects/no-unguarded-constructor-alarm':
 			noUnguardedConstructorAlarm,
+		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
