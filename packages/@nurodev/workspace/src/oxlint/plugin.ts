@@ -2,6 +2,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { avoidReturningUndefined } from '#/oxlint/rules/avoid-returning-undefined.ts';
 import { noInterval } from '#/oxlint/rules/cloudflare/durable-objects/no-interval.ts';
+import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
@@ -25,6 +26,8 @@ export default definePlugin({
 	rules: {
 		'avoid-returning-undefined': avoidReturningUndefined,
 		'cloudflare/durable-objects/no-interval': noInterval,
+		'cloudflare/durable-objects/no-unguarded-constructor-alarm':
+			noUnguardedConstructorAlarm,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
