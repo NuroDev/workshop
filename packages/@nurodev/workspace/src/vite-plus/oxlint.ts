@@ -238,7 +238,6 @@ export const oxlint = {
 		'typescript/promise-function-async': 'error',
 		'typescript/restrict-plus-operands': 'error',
 		'typescript/strict-void-return': 'error',
-		'typescript/triple-slash-reference': 'off',
 		'typescript/unbound-method': 'error',
 		'unicorn/consistent-assert': 'error',
 		'unicorn/custom-error-definition': 'error',
