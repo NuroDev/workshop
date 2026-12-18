@@ -196,12 +196,23 @@ export function typecheck(options: TypecheckTaskOptions = {}): Task {
 /**
  * Regenerates Worker binding types with the `cf` CLI.
  *
+ * The cache ignores generated `.cloudflare` files and restores `.cloudflare/types` on a
+ * hit.
+ *
  * @param options Extra dependencies
  * @returns The task definition
  */
 export function typegen(options: TaskOptions = {}): Task {
 	const task: Task = {
-		cache: false,
+		cache: {
+			input: [
+				{
+					auto: true,
+				},
+				'!.cloudflare/**',
+			],
+			output: ['.cloudflare/types/**'],
+		},
 		command: 'cf workers types',
 	};
 	if (options.dependsOn) {
