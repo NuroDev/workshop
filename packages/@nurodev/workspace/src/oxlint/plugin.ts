@@ -5,6 +5,7 @@ import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reas
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
+import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
 
 export default definePlugin({
 	meta: {
@@ -16,5 +17,6 @@ export default definePlugin({
 		'oxlint/require-group-prefix': requireGroupPrefix,
 		'oxlint/require-rule-off-reason': requireRuleOffReason,
 		'require-todo-owner': requireTodoOwner,
+		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
 	},
 });
