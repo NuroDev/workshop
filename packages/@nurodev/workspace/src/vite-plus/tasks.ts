@@ -78,6 +78,23 @@ export function build(options: TaskOptions = {}): Task {
 }
 
 /**
+ * Typechecks every workspace, then checks formatting and lint with `vp check`.
+ *
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function check(options: TaskOptions = {}): Task {
+	const task: Task = {
+		command: 'vp run -r task:typecheck && vp check',
+	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
+}
+
+/**
  * Deploys a Worker with the `cf` CLI, after building and typechecking it.
  *
  * @param options Preview mode and extra dependencies
@@ -101,6 +118,42 @@ export function dev(options: TaskOptions = {}): Task {
 	const task: Task = {
 		cache: false,
 		command: 'vp dev',
+	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
+}
+
+/**
+ * Formats every file in place with `vp fmt`.
+ *
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function format(options: TaskOptions = {}): Task {
+	const task: Task = {
+		cache: false,
+		command: 'vp fmt',
+	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
+}
+
+/**
+ * Lints and fixes what it can with `vp lint --fix`.
+ *
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function lint(options: TaskOptions = {}): Task {
+	const task: Task = {
+		cache: false,
+		command: 'vp lint --fix',
 	};
 	if (options.dependsOn) {
 		task.dependsOn = options.dependsOn;
