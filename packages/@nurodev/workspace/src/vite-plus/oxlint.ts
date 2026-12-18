@@ -145,7 +145,7 @@ export const oxlint = {
 		'eslint/no-var': 'error',
 		'eslint/object-shorthand': ['error', 'properties'],
 		'eslint/prefer-const': 'error',
-		'eslint/prefer-object-spread': 'off',
+		'eslint/prefer-object-spread': 'error',
 		'eslint/prefer-template': 'error',
 		'eslint/require-unicode-regexp': 'error',
 		// The formatter sorts imports.
