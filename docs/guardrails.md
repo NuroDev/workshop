@@ -33,7 +33,7 @@ Do not add a sentence to `CLAUDE.md` for something a check can catch.
 ## Rules for the rules
 
 - A warning fails the check. `warn` and `error` differ only in the editor.
-- A disable comment must say why after `--`. It should also name the rule that it disables, which no check requires. Oxlint reports a disable comment that no longer suppresses anything.
+- A disable comment must name the rule that it disables, and say why after `--`. Oxlint reports a disable comment that no longer suppresses anything.
 - Turn a rule off in `oxlint.ts`. Do not turn a rule off in a workspace.
 
 ## What no check enforces yet
