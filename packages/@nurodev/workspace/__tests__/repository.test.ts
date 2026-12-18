@@ -1,0 +1,134 @@
+import { glob, readFile } from 'node:fs/promises';
+
+import { describe, it } from 'vite-plus/test';
+
+const ROOT = new URL('../../../../', import.meta.url);
+const DEPENDENCY_FIELDS = [
+	'dependencies',
+	'devDependencies',
+	'optionalDependencies',
+	'peerDependencies',
+];
+const SECRET_BINDING = /^\s*(?<name>\w+): bindings\.secret\(/gmu;
+const SHARED_VERSION = /^(?:catalog|workspace):/u;
+
+async function find(pattern: string): Promise<Array<string>> {
+	const paths = await Array.fromAsync(
+		glob(pattern, {
+			cwd: ROOT,
+			exclude: ['**/dist/**', '**/node_modules/**'],
+		}),
+	);
+
+	return paths.toSorted();
+}
+
+async function read(path: string): Promise<string> {
+	return readFile(new URL(path, ROOT), 'utf8');
+}
+
+function listEntries(value: unknown): Array<[string, unknown]> {
+	return typeof value === 'object' && value !== null ? Object.entries(value) : [];
+}
+
+/**
+ * Lists the entries of the object that a `package.json` holds at a path of keys.
+ */
+async function readEntries(
+	path: string,
+	keys: Array<string> = [],
+): Promise<Array<[string, unknown]>> {
+	let value: unknown = JSON.parse(await read(path));
+	for (const key of keys) {
+		value = listEntries(value).find(([name]) => name === key)?.[1];
+	}
+
+	return listEntries(value);
+}
+
+const manifestPaths = await find('{packages,workers}/**/package.json');
+const manifests = ['package.json', ...manifestPaths].map((path) => ({ path }));
+
+const workersPaths = await find('workers/*/vite.config.ts');
+const workers = workersPaths.map((path) => ({
+	folder: path.replace(/vite\.config\.ts$/u, ''),
+}));
+
+describe('every package.json', () => {
+	it.for(manifests)(
+		'$path takes each version from a catalog or the workspace',
+		async ({ path }, { expect }) => {
+			const dependencies = await Promise.all(
+				DEPENDENCY_FIELDS.map(async (field) => readEntries(path, [field])),
+			);
+			const pinned = dependencies
+				.flat()
+				.filter(
+					([, version]) =>
+						typeof version !== 'string' || !SHARED_VERSION.test(version),
+				)
+				.map(([name]) => name);
+
+			expect(pinned).toEqual([]);
+		},
+	);
+
+	it.for(manifests)(
+		'$path publishes the same exports that it declares',
+		async ({ path }, { expect }) => {
+			const manifest = await readEntries(path);
+			const isPublished = manifest.some(
+				([name, value]) => name === 'private' && value === false,
+			);
+			if (!isPublished) return;
+
+			const declared = await readEntries(path, ['exports']);
+			const published = await readEntries(path, ['publishConfig', 'exports']);
+
+			expect(published.map(([name]) => name)).toEqual(
+				declared.map(([name]) => name),
+			);
+		},
+	);
+});
+
+describe('every Worker', () => {
+	it('is found', ({ expect }) => {
+		expect(workers).not.toEqual([]);
+	});
+
+	it.for(workers)(
+		'$folder has a `cloudflare.config.ts`',
+		async ({ folder }, { expect }) => {
+			const config = `${folder}cloudflare.config.ts`;
+
+			const paths = await find(config);
+			expect(paths).toEqual([config]);
+		},
+	);
+
+	it.for(workers)(
+		'$folder lists exactly its secrets in `.env.example`, without a value',
+		async ({ folder }, { expect }) => {
+			const config = await read(`${folder}cloudflare.config.ts`);
+			const example = await read(`${folder}.env.example`);
+
+			const secrets = config
+				.matchAll(SECRET_BINDING)
+				.map((match) => `${match.groups?.name}=`);
+			const listed = example
+				.split('\n')
+				.filter((line) => line !== '' && !line.startsWith('#'));
+
+			expect(listed.toSorted()).toEqual([...secrets].toSorted());
+		},
+	);
+});
+
+describe('no workspace', () => {
+	it('holds a Wrangler config', async ({ expect }) => {
+		expect(await find('{packages,workers}/**/wrangler.{json,jsonc,toml}')).toEqual(
+			[],
+		);
+	});
+});
