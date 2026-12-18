@@ -1,6 +1,6 @@
 import { bindings, defineConfig, exports } from 'cf/config';
 
-import * as entrypoint from './src/index.ts' with { type: 'cf-worker' };
+import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
 
 const WORKER_NAME = 'pds';
 const ROOT_DOMAIN = 'nuro.dev';

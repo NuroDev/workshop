@@ -120,6 +120,12 @@ export const oxlint = {
 						name: 'node:path/win32',
 					},
 				],
+				patterns: [
+					{
+						message: `Use a \`#/\` import alias instead of a relative import.`,
+						regex: String.raw`^\.{1,2}(/|$)`,
+					},
+				],
 			},
 		],
 		'eslint/no-shadow': 'error',
