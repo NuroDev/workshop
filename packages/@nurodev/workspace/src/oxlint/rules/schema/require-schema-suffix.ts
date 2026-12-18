@@ -1,6 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { getChainRoot } from '#/oxlint/utils/chain.ts';
+
 /**
  * Matches a call that reads a schema instead of building one, such as
  * `UserSchema.parse(input)` or `z.toJSONSchema(UserSchema)`.
@@ -8,18 +10,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const SCHEMA_CONSUMER_CALL =
 	/^(?:(?:safe)?(?:parse|decode|encode)(?:Async)?|assert|flatten|getDefaults?|getFallbacks?|is|spa|summarize|\w+Error|\w*JSONSchema)$/iu;
 const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
-
-/**
- * Finds the identifier that a chain of calls and member accesses starts from.
- */
-function getChainRoot(call: ESTree.CallExpression): ESTree.Node {
-	let root: ESTree.Node = call;
-	while (root.type === 'CallExpression' || root.type === 'MemberExpression') {
-		root = root.type === 'CallExpression' ? root.callee : root.object;
-	}
-
-	return root;
-}
 
 function isSchemaConsumerCall({ callee }: ESTree.CallExpression): boolean {
 	const name = callee.type === 'MemberExpression' ? callee.property : callee;
