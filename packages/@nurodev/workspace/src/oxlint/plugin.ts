@@ -15,6 +15,7 @@ import { requireExportJsdoc } from '#/oxlint/rules/require-export-jsdoc.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
+import { noUnwrap } from '#/oxlint/rules/result/no-unwrap.ts';
 import { preferMatch } from '#/oxlint/rules/result/prefer-match.ts';
 import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
@@ -47,6 +48,7 @@ export default definePlugin({
 		'require-todo-owner': requireTodoOwner,
 		'result/no-throw': noThrow,
 		'result/no-try-catch': noTryCatch,
+		'result/no-unwrap': noUnwrap,
 		'result/prefer-match': preferMatch,
 		'schema/no-throwing-parse': noThrowingParse,
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
