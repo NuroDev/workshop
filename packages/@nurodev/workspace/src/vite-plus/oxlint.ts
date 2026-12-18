@@ -207,6 +207,7 @@ export const oxlint = {
 		'nurodev/schema/prefer-inferred-schema-type': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',
 		'nurodev/schema/require-schemas-folder': 'error',
+		'nurodev/test/prefer-named-test-cases': 'error',
 		'nurodev/typescript/no-interface-prefix': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
