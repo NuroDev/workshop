@@ -1,56 +1,27 @@
 import { defineRule } from 'vite-plus/lint/plugins';
-import type { ESTree } from 'vite-plus/lint/plugins';
 
-const TOOL_KEYS = new Set(['fmt', 'lint']);
+import { findConfigObject, findProperty } from '#/oxlint/utils/vite-config.ts';
 
-/**
- * Finds the object a config file passes to `defineConfig`, directly or as the body of an
- * arrow function.
- */
-function findConfigObject(program: ESTree.Program): ESTree.ObjectExpression | null {
-	const exported = program.body.find(
-		(statement) => statement.type === 'ExportDefaultDeclaration',
-	);
-	if (
-		exported?.type !== 'ExportDefaultDeclaration' ||
-		exported.declaration.type !== 'CallExpression'
-	) {
-		return null;
-	}
-
-	const [config] = exported.declaration.arguments;
-	if (config?.type === 'ArrowFunctionExpression') {
-		return config.body.type === 'ObjectExpression' ? config.body : null;
-	}
-
-	return config?.type === 'ObjectExpression' ? config : null;
-}
+const TOOL_KEYS = ['fmt', 'lint'];
 
 export const noWorkspaceToolConfig = defineRule({
 	create: (context) => ({
 		Program: (node): void => {
-			for (const property of findConfigObject(node)?.properties ?? []) {
-				if (
-					property.type !== 'Property' ||
-					property.computed ||
-					property.method
-				) {
-					continue;
-				}
+			const config = findConfigObject(node);
+			if (config === null) {
+				return;
+			}
 
-				const { key } = property;
-				const name =
-					key.type === 'Identifier'
-						? key.name
-						: key.type === 'Literal' && key.value;
-				if (typeof name !== 'string' || !TOOL_KEYS.has(name)) {
+			for (const key of TOOL_KEYS) {
+				const property = findProperty(config, key);
+				if (property === null) {
 					continue;
 				}
 
 				context.report({
-					data: { key: name },
+					data: { key },
 					messageId: 'noWorkspaceToolConfig',
-					node: key,
+					node: property.key,
 				});
 			}
 		},
