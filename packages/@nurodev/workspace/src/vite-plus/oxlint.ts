@@ -185,6 +185,7 @@ export const oxlint = {
 		// A dialog or search field focuses its first input on purpose.
 		'jsx-a11y/no-autofocus': 'off',
 		'node/no-path-concat': 'error',
+		'nurodev/avoid-returning-undefined': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
