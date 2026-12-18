@@ -188,6 +188,7 @@ export const oxlint = {
 		'nurodev/oxlint/require-rule-off-reason': 'error',
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/result/no-throw': 'error',
+		'nurodev/result/no-try-catch': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
 		'react/no-array-index-key': 'error',
