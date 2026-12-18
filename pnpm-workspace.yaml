@@ -58,7 +58,7 @@ catalogs:
         msw: ^3.0.11
         tailwindcss: ^4.3.5
         # Must match the version Vite+ pins, so lint and typecheck run the same compiler
-        tsrs: 7.1.0-rc.5
+        tsrs: 7.1.0
         vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
         vite-plus: 1.11.1
         vitest: 5.1.2
