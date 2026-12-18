@@ -10,13 +10,13 @@ ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 			name: 'a next-line disable with no reason',
 		},
 		{
-			code: 'console.log(1); // oxlint-disable-line no-console',
+			code: /* javascript */ `console.log(1); // oxlint-disable-line no-console`,
 			errors: 1,
 			filename: 'log.ts',
 			name: 'a same-line disable with no reason',
 		},
 		{
-			code: '/* oxlint-disable no-console */\nconsole.log(1);',
+			code: /* javascript */ `/* oxlint-disable no-console */\nconsole.log(1);`,
 			errors: 1,
 			filename: 'log.ts',
 			name: 'a file-wide disable with no reason',
@@ -40,7 +40,7 @@ ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 			name: 'a disable that gives a reason and names no rule',
 		},
 		{
-			code: '/* oxlint-disable */\nconsole.log(1);',
+			code: /* javascript */ `/* oxlint-disable */\nconsole.log(1);`,
 			errors: [{ column: 2, endColumn: 18, messageId: 'requireRuleName' }],
 			filename: 'log.ts',
 			name: 'a file-wide disable that names no rule, reported inside the comment so that it cannot hide the report',
@@ -53,7 +53,7 @@ ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 			name: 'a next-line disable with a reason',
 		},
 		{
-			code: '/* oxlint-disable no-console -- This is the logger. */\nconsole.log(1);',
+			code: /* javascript */ `/* oxlint-disable no-console -- This is the logger. */\nconsole.log(1);`,
 			filename: 'log.ts',
 			name: 'a file-wide disable with a reason',
 		},
@@ -73,7 +73,7 @@ ruleTester.run('oxlint/require-disable-reason', requireDisableReason, {
 			name: 'comments that are not disable directives',
 		},
 		{
-			code: 'console.log(1);',
+			code: /* javascript */ `console.log(1);`,
 			filename: 'log.ts',
 			name: 'a file with no comments',
 		},
