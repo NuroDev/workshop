@@ -40,6 +40,7 @@ export const oxlint = {
 			files: ['*/**/vite.config.ts'],
 			rules: {
 				'nurodev/vite-plus/no-workspace-tool-config': 'error',
+				'nurodev/vite-plus/require-workspace-tasks': 'error',
 			},
 		},
 		{
