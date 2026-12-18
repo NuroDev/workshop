@@ -52,6 +52,8 @@ export const oxlint = {
 				'nurodev/result/no-throw': 'off',
 				// A test of a schema asserts on what `parse` returns, and that it throws.
 				'nurodev/schema/no-throwing-parse': 'off',
+				// A test builds a small schema to feed the code that it tests.
+				'nurodev/schema/require-schemas-folder': 'off',
 				// Tests narrow Result unions with `if` before asserting on the variant.
 				'vitest/no-conditional-expect': 'off',
 				'vitest/no-identical-title': 'error',
@@ -197,6 +199,7 @@ export const oxlint = {
 		'nurodev/result/no-try-catch': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',
+		'nurodev/schema/require-schemas-folder': 'error',
 		'nurodev/typescript/no-interface-prefix': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
