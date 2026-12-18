@@ -2,7 +2,7 @@
 
 This repository enforces a convention with a check, not with a paragraph. A check fails in front of the person or agent who broke the convention, at the moment they broke it. A paragraph depends on someone reading it first.
 
-`pnpm check` runs the formatter, the linter, and the typecheck. `pnpm test:coverage` holds each covered workspace to its threshold. The commit message check runs in a Git hook and in CI.
+`pnpm check` runs the formatter, the linter, and the typecheck. `pnpm test:coverage` holds the combined coverage of every workspace to the threshold. The commit message check runs in a Git hook and in CI.
 
 ## Where each check lives
 
@@ -12,7 +12,7 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 | Shape of code inside one file                       | Lint rule, built-in or from a preset | [`oxlint.ts`](../packages/@nurodev/workspace/src/vite-plus/oxlint.ts)     |
 | Types                                               | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
 | Subject of a commit message or a pull request title | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
-| Test coverage of a workspace                        | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
+| Test coverage of all workspaces combined            | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
 
