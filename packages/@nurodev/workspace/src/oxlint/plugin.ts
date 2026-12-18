@@ -17,6 +17,7 @@ import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
 import { preferMatch } from '#/oxlint/rules/result/prefer-match.ts';
 import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
+import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
@@ -47,6 +48,7 @@ export default definePlugin({
 		'result/no-try-catch': noTryCatch,
 		'result/prefer-match': preferMatch,
 		'schema/no-throwing-parse': noThrowingParse,
+		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
 		'schema/require-schema-suffix': requireSchemaSuffix,
 		'schema/require-schemas-folder': requireSchemasFolder,
 		'typescript/no-interface-prefix': noInterfacePrefix,
