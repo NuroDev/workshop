@@ -12,6 +12,9 @@ const DEPENDENCY_FIELDS = [
 ];
 const SECRET_BINDING = /^\s*(?<name>\w+): bindings\.secret\(/gmu;
 const SHARED_VERSION = /^(?:catalog|workspace):/u;
+const VALUE_IMPORT =
+	/^(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?'(?<specifier>[^']+)'/gmsu;
+const ZOD = /^zod(?:\/|$)/u;
 
 async function find(pattern: string): Promise<Array<string>> {
 	const paths = await Array.fromAsync(
@@ -62,6 +65,32 @@ const workersPaths = await find('workers/*/vite.config.ts');
 const workers = workersPaths.map((path) => ({
 	folder: path.replace(/vite\.config\.ts$/u, ''),
 }));
+
+/**
+ * Collects every module that a source file loads at runtime, directly or through the
+ * files of its own package that it imports.
+ */
+async function collectLoaded(
+	folder: string,
+	file: string,
+	seen: Set<string>,
+): Promise<void> {
+	if (seen.has(file)) return;
+	seen.add(file);
+
+	const source = await read(file);
+	await Promise.all(
+		source.matchAll(VALUE_IMPORT).map(async (match) => {
+			const specifier = match.groups?.specifier ?? '';
+			if (!specifier.startsWith('#/')) {
+				seen.add(specifier);
+				return;
+			}
+
+			await collectLoaded(folder, `${folder}src/${specifier.slice(2)}`, seen);
+		}),
+	);
+}
 
 describe('every package.json', () => {
 	it.for(manifests)(
@@ -118,6 +147,26 @@ describe('every package.json', () => {
 				);
 
 			expect(missing).toEqual([]);
+		},
+	);
+
+	it.for(manifests)(
+		'$path keeps zod out of the client that it exports',
+		async ({ path }, { expect }) => {
+			const exported = await readEntries(path, ['exports']);
+
+			const client = exported.find(([name]) => name === './client')?.[1];
+			if (typeof client !== 'string') return;
+
+			const folder = path.replace(/package\.json$/u, '');
+			const loaded = new Set<string>();
+			await collectLoaded(
+				folder,
+				`${folder}${client.replace(/^\.\//u, '')}`,
+				loaded,
+			);
+
+			expect([...loaded].filter((module) => ZOD.test(module))).toEqual([]);
 		},
 	);
 });
