@@ -20,6 +20,7 @@ import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
+import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/vite-plus/require-workspace-tasks.ts';
@@ -51,6 +52,7 @@ export default definePlugin({
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
 		'schema/require-schema-suffix': requireSchemaSuffix,
 		'schema/require-schemas-folder': requireSchemasFolder,
+		'test/prefer-named-test-cases': preferNamedTestCases,
 		'typescript/no-interface-prefix': noInterfacePrefix,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
 		'vite-plus/require-workspace-tasks': requireWorkspaceTasks,
