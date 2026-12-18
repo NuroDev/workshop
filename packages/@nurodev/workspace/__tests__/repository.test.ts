@@ -61,6 +61,11 @@ function listTargets(value: unknown): Array<string> {
 const manifestPaths = await find('{packages,workers}/**/package.json');
 const manifests = ['package.json', ...manifestPaths].map((path) => ({ path }));
 
+const workspacePaths = await find('{packages,workers}/**/vite.config.ts');
+const workspaces = workspacePaths.map((path) => ({
+	folder: path.replace(/vite\.config\.ts$/u, ''),
+}));
+
 const workersPaths = await find('workers/*/vite.config.ts');
 const workers = workersPaths.map((path) => ({
 	folder: path.replace(/vite\.config\.ts$/u, ''),
@@ -203,6 +208,12 @@ describe('the catalogs', () => {
 			.map(({ name, version }) => `${name}: ${version}`);
 
 		expect([...mismatched]).toEqual([]);
+	});
+});
+
+describe('every workspace', () => {
+	it.for(workspaces)('$folder has tests', async ({ folder }, { expect }) => {
+		expect(await find(`${folder}__tests__/**/*.test.ts`)).not.toEqual([]);
 	});
 });
 
