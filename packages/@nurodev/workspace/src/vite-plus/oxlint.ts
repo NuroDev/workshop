@@ -167,7 +167,7 @@ export const oxlint = {
 		'import/no-mutable-exports': 'error',
 		// Named exports are the house style.
 		'import/no-named-export': 'off',
-		'import/no-unassigned-import': 'off',
+		'import/no-unassigned-import': 'error',
 		// It cannot see a label that a composed component provides.
 		'jsx-a11y/control-has-associated-label': 'off',
 		// A dialog or search field focuses its first input on purpose.
