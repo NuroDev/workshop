@@ -152,6 +152,8 @@ export function preview(options: TaskOptions = {}): Task {
 /**
  * Runs the workspace's tests with `vp test`, once unless `watch` is set.
  *
+ * A single run is cached, so a passing suite replays until its inputs change.
+ *
  * @param options Coverage, watch mode and extra dependencies
  * @returns The task definition
  */
@@ -161,10 +163,7 @@ export function test(options: TestTaskOptions = {}): Task {
 		...(options.coverage ? ['--coverage'] : []),
 	].join(' ');
 
-	const task: Task = {
-		cache: false,
-		command,
-	};
+	const task: Task = options.watch ? { cache: false, command } : { command };
 	if (options.dependsOn) {
 		task.dependsOn = options.dependsOn;
 	}
