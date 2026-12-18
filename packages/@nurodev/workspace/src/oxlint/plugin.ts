@@ -12,6 +12,7 @@ import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
 import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
+import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
 
 export default definePlugin({
@@ -31,6 +32,7 @@ export default definePlugin({
 		'result/no-try-catch': noTryCatch,
 		'schema/no-throwing-parse': noThrowingParse,
 		'schema/require-schema-suffix': requireSchemaSuffix,
+		'typescript/no-interface-prefix': noInterfacePrefix,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
 	},
 });
