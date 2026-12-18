@@ -92,9 +92,14 @@ describe('task.test', () => {
 	it.for([
 		{ command: 'vp test run', options: {} },
 		{ command: 'vp test run --coverage', options: { coverage: true } },
+	])('$options runs $command cached', ({ command, options }, { expect }) => {
+		expect(task.test(options)).toEqual({ command });
+	});
+
+	it.for([
 		{ command: 'vp test', options: { watch: true } },
 		{ command: 'vp test --coverage', options: { coverage: true, watch: true } },
-	])('$options runs $command', ({ command, options }, { expect }) => {
+	])('$options runs $command uncached', ({ command, options }, { expect }) => {
 		expect(task.test(options)).toEqual({
 			cache: false,
 			command,
