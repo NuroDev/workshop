@@ -48,6 +48,8 @@ export const oxlint = {
 				'eslint/max-nested-callbacks': 'off',
 				// A test fails by throwing, and a mock throws to stand in for a failure.
 				'nurodev/result/no-throw': 'off',
+				// A test of a schema asserts on what `parse` returns, and that it throws.
+				'nurodev/schema/no-throwing-parse': 'off',
 				// Tests narrow Result unions with `if` before asserting on the variant.
 				'vitest/no-conditional-expect': 'off',
 				'vitest/no-identical-title': 'error',
@@ -189,6 +191,7 @@ export const oxlint = {
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/result/no-throw': 'error',
 		'nurodev/result/no-try-catch': 'error',
+		'nurodev/schema/no-throwing-parse': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
