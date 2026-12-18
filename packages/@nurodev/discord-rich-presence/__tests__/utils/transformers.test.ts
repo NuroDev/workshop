@@ -95,8 +95,8 @@ describe('transformPresenceUpdate', () => {
 					state: 'Artist',
 					sync_id: 'trackid',
 					timestamps: {
-						end: 2000,
-						start: 1000,
+						end: 2_000,
+						start: 1_000,
 					},
 					type: ActivityType.Listening,
 				},
@@ -113,8 +113,8 @@ describe('transformPresenceUpdate', () => {
 			song: 'Song',
 			trackId: 'trackid',
 		});
-		expect(result.spotify?.timestamps.start).toBe(new Date(1000).toISOString());
-		expect(result.spotify?.timestamps.end).toBe(new Date(2000).toISOString());
+		expect(result.spotify?.timestamps.start).toBe(new Date(1_000).toISOString());
+		expect(result.spotify?.timestamps.end).toBe(new Date(2_000).toISOString());
 	});
 
 	it('extracts custom status emoji', async ({ expect }) => {
@@ -180,7 +180,7 @@ describe('transformPresenceUpdate', () => {
 					id: 'game-1',
 					name: 'Game',
 					timestamps: {
-						start: 1000,
+						start: 1_000,
 					},
 					type: ActivityType.Playing,
 				},

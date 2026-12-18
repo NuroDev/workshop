@@ -26,7 +26,7 @@ class ServerSocket extends EventTarget {
 	}
 
 	close(): void {
-		this.dispatchEvent(new CloseEvent('close', { code: 1000 }));
+		this.dispatchEvent(new CloseEvent('close', { code: 1_000 }));
 	}
 
 	open(): void {

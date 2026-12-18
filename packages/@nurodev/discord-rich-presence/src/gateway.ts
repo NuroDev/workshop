@@ -163,7 +163,7 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 	private async _restoreSession(session: Session): Promise<void> {
 		const idleTime = Date.now() - session.lastActiveAt;
-		const idle = `${Math.round(idleTime / 1000)}s`;
+		const idle = `${Math.round(idleTime / 1_000)}s`;
 
 		if (idleTime >= MAX_SESSION_IDLE_TIME) {
 			log.info('Session is too old. Creating a new session', { idle });

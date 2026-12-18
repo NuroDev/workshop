@@ -73,7 +73,7 @@ describe('getImageMetadata', () => {
 	it('parses WebP VP8L dimensions', async ({ expect }) => {
 		server.use(
 			http.get(URL_PATTERN, () =>
-				HttpResponse.arrayBuffer(createWebpVP8LFixture(1024, 768)),
+				HttpResponse.arrayBuffer(createWebpVP8LFixture(1_024, 768)),
 			),
 		);
 
@@ -81,7 +81,7 @@ describe('getImageMetadata', () => {
 		expect(result).toEqual({
 			height: 768,
 			mimeType: 'image/webp',
-			width: 1024,
+			width: 1_024,
 		});
 	});
 
@@ -111,14 +111,14 @@ describe('getImageMetadata', () => {
 		view.setUint32(0, 0x52494646);
 		view.setUint32(8, 0x57454250);
 		view.setUint32(12, 0x56503820);
-		view.setUint32(23, ((768 - 1) << 14) | (1024 - 1));
+		view.setUint32(23, ((768 - 1) << 14) | (1_024 - 1));
 		server.use(http.get(URL_PATTERN, () => HttpResponse.arrayBuffer(buffer)));
 
 		const result = await getImageMetadata('https://example.com/image.webp');
 		expect(result).toEqual({
 			height: 768,
 			mimeType: 'image/webp',
-			width: 1024,
+			width: 1_024,
 		});
 	});
 

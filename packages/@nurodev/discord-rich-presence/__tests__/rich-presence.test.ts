@@ -97,7 +97,7 @@ function createGateway(): Gateway {
 
 		close(): void {
 			this.readyState = WebSocket.CLOSED;
-			this.dispatchEvent(new CloseEvent('close', { code: 1000 }));
+			this.dispatchEvent(new CloseEvent('close', { code: 1_000 }));
 		}
 	}
 
@@ -565,7 +565,7 @@ describe('DiscordGateway', () => {
 		const stub = await startRichPresence(gateway);
 		await sendFrame(stub, gateway, createReady(3));
 
-		await closeGateway(stub, gateway, 1006);
+		await closeGateway(stub, gateway, 1_006);
 		await runDurableObjectAlarm(stub);
 		await sendFrame(stub, gateway, createHello());
 
@@ -606,9 +606,9 @@ describe('DiscordGateway', () => {
 				stub: DurableObjectStub<TestRichPresence>,
 				gateway: Gateway,
 			): Promise<void> => {
-				await closeGateway(stub, gateway, 1006);
+				await closeGateway(stub, gateway, 1_006);
 				await runDurableObjectAlarm(stub);
-				await closeGateway(stub, gateway, 1006);
+				await closeGateway(stub, gateway, 1_006);
 			},
 			name: 'the resume URL does not answer',
 		},
@@ -1129,7 +1129,7 @@ describe('DiscordRichPresence', () => {
 			return { code, reason };
 		});
 
-		expect(closed).toEqual({ code: 1011, reason: 'Internal error' });
+		expect(closed).toEqual({ code: 1_011, reason: 'Internal error' });
 		expect(errorLog).toHaveBeenCalledTimes(1);
 	});
 
@@ -1166,8 +1166,8 @@ describe('DiscordRichPresence', () => {
 			client.socket.addEventListener('close', resolve);
 		});
 
-		client.socket.close(1000, 'done');
+		client.socket.close(1_000, 'done');
 
-		await expect(closed).resolves.toMatchObject({ code: 1000 });
+		await expect(closed).resolves.toMatchObject({ code: 1_000 });
 	});
 });

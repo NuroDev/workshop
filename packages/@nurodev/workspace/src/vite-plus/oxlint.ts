@@ -254,7 +254,16 @@ export const oxlint = {
 		'unicorn/no-nested-ternary': 'error',
 		'unicorn/no-single-promise-in-promise-methods': 'error',
 		'unicorn/no-unnecessary-await': 'error',
-		'unicorn/numeric-separators-style': 'off',
+		// Groups every decimal of four digits or more, and leaves hex, binary and octal as written.
+		'unicorn/numeric-separators-style': [
+			'error',
+			{
+				binary: { onlyIfContainsSeparator: true },
+				hexadecimal: { onlyIfContainsSeparator: true },
+				number: { groupLength: 3, minimumDigits: 4 },
+				octal: { onlyIfContainsSeparator: true },
+			},
+		],
 		'unicorn/prefer-node-protocol': 'error',
 		// Only really used for scripts now, which most runtimes now support.
 		'unicorn/prefer-top-level-await': 'off',
