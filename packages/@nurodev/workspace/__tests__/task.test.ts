@@ -212,10 +212,10 @@ describe('task.workspace', () => {
 		});
 	});
 
-	it('tests like a single workspace does', ({ expect }) => {
-		expect(task.workspace.test({ coverage: true })).toEqual(
-			task.test({ coverage: true }),
-		);
+	it('builds every Worker before it tests', ({ expect }) => {
+		expect(task.workspace.test({ coverage: true })).toEqual({
+			command: "vp run --filter './workers/*' task:build && vp test run --coverage",
+		});
 	});
 
 	it('passes dependencies through', ({ expect }) => {
