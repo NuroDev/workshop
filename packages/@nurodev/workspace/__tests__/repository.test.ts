@@ -139,6 +139,20 @@ describe('every package.json', () => {
 	);
 
 	it.for(manifests)(
+		'$path has a `README.md` when it is published',
+		async ({ path }, { expect }) => {
+			const manifest = await readEntries(path);
+			const isPublished = manifest.some(
+				([name, value]) => name === 'private' && value === false,
+			);
+			if (!isPublished) return;
+
+			const readme = path.replace(/package\.json$/u, 'README.md');
+			expect(await find(readme)).toEqual([readme]);
+		},
+	);
+
+	it.for(manifests)(
 		'$path ships every file that its published exports point at',
 		async ({ path }, { expect }) => {
 			const files = await readEntries(path, ['files']);
