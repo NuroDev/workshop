@@ -23,6 +23,7 @@ import { noNestedStep } from '#/oxlint/rules/cloudflare/workflows/no-nested-step
 import { noOuterStateInStep } from '#/oxlint/rules/cloudflare/workflows/no-outer-state-in-step.ts';
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
 import { requireAwaitStep } from '#/oxlint/rules/cloudflare/workflows/require-await-step.ts';
+import { preferDotNotationQueries } from '#/oxlint/rules/drizzle/prefer-dot-notation-queries.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/drizzle/require-snake-case-table.ts';
 import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.ts';
 import { preferTestClient } from '#/oxlint/rules/hono/prefer-test-client.ts';
@@ -83,6 +84,7 @@ export default definePlugin({
 		'cloudflare/workflows/no-outer-state-in-step': noOuterStateInStep,
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
 		'cloudflare/workflows/require-await-step': requireAwaitStep,
+		'drizzle/prefer-dot-notation-queries': preferDotNotationQueries,
 		'drizzle/require-snake-case-table': requireSnakeCaseTable,
 		'hono/prefer-chained-routes': preferChainedRoutes,
 		'hono/prefer-test-client': preferTestClient,
