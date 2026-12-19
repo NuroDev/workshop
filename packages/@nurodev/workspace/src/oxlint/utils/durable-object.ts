@@ -164,3 +164,18 @@ export function isMaybeDurableObject(node: ESTree.Class): boolean {
 
 	return superClass.type !== 'Identifier' || superClass.name !== 'WorkerEntrypoint';
 }
+
+/**
+ * Tells whether a call accepts a hibernatable WebSocket, such as
+ * `this.ctx.acceptWebSocket(server)`.
+ *
+ * @param call Call to check
+ * @returns Whether the call invokes a method named `acceptWebSocket`
+ */
+export function isAcceptWebSocket({ callee }: ESTree.CallExpression): boolean {
+	return (
+		callee.type === 'MemberExpression' &&
+		callee.property.type === 'Identifier' &&
+		callee.property.name === 'acceptWebSocket'
+	);
+}
