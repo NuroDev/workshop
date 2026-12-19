@@ -1,40 +1,92 @@
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
-import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('oxlint/require-rule-off-reason', requireRuleOffReason, {
 	invalid: [
 		{
-			code: /* javascript */ `const config = { rules: { 'no-console': 'off' } };`,
-			errors: [{ messageId: 'requireRuleOffReason' }],
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						'no-console': 'off',
+					},
+				};
+			`,
+			errors: [
+				{
+					messageId: 'requireRuleOffReason',
+				},
+			],
 			filename: 'oxlint.ts',
 			name: 'a rule turned off with no comment',
 		},
 		{
-			code: /* javascript */ `const config = { rules: { 'max-params': ['off', { max: 3 }] } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						'max-params': [
+							'off',
+							{
+								max: 3,
+							},
+						],
+					},
+				};
+			`,
 			errors: 1,
 			filename: 'oxlint.ts',
 			name: 'a rule turned off with options',
 		},
 		{
-			code: /* javascript */ `const config = { rules: { 'no-console': 'off', // Workers log to the console.\n } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						'no-console': 'off', // Workers log to the console.
+					},
+				};
+			`,
 			errors: 1,
 			filename: 'oxlint.ts',
 			name: 'a comment that trails the rule',
 		},
 		{
-			code: /* javascript */ `const config = { rules: {\n// Workers log to the console.\n'no-console': 'off',\n'no-var': 'off' } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						// Workers log to the console.
+						'no-console': 'off',
+						'no-var': 'off',
+					},
+				};
+			`,
 			errors: 1,
 			filename: 'oxlint.ts',
 			name: 'a rule that follows an explained one',
 		},
 		{
-			code: /* javascript */ `const config = { overrides: [{ files: ['**/*.test.ts'], rules: { curly: 'off' } }] };`,
+			code: dedent /* javascript */ `
+				const config = {
+					overrides: [
+						{
+							files: ['**/*.test.ts'],
+							rules: {
+								curly: 'off',
+							},
+						},
+					],
+				};
+			`,
 			errors: 1,
 			filename: 'oxlint.ts',
 			name: 'a rule turned off in an override',
 		},
 		{
-			code: /* javascript */ `const config = { 'rules': { curly: 'off' } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					'rules': {
+						curly: 'off',
+					},
+				};
+			`,
 			errors: 1,
 			filename: 'oxlint.ts',
 			name: 'a rule turned off under a quoted `rules` key',
@@ -42,32 +94,81 @@ ruleTester.run('oxlint/require-rule-off-reason', requireRuleOffReason, {
 	],
 	valid: [
 		{
-			code: /* javascript */ `const config = { rules: {\n// Workers log to the console.\n'no-console': 'off' } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						// Workers log to the console.
+						'no-console': 'off',
+					},
+				};
+			`,
 			filename: 'oxlint.ts',
 			name: 'a line comment above the rule',
 		},
 		{
-			code: /* javascript */ `const config = { rules: { /* Workers log to the console. */ 'max-params': ['off'] } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						/* Workers log to the console. */ 'max-params': ['off'],
+					},
+				};
+			`,
 			filename: 'oxlint.ts',
 			name: 'a block comment before the rule',
 		},
 		{
-			code: /* javascript */ `const config = { rules: { 'no-console': 'error', 'no-var': ['warn'], 'max-params': [], curly: level } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: {
+						'no-console': 'error',
+						'no-var': ['warn'],
+						'max-params': [],
+						curly: level,
+					},
+				};
+			`,
 			filename: 'oxlint.ts',
 			name: 'rules that are on',
 		},
 		{
-			code: /* javascript */ `const input = { autocomplete: 'off' }; const options = { rules: 'off' };`,
+			code: dedent /* javascript */ `
+				const input = {
+					autocomplete: 'off',
+				};
+				const options = {
+					rules: 'off',
+				};
+			`,
 			filename: 'form.ts',
 			name: 'an `off` that is not a rule severity',
 		},
 		{
-			code: /* javascript */ `const config = { rules: [{ curly: 'off' }], [rules]: { curly: 'off' }, other: { curly: 'off' } };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: [
+						{
+							curly: 'off',
+						},
+					],
+					[rules]: {
+						curly: 'off',
+					},
+					other: {
+						curly: 'off',
+					},
+				};
+			`,
 			filename: 'oxlint.ts',
 			name: 'an object that is not the value of a `rules` key',
 		},
 		{
-			code: /* javascript */ `const config = { rules: merge({ curly: 'off' }) };`,
+			code: dedent /* javascript */ `
+				const config = {
+					rules: merge({
+						curly: 'off',
+					}),
+				};
+			`,
 			filename: 'oxlint.ts',
 			name: 'a `rules` key whose value only contains the object',
 		},

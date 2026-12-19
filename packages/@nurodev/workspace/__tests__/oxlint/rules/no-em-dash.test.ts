@@ -1,24 +1,33 @@
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
-import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const EM_DASH = '\u2014';
 
 ruleTester.run('no-em-dash', noEmDash, {
 	invalid: [
 		{
-			code: `// Fast ${EM_DASH} and correct.\nconst a = 1;`,
+			code: dedent /* javascript */ `
+				// Fast ${EM_DASH} and correct.
+				const a = 1;
+			`,
 			errors: [{ column: 8, endColumn: 9, line: 1, messageId: 'noEmDash' }],
 			filename: 'prose.ts',
 			name: 'a comment',
 		},
 		{
-			code: /* javascript */ `const a = 'fast ${EM_DASH} and correct';`,
+			code: dedent /* javascript */ `
+				const a = 'fast ${EM_DASH} and correct';
+			`,
 			errors: 1,
 			filename: 'prose.ts',
 			name: 'a string',
 		},
 		{
-			code: /* javascript */ `const a = \`one ${EM_DASH} two\`;\n/** Three ${EM_DASH} four. */\nconst b = 2;`,
+			code: dedent /* javascript */ `
+				const a = \`one ${EM_DASH} two\`;
+				/** Three ${EM_DASH} four. */
+				const b = 2;
+			`,
 			errors: [
 				{ line: 1, messageId: 'noEmDash' },
 				{ line: 2, messageId: 'noEmDash' },
@@ -29,12 +38,17 @@ ruleTester.run('no-em-dash', noEmDash, {
 	],
 	valid: [
 		{
-			code: "// Fast, and correct - mostly.\nconst a = 'one – two';",
+			code: dedent /* javascript */ `
+				// Fast, and correct - mostly.
+				const a = 'one – two';
+			`,
 			filename: 'prose.ts',
 			name: 'a hyphen and an en dash',
 		},
 		{
-			code: /* javascript */ `const EM_DASH = /\\u2014/u;`,
+			code: dedent /* javascript */ `
+				const EM_DASH = /\\u2014/u;
+			`,
 			filename: 'prose.ts',
 			name: 'an escape sequence for an em dash',
 		},
