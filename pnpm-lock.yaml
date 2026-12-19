@@ -65,6 +65,9 @@ catalogs:
     discord-api-types:
       specifier: 0.38.64
       version: 0.38.64
+    gunshi:
+      specifier: ^0.37.3
+      version: 0.37.3
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -186,6 +189,12 @@ importers:
       '@total-typescript/ts-reset':
         specifier: catalog:tools
         version: 0.6.1
+      better-result:
+        specifier: catalog:utils
+        version: 3.0.1
+      gunshi:
+        specifier: catalog:utils
+        version: 0.37.3
     devDependencies:
       '@types/node':
         specifier: catalog:tools
@@ -1982,6 +1991,10 @@ packages:
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
     engines: {node: '>= 0.4'}
+
+  gunshi@0.37.3:
+    resolution: {integrity: sha512-uwm23bguqDcleEetknuQnF5okLcgmQPM3iv4aWVHTPDbiSs9shh02F079NCY0mWkrIRjHqNhgmzW6k0FCXhy1g==}
+    engines: {node: '>= 22'}
 
   has-symbols@1.1.0:
     resolution: {integrity: sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==}
@@ -4301,6 +4314,8 @@ snapshots:
       es-object-atoms: 1.1.2
 
   gopd@1.2.0: {}
+
+  gunshi@0.37.3: {}
 
   has-symbols@1.1.0: {}
 

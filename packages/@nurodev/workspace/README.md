@@ -88,6 +88,22 @@ export default defineConfig({
 
 The base config is strict, sets `noUncheckedIndexedAccess`, and does not emit. With `@total-typescript/ts-reset` loaded, `JSON.parse` returns `unknown`.
 
+### Clean
+
+The `nuclean` command deletes what each glob pattern matches, like `rimraf`, but in every pnpm workspace at once. Quote each pattern so the shell does not expand it. A pattern does not match inside `node_modules`.
+
+```json
+{
+	"scripts": {
+		"clean": "nuclean '{coverage,dist,node_modules}' '**/*.tsbuildinfo'"
+	}
+}
+```
+
+Beside a `pnpm-workspace.yaml`, it matches the patterns in every workspace. Beside only a `package.json`, it matches them in that package. Anywhere else, or without a pattern, it exits with an error.
+
+`--dry-run` prints the matched paths, one per line, and deletes nothing. `nuclean --help` lists the options.
+
 ### Lint rules
 
 The `nurodev` plugin's rules live in [`src/oxlint/rules`](./src/oxlint/rules), and [`src/oxlint/plugin.ts`](./src/oxlint/plugin.ts) lists them. They cover `better-result` usage, schema conventions, Durable Object pitfalls, Cloudflare config, disable comments, and test coverage. The `oxlint` preset turns them on, some only for the files they apply to.

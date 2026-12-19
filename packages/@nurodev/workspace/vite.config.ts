@@ -7,17 +7,24 @@ export default defineConfig({
 		clean: true,
 		dts: true,
 		entry: {
+			'bin/nuclean': 'src/bin/nuclean.ts',
 			index: 'src/index.ts',
 			'oxlint/plugin': 'src/oxlint/plugin.ts',
 			'vite-plus': 'src/vite-plus/index.ts',
 		},
 		exports: {
+			bin: {
+				nuclean: './src/bin/nuclean.ts',
+			},
 			customExports: (exports) => {
 				Object.assign(exports, {
 					'./tsconfig.json': './tsconfig.base.json',
 				});
 				return Object.fromEntries(
-					Object.entries(exports).toSorted(([a], [b]) => a.localeCompare(b)),
+					Object.entries(exports)
+						// A bin is a command, not an import.
+						.filter(([key]) => !key.startsWith('./bin/'))
+						.toSorted(([a], [b]) => a.localeCompare(b)),
 				);
 			},
 			devExports: true,
@@ -46,7 +53,6 @@ export default defineConfig({
 	test: {
 		coverage,
 		include: ['__tests__/**/*.test.ts'],
-		// The tests share no global state, so files can reuse a worker.
 		isolate: false,
 		name: '@nurodev/workspace',
 	},
