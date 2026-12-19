@@ -55,6 +55,7 @@ export default defineConfig({
 	test: {
 		coverage,
 		include: ['__tests__/**/*.test.ts'],
+		isolate: false,
 		name: '@nurodev/workers-utils',
 		setupFiles: ['__tests__/setup.ts'],
 	},

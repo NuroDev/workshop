@@ -37,6 +37,7 @@ export default defineConfig(({ mode }) => ({
 	test: {
 		coverage,
 		include: ['__tests__/**/*.test.ts'],
+		isolate: false,
 		name: '@workers/pds',
 	},
 }));
