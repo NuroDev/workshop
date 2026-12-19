@@ -11,6 +11,7 @@ import { noWebsocketClassState } from '#/oxlint/rules/cloudflare/durable-objects
 import { preferGetByName } from '#/oxlint/rules/cloudflare/durable-objects/prefer-get-by-name.ts';
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/durable-objects/prefer-hibernatable-websocket.ts';
 import { preferRpc } from '#/oxlint/rules/cloudflare/durable-objects/prefer-rpc.ts';
+import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/require-alarm-handler.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
@@ -56,6 +57,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/prefer-hibernatable-websocket':
 			preferHibernatableWebsocket,
 		'cloudflare/durable-objects/prefer-rpc': preferRpc,
+		'cloudflare/durable-objects/require-alarm-handler': requireAlarmHandler,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'no-em-dash': noEmDash,
