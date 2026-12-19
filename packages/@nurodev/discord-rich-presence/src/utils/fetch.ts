@@ -17,6 +17,7 @@ export async function fetchBody<T>(
 		try: async (): Promise<Result<T, unknown>> => {
 			const response = await fetch(url);
 			if (!response.ok) {
+				// oxlint-disable-next-line nurodev/result/prefer-tagged-errors -- TODO(@nurodev): Replace with a tagged HTTP error. Callers read this error as `unknown` today.
 				return Result.err(new Error(`HTTP ${response.status} from ${url}`));
 			}
 

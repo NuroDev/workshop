@@ -155,10 +155,12 @@ export class QueueController<
 
 		const outcome = await Result.tryPromise({
 			catch: (cause) => cause,
+			// oxlint-disable-next-line nurodev/result/prefer-tagged-errors -- TODO(@nurodev): Replace with a tagged validation error. The handler returns this error as `unknown` today.
 			try: async (): Promise<Result<void, Error>> => {
 				const validation = await schema?.['~standard'].validate(payload);
 				if (validation?.issues) {
 					return Result.err(
+						// oxlint-disable-next-line nurodev/result/prefer-tagged-errors -- TODO(@nurodev): Replace with a tagged validation error, with the type above.
 						new Error(
 							`Invalid payload: ${validation.issues.map((issue) => issue.message).join(', ')}`,
 						),
