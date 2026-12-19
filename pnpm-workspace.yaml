@@ -77,10 +77,10 @@ overrides:
     vite@*: 'catalog:tools'
     vitest@*: 'catalog:tools'
 
-peerDependencyRules:
-    allowAny:
-        - vite
-
 permissions:
     '@cloudflare/oxlint-config':
         skills: false
+
+patchedDependencies:
+    # TODO(@nurodev): Remove when `@getcirrus/pds` uses an `@atcute/identity-resolver` that accepts `application/did+json`.
+    '@atcute/identity-resolver@1.2.3': patches/@atcute__identity-resolver@1.2.3.patch
