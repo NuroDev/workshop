@@ -46,9 +46,7 @@ export default defineConfig({
 			'task:test:watch': task.test({
 				watch: true,
 			}),
-			'task:typecheck': task.typecheck({
-				projects: ['tsconfig.json', '__tests__/tsconfig.json'],
-			}),
+			'task:typecheck': task.typecheck(),
 		},
 	},
 	test: {

@@ -116,11 +116,11 @@ describe('task.test', () => {
 });
 
 describe('task.typecheck', () => {
-	it('checks the default project without building workspace dependencies', ({
+	it('checks the source and test projects without building workspace dependencies', ({
 		expect,
 	}) => {
 		expect(task.typecheck()).toEqual({
-			command: 'tsrs -b tsconfig.json --noEmit --fast',
+			command: 'tsrs -b tsconfig.json __tests__/tsconfig.json --noEmit --fast',
 		});
 	});
 
@@ -131,12 +131,8 @@ describe('task.typecheck', () => {
 	});
 
 	it('checks each listed project', ({ expect }) => {
-		const definition = task.typecheck({
-			projects: ['tsconfig.json', '__tests__/tsconfig.json'],
-		});
-
-		expect(definition.command).toBe(
-			'tsrs -b tsconfig.json __tests__/tsconfig.json --noEmit --fast',
+		expect(task.typecheck({ projects: ['tsconfig.json'] }).command).toBe(
+			'tsrs -b tsconfig.json --noEmit --fast',
 		);
 	});
 });

@@ -40,7 +40,6 @@ export default defineConfig(({ mode }) => ({
 			}),
 			'task:typecheck': task.typecheck({
 				dependsOn: ['task:cf-typegen'],
-				projects: ['tsconfig.json', '__tests__/tsconfig.json'],
 			}),
 		},
 	},
