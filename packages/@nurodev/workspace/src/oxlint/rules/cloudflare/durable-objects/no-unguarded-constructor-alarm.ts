@@ -2,24 +2,7 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { findConstructor } from '#/oxlint/utils/class.ts';
-
-/**
- * Reads the method that a call invokes on the storage of a Durable Object, such as
- * `setAlarm` for `this.ctx.storage.setAlarm()`.
- */
-function getStorageMethod({ callee }: ESTree.CallExpression): string | null {
-	if (
-		callee.type !== 'MemberExpression' ||
-		callee.property.type !== 'Identifier' ||
-		callee.object.type !== 'MemberExpression' ||
-		callee.object.property.type !== 'Identifier' ||
-		callee.object.property.name !== 'storage'
-	) {
-		return null;
-	}
-
-	return callee.property.name;
-}
+import { getStorageMethod } from '#/oxlint/utils/durable-object.ts';
 
 export const noUnguardedConstructorAlarm = defineRule({
 	create: (context) => {
