@@ -52,6 +52,9 @@ export default defineConfig((ctx) => ({
 			logs: {
 				enabled: true,
 			},
+			traces: {
+				enabled: true,
+			},
 		},
 	},
 }));
