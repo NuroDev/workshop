@@ -119,21 +119,21 @@ export class QueueController<
 
 	handler<T extends string, S extends StandardSchemaV1>(
 		type: T,
-		schemaOrHandler: S | EmptyQueueHandler<E> | PayloadQueueHandler<E, unknown>,
-		maybeHandler?: SchemaQueueHandler<E, S> | EmptyQueueHandler<E>,
+		...args:
+			| [handler: EmptyQueueHandler<E>]
+			| [schema: S, handler: SchemaQueueHandler<E, S>]
 	): QueueController<
 		E,
 		H & Record<T, S extends StandardSchemaV1 ? StandardSchemaV1.InferOutput<S> : void>
 	> {
-		if (!('~standard' in schemaOrHandler)) {
-			this._handlers.set(type, schemaOrHandler);
+		if (args.length === 1) {
+			this._handlers.set(type, args[0]);
 			return this;
 		}
 
-		this._schemas.set(type, schemaOrHandler);
-		if (maybeHandler) {
-			this._handlers.set(type, maybeHandler);
-		}
+		const [schema, handler] = args;
+		this._schemas.set(type, schema);
+		this._handlers.set(type, handler);
 
 		return this;
 	}
