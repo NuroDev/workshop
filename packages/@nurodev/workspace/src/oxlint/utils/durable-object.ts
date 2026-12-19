@@ -66,17 +66,22 @@ function isSqlExec({ callee }: ESTree.CallExpression): boolean {
 	);
 }
 
-function getSqlAccess(
-	query: ESTree.Node | undefined,
+/**
+ * Reads the SQL that a call runs through `storage.sql.exec()`, when it is a literal.
+ *
+ * @param call Call to read
+ * @param source Source code of the file
+ * @returns The source text of the literal, quotes included, or `null`
+ */
+export function getSqlText(
+	call: ESTree.CallExpression,
 	source: SourceCode,
-): StorageAccess | null {
+): string | null {
+	const [query] = call.arguments;
+	if (!isSqlExec(call)) return null;
 	if (query?.type !== 'Literal' && query?.type !== 'TemplateLiteral') return null;
 
-	const text = source.getText(query);
-	if (READ_SQL.test(text)) return 'read';
-	if (WRITE_SQL.test(text)) return 'write';
-
-	return null;
+	return source.getText(query);
 }
 
 /**
@@ -88,12 +93,8 @@ function getSqlAccess(
  * @returns Whether the call runs a statement that changes the schema
  */
 export function isSchemaChange(call: ESTree.CallExpression, source: SourceCode): boolean {
-	const [query] = call.arguments;
-	return (
-		isSqlExec(call) &&
-		(query?.type === 'Literal' || query?.type === 'TemplateLiteral') &&
-		SCHEMA_SQL.test(source.getText(query))
-	);
+	const text = getSqlText(call, source);
+	return text !== null && SCHEMA_SQL.test(text);
 }
 
 /**
@@ -109,7 +110,9 @@ export function getStorageAccess(
 	call: ESTree.CallExpression,
 	source: SourceCode,
 ): StorageAccess | null {
-	if (isSqlExec(call)) return getSqlAccess(call.arguments[0], source);
+	const text = getSqlText(call, source);
+	if (text !== null && READ_SQL.test(text)) return 'read';
+	if (text !== null && WRITE_SQL.test(text)) return 'write';
 
 	const method = getStorageMethod(call);
 	if (method === null) return null;

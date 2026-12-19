@@ -6,6 +6,7 @@ import { noBlockConcurrencyOutsideConstructor } from '#/oxlint/rules/cloudflare/
 import { noInterval } from '#/oxlint/rules/cloudflare/durable-objects/no-interval.ts';
 import { noIoBetweenReadAndWrite } from '#/oxlint/rules/cloudflare/durable-objects/no-io-between-read-and-write.ts';
 import { noIoInBlockConcurrency } from '#/oxlint/rules/cloudflare/durable-objects/no-io-in-block-concurrency.ts';
+import { noPragmaUserVersion } from '#/oxlint/rules/cloudflare/durable-objects/no-pragma-user-version.ts';
 import { noSchemaOutsideConstructor } from '#/oxlint/rules/cloudflare/durable-objects/no-schema-outside-constructor.ts';
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
 import { noWebsocketClassState } from '#/oxlint/rules/cloudflare/durable-objects/no-websocket-class-state.ts';
@@ -51,6 +52,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/no-io-between-read-and-write':
 			noIoBetweenReadAndWrite,
 		'cloudflare/durable-objects/no-io-in-block-concurrency': noIoInBlockConcurrency,
+		'cloudflare/durable-objects/no-pragma-user-version': noPragmaUserVersion,
 		'cloudflare/durable-objects/no-schema-outside-constructor':
 			noSchemaOutsideConstructor,
 		'cloudflare/durable-objects/no-unguarded-constructor-alarm':
