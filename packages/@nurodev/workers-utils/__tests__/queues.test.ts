@@ -280,6 +280,43 @@ describe('QueueController#send', () => {
 });
 
 describe('QueueController#batch', () => {
+	it('sends an `undefined` payload for items of a type that has no payload', async ({
+		expect,
+	}) => {
+		const sendBatch = vi.spyOn(env.MY_QUEUE, 'sendBatch');
+
+		const app = new QueueController('MY_QUEUE').handler(
+			'pruneCache',
+			z.undefined(),
+			vi.fn(),
+		);
+
+		await app.batch.pruneCache([
+			{},
+			{
+				options: {
+					delaySeconds: 60,
+				},
+			},
+		]);
+
+		expect(sendBatch).toHaveBeenCalledWith([
+			{
+				body: {
+					payload: undefined,
+					type: 'pruneCache',
+				},
+			},
+			{
+				body: {
+					payload: undefined,
+					type: 'pruneCache',
+				},
+				delaySeconds: 60,
+			},
+		]);
+	});
+
 	it('maps each item to a message body & spreads its own options', async ({
 		expect,
 	}) => {
