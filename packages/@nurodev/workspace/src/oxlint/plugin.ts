@@ -15,6 +15,7 @@ import { preferGetByName } from '#/oxlint/rules/cloudflare/durable-objects/prefe
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/durable-objects/prefer-hibernatable-websocket.ts';
 import { preferRpc } from '#/oxlint/rules/cloudflare/durable-objects/prefer-rpc.ts';
 import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/require-alarm-handler.ts';
+import { noDestructuredContext } from '#/oxlint/rules/cloudflare/no-destructured-context.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
@@ -78,6 +79,7 @@ export default definePlugin({
 			preferHibernatableWebsocket,
 		'cloudflare/durable-objects/prefer-rpc': preferRpc,
 		'cloudflare/durable-objects/require-alarm-handler': requireAlarmHandler,
+		'cloudflare/no-destructured-context': noDestructuredContext,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
