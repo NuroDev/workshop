@@ -18,6 +18,7 @@ import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/r
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
+import { noNestedStep } from '#/oxlint/rules/cloudflare/workflows/no-nested-step.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
@@ -69,6 +70,7 @@ export default definePlugin({
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
+		'cloudflare/workflows/no-nested-step': noNestedStep,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,
