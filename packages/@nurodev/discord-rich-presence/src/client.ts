@@ -66,19 +66,20 @@ function parsePayload(data: unknown): RichPresencePayload | null {
  * The client does not reconnect. Create a new client when `onStatusChange` reports
  * `disconnected`.
  *
- * @example
- * 	import { createClient } from '@nurodev/discord-rich-presence/client';
+ * ```ts
+ * import { createClient } from '@nurodev/discord-rich-presence/client';
  *
- * 	const client = createClient({
- * 		onPresence: (presence) => {
- * 			console.info(presence?.status.message);
- * 		},
- * 		url: 'wss://example.com/presence',
- * 		userId: '123456789012345678',
- * 	});
+ * const client = createClient({
+ * 	onPresence: (presence) => {
+ * 		console.info(presence?.status.message);
+ * 	},
+ * 	url: 'wss://example.com/presence',
+ * 	userId: '123456789012345678',
+ * });
  *
- * 	// Later
- * 	client.close();
+ * // Later
+ * client.close();
+ * ```
  *
  * @param options The WebSocket URL, the user to subscribe to, and the callbacks
  * @returns The client

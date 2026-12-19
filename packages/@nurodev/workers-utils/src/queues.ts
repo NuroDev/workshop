@@ -64,31 +64,33 @@ type BatchMethods<H extends Record<string, unknown>> = {
  * handler throws, the payload fails validation, or no handler is registered for the
  * message type.
  *
- * @example
- * 	import { z } from 'zod';
+ * ```ts
+ * import { z } from 'zod';
  *
- * 	const app = new QueueController('MY_QUEUE')
- * 		.handler('pruneCache', async (c) => {
- * 			await c.env.CACHE.delete('key');
- * 		})
- * 		.handler('sendEmail', z.object({ to: z.string() }), async (c) => {
- * 			// `c.payload` is typed as `{ to: string }`
- * 			console.info(`Emailing ${c.payload.to}`);
- * 		});
+ * const app = new QueueController('MY_QUEUE')
+ * 	.handler('pruneCache', async (c) => {
+ * 		await c.env.CACHE.delete('key');
+ * 	})
+ * 	.handler('sendEmail', z.object({ to: z.string() }), async (c) => {
+ * 		// `c.payload` is typed as `{ to: string }`
+ * 		console.info(`Emailing ${c.payload.to}`);
+ * 	});
  *
- * 	export default {
- * 		queue: app.queue,
- * 	} satisfies ExportedHandler<Env>;
+ * export default {
+ * 	queue: app.queue,
+ * } satisfies ExportedHandler<Env>;
+ * ```
  *
- * @example
- * 	// Producing messages from anywhere in the worker
- * 	await app.send.pruneCache();
- * 	await app.send.sendEmail({ to: 'hello@example.com' }, { delaySeconds: 60 });
+ * ```ts
+ * // Producing messages from anywhere in the worker
+ * await app.send.pruneCache();
+ * await app.send.sendEmail({ to: 'hello@example.com' }, { delaySeconds: 60 });
  *
- * 	await app.batch.sendEmail([
- * 		{ payload: { to: 'a@example.com' } },
- * 		{ payload: { to: 'b@example.com' }, options: { delaySeconds: 60 } },
- * 	]);
+ * await app.batch.sendEmail([
+ * 	{ payload: { to: 'a@example.com' } },
+ * 	{ payload: { to: 'b@example.com' }, options: { delaySeconds: 60 } },
+ * ]);
+ * ```
  *
  * @template E - The environment bindings type (defaults to `Cloudflare.Env`)
  * @template H - Map of registered message types to their payloads (inferred)

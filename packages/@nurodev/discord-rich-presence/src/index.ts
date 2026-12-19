@@ -36,18 +36,19 @@ export type { RichPresenceData, RichPresenceUser } from '#/schemas/presence.ts';
  * re-broadcast on each `PRESENCE_UPDATE` dispatch to any client that subscribed via the
  * `Initialize` op code.
  *
- * @example
- * 	import { DiscordRichPresence } from '@nurodev/discord-rich-presence';
+ * ```ts
+ * import { DiscordRichPresence } from '@nurodev/discord-rich-presence';
  *
- * 	// Extend the class directly to change its behaviour
- * 	export class RichPresence extends DiscordRichPresence<Env> {
- * 		override token = this.env.DISCORD_BOT_TOKEN;
+ * // Extend the class directly to change its behaviour
+ * export class RichPresence extends DiscordRichPresence<Env> {
+ * 	override token = this.env.DISCORD_BOT_TOKEN;
  *
- * 		// Keep preview deployments off the production Gateway session
- * 		protected override get gatewayEnabled(): boolean {
- * 			return this.env.ENVIRONMENT === 'production';
- * 		}
+ * 	// Keep preview deployments off the production Gateway session
+ * 	protected override get gatewayEnabled(): boolean {
+ * 		return this.env.ENVIRONMENT === 'production';
  * 	}
+ * }
+ * ```
  */
 export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 	/**
@@ -295,13 +296,14 @@ export interface RichPresenceOptions {
  * Creates the Durable Object class that serves Discord rich presence. Export the class
  * from the Worker, and bind it as a Durable Object.
  *
- * @example
- * 	import { createRichPresence } from '@nurodev/discord-rich-presence';
- * 	import { env } from 'cloudflare:workers';
+ * ```ts
+ * import { createRichPresence } from '@nurodev/discord-rich-presence';
+ * import { env } from 'cloudflare:workers';
  *
- * 	export const RichPresence = createRichPresence({
- * 		token: env.DISCORD_BOT_TOKEN,
- * 	});
+ * export const RichPresence = createRichPresence({
+ * 	token: env.DISCORD_BOT_TOKEN,
+ * });
+ * ```
  *
  * @template E - The environment bindings type (defaults to `Cloudflare.Env`)
  * @param options The bot token
