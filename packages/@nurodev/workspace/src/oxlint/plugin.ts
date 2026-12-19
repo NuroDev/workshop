@@ -18,6 +18,7 @@ import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/r
 import { noDirectDatabaseUrl } from '#/oxlint/rules/cloudflare/no-direct-database-url.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { preferBinding } from '#/oxlint/rules/cloudflare/prefer-binding.ts';
+import { requireObservability } from '#/oxlint/rules/cloudflare/require-observability.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
 import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
@@ -85,6 +86,7 @@ export default definePlugin({
 		'cloudflare/no-direct-database-url': noDirectDatabaseUrl,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/prefer-binding': preferBinding,
+		'cloudflare/require-observability': requireObservability,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
 		'cloudflare/workflows/no-long-step-timeout': noLongStepTimeout,
