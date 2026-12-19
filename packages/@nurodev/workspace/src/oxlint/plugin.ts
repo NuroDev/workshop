@@ -8,6 +8,7 @@ import { noIoBetweenReadAndWrite } from '#/oxlint/rules/cloudflare/durable-objec
 import { noIoInBlockConcurrency } from '#/oxlint/rules/cloudflare/durable-objects/no-io-in-block-concurrency.ts';
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/durable-objects/prefer-hibernatable-websocket.ts';
+import { preferRpc } from '#/oxlint/rules/cloudflare/durable-objects/prefer-rpc.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
@@ -50,6 +51,7 @@ export default definePlugin({
 			noUnguardedConstructorAlarm,
 		'cloudflare/durable-objects/prefer-hibernatable-websocket':
 			preferHibernatableWebsocket,
+		'cloudflare/durable-objects/prefer-rpc': preferRpc,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'no-em-dash': noEmDash,
