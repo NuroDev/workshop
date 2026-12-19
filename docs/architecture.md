@@ -76,4 +76,4 @@ The same file turns on supply-chain hardening. pnpm refuses a release that is le
 
 `@nurodev/discord-rich-presence`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` bumps all three, commits, and pushes a `v<version>` tag. The tag triggers [`release.yml`](../.github/workflows/release.yml), which publishes all three to npm through trusted publishing.
 
-[`update-dependencies.yml`](../.github/workflows/update-dependencies.yml) opens a dependency update pull request every Monday.
+[Renovate](https://docs.renovatebot.com/) opens dependency update pull requests, configured in [`renovate.json`](../renovate.json). It waits three days after a release, and leaves the versions that must match Vite+ alone.

@@ -1,5 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:best-practices", "config:recommended", ":semanticCommits"],
-	"enabledManagers": ["npm", "renovate-config"]
+	"extends": ["config:best-practices", ":semanticCommits"],
+	"enabledManagers": ["github-actions", "npm", "renovate-config"],
+	"minimumReleaseAge": "3 days",
+	"packageRules": [
+		{
+			"description": "Pinned to match Vite+. Bump by hand alongside vite-plus.",
+			"enabled": false,
+			"matchDepNames": ["@vitest/coverage-v8", "tsrs", "vite", "vitest"]
+		}
+	]
 }
