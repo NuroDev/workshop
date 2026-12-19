@@ -213,22 +213,24 @@ export type FetchErrorFor<O> =
  * The success and error types narrow to the options passed. See {@link FetchSuccess} and
  * {@link FetchErrorFor}.
  *
- * @example
- * 	const result = await safeFetch('https://api.example.com/health');
- * 	if (result.isErr()) {
- * 		return matchError(result.error, {
- * 			HttpError: (e) => `Server said ${e.status}`,
- * 			NetworkError: (e) => `Offline: ${e.message}`,
- * 		});
- * 	}
- *
- * @example
- * 	import { z } from 'zod';
- *
- * 	const user = await safeFetch('https://api.example.com/me', {
- * 		schema: z.object({ id: z.string(), name: z.string() }),
- * 		timeout: 5_000,
+ * ```ts
+ * const result = await safeFetch('https://api.example.com/health');
+ * if (result.isErr()) {
+ * 	return matchError(result.error, {
+ * 		HttpError: (e) => `Server said ${e.status}`,
+ * 		NetworkError: (e) => `Offline: ${e.message}`,
  * 	});
+ * }
+ * ```
+ *
+ * ```ts
+ * import { z } from 'zod';
+ *
+ * const user = await safeFetch('https://api.example.com/me', {
+ * 	schema: z.object({ id: z.string(), name: z.string() }),
+ * 	timeout: 5_000,
+ * });
+ * ```
  *
  * @param input The URL, {@link URL}, or {@link Request} to send
  * @param init Standard {@link RequestInit} fields plus `acceptStatus`, `as`, `schema`,
