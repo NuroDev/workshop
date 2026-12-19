@@ -1,11 +1,6 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-/**
- * Matches an `I` before a capitalized word, as in `IUser`. An initialism such as
- * `IPAddress` or `IOError` has a second capital letter after the `I`, and does not
- * match.
- */
 const INTERFACE_PREFIX = /^I(?<name>[A-Z][a-z].*)$/u;
 
 export const noInterfacePrefix = defineRule({

@@ -5,16 +5,12 @@ import { isIoCall } from '#/oxlint/utils/durable-object.ts';
 import { findFunction } from '#/oxlint/utils/function.ts';
 import { findWorkflowRun } from '#/oxlint/utils/workflow.ts';
 
-// Calls that return a different value on each run, keyed by object, then method.
 const NONDETERMINISTIC_CALLS = new Map([
 	['Date', new Set(['now'])],
 	['Math', new Set(['random'])],
 	['crypto', new Set(['getRandomValues', 'randomUUID'])],
 ]);
 
-/**
- * Tells whether a call returns a different value on each run, or prints a log.
- */
 function isNondeterministic({ callee }: ESTree.CallExpression): boolean {
 	if (
 		callee.type !== 'MemberExpression' ||
@@ -32,10 +28,6 @@ function isNondeterministic({ callee }: ESTree.CallExpression): boolean {
 	);
 }
 
-/**
- * Tells whether a node runs directly in `run()` of a Workflow, outside any step callback
- * or other nested function.
- */
 function isInRunBody(node: ESTree.Node): boolean {
 	const run = findWorkflowRun(node);
 	return run !== null && findFunction(node) === run.value;

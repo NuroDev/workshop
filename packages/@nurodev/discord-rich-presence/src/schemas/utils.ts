@@ -14,10 +14,6 @@ export const READABLE_STATUSES = {
 	online: 'Online',
 } satisfies Record<Status, string>;
 
-/**
- * Decodes a JSON string. Invalid JSON is reported as a schema issue, so a `safeParse` of
- * a raw frame never throws.
- */
 export const JsonStringSchema = z.string().transform((raw, ctx) => {
 	const parsed = Result.try<unknown>(() => JSON.parse(raw));
 	if (parsed.isOk()) return parsed.value;

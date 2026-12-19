@@ -4,10 +4,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const CONSTANT_CASE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/u;
 const PRIMITIVE_TYPES = new Set(['bigint', 'number', 'string']);
 
-/**
- * Tells whether an initializer is a string, a number, a bigint or a regular expression,
- * written as a literal.
- */
 function isPrimitiveLiteral(init: ESTree.Expression): boolean {
 	if (init.type === 'TSAsExpression' || init.type === 'TSSatisfiesExpression') {
 		return isPrimitiveLiteral(init.expression);
@@ -22,9 +18,6 @@ function isPrimitiveLiteral(init: ESTree.Expression): boolean {
 	);
 }
 
-/**
- * Tells whether a declaration sits at the top level of a module, exported or not.
- */
 function isModuleLevel(declaration: ESTree.Node): boolean {
 	const { parent } = declaration;
 	return (

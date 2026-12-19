@@ -19,7 +19,6 @@ import { server } from '#/tests/mocks/server.ts';
 
 const API_BASE_URL = 'https://api.example.com';
 
-// Read only for their types, so the assertions never send a request.
 // oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
 async function fetchBare() {
 	return safeFetch(API_BASE_URL);

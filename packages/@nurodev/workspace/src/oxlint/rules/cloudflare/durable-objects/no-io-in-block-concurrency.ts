@@ -3,9 +3,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { isBlockConcurrencyWhile, isIoCall } from '#/oxlint/utils/durable-object.ts';
 
-/**
- * Tells whether a node runs inside the callback that `blockConcurrencyWhile()` receives.
- */
 function isInsideBlockConcurrency(node: ESTree.Node): boolean {
 	let current: ESTree.Node | null = node;
 	while (current) {

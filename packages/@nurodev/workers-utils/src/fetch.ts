@@ -285,7 +285,6 @@ export async function safeFetch(
 	const read = await Result.tryPromise({
 		catch: (cause) => new ParseError({ as: format, cause, url }),
 		try: async () => {
-			// `json()` resolves to `any`, so the body is typed `unknown` until the schema parses it.
 			const body: unknown = await response[format]();
 			return body;
 		},
@@ -306,10 +305,6 @@ export async function safeFetch(
 	return Result.ok(validation.value);
 }
 
-/**
- * Classifies a rejected `fetch`. An aborted signal means a timeout or a caller abort, and
- * anything else is a transport failure.
- */
 function toRequestError(args: {
 	cause: unknown;
 	signal: AbortSignal | undefined;

@@ -5,9 +5,6 @@ const PLACEHOLDER = /%[#Odfijos]/u;
 const TABLE_METHODS = new Set(['each', 'for']);
 const TEST_FUNCTIONS = new Set(['describe', 'it', 'test']);
 
-/**
- * Checks for a table call such as `it.for(cases)` or `describe.skip.each(cases)`.
- */
 function isTableCall(node: ESTree.Node): node is ESTree.CallExpression {
 	if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') {
 		return false;
@@ -26,10 +23,6 @@ function isTableCall(node: ESTree.Node): node is ESTree.CallExpression {
 	return root.type === 'Identifier' && TEST_FUNCTIONS.has(root.name);
 }
 
-/**
- * Finds the first case that a table writes as a tuple, or the tuple that its callback
- * destructures.
- */
 function findTuple(
 	cases: ESTree.Node | undefined,
 	callback: ESTree.Node | undefined,

@@ -6,10 +6,6 @@ import { isAcceptWebSocket } from '#/oxlint/utils/durable-object.ts';
 
 const WEBSOCKET = /\bWebSocket\b/u;
 
-/**
- * Tells whether a class field holds WebSockets, from its type or from the type arguments
- * of the collection it starts with, such as `new Map<WebSocket, Session>()`.
- */
 function holdsWebSockets(field: ESTree.PropertyDefinition, source: SourceCode): boolean {
 	const { typeAnnotation, value } = field;
 	const typeArguments = value?.type === 'NewExpression' ? value.typeArguments : null;

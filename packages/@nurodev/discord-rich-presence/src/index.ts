@@ -62,8 +62,6 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 	 * @deprecated Do not override internal methods
 	 */
 	override onStartup(): void {
-		// This check runs in `onStartup` because `this.token` is not set until after
-		// the class is instantiated, so it cannot run in the class constructor.
 		if (!this.token) panic('No or invalid bot token provided.');
 
 		this.setToken(this.token);
@@ -82,7 +80,6 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 				break;
 			}
 			case GatewayDispatchEvents.PresenceUpdate: {
-				// Transform the data to the `RichPresenceData` shape and store it
 				const userId = payload.d.user.id;
 				const user = await readEntry(this.ctx.storage, getUserEntry(userId));
 				const data = await transformPresenceUpdate(payload.d, user);
@@ -193,11 +190,6 @@ export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 		ws.close(1_011, 'Internal error');
 	}
 
-	/**
-	 * Sends a presence update to every client subscribed to the user.
-	 *
-	 * @returns The number of clients the update was sent to
-	 */
 	private _broadcastPresence(userId: string, data: RichPresenceData): number {
 		const message = JSON.stringify({
 			d: data,

@@ -5,15 +5,11 @@
 		// Node runs `.ts` and `.mts` files by stripping types, which fails on syntax that emits code, such as `enum`.
 		"erasableSyntaxOnly": true,
 		"forceConsistentCasingInFileNames": true,
-		// Vite+ and Rolldown transpile one file at a time, without type information from other files.
 		"isolatedModules": true,
 		"module": "ESNext",
 		"moduleResolution": "bundler",
-		// `tsrs` only typechecks. Vite+ builds the output. `allowImportingTsExtensions` also requires this.
 		"noEmit": true,
-		// Types an indexed read as possibly `undefined`, because an array or record may not hold the key.
 		"noUncheckedIndexedAccess": true,
-		// The `.d.ts` files of AT Protocol dependencies import untyped modules, which fails the typecheck with hundreds of errors.
 		"skipLibCheck": true,
 		"strict": true,
 		"target": "ESNext",

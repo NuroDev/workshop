@@ -5,7 +5,6 @@ import { findStepCallback } from '#/oxlint/utils/workflow.ts';
 export const noThrow = defineRule({
 	create: (context) => ({
 		ThrowStatement: (node): void => {
-			// A Workflow step retries only when its callback throws.
 			if (findStepCallback(node) !== null) return;
 
 			context.report({

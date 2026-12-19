@@ -2,9 +2,6 @@ import { WorkerEntrypoint } from 'cloudflare:workers';
 
 import { createRichPresence } from '#/index.ts';
 
-/**
- * Rich presence Durable Object the tests reach through the `PRESENCE` binding
- */
 export const TestRichPresence = createRichPresence({
 	token: 'test-token',
 });
@@ -21,8 +18,5 @@ export default class extends WorkerEntrypoint {
 		});
 	}
 
-	// Stub called by `@cloudflare/vitest-plugin` during teardown to
-	// introspect the entrypoint. Without it the pool emits an unhandled
-	// `TypeError: The RPC receiver does not implement "inspect"` rejection.
 	inspect(): void {}
 }

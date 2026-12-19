@@ -3,10 +3,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 const NAMED_LOOKUPS = new Set(['getByName', 'idFromName']);
 
-/**
- * Tells whether an argument is a fixed string, such as `'global'` or a template with no
- * values in it.
- */
 function isFixedString(node: ESTree.Node | undefined): boolean {
 	if (node?.type === 'Literal') return typeof node.value === 'string';
 

@@ -29,25 +29,10 @@ const FrameSchema = z.object({
 type Frame = z.infer<typeof FrameSchema>;
 
 interface Gateway {
-	/**
-	 * Dispatches an event on the gateway socket of the Durable Object
-	 */
 	dispatch: (event: Event) => void;
-	/**
-	 * The `readyState` that each new connection starts in
-	 */
 	readyState: number;
-	/**
-	 * Frames the Durable Object sent to the gateway, in order
-	 */
 	received: Array<Frame>;
-	/**
-	 * Sends raw data from the gateway to the Durable Object
-	 */
 	send: (data: string | ArrayBuffer) => void;
-	/**
-	 * The `resume_gateway_url` or gateway URL each connection was opened with
-	 */
 	urls: Array<string>;
 }
 
@@ -56,12 +41,6 @@ function parseFrame(data: unknown): Frame {
 	return FrameSchema.parse(JSON.parse(data));
 }
 
-/**
- * Stubs the Discord Gateway: the URL lookup and the WebSocket it points at.
- *
- * The socket is a stand-in for the global `WebSocket`, because the Durable Object opens
- * its connection with `new WebSocket()`.
- */
 function createGateway(): Gateway {
 	const gateway: Gateway = {
 		dispatch: () => {
@@ -113,10 +92,6 @@ function createGateway(): Gateway {
 
 let instanceCount = 0;
 
-/**
- * Starts a rich presence instance in its own Durable Object, and waits for its gateway
- * connection.
- */
 async function startRichPresence(
 	gateway: Gateway,
 ): Promise<DurableObjectStub<TestRichPresence>> {
@@ -131,34 +106,20 @@ async function startRichPresence(
 	return stub;
 }
 
-/**
- * Gateway that keeps the base `onStartup` and `onDispatch` hooks, and sets no token
- */
 class BareGateway extends DiscordGateway {}
 
-/**
- * Gateway that must not hold a gateway session
- */
 class DisabledGateway extends DiscordGateway {
 	protected override get gatewayEnabled(): boolean {
 		return false;
 	}
 }
 
-/**
- * Gateway whose dispatch handler always fails
- */
 class FailingGateway extends DiscordGateway {
 	override async onDispatch(): Promise<void> {
 		throw new Error('dispatch failed');
 	}
 }
 
-/**
- * Starts a gateway of another class inside the Durable Object of a rich presence
- * instance, and waits for its startup to finish. The gateway socket then belongs to the
- * new gateway when it opens one.
- */
 async function startGateway(
 	stub: DurableObjectStub<TestRichPresence>,
 	Gateway: new (state: DurableObjectState, env: Cloudflare.Env) => DiscordGateway,
@@ -167,7 +128,6 @@ async function startGateway(
 		const started = new Gateway(state, env);
 		assert(started, 'The gateway started');
 	});
-	// A request waits for the startup that blocks the Durable Object.
 	await readHealth(stub);
 }
 
@@ -188,9 +148,6 @@ async function sendData(
 	});
 }
 
-/**
- * Sends a JSON frame from the gateway to the Durable Object.
- */
 async function sendFrame(
 	stub: DurableObjectStub<TestRichPresence>,
 	gateway: Gateway,
@@ -199,10 +156,6 @@ async function sendFrame(
 	await sendData(stub, gateway, JSON.stringify(frame));
 }
 
-/**
- * Closes the gateway socket from the side of Discord, and waits until the Durable Object
- * has handled it.
- */
 async function closeGateway(
 	stub: DurableObjectStub<TestRichPresence>,
 	gateway: Gateway,
@@ -211,7 +164,6 @@ async function closeGateway(
 	await runInDurableObject(stub, () => {
 		gateway.dispatch(new CloseEvent('close', { code }));
 	});
-	// A request waits for the storage operations of the close handler.
 	await readHealth(stub);
 }
 
@@ -268,9 +220,6 @@ function createPresenceUpdate(
 	};
 }
 
-/**
- * Opens a client WebSocket on the Durable Object, and collects the frames it receives.
- */
 async function connectClient(
 	stub: DurableObjectStub<TestRichPresence>,
 ): Promise<{ frames: Array<Frame>; socket: WebSocket }> {
@@ -790,7 +739,6 @@ describe('DiscordGateway', () => {
 				});
 			});
 
-			// The alarm sends a heartbeat, which is the last activity of the session.
 			const now = Date.now();
 			const clock = vi.spyOn(Date, 'now').mockReturnValue(now - minutes * 60_000);
 			await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);

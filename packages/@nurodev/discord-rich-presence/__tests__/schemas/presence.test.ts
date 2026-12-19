@@ -45,9 +45,6 @@ describe('RichPresenceUserSchema', () => {
 	});
 });
 
-/**
- * A presence whose `spotify` and `status` may be invalid
- */
 interface PresenceInput extends Omit<RichPresenceData, 'spotify' | 'status'> {
 	spotify: unknown;
 	status: unknown;

@@ -3,7 +3,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 const PREVIEW_FLAG = 'isPreview';
 
-// The options that pick which stored resource each binding helper connects to.
 const RESOURCE_OPTIONS = new Map([
 	['d1', new Set(['id', 'name'])],
 	['hyperdrive', new Set(['id'])],
@@ -13,10 +12,6 @@ const RESOURCE_OPTIONS = new Map([
 	['vectorize', new Set(['name'])],
 ]);
 
-/**
- * Reads the name of the `bindings` helper that a call uses, such as `r2` for
- * `bindings.r2()`.
- */
 function getBindingHelper({ callee }: ESTree.CallExpression): string | null {
 	if (
 		callee.type !== 'MemberExpression' ||

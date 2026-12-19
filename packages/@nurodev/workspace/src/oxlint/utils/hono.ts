@@ -2,7 +2,6 @@ import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
 import { getMethodName } from '#/oxlint/utils/chain.ts';
 
-// Methods that add a route to the type of the app, including those of `OpenAPIHono`.
 const ROUTE_METHODS = new Set([
 	'all',
 	'delete',
@@ -19,14 +18,9 @@ const ROUTE_METHODS = new Set([
 	'route',
 	'use',
 ]);
-// Methods that return the app without adding a route.
 const APP_METHODS = new Set(['basePath', 'notFound', 'onError']);
 const APP_CLASSES = new Set(['Hono', 'OpenAPIHono']);
 
-/**
- * Reads the value that a variable is declared with, or `null` when the node is not a
- * variable declared with a value.
- */
 function resolveInit(node: ESTree.Node, source: SourceCode): ESTree.Node | null {
 	if (node.type !== 'Identifier') return null;
 

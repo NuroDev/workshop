@@ -3,7 +3,6 @@ import { defineRule } from 'vite-plus/lint/plugins';
 export const noTryCatch = defineRule({
 	create: (context) => ({
 		TryStatement: (node): void => {
-			// A `try` with only a `finally` cleans up and lets the error pass.
 			if (node.handler === null) return;
 
 			context.report({

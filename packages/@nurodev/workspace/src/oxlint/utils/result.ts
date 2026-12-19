@@ -2,9 +2,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 const RESULT_WRAPPERS = new Set(['try', 'tryPromise']);
 
-/**
- * Tells whether a node is a call of `Result.try` or `Result.tryPromise`.
- */
 function isResultWrapper(node: ESTree.Node | null | undefined): boolean {
 	return (
 		node?.type === 'CallExpression' &&
@@ -16,10 +13,6 @@ function isResultWrapper(node: ESTree.Node | null | undefined): boolean {
 	);
 }
 
-/**
- * Tells whether a function is the callback of `Result.try` or `Result.tryPromise`, passed
- * directly or as the `try` property of its options.
- */
 function isResultCallback(callback: ESTree.Node): boolean {
 	const { parent } = callback;
 	if (parent?.type !== 'Property') {

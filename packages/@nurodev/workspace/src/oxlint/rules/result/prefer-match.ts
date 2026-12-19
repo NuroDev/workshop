@@ -18,9 +18,6 @@ function isNode(value: unknown): value is ESTree.Node {
 	return typeof value === 'object' && value !== null && 'type' in value;
 }
 
-/**
- * Tells whether an expression is `result.isOk()` or `result.isErr()`, negated or not.
- */
 function isResultCheck(test: ESTree.Node): boolean {
 	if (test.type === 'UnaryExpression' && test.operator === '!') {
 		return isResultCheck(test.argument);
@@ -35,10 +32,6 @@ function isResultCheck(test: ESTree.Node): boolean {
 	);
 }
 
-/**
- * Tells whether a branch leaves early with `return`, `continue`, `break` or `throw`,
- * which a `match` handler cannot do for the function around it.
- */
 function hasExit(node: ESTree.Node): boolean {
 	if (EXITS.has(node.type)) return true;
 

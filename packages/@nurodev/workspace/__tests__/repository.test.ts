@@ -35,9 +35,6 @@ function listEntries(value: unknown): Array<[string, unknown]> {
 	return typeof value === 'object' && value !== null ? Object.entries(value) : [];
 }
 
-/**
- * Lists the entries of the object that a `package.json` holds at a path of keys.
- */
 async function readEntries(
 	path: string,
 	keys: Array<string> = [],
@@ -50,9 +47,6 @@ async function readEntries(
 	return listEntries(value);
 }
 
-/**
- * Lists the files that an `exports` value points at, through any conditions it nests.
- */
 function listTargets(value: unknown): Array<string> {
 	if (typeof value === 'string') return [value];
 	return listEntries(value).flatMap(([, nested]) => listTargets(nested));
@@ -75,10 +69,6 @@ const workers = workersPaths.map((path) => ({
 	folder: path.replace(/vite\.config\.ts$/u, ''),
 }));
 
-/**
- * Collects every module that a source file loads at runtime, directly or through the
- * files of its own package that it imports.
- */
 async function collectLoaded(
 	folder: string,
 	file: string,

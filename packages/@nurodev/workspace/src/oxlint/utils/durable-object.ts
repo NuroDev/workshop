@@ -1,8 +1,5 @@
 import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
-/**
- * How a call touches the storage of a Durable Object.
- */
 export type StorageAccess = 'read' | 'write';
 
 const STORAGE_METHODS = new Map<string, StorageAccess>([
@@ -120,10 +117,6 @@ export function getStorageAccess(
 	return STORAGE_METHODS.get(method) ?? null;
 }
 
-/**
- * Tells whether a call is the global `fetch()`, or `safeFetch()` from
- * `@nurodev/workers-utils/fetch`.
- */
 function isFetch({ callee }: ESTree.CallExpression): boolean {
 	if (callee.type === 'Identifier') {
 		return callee.name === 'fetch' || callee.name === 'safeFetch';
@@ -138,9 +131,6 @@ function isFetch({ callee }: ESTree.CallExpression): boolean {
 	);
 }
 
-/**
- * Tells whether an expression is the bindings of a Worker, as `env` or `this.env`.
- */
 function isEnv(node: ESTree.Node): boolean {
 	if (node.type === 'Identifier') {
 		return node.name === 'env';

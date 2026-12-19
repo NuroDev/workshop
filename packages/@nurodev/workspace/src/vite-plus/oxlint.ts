@@ -39,7 +39,6 @@ export const oxlint = {
 			},
 		},
 		{
-			// The root `vite.config.ts` sits in no folder, so it is the one config this skips.
 			files: ['*/**/vite.config.ts'],
 			rules: {
 				'nurodev/test/require-coverage': 'error',
@@ -50,7 +49,6 @@ export const oxlint = {
 		{
 			files: ['**/__tests__/**'],
 			rules: {
-				// A test nests a callback, such as `expect(() => ...)`, inside `describe` and `it`.
 				'eslint/max-nested-callbacks': ['error', { max: 3 }],
 				// A test names each Durable Object it creates, often with a fixed string.
 				'nurodev/cloudflare/durable-objects/no-global-singleton': 'off',
@@ -277,7 +275,6 @@ export const oxlint = {
 		],
 		'typescript/consistent-type-assertions': [
 			'error',
-			// Steers object and array literals to `satisfies` instead of `as`.
 			{
 				arrayLiteralTypeAssertions: 'never',
 				assertionStyle: 'as',
@@ -334,7 +331,6 @@ export const oxlint = {
 		'unicorn/no-nested-ternary': 'error',
 		'unicorn/no-single-promise-in-promise-methods': 'error',
 		'unicorn/no-unnecessary-await': 'error',
-		// Groups every decimal of four digits or more, and leaves hex, binary and octal as written.
 		'unicorn/numeric-separators-style': [
 			'error',
 			{

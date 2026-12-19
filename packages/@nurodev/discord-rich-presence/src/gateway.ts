@@ -15,9 +15,6 @@ import { getGatewayUrl } from '#/utils/gateway.ts';
 import { log } from '#/utils/log.ts';
 import { deleteEntry, readEntry, SESSION_ENTRY, writeEntry } from '#/utils/storage.ts';
 
-/**
- * Connection state of the gateway socket.
- */
 export interface GatewayHealth {
 	connected: boolean;
 	lastSequence: number | null;
@@ -26,8 +23,6 @@ export interface GatewayHealth {
 
 type GatewayDispatch = Extract<GatewayPayload, { op: GatewayOpcodes.Dispatch }>;
 
-// Discord sessions typically expire after about 5 minutes of inactivity, so a
-// session that was last active more than 4 minutes ago is not resumed.
 const MAX_SESSION_IDLE_TIME = 4 * 60 * 1_000;
 
 // A new connection fails the same way after one of these, for example because of a wrong
@@ -71,7 +66,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		super(state, env);
 
 		void this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
-			// Restore the previous session state from storage, if it exists and is still valid
 			const [previousSession, gatewayUrl] = await Promise.all([
 				readEntry(this.ctx.storage, SESSION_ENTRY),
 				getGatewayUrl(),
@@ -130,7 +124,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 		await this._storeSession();
 
-		// Set the alarm to send the next heartbeat.
 		if (!this._heartbeatInterval) return;
 
 		await this.ctx.storage.setAlarm(Date.now() + this._heartbeatInterval);
@@ -179,9 +172,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		});
 	}
 
-	/**
-	 * Stores the current session, so the Durable Object can resume it after a restart.
-	 */
 	private async _storeSession(): Promise<void> {
 		if (!this._sessionId || !this._resumeUrl) return;
 
@@ -201,14 +191,12 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 		log.error('Failed to connect to Discord Gateway', opened.error);
 
-		// Schedule reconnection after 10 seconds
 		await this.ctx.storage.setAlarm(Date.now() + 10_000);
 	}
 
 	// TODO(@nurodev): Close the gateway socket from an `[onHibernate]` hook once it works without the `experimental` compatibility flag.
 	// https://github.com/cloudflare/cloudflare-docs/pull/32877
 	private _openSocket(): void {
-		// Use resume URL if we have a session, otherwise use the main gateway URL
 		const socketUrl = new URL(
 			this._resumeUrl && this._sessionId ? this._resumeUrl : this._gatewayUrl,
 		);
@@ -250,12 +238,10 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 			return;
 		}
 
-		// Without a session, the next connection uses the main gateway URL and identifies
 		if (!hasAnswered || ENDED_SESSION_CLOSE_CODES.has(code)) {
 			await this._clearSession();
 		}
 
-		// Schedule reconnection after 5 seconds
 		await this.ctx.storage.setAlarm(Date.now() + 5_000);
 	}
 
@@ -288,7 +274,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 			return;
 		}
 
-		// Ignore unmodeled frames while keeping their sequence in sync.
 		const envelope = readGatewayEnvelope(raw);
 		if (!envelope) {
 			log.error('Error handling message', parsed.error);
@@ -304,7 +289,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 	}
 
 	private async _handlePayload(payload: GatewayPayload): Promise<void> {
-		// Update sequence number
 		if (typeof payload.s === 'number') this._lastSequence = payload.s;
 
 		switch (payload.op) {
@@ -317,7 +301,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 				this._sendHeartbeat();
 
-				// Reset the regular heartbeat cadence
 				if (this._heartbeatInterval) {
 					await this.ctx.storage.setAlarm(Date.now() + this._heartbeatInterval);
 				}
@@ -354,7 +337,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 	private async _handleHello(heartbeatInterval: number): Promise<void> {
 		this._heartbeatInterval = heartbeatInterval;
 
-		// Schedule the first heartbeat event (with jitter)
 		const jitter = Math.random() * heartbeatInterval;
 		await this.ctx.storage.setAlarm(Date.now() + jitter);
 

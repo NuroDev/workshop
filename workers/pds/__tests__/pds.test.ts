@@ -10,12 +10,10 @@ function createSecret(): ReturnType<typeof bindings.text> {
 	return bindings.text(randomBytes(32).toString('hex'));
 }
 
-// Runs the Worker that `task:build` wrote to `.cloudflare/output`, which is what a deploy uploads.
 const server = createTestServer({
 	workers: [
 		{
 			envOverrides: {
-				// The secrets are made up for each run, so the tests need none of the real ones.
 				AUTH_TOKEN: createSecret(),
 				// The local runtime has no jurisdictions, which `eu` asks for.
 				DATA_LOCATION: bindings.text('auto'),

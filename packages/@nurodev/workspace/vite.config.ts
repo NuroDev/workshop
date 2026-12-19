@@ -22,7 +22,6 @@ export default defineConfig({
 				});
 				return Object.fromEntries(
 					Object.entries(exports)
-						// A bin is a command, not an import.
 						.filter(([key]) => !key.startsWith('./bin/'))
 						.toSorted(([a], [b]) => a.localeCompare(b)),
 				);

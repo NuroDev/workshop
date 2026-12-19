@@ -4,19 +4,12 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 import { findClass, findConstructor, findMethod } from '#/oxlint/utils/class.ts';
 import { isSchemaChange } from '#/oxlint/utils/durable-object.ts';
 
-/**
- * Reads the name of a member, with a `#` for a private one, or `null` for a computed one.
- */
 function getMemberName(key: ESTree.Node, computed: boolean): string | null {
 	if (computed) return null;
 	if (key.type === 'PrivateIdentifier') return `#${key.name}`;
 	return key.type === 'Identifier' ? key.name : null;
 }
 
-/**
- * Reads the name of a method that a call invokes on `this`, such as `migrate` for
- * `this.migrate()`.
- */
 function getThisMethod({ callee }: ESTree.CallExpression): string | null {
 	if (callee.type !== 'MemberExpression' || callee.object.type !== 'ThisExpression') {
 		return null;

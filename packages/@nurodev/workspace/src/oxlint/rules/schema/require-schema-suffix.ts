@@ -3,10 +3,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getChainRoot } from '#/oxlint/utils/chain.ts';
 
-/**
- * Matches a call that reads a schema instead of building one, such as
- * `UserSchema.parse(input)` or `z.toJSONSchema(UserSchema)`.
- */
 const SCHEMA_CONSUMER_CALL =
 	/^(?:(?:safe)?(?:parse|decode|encode)(?:Async)?|assert|flatten|getDefaults?|getFallbacks?|is|spa|summarize|\w+Error|\w*JSONSchema)$/iu;
 const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
