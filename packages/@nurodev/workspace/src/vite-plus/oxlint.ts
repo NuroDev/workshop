@@ -198,6 +198,7 @@ export const oxlint = {
 		'nurodev/cloudflare/durable-objects/no-block-concurrency-outside-constructor':
 			'error',
 		'nurodev/cloudflare/durable-objects/no-interval': 'error',
+		'nurodev/cloudflare/durable-objects/no-io-in-block-concurrency': 'error',
 		'nurodev/cloudflare/durable-objects/no-unguarded-constructor-alarm': 'error',
 		'nurodev/cloudflare/durable-objects/prefer-hibernatable-websocket': 'error',
 		'nurodev/no-em-dash': 'error',
