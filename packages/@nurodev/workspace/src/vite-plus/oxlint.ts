@@ -52,6 +52,8 @@ export const oxlint = {
 				'eslint/max-nested-callbacks': ['error', { max: 3 }],
 				// A test fails by throwing, and a mock throws to stand in for a failure.
 				'nurodev/result/no-throw': 'off',
+				// A test parses JSON that it built, so invalid JSON is a failing test.
+				'nurodev/result/no-unsafe-json-parse': 'off',
 				// A test of a schema asserts on what `parse` returns, and that it throws.
 				'nurodev/schema/no-throwing-parse': 'off',
 				// A test builds a small schema to feed the code that it tests.
@@ -203,6 +205,7 @@ export const oxlint = {
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/result/no-throw': 'error',
 		'nurodev/result/no-try-catch': 'error',
+		'nurodev/result/no-unsafe-json-parse': 'error',
 		'nurodev/result/no-unwrap': 'error',
 		'nurodev/result/prefer-match': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',

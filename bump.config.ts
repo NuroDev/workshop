@@ -1,4 +1,5 @@
-import { glob, readFile } from 'node:fs/promises';
+import { glob } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 
 import { defineConfig } from 'bumpp';
 
@@ -7,7 +8,12 @@ const manifests = glob('{packages,workers}/**/package.json', {
 });
 const files: Array<string> = [];
 for await (const path of manifests) {
-	const manifest: unknown = JSON.parse(await readFile(path, 'utf8'));
+	const pathUrl = pathToFileURL(path);
+	const json: unknown = await import(pathUrl.href, { with: { type: 'json' } });
+	const manifest =
+		typeof json === 'object' && json !== null && 'default' in json
+			? json.default
+			: undefined;
 	const isPrivate =
 		typeof manifest === 'object' &&
 		manifest !== null &&
