@@ -221,6 +221,7 @@ export const oxlint = {
 		'nurodev/cloudflare/durable-objects/prefer-hibernatable-websocket': 'error',
 		'nurodev/cloudflare/durable-objects/prefer-rpc': 'error',
 		'nurodev/cloudflare/durable-objects/require-alarm-handler': 'error',
+		'nurodev/cloudflare/no-direct-database-url': 'error',
 		'nurodev/cloudflare/workflows/no-long-step-timeout': 'error',
 		'nurodev/cloudflare/workflows/no-nested-step': 'error',
 		'nurodev/cloudflare/workflows/no-outer-state-in-step': 'error',
