@@ -1,22 +1,31 @@
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 /**
- * Finds the constructor that contains a node, directly or through a callback.
+ * Finds the method that contains a node, directly or through a callback.
  *
  * @param node Node to start from
- * @returns The constructor, or `null` when the closest method is not one
+ * @returns The closest method around the node, or `null` outside a method
  */
-export function findConstructor(node: ESTree.Node): ESTree.Node | null {
+export function findMethod(node: ESTree.Node): ESTree.MethodDefinition | null {
 	let current: ESTree.Node | null = node;
 	while (current) {
-		if (current.type === 'MethodDefinition') {
-			return current.kind === 'constructor' ? current : null;
-		}
+		if (current.type === 'MethodDefinition') return current;
 
 		current = current.parent;
 	}
 
 	return null;
+}
+
+/**
+ * Finds the constructor that contains a node, directly or through a callback.
+ *
+ * @param node Node to start from
+ * @returns The constructor, or `null` when the closest method is not one
+ */
+export function findConstructor(node: ESTree.Node): ESTree.MethodDefinition | null {
+	const method = findMethod(node);
+	return method?.kind === 'constructor' ? method : null;
 }
 
 /**

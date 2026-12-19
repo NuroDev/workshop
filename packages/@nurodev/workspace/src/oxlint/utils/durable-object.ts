@@ -13,6 +13,7 @@ const STORAGE_METHODS = new Map<string, StorageAccess>([
 	['put', 'write'],
 ]);
 const READ_SQL = /^['"`]\s*select\b/iu;
+const SCHEMA_SQL = /^['"`]\s*(?:alter|create|drop)\b/iu;
 const WRITE_SQL = /^['"`]\s*(?:alter|create|delete|drop|insert|replace|update)\b/iu;
 
 /**
@@ -76,6 +77,23 @@ function getSqlAccess(
 	if (WRITE_SQL.test(text)) return 'write';
 
 	return null;
+}
+
+/**
+ * Tells whether a call changes the schema of the SQLite database of a Durable Object,
+ * with `CREATE`, `ALTER` or `DROP` in a literal that `storage.sql.exec()` runs.
+ *
+ * @param call Call to check
+ * @param source Source code of the file, to read the SQL
+ * @returns Whether the call runs a statement that changes the schema
+ */
+export function isSchemaChange(call: ESTree.CallExpression, source: SourceCode): boolean {
+	const [query] = call.arguments;
+	return (
+		isSqlExec(call) &&
+		(query?.type === 'Literal' || query?.type === 'TemplateLiteral') &&
+		SCHEMA_SQL.test(source.getText(query))
+	);
 }
 
 /**
