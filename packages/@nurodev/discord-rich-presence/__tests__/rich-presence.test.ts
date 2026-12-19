@@ -666,6 +666,21 @@ describe('DiscordGateway', () => {
 		expect(gateway.received).toEqual([]);
 	});
 
+	it('leaves the next heartbeat to `Hello` when its alarm runs before it', async ({
+		expect,
+	}) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await runInDurableObject(stub, async (_instance, state) => {
+			await state.storage.setAlarm(Date.now() + 60_000);
+		});
+
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(true);
+
+		expect(gateway.received).toEqual([{ d: null, op: GatewayOpcodes.Heartbeat }]);
+		await expect(runDurableObjectAlarm(stub)).resolves.toBe(false);
+	});
+
 	it('does not reconnect from its alarm when the gateway is disabled', async ({
 		expect,
 	}) => {
@@ -826,6 +841,37 @@ describe('DiscordGateway', () => {
 		await vi.waitFor(() => {
 			expect(gateway.received).toEqual([
 				expect.objectContaining({ op: GatewayOpcodes.Identify }),
+			]);
+		});
+	});
+
+	it('resumes a stored session that has no sequence from sequence 0', async ({
+		expect,
+	}) => {
+		const gateway = createGateway();
+		const stub = await startRichPresence(gateway);
+		await runInDurableObject(stub, async (_instance, state) => {
+			await state.storage.put('session', {
+				lastActiveAt: Date.now(),
+				lastSequence: null,
+				resumeUrl: 'wss://resume.gateway.test',
+				sessionId: 'session-1',
+			});
+		});
+
+		await startGateway(stub, BareGateway);
+		await sendFrame(stub, gateway, createHello());
+
+		await vi.waitFor(() => {
+			expect(gateway.received).toEqual([
+				{
+					d: {
+						seq: 0,
+						session_id: 'session-1',
+						token: '',
+					},
+					op: GatewayOpcodes.Resume,
+				},
 			]);
 		});
 	});
@@ -1015,6 +1061,50 @@ describe('DiscordRichPresence', () => {
 
 		await vi.waitFor(() => {
 			expect(errorLog).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	it('reports a client message from a socket whose attachment it cannot read', async ({
+		expect,
+	}) => {
+		const stub = await startRichPresence(createGateway());
+		const client = await connectClient(stub);
+		await runInDurableObject(stub, (_instance, state) => {
+			for (const socket of state.getWebSockets()) socket.serializeAttachment({});
+		});
+
+		client.socket.send(JSON.stringify({ op: RichPresenceOpCodes.Heartbeat }));
+
+		await vi.waitFor(() => {
+			expect(errorLog).toHaveBeenCalledWith(
+				expect.any(String),
+				'Invalid client WebSocket message',
+				expect.anything(),
+			);
+		});
+		expect(client.frames).toHaveLength(1);
+	});
+
+	it('reports a client message that it fails to handle', async ({ expect }) => {
+		const stub = await startRichPresence(createGateway());
+		const client = await connectClient(stub);
+
+		// The subscription does not fit in the 16 KiB that a socket attachment holds.
+		client.socket.send(
+			JSON.stringify({
+				d: {
+					subscribeToUserId: '4'.repeat(16_384),
+				},
+				op: RichPresenceOpCodes.Initialize,
+			}),
+		);
+
+		await vi.waitFor(() => {
+			expect(errorLog).toHaveBeenCalledWith(
+				expect.any(String),
+				'Error handling client WebSocket message',
+				expect.anything(),
+			);
 		});
 	});
 
