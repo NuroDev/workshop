@@ -207,8 +207,8 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 		await this.ctx.storage.setAlarm(Date.now() + 10_000);
 	}
 
-	// TODO(@nurodev): Close the gateway socket from an `[onHibernate]` hook once Durable Objects support it.
-	// https://github.com/cloudflare/workers-sdk/pull/17498
+	// TODO(@nurodev): Close the gateway socket from an `[onHibernate]` hook once it works without the `experimental` compatibility flag.
+	// https://github.com/cloudflare/cloudflare-docs/pull/32877
 	private _openSocket(): void {
 		// Use resume URL if we have a session, otherwise use the main gateway URL
 		const socketUrl = new URL(
