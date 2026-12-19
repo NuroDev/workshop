@@ -23,6 +23,7 @@ import { noNestedStep } from '#/oxlint/rules/cloudflare/workflows/no-nested-step
 import { noOuterStateInStep } from '#/oxlint/rules/cloudflare/workflows/no-outer-state-in-step.ts';
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
 import { requireAwaitStep } from '#/oxlint/rules/cloudflare/workflows/require-await-step.ts';
+import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
@@ -79,6 +80,7 @@ export default definePlugin({
 		'cloudflare/workflows/no-outer-state-in-step': noOuterStateInStep,
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
 		'cloudflare/workflows/require-await-step': requireAwaitStep,
+		'hono/prefer-chained-routes': preferChainedRoutes,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,

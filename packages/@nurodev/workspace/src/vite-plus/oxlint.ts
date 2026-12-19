@@ -218,6 +218,7 @@ export const oxlint = {
 		'nurodev/cloudflare/workflows/no-outer-state-in-step': 'error',
 		'nurodev/cloudflare/workflows/no-side-effect-outside-step': 'error',
 		'nurodev/cloudflare/workflows/require-await-step': 'error',
+		'nurodev/hono/prefer-chained-routes': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
