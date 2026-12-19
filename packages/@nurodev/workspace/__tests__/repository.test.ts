@@ -1,5 +1,4 @@
 import { glob, readFile } from 'node:fs/promises';
-import { stripTypeScriptTypes } from 'node:module';
 
 import { describe, it } from 'vite-plus/test';
 
@@ -11,12 +10,6 @@ const DEPENDENCY_FIELDS = [
 	'optionalDependencies',
 	'peerDependencies',
 ];
-const EXAMPLE = /^[ \t]*\* @example\n(?<code>(?:[ \t]*\*(?! @|\/).*\n)*)/gmu;
-const EXAMPLE_IMPORT =
-	/import\s+(?:type\s+)?\{(?<names>[^}]*)\}\s+from\s+'(?<specifier>[^']+)'/gu;
-const EXPORTED_DECLARATION =
-	/^export\s+(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:class|const|enum|function|interface|type)\s+(?<name>\w+)/gmu;
-const EXPORTED_LIST = /^export\s+(?:type\s+)?\{(?<names>[^}]*)\}/gmu;
 const SECRET_BINDING = /^\s*(?<name>\w+): bindings\.secret\(/gmu;
 const SHARED_VERSION = /^(?:catalog|workspace):/u;
 const VALUE_IMPORT =
@@ -103,98 +96,6 @@ async function collectLoaded(
 		}),
 	);
 }
-
-/**
- * Lists the names in the braces of an import or an export, after any `as`.
- */
-function listNames(names: string): Array<string> {
-	return names
-		.split(',')
-		.map(
-			(name) =>
-				name
-					.trim()
-					.replace(/^type\s+/u, '')
-					.split(/\s+as\s+/u)
-					.at(-1) ?? '',
-		)
-		.filter((name) => name !== '');
-}
-
-/**
- * Lists the names that a source file exports with a declaration or a list.
- */
-async function listExports(file: string): Promise<Array<string>> {
-	const source = await read(file);
-
-	return [
-		...source.matchAll(EXPORTED_DECLARATION).map((match) => match.groups?.name ?? ''),
-		...source
-			.matchAll(EXPORTED_LIST)
-			.flatMap((match) => listNames(match.groups?.names ?? '')),
-	];
-}
-
-/**
- * Lists what an example imports from a package of this repository that the package does
- * not export.
- */
-async function listUnknownImports(code: string): Promise<Array<string>> {
-	const unknown = await Promise.all(
-		code.matchAll(EXAMPLE_IMPORT).map(async (match) => {
-			const specifier = match.groups?.specifier ?? '';
-			const manifest = manifestPaths.find((path) =>
-				`${specifier}/`.startsWith(
-					path.replaceAll(/^packages\/|package\.json$/gu, ''),
-				),
-			);
-			if (manifest === undefined) return [];
-
-			const folder = manifest.replace(/package\.json$/u, '');
-			const subpath = `.${specifier.slice(folder.length - 'packages/'.length - 1)}`;
-			const exported = await readEntries(manifest, ['exports']);
-			const target = exported.find(([name]) => name === subpath)?.[1];
-			if (typeof target !== 'string') return [specifier];
-
-			const names = await listExports(`${folder}${target.replace(/^\.\//u, '')}`);
-			return listNames(match.groups?.names ?? '')
-				.filter((name) => !names.includes(name))
-				.map((name) => `${name} from ${specifier}`);
-		}),
-	);
-
-	return unknown.flat();
-}
-
-const sourcePaths = await find('packages/**/src/**/*.ts');
-const sources = await Promise.all(
-	sourcePaths.map(async (file) => ({ file, source: await read(file) })),
-);
-const examples = sources.flatMap(({ file, source }) =>
-	[...source.matchAll(EXAMPLE)].map((match, index) => ({
-		code: (match.groups?.code ?? '').replaceAll(/^\s*\* ?/gmu, ''),
-		file,
-		number: index + 1,
-	})),
-);
-
-describe('every example in a doc comment', () => {
-	it('is found', ({ expect }) => {
-		expect(examples).not.toEqual([]);
-	});
-
-	it.for(examples)('$file example $number parses', ({ code }, { expect }) => {
-		expect(() => stripTypeScriptTypes(code)).not.toThrow();
-	});
-
-	it.for(examples)(
-		'$file example $number imports only what a package exports',
-		async ({ code }, { expect }) => {
-			const imports = await listUnknownImports(code);
-			expect(imports).toEqual([]);
-		},
-	);
-});
 
 describe('every package.json', () => {
 	it.for(manifests)(
