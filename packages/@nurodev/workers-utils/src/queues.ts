@@ -44,7 +44,7 @@ type SendMethods<H extends Record<string, unknown>> = {
 			: (payload: H[K], options?: QueueSendOptions) => Promise<void>;
 };
 
-type BatchMessageItem<T> = T extends undefined
+type BatchMessageItem<T> = T extends void
 	? { options?: QueueSendOptions }
 	: { payload: T; options?: QueueSendOptions };
 
