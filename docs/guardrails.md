@@ -30,7 +30,7 @@ When you correct the same mistake a second time, encode the correction. Pick the
 
 [development.md](./development.md#add-a-lint-rule) has the steps for a lint rule. Land the guardrail together with the fixes for what it finds, so the check starts green.
 
-Do not add a sentence to `CLAUDE.md` for something a check can catch.
+Do not add a sentence to `AGENTS.md` for something a check can catch.
 
 ## Rules for the rules
 
