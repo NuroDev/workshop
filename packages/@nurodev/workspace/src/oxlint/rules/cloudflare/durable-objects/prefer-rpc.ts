@@ -1,20 +1,11 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { isMaybeDurableObject } from '#/oxlint/utils/durable-object.ts';
-
-function findClass(node: ESTree.Node): ESTree.Node | null {
-	let current = node.parent;
-	while (current) {
-		if (current.type === 'ClassDeclaration' || current.type === 'ClassExpression') {
-			return current;
-		}
-
-		current = current.parent;
-	}
-
-	return null;
-}
+import { findClass } from '#/oxlint/utils/class.ts';
+import {
+	isAcceptWebSocket,
+	isMaybeDurableObject,
+} from '#/oxlint/utils/durable-object.ts';
 
 function isFetchMethod(node: ESTree.MethodDefinition): boolean {
 	return (
@@ -44,14 +35,7 @@ export const preferRpc = defineRule({
 
 		return {
 			CallExpression: (node): void => {
-				const { callee } = node;
-				if (
-					callee.type !== 'MemberExpression' ||
-					callee.property.type !== 'Identifier' ||
-					callee.property.name !== 'acceptWebSocket'
-				) {
-					return;
-				}
+				if (!isAcceptWebSocket(node)) return;
 
 				upgradingClasses.add(findClass(node));
 			},
