@@ -1,15 +1,7 @@
 import { defineRule } from 'vite-plus/lint/plugins';
-import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { findConstructor } from '#/oxlint/utils/class.ts';
-
-function isBlockConcurrencyWhile({ callee }: ESTree.CallExpression): boolean {
-	return (
-		callee.type === 'MemberExpression' &&
-		callee.property.type === 'Identifier' &&
-		callee.property.name === 'blockConcurrencyWhile'
-	);
-}
+import { isBlockConcurrencyWhile } from '#/oxlint/utils/durable-object.ts';
 
 export const noBlockConcurrencyOutsideConstructor = defineRule({
 	create: (context) => ({

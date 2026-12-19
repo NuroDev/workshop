@@ -3,6 +3,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 import { avoidReturningUndefined } from '#/oxlint/rules/avoid-returning-undefined.ts';
 import { noBlockConcurrencyOutsideConstructor } from '#/oxlint/rules/cloudflare/durable-objects/no-block-concurrency-outside-constructor.ts';
 import { noInterval } from '#/oxlint/rules/cloudflare/durable-objects/no-interval.ts';
+import { noIoInBlockConcurrency } from '#/oxlint/rules/cloudflare/durable-objects/no-io-in-block-concurrency.ts';
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/durable-objects/prefer-hibernatable-websocket.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
@@ -39,6 +40,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/no-block-concurrency-outside-constructor':
 			noBlockConcurrencyOutsideConstructor,
 		'cloudflare/durable-objects/no-interval': noInterval,
+		'cloudflare/durable-objects/no-io-in-block-concurrency': noIoInBlockConcurrency,
 		'cloudflare/durable-objects/no-unguarded-constructor-alarm':
 			noUnguardedConstructorAlarm,
 		'cloudflare/durable-objects/prefer-hibernatable-websocket':
