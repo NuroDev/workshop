@@ -1,4 +1,19 @@
-import type { ESTree } from 'vite-plus/lint/plugins';
+import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
+
+/**
+ * How a call touches the storage of a Durable Object.
+ */
+export type StorageAccess = 'read' | 'write';
+
+const STORAGE_METHODS = new Map<string, StorageAccess>([
+	['delete', 'write'],
+	['deleteAll', 'write'],
+	['get', 'read'],
+	['list', 'read'],
+	['put', 'write'],
+]);
+const READ_SQL = /^['"`]\s*select\b/iu;
+const WRITE_SQL = /^['"`]\s*(?:alter|create|delete|drop|insert|replace|update)\b/iu;
 
 /**
  * Reads the method that a call invokes on the storage of a Durable Object.
@@ -33,5 +48,104 @@ export function isBlockConcurrencyWhile({ callee }: ESTree.CallExpression): bool
 		callee.type === 'MemberExpression' &&
 		callee.property.type === 'Identifier' &&
 		callee.property.name === 'blockConcurrencyWhile'
+	);
+}
+
+function isSqlExec({ callee }: ESTree.CallExpression): boolean {
+	return (
+		callee.type === 'MemberExpression' &&
+		callee.property.type === 'Identifier' &&
+		callee.property.name === 'exec' &&
+		callee.object.type === 'MemberExpression' &&
+		callee.object.property.type === 'Identifier' &&
+		callee.object.property.name === 'sql' &&
+		callee.object.object.type === 'MemberExpression' &&
+		callee.object.object.property.type === 'Identifier' &&
+		callee.object.object.property.name === 'storage'
+	);
+}
+
+function getSqlAccess(
+	query: ESTree.Node | undefined,
+	source: SourceCode,
+): StorageAccess | null {
+	if (query?.type !== 'Literal' && query?.type !== 'TemplateLiteral') return null;
+
+	const text = source.getText(query);
+	if (READ_SQL.test(text)) return 'read';
+	if (WRITE_SQL.test(text)) return 'write';
+
+	return null;
+}
+
+/**
+ * Tells whether a call reads or writes the storage of a Durable Object, through a method
+ * such as `storage.put()`, or through SQL in a literal that `storage.sql.exec()` runs.
+ *
+ * @param call Call to check
+ * @param source Source code of the file, to read the SQL
+ * @returns How the call touches storage, or `null` when it does not, or when it cannot
+ *   tell
+ */
+export function getStorageAccess(
+	call: ESTree.CallExpression,
+	source: SourceCode,
+): StorageAccess | null {
+	if (isSqlExec(call)) return getSqlAccess(call.arguments[0], source);
+
+	const method = getStorageMethod(call);
+	if (method === null) return null;
+
+	return STORAGE_METHODS.get(method) ?? null;
+}
+
+/**
+ * Tells whether a call is the global `fetch()`, or `safeFetch()` from
+ * `@nurodev/workers-utils/fetch`.
+ */
+function isFetch({ callee }: ESTree.CallExpression): boolean {
+	if (callee.type === 'Identifier') {
+		return callee.name === 'fetch' || callee.name === 'safeFetch';
+	}
+
+	return (
+		callee.type === 'MemberExpression' &&
+		callee.object.type === 'Identifier' &&
+		callee.object.name === 'globalThis' &&
+		callee.property.type === 'Identifier' &&
+		callee.property.name === 'fetch'
+	);
+}
+
+/**
+ * Tells whether an expression is the bindings of a Worker, as `env` or `this.env`.
+ */
+function isEnv(node: ESTree.Node): boolean {
+	if (node.type === 'Identifier') {
+		return node.name === 'env';
+	}
+
+	return (
+		node.type === 'MemberExpression' &&
+		node.object.type === 'ThisExpression' &&
+		node.property.type === 'Identifier' &&
+		node.property.name === 'env'
+	);
+}
+
+/**
+ * Tells whether a call does I/O outside the Durable Object: `fetch()`, `safeFetch()`, or
+ * a method of a binding, such as `this.env.BUCKET.get()`.
+ *
+ * @param call Call to check
+ * @returns Whether the call does I/O that storage does not guard
+ */
+export function isIoCall(call: ESTree.CallExpression): boolean {
+	const { callee } = call;
+	return (
+		isFetch(call) ||
+		(callee.type === 'MemberExpression' &&
+			callee.object.type === 'MemberExpression' &&
+			isEnv(callee.object.object))
 	);
 }
