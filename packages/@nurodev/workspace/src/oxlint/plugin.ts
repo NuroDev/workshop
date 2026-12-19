@@ -15,6 +15,7 @@ import { requireExportJsdoc } from '#/oxlint/rules/require-export-jsdoc.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
+import { noUnsafeFetch } from '#/oxlint/rules/result/no-unsafe-fetch.ts';
 import { noUnsafeJsonParse } from '#/oxlint/rules/result/no-unsafe-json-parse.ts';
 import { noUnwrap } from '#/oxlint/rules/result/no-unwrap.ts';
 import { preferMatch } from '#/oxlint/rules/result/prefer-match.ts';
@@ -50,6 +51,7 @@ export default definePlugin({
 		'require-todo-owner': requireTodoOwner,
 		'result/no-throw': noThrow,
 		'result/no-try-catch': noTryCatch,
+		'result/no-unsafe-fetch': noUnsafeFetch,
 		'result/no-unsafe-json-parse': noUnsafeJsonParse,
 		'result/no-unwrap': noUnwrap,
 		'result/prefer-match': preferMatch,
