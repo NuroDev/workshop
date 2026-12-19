@@ -91,8 +91,6 @@ export function lint(options: TaskOptions = {}): Task {
  * Builds every Worker, then runs every test project with `vp test`, once unless `watch`
  * is set.
  *
- * The tests of a Worker run its build output.
- *
  * @param options Coverage, watch mode and extra dependencies
  * @returns The task definition
  */

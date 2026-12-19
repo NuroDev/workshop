@@ -3,8 +3,6 @@ import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
 import { findStepCallback } from '#/oxlint/utils/workflow.ts';
 
-// Array, `Map` and `Set` methods that change their receiver. `delete` and `clear` are
-// left out, because a KV or R2 binding has a `delete()` that does I/O.
 const MUTATING_METHODS = new Set([
 	'add',
 	'copyWithin',
@@ -19,9 +17,6 @@ const MUTATING_METHODS = new Set([
 	'unshift',
 ]);
 
-/**
- * Reads the start of a member chain without calls, such as `cache` for `cache.items`.
- */
 function getRoot(node: ESTree.Node): ESTree.Node | null {
 	let current = node;
 	while (current.type === 'MemberExpression') {
@@ -44,10 +39,6 @@ function isWithin(node: ESTree.Node, ancestor: ESTree.Node): boolean {
 	return false;
 }
 
-/**
- * Tells whether a name refers to a variable declared outside a callback. A global without
- * a declaration does not count.
- */
 function isDeclaredOutside(
 	identifier: ESTree.Node & { name: string },
 	callback: ESTree.Node,
@@ -72,10 +63,6 @@ type Change =
 	| ESTree.UnaryExpression
 	| ESTree.UpdateExpression;
 
-/**
- * Reads what a node changes: the target of an assignment, an update, or a `delete`, or
- * the receiver of a mutating method.
- */
 function getChangedTarget(node: Change): ESTree.Node | null {
 	if (node.type === 'AssignmentExpression') return node.left;
 	if (node.type === 'UpdateExpression') return node.argument;

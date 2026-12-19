@@ -1,5 +1,3 @@
-# Checks that the first line of a commit message starts with a semantic prefix.
-# CI runs this script on a pull request title too.
 subject=$(head -n 1 "$1")
 
 case "$subject" in

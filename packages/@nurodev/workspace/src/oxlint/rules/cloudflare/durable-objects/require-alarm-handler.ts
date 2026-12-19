@@ -4,11 +4,7 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 import { findClass } from '#/oxlint/utils/class.ts';
 import { getStorageMethod } from '#/oxlint/utils/durable-object.ts';
 
-/**
- * Tells whether a class extends `DurableObject` itself, so it cannot inherit `alarm()`
- * from a parent of its own.
- */
-function extendsDurableObject({ superClass }: ESTree.Class): boolean {
+function extendsDurableObjectDirectly({ superClass }: ESTree.Class): boolean {
 	return superClass?.type === 'Identifier' && superClass.name === 'DurableObject';
 }
 
@@ -33,7 +29,9 @@ export const requireAlarmHandler = defineRule({
 
 				const owner = findClass(node);
 				if (owner === null || reported.has(owner)) return;
-				if (!extendsDurableObject(owner) || hasAlarmHandler(owner)) return;
+				if (!extendsDurableObjectDirectly(owner) || hasAlarmHandler(owner)) {
+					return;
+				}
 
 				reported.add(owner);
 				context.report({

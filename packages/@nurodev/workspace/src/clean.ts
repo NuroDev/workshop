@@ -37,7 +37,6 @@ function listPnpmWorkspaces(cwd: URL): Result<Array<URL>, WorkspaceListError> {
 				message: `Could not list the pnpm workspaces in ${cwd.href}: ${String(cause)}`,
 			}),
 		try: () => {
-			// `--parseable` prints the absolute path of each workspace on its own line.
 			const stdout = execFileSync(
 				'pnpm',
 				['ls', '--depth', '-1', '--parseable', '--recursive'],
@@ -127,7 +126,6 @@ export async function clean(
 					),
 				);
 
-				// A root workspace's `**` also matches inside the nested workspaces.
 				const hrefs = [...new Set(matches.flat())].toSorted();
 				if (!options.dryRun) {
 					await Promise.all(hrefs.map(removePath));

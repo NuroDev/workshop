@@ -3,13 +3,8 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getMethodName } from '#/oxlint/utils/chain.ts';
 
-// Methods after `from()` that a relational query can express. `all()` and `get()` run a
-// SQLite query.
 const RELATIONAL_METHODS = new Set(['all', 'get', 'limit', 'offset', 'orderBy', 'where']);
 
-/**
- * Tells whether a call is `select()` without a column selection.
- */
 function isSelectAll(node: ESTree.Node): boolean {
 	return (
 		node.type === 'CallExpression' &&
@@ -18,9 +13,6 @@ function isSelectAll(node: ESTree.Node): boolean {
 	);
 }
 
-/**
- * Tells whether every method chained after a call is one a relational query can express.
- */
 function hasOnlyRelationalMethods(call: ESTree.CallExpression): boolean {
 	const member = call.parent;
 	if (member.type !== 'MemberExpression' || member.object !== call) return true;

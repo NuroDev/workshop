@@ -4,10 +4,6 @@ import { createClient } from '#/client.ts';
 import type { RichPresenceClientStatus } from '#/client.ts';
 import { RichPresenceDispatchType, RichPresenceOpCodes } from '#/utils/protocol.ts';
 
-/**
- * Stand-in for the global `WebSocket`, because the client opens its connection with `new
- * WebSocket()`.
- */
 class ServerSocket extends EventTarget {
 	static latest: ServerSocket | undefined;
 

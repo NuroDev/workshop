@@ -6,9 +6,6 @@ import { SessionSchema } from '#/schemas/session.ts';
 import type { Session } from '#/schemas/session.ts';
 import { log } from '#/utils/log.ts';
 
-/**
- * A key in Durable Object storage, with the schema of the value it holds.
- */
 interface StorageEntry<T> {
 	key: string;
 	schema: z.ZodType<T>;

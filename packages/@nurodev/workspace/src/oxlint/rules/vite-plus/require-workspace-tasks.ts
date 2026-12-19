@@ -14,9 +14,6 @@ function isTaskHelperCall(value: ESTree.Node): boolean {
 	);
 }
 
-/**
- * Finds the object literal that a config assigns to `run.tasks`.
- */
 function findTasks(config: ESTree.ObjectExpression): ESTree.ObjectExpression | null {
 	const run = findProperty(config, 'run')?.value;
 	const tasks =

@@ -5,9 +5,6 @@ import { getStepMethod } from '#/oxlint/utils/workflow.ts';
 
 const COMBINATORS = new Set(['all', 'allSettled']);
 
-/**
- * Tells whether an array is the argument of `Promise.all()` or `Promise.allSettled()`.
- */
 function isCombinedArray(node: ESTree.ArrayExpression): boolean {
 	const { parent } = node;
 	if (parent.type !== 'CallExpression' || parent.arguments[0] !== node) return false;
@@ -23,9 +20,6 @@ function isCombinedArray(node: ESTree.ArrayExpression): boolean {
 	);
 }
 
-/**
- * Tells whether the promise of a step call is awaited, returned, or combined with others.
- */
 function isHandled(call: ESTree.CallExpression): boolean {
 	const { parent } = call;
 	if (parent.type === 'ArrayExpression') return isCombinedArray(parent);

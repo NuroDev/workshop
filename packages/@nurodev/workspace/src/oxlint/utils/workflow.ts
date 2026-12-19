@@ -28,9 +28,6 @@ export function findWorkflowRun(node: ESTree.Node): ESTree.MethodDefinition | nu
 		: null;
 }
 
-/**
- * Reads the name of the `step` parameter of the `run()` method around a node.
- */
 function getStepParameter(node: ESTree.Node): string | null {
 	const parameter = findWorkflowRun(node)?.value.params[1];
 	return parameter?.type === 'Identifier' ? parameter.name : null;

@@ -15,10 +15,6 @@ const UNIT_MS = new Map([
 	['year', 365 * 24 * 60 * 60 * 1_000],
 ]);
 
-/**
- * Reads a literal duration in milliseconds, from a number or a string in the form
- * `"<amount> <unit>"`.
- */
 function getDurationMs(node: ESTree.Node): number | null {
 	if (node.type !== 'Literal') return null;
 	if (typeof node.value === 'number') return node.value;
@@ -29,10 +25,6 @@ function getDurationMs(node: ESTree.Node): number | null {
 	return amount === undefined || unitMs === undefined ? null : Number(amount) * unitMs;
 }
 
-/**
- * Finds the `timeout` in the config object that a `step.do()` call takes as its second
- * argument.
- */
 function getTimeout(call: ESTree.CallExpression): ESTree.Node | null {
 	const [, config] = call.arguments;
 	if (config?.type !== 'ObjectExpression') return null;

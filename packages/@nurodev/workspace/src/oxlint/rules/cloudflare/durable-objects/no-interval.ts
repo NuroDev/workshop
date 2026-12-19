@@ -15,9 +15,6 @@ function isSetInterval({ callee }: ESTree.CallExpression): boolean {
 	);
 }
 
-/**
- * Tells whether a node sits in a class that extends `DurableObject`.
- */
 function isInsideDurableObject(node: ESTree.Node): boolean {
 	let current: ESTree.Node | null = node;
 	while (current) {

@@ -6,13 +6,8 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const SQL_STATEMENT =
 	/^\s*(?:select\b[\s\S]*\bfrom\b|(?:insert|replace)\s+(?:or\s+\w+\s+)?into\b|update\b[\s\S]*\bset\b|delete\s+from\b|with\b[\s\S]*\bas\s*\()/iu;
 
-// Stands in for a value, so the text around it still reads as SQL.
 const PLACEHOLDER = '?';
 
-/**
- * Tells whether a template is tagged with `sql`, such as Drizzle's `` sql`...` ``, which
- * turns each value into a parameter.
- */
 function isSqlTagged(node: ESTree.TemplateLiteral): boolean {
 	const { parent } = node;
 	return (
@@ -22,9 +17,6 @@ function isSqlTagged(node: ESTree.TemplateLiteral): boolean {
 	);
 }
 
-/**
- * Flattens a chain of `+` into its operands, such as `a`, `b` and `c` for `a + b + c`.
- */
 function getOperands(node: ESTree.Node): Array<ESTree.Node> {
 	if (node.type !== 'BinaryExpression' || node.operator !== '+') return [node];
 

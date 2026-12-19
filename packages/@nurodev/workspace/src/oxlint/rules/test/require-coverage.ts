@@ -7,10 +7,6 @@ function isShared(node: ESTree.Node): boolean {
 	return node.type === 'Identifier' && node.name === 'coverage';
 }
 
-/**
- * Tells whether a value is the shared `coverage` config, or an object that starts from it
- * with a spread.
- */
 function usesSharedCoverage(value: ESTree.Node): boolean {
 	if (value.type !== 'ObjectExpression') {
 		return isShared(value);

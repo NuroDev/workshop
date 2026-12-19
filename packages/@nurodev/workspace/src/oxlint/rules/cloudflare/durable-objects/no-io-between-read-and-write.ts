@@ -5,20 +5,12 @@ import { getStorageAccess, isIoCall } from '#/oxlint/utils/durable-object.ts';
 import type { StorageAccess } from '#/oxlint/utils/durable-object.ts';
 import { findFunction } from '#/oxlint/utils/function.ts';
 
-/**
- * A storage read or write in a function, or an `await` on I/O that storage does not
- * guard.
- */
 interface Event {
 	end: number;
 	kind: StorageAccess | 'io';
 	node: ESTree.Node;
 }
 
-/**
- * Finds the `await` that waits on an I/O call in the same function, such as the `await`
- * of `await Promise.all([fetch(url)])`.
- */
 function findAwait(node: ESTree.Node): ESTree.Node | null {
 	let current = node.parent;
 	while (current) {

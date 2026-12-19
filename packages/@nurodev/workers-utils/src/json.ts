@@ -87,7 +87,6 @@ export function safeJsonParse(
 	const parsed = Result.try({
 		catch: (cause) => new JsonParseError({ cause, text }),
 		try: () => {
-			// `JSON.parse` returns `any`, so the value is typed `unknown` until the schema parses it.
 			const value: unknown = JSON.parse(text);
 			return value;
 		},

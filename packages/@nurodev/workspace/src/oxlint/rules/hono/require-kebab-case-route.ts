@@ -4,13 +4,8 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 import { getMethodName } from '#/oxlint/utils/chain.ts';
 import { getRouteMethod, isHonoApp } from '#/oxlint/utils/hono.ts';
 
-// A lowercase word, or words joined by `-` or `.`, with an optional leading `.`.
 const KEBAB_SEGMENT = /^\.?[\da-z]+(?:[-.][\da-z]+)*$/u;
 
-/**
- * Finds the path arguments of a call on a Hono app: the second argument of `on()`, which
- * may be an array, and the first argument of every other method.
- */
 function getPathArguments(
 	call: ESTree.CallExpression,
 	method: string,
@@ -23,9 +18,6 @@ function getPathArguments(
 		: [path];
 }
 
-/**
- * Finds the `path` in the config of `createRoute()` from `@hono/zod-openapi`.
- */
 function getCreateRoutePath(call: ESTree.CallExpression): ESTree.Node | null {
 	const [config] = call.arguments;
 	if (
@@ -50,10 +42,6 @@ function getCreateRoutePath(call: ESTree.CallExpression): ESTree.Node | null {
 	return null;
 }
 
-/**
- * Finds the first fixed segment of a path that is not kebab case. A parameter, such as
- * `:id` or `{id}`, and a segment with a wildcard are exempt.
- */
 function findInvalidSegment(path: string): string | null {
 	for (const segment of path.split('/')) {
 		const isExempt =

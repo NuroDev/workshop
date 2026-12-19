@@ -1,10 +1,6 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-/**
- * Lists the names that a top-level statement brings into the file, as an import or a
- * variable.
- */
 function listNames(statement: ESTree.Node): Array<string> {
 	if (statement.type === 'ImportDeclaration') {
 		return statement.specifiers.map(({ local }) => local.name);
@@ -18,10 +14,6 @@ function listNames(statement: ESTree.Node): Array<string> {
 	return [];
 }
 
-/**
- * Tells whether a type takes `typeof name` as an argument, as `z.infer<typeof
- * UserSchema>` does.
- */
 function isDerivedFrom(type: ESTree.TSType, name: string): boolean {
 	if (type.type !== 'TSTypeReference' || !type.typeArguments) {
 		return false;

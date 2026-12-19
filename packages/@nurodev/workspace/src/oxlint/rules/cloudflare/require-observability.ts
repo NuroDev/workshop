@@ -7,9 +7,6 @@ function hasSpread(object: ESTree.ObjectExpression): boolean {
 	return object.properties.some((property) => property.type === 'SpreadElement');
 }
 
-/**
- * Finds the value of a property of an object, such as `{ enabled: true }` for `logs`.
- */
 function getProperty(object: ESTree.ObjectExpression, name: string): ESTree.Node | null {
 	for (const property of object.properties) {
 		if (
@@ -30,10 +27,6 @@ function isEnabled(object: ESTree.ObjectExpression): boolean {
 	return enabled?.type === 'Literal' && enabled.value === true;
 }
 
-/**
- * Tells whether a setting is missing or written without `enabled: true`. A setting the
- * file cannot read, such as one held in a variable, does not count.
- */
 function isOff(setting: ESTree.Node | null): boolean {
 	if (setting === null) return true;
 
@@ -65,7 +58,6 @@ export const requireObservability = defineRule({
 
 			for (const setting of SETTINGS) {
 				const property = getProperty(observability, setting);
-				// `observability.enabled` is shorthand for `observability.logs.enabled`.
 				const isLogsShorthand =
 					setting === 'logs' && property === null && isEnabled(observability);
 				if (isLogsShorthand || !isOff(property)) continue;

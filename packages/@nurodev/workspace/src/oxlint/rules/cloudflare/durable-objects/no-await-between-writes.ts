@@ -4,13 +4,14 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 import { getStorageAccess } from '#/oxlint/utils/durable-object.ts';
 import { findFunction } from '#/oxlint/utils/function.ts';
 
-/**
- * A storage write in a function, or an `await` where the function yields.
- */
 interface Event {
 	end: number;
 	kind: 'await' | 'write';
 	node: ESTree.Node;
+}
+
+function compareByEndThenWriteFirst(a: Event, b: Event): number {
+	return a.end - b.end || Number(a.kind === 'await') - Number(b.kind === 'await');
 }
 
 export const noAwaitBetweenWrites = defineRule({
@@ -35,12 +36,7 @@ export const noAwaitBetweenWrites = defineRule({
 			},
 			'Program:exit': (): void => {
 				for (const list of events.values()) {
-					// A call ends where the `await` that wraps it ends, and it runs first.
-					const ordered = list.toSorted(
-						(a, b) =>
-							a.end - b.end ||
-							Number(a.kind === 'await') - Number(b.kind === 'await'),
-					);
+					const ordered = list.toSorted(compareByEndThenWriteFirst);
 
 					let hasWritten = false;
 					let hasAwaited = false;

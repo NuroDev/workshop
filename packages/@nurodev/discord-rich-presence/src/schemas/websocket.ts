@@ -45,9 +45,6 @@ export type RichPresencePayload = z.infer<typeof RichPresencePayloadSchema>;
 
 export const RawWebsocketPayloadSchema = JsonStringSchema.pipe(RichPresencePayloadSchema);
 
-/**
- * State the Durable Object attaches to each client WebSocket, so it survives hibernation.
- */
 export const SocketAttachmentSchema = z.object({
 	connectedAt: z.number(),
 	connectionId: z.string(),

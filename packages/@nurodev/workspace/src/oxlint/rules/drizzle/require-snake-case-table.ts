@@ -4,10 +4,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 const TABLE_FUNCTIONS = new Set(['mysqlTable', 'pgTable', 'sqliteTable']);
 const SNAKE_CASE = /^[a-z][\da-z]*(?:_[\da-z]+)*$/u;
 
-/**
- * Tells whether a call creates a Drizzle table, such as `sqliteTable('users', ...)` or
- * `pgTable.withRLS('users', ...)`.
- */
 function isTableCall({ callee }: ESTree.CallExpression): boolean {
 	if (callee.type === 'Identifier') return TABLE_FUNCTIONS.has(callee.name);
 

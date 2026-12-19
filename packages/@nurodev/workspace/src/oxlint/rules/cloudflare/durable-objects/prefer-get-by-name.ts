@@ -1,9 +1,6 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
-/**
- * Reads the object that a call invokes a method on, such as `ns` for `ns.get(id)`.
- */
 function getReceiver(node: ESTree.CallExpression, method: string): ESTree.Node | null {
 	const { callee } = node;
 	if (
@@ -17,10 +14,6 @@ function getReceiver(node: ESTree.CallExpression, method: string): ESTree.Node |
 	return callee.object;
 }
 
-/**
- * Reads the value that a `const` starts with, such as `ns.idFromName(name)` for `id` in
- * `const id = ns.idFromName(name)`.
- */
 function resolveConstant(
 	node: ESTree.IdentifierReference,
 	source: SourceCode,
@@ -71,13 +64,13 @@ export const preferGetByName = defineRule({
 					return;
 				}
 
+				const isInlineId = idCall === id;
 				const args = [...idCall.arguments, ...options].map((arg) =>
 					source.getText(arg),
 				);
 				context.report({
-					// A `const` may have other readers, so only an inline id is rewritten.
 					fix: (fixer) =>
-						idCall === id
+						isInlineId
 							? fixer.replaceText(
 									node,
 									`${source.getText(namespace)}.getByName(${args.join(', ')})`,

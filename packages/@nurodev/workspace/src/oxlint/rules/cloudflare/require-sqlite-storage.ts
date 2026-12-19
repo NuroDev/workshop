@@ -1,9 +1,6 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-/**
- * Tells whether an object holds the options of `exports.durableObject()`.
- */
 function isDurableObjectExport(node: ESTree.Node): boolean {
 	const call = node.parent;
 	return (

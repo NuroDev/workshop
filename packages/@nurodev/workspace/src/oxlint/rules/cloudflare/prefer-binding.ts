@@ -3,8 +3,6 @@ import type { ESTree } from 'vite-plus/lint/plugins';
 
 const ACCOUNT_API = String.raw`^https://api\.cloudflare\.com/client/v4/accounts/[^/]+/`;
 
-// Endpoints that read or write data a binding reaches directly. Endpoints that manage a
-// resource, such as creating a bucket, have no binding and are left out.
 const DATA_ENDPOINTS: Array<[product: string, path: RegExp]> = [
 	['D1', new RegExp(`${ACCOUNT_API}d1/database/[^/]+/(?:query|raw)(?:[/?]|$)`, 'u')],
 	[
@@ -19,12 +17,8 @@ const DATA_ENDPOINTS: Array<[product: string, path: RegExp]> = [
 	['Workers AI', new RegExp(`${ACCOUNT_API}ai/run(?:[/?]|$)`, 'u')],
 ];
 
-// Stands in for each value of a template, as one path segment.
 const PLACEHOLDER = 'x';
 
-/**
- * Reads the text of a string or template, with a placeholder for each value.
- */
 function getText(node: ESTree.Node): string | null {
 	if (node.type === 'TemplateLiteral') {
 		return node.quasis.map((quasi) => quasi.value.raw).join(PLACEHOLDER);

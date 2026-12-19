@@ -7,9 +7,6 @@ function hasName(node: ESTree.Node, name: string): boolean {
 	return node.type === 'Identifier' && node.name === name;
 }
 
-/**
- * Lists the names that a declaration such as `const { 0: client, 1: server }` creates.
- */
 function listNames(pattern: ESTree.Node): Array<string> {
 	if (pattern.type === 'Identifier') {
 		return [pattern.name];
@@ -28,9 +25,6 @@ function listNames(pattern: ESTree.Node): Array<string> {
 	return [];
 }
 
-/**
- * Tells whether a node sits in a class that may be a Durable Object.
- */
 function isInsideDurableObject(node: ESTree.Node): boolean {
 	let current: ESTree.Node | null = node;
 	while (current) {

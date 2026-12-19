@@ -20,10 +20,6 @@ function isBuiltInErrorType(node: ESTree.Node): boolean {
 	);
 }
 
-/**
- * Finds the built-in error types in the error type of `Result<T, E>`, including each
- * member of a union.
- */
 function getBuiltInErrorTypes(node: ESTree.TSTypeReference): Array<ESTree.Node> {
 	if (node.typeName.type !== 'Identifier' || node.typeName.name !== 'Result') return [];
 
@@ -34,9 +30,6 @@ function getBuiltInErrorTypes(node: ESTree.TSTypeReference): Array<ESTree.Node> 
 	return members.filter(isBuiltInErrorType);
 }
 
-/**
- * Tells whether a `new` expression is the argument of `Result.err()`.
- */
 function isResultErrArgument(node: ESTree.NewExpression): boolean {
 	const { parent } = node;
 	if (parent.type !== 'CallExpression' || parent.arguments[0] !== node) return false;

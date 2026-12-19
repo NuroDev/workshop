@@ -1,6 +1,3 @@
-// The protocol constants live apart from the schemas, so client code can import them
-// without bundling the schema library.
-
 export const RichPresenceOpCodes = {
 	Dispatch: 0,
 	Heartbeat: 3,
