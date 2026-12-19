@@ -1,5 +1,4 @@
 {
-	// TODO(@nurodev): Is this (a workspace tsconfig) really needed?
 	"extends": ["@nurodev/workspace/tsconfig.json"],
 	"include": ["*.config.ts", "scripts/*.mts"]
 }
