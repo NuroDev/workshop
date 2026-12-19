@@ -63,6 +63,7 @@ export default defineConfig({
 			},
 		},
 		include: ['__tests__/**/*.test.ts'],
+		isolate: false,
 		name: '@nurodev/discord-rich-presence',
 		setupFiles: ['__tests__/setup.ts'],
 	},
