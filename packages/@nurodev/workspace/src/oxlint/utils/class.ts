@@ -25,7 +25,7 @@ export function findConstructor(node: ESTree.Node): ESTree.Node | null {
  * @param node Node to start from
  * @returns The closest class around the node, or `null` outside a class
  */
-export function findClass(node: ESTree.Node): ESTree.Node | null {
+export function findClass(node: ESTree.Node): ESTree.Class | null {
 	let current = node.parent;
 	while (current) {
 		if (current.type === 'ClassDeclaration' || current.type === 'ClassExpression') {
