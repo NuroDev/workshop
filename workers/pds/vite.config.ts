@@ -2,15 +2,6 @@ import { coverage, task } from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig(({ mode }) => ({
-	build: {
-		rolldownOptions: {
-			output: {
-				// AT Protocol's CommonJS dependencies require Node built-ins at startup.
-				// TODO(@nurodev): Remove when Cloudflare/Vite+ converts these requires to ESM.
-				banner: "import { createRequire } from 'node:module'; const require = createRequire('/');",
-			},
-		},
-	},
 	plugins: lazyPlugins(async () => {
 		if (mode === 'test') return [];
 
