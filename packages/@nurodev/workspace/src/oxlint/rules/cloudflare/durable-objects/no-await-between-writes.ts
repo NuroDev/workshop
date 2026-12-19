@@ -1,10 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
-import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
+import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { getStorageMethod } from '#/oxlint/utils/durable-object.ts';
-
-const WRITE_METHODS = new Set(['delete', 'deleteAll', 'put']);
-const WRITE_SQL = /^['"`]\s*(?:alter|create|delete|drop|insert|replace|update)\b/iu;
+import { getStorageAccess } from '#/oxlint/utils/durable-object.ts';
+import { findFunction } from '#/oxlint/utils/function.ts';
 
 /**
  * A storage write in a function, or an `await` where the function yields.
@@ -13,55 +11,6 @@ interface Event {
 	end: number;
 	kind: 'await' | 'write';
 	node: ESTree.Node;
-}
-
-/**
- * Tells whether a call runs SQL that writes, such as an `INSERT` through
- * `storage.sql.exec()`.
- */
-function isSqlWrite(node: ESTree.CallExpression, source: SourceCode): boolean {
-	const { callee } = node;
-	if (
-		callee.type !== 'MemberExpression' ||
-		callee.property.type !== 'Identifier' ||
-		callee.property.name !== 'exec' ||
-		callee.object.type !== 'MemberExpression' ||
-		callee.object.property.type !== 'Identifier' ||
-		callee.object.property.name !== 'sql' ||
-		callee.object.object.type !== 'MemberExpression' ||
-		callee.object.object.property.type !== 'Identifier' ||
-		callee.object.object.property.name !== 'storage'
-	) {
-		return false;
-	}
-
-	const [query] = node.arguments;
-	return (
-		(query?.type === 'Literal' || query?.type === 'TemplateLiteral') &&
-		WRITE_SQL.test(source.getText(query))
-	);
-}
-
-function isStorageWrite(node: ESTree.CallExpression, source: SourceCode): boolean {
-	const method = getStorageMethod(node);
-	return (method !== null && WRITE_METHODS.has(method)) || isSqlWrite(node, source);
-}
-
-function findFunction(node: ESTree.Node): ESTree.Node | null {
-	let current = node.parent;
-	while (current) {
-		if (
-			current.type === 'ArrowFunctionExpression' ||
-			current.type === 'FunctionDeclaration' ||
-			current.type === 'FunctionExpression'
-		) {
-			return current;
-		}
-
-		current = current.parent;
-	}
-
-	return null;
 }
 
 export const noAwaitBetweenWrites = defineRule({
@@ -80,7 +29,7 @@ export const noAwaitBetweenWrites = defineRule({
 				record(node, 'await');
 			},
 			CallExpression: (node): void => {
-				if (isStorageWrite(node, context.sourceCode)) {
+				if (getStorageAccess(node, context.sourceCode) === 'write') {
 					record(node, 'write');
 				}
 			},
