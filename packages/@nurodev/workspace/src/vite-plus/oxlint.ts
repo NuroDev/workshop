@@ -53,6 +53,7 @@ export const oxlint = {
 				'eslint/max-nested-callbacks': ['error', { max: 3 }],
 				// A test names each Durable Object it creates, often with a fixed string.
 				'nurodev/cloudflare/durable-objects/no-global-singleton': 'off',
+				'nurodev/hono/prefer-test-client': 'error',
 				// A test fails by throwing, and a mock throws to stand in for a failure.
 				'nurodev/result/no-throw': 'off',
 				// A test calls a mocked network, so a rejected request is a failing test.
