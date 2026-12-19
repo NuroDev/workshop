@@ -1,0 +1,93 @@
+# @nurodev/workspace
+
+Shared tooling for a [Vite+](https://viteplus.dev/) monorepo: task helpers, Oxfmt and Oxlint presets, a coverage preset, the `nurodev` lint plugin, and a base `tsconfig`.
+
+## Setup
+
+```bash
+pnpm add -D @nurodev/workspace vite-plus
+```
+
+`vite-plus` is a peer dependency. To work on the package inside this repository, run `pnpm install` at the repository root.
+
+## Exports
+
+| Export                             | Contents                                                              |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `@nurodev/workspace/vite-plus`     | `task` helpers, and the `coverage`, `oxfmt`, and `oxlint` presets     |
+| `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                           |
+| `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded |
+
+The root export `@nurodev/workspace` is empty. Import from a subpath.
+
+## Usage
+
+### Root config
+
+The root `vite.config.ts` applies the format and lint presets to the whole repository, and defines the `workspace:*` tasks that act on every workspace.
+
+```ts
+import { oxfmt, oxlint, task } from '@nurodev/workspace/vite-plus';
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+	fmt: oxfmt,
+	lint: {
+		env: oxlint.env,
+		extends: [oxlint],
+		ignorePatterns: oxlint.ignorePatterns,
+	},
+	run: {
+		tasks: {
+			'workspace:build': task.workspace.build(),
+			'workspace:check': task.workspace.check(),
+			'workspace:test': task.workspace.test(),
+		},
+	},
+});
+```
+
+`task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `test`, `typecheck`, and `typegen`.
+
+The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin, turns on type-aware linting, and fails on warnings.
+
+### Workspace config
+
+Each workspace defines its `task:*` tasks with the `task` helpers, and uses the `coverage` preset, which requires 100% coverage of `src`.
+
+```ts
+import { coverage, task } from '@nurodev/workspace/vite-plus';
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+	run: {
+		tasks: {
+			'task:build': task.pack(),
+			'task:test': task.test(),
+			'task:test:coverage': task.test({ coverage: true }),
+			'task:typecheck': task.typecheck(),
+		},
+	},
+	test: {
+		coverage,
+		include: ['__tests__/**/*.test.ts'],
+	},
+});
+```
+
+`task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
+
+### TypeScript
+
+```json
+{
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"include": ["src", "*.config.ts"]
+}
+```
+
+The base config is strict, sets `noUncheckedIndexedAccess`, and does not emit. With `@total-typescript/ts-reset` loaded, `JSON.parse` returns `unknown`.
+
+### Lint rules
+
+The `nurodev` plugin's rules live in [`src/oxlint/rules`](./src/oxlint/rules), and [`src/oxlint/plugin.ts`](./src/oxlint/plugin.ts) lists them. They cover `better-result` usage, schema conventions, Durable Object pitfalls, Cloudflare config, disable comments, and test coverage. The `oxlint` preset turns them on, some only for the files they apply to.
