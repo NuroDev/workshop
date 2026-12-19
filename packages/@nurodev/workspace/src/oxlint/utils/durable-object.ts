@@ -149,3 +149,18 @@ export function isIoCall(call: ESTree.CallExpression): boolean {
 			isEnv(callee.object.object))
 	);
 }
+
+/**
+ * Tells whether a class may be a Durable Object. A class that inherits from one in
+ * another file counts, so only a class without a parent, or a Worker entrypoint, is ruled
+ * out.
+ *
+ * @param node Class to check
+ * @returns Whether the class has a parent other than `WorkerEntrypoint`
+ */
+export function isMaybeDurableObject(node: ESTree.Class): boolean {
+	const { superClass } = node;
+	if (superClass === null) return false;
+
+	return superClass.type !== 'Identifier' || superClass.name !== 'WorkerEntrypoint';
+}

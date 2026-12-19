@@ -203,6 +203,7 @@ export const oxlint = {
 		'nurodev/cloudflare/durable-objects/no-io-in-block-concurrency': 'error',
 		'nurodev/cloudflare/durable-objects/no-unguarded-constructor-alarm': 'error',
 		'nurodev/cloudflare/durable-objects/prefer-hibernatable-websocket': 'error',
+		'nurodev/cloudflare/durable-objects/prefer-rpc': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',

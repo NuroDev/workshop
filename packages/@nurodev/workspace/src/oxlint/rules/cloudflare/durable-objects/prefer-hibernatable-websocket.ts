@@ -1,6 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { isMaybeDurableObject } from '#/oxlint/utils/durable-object.ts';
+
 function hasName(node: ESTree.Node, name: string): boolean {
 	return node.type === 'Identifier' && node.name === name;
 }
@@ -27,8 +29,7 @@ function listNames(pattern: ESTree.Node): Array<string> {
 }
 
 /**
- * Tells whether a node sits in a class that may be a Durable Object. A class that
- * inherits from one in another file counts, so only a Worker entrypoint is ruled out.
+ * Tells whether a node sits in a class that may be a Durable Object.
  */
 function isInsideDurableObject(node: ESTree.Node): boolean {
 	let current: ESTree.Node | null = node;
@@ -37,7 +38,7 @@ function isInsideDurableObject(node: ESTree.Node): boolean {
 			(current.type === 'ClassDeclaration' || current.type === 'ClassExpression') &&
 			current.superClass
 		) {
-			return !hasName(current.superClass, 'WorkerEntrypoint');
+			return isMaybeDurableObject(current);
 		}
 
 		current = current.parent;
