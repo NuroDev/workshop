@@ -27,6 +27,7 @@
 		"@cloudflare/vite-plugin": "catalog:cloudflare",
 		"@nurodev/workspace": "workspace:",
 		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
 		"cf": "catalog:cloudflare",
 		"tsrs": "catalog:tools",
 		"vite": "catalog:tools",
