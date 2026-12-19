@@ -27,28 +27,24 @@ export type ScheduleHandler<E = Cloudflare.Env> = (
  * task handlers.
  *
  * @example
- * 	```ts
  * 	const handler = createTask(async (c) => {
- * 	console.info(`Running cron: ${c.controller.cron}`);
- * 	// ...
+ * 		console.info(`Running cron: ${c.controller.cron}`);
+ * 		// ...
  * 	});
  *
  * 	// Register with schedule controller
  * 	app.task('* /30 * * * *', handler);
- * 	```
  *
  * @example
- * 	```ts
  * 	// With custom environment type
  * 	interface CustomEnv extends Env {
- * 	MY_KV: KVNamespace;
+ * 		MY_KV: KVNamespace;
  * 	}
  *
  * 	const customHandler = createTask<CustomEnv>(async (context) => {
- * 	const value = await context.env.MY_KV.get('key');
- * 	console.info(`Got value: ${value}`);
+ * 		const value = await context.env.MY_KV.get('key');
+ * 		console.info(`Got value: ${value}`);
  * 	});
- * 	```
  *
  * @template E - The environment bindings type (defaults to Env)
  * @param handler - The scheduled task handler function to wrap
@@ -66,7 +62,6 @@ export const createTask = <E = Cloudflare.Env>(
  * registered for the same schedule run in parallel.
  *
  * @example
- * 	```ts
  * 	// Create a schedule controller
  * 	const app = new ScheduleController();
  *
@@ -83,16 +78,13 @@ export const createTask = <E = Cloudflare.Env>(
  * 	export default {
  * 		scheduled: app.scheduled,
  * 	};
- * 	```;
  *
  * @example
- * 	```ts
  * 	// Multiple handlers for the same schedule run in parallel
  * 	app.task('* /30 * * * *', sendAnalyticsHandler).task(
  * 		'* /30 * * * *',
  * 		pruneCacheHandler,
  * 	);
- * 	```;
  *
  * @template E - The environment bindings type (defaults to Env)
  */
@@ -106,16 +98,14 @@ export class ScheduleController<E = Cloudflare.Env> {
 	 * parallel when the cron triggers.
 	 *
 	 * @example
-	 * 	```ts
 	 * 	app.task(
-	 * 	'0 * * * *',
-	 * 	createTask(async (context) => {
-	 * 	const { env, controller } = context;
-	 * 	console.info(`Hourly task triggered at ${controller.scheduledTime}`);
-	 * 	await env.WORKFLOWS.create({ id: 'hourly-workflow' });
-	 * 	}),
+	 * 		'0 * * * *',
+	 * 		createTask(async (context) => {
+	 * 			const { env, controller } = context;
+	 * 			console.info(`Hourly task triggered at ${controller.scheduledTime}`);
+	 * 			await env.WORKFLOWS.create({ id: 'hourly-workflow' });
+	 * 		}),
 	 * 	);
-	 * 	```
 	 *
 	 * @param schedule - Cron expression (for example, '* /30 * * * *' for every 30
 	 *   minutes)
@@ -139,7 +129,6 @@ export class ScheduleController<E = Cloudflare.Env> {
 	 * If no handlers match the triggered cron schedule, nothing runs.
 	 *
 	 * @example
-	 * 	```ts
 	 * 	const app = new ScheduleController();
 	 *
 	 * 	app.task('* /30 * * * *', () => {
@@ -149,7 +138,6 @@ export class ScheduleController<E = Cloudflare.Env> {
 	 * 	export default {
 	 * 		scheduled: app.scheduled,
 	 * 	} satisfies ExportedHandler;
-	 * 	```;
 	 *
 	 * @returns A scheduled event handler for Cloudflare Workers
 	 */

@@ -37,7 +37,6 @@ export type { RichPresenceData, RichPresenceUser } from '#/schemas/presence.ts';
  * `Initialize` op code.
  *
  * @example
- * 	```ts
  * 	import { DiscordRichPresence } from '@nurodev/discord-rich-presence';
  *
  * 	// Extend the class directly to change its behaviour
@@ -49,7 +48,6 @@ export type { RichPresenceData, RichPresenceUser } from '#/schemas/presence.ts';
  * 			return this.env.ENVIRONMENT === 'production';
  * 		}
  * 	}
- * 	```;
  */
 export class DiscordRichPresence<E = Cloudflare.Env> extends DiscordGateway<E> {
 	/**
@@ -298,14 +296,12 @@ export interface RichPresenceOptions {
  * from the Worker, and bind it as a Durable Object.
  *
  * @example
- * 	```ts
  * 	import { createRichPresence } from '@nurodev/discord-rich-presence';
  * 	import { env } from 'cloudflare:workers';
  *
  * 	export const RichPresence = createRichPresence({
  * 		token: env.DISCORD_BOT_TOKEN,
  * 	});
- * 	```;
  *
  * @template E - The environment bindings type (defaults to `Cloudflare.Env`)
  * @param options The bot token

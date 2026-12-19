@@ -87,12 +87,10 @@ function readImageHeader(buffer: ArrayBuffer): ImageMetadata {
  * JPEG, and WebP formats.
  *
  * @example
- * 	```ts
  * 	const metadata = await getImageMetadata('https://i.scdn.co/image/abc123');
  * 	console.log(
- * 	`Image is ${metadata.width}x${metadata.height}px (${metadata.mimeType})`,
+ * 		`Image is ${metadata.width}x${metadata.height}px (${metadata.mimeType})`,
  * 	);
- * 	```
  *
  * @param url The URL of the image to fetch and analyze
  * @returns The image width, height, and MIME type, or a 640x640 JPEG fallback when the
