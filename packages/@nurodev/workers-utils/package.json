@@ -18,6 +18,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./fetch": "./src/fetch.ts",
+		"./json": "./src/json.ts",
 		"./queues": "./src/queues.ts",
 		"./scheduled": "./src/scheduled.ts",
 		"./package.json": "./package.json"
@@ -26,6 +27,7 @@
 		"exports": {
 			".": "./dist/index.mjs",
 			"./fetch": "./dist/fetch.mjs",
+			"./json": "./dist/json.mjs",
 			"./queues": "./dist/queues.mjs",
 			"./scheduled": "./dist/scheduled.mjs",
 			"./package.json": "./package.json"
