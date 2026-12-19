@@ -232,6 +232,7 @@ export const oxlint = {
 		'nurodev/hono/require-kebab-case-route': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/no-interpolated-sql': 'error',
+		'nurodev/no-random-token': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
