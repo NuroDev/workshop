@@ -18,6 +18,7 @@ import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/r
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
+import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
 import { noNestedStep } from '#/oxlint/rules/cloudflare/workflows/no-nested-step.ts';
 import { noOuterStateInStep } from '#/oxlint/rules/cloudflare/workflows/no-outer-state-in-step.ts';
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
@@ -73,6 +74,7 @@ export default definePlugin({
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
+		'cloudflare/workflows/no-long-step-timeout': noLongStepTimeout,
 		'cloudflare/workflows/no-nested-step': noNestedStep,
 		'cloudflare/workflows/no-outer-state-in-step': noOuterStateInStep,
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
