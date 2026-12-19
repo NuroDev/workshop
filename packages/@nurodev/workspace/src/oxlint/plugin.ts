@@ -33,6 +33,7 @@ import { requireKebabCaseRoute } from '#/oxlint/rules/hono/require-kebab-case-ro
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { noRandomToken } from '#/oxlint/rules/no-random-token.ts';
+import { noTimingUnsafeCompare } from '#/oxlint/rules/no-timing-unsafe-compare.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
@@ -99,6 +100,7 @@ export default definePlugin({
 		'no-em-dash': noEmDash,
 		'no-interpolated-sql': noInterpolatedSql,
 		'no-random-token': noRandomToken,
+		'no-timing-unsafe-compare': noTimingUnsafeCompare,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,
 		'oxlint/require-rule-off-reason': requireRuleOffReason,

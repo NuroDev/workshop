@@ -235,6 +235,7 @@ export const oxlint = {
 		'nurodev/no-em-dash': 'error',
 		'nurodev/no-interpolated-sql': 'error',
 		'nurodev/no-random-token': 'error',
+		'nurodev/no-timing-unsafe-compare': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
