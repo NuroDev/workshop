@@ -215,6 +215,7 @@ export const oxlint = {
 		'nurodev/cloudflare/durable-objects/require-alarm-handler': 'error',
 		'nurodev/cloudflare/workflows/no-nested-step': 'error',
 		'nurodev/cloudflare/workflows/no-outer-state-in-step': 'error',
+		'nurodev/cloudflare/workflows/no-side-effect-outside-step': 'error',
 		'nurodev/cloudflare/workflows/require-await-step': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
