@@ -162,6 +162,13 @@ export const oxlint = {
 				],
 			},
 		],
+		'eslint/no-restricted-properties': [
+			'error',
+			{
+				message: `It fails open, so an unhandled error reaches the origin and goes unseen. Catch the error and return a 500 instead.`,
+				property: 'passThroughOnException',
+			},
+		],
 		'eslint/no-shadow': 'error',
 		// A single ternary is fine. `unicorn/no-nested-ternary` forbids nesting them.
 		'eslint/no-ternary': 'off',
