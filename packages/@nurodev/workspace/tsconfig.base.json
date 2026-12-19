@@ -1,21 +1,19 @@
 {
 	"compilerOptions": {
-		// TODO(@nurodev): Add a reasoning for needing this
+		// Imports name the `.ts` file, as in `#/vite-plus/task.ts`, so Node and Vite resolve them without a build.
 		"allowImportingTsExtensions": true,
-		// TODO(@nurodev): Add a reasoning for needing this
+		// Node runs `.ts` and `.mts` files by stripping types, which fails on syntax that emits code, such as `enum`.
 		"erasableSyntaxOnly": true,
 		"forceConsistentCasingInFileNames": true,
-		// TODO(@nurodev): Add a reasoning for needing this
+		// Vite+ and Rolldown transpile one file at a time, without type information from other files.
 		"isolatedModules": true,
 		"module": "ESNext",
 		"moduleResolution": "bundler",
-		// TODO(@nurodev): Add a reasoning for needing this
+		// `tsrs` only typechecks. Vite+ builds the output. `allowImportingTsExtensions` also requires this.
 		"noEmit": true,
-		// TODO(@nurodev): Add a reasoning for needing this
+		// Types an indexed read as possibly `undefined`, because an array or record may not hold the key.
 		"noUncheckedIndexedAccess": true,
-		// TODO(@nurodev): Add a reasoning for needing this
-		"resolveJsonModule": true,
-		// TODO(@nurodev): Add a reasoning for needing this
+		// The `.d.ts` files of AT Protocol dependencies import untyped modules, which fails the typecheck with hundreds of errors.
 		"skipLibCheck": true,
 		"strict": true,
 		"target": "ESNext",
