@@ -24,6 +24,14 @@ ruleTester.run(
 				],
 				name: 'sockets read from a pair, in a class that inherits from another',
 			},
+			{
+				code: /* javascript */ `class Room extends DurableObject { fetch() { const { 1: server, ...rest } = new WebSocketPair(); const [client, ...others] = Object.values(new WebSocketPair()); server.accept(); client.accept(); } }`,
+				errors: [
+					{ messageId: 'preferHibernatableWebsocket' },
+					{ messageId: 'preferHibernatableWebsocket' },
+				],
+				name: 'sockets destructured beside a rest element',
+			},
 		],
 		valid: [
 			{

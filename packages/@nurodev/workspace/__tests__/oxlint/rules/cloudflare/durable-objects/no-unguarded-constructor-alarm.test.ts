@@ -48,6 +48,10 @@ ruleTester.run(
 				code: /* javascript */ `class Counter extends DurableObject { constructor(ctx, env) { super(ctx, env); void ctx.storage.put('started', true); } }`,
 				name: 'another storage call in the constructor',
 			},
+			{
+				code: /* javascript */ `export async function schedule(ctx) { await ctx.storage.setAlarm(Date.now() + 1_000); }`,
+				name: 'an alarm set outside a class',
+			},
 		],
 	},
 );
