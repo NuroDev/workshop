@@ -20,8 +20,10 @@ export async function getGatewayUrl(): Promise<string> {
 
 	log.warn(
 		'Failed to fetch gateway URL, using default endpoint.',
-		// oxlint-disable-next-line nurodev/result/prefer-match -- This picks between the errors of two results, which a `match` on one of them would hide.
-		body.isErr() ? body.error : gateway.error,
+		body.match({
+			err: (error) => error,
+			ok: () => gateway.error,
+		}),
 	);
 	return DEFAULT_GATEWAY_ENDPOINT;
 }
