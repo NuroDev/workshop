@@ -38,7 +38,8 @@ export interface TestTaskOptions extends TaskOptions {
 
 export interface TypecheckTaskOptions extends TaskOptions {
 	/**
-	 * Tsconfig files to check. Defaults to the workspace's `tsconfig.json`.
+	 * Tsconfig files to check. Defaults to the workspace's `tsconfig.json` and
+	 * `__tests__/tsconfig.json`.
 	 */
 	projects?: Array<string>;
 }
@@ -180,7 +181,7 @@ export function test(options: TestTaskOptions = {}): Task {
  * @returns The task definition
  */
 export function typecheck(options: TypecheckTaskOptions = {}): Task {
-	const projects = options.projects ?? ['tsconfig.json'];
+	const projects = options.projects ?? ['tsconfig.json', '__tests__/tsconfig.json'];
 
 	const task: Task = {
 		command: ['tsrs -b', ...projects, '--noEmit --fast'].join(' '),
