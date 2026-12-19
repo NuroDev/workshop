@@ -52,6 +52,20 @@ ruleTester.run('result/no-throw', noThrow, {
 			filename: 'user.ts',
 			name: 'a throw at the top level',
 		},
+		{
+			code: dedent /* javascript */ `
+				class Signup extends WorkflowEntrypoint {
+					async run(event, step) {
+						if (!event.payload.id) {
+							throw new NonRetryableError('missing id');
+						}
+					}
+				}
+			`,
+			errors: 1,
+			filename: 'signup.ts',
+			name: 'a throw in a Workflow outside a step',
+		},
 	],
 	valid: [
 		{
@@ -75,6 +89,23 @@ ruleTester.run('result/no-throw', noThrow, {
 			`,
 			filename: 'manifest.ts',
 			name: 'a `try` that handles its error',
+		},
+		{
+			code: dedent /* javascript */ `
+				class Signup extends WorkflowEntrypoint {
+					async run(event, step) {
+						await step.do('create user', async () => {
+							const result = await createUser(event.payload);
+							if (result.isErr()) {
+								throw result.error;
+							}
+							return result.value;
+						});
+					}
+				}
+			`,
+			filename: 'signup.ts',
+			name: 'a throw in a Workflow step',
 		},
 	],
 });
