@@ -29,6 +29,7 @@ import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.t
 import { preferTestClient } from '#/oxlint/rules/hono/prefer-test-client.ts';
 import { requireKebabCaseRoute } from '#/oxlint/rules/hono/require-kebab-case-route.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
+import { noInterpolatedSql } from '#/oxlint/rules/no-interpolated-sql.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
@@ -90,6 +91,7 @@ export default definePlugin({
 		'hono/prefer-test-client': preferTestClient,
 		'hono/require-kebab-case-route': requireKebabCaseRoute,
 		'no-em-dash': noEmDash,
+		'no-interpolated-sql': noInterpolatedSql,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,
 		'oxlint/require-rule-off-reason': requireRuleOffReason,
