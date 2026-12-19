@@ -67,10 +67,8 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 	private _socket: WebSocket | null = null;
 	private _token: string | null = null;
 
-	constructor(state: DurableObjectState, env: E, url?: string) {
+	constructor(state: DurableObjectState, env: E) {
 		super(state, env);
-
-		if (url) this._gatewayUrl = url;
 
 		void this.ctx.blockConcurrencyWhile(async (): Promise<void> => {
 			// Restore the previous session state from storage, if it exists and is still valid
@@ -348,9 +346,6 @@ export class DiscordGateway<E = Cloudflare.Env> extends DurableObject<E> {
 
 				this._socket?.close();
 
-				break;
-			}
-			default: {
 				break;
 			}
 		}
