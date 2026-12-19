@@ -24,6 +24,7 @@ import { noOuterStateInStep } from '#/oxlint/rules/cloudflare/workflows/no-outer
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
 import { requireAwaitStep } from '#/oxlint/rules/cloudflare/workflows/require-await-step.ts';
 import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.ts';
+import { preferTestClient } from '#/oxlint/rules/hono/prefer-test-client.ts';
 import { requireKebabCaseRoute } from '#/oxlint/rules/hono/require-kebab-case-route.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
@@ -82,6 +83,7 @@ export default definePlugin({
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
 		'cloudflare/workflows/require-await-step': requireAwaitStep,
 		'hono/prefer-chained-routes': preferChainedRoutes,
+		'hono/prefer-test-client': preferTestClient,
 		'hono/require-kebab-case-route': requireKebabCaseRoute,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
