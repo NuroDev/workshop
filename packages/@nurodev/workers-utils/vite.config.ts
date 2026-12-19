@@ -10,6 +10,7 @@ export default defineConfig({
 		},
 		dts: true,
 		entry: {
+			fetch: 'src/fetch.ts',
 			index: 'src/index.ts',
 			queues: 'src/queues.ts',
 			scheduled: 'src/scheduled.ts',
@@ -54,5 +55,6 @@ export default defineConfig({
 		coverage,
 		include: ['__tests__/**/*.test.ts'],
 		name: '@nurodev/workers-utils',
+		setupFiles: ['__tests__/setup.ts'],
 	},
 });
