@@ -7,6 +7,7 @@ import { noInterval } from '#/oxlint/rules/cloudflare/durable-objects/no-interva
 import { noIoBetweenReadAndWrite } from '#/oxlint/rules/cloudflare/durable-objects/no-io-between-read-and-write.ts';
 import { noIoInBlockConcurrency } from '#/oxlint/rules/cloudflare/durable-objects/no-io-in-block-concurrency.ts';
 import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
+import { preferGetByName } from '#/oxlint/rules/cloudflare/durable-objects/prefer-get-by-name.ts';
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/durable-objects/prefer-hibernatable-websocket.ts';
 import { preferRpc } from '#/oxlint/rules/cloudflare/durable-objects/prefer-rpc.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
@@ -49,6 +50,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/no-io-in-block-concurrency': noIoInBlockConcurrency,
 		'cloudflare/durable-objects/no-unguarded-constructor-alarm':
 			noUnguardedConstructorAlarm,
+		'cloudflare/durable-objects/prefer-get-by-name': preferGetByName,
 		'cloudflare/durable-objects/prefer-hibernatable-websocket':
 			preferHibernatableWebsocket,
 		'cloudflare/durable-objects/prefer-rpc': preferRpc,
