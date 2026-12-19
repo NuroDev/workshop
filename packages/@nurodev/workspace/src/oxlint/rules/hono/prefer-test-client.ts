@@ -1,7 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
-import { getMethodName, isHonoApp } from '#/oxlint/utils/hono.ts';
+import { getMethodName } from '#/oxlint/utils/chain.ts';
+import { isHonoApp } from '#/oxlint/utils/hono.ts';
 
 /**
  * Tells whether a name is imported from the source of its own workspace, such as `app` in
