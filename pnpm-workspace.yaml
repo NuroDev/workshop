@@ -71,6 +71,7 @@ catalogs:
         better-result: ^3.0.1
         cnfast: ^0.2.0
         discord-api-types: 0.38.64
+        gunshi: ^0.37.3
         hono: ^5.0.2
         sharp: ^0.35.6
         zod: ^4.6.7
