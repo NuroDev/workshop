@@ -213,6 +213,7 @@ export const oxlint = {
 		'nurodev/cloudflare/durable-objects/prefer-hibernatable-websocket': 'error',
 		'nurodev/cloudflare/durable-objects/prefer-rpc': 'error',
 		'nurodev/cloudflare/durable-objects/require-alarm-handler': 'error',
+		'nurodev/cloudflare/workflows/no-nested-step': 'error',
 		'nurodev/no-em-dash': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
