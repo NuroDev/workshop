@@ -44,7 +44,13 @@ function resolveInit(node: ESTree.Node, source: SourceCode): ESTree.Node | null 
 	return null;
 }
 
-function getMethodName({ callee }: ESTree.CallExpression): string | null {
+/**
+ * Reads the name of the method that a call invokes, such as `get` for `app.get()`.
+ *
+ * @param call Call to read
+ * @returns The method name, or `null` for a call that is not a plain method call
+ */
+export function getMethodName({ callee }: ESTree.CallExpression): string | null {
 	return callee.type === 'MemberExpression' &&
 		!callee.computed &&
 		callee.property.type === 'Identifier'
@@ -125,4 +131,16 @@ export function getRouteMethod(call: ESTree.CallExpression): string | null {
 export function isHonoAppVariable(node: ESTree.Node, source: SourceCode): boolean {
 	const init = resolveInit(getAppOrigin(node), source);
 	return init !== null && isAppCreation(getAppOrigin(init), source);
+}
+
+/**
+ * Tells whether an expression is a Hono app: a chain of app methods that starts where an
+ * app is created, or at a variable that holds one.
+ *
+ * @param node Expression to check, such as the receiver of a route call
+ * @param source Source of the file, to resolve a variable
+ * @returns Whether the expression is a Hono app
+ */
+export function isHonoApp(node: ESTree.Node, source: SourceCode): boolean {
+	return isAppCreation(getAppOrigin(node), source) || isHonoAppVariable(node, source);
 }
