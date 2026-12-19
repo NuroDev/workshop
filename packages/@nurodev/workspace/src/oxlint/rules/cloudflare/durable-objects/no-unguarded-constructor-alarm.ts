@@ -1,6 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { findConstructor } from '#/oxlint/utils/class.ts';
+
 /**
  * Reads the method that a call invokes on the storage of a Durable Object, such as
  * `setAlarm` for `this.ctx.storage.setAlarm()`.
@@ -17,22 +19,6 @@ function getStorageMethod({ callee }: ESTree.CallExpression): string | null {
 	}
 
 	return callee.property.name;
-}
-
-/**
- * Finds the constructor that contains a node, directly or through a callback.
- */
-function findConstructor(node: ESTree.Node): ESTree.Node | null {
-	let current: ESTree.Node | null = node;
-	while (current) {
-		if (current.type === 'MethodDefinition') {
-			return current.kind === 'constructor' ? current : null;
-		}
-
-		current = current.parent;
-	}
-
-	return null;
 }
 
 export const noUnguardedConstructorAlarm = defineRule({

@@ -195,6 +195,8 @@ export const oxlint = {
 		'jsx-a11y/no-autofocus': 'off',
 		'node/no-path-concat': 'error',
 		'nurodev/avoid-returning-undefined': 'error',
+		'nurodev/cloudflare/durable-objects/no-block-concurrency-outside-constructor':
+			'error',
 		'nurodev/cloudflare/durable-objects/no-interval': 'error',
 		'nurodev/cloudflare/durable-objects/no-unguarded-constructor-alarm': 'error',
 		'nurodev/cloudflare/durable-objects/prefer-hibernatable-websocket': 'error',
