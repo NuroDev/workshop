@@ -3,6 +3,7 @@ import { definePlugin } from 'vite-plus/lint/plugins';
 import { avoidReturningUndefined } from '#/oxlint/rules/avoid-returning-undefined.ts';
 import { noAwaitBetweenWrites } from '#/oxlint/rules/cloudflare/durable-objects/no-await-between-writes.ts';
 import { noBlockConcurrencyOutsideConstructor } from '#/oxlint/rules/cloudflare/durable-objects/no-block-concurrency-outside-constructor.ts';
+import { noGlobalSingleton } from '#/oxlint/rules/cloudflare/durable-objects/no-global-singleton.ts';
 import { noInterval } from '#/oxlint/rules/cloudflare/durable-objects/no-interval.ts';
 import { noIoBetweenReadAndWrite } from '#/oxlint/rules/cloudflare/durable-objects/no-io-between-read-and-write.ts';
 import { noIoInBlockConcurrency } from '#/oxlint/rules/cloudflare/durable-objects/no-io-in-block-concurrency.ts';
@@ -48,6 +49,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/no-await-between-writes': noAwaitBetweenWrites,
 		'cloudflare/durable-objects/no-block-concurrency-outside-constructor':
 			noBlockConcurrencyOutsideConstructor,
+		'cloudflare/durable-objects/no-global-singleton': noGlobalSingleton,
 		'cloudflare/durable-objects/no-interval': noInterval,
 		'cloudflare/durable-objects/no-io-between-read-and-write':
 			noIoBetweenReadAndWrite,
