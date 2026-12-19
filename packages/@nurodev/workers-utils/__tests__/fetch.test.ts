@@ -2,7 +2,6 @@ import { matchError } from 'better-result';
 import type { Result } from 'better-result';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expectTypeOf, it } from 'vite-plus/test';
-import { z } from 'zod';
 
 import {
 	AbortError,
@@ -14,23 +13,11 @@ import {
 	safeFetch,
 } from '#/fetch.ts';
 import type { FetchError, FetchErrorFor, FetchSuccess } from '#/fetch.ts';
+import { UserSchema, getError } from '#/tests/helpers.ts';
+import type { User } from '#/tests/helpers.ts';
 import { server } from '#/tests/mocks/server.ts';
 
 const API_BASE_URL = 'https://api.example.com';
-
-const UserSchema = z.object({
-	id: z.string(),
-	name: z.string(),
-});
-
-type User = z.infer<typeof UserSchema>;
-
-function getError<T, E>(result: Result<T, E>): E | undefined {
-	return result.match({
-		err: (error) => error,
-		ok: () => undefined,
-	});
-}
 
 // Read only for their types, so the assertions never send a request.
 // oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
