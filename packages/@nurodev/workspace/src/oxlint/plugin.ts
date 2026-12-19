@@ -17,6 +17,7 @@ import { preferRpc } from '#/oxlint/rules/cloudflare/durable-objects/prefer-rpc.
 import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/require-alarm-handler.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
+import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
@@ -67,6 +68,7 @@ export default definePlugin({
 		'cloudflare/durable-objects/require-alarm-handler': requireAlarmHandler,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
+		'cloudflare/require-sqlite-storage': requireSqliteStorage,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,

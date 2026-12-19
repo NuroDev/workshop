@@ -34,6 +34,7 @@ export const oxlint = {
 				'import/no-namespace': 'off',
 				'nurodev/cloudflare/no-plain-secret-binding': 'error',
 				'nurodev/cloudflare/require-preview-isolation': 'error',
+				'nurodev/cloudflare/require-sqlite-storage': 'error',
 			},
 		},
 		{
