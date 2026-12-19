@@ -5,10 +5,13 @@ import { findClass, findMethod } from '#/oxlint/utils/class.ts';
 const STEP_METHODS = new Set(['do', 'sleep', 'sleepUntil', 'waitForEvent']);
 
 /**
- * Reads the name of the `step` parameter of the `run()` method around a node, in a class
- * that extends `WorkflowEntrypoint` directly.
+ * Finds the `run()` method around a node, in a class that extends `WorkflowEntrypoint`
+ * directly.
+ *
+ * @param node Node to start from
+ * @returns The `run()` method, or `null` outside one
  */
-function getStepParameter(node: ESTree.Node): string | null {
+export function findWorkflowRun(node: ESTree.Node): ESTree.MethodDefinition | null {
 	const method = findMethod(node);
 	if (
 		method === null ||
@@ -20,11 +23,16 @@ function getStepParameter(node: ESTree.Node): string | null {
 	}
 
 	const superClass = findClass(method)?.superClass;
-	if (superClass?.type !== 'Identifier' || superClass.name !== 'WorkflowEntrypoint') {
-		return null;
-	}
+	return superClass?.type === 'Identifier' && superClass.name === 'WorkflowEntrypoint'
+		? method
+		: null;
+}
 
-	const parameter = method.value.params[1];
+/**
+ * Reads the name of the `step` parameter of the `run()` method around a node.
+ */
+function getStepParameter(node: ESTree.Node): string | null {
+	const parameter = findWorkflowRun(node)?.value.params[1];
 	return parameter?.type === 'Identifier' ? parameter.name : null;
 }
 

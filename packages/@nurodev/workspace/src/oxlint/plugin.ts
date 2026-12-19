@@ -20,6 +20,7 @@ import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-previ
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
 import { noNestedStep } from '#/oxlint/rules/cloudflare/workflows/no-nested-step.ts';
 import { noOuterStateInStep } from '#/oxlint/rules/cloudflare/workflows/no-outer-state-in-step.ts';
+import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
 import { requireAwaitStep } from '#/oxlint/rules/cloudflare/workflows/require-await-step.ts';
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
@@ -74,6 +75,7 @@ export default definePlugin({
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
 		'cloudflare/workflows/no-nested-step': noNestedStep,
 		'cloudflare/workflows/no-outer-state-in-step': noOuterStateInStep,
+		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
 		'cloudflare/workflows/require-await-step': requireAwaitStep,
 		'no-em-dash': noEmDash,
 		'oxlint/require-disable-reason': requireDisableReason,
