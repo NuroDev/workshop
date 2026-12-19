@@ -67,7 +67,6 @@ function parsePayload(data: unknown): RichPresencePayload | null {
  * `disconnected`.
  *
  * @example
- * 	```ts
  * 	import { createClient } from '@nurodev/discord-rich-presence/client';
  *
  * 	const client = createClient({
@@ -80,7 +79,6 @@ function parsePayload(data: unknown): RichPresencePayload | null {
  *
  * 	// Later
  * 	client.close();
- * 	```;
  *
  * @param options The WebSocket URL, the user to subscribe to, and the callbacks
  * @returns The client

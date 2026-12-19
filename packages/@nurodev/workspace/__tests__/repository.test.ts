@@ -11,7 +11,7 @@ const DEPENDENCY_FIELDS = [
 	'optionalDependencies',
 	'peerDependencies',
 ];
-const EXAMPLE = /```ts\n(?<code>.*?)```/gsu;
+const EXAMPLE = /^[ \t]*\* @example\n(?<code>(?:[ \t]*\*(?! @|\/).*\n)*)/gmu;
 const EXAMPLE_IMPORT =
 	/import\s+(?:type\s+)?\{(?<names>[^}]*)\}\s+from\s+'(?<specifier>[^']+)'/gu;
 const EXPORTED_DECLARATION =
