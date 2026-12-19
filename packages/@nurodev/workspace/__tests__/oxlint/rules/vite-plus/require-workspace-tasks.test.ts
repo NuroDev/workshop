@@ -58,6 +58,12 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 			name: 'a config that is not a call',
 		},
 		{
+			code: /* javascript */ `export default defineConfig(config);`,
+			errors: [{ messageId: 'unreadableConfig' }],
+			filename: 'vite.config.ts',
+			name: 'a config held in a variable',
+		},
+		{
 			code: /* javascript */ `const config = defineConfig({});`,
 			errors: [{ messageId: 'unreadableConfig' }],
 			filename: 'vite.config.ts',

@@ -31,6 +31,11 @@ ruleTester.run('test/prefer-named-test-cases', preferNamedTestCases, {
 			errors: [{ messageId: 'preferNamedTestCases' }],
 			name: 'a table behind a modifier',
 		},
+		{
+			code: /* javascript */ `it.for(cases)('doubles a number', function ([input, expected], { expect }) { expect(double(input)).toBe(expected); });`,
+			errors: [{ messageId: 'preferNamedTestCases' }],
+			name: 'a function expression that destructures a tuple',
+		},
 	],
 	valid: [
 		{
@@ -48,6 +53,14 @@ ruleTester.run('test/prefer-named-test-cases', preferNamedTestCases, {
 		{
 			code: /* javascript */ `it('reads %s literally', () => {});\nitems.each([[1, 2]])('%s', () => {});`,
 			name: 'a test that is not a table, and a table of another object',
+		},
+		{
+			code: /* javascript */ `it.skipIf(isCI)('reads %s literally', () => {});`,
+			name: 'a conditional test that is not a table',
+		},
+		{
+			code: /* javascript */ `it.for(cases)('doubles $input', testDouble);`,
+			name: 'a test function held in a variable',
 		},
 	],
 });

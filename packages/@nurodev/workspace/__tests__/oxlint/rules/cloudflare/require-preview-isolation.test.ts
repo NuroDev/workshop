@@ -102,5 +102,10 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			filename: CONFIG_FILE,
 			name: 'a call that is not a readable `bindings` helper',
 		},
+		{
+			code: /* javascript */ `export default defineConfig({ worker: { env: { BLOBS: bindings.r2({ ...shared, [option]: 'blobs', 0: 'blobs' }) } } });`,
+			filename: CONFIG_FILE,
+			name: 'options under a spread, a computed key, or a number key',
+		},
 	],
 });

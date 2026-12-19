@@ -38,6 +38,12 @@ ruleTester.run('schema/prefer-inferred-schema-type', preferInferredSchemaType, {
 			filename: 'user.ts',
 			name: 'an alias of another type',
 		},
+		{
+			code: /* typescript */ `const { object, string } = z;\nconst UserSchema = object({ id: string() });\ntype User = { id: string };`,
+			errors: [ERROR],
+			filename: 'user.ts',
+			name: 'a type written by hand beside a destructured variable',
+		},
 	],
 	valid: [
 		{
