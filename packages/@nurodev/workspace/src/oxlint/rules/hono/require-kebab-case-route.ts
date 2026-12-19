@@ -1,7 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { getMethodName, getRouteMethod, isHonoApp } from '#/oxlint/utils/hono.ts';
+import { getMethodName } from '#/oxlint/utils/chain.ts';
+import { getRouteMethod, isHonoApp } from '#/oxlint/utils/hono.ts';
 
 // A lowercase word, or words joined by `-` or `.`, with an optional leading `.`.
 const KEBAB_SEGMENT = /^\.?[\da-z]+(?:[-.][\da-z]+)*$/u;

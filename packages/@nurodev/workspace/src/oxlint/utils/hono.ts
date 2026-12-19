@@ -1,5 +1,7 @@
 import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
+import { getMethodName } from '#/oxlint/utils/chain.ts';
+
 // Methods that add a route to the type of the app, including those of `OpenAPIHono`.
 const ROUTE_METHODS = new Set([
 	'all',
@@ -42,20 +44,6 @@ function resolveInit(node: ESTree.Node, source: SourceCode): ESTree.Node | null 
 	}
 
 	return null;
-}
-
-/**
- * Reads the name of the method that a call invokes, such as `get` for `app.get()`.
- *
- * @param call Call to read
- * @returns The method name, or `null` for a call that is not a plain method call
- */
-export function getMethodName({ callee }: ESTree.CallExpression): string | null {
-	return callee.type === 'MemberExpression' &&
-		!callee.computed &&
-		callee.property.type === 'Identifier'
-		? callee.property.name
-		: null;
 }
 
 /**
