@@ -1,4 +1,4 @@
 {
 	"extends": ["@nurodev/workspace/tsconfig.json"],
-	"include": ["*.config.ts", "scripts/*.mts"]
+	"include": ["*.config.ts"]
 }
