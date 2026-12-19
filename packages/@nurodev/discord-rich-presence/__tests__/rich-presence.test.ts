@@ -933,9 +933,7 @@ describe('DiscordRichPresence', () => {
 		await sendFrame(stub, gateway, createPresenceUpdate(2, 'idle'));
 
 		await vi.waitFor(async () => {
-			const presence = await runInDurableObject(stub, async (instance) =>
-				instance.getPresence('42'),
-			);
+			const presence = await stub.getPresence('42');
 
 			expect(presence).toMatchObject({
 				activeOn: {
@@ -1139,10 +1137,10 @@ describe('DiscordRichPresence', () => {
 		await runInDurableObject(stub, (instance) => {
 			instance.token = '';
 
-			expect(() => {
-				// oxlint-disable-next-line typescript/no-deprecated -- The gateway calls this hook while the Durable Object starts, where a failure would break the instance under test.
-				instance.onStartup();
-			}).toThrow('No or invalid bot token provided.');
+			// oxlint-disable-next-line typescript/no-deprecated -- The gateway calls this hook while the Durable Object starts, where a failure would break the instance under test.
+			expect(instance.onStartup.bind(instance)).toThrow(
+				'No or invalid bot token provided.',
+			);
 		});
 	});
 

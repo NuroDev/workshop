@@ -48,8 +48,8 @@ export const oxlint = {
 		{
 			files: ['**/__tests__/**'],
 			rules: {
-				// TODO(@nurodev): Remove this once tests have been restructured to remove the nesting.
-				'eslint/max-nested-callbacks': 'off',
+				// A test nests a callback, such as `expect(() => ...)`, inside `describe` and `it`.
+				'eslint/max-nested-callbacks': ['error', { max: 3 }],
 				// A test fails by throwing, and a mock throws to stand in for a failure.
 				'nurodev/result/no-throw': 'off',
 				// A test of a schema asserts on what `parse` returns, and that it throws.

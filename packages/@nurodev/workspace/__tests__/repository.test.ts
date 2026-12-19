@@ -58,6 +58,10 @@ function listTargets(value: unknown): Array<string> {
 	return listEntries(value).flatMap(([, nested]) => listTargets(nested));
 }
 
+function isShipped(target: string, shipped: Array<string>): boolean {
+	return shipped.some((file) => target === file || target.startsWith(`${file}/`));
+}
+
 const manifestPaths = await find('{packages,workers}/**/package.json');
 const manifests = ['package.json', ...manifestPaths].map((path) => ({ path }));
 
@@ -144,12 +148,7 @@ describe('every package.json', () => {
 			const missing = exported
 				.flatMap(([, value]) => listTargets(value))
 				.map((target) => target.replace(/^\.\//u, ''))
-				.filter(
-					(target) =>
-						!shipped.some(
-							(file) => target === file || target.startsWith(`${file}/`),
-						),
-				);
+				.filter((target) => !isShipped(target, shipped));
 
 			expect(missing).toEqual([]);
 		},
