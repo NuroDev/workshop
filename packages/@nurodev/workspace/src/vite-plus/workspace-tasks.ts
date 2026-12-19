@@ -26,14 +26,15 @@ export function build(options: TaskOptions = {}): Task {
 }
 
 /**
- * Checks formatting and lint with `vp check`, after `workspace:typecheck`.
+ * Checks formatting and lint with `vp check`, running every check even when one fails,
+ * after `workspace:typecheck`.
  *
  * @param options Extra dependencies
  * @returns The task definition
  */
 export function check(options: TaskOptions = {}): Task {
 	return {
-		command: 'vp check',
+		command: 'vp check --continue-on-error',
 		dependsOn: ['workspace:typecheck', ...(options.dependsOn ?? [])],
 	};
 }

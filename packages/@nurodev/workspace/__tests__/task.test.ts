@@ -197,7 +197,7 @@ describe('task.workspace', () => {
 
 	it('checks with vp after typechecking the workspace', ({ expect }) => {
 		expect(task.workspace.check()).toEqual({
-			command: 'vp check',
+			command: 'vp check --continue-on-error',
 			dependsOn: ['workspace:typecheck'],
 		});
 	});
