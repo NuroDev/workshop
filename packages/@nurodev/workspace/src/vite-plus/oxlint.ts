@@ -237,6 +237,7 @@ export const oxlint = {
 		'nurodev/result/no-unsafe-json-parse': 'error',
 		'nurodev/result/no-unwrap': 'error',
 		'nurodev/result/prefer-match': 'error',
+		'nurodev/result/prefer-tagged-errors': 'error',
 		'nurodev/schema/no-throwing-parse': 'error',
 		'nurodev/schema/prefer-inferred-schema-type': 'error',
 		'nurodev/schema/require-schema-suffix': 'error',

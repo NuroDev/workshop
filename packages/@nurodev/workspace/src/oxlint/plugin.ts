@@ -42,6 +42,7 @@ import { noUnsafeFetch } from '#/oxlint/rules/result/no-unsafe-fetch.ts';
 import { noUnsafeJsonParse } from '#/oxlint/rules/result/no-unsafe-json-parse.ts';
 import { noUnwrap } from '#/oxlint/rules/result/no-unwrap.ts';
 import { preferMatch } from '#/oxlint/rules/result/prefer-match.ts';
+import { preferTaggedErrors } from '#/oxlint/rules/result/prefer-tagged-errors.ts';
 import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
@@ -104,6 +105,7 @@ export default definePlugin({
 		'result/no-unsafe-json-parse': noUnsafeJsonParse,
 		'result/no-unwrap': noUnwrap,
 		'result/prefer-match': preferMatch,
+		'result/prefer-tagged-errors': preferTaggedErrors,
 		'schema/no-throwing-parse': noThrowingParse,
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
 		'schema/require-schema-suffix': requireSchemaSuffix,
