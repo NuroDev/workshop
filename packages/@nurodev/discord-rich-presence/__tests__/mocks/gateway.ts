@@ -6,7 +6,6 @@ import type { WebSocketHandlerConnection } from 'msw/ws';
 import { z } from 'zod';
 
 import { server } from '#/tests/mocks/server.ts';
-import type { GatewayHost } from '#/tests/worker.ts';
 
 /**
  * The URL the mocked `GET /gateway` endpoint hands out.
@@ -54,7 +53,8 @@ const ResumeDataSchema = z.object({
 
 type Client = WebSocketHandlerConnection['client'];
 
-type Stub = DurableObjectStub<GatewayHost>;
+// Any Durable Object of the test worker that owns a gateway.
+type Stub = DurableObjectStub<Rpc.DurableObjectBranded>;
 
 /**
  * How the mock gateway answers the gateway, by default as Discord does.
@@ -93,7 +93,7 @@ function patchCoverageWindow(): void {
 /**
  * Resolves once `read` returns something other than null, re-checking on each `notify()`.
  */
-class Waiter {
+export class Waiter {
 	readonly #checks = new Set<() => void>();
 
 	notify(): void {

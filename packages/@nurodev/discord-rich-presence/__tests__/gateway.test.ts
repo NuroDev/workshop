@@ -241,7 +241,8 @@ describe('Gateway heartbeating', () => {
 		await first.received(GatewayOpcodes.Heartbeat);
 		await elapse(stub, HEARTBEAT_INTERVAL_MS);
 
-		expect(await first.closed()).toBe(RESUMABLE_CLOSE_CODE);
+		const closeCode = await first.closed();
+		expect(closeCode).toBe(RESUMABLE_CLOSE_CODE);
 		const second = await gateway.connection(1);
 		const [resume] = await second.received(GatewayOpcodes.Resume);
 		expect(resume?.d).toMatchObject({ seq: 1, session_id: SESSION_ID });
@@ -313,7 +314,8 @@ describe('Gateway frames', () => {
 
 		const [heartbeat] = await first.received(GatewayOpcodes.Heartbeat);
 		expect(heartbeat?.d).toBe(7);
-		expect(await stub.dispatches()).toEqual([]);
+		const dispatches = await stub.dispatches();
+		expect(dispatches).toEqual([]);
 	});
 
 	it('ignores frames before `HELLO`', async ({ expect }) => {
@@ -334,7 +336,8 @@ describe('Gateway frames', () => {
 
 		const [heartbeat] = await first.received(GatewayOpcodes.Heartbeat);
 		expect(heartbeat?.d).toBe(1);
-		expect(await stub.dispatches()).toEqual([]);
+		const dispatches = await stub.dispatches();
+		expect(dispatches).toEqual([]);
 	});
 
 	it('ignores a repeated `HELLO`', async ({ expect }) => {
@@ -359,7 +362,7 @@ describe('Gateway reconnect requests', () => {
 	it('closes resumably and resumes at once from the latest sequence on `Reconnect`', async ({
 		expect,
 	}) => {
-		const { first, gateway } = await connect();
+		const { first, gateway, stub } = await connect();
 
 		await first.send(presenceUpdate(5));
 		await first.send({
@@ -379,6 +382,9 @@ describe('Gateway reconnect requests', () => {
 			seq: 5,
 			session_id: SESSION_ID,
 		});
+
+		const health = await stub.health();
+		expect(health).toMatchObject({ lastClose: null });
 	});
 
 	it.for([
@@ -401,7 +407,8 @@ describe('Gateway reconnect requests', () => {
 				s: null,
 				t: null,
 			});
-			expect(await first.closed()).toBe(RESUMABLE_CLOSE_CODE);
+			const closeCode = await first.closed();
+			expect(closeCode).toBe(RESUMABLE_CLOSE_CODE);
 			await elapse(stub, 999);
 			expect(gateway.connections).toHaveLength(1);
 			await elapse(stub, 4_001);
@@ -577,7 +584,8 @@ describe('Gateway connect watchdog', () => {
 		expect(first.closeCode).toBeNull();
 		await elapse(stub, 1);
 
-		expect(await first.closed()).toBe(RESUMABLE_CLOSE_CODE);
+		const closeCode = await first.closed();
+		expect(closeCode).toBe(RESUMABLE_CLOSE_CODE);
 		await elapse(stub, 1_000);
 		await gateway.connection(1);
 	});
@@ -628,7 +636,8 @@ describe('Gateway eviction', () => {
 		await evictDurableObject(stub);
 		vi.advanceTimersByTime(HEARTBEAT_INTERVAL_MS);
 
-		expect(await runDurableObjectAlarm(stub)).toBe(true);
+		const didAlarmRun = await runDurableObjectAlarm(stub);
+		expect(didAlarmRun).toBe(true);
 		const second = await gateway.connection(1);
 		const [resume] = await second.received(GatewayOpcodes.Resume);
 		expect(resume?.d).toMatchObject({
@@ -648,7 +657,8 @@ describe('Gateway eviction', () => {
 		await evictDurableObject(stub);
 		vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
 
-		expect(await runDurableObjectAlarm(stub)).toBe(true);
+		const didAlarmRun = await runDurableObjectAlarm(stub);
+		expect(didAlarmRun).toBe(true);
 		const second = await gateway.connection(1);
 		await second.send(HELLO);
 		await second.received(GatewayOpcodes.Identify);
@@ -668,24 +678,36 @@ describe('Gateway eviction', () => {
 
 		await evictDurableObject(stub);
 		await stub.start();
-		expect(await stub.health()).toMatchObject({ status: 'disconnected' });
+		const health = await stub.health();
+		expect(health).toMatchObject({
+			lastClose: {
+				at: Date.now(),
+				code: GatewayCloseCodes.AuthenticationFailed,
+			},
+			status: 'disconnected',
+		});
 		expect(gateway.connections).toHaveLength(1);
 		vi.advanceTimersByTime(ONE_HOUR_MS);
 
-		expect(await runDurableObjectAlarm(stub)).toBe(true);
+		const didAlarmRun = await runDurableObjectAlarm(stub);
+		expect(didAlarmRun).toBe(true);
 		const second = await gateway.connection(1);
 		await second.received(GatewayOpcodes.Identify);
 	});
 });
 
 describe('Gateway health', () => {
-	it('reports the connection and the session it resumes', async ({ expect }) => {
+	it('reports the connection, the session it resumes, and the last close Discord sent', async ({
+		expect,
+	}) => {
 		const stub = createHost();
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		const first = await gateway.connection(0);
-		expect(await stub.health()).toEqual({
+		const health = await stub.health();
+		expect(health).toEqual({
 			connected: false,
+			lastClose: null,
 			lastSequence: null,
 			sessionId: null,
 			status: 'connecting',
@@ -696,6 +718,7 @@ describe('Gateway health', () => {
 			.poll(async () => stub.health())
 			.toEqual({
 				connected: true,
+				lastClose: null,
 				lastSequence: 1,
 				sessionId: SESSION_ID,
 				status: 'connected',
@@ -707,6 +730,10 @@ describe('Gateway health', () => {
 			.poll(async () => stub.health())
 			.toEqual({
 				connected: false,
+				lastClose: {
+					at: Date.now(),
+					code: GatewayCloseCodes.UnknownError,
+				},
 				lastSequence: 2,
 				sessionId: SESSION_ID,
 				status: 'disconnected',

@@ -13,13 +13,15 @@ const FALLBACK_METADATA = {
 	width: 640,
 } as const satisfies ImageMetadata;
 
+const FETCH_TIMEOUT_MS = 5_000;
+
 /**
  * Fetches an image and extracts its metadata by parsing the image format header.
  *
  * This function reads only the image metadata (header bytes) instead of decoding the
  * entire image, so it suits edge environments like Cloudflare Workers. It supports PNG,
- * JPEG, and WebP formats. It never fails: any fetch or parse problem resolves to a
- * 640x640 JPEG fallback.
+ * JPEG, and WebP formats. It never fails: any fetch or parse problem, or no response
+ * within 5 seconds, resolves to a 640x640 JPEG fallback.
  *
  * ```ts
  * const metadata = await getImageMetadata('https://i.scdn.co/image/abc123');
@@ -33,7 +35,10 @@ const FALLBACK_METADATA = {
  *   type
  */
 export async function getImageMetadata(url: string): Promise<ImageMetadata> {
-	const result = await safeFetch(url, { as: 'arrayBuffer' });
+	const result = await safeFetch(url, {
+		as: 'arrayBuffer',
+		timeout: FETCH_TIMEOUT_MS,
+	});
 	if (result.isErr()) return FALLBACK_METADATA;
 
 	const buffer = result.value;

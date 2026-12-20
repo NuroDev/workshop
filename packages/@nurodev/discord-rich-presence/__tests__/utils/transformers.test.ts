@@ -7,6 +7,7 @@ import {
 	PresenceUpdateDataSchema,
 } from '#/schemas/discord.ts';
 import type { GuildMemberUpdateData, PresenceUpdateData } from '#/schemas/discord.ts';
+import { PresenceSchema } from '#/schemas/presence.ts';
 import { server } from '#/tests/mocks/server.ts';
 import {
 	transformGuildMemberUpdate,
@@ -171,10 +172,7 @@ describe('transformPresenceUpdate', () => {
 		);
 	});
 
-	// TODO(@nurodev): Pins the current no-emoji output, which the follow-up replaces.
-	it('builds a custom status from `undefined` fields when there is no emoji', async ({
-		expect,
-	}) => {
+	it('has no custom status when the status has no emoji', async ({ expect }) => {
 		const data = createPresenceUpdate([
 			{
 				created_at: 0,
@@ -185,17 +183,8 @@ describe('transformPresenceUpdate', () => {
 		]);
 
 		const result = await transformPresenceUpdate(data);
-		expect(result.customStatus).toStrictEqual({
-			animated: undefined,
-			asset: {
-				height: 128,
-				mimeType: 'image/webp',
-				url: 'https://cdn.discordapp.com/emojis/undefined.webp',
-				width: 128,
-			},
-			id: undefined,
-			name: undefined,
-		});
+		expect(result.customStatus).toBeNull();
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
 	});
 
 	it('extracts VS Code activity via `application_id`', async ({ expect }) => {

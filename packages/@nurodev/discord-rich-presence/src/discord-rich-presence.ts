@@ -1,0 +1,252 @@
+import { panic } from 'better-result';
+import { DurableObject } from 'cloudflare:workers';
+import { GatewayDispatchEvents } from 'discord-api-types/v10';
+
+import { Gateway } from '#/gateway.ts';
+import type { GatewayHealth } from '#/gateway.ts';
+import type { GatewayDispatch, PresenceUpdateData } from '#/schemas/discord.ts';
+import { DiscordRichPresenceEnvSchema } from '#/schemas/env.ts';
+import type { DiscordRichPresenceEnv } from '#/schemas/env.ts';
+import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.ts';
+import type { Presence } from '#/schemas/presence.ts';
+import { createPresenceSocket } from '#/socket.ts';
+import type { PresenceSocket } from '#/socket.ts';
+import {
+	transformGuildMemberUpdate,
+	transformPresenceUpdate,
+} from '#/utils/transformers.ts';
+
+// Partitions the object's records from the gateway's, as its record key does.
+const PRESENCE_KEY_PREFIX = 'discord-rich-presence:presence:';
+const PROFILE_KEY_PREFIX = 'discord-rich-presence:profile:';
+
+const DISABLED_HEALTH = {
+	connected: false,
+	lastClose: null,
+	lastSequence: null,
+	sessionId: null,
+	status: 'disconnected',
+} as const satisfies GatewayHealth;
+
+/**
+ * How a {@link DiscordRichPresence} is configured.
+ */
+export interface DiscordRichPresenceOptions {
+	/**
+	 * Whether the object holds a Discord Gateway session. Defaults to `true`. With
+	 * `false` it serves stored snapshots without connecting, such as in a preview
+	 * deployment that shares the production bot token.
+	 */
+	gatewayEnabled?: boolean;
+	/**
+	 * The token of the Discord bot the gateway identifies as.
+	 */
+	token: string;
+	/**
+	 * The only Discord users whose presence is transformed, stored, and served. At least
+	 * one.
+	 */
+	userIds: ReadonlyArray<string>;
+}
+
+/**
+ * A Durable Object that holds a Discord Gateway session, keeps the latest rich presence
+ * of each tracked user, and serves it over RPC, HTTP, and WebSockets.
+ *
+ * Export it from a Worker as a SQLite-backed Durable Object. It reads its configuration
+ * from the `DISCORD_BOT_TOKEN` and `DISCORD_USER_IDS` variables, and fails to construct
+ * when they are missing or empty. To configure it any other way, subclass it and override
+ * {@link DiscordRichPresence.configure}. The constructor reads the options before the
+ * fields of a subclass exist, so override `configure`, not class fields.
+ *
+ * ```ts
+ * export class Presence extends DiscordRichPresence<Env> {
+ * 	protected override configure(): DiscordRichPresenceOptions {
+ * 		return {
+ * 			gatewayEnabled: this.env.ENVIRONMENT === 'production',
+ * 			token: this.env.BOT_TOKEN,
+ * 			userIds: [this.env.DISCORD_USER_ID],
+ * 		};
+ * 	}
+ * }
+ * ```
+ */
+export class DiscordRichPresence<
+	Env = DiscordRichPresenceEnv,
+> extends DurableObject<Env> {
+	// Null when the gateway is disabled, so not even an alarm left by an earlier session
+	// can connect it.
+	readonly #gateway: Gateway | null;
+	// Each update a user's dispatch starts, counted, so the result of one that a newer
+	// update overtook while it awaited its artwork is discarded.
+	readonly #revisions = new Map<string, number>();
+	// Any socket routes a connection's frames to the socket of the connection's channel.
+	readonly #router: PresenceSocket | undefined;
+	// The allowlist: one socket per tracked user.
+	readonly #sockets: ReadonlyMap<string, PresenceSocket>;
+
+	constructor(ctx: DurableObjectState, env: Env) {
+		super(ctx, env);
+
+		const options = this.configure();
+		this.#sockets = new Map(
+			options.userIds.map((userId) => [
+				userId,
+				createPresenceSocket(ctx, userId, () => this.getPresence(userId)),
+			]),
+		);
+		[this.#router] = this.#sockets.values();
+
+		this.#gateway =
+			options.gatewayEnabled === false
+				? null
+				: new Gateway({
+						context: ctx,
+						onDispatch: async (payload) => this.#onDispatch(payload),
+						token: () => options.token,
+					});
+		void this.#gateway?.start();
+	}
+
+	/**
+	 * Decides the object's configuration, once, in its constructor. By default it reads
+	 * the `DISCORD_BOT_TOKEN` and `DISCORD_USER_IDS` variables, and panics when either is
+	 * missing or empty, so the object fails to construct rather than run half configured.
+	 * Override it to configure the object any other way.
+	 */
+	protected configure(): DiscordRichPresenceOptions {
+		const parsed = DiscordRichPresenceEnvSchema.safeParse(this.env);
+		if (!parsed.success) {
+			panic(
+				`DiscordRichPresence could not read its configuration: ${parsed.error.message}`,
+				parsed.error,
+			);
+		}
+
+		return parsed.data;
+	}
+
+	/**
+	 * Runs after an update is stored and pushed to the user's subscribers. Does nothing
+	 * by default. A rejection is not caught, so the runtime logs it.
+	 *
+	 * @param presence The presence that was pushed
+	 */
+	protected onPresenceUpdate(_presence: Presence): void | Promise<void> {}
+
+	/**
+	 * Serves the user named by the last path segment of the URL, so a Worker can forward
+	 * a request from any route, such as `/presence/:userId`. A WebSocket upgrade
+	 * subscribes to the user's updates, and a `GET` returns the stored snapshot as JSON,
+	 * or `null` before the first. An untracked user is `404`, and any other method is
+	 * `405`.
+	 */
+	// oxlint-disable-next-line nurodev/cloudflare/durable-objects/prefer-rpc -- The user's `DurabilitySocket` accepts the upgrade with `acceptWebSocket()`, which the rule cannot see.
+	async fetch(request: Request): Promise<Response> {
+		const { pathname } = new URL(request.url);
+		const userId = pathname.slice(pathname.lastIndexOf('/') + 1);
+		const socket = this.#sockets.get(userId);
+		if (socket === undefined) {
+			return new Response(null, {
+				status: 404,
+			});
+		}
+
+		if (request.method !== 'GET') {
+			return new Response(null, {
+				headers: {
+					Allow: 'GET',
+				},
+				status: 405,
+			});
+		}
+
+		if (request.headers.get('Upgrade') !== null) {
+			return socket.fetch(request);
+		}
+
+		return Response.json(this.getPresence(userId));
+	}
+
+	/**
+	 * Handles a frame from a subscribed client.
+	 */
+	async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+		await this.#router?.webSocketMessage(ws, message);
+	}
+
+	/**
+	 * Handles the close of a subscribed client.
+	 */
+	webSocketClose(ws: WebSocket): void {
+		this.#router?.webSocketClose(ws);
+	}
+
+	/**
+	 * Runs the gateway's due alarms. A subclass that overrides it must call it.
+	 */
+	async alarm(info?: AlarmInvocationInfo): Promise<void> {
+		await this.#gateway?.alarm(info);
+	}
+
+	/**
+	 * The stored presence of a tracked user, or `null` for an untracked user, before the
+	 * user's first update, or when the stored value is no longer valid.
+	 *
+	 * @param userId The Discord user ID
+	 */
+	getPresence(userId: string): Presence | null {
+		if (!this.#sockets.has(userId)) return null;
+
+		const stored = this.ctx.storage.kv.get(`${PRESENCE_KEY_PREFIX}${userId}`);
+		return PresenceSchema.safeParse(stored).data ?? null;
+	}
+
+	/**
+	 * A snapshot of the gateway connection. It includes the session ID, so it is served
+	 * over RPC only.
+	 */
+	getHealth(): GatewayHealth {
+		return this.#gateway?.health ?? DISABLED_HEALTH;
+	}
+
+	async #onDispatch(payload: GatewayDispatch): Promise<void> {
+		switch (payload.t) {
+			case GatewayDispatchEvents.GuildCreate: {
+				return;
+			}
+			case GatewayDispatchEvents.GuildMemberUpdate: {
+				const userId = payload.d.user.id;
+				if (!this.#sockets.has(userId)) return;
+
+				this.ctx.storage.kv.put(
+					`${PROFILE_KEY_PREFIX}${userId}`,
+					transformGuildMemberUpdate(payload.d),
+				);
+				return;
+			}
+			case GatewayDispatchEvents.PresenceUpdate: {
+				await this.#updatePresence(payload.d);
+			}
+		}
+	}
+
+	async #updatePresence(data: PresenceUpdateData): Promise<void> {
+		const userId = data.user.id;
+		const socket = this.#sockets.get(userId);
+		if (socket === undefined) return;
+
+		const revision = (this.#revisions.get(userId) ?? 0) + 1;
+		this.#revisions.set(userId, revision);
+
+		const profile = PresenceUserSchema.safeParse(
+			this.ctx.storage.kv.get(`${PROFILE_KEY_PREFIX}${userId}`),
+		).data;
+		const presence = await transformPresenceUpdate(data, profile);
+		if (this.#revisions.get(userId) !== revision) return;
+
+		this.ctx.storage.kv.put(`${PRESENCE_KEY_PREFIX}${userId}`, presence);
+		socket.presence(presence);
+		await this.onPresenceUpdate(presence);
+	}
+}
