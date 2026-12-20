@@ -24,6 +24,9 @@ catalogs:
     cf:
       specifier: ^1.2.0
       version: 1.2.0
+    durability:
+      specifier: ^5.6.1
+      version: 5.6.1
   tools:
     '@cloudflare/oxlint-config':
       specifier: ^0.3.0
@@ -110,6 +113,9 @@ importers:
       discord-api-types:
         specifier: catalog:utils
         version: 0.38.64
+      durability:
+        specifier: catalog:cloudflare
+        version: 5.6.1(@cloudflare/workers-types@5.20261217.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(better-result@3.0.1)
       zod:
         specifier: catalog:utils
         version: 4.6.7
@@ -580,6 +586,24 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@durability/storage@0.1.1':
+    resolution: {integrity: sha512-FPJQwIOuUbAeI4/1xg/kW3a4iME8XwyGkTktyI0d9qbHplggtzdBVu2yw/YG+na53B0GoxL23+BDK7lcZY3M9w==}
+
+  '@durability/transforms@0.7.1':
+    resolution: {integrity: sha512-0QTx7Aloa2moDxkAxNhuu3j8YYYEKQlSPztelpUV+/9BdCvmrG7U+vT+MJSU5TVP0KcctSh3YsPpO6Vj53WL1Q==}
+    peerDependencies:
+      '@cloudflare/workers-types': ^4.20260702.1
+      better-result: ^2.9.2
+      vite: ^8.0.0
+      wrangler: 4.107.0
+    peerDependenciesMeta:
+      '@cloudflare/workers-types':
+        optional: true
+      vite:
+        optional: true
+      wrangler:
+        optional: true
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -1865,6 +1889,14 @@ packages:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
 
+  durability@5.6.1:
+    resolution: {integrity: sha512-jxCpHYJDfpuRlODwzp2lLSH8X7jh3vm7CkOHg8Yo7qXSUrK2GGCdPCawGG1zX24URd6hMPQKdEjeHfN0JEcSJQ==}
+    peerDependencies:
+      '@cloudflare/workers-types': ^4.20260702.1
+    peerDependenciesMeta:
+      '@cloudflare/workers-types':
+        optional: true
+
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
 
@@ -2138,6 +2170,9 @@ packages:
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
+
+  magic-string@0.30.21:
+    resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
   magic-string@1.5.1:
     resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
@@ -2551,6 +2586,14 @@ packages:
 
   until-async@3.0.3:
     resolution: {integrity: sha512-Ix78tBf1shsd8V8zc+msjiUk8Yf6upBuqR9iTgcWTyNFkTPy7hMonnsG/W6jhu53vrNTB0VZHxSNayRHrF+Auw==}
+
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   varint@6.0.0:
     resolution: {integrity: sha512-cXEIW6cfr15lFv563k4GuVuW/fiwjknytD37jIOLSdSWuOI6WnO/oKwmP2FQTU2l01LP8/M5TSAJpzUaGe3uWg==}
@@ -3161,6 +3204,18 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@durability/storage@0.1.1': {}
+
+  '@durability/transforms@0.7.1(@cloudflare/workers-types@5.20261217.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(better-result@3.0.1)':
+    dependencies:
+      '@babel/parser': 7.29.21
+      '@standard-schema/spec': 1.1.0
+      better-result: 3.0.1
+      magic-string: 0.30.21
+    optionalDependencies:
+      '@cloudflare/workers-types': 5.20261217.1
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)'
 
   '@emnapi/runtime@1.11.3':
     dependencies:
@@ -4181,6 +4236,20 @@ snapshots:
       es-errors: 1.3.0
       gopd: 1.2.0
 
+  durability@5.6.1(@cloudflare/workers-types@5.20261217.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(better-result@3.0.1):
+    dependencies:
+      '@durability/storage': 0.1.1
+      '@durability/transforms': 0.7.1(@cloudflare/workers-types@5.20261217.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(better-result@3.0.1)
+      '@standard-schema/spec': 1.1.0
+      valibot: 1.6.0
+    optionalDependencies:
+      '@cloudflare/workers-types': 5.20261217.1
+    transitivePeerDependencies:
+      - better-result
+      - typescript
+      - vite
+      - wrangler
+
   emoji-regex@10.6.0: {}
 
   emoji-regex@8.0.0: {}
@@ -4417,6 +4486,10 @@ snapshots:
       p-locate: 4.1.0
 
   lz-string@1.5.0: {}
+
+  magic-string@0.30.21:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   magic-string@1.5.1:
     dependencies:
@@ -4834,6 +4907,8 @@ snapshots:
   unicode-segmenter@0.17.3: {}
 
   until-async@3.0.3: {}
+
+  valibot@1.6.0: {}
 
   varint@6.0.0: {}
 

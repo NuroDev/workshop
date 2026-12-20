@@ -175,10 +175,24 @@ const DispatchResumedSchema = z.object({
 	t: z.literal(GatewayDispatchEvents.Resumed),
 });
 
-const GatewayDispatchPayloadSchema = z.discriminatedUnion('t', [
+/**
+ * A dispatch frame for the gateway's consumer: every modelled dispatch other than `READY`
+ * and `RESUMED`, which the gateway handles itself.
+ */
+export const GatewayDispatchSchema = z.discriminatedUnion('t', [
 	DispatchGuildCreateSchema,
 	DispatchGuildUpdateSchema,
 	DispatchPresenceUpdateSchema,
+]);
+
+/**
+ * A dispatch frame for the gateway's consumer: every modelled dispatch other than `READY`
+ * and `RESUMED`, which the gateway handles itself.
+ */
+export type GatewayDispatch = z.infer<typeof GatewayDispatchSchema>;
+
+const GatewayDispatchPayloadSchema = z.discriminatedUnion('t', [
+	...GatewayDispatchSchema.options,
 	DispatchReadySchema,
 	DispatchResumedSchema,
 ]);
@@ -247,6 +261,13 @@ export const RawGatewayPayloadSchema = z.string().pipe(
 		})
 		.pipe(GatewayPayloadSchema),
 );
+
+/**
+ * The response body of Discord's `GET /gateway` endpoint.
+ */
+export const GetGatewayResponseSchema = z.object({
+	url: z.url(),
+});
 
 /**
  * The subset of a gateway frame that is shared by every opcode.
