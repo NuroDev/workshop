@@ -52,6 +52,7 @@ import { noThrowingParse } from '#/oxlint/rules/schema/no-throwing-parse.ts';
 import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-schema-type.ts';
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
+import { noAwaitInExpect } from '#/oxlint/rules/test/no-await-in-expect.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
 import { requireCoverage } from '#/oxlint/rules/test/require-coverage.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
@@ -120,6 +121,7 @@ export default definePlugin({
 		'schema/prefer-inferred-schema-type': preferInferredSchemaType,
 		'schema/require-schema-suffix': requireSchemaSuffix,
 		'schema/require-schemas-folder': requireSchemasFolder,
+		'test/no-await-in-expect': noAwaitInExpect,
 		'test/prefer-named-test-cases': preferNamedTestCases,
 		'test/require-coverage': requireCoverage,
 		'typescript/no-interface-prefix': noInterfacePrefix,
