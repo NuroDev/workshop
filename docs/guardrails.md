@@ -2,7 +2,7 @@
 
 This repository enforces a convention with a check, not with a paragraph. A check fails in front of the person or agent who broke the convention, at the moment they broke it. A paragraph depends on someone reading it first.
 
-`pnpm check` runs the formatter, the linter, and the typecheck. `pnpm test:coverage` holds the combined coverage of every workspace to the threshold. The commit message check runs in a Git hook and in CI.
+`pnpm check` runs the formatter, the linter, and the typecheck. `pnpm test:coverage` holds the combined coverage of every workspace to the threshold. The commit message check runs in a Git hook and in CI. [zizmor](https://docs.zizmor.sh/) audits the GitHub Actions workflows in CI.
 
 ## Where each check lives
 
@@ -14,6 +14,7 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 | Subject of a commit message or a pull request title     | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                           |
 | Shape of the repository: files that must exist or agree | Repository test                      | [`repository.test.ts`](../packages/@nurodev/workspace/__tests__/repository.test.ts) |
 | Test coverage of all workspaces combined                | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts)           |
+| Security of GitHub Actions workflows                    | zizmor CI job                        | [`zizmor.yml`](../.github/zizmor.yml)                                               |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
 

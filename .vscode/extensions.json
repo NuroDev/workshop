@@ -4,7 +4,8 @@
 		"bierner.comment-tagged-templates",
 		"bradlc.vscode-tailwindcss",
 		"TypeScriptTeam.native-preview",
-		"VoidZero.vite-plus-extension-pack"
+		"VoidZero.vite-plus-extension-pack",
+		"zizmor.zizmor-vscode"
 	],
 	"unwantedRecommendations": []
 }
