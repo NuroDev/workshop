@@ -34,6 +34,11 @@
 		"test:watch": "vp run task:test:watch",
 		"typecheck": "vp run task:typecheck"
 	},
+	"dependencies": {
+		"@nurodev/workers-utils": "workspace:",
+		"discord-api-types": "catalog:utils",
+		"zod": "catalog:utils"
+	},
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "catalog:cloudflare",
 		"@cloudflare/workers-types": "catalog:cloudflare",
