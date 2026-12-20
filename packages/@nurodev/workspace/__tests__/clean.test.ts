@@ -12,21 +12,28 @@ const PATTERNS = [
 	'.cloudflare/{output,types}',
 ] as const satisfies Array<string>;
 
-async function createWorkspace(files: Array<string>): Promise<URL> {
+async function createProject(files: Array<string>): Promise<URL> {
 	const root = pathToFileURL(`${await mkdtemp(`${tmpdir()}/nuclean-`)}/`);
 	await Promise.all(
-		['pnpm-workspace.yaml', 'package.json', 'workers/api/package.json', ...files].map(
-			async (file) => {
-				const url = new URL(file, root);
-				await mkdir(new URL('.', url), { recursive: true });
-				await writeFile(
-					url,
-					file === 'pnpm-workspace.yaml' ? 'packages:\n  - workers/*\n' : '{}',
-				);
-			},
-		),
+		files.map(async (file) => {
+			const url = new URL(file, root);
+			await mkdir(new URL('.', url), { recursive: true });
+			await writeFile(
+				url,
+				file === 'pnpm-workspace.yaml' ? 'packages:\n  - workers/*\n' : '{}',
+			);
+		}),
 	);
 	return root;
+}
+
+async function createWorkspace(files: Array<string>): Promise<URL> {
+	return createProject([
+		'pnpm-workspace.yaml',
+		'package.json',
+		'workers/api/package.json',
+		...files,
+	]);
 }
 
 async function listFiles(root: URL): Promise<Array<string>> {
@@ -41,7 +48,7 @@ async function listFiles(root: URL): Promise<Array<string>> {
 		.toSorted();
 }
 
-describe('clean', () => {
+describe.concurrent('clean', () => {
 	it('removes generated files from every workspace and keeps the rest', async ({
 		expect,
 	}) => {
@@ -94,19 +101,12 @@ describe('clean', () => {
 	});
 
 	it('cleans only a single package outside a pnpm workspace', async ({ expect }) => {
-		const root = pathToFileURL(`${await mkdtemp(`${tmpdir()}/nuclean-`)}/`);
-		await Promise.all(
-			[
-				'package.json',
-				'dist/index.js',
-				'nested/package.json',
-				'nested/dist/index.js',
-			].map(async (file) => {
-				const url = new URL(file, root);
-				await mkdir(new URL('.', url), { recursive: true });
-				await writeFile(url, '{}');
-			}),
-		);
+		const root = await createProject([
+			'package.json',
+			'dist/index.js',
+			'nested/package.json',
+			'nested/dist/index.js',
+		]);
 
 		const result = await clean(root, PATTERNS, { dryRun: false });
 
@@ -161,8 +161,8 @@ describe('nuclean', () => {
 		vi.resetModules();
 	});
 
-	it('cleans the workspace it runs in', async ({ expect }) => {
-		const root = await createWorkspace(['workers/api/dist/index.js']);
+	it('cleans the package it runs in', async ({ expect }) => {
+		const root = await createProject(['package.json', 'dist/index.js']);
 		vi.spyOn(process, 'cwd').mockReturnValue(root.pathname.slice(0, -1));
 		process.argv = ['node', 'nuclean', 'dist'];
 
@@ -171,11 +171,7 @@ describe('nuclean', () => {
 		expect(process.exitCode).toBeUndefined();
 
 		const files = await listFiles(root);
-		expect(files).toEqual([
-			'package.json',
-			'pnpm-workspace.yaml',
-			'workers/api/package.json',
-		]);
+		expect(files).toEqual(['package.json']);
 	});
 
 	it('prints the error and exits with 1 outside a project', async ({ expect }) => {
@@ -204,7 +200,7 @@ describe('nuclean', () => {
 	});
 
 	it('prints the matched paths in a dry run', async ({ expect }) => {
-		const root = await createWorkspace(['workers/api/dist/index.js']);
+		const root = await createProject(['package.json', 'dist/index.js']);
 		vi.spyOn(process, 'cwd').mockReturnValue(root.pathname.slice(0, -1));
 		process.argv = ['node', 'nuclean', '--dry-run', 'dist'];
 		const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
@@ -212,12 +208,10 @@ describe('nuclean', () => {
 		await import('#/bin/nuclean.ts');
 
 		expect(process.exitCode).toBeUndefined();
-		expect(write).toHaveBeenCalledWith(
-			expect.stringMatching(/\/workers\/api\/dist\n$/u),
-		);
+		expect(write).toHaveBeenCalledWith(expect.stringMatching(/\/dist\n$/u));
 
 		const files = await listFiles(root);
-		expect(files).toContain('workers/api/dist/index.js');
+		expect(files).toContain('dist/index.js');
 	});
 
 	it('rejects an unknown flag', async ({ expect }) => {

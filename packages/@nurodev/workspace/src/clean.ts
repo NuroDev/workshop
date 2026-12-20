@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { glob, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,24 +29,34 @@ export class RemoveError extends TaggedError('RemoveError')<{
 	message: string;
 }> {}
 
-function listPnpmWorkspaces(cwd: URL): Result<Array<URL>, WorkspaceListError> {
-	return Result.try({
+async function listPnpmPackagePaths(cwd: URL): Promise<string> {
+	return new Promise((resolve, reject) => {
+		execFile(
+			'pnpm',
+			['ls', '--depth', '-1', '--parseable', '--recursive'],
+			{ cwd, encoding: 'utf8' },
+			(error, stdout) => {
+				if (error) {
+					reject(error);
+					return;
+				}
+				resolve(stdout);
+			},
+		);
+	});
+}
+
+async function listPnpmWorkspaces(
+	cwd: URL,
+): Promise<Result<Array<URL>, WorkspaceListError>> {
+	return Result.tryPromise({
 		catch: (cause) =>
 			new WorkspaceListError({
 				cause,
 				message: `Could not list the pnpm workspaces in ${cwd.href}: ${String(cause)}`,
 			}),
-		try: () => {
-			const stdout = execFileSync(
-				'pnpm',
-				['ls', '--depth', '-1', '--parseable', '--recursive'],
-				{
-					cwd,
-					encoding: 'utf8',
-					// Piped, so the thrown error carries pnpm's message.
-					stdio: 'pipe',
-				},
-			);
+		try: async () => {
+			const stdout = await listPnpmPackagePaths(cwd);
 			return stdout
 				.trim()
 				.split('\n')
@@ -59,9 +69,9 @@ function listPnpmWorkspaces(cwd: URL): Result<Array<URL>, WorkspaceListError> {
  * Finds the workspaces to clean. Outside a workspace root, `pnpm ls --recursive` searches
  * every folder below `cwd`, so it only runs beside a `pnpm-workspace.yaml`.
  */
-function getWorkspaces(
+async function getWorkspaces(
 	cwd: URL,
-): Result<Array<URL>, ProjectNotFoundError | WorkspaceListError> {
+): Promise<Result<Array<URL>, ProjectNotFoundError | WorkspaceListError>> {
 	if (existsSync(new URL('pnpm-workspace.yaml', cwd))) {
 		return listPnpmWorkspaces(cwd);
 	}
@@ -111,7 +121,7 @@ export async function clean(
 	Result<Array<string>, ProjectNotFoundError | RemoveError | WorkspaceListError>
 > {
 	return Result.gen(async function* () {
-		const workspaces = yield* getWorkspaces(cwd);
+		const workspaces = yield* Result.await(getWorkspaces(cwd));
 
 		return Result.tryPromise({
 			catch: (cause) =>
