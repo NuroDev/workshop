@@ -1,0 +1,316 @@
+import { ActivityType } from 'discord-api-types/v10';
+import { http, HttpResponse } from 'msw/http';
+import { describe, it } from 'vite-plus/test';
+
+import {
+	GuildMemberUpdateDataSchema,
+	PresenceUpdateDataSchema,
+} from '#/schemas/discord.ts';
+import type { GuildMemberUpdateData, PresenceUpdateData } from '#/schemas/discord.ts';
+import { server } from '#/tests/mocks/server.ts';
+import {
+	transformGuildMemberUpdate,
+	transformPresenceUpdate,
+} from '#/utils/transformers.ts';
+
+describe('transformPresenceUpdate', () => {
+	const baseData = PresenceUpdateDataSchema.parse({
+		activities: [],
+		client_status: {
+			desktop: 'online',
+		},
+		status: 'online',
+		user: {
+			id: '42',
+		},
+	});
+
+	function createPresenceUpdate(
+		activities: PresenceUpdateData['activities'],
+	): PresenceUpdateData {
+		return PresenceUpdateDataSchema.parse({
+			...baseData,
+			activities,
+		});
+	}
+
+	it('maps `status` to readable message', async ({ expect }) => {
+		const result = await transformPresenceUpdate(baseData);
+		expect(result.status).toEqual({
+			code: 'online',
+			message: 'Online',
+		});
+	});
+
+	it('reports active platforms from `client_status`', async ({ expect }) => {
+		const result = await transformPresenceUpdate(
+			PresenceUpdateDataSchema.parse({
+				...baseData,
+				client_status: {
+					desktop: 'online',
+					mobile: 'dnd',
+				},
+			}),
+		);
+
+		expect(result.activeOn).toEqual({
+			desktop: true,
+			mobile: true,
+			web: false,
+		});
+	});
+
+	it('includes user info from the optional user arg', async ({ expect }) => {
+		const result = await transformPresenceUpdate(baseData, {
+			avatar: {
+				height: 128,
+				mimeType: 'image/webp',
+				url: 'https://example.com/a.webp',
+				width: 128,
+			},
+			id: '42',
+			name: 'Test',
+			username: 'test',
+		});
+
+		expect(result.user).toMatchObject({
+			id: '42',
+			name: 'Test',
+			username: 'test',
+		});
+	});
+
+	it('extracts Spotify activity', async ({ expect }) => {
+		server.use(
+			http.get('https://i.scdn.co/image/*', () =>
+				HttpResponse.arrayBuffer(new ArrayBuffer(32)),
+			),
+		);
+
+		const data = createPresenceUpdate([
+			{
+				assets: {
+					large_image: 'spotify:abc',
+					large_text: 'Album',
+				},
+				created_at: 0,
+				details: 'Song',
+				flags: 48,
+				id: 'spotify:1',
+				name: 'Spotify',
+				party: {
+					id: 'spotify:party123',
+				},
+				state: 'Artist',
+				sync_id: 'trackid',
+				timestamps: {
+					end: 2_000,
+					start: 1_000,
+				},
+				type: ActivityType.Listening,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.spotify).toMatchObject({
+			album: 'Album',
+			artist: 'Artist',
+			artwork: {
+				url: 'https://i.scdn.co/image/abc',
+			},
+			song: 'Song',
+			trackId: 'trackid',
+		});
+		expect(result.spotify?.timestamps.start).toBe(new Date(1_000).toISOString());
+		expect(result.spotify?.timestamps.end).toBe(new Date(2_000).toISOString());
+	});
+
+	it('extracts custom status emoji', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				created_at: 0,
+				emoji: {
+					animated: true,
+					id: 'emoji-id',
+					name: 'smile',
+				},
+				id: 'custom',
+				name: 'Custom Status',
+				type: ActivityType.Custom,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.customStatus).toMatchObject({
+			animated: true,
+			id: 'emoji-id',
+			name: 'smile',
+		});
+		expect(result.customStatus?.asset.url).toContain('animated=true');
+		expect(result.customStatus?.asset.url).toContain('emoji-id.webp');
+	});
+
+	it('leaves the animated flag off a static emoji URL', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				created_at: 0,
+				emoji: {
+					animated: false,
+					id: 'emoji-id',
+					name: 'smile',
+				},
+				id: 'custom',
+				name: 'Custom Status',
+				type: ActivityType.Custom,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.customStatus?.asset.url).toBe(
+			'https://cdn.discordapp.com/emojis/emoji-id.webp',
+		);
+	});
+
+	// TODO(@nurodev): Pins the current no-emoji output, which the follow-up replaces.
+	it('builds a custom status from `undefined` fields when there is no emoji', async ({
+		expect,
+	}) => {
+		const data = createPresenceUpdate([
+			{
+				created_at: 0,
+				id: 'custom',
+				name: 'Custom Status',
+				type: ActivityType.Custom,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.customStatus).toStrictEqual({
+			animated: undefined,
+			asset: {
+				height: 128,
+				mimeType: 'image/webp',
+				url: 'https://cdn.discordapp.com/emojis/undefined.webp',
+				width: 128,
+			},
+			id: undefined,
+			name: undefined,
+		});
+	});
+
+	it('extracts VS Code activity via `application_id`', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				application_id: '383226320970055681',
+				assets: {
+					large_image: 'vscode-logo',
+				},
+				created_at: 0,
+				details: 'Editing foo.ts',
+				id: 'vscode',
+				name: 'Visual Studio Code',
+				state: 'Workspace: my-repo',
+				timestamps: {},
+				type: ActivityType.Playing,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.vscode).toMatchObject({
+			file: 'foo.ts',
+			workspace: 'my-repo',
+		});
+	});
+
+	it('returns a `null` VS Code file and workspace without details or state', async ({
+		expect,
+	}) => {
+		const data = createPresenceUpdate([
+			{
+				application_id: '383226320970055681',
+				created_at: 0,
+				id: 'vscode',
+				name: 'Visual Studio Code',
+				timestamps: {},
+				type: ActivityType.Playing,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.vscode).toMatchObject({
+			file: null,
+			workspace: null,
+		});
+	});
+
+	it('passes through unknown activity types via `activities`', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				application_id: 'some-game-id',
+				created_at: 0,
+				details: 'In menu',
+				id: 'game-1',
+				name: 'Game',
+				timestamps: {
+					start: 1_000,
+				},
+				type: ActivityType.Playing,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.activities).toHaveLength(1);
+		expect(result.activities[0]).toMatchObject({
+			application_id: 'some-game-id',
+			name: 'Game',
+			type: ActivityType.Playing,
+		});
+	});
+});
+
+function createGuildMemberUpdate(
+	overrides: Partial<GuildMemberUpdateData['user']> = {},
+): GuildMemberUpdateData {
+	return GuildMemberUpdateDataSchema.parse({
+		user: {
+			avatar: 'hash',
+			global_name: 'Test User',
+			id: '42',
+			username: 'test',
+			...overrides,
+		},
+	});
+}
+
+describe('transformGuildMemberUpdate', () => {
+	it('produces a presence user with a Discord avatar URL', ({ expect }) => {
+		const user = transformGuildMemberUpdate(createGuildMemberUpdate());
+
+		expect(user).toMatchObject({
+			id: '42',
+			name: 'Test User',
+			username: 'test',
+		});
+		expect(user.avatar?.url).toBe('https://cdn.discordapp.com/avatars/42/hash.webp');
+	});
+
+	it('falls back to `null` when `global_name` is missing', ({ expect }) => {
+		const user = transformGuildMemberUpdate(
+			createGuildMemberUpdate({
+				global_name: null,
+			}),
+		);
+
+		expect(user.name).toBeNull();
+	});
+
+	it('returns a `null` avatar when the member has no custom avatar', ({ expect }) => {
+		const user = transformGuildMemberUpdate(
+			createGuildMemberUpdate({
+				avatar: null,
+			}),
+		);
+
+		expect(user.avatar).toBeNull();
+	});
+});

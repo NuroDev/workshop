@@ -92,43 +92,63 @@ const DispatchGuildCreateSchema = z.object({
 	t: z.literal(GatewayDispatchEvents.GuildCreate),
 });
 
-const DispatchGuildUpdateSchema = z.object({
+/**
+ * The data of a `GUILD_MEMBER_UPDATE` dispatch frame from the Discord gateway.
+ */
+export const GuildMemberUpdateDataSchema = z.object({
 	// Discord sends many more fields here, but most are not needed right now.
-	d: z.object({
-		user: z.object({
-			avatar: z.string().nullable(),
-			global_name: z.string().nullable(),
-			id: z.string(),
-			username: z.string(),
-		}),
+	user: z.object({
+		avatar: z.string().nullable(),
+		global_name: z.string().nullable(),
+		id: z.string(),
+		username: z.string(),
 	}),
+});
+
+/**
+ * The data of a `GUILD_MEMBER_UPDATE` dispatch frame from the Discord gateway.
+ */
+export type GuildMemberUpdateData = z.infer<typeof GuildMemberUpdateDataSchema>;
+
+const DispatchGuildUpdateSchema = z.object({
+	d: GuildMemberUpdateDataSchema,
 	op: z.literal(GatewayOpcodes.Dispatch),
 	s: z.number(),
 	t: z.literal(GatewayDispatchEvents.GuildMemberUpdate),
 });
 
 /**
+ * The data of a `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
+ */
+export const PresenceUpdateDataSchema = z.object({
+	activities: z.array(
+		z.discriminatedUnion('type', [
+			ActivitySchema.CustomStatus,
+			ActivitySchema.Spotify,
+			ActivitySchema.Unknown,
+		]),
+	),
+	client_status: z.object({
+		desktop: StatusSchema.optional(),
+		mobile: StatusSchema.optional(),
+		web: StatusSchema.optional(),
+	}),
+	status: StatusSchema,
+	user: z.object({
+		id: z.string(),
+	}),
+});
+
+/**
+ * The data of a `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
+ */
+export type PresenceUpdateData = z.infer<typeof PresenceUpdateDataSchema>;
+
+/**
  * A `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
  */
 export const DispatchPresenceUpdateSchema = z.object({
-	d: z.object({
-		activities: z.array(
-			z.discriminatedUnion('type', [
-				ActivitySchema.CustomStatus,
-				ActivitySchema.Spotify,
-				ActivitySchema.Unknown,
-			]),
-		),
-		client_status: z.object({
-			desktop: StatusSchema.optional(),
-			mobile: StatusSchema.optional(),
-			web: StatusSchema.optional(),
-		}),
-		status: StatusSchema,
-		user: z.object({
-			id: z.string(),
-		}),
-	}),
+	d: PresenceUpdateDataSchema,
 	op: z.literal(GatewayOpcodes.Dispatch),
 	s: z.number(),
 	t: z.literal(GatewayDispatchEvents.PresenceUpdate),
