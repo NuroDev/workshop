@@ -37,6 +37,7 @@
 	"dependencies": {
 		"@nurodev/workers-utils": "workspace:",
 		"discord-api-types": "catalog:utils",
+		"durability": "catalog:cloudflare",
 		"zod": "catalog:utils"
 	},
 	"devDependencies": {

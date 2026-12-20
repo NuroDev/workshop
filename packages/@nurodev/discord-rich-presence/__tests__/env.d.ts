@@ -1,4 +1,9 @@
-declare namespace Cloudflare {
-	// TODO(@nurodev): Add custom types for bindings
-	// interface Env {}
+import type { GatewayHost } from '#/tests/worker.ts';
+
+declare global {
+	namespace Cloudflare {
+		interface Env {
+			GATEWAY_HOST: DurableObjectNamespace<GatewayHost>;
+		}
+	}
 }

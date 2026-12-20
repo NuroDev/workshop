@@ -23,8 +23,15 @@ export default defineConfig({
 		const { cloudflareTest } = await import('@cloudflare/vitest-plugin');
 		return [
 			cloudflareTest({
+				main: './__tests__/worker.ts',
 				miniflare: {
 					compatibilityDate: '2026-10-01',
+					durableObjects: {
+						GATEWAY_HOST: {
+							className: 'GatewayHost',
+							useSQLite: true,
+						},
+					},
 				},
 			}),
 		];
