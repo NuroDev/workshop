@@ -39,6 +39,7 @@ const RESUMABLE_CLOSE_CODE = 4_000;
 
 const EMPTY_RECORD = {
 	failures: 0,
+	lastClose: null,
 	retryAt: null,
 	session: null,
 } as const satisfies GatewayRecord;
@@ -99,6 +100,11 @@ export interface GatewayHealth {
 	 * Whether the socket has received `HELLO` and is heartbeating.
 	 */
 	connected: boolean;
+	/**
+	 * The last close of the socket that the gateway did not start itself, such as Discord
+	 * rejecting the token with `4004`, and when it came. Null before the first.
+	 */
+	lastClose: GatewayRecord['lastClose'];
 	/**
 	 * The last sequence number received, or null before the first.
 	 */
@@ -218,7 +224,7 @@ export class Gateway {
 	 */
 	get health(): GatewayHealth {
 		const connection = this.#connection;
-		const { session } = this.#readRecord();
+		const { lastClose, session } = this.#readRecord();
 
 		const lastSequence =
 			connection.status === 'connected'
@@ -227,6 +233,7 @@ export class Gateway {
 
 		return {
 			connected: connection.status === 'connected',
+			lastClose,
 			lastSequence,
 			sessionId: session?.id ?? null,
 			status: connection.status,
@@ -298,6 +305,7 @@ export class Gateway {
 				switch (payload.t) {
 					case GatewayDispatchEvents.Ready: {
 						this.#writeRecord({
+							...this.#readRecord(),
 							failures: 0,
 							retryAt: null,
 							session: {
@@ -401,6 +409,14 @@ export class Gateway {
 		// The close of a socket the gateway already left, such as one it closed itself.
 		if (connection.status === 'disconnected' || connection.socket !== socket) return;
 
+		this.#writeRecord({
+			...this.#readRecord(),
+			lastClose: {
+				at: Date.now(),
+				code,
+			},
+		});
+
 		const fatal = FATAL_CLOSE_CODES.has(code);
 		await this.#reconnect({
 			delay: fatal ? () => FATAL_RETRY_DELAY_MS : getBackoffDelay,
@@ -489,6 +505,7 @@ export class Gateway {
 		const retryAt = delayMs === 0 ? null : Date.now() + delayMs;
 		const session = resume && failures < MAX_RESUME_FAILURES ? record.session : null;
 		this.#writeRecord({
+			...record,
 			failures,
 			retryAt,
 			session,

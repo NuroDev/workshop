@@ -1,9 +1,23 @@
-import type { GatewayHost } from '#/tests/worker.ts';
+import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type {
+	GatewayHost,
+	HookedPresence,
+	RenamedTokenPresence,
+	SwitchablePresence,
+} from '#/tests/worker.ts';
 
 declare global {
 	namespace Cloudflare {
 		interface Env {
+			DISCORD_BOT_TOKEN: string;
+			DISCORD_RICH_PRESENCE: DurableObjectNamespace<DiscordRichPresence>;
+			DISCORD_USER_IDS: string;
 			GATEWAY_HOST: DurableObjectNamespace<GatewayHost>;
+			HOOKED_PRESENCE: DurableObjectNamespace<HookedPresence>;
+			PRESENCE_BOT_TOKEN: string;
+			PRESENCE_USER_ID: string;
+			RENAMED_TOKEN_PRESENCE: DurableObjectNamespace<RenamedTokenPresence>;
+			SWITCHABLE_PRESENCE: DurableObjectNamespace<SwitchablePresence>;
 		}
 	}
 }

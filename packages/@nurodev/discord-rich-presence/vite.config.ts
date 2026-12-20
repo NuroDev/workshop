@@ -5,7 +5,7 @@ export default defineConfig({
 	pack: {
 		clean: true,
 		deps: {
-			neverBundle: [],
+			neverBundle: ['cloudflare:workers'],
 			onlyBundle: [],
 		},
 		dts: true,
@@ -25,10 +25,32 @@ export default defineConfig({
 			cloudflareTest({
 				main: './__tests__/worker.ts',
 				miniflare: {
+					bindings: {
+						DISCORD_BOT_TOKEN: 'env-token',
+						DISCORD_USER_IDS: ' 1, 2 ',
+						PRESENCE_BOT_TOKEN: 'renamed-token',
+						PRESENCE_USER_ID: '3',
+					},
 					compatibilityDate: '2026-10-01',
 					durableObjects: {
+						DISCORD_RICH_PRESENCE: {
+							className: 'DiscordRichPresence',
+							useSQLite: true,
+						},
 						GATEWAY_HOST: {
 							className: 'GatewayHost',
+							useSQLite: true,
+						},
+						HOOKED_PRESENCE: {
+							className: 'HookedPresence',
+							useSQLite: true,
+						},
+						RENAMED_TOKEN_PRESENCE: {
+							className: 'RenamedTokenPresence',
+							useSQLite: true,
+						},
+						SWITCHABLE_PRESENCE: {
+							className: 'SwitchablePresence',
 							useSQLite: true,
 						},
 					},

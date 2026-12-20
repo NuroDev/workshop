@@ -43,12 +43,11 @@ export async function transformPresenceUpdate(
 			}
 			// Custom Status
 			case ActivityType.Custom: {
-				// TODO(@nurodev): A custom status with no emoji still yields a `customStatus`
-				// built from `undefined` values. Fixed in a follow-up.
-				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Keeps the `undefined` fields above until the follow-up.
-				const emoji = (activity.emoji ?? {}) as NonNullable<
-					typeof activity.emoji
-				>;
+				// The custom status shape carries only the emoji, so a status with none has
+				// nothing to show.
+				const { emoji } = activity;
+				if (emoji === undefined) break;
+
 				const assetUrl = new URL(
 					`https://cdn.discordapp.com/emojis/${emoji.id}.webp`,
 				);

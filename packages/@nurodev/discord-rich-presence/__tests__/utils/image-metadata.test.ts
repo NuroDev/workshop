@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { describe, it } from 'vite-plus/test';
+import { describe, it, onTestFinished, vi } from 'vite-plus/test';
 
 import { server } from '#/tests/mocks/server.ts';
 import { getImageMetadata } from '#/utils/image-metadata.ts';
@@ -189,6 +189,33 @@ describe('getImageMetadata', () => {
 		server.use(http.get(URL_PATTERN, () => HttpResponse.error()));
 
 		const result = await getImageMetadata('https://example.com/oops');
+		expect(result).toEqual({
+			height: 640,
+			mimeType: 'image/jpeg',
+			width: 640,
+		});
+	});
+
+	it('returns the fallback when no response arrives within 5 seconds', async ({
+		expect,
+	}) => {
+		// Stands in for the 5 seconds passing, which a fake clock cannot advance.
+		const timeout = vi
+			.spyOn(AbortSignal, 'timeout')
+			.mockReturnValue(
+				AbortSignal.abort(
+					new DOMException('The operation timed out.', 'TimeoutError'),
+				),
+			);
+		onTestFinished(() => {
+			timeout.mockRestore();
+		});
+		server.use(
+			http.get(URL_PATTERN, () => HttpResponse.arrayBuffer(pngFixture(300, 200))),
+		);
+
+		const result = await getImageMetadata('https://example.com/slow.png');
+		expect(timeout).toHaveBeenCalledWith(5_000);
 		expect(result).toEqual({
 			height: 640,
 			mimeType: 'image/jpeg',
