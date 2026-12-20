@@ -5,11 +5,17 @@ import {
 	getQueueResult,
 } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { assert, beforeEach, describe, it, vi } from 'vite-plus/test';
+import { assert, beforeEach, describe, expectTypeOf, it, vi } from 'vite-plus/test';
 import { z } from 'zod';
 
 import { QueueController } from '#/queues.ts';
 import type { QueueBody } from '#/queues.ts';
+import { CountSchema } from '#/tests/helpers.ts';
+
+interface QueueEnv {
+	CACHE: KVNamespace;
+	JOBS: Queue;
+}
 
 function createBatch(...bodies: Array<QueueBody>): MessageBatch<QueueBody> {
 	return createMessageBatch<QueueBody>(
@@ -382,5 +388,90 @@ describe('QueueController#batch', () => {
 				delaySeconds: 60,
 			},
 		]);
+	});
+});
+
+describe('QueueController types', () => {
+	it('bind only to a queue of the env', () => {
+		expectTypeOf(QueueController<QueueEnv>).toBeConstructibleWith('JOBS');
+		// @ts-expect-error -- `CACHE` is a KV namespace, not a queue.
+		expectTypeOf(QueueController<QueueEnv>).toBeConstructibleWith('CACHE');
+		// @ts-expect-error -- `MISSING` is not a binding of the env.
+		expectTypeOf(QueueController<QueueEnv>).toBeConstructibleWith('MISSING');
+	});
+
+	it('default the env to `Cloudflare.Env`', () => {
+		new QueueController('MY_QUEUE').handler('pruneCache', (c) => {
+			expectTypeOf(c.env).toEqualTypeOf<Cloudflare.Env>();
+		});
+	});
+
+	it('give a handler without a schema no payload', () => {
+		new QueueController<QueueEnv>('JOBS').handler('pruneCache', (c) => {
+			expectTypeOf(c.env).toEqualTypeOf<QueueEnv>();
+			expectTypeOf(c).not.toHaveProperty('payload');
+		});
+	});
+
+	it('type the payload of a schema handler as the schema output', () => {
+		new QueueController('MY_QUEUE').handler('count', CountSchema, (c) => {
+			expectTypeOf(c.payload).toEqualTypeOf<{ count: number }>();
+		});
+	});
+
+	it('accumulate the message types of every handler', () => {
+		const app = new QueueController('MY_QUEUE')
+			.handler('pruneCache', vi.fn())
+			.handler('sendEmail', IdSchema, vi.fn())
+			.handler('count', CountSchema, vi.fn());
+
+		expectTypeOf<keyof typeof app.send>().toEqualTypeOf<
+			'count' | 'pruneCache' | 'sendEmail'
+		>();
+		expectTypeOf<keyof typeof app.batch>().toEqualTypeOf<
+			'count' | 'pruneCache' | 'sendEmail'
+		>();
+	});
+
+	it('type `send` per message type', () => {
+		const { send } = new QueueController('MY_QUEUE')
+			.handler('pruneCache', vi.fn())
+			.handler('sendEmail', IdSchema, vi.fn());
+
+		expectTypeOf(send.pruneCache).toBeCallableWith();
+		// @ts-expect-error -- `pruneCache` has no schema, so it takes no payload.
+		expectTypeOf(send.pruneCache).toBeCallableWith({ id: 'a' });
+		expectTypeOf(send.sendEmail).toBeCallableWith({ id: 'a' });
+		expectTypeOf(send.sendEmail).toBeCallableWith({ id: 'a' }, { delaySeconds: 60 });
+		// @ts-expect-error -- The payload must match the schema.
+		expectTypeOf(send.sendEmail).toBeCallableWith({ id: 1 });
+		// @ts-expect-error -- `sendEmail` has a schema, so it needs a payload.
+		expectTypeOf(send.sendEmail).toBeCallableWith();
+	});
+
+	it('type `batch` items per message type', () => {
+		const { batch } = new QueueController('MY_QUEUE')
+			.handler('pruneCache', vi.fn())
+			.handler('sendEmail', IdSchema, vi.fn());
+
+		expectTypeOf(batch.pruneCache).toBeCallableWith([{}, { options: {} }]);
+		// @ts-expect-error -- `pruneCache` has no schema, so its items take no payload.
+		expectTypeOf(batch.pruneCache).toBeCallableWith([{ payload: { id: 'a' } }]);
+		expectTypeOf(batch.sendEmail).toBeCallableWith([
+			{ payload: { id: 'a' } },
+			{ options: { delaySeconds: 60 }, payload: { id: 'b' } },
+		]);
+		// @ts-expect-error -- The payload must match the schema.
+		expectTypeOf(batch.sendEmail).toBeCallableWith([{ payload: { id: 1 } }]);
+		// @ts-expect-error -- `sendEmail` has a schema, so its items need a payload.
+		expectTypeOf(batch.sendEmail).toBeCallableWith([{}]);
+	});
+
+	it('export a queue handler for `QueueBody` messages', () => {
+		const app = new QueueController('MY_QUEUE');
+
+		expectTypeOf({ queue: app.queue }).toExtend<
+			ExportedHandler<Cloudflare.Env, QueueBody>
+		>();
 	});
 });

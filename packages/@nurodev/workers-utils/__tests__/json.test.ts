@@ -5,7 +5,7 @@ import { describe, expectTypeOf, it } from 'vite-plus/test';
 
 import { JsonParseError, JsonValidationError, safeJsonParse } from '#/json.ts';
 import type { JsonError } from '#/json.ts';
-import { UserSchema, getError } from '#/tests/helpers.ts';
+import { CountSchema, UserSchema, getError } from '#/tests/helpers.ts';
 import type { User } from '#/tests/helpers.ts';
 
 const AsyncSchema: StandardSchemaV1<unknown, unknown> = {
@@ -130,5 +130,20 @@ describe('safeJsonParse types', () => {
 		expectTypeOf(safeJsonParse('', UserSchema)).toEqualTypeOf<
 			Result<User, JsonError>
 		>();
+	});
+
+	it('narrow the success type to the schema output', () => {
+		expectTypeOf(safeJsonParse('', CountSchema)).toEqualTypeOf<
+			Result<{ count: number }, JsonError>
+		>();
+	});
+
+	it('accept only text and a Standard Schema', () => {
+		expectTypeOf(safeJsonParse).toBeCallableWith('{}');
+		expectTypeOf(safeJsonParse).toBeCallableWith('{}', UserSchema);
+		// @ts-expect-error -- Only text parses as JSON.
+		expectTypeOf(safeJsonParse).toBeCallableWith(new ArrayBuffer(0));
+		// @ts-expect-error -- A plain object is not a Standard Schema.
+		expectTypeOf(safeJsonParse).toBeCallableWith('{}', { id: 'string' });
 	});
 });

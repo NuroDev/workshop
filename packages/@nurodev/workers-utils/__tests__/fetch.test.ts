@@ -12,8 +12,13 @@ import {
 	ValidationError,
 	safeFetch,
 } from '#/fetch.ts';
-import type { FetchError, FetchErrorFor, FetchSuccess } from '#/fetch.ts';
-import { UserSchema, getError } from '#/tests/helpers.ts';
+import type {
+	FetchError,
+	FetchErrorFor,
+	FetchSuccess,
+	SafeFetchOptions,
+} from '#/fetch.ts';
+import { CountSchema, UserSchema, getError } from '#/tests/helpers.ts';
 import type { User } from '#/tests/helpers.ts';
 import { server } from '#/tests/mocks/server.ts';
 
@@ -31,6 +36,16 @@ async function fetchFull() {
 		signal: new AbortController().signal,
 		timeout: 5_000,
 	});
+}
+
+// oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
+async function fetchText() {
+	return safeFetch(API_BASE_URL, { as: 'text' });
+}
+
+// oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
+async function fetchCount() {
+	return safeFetch(API_BASE_URL, { schema: CountSchema });
 }
 
 function delayed(body: string): () => Promise<Response> {
@@ -375,5 +390,25 @@ describe('safeFetch types', () => {
 		expectTypeOf(fetchFull).returns.resolves.toEqualTypeOf<
 			Result<User, FetchError>
 		>();
+	});
+
+	it('infer a literal `as` at the call site', () => {
+		expectTypeOf(fetchText).returns.resolves.toEqualTypeOf<
+			Result<string, NetworkError | HttpError | ParseError>
+		>();
+	});
+
+	it('narrow the success type to the schema output', () => {
+		expectTypeOf(fetchCount).returns.resolves.toEqualTypeOf<
+			Result<
+				{ count: number },
+				NetworkError | HttpError | ParseError | ValidationError
+			>
+		>();
+	});
+
+	it('reject an unknown body reader', () => {
+		expectTypeOf<{ as: 'text' }>().toExtend<SafeFetchOptions>();
+		expectTypeOf<{ as: 'xml' }>().not.toExtend<SafeFetchOptions>();
 	});
 });
