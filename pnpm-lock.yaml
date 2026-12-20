@@ -99,6 +99,40 @@ importers:
         specifier: catalog:tools
         version: 1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1)
 
+  packages/@nurodev/discord-rich-presence:
+    dependencies:
+      better-result:
+        specifier: catalog:utils
+        version: 3.0.1
+    devDependencies:
+      '@cloudflare/vitest-plugin':
+        specifier: catalog:cloudflare
+        version: 1.13.0(@types/node@26.6.12)(vitest@5.1.2)
+      '@cloudflare/workers-types':
+        specifier: catalog:cloudflare
+        version: 5.20261217.1
+      '@msw/cloudflare':
+        specifier: catalog:cloudflare
+        version: 0.2.0(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(supports-color@10.2.2)
+      '@nurodev/workspace':
+        specifier: 'workspace:'
+        version: link:../workspace
+      '@types/node':
+        specifier: catalog:tools
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: catalog:tools
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      msw:
+        specifier: catalog:tools
+        version: 3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
+      tsrs:
+        specifier: catalog:tools
+        version: 7.1.0-rc.5
+      vite-plus:
+        specifier: catalog:tools
+        version: 1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1)
+
   packages/@nurodev/workers-utils:
     devDependencies:
       '@cloudflare/vitest-plugin':
