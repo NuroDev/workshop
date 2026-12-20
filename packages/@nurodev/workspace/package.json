@@ -8,7 +8,7 @@
 		"directory": "packages/@nurodev/workspace"
 	},
 	"bin": {
-		"nuclean": "./src/bin/nuclean.ts"
+		"forge": "./src/bin/forge.ts"
 	},
 	"files": [
 		"dist",
@@ -22,6 +22,8 @@
 	},
 	"exports": {
 		".": "./src/index.ts",
+		"./forge": "./src/forge/index.ts",
+		"./forge/clean": "./src/forge/clean.ts",
 		"./oxlint/plugin": "./src/oxlint/plugin.ts",
 		"./package.json": "./package.json",
 		"./tsconfig.json": "./tsconfig.base.json",
@@ -29,10 +31,12 @@
 	},
 	"publishConfig": {
 		"bin": {
-			"nuclean": "./dist/bin/nuclean.mjs"
+			"forge": "./dist/bin/forge.mjs"
 		},
 		"exports": {
 			".": "./dist/index.mjs",
+			"./forge": "./dist/forge.mjs",
+			"./forge/clean": "./dist/forge/clean.mjs",
 			"./oxlint/plugin": "./dist/oxlint/plugin.mjs",
 			"./package.json": "./package.json",
 			"./tsconfig.json": "./tsconfig.base.json",
