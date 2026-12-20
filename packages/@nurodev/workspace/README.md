@@ -15,6 +15,8 @@ pnpm add -D @nurodev/workspace vite-plus
 | Export                             | Contents                                                              |
 | ---------------------------------- | --------------------------------------------------------------------- |
 | `@nurodev/workspace/vite-plus`     | `task` helpers, and the `coverage`, `oxfmt`, and `oxlint` presets     |
+| `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                             |
+| `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors          |
 | `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                           |
 | `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded |
 
@@ -88,21 +90,37 @@ export default defineConfig({
 
 The base config is strict, sets `noUncheckedIndexedAccess`, and does not emit. With `@total-typescript/ts-reset` loaded, `JSON.parse` returns `unknown`.
 
-### Clean
+### Forge
 
-The `nuclean` command deletes what each glob pattern matches, like `rimraf`, but in every pnpm workspace at once. Quote each pattern so the shell does not expand it. A pattern does not match inside `node_modules`.
+The `forge` command collects the package's CLI tools as subcommands. `forge --help` lists them.
+
+#### `forge clean`
+
+`forge clean` deletes what each glob pattern matches, like `rimraf`, but in every pnpm workspace at once. Quote each pattern so the shell does not expand it. A pattern does not match inside `node_modules`.
 
 ```json
 {
 	"scripts": {
-		"clean": "nuclean '{coverage,dist,node_modules}' '**/*.tsbuildinfo'"
+		"clean": "forge clean '{coverage,dist,node_modules}' '**/*.tsbuildinfo'"
 	}
 }
 ```
 
 Beside a `pnpm-workspace.yaml`, it matches the patterns in every workspace. Beside only a `package.json`, it matches them in that package. Anywhere else, or without a pattern, it exits with an error.
 
-`--dry-run` prints the matched paths, one per line, and deletes nothing. `nuclean --help` lists the options.
+`--dry-run` prints the matched paths, one per line, and deletes nothing. `forge clean --help` lists the options.
+
+To clean from code, import `clean` from `@nurodev/workspace/forge/clean`. It returns a `Result` with the matched paths, or a `ProjectNotFoundError`, `WorkspaceListError`, or `RemoveError`.
+
+```ts
+import { pathToFileURL } from 'node:url';
+
+import { clean } from '@nurodev/workspace/forge/clean';
+
+const result = await clean(pathToFileURL(`${process.cwd()}/`), ['dist'], {
+	dryRun: true,
+});
+```
 
 ### Lint rules
 

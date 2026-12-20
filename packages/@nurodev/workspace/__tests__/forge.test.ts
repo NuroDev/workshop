@@ -4,7 +4,8 @@ import { pathToFileURL } from 'node:url';
 
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
-import { clean } from '#/clean.ts';
+import { clean } from '#/forge/clean.ts';
+import { forge } from '#/forge/index.ts';
 
 const PATTERNS = [
 	'{coverage,dist,node_modules}',
@@ -13,7 +14,7 @@ const PATTERNS = [
 ] as const satisfies Array<string>;
 
 async function createProject(files: Array<string>): Promise<URL> {
-	const root = pathToFileURL(`${await mkdtemp(`${tmpdir()}/nuclean-`)}/`);
+	const root = pathToFileURL(`${await mkdtemp(`${tmpdir()}/forge-`)}/`);
 	await Promise.all(
 		files.map(async (file) => {
 			const url = new URL(file, root);
@@ -66,7 +67,6 @@ describe.concurrent('clean', () => {
 		]);
 
 		const result = await clean(root, PATTERNS, { dryRun: false });
-
 		expect(result.isOk()).toBe(true);
 
 		const files = await listFiles(root);
@@ -90,7 +90,6 @@ describe.concurrent('clean', () => {
 		const real = await realpath(root);
 
 		const result = await clean(root, PATTERNS, { dryRun: true });
-
 		expect(result.isOk() && result.value).toEqual([
 			`${real}/tsconfig.tsbuildinfo`,
 			`${real}/workers/api/dist`,
@@ -109,7 +108,6 @@ describe.concurrent('clean', () => {
 		]);
 
 		const result = await clean(root, PATTERNS, { dryRun: false });
-
 		expect(result.isOk()).toBe(true);
 
 		const files = await listFiles(root);
@@ -122,11 +120,10 @@ describe.concurrent('clean', () => {
 
 	it('returns an error outside a project', async ({ expect }) => {
 		const result = await clean(
-			pathToFileURL(`${tmpdir()}/nuclean-missing/`),
+			pathToFileURL(`${tmpdir()}/forge-missing/`),
 			PATTERNS,
 			{ dryRun: false },
 		);
-
 		expect(result.isErr() && result.error._tag).toBe('ProjectNotFoundError');
 	});
 
@@ -135,7 +132,6 @@ describe.concurrent('clean', () => {
 		await writeFile(new URL('pnpm-workspace.yaml', root), 'packages: [\n');
 
 		const result = await clean(root, PATTERNS, { dryRun: false });
-
 		expect(result.isErr() && result.error._tag).toBe('WorkspaceListError');
 	});
 
@@ -151,7 +147,7 @@ describe.concurrent('clean', () => {
 	});
 });
 
-describe('nuclean', () => {
+describe('forge', () => {
 	const { argv } = process;
 
 	afterEach(() => {
@@ -161,12 +157,12 @@ describe('nuclean', () => {
 		vi.resetModules();
 	});
 
-	it('cleans the package it runs in', async ({ expect }) => {
+	it('runs the command that the bin receives', async ({ expect }) => {
 		const root = await createProject(['package.json', 'dist/index.js']);
 		vi.spyOn(process, 'cwd').mockReturnValue(root.pathname.slice(0, -1));
-		process.argv = ['node', 'nuclean', 'dist'];
+		process.argv = ['node', 'forge', 'clean', 'dist'];
 
-		await import('#/bin/nuclean.ts');
+		await import('#/bin/forge.ts');
 
 		expect(process.exitCode).toBeUndefined();
 
@@ -174,12 +170,56 @@ describe('nuclean', () => {
 		expect(files).toEqual(['package.json']);
 	});
 
-	it('prints the error and exits with 1 outside a project', async ({ expect }) => {
-		vi.spyOn(process, 'cwd').mockReturnValue(`${tmpdir()}/nuclean-missing`);
-		process.argv = ['node', 'nuclean', 'dist'];
+	it('exits with 1 without a command', async ({ expect }) => {
 		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-		await import('#/bin/nuclean.ts');
+		await forge([]);
+
+		expect(process.exitCode).toBe(1);
+		expect(write).toHaveBeenCalledWith(
+			'Missing a command.\nRun `forge --help` for usage.\n',
+		);
+	});
+
+	it('exits with 1 on an unknown command', async ({ expect }) => {
+		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+
+		await forge(['nope']);
+
+		expect(process.exitCode).toBe(1);
+		expect(write).toHaveBeenCalledWith(
+			expect.stringContaining('Command not found: nope'),
+		);
+	});
+
+	it('prints an unexpected error and exits with 1', async ({ expect }) => {
+		vi.doMock(import('#/forge/clean.ts'), () => ({
+			clean: () => {
+				throw new Error('unexpected');
+			},
+		}));
+		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+
+		const { forge: mockedForge } = await import('#/forge/index.ts');
+		await mockedForge(['clean', 'dist']);
+		vi.doUnmock('#/forge/clean.ts');
+
+		expect(process.exitCode).toBe(1);
+		expect(write).toHaveBeenCalledWith(expect.stringContaining('Error: unexpected'));
+	});
+});
+
+describe('forge clean', () => {
+	afterEach(() => {
+		process.exitCode = undefined;
+		vi.restoreAllMocks();
+	});
+
+	it('prints the error and exits with 1 outside a project', async ({ expect }) => {
+		vi.spyOn(process, 'cwd').mockReturnValue(`${tmpdir()}/forge-missing`);
+		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+
+		await forge(['clean', 'dist']);
 
 		expect(process.exitCode).toBe(1);
 		expect(write).toHaveBeenCalledWith(
@@ -188,24 +228,22 @@ describe('nuclean', () => {
 	});
 
 	it('exits with 1 without patterns', async ({ expect }) => {
-		process.argv = ['node', 'nuclean'];
 		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-		await import('#/bin/nuclean.ts');
+		await forge(['clean']);
 
 		expect(process.exitCode).toBe(1);
 		expect(write).toHaveBeenCalledWith(
-			"patterns: Positional argument 'patterns' is required\nRun `nuclean --help` for usage.\n",
+			"patterns: Positional argument 'patterns' is required\nRun `forge --help` for usage.\n",
 		);
 	});
 
 	it('prints the matched paths in a dry run', async ({ expect }) => {
 		const root = await createProject(['package.json', 'dist/index.js']);
 		vi.spyOn(process, 'cwd').mockReturnValue(root.pathname.slice(0, -1));
-		process.argv = ['node', 'nuclean', '--dry-run', 'dist'];
 		const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-		await import('#/bin/nuclean.ts');
+		await forge(['clean', '--dry-run', 'dist']);
 
 		expect(process.exitCode).toBeUndefined();
 		expect(write).toHaveBeenCalledWith(expect.stringMatching(/\/dist\n$/u));
@@ -215,30 +253,13 @@ describe('nuclean', () => {
 	});
 
 	it('rejects an unknown flag', async ({ expect }) => {
-		process.argv = ['node', 'nuclean', '--force', 'dist'];
 		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-		await import('#/bin/nuclean.ts');
+		await forge(['clean', '--force', 'dist']);
 
 		expect(process.exitCode).toBe(1);
 		expect(write).toHaveBeenCalledWith(
 			expect.stringContaining('Unknown option: --force'),
 		);
-	});
-
-	it('prints an unexpected error and exits with 1', async ({ expect }) => {
-		vi.doMock(import('#/clean.ts'), () => ({
-			clean: () => {
-				throw new Error('unexpected');
-			},
-		}));
-		process.argv = ['node', 'nuclean', 'dist'];
-		const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-
-		await import('#/bin/nuclean.ts');
-		vi.doUnmock('#/clean.ts');
-
-		expect(process.exitCode).toBe(1);
-		expect(write).toHaveBeenCalledWith(expect.stringContaining('Error: unexpected'));
 	});
 });

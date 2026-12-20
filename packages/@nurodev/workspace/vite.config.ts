@@ -7,14 +7,16 @@ export default defineConfig({
 		clean: true,
 		dts: true,
 		entry: {
-			'bin/nuclean': 'src/bin/nuclean.ts',
+			'bin/forge': 'src/bin/forge.ts',
+			forge: 'src/forge/index.ts',
+			'forge/clean': 'src/forge/clean.ts',
 			index: 'src/index.ts',
 			'oxlint/plugin': 'src/oxlint/plugin.ts',
 			'vite-plus': 'src/vite-plus/index.ts',
 		},
 		exports: {
 			bin: {
-				nuclean: './src/bin/nuclean.ts',
+				forge: './src/bin/forge.ts',
 			},
 			customExports: (exports) => {
 				Object.assign(exports, {
