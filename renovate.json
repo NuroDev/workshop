@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:best-practices", ":semanticCommits"],
+	"extends": ["config:best-practices", ":semanticCommits", "group:allNonMajor"],
 	"enabledManagers": ["github-actions", "npm", "renovate-config"],
 	"minimumReleaseAge": "3 days",
 	"packageRules": [
@@ -9,5 +9,6 @@
 			"enabled": false,
 			"matchDepNames": ["@vitest/coverage-v8", "tsrs", "vite", "vitest"]
 		}
-	]
+	],
+	"schedule": ["before 5am on monday"]
 }
