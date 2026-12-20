@@ -138,7 +138,8 @@ describe('every package.json', () => {
 			if (!isPublished) return;
 
 			const readme = path.replace(/package\.json$/u, 'README.md');
-			expect(await find(readme)).toEqual([readme]);
+			const readmes = await find(readme);
+			expect(readmes).toEqual([readme]);
 		},
 	);
 
@@ -216,7 +217,8 @@ describe('the catalogs', () => {
 
 describe('every workspace', () => {
 	it.for(workspaces)('$folder has tests', async ({ folder }, { expect }) => {
-		expect(await find(`${folder}__tests__/**/*.test.ts`)).not.toEqual([]);
+		const testFiles = await find(`${folder}__tests__/**/*.test.ts`);
+		expect(testFiles).not.toEqual([]);
 	});
 });
 
@@ -255,8 +257,9 @@ describe('every Worker', () => {
 
 describe('no workspace', () => {
 	it('holds a Wrangler config', async ({ expect }) => {
-		expect(await find('{packages,workers}/**/wrangler.{json,jsonc,toml}')).toEqual(
-			[],
+		const wranglerConfigs = await find(
+			'{packages,workers}/**/wrangler.{json,jsonc,toml}',
 		);
+		expect(wranglerConfigs).toEqual([]);
 	});
 });
