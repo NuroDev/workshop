@@ -1,7 +1,7 @@
-import { describe, it } from 'vite-plus/test';
+import { describe, expectTypeOf, it } from 'vite-plus/test';
 
 import { task } from '#/vite-plus/index.ts';
-import type { DependsOn } from '#/vite-plus/tasks.ts';
+import type { DependsOn, Task } from '#/vite-plus/tasks.ts';
 
 const WORKSPACE_BUILDS = {
 	from: ['dependencies', 'devDependencies'],
@@ -227,5 +227,32 @@ describe('task.workspace', () => {
 			'workspace:typecheck',
 			'workspace:build',
 		]);
+	});
+});
+
+describe('task types', () => {
+	it('derive `Task` from the vite-plus task object', () => {
+		expectTypeOf<Task>().not.toBeAny();
+		expectTypeOf<Task>().not.toBeUnknown();
+		expectTypeOf<Task>().not.toBeNever();
+		expectTypeOf<Extract<Task, string | Array<string>>>().toBeNever();
+		expectTypeOf<Task>().toHaveProperty('command');
+		expectTypeOf<{ command: string }>().toExtend<Task>();
+		expectTypeOf<DependsOn>().not.toBeAny();
+		expectTypeOf<['task:build']>().toExtend<DependsOn>();
+	});
+
+	// oxlint-disable-next-line vitest/expect-expect -- The `@ts-expect-error` directives are the assertions. The typecheck fails when one goes unused.
+	it('reject unknown or mistyped options', () => {
+		// @ts-expect-error -- `coverag` is a typo of `coverage`.
+		task.test({ coverag: true });
+		// @ts-expect-error -- Only `deploy` uploads a preview.
+		task.build({ preview: true });
+		// @ts-expect-error -- `deploy` has no watch mode.
+		task.deploy({ watch: true });
+		// @ts-expect-error -- `projects` is a list of tsconfig paths.
+		task.typecheck({ projects: 'tsconfig.json' });
+		// @ts-expect-error -- `coverag` is a typo of `coverage`.
+		task.workspace.test({ coverag: true });
 	});
 });

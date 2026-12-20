@@ -1,11 +1,15 @@
 import { createExecutionContext, createScheduledController } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { describe, it, vi } from 'vite-plus/test';
+import { describe, expectTypeOf, it, vi } from 'vite-plus/test';
 
 import { createTask, ScheduleController } from '#/scheduled.ts';
 import type { ScheduleHandler } from '#/scheduled.ts';
 
 const executionCtx = createExecutionContext();
+
+interface TaskEnv {
+	MY_KV: KVNamespace;
+}
 
 function noop(): void {}
 
@@ -130,5 +134,49 @@ describe('ScheduleController#scheduled', () => {
 		await app.scheduled(controller, env, executionCtx);
 
 		expect(handler).not.toHaveBeenCalled();
+	});
+});
+
+describe('scheduled types', () => {
+	it('type a task for `Cloudflare.Env` by default', () => {
+		const handler = createTask((c) => {
+			expectTypeOf(c.env).toEqualTypeOf<Cloudflare.Env>();
+		});
+
+		expectTypeOf(handler).toEqualTypeOf<ScheduleHandler>();
+	});
+
+	it('type a task for a custom env', () => {
+		const handler = createTask<TaskEnv>((c) => {
+			expectTypeOf(c.env).toEqualTypeOf<TaskEnv>();
+		});
+
+		expectTypeOf(handler).toEqualTypeOf<ScheduleHandler<TaskEnv>>();
+	});
+
+	it('return the controller from `task` for chaining', () => {
+		const app = new ScheduleController<TaskEnv>();
+
+		expectTypeOf(app.task('0 * * * *', vi.fn())).toEqualTypeOf<
+			ScheduleController<TaskEnv>
+		>();
+	});
+
+	// oxlint-disable-next-line vitest/expect-expect -- The `@ts-expect-error` is the assertion. The typecheck fails when it goes unused.
+	it('reject a task that needs a binding the env lacks', () => {
+		const handler = createTask<TaskEnv>(vi.fn());
+
+		new ScheduleController<TaskEnv>().task('0 * * * *', handler);
+		// @ts-expect-error -- `Cloudflare.Env` has no `MY_KV` binding.
+		new ScheduleController().task('0 * * * *', handler);
+	});
+
+	it('export a scheduled handler for the env', () => {
+		expectTypeOf({ scheduled: new ScheduleController().scheduled }).toExtend<
+			ExportedHandler<Cloudflare.Env>
+		>();
+		expectTypeOf({
+			scheduled: new ScheduleController<TaskEnv>().scheduled,
+		}).toExtend<ExportedHandler<TaskEnv>>();
 	});
 });
