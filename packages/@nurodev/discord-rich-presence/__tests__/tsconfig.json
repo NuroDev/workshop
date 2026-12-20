@@ -1,8 +1,0 @@
-{
-	"extends": "@nurodev/workspace/tsconfig.json",
-	"compilerOptions": {
-		"types": ["@cloudflare/vitest-plugin/types", "@cloudflare/workers-types"]
-	},
-	"include": ["**/*.ts"],
-	"exclude": ["node_modules"]
-}

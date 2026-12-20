@@ -1,7 +1,0 @@
-{
-	"extends": "@nurodev/workspace/tsconfig.json",
-	"compilerOptions": {
-		"types": ["@cloudflare/workers-types"]
-	},
-	"include": ["src", "*.config.ts"]
-}
