@@ -10,6 +10,7 @@ export default defineConfig({
 		},
 		dts: true,
 		entry: {
+			client: 'src/client.ts',
 			index: 'src/index.ts',
 		},
 		exports: {
