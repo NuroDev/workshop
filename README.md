@@ -34,4 +34,4 @@ Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Wo
 
 ## Releasing
 
-`@nurodev/discord-rich-presence`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` runs [bumpp](https://github.com/antfu-collective/bumpp), which prompts for the next version, then commits, tags `v<version>`, and pushes. The tag triggers `.github/workflows/release.yml`, which publishes all three to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers).
+`@nurodev/durable-discord-presence`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` runs [bumpp](https://github.com/antfu-collective/bumpp), which prompts for the next version, then commits, tags `v<version>`, and pushes. The tag triggers `.github/workflows/release.yml`, which publishes all three to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers).

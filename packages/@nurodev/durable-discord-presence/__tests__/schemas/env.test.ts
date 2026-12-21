@@ -1,16 +1,16 @@
 import { describe, it } from 'vite-plus/test';
 
-import { DiscordRichPresenceEnvSchema } from '#/schemas/env.ts';
-import type { DiscordRichPresenceEnv } from '#/schemas/env.ts';
+import { DurableDiscordPresenceEnvSchema } from '#/schemas/env.ts';
+import type { DurableDiscordPresenceEnv } from '#/schemas/env.ts';
 
 const REQUIRED = {
 	DISCORD_BOT_TOKEN: 'token',
 	DISCORD_USER_IDS: '1',
-} satisfies DiscordRichPresenceEnv;
+} satisfies DurableDiscordPresenceEnv;
 
-describe('DiscordRichPresenceEnvSchema', () => {
+describe('DurableDiscordPresenceEnvSchema', () => {
 	it('enables the gateway when `DISCORD_GATEWAY_ENABLED` is absent', ({ expect }) => {
-		const options = DiscordRichPresenceEnvSchema.parse(REQUIRED);
+		const options = DurableDiscordPresenceEnvSchema.parse(REQUIRED);
 
 		expect(options).toEqual({
 			gatewayEnabled: true,
@@ -25,7 +25,7 @@ describe('DiscordRichPresenceEnvSchema', () => {
 	])(
 		'reads `DISCORD_GATEWAY_ENABLED` of `$value` as $gatewayEnabled',
 		({ gatewayEnabled, value }, { expect }) => {
-			const options = DiscordRichPresenceEnvSchema.parse({
+			const options = DurableDiscordPresenceEnvSchema.parse({
 				...REQUIRED,
 				DISCORD_GATEWAY_ENABLED: value,
 			});
@@ -43,7 +43,7 @@ describe('DiscordRichPresenceEnvSchema', () => {
 		{ value: 'off' },
 		{ value: 'True' },
 	])('rejects `DISCORD_GATEWAY_ENABLED` of `$value`', ({ value }, { expect }) => {
-		const result = DiscordRichPresenceEnvSchema.safeParse({
+		const result = DurableDiscordPresenceEnvSchema.safeParse({
 			...REQUIRED,
 			DISCORD_GATEWAY_ENABLED: value,
 		});

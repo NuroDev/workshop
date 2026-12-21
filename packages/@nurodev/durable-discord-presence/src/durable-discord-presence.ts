@@ -14,8 +14,8 @@ import type {
 	GuildMemberUpdateData,
 	PresenceUpdateData,
 } from '#/schemas/discord.ts';
-import { DiscordRichPresenceEnvSchema } from '#/schemas/env.ts';
-import type { DiscordRichPresenceEnv } from '#/schemas/env.ts';
+import { DurableDiscordPresenceEnvSchema } from '#/schemas/env.ts';
+import type { DurableDiscordPresenceEnv } from '#/schemas/env.ts';
 import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.ts';
 import type { Presence } from '#/schemas/presence.ts';
 import { createPresenceSocket } from '#/socket.ts';
@@ -25,8 +25,8 @@ import {
 	transformPresenceUpdate,
 } from '#/utils/transformers.ts';
 
-const PRESENCE_KEY_PREFIX = 'discord-rich-presence:presence:';
-const PROFILE_KEY_PREFIX = 'discord-rich-presence:profile:';
+const PRESENCE_KEY_PREFIX = 'durable-discord-presence:presence:';
+const PROFILE_KEY_PREFIX = 'durable-discord-presence:profile:';
 
 const DISABLED_HEALTH = {
 	connected: false,
@@ -48,9 +48,9 @@ function offlinePresenceUpdate(userId: string): PresenceUpdateData {
 }
 
 /**
- * How a {@link DiscordRichPresence} is configured.
+ * How a {@link DurableDiscordPresence} is configured.
  */
-export interface DiscordRichPresenceOptions {
+export interface DurableDiscordPresenceOptions {
 	/**
 	 * Whether the object holds a Discord Gateway session. Defaults to `true`. With
 	 * `false` it serves stored snapshots without connecting, such as in a preview
@@ -69,19 +69,19 @@ export interface DiscordRichPresenceOptions {
 }
 
 /**
- * A Durable Object that holds a Discord Gateway session, keeps the latest rich presence
- * of each tracked user, and serves it over RPC, HTTP, and WebSockets.
+ * A Durable Object that holds a Discord Gateway session, keeps the latest presence of
+ * each tracked user, and serves it over RPC, HTTP, and WebSockets.
  *
  * Export it from a Worker as a SQLite-backed Durable Object. It reads its configuration
  * from the `DISCORD_BOT_TOKEN`, `DISCORD_USER_IDS`, and optional
  * `DISCORD_GATEWAY_ENABLED` variables, and fails to construct when a required one is
  * missing or any is invalid. To configure it any other way, subclass it and override
- * {@link DiscordRichPresence.configure}. The constructor reads the options before the
+ * {@link DurableDiscordPresence.configure}. The constructor reads the options before the
  * fields of a subclass exist, so override `configure`, not class fields.
  *
  * ```ts
- * export class Presence extends DiscordRichPresence<Env> {
- * 	protected override configure(): DiscordRichPresenceOptions {
+ * export class Presence extends DurableDiscordPresence<Env> {
+ * 	protected override configure(): DurableDiscordPresenceOptions {
  * 		return {
  * 			gatewayEnabled: this.env.ENVIRONMENT === 'production',
  * 			token: this.env.BOT_TOKEN,
@@ -91,8 +91,8 @@ export interface DiscordRichPresenceOptions {
  * }
  * ```
  */
-export class DiscordRichPresence<
-	Env = DiscordRichPresenceEnv,
+export class DurableDiscordPresence<
+	Env = DurableDiscordPresenceEnv,
 > extends DurableObject<Env> {
 	readonly #gateway: Gateway | null;
 	readonly #revisions = new Map<string, number>();
@@ -131,11 +131,11 @@ export class DiscordRichPresence<
 	 * panics with any value other than `'true'` or `'false'`. Override it to configure
 	 * the object any other way.
 	 */
-	protected configure(): DiscordRichPresenceOptions {
-		const parsed = DiscordRichPresenceEnvSchema.safeParse(this.env);
+	protected configure(): DurableDiscordPresenceOptions {
+		const parsed = DurableDiscordPresenceEnvSchema.safeParse(this.env);
 		if (!parsed.success) {
 			panic(
-				`DiscordRichPresence could not read its configuration: ${parsed.error.message}`,
+				`DurableDiscordPresence could not read its configuration: ${parsed.error.message}`,
 				parsed.error,
 			);
 		}

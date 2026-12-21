@@ -2,15 +2,15 @@ import { createExecutionContext, reset } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { afterEach, describe, it } from 'vite-plus/test';
 
-import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
 import { connect } from '#/tests/mocks/presence.ts';
 import worker from '#/worker.ts';
 
-function getStub(): DurableObjectStub<DiscordRichPresence> {
-	return env.DISCORD_RICH_PRESENCE.getByName('default');
+function getStub(): DurableObjectStub<DurableDiscordPresence> {
+	return env.DURABLE_DISCORD_PRESENCE.getByName('default');
 }
 
 async function request(url: string, init?: RequestInit): Promise<Response> {
@@ -57,7 +57,7 @@ describe('the default Worker', () => {
 		{
 			// The runtime's stand-in for a class that is not a Durable Object has none of the
 			// namespace's methods.
-			exports: { DiscordRichPresence: {} },
+			exports: { DurableDiscordPresence: {} },
 			name: 'does not declare the class as a Durable Object',
 		},
 	])(
@@ -102,7 +102,7 @@ describe('the default Worker', () => {
 		const ctx = createExecutionContext();
 		Object.defineProperty(ctx, 'exports', {
 			value: {
-				DiscordRichPresence: env.GATEWAY_OFF_PRESENCE,
+				DurableDiscordPresence: env.GATEWAY_OFF_PRESENCE,
 			},
 		});
 

@@ -1,12 +1,12 @@
 {
-	"name": "@nurodev/discord-rich-presence",
+	"name": "@nurodev/durable-discord-presence",
 	"version": "0.0.0",
 	"private": false,
 	"license": "MIT",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/NuroDev/workshop.git",
-		"directory": "packages/@nurodev/discord-rich-presence"
+		"directory": "packages/@nurodev/durable-discord-presence"
 	},
 	"files": [
 		"dist"

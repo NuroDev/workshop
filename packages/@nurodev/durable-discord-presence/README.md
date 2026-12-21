@@ -1,11 +1,11 @@
-# @nurodev/discord-rich-presence
+# @nurodev/durable-discord-presence
 
-A Cloudflare Durable Object that holds a Discord Gateway session and serves the live rich presence of chosen Discord users. It comes with a Worker that serves the object, and a small browser client that subscribes to it.
+A Cloudflare Durable Object that holds a Discord Gateway session and serves the live presence of chosen Discord users. It comes with a Worker that serves the object, and a small browser client that subscribes to it.
 
 ## Setup
 
 ```bash
-pnpm add @nurodev/discord-rich-presence
+pnpm add @nurodev/durable-discord-presence
 ```
 
 To work on the package inside this repository, run `pnpm install` at the repository root.
@@ -16,7 +16,7 @@ You need a Discord bot with the **Server Members Intent** and the **Presence Int
 
 ```ts
 // src/index.ts
-export { default, DiscordRichPresence } from '@nurodev/discord-rich-presence';
+export { default, DurableDiscordPresence } from '@nurodev/durable-discord-presence';
 ```
 
 ```ts
@@ -34,7 +34,7 @@ export default defineConfig({
 			DISCORD_USER_IDS: bindings.text('123456789012345678'),
 		},
 		exports: {
-			DiscordRichPresence: exports.durableObject({
+			DurableDiscordPresence: exports.durableObject({
 				storage: 'sqlite',
 			}),
 		},
@@ -43,12 +43,12 @@ export default defineConfig({
 });
 ```
 
-`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. The Worker finds the object by its export name, so keep the name `DiscordRichPresence`. The object needs no binding. A `GET` to `/health`, under any route prefix, returns the health of the gateway as JSON.
+`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. The Worker finds the object by its export name, so keep the name `DurableDiscordPresence`. The object needs no binding. A `GET` to `/health`, under any route prefix, returns the health of the gateway as JSON.
 
 ## Client
 
 ```ts
-import { subscribeToPresence } from '@nurodev/discord-rich-presence/client';
+import { subscribeToPresence } from '@nurodev/durable-discord-presence/client';
 
 const { unsubscribe } = subscribeToPresence({
 	onPresence: (presence) => render(presence),
@@ -61,7 +61,7 @@ const { unsubscribe } = subscribeToPresence({
 `onPresence` receives the stored presence first, or `null` when there is none yet, then every update. `url` is where the Worker is served: an absolute URL, or a path on the same origin. `onStatus` is optional. The client reconnects by itself until you call `unsubscribe`.
 
 ```ts
-import { getPresence } from '@nurodev/discord-rich-presence/client';
+import { getPresence } from '@nurodev/durable-discord-presence/client';
 
 const result = await getPresence({ url: '/presence', userId: '123456789012345678' });
 if (result.isOk()) render(result.value);
@@ -74,10 +74,10 @@ if (result.isOk()) render(result.value);
 The object serves the user named by the last path segment of the URL, so any route can forward to it. A WebSocket upgrade subscribes, and a plain `GET` returns the presence as JSON.
 
 ```ts
-export { DiscordRichPresence } from '@nurodev/discord-rich-presence';
+export { DurableDiscordPresence } from '@nurodev/durable-discord-presence';
 
 // In the handler of a route such as `/presence/:userId`:
-const stub = ctx.exports.DiscordRichPresence.getByName('default');
+const stub = ctx.exports.DurableDiscordPresence.getByName('default');
 return stub.fetch(request);
 
 // Or read a presence over RPC:
@@ -89,14 +89,14 @@ const presence = await stub.getPresence('123456789012345678');
 Subclass the object to configure it in code, or to react to updates. Override `configure`, not class fields, because the constructor calls it first.
 
 ```ts
-import { DiscordRichPresence as BasePresence } from '@nurodev/discord-rich-presence';
+import { DurableDiscordPresence as BasePresence } from '@nurodev/durable-discord-presence';
 import type {
-	DiscordRichPresenceOptions,
+	DurableDiscordPresenceOptions,
 	Presence,
-} from '@nurodev/discord-rich-presence';
+} from '@nurodev/durable-discord-presence';
 
-export class DiscordRichPresence extends BasePresence<Env> {
-	protected override configure(): DiscordRichPresenceOptions {
+export class DurableDiscordPresence extends BasePresence<Env> {
+	protected override configure(): DurableDiscordPresenceOptions {
 		return {
 			gatewayEnabled: this.env.ENVIRONMENT === 'production',
 			token: this.env.BOT_TOKEN,
@@ -112,11 +112,11 @@ export class DiscordRichPresence extends BasePresence<Env> {
 
 ## Gateway
 
-`DiscordRichPresence` is built on the `Gateway` class. To hold the gateway session in a Durable Object of your own, use the class directly.
+`DurableDiscordPresence` is built on the `Gateway` class. To hold the gateway session in a Durable Object of your own, use the class directly.
 
 ```ts
-import { Gateway } from '@nurodev/discord-rich-presence/gateway';
-import type { GatewayDispatch } from '@nurodev/discord-rich-presence/gateway';
+import { Gateway } from '@nurodev/durable-discord-presence/gateway';
+import type { GatewayDispatch } from '@nurodev/durable-discord-presence/gateway';
 
 export class Presence extends DurableObject<Env> {
 	readonly #gateway = new Gateway({

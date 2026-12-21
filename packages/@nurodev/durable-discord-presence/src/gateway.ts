@@ -20,8 +20,8 @@ import { getGatewayUrl } from '#/utils/gateway-url.ts';
 
 export type { GatewayDispatch } from '#/schemas/discord.ts';
 
-const ALARM_CHANNEL = 'discord-rich-presence:gateway';
-const RECORD_KEY = 'discord-rich-presence:gateway';
+const ALARM_CHANNEL = 'durable-discord-presence:gateway';
+const RECORD_KEY = 'durable-discord-presence:gateway';
 
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_CAP_MS = 60_000;

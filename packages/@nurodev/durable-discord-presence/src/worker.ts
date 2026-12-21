@@ -1,6 +1,6 @@
 import { panic } from 'better-result';
 
-import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 
 const INSTANCE_NAME = 'default';
 
@@ -8,29 +8,32 @@ const INSTANCE_NAME = 'default';
 // module, so the runtime types `ctx.exports` as `{}` here. The export may be absent, and
 // a class not declared as a Durable Object has none of the namespace's methods.
 interface WorkerExports {
-	DiscordRichPresence?: Partial<DurableObjectNamespace<DiscordRichPresence>>;
+	DurableDiscordPresence?: Partial<DurableObjectNamespace<DurableDiscordPresence>>;
 }
 
 /**
- * A Worker that forwards every request to one {@link DiscordRichPresence}, which serves
- * the user named by the last path segment. A `GET` whose last path segment is `health` is
- * answered by the Worker instead, with the object's {@link DiscordRichPresence.getHealth}
- * as JSON, without the session ID.
+ * A Worker that forwards every request to one {@link DurableDiscordPresence}, which
+ * serves the user named by the last path segment. A `GET` whose last path segment is
+ * `health` is answered by the Worker instead, with the object's
+ * {@link DurableDiscordPresence.getHealth} as JSON, without the session ID.
  *
  * It reaches the object through `ctx.exports`, so the Worker must export the class under
- * the name `DiscordRichPresence` and declare it as a SQLite-backed Durable Object, with
- * no binding:
+ * the name `DurableDiscordPresence` and declare it as a SQLite-backed Durable Object,
+ * with no binding:
  *
  * ```ts
- * export { default, DiscordRichPresence } from '@nurodev/discord-rich-presence';
+ * export {
+ * 	default,
+ * 	DurableDiscordPresence,
+ * } from '@nurodev/durable-discord-presence';
  * ```
  */
 export default {
 	async fetch(request: Request, _env, ctx) {
-		const { DiscordRichPresence: namespace }: WorkerExports = ctx.exports;
+		const { DurableDiscordPresence: namespace }: WorkerExports = ctx.exports;
 		if (namespace?.getByName === undefined) {
 			panic(
-				'The Worker does not export `DiscordRichPresence` as a Durable Object. Export the class under that name, and declare it with `exports.durableObject({ storage: "sqlite" })`.',
+				'The Worker does not export `DurableDiscordPresence` as a Durable Object. Export the class under that name, and declare it with `exports.durableObject({ storage: "sqlite" })`.',
 			);
 		}
 

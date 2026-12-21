@@ -9,7 +9,7 @@ How the repository fits together, and why. For task recipes, read [development.m
 - `packages/*` and `packages/@nurodev/*` hold shared TypeScript packages.
 - `workers/*` holds Cloudflare Workers, one directory per Worker.
 
-[`@nurodev/workspace`](../packages/@nurodev/workspace) is the shared tooling package. [`@nurodev/discord-rich-presence`](../packages/@nurodev/discord-rich-presence) is a Durable Object that serves Discord rich presence, with a Worker and a browser client for it. [`@nurodev/workers-utils`](../packages/@nurodev/workers-utils) is a library of utilities for Workers. [`@workers/pds`](../workers/pds) is an AT Protocol Personal Data Server.
+[`@nurodev/workspace`](../packages/@nurodev/workspace) is the shared tooling package. [`@nurodev/durable-discord-presence`](../packages/@nurodev/durable-discord-presence) is a Durable Object that serves Discord presence, with a Worker and a browser client for it. [`@nurodev/workers-utils`](../packages/@nurodev/workers-utils) is a library of utilities for Workers. [`@workers/pds`](../workers/pds) is an AT Protocol Personal Data Server.
 
 ## One toolchain: Vite+
 
@@ -74,6 +74,6 @@ The same file turns on supply-chain hardening. pnpm refuses a release that is le
 
 [`ci.yml`](../.github/workflows/ci.yml) runs `pnpm check`, `pnpm build`, and `pnpm test` on every pull request, then dry-runs a deploy of every Worker.
 
-`@nurodev/discord-rich-presence`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` bumps all three, commits, and pushes a `v<version>` tag. The tag triggers [`release.yml`](../.github/workflows/release.yml), which publishes all three to npm through trusted publishing.
+`@nurodev/durable-discord-presence`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` bumps all three, commits, and pushes a `v<version>` tag. The tag triggers [`release.yml`](../.github/workflows/release.yml), which publishes all three to npm through trusted publishing.
 
 [Renovate](https://docs.renovatebot.com/) opens dependency update pull requests, configured in [`renovate.json`](../renovate.json). It waits three days after a release, and leaves the versions that must match Vite+ alone.

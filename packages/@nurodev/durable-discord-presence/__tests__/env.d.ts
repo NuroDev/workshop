@@ -1,4 +1,4 @@
-import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 import type {
 	GatewayHost,
 	GatewayOffPresence,
@@ -12,7 +12,7 @@ declare global {
 	namespace Cloudflare {
 		interface Env {
 			DISCORD_BOT_TOKEN: string;
-			DISCORD_RICH_PRESENCE: DurableObjectNamespace<DiscordRichPresence>;
+			DURABLE_DISCORD_PRESENCE: DurableObjectNamespace<DurableDiscordPresence>;
 			DISCORD_USER_IDS: string;
 			GATEWAY_HOST: DurableObjectNamespace<GatewayHost>;
 			GATEWAY_OFF_PRESENCE: DurableObjectNamespace<GatewayOffPresence>;
