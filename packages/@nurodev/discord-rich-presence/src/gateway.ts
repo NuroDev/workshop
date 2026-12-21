@@ -18,6 +18,8 @@ import { GatewayRecordSchema } from '#/schemas/gateway.ts';
 import type { GatewayRecord } from '#/schemas/gateway.ts';
 import { getGatewayUrl } from '#/utils/gateway-url.ts';
 
+export type { GatewayDispatch } from '#/schemas/discord.ts';
+
 // Partitions the gateway's alarms and its record from the owning object's own.
 const ALARM_CHANNEL = 'discord-rich-presence:gateway';
 const RECORD_KEY = 'discord-rich-presence:gateway';

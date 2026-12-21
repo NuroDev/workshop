@@ -11,6 +11,7 @@ export default defineConfig({
 		dts: true,
 		entry: {
 			client: 'src/client.ts',
+			gateway: 'src/gateway.ts',
 			index: 'src/index.ts',
 		},
 		exports: {

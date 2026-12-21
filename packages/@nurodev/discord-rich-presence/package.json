@@ -18,12 +18,14 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./client": "./src/client.ts",
+		"./gateway": "./src/gateway.ts",
 		"./package.json": "./package.json"
 	},
 	"publishConfig": {
 		"exports": {
 			".": "./dist/index.mjs",
 			"./client": "./dist/client.mjs",
+			"./gateway": "./dist/gateway.mjs",
 			"./package.json": "./package.json"
 		},
 		"access": "public"

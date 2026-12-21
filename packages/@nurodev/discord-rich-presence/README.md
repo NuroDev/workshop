@@ -101,6 +101,38 @@ export class DiscordRichPresence extends BasePresence<Env> {
 }
 ```
 
+## Gateway
+
+`DiscordRichPresence` is built on the `Gateway` class. To hold the gateway session in a Durable Object of your own, use the class directly.
+
+```ts
+import { Gateway } from '@nurodev/discord-rich-presence/gateway';
+import type { GatewayDispatch } from '@nurodev/discord-rich-presence/gateway';
+
+export class Presence extends DurableObject<Env> {
+	readonly #gateway = new Gateway({
+		context: this.ctx,
+		onDispatch: (payload) => this.onDispatch(payload),
+		token: () => this.env.DISCORD_BOT_TOKEN,
+	});
+
+	constructor(ctx: DurableObjectState, env: Env) {
+		super(ctx, env);
+		void this.#gateway.start();
+	}
+
+	async alarm(info?: AlarmInvocationInfo): Promise<void> {
+		await this.#gateway.alarm(info);
+	}
+
+	onDispatch(payload: GatewayDispatch): void {
+		// `GUILD_CREATE`, `GUILD_MEMBER_UPDATE`, or `PRESENCE_UPDATE`
+	}
+}
+```
+
+The object must be SQLite-backed, and its `alarm` must call `gateway.alarm`. The gateway owns the object's alarm, so do not call `ctx.storage.setAlarm` yourself. `gateway.health` reports the connection.
+
 ## Operations
 
 - One bot token holds one gateway session. A deployment that shares a token with another, such as a preview, must set `gatewayEnabled: false`. It then serves stored presences without connecting.
