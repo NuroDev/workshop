@@ -13,7 +13,9 @@ interface WorkerExports {
 
 /**
  * A Worker that forwards every request to one {@link DiscordRichPresence}, which serves
- * the user named by the last path segment.
+ * the user named by the last path segment. A `GET` whose last path segment is `health` is
+ * answered by the Worker instead, with the object's {@link DiscordRichPresence.getHealth}
+ * as JSON, without the session ID.
  *
  * It reaches the object through `ctx.exports`, so the Worker must export the class under
  * the name `DiscordRichPresence` and declare it as a SQLite-backed Durable Object, with
@@ -32,6 +34,22 @@ export default {
 			);
 		}
 
-		return namespace.getByName(INSTANCE_NAME).fetch(request);
+		const stub = namespace.getByName(INSTANCE_NAME);
+		const url = new URL(request.url);
+
+		if (
+			request.method === 'GET' &&
+			url.pathname.slice(url.pathname.lastIndexOf('/') + 1) === 'health'
+		) {
+			const { connected, lastClose, lastSequence, status } = await stub.getHealth();
+			return Response.json({
+				connected,
+				lastClose,
+				lastSequence,
+				status,
+			});
+		}
+
+		return stub.fetch(request);
 	},
 } satisfies ExportedHandler;
