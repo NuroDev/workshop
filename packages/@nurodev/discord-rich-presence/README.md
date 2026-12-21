@@ -60,6 +60,15 @@ const { unsubscribe } = subscribeToPresence({
 
 `onPresence` receives the stored presence first, or `null` when there is none yet, then every update. `url` is where the Worker is served: an absolute URL, or a path on the same origin. `onStatus` is optional. The client reconnects by itself until you call `unsubscribe`.
 
+```ts
+import { getPresence } from '@nurodev/discord-rich-presence/client';
+
+const result = await getPresence({ url: '/presence', userId: '123456789012345678' });
+if (result.isOk()) render(result.value);
+```
+
+`getPresence` reads the presence once, or `null` when there is none yet, then closes the connection. Its `Result`, from `better-result`, is an error when no answer comes within 5 seconds.
+
 ## Your own Worker
 
 The object serves the user named by the last path segment of the URL, so any route can forward to it. A WebSocket upgrade subscribes, and a plain `GET` returns the presence as JSON.
