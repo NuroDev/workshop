@@ -98,10 +98,21 @@ ruleTester.run('cloudflare/workflows/no-long-step-timeout', noLongStepTimeout, {
 						await step.waitForEvent('approval', { timeout: '7 days', type: 'approved' });
 						await step.sleep('wait', '1 year');
 						await queue.do('export', { timeout: '1 hour' }, async () => {});
+						await notify('export', { timeout: '1 hour' });
 					}
 				}
 			`,
-			name: 'a long event wait or sleep, and another object',
+			name: 'a long event wait or sleep, another object, and a plain call',
+		},
+		{
+			code: dedent /* javascript */ `
+				class Export extends WorkflowEntrypoint {
+					async run(event) {
+						await step.do('export', { timeout: '1 hour' }, async () => {});
+					}
+				}
+			`,
+			name: 'a `run()` without a step parameter',
 		},
 	],
 });

@@ -94,8 +94,12 @@ export const oxlint = {
 	rules: {
 		'durability/abort-after-sync': 'error',
 		'durability/alarm-runner-only': 'error',
+		'durability/await-workflow-steps': 'error',
 		'durability/no-deferred-storage-writes': 'error',
 		'durability/no-delete-all-in-transaction': 'error',
+		'durability/no-nested-steps': 'error',
+		'durability/no-step-outer-mutation': 'error',
+		'durability/no-unsafe-promise-race': 'error',
 		'durability/no-workflow-event-mutation': 'error',
 		'durability/transaction-sync-callback': 'error',
 		'eslint/arrow-body-style': [
@@ -233,10 +237,7 @@ export const oxlint = {
 		'nurodev/cloudflare/no-direct-database-url': 'error',
 		'nurodev/cloudflare/prefer-binding': 'error',
 		'nurodev/cloudflare/workflows/no-long-step-timeout': 'error',
-		'nurodev/cloudflare/workflows/no-nested-step': 'error',
-		'nurodev/cloudflare/workflows/no-outer-state-in-step': 'error',
 		'nurodev/cloudflare/workflows/no-side-effect-outside-step': 'error',
-		'nurodev/cloudflare/workflows/require-await-step': 'error',
 		'nurodev/drizzle/prefer-dot-notation-queries': 'error',
 		'nurodev/drizzle/require-snake-case-table': 'error',
 		'nurodev/hono/prefer-chained-routes': 'error',
