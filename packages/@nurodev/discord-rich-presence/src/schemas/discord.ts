@@ -9,11 +9,11 @@ import { z } from 'zod';
 import { StatusSchema, UnixTimestampSchema } from '#/schemas/utils.ts';
 
 /**
- * The emoji attached to a Discord custom status.
+ * The emoji attached to a Discord custom status. A unicode emoji has only a name.
  */
 export const CustomStatusEmojiSchema = z.object({
-	animated: z.boolean(),
-	id: z.string(),
+	animated: z.boolean().optional(),
+	id: z.string().nullish(),
 	name: z.string(),
 });
 
@@ -69,18 +69,29 @@ export const ActivitySchema = {
 		name: z.string(),
 		platform: z.string().optional(),
 		state: z.string().nullish(),
-		timestamps: z.object({
-			end: UnixTimestampSchema.optional(),
-			start: UnixTimestampSchema.optional(),
-		}),
+		timestamps: z
+			.object({
+				end: UnixTimestampSchema.optional(),
+				start: UnixTimestampSchema.optional(),
+			})
+			.optional(),
 		type: z.union([
 			z.literal(ActivityType.Competing),
+			z.literal(ActivityType.Listening),
 			z.literal(ActivityType.Playing),
 			z.literal(ActivityType.Streaming),
 			z.literal(ActivityType.Watching),
 		]),
 	}),
 };
+
+// Spotify comes first, so a Listening activity takes the Spotify shape only when it has
+// every Spotify field, and is an ordinary activity otherwise.
+const KnownActivitySchema = z.union([
+	ActivitySchema.Spotify,
+	ActivitySchema.CustomStatus,
+	ActivitySchema.Unknown,
+]);
 
 const DispatchGuildCreateSchema = z.object({
 	// Discord sends many more fields here, but most are not needed right now.
@@ -121,12 +132,13 @@ const DispatchGuildUpdateSchema = z.object({
  * The data of a `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
  */
 export const PresenceUpdateDataSchema = z.object({
-	activities: z.array(
-		z.discriminatedUnion('type', [
-			ActivitySchema.CustomStatus,
-			ActivitySchema.Spotify,
-			ActivitySchema.Unknown,
-		]),
+	// An activity of no known shape is skipped on its own, so it cannot discard the rest
+	// of the update.
+	activities: z.array(z.unknown()).transform((activities) =>
+		activities.flatMap((activity) => {
+			const parsed = KnownActivitySchema.safeParse(activity);
+			return parsed.success ? [parsed.data] : [];
+		}),
 	),
 	client_status: z.object({
 		desktop: StatusSchema.optional(),

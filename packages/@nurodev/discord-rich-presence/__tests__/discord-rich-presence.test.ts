@@ -241,6 +241,137 @@ describe('DiscordRichPresence updates', () => {
 	});
 });
 
+describe('DiscordRichPresence activities', () => {
+	it.for([
+		{
+			name: 'a custom status with a unicode emoji',
+			sent: {
+				created_at: 1,
+				emoji: {
+					name: '🔥',
+				},
+				id: 'custom',
+				name: 'Custom Status',
+				state: 'Cooking',
+				type: ActivityType.Custom,
+			},
+			stored: [],
+		},
+		{
+			name: 'a Listening activity that is not Spotify',
+			sent: {
+				application_id: '773825528921849856',
+				created_at: 1,
+				details: 'Song',
+				id: 'b7a4e1c2d3f40516',
+				name: 'Apple Music',
+				state: 'Artist',
+				timestamps: {
+					start: 1_000,
+				},
+				type: ActivityType.Listening,
+			},
+			stored: [
+				{
+					application_id: '773825528921849856',
+					assets: {},
+					created_at: 1,
+					details: 'Song',
+					id: 'b7a4e1c2d3f40516',
+					name: 'Apple Music',
+					state: 'Artist',
+					timestamps: {
+						start: 1_000,
+					},
+					type: ActivityType.Listening,
+				},
+			],
+		},
+		{
+			name: 'an activity with no timestamps',
+			sent: {
+				created_at: 1,
+				id: 'game',
+				name: 'Game',
+				type: ActivityType.Playing,
+			},
+			stored: [
+				{
+					assets: {},
+					created_at: 1,
+					id: 'game',
+					name: 'Game',
+					timestamps: {},
+					type: ActivityType.Playing,
+				},
+			],
+		},
+	])('stores and pushes an update with $name', async ({ sent, stored }, { expect }) => {
+		const stub = createStub();
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+
+		await first.send(
+			presenceUpdate(TRACKED_ID, 2, { activities: [sent], status: 'idle' }),
+		);
+
+		const expected = {
+			...expectedPresence(TRACKED_ID, 'idle'),
+			activities: stored,
+		};
+		await expect.poll(async () => stub.getPresence(TRACKED_ID)).toEqual(expected);
+
+		const received = await client.received(1);
+		expect(received).toEqual([expected]);
+	});
+
+	it('skips an activity of no known shape, and keeps the rest of the update', async ({
+		expect,
+	}) => {
+		const stub = createStub();
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+		server.use(http.get('https://i.scdn.co/image/*', () => HttpResponse.error()));
+
+		await first.send(
+			presenceUpdate(TRACKED_ID, 2, {
+				activities: [
+					{
+						id: 'mystery',
+						type: 99,
+					},
+					spotifyActivity('track'),
+				],
+				status: 'dnd',
+			}),
+		);
+
+		const expected = {
+			...expectedPresence(TRACKED_ID, 'dnd'),
+			spotify: {
+				album: 'Album',
+				artist: 'Artist',
+				artwork: {
+					height: 640,
+					mimeType: 'image/jpeg',
+					url: 'https://i.scdn.co/image/track',
+					width: 640,
+				},
+				song: 'Song',
+				timestamps: {
+					end: new Date(2_000).toISOString(),
+					start: new Date(1_000).toISOString(),
+				},
+				trackId: 'track',
+			},
+		};
+		await expect.poll(async () => stub.getPresence(TRACKED_ID)).toEqual(expected);
+
+		const received = await client.received(1);
+		expect(received).toEqual([expected]);
+	});
+});
+
 describe('DiscordRichPresence allowlist', () => {
 	it('drops the dispatches of an untracked user before any write or request', async ({
 		expect,

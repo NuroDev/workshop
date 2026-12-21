@@ -124,6 +124,7 @@ describe('transformPresenceUpdate', () => {
 		});
 		expect(result.spotify?.timestamps.start).toBe(new Date(1_000).toISOString());
 		expect(result.spotify?.timestamps.end).toBe(new Date(2_000).toISOString());
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
 	});
 
 	it('extracts custom status emoji', async ({ expect }) => {
@@ -171,6 +172,68 @@ describe('transformPresenceUpdate', () => {
 			'https://cdn.discordapp.com/emojis/emoji-id.webp',
 		);
 	});
+
+	it('reads a custom emoji with no animated flag as static', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				created_at: 0,
+				emoji: {
+					id: 'emoji-id',
+					name: 'smile',
+				},
+				id: 'custom',
+				name: 'Custom Status',
+				type: ActivityType.Custom,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.customStatus).toEqual({
+			animated: false,
+			asset: {
+				height: 128,
+				mimeType: 'image/webp',
+				url: 'https://cdn.discordapp.com/emojis/emoji-id.webp',
+				width: 128,
+			},
+			id: 'emoji-id',
+			name: 'smile',
+		});
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
+	});
+
+	it.for([
+		{
+			emoji: {
+				name: '🔥',
+			},
+			name: 'no id',
+		},
+		{
+			emoji: {
+				id: null,
+				name: '🔥',
+			},
+			name: 'a `null` id',
+		},
+	])(
+		'has no custom status for a unicode emoji with $name',
+		async ({ emoji }, { expect }) => {
+			const data = createPresenceUpdate([
+				{
+					created_at: 0,
+					emoji,
+					id: 'custom',
+					name: 'Custom Status',
+					type: ActivityType.Custom,
+				},
+			]);
+
+			const result = await transformPresenceUpdate(data);
+			expect(result.customStatus).toBeNull();
+			expect(PresenceSchema.safeParse(result).success).toBe(true);
+		},
+	);
 
 	it('has no custom status when the status has no emoji', async ({ expect }) => {
 		const data = createPresenceUpdate([
@@ -254,6 +317,64 @@ describe('transformPresenceUpdate', () => {
 			name: 'Game',
 			type: ActivityType.Playing,
 		});
+	});
+
+	it('passes through a Listening activity that is not Spotify', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				created_at: 0,
+				details: 'Song',
+				id: 'apple-music',
+				name: 'Apple Music',
+				state: 'Artist',
+				timestamps: {
+					start: 1_000,
+				},
+				type: ActivityType.Listening,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.spotify).toBeNull();
+		expect(result.activities).toEqual([
+			{
+				assets: {},
+				created_at: 0,
+				details: 'Song',
+				id: 'apple-music',
+				name: 'Apple Music',
+				state: 'Artist',
+				timestamps: {
+					start: 1_000,
+				},
+				type: ActivityType.Listening,
+			},
+		]);
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
+	});
+
+	it('passes through an activity with no timestamps', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				created_at: 0,
+				id: 'game-1',
+				name: 'Game',
+				type: ActivityType.Playing,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.activities).toEqual([
+			{
+				assets: {},
+				created_at: 0,
+				id: 'game-1',
+				name: 'Game',
+				timestamps: {},
+				type: ActivityType.Playing,
+			},
+		]);
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
 	});
 });
 

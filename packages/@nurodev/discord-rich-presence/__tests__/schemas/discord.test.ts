@@ -1,13 +1,30 @@
-import { GatewayDispatchEvents, GatewayOpcodes } from 'discord-api-types/v10';
+import {
+	ActivityType,
+	GatewayDispatchEvents,
+	GatewayOpcodes,
+} from 'discord-api-types/v10';
 import { describe, it } from 'vite-plus/test';
 
 import {
 	ActivitySchema,
 	CustomStatusEmojiSchema,
 	DispatchPresenceUpdateSchema,
+	PresenceUpdateDataSchema,
 	RawGatewayPayloadSchema,
 	readGatewayEnvelope,
 } from '#/schemas/discord.ts';
+import type { PresenceUpdateData } from '#/schemas/discord.ts';
+
+function parseActivities(activities: Array<object>): PresenceUpdateData['activities'] {
+	return PresenceUpdateDataSchema.parse({
+		activities,
+		client_status: {},
+		status: 'online',
+		user: {
+			id: '1',
+		},
+	}).activities;
+}
 
 describe('CustomStatusEmojiSchema', () => {
 	it('accepts a well-formed emoji', ({ expect }) => {
@@ -20,10 +37,27 @@ describe('CustomStatusEmojiSchema', () => {
 		expect(result.success).toBe(true);
 	});
 
-	it('rejects a missing id', ({ expect }) => {
+	it('accepts a custom emoji with no animated flag', ({ expect }) => {
+		const result = CustomStatusEmojiSchema.safeParse({
+			id: '1',
+			name: 'smile',
+		});
+
+		expect(result.success).toBe(true);
+	});
+
+	it('accepts a unicode emoji, which has only a name', ({ expect }) => {
+		const result = CustomStatusEmojiSchema.safeParse({
+			name: '🔥',
+		});
+
+		expect(result.success).toBe(true);
+	});
+
+	it('rejects a missing name', ({ expect }) => {
 		const result = CustomStatusEmojiSchema.safeParse({
 			animated: false,
-			name: 'smile',
+			id: '1',
 		});
 
 		expect(result.success).toBe(false);
@@ -81,6 +115,86 @@ describe('ActivitySchema.Spotify', () => {
 		});
 
 		expect(result.success).toBe(true);
+	});
+});
+
+describe('PresenceUpdateDataSchema', () => {
+	const spotify = {
+		assets: {
+			large_image: 'spotify:abcdef',
+			large_text: 'Album',
+		},
+		created_at: 0,
+		details: 'Song',
+		flags: 48,
+		id: 'spotify:1',
+		name: 'Spotify',
+		party: {
+			id: 'spotify:party123',
+		},
+		state: 'Artist',
+		sync_id: 'sync',
+		timestamps: {
+			end: 1,
+			start: 0,
+		},
+		type: ActivityType.Listening,
+	};
+
+	it('keeps a Spotify activity in its Spotify shape', ({ expect }) => {
+		expect(parseActivities([spotify])).toEqual([spotify]);
+	});
+
+	it.for([
+		{
+			activity: {
+				created_at: 0,
+				emoji: {
+					name: '🔥',
+				},
+				id: 'custom',
+				name: 'Custom Status',
+				type: ActivityType.Custom,
+			},
+			name: 'a custom status with a unicode emoji',
+		},
+		{
+			activity: {
+				created_at: 0,
+				details: 'Song',
+				id: 'apple-music',
+				name: 'Apple Music',
+				state: 'Artist',
+				timestamps: {
+					start: 0,
+				},
+				type: ActivityType.Listening,
+			},
+			name: 'a Listening activity that is not Spotify',
+		},
+		{
+			activity: {
+				created_at: 0,
+				id: 'game',
+				name: 'Game',
+				type: ActivityType.Playing,
+			},
+			name: 'an activity with no timestamps',
+		},
+	])('accepts $name', ({ activity }, { expect }) => {
+		expect(parseActivities([activity])).toEqual([activity]);
+	});
+
+	it('skips an activity of no known shape, and keeps the others', ({ expect }) => {
+		const activities = parseActivities([
+			{
+				id: 'mystery',
+				type: 99,
+			},
+			spotify,
+		]);
+
+		expect(activities).toEqual([spotify]);
 	});
 });
 
@@ -210,14 +324,13 @@ describe('RawGatewayPayloadSchema', () => {
 	});
 
 	it('rejects a modelled event whose shape the union does not model', ({ expect }) => {
-		// A non-Spotify `Listening` activity (type 2) is not modelled, so the
-		// strict union rejects the frame; `readGatewayEnvelope` still reads it.
+		// A presence update with no `user` is not modelled, so the strict union rejects
+		// the frame; `readGatewayEnvelope` still reads it.
 		const raw = JSON.stringify({
 			d: {
-				activities: [{ created_at: 1, id: 'app', name: 'Some App', type: 2 }],
+				activities: [],
 				client_status: {},
 				status: 'online',
-				user: { id: '1' },
 			},
 			op: GatewayOpcodes.Dispatch,
 			s: 4,

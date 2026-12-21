@@ -7,16 +7,16 @@ import { getImageMetadata } from '#/utils/image-metadata.ts';
 
 type SpotifyActivity = Extract<
 	PresenceUpdateData['activities'][number],
-	{ type: ActivityType.Listening }
+	{ sync_id: string }
 >;
 
 /**
  * Normalise a Discord `PRESENCE_UPDATE` payload into the package's presence shape.
  *
- * Extracts first-class fields for Spotify (activity type 2), custom statuses (type 4),
- * and Visual Studio Code (matched by application id), and passes through any other
- * activities unchanged. Spotify artwork is resolved to a CDN URL and probed for
- * dimensions via `getImageMetadata`.
+ * Extracts first-class fields for Spotify (matched by its activity shape), custom
+ * statuses (type 4), and Visual Studio Code (matched by application id), and passes
+ * through any other activities unchanged. Spotify artwork is resolved to a CDN URL and
+ * probed for dimensions via `getImageMetadata`.
  *
  * @param data - The Discord `PRESENCE_UPDATE` payload data.
  * @param user - Optional cached user to attach to the result; when absent, name/avatar
@@ -36,39 +36,41 @@ export async function transformPresenceUpdate(
 	const activities = new Array<Presence['activities'][number]>();
 	for (const activity of data.activities) {
 		switch (activity.type) {
-			// Spotify
-			case ActivityType.Listening: {
-				spotifyActivity = activity;
-				break;
-			}
 			// Custom Status
 			case ActivityType.Custom: {
-				// The custom status shape carries only the emoji, so a status with none has
-				// nothing to show.
+				// The custom status shape carries only a custom emoji's image, so a status
+				// with no emoji, or a unicode one, has nothing to show.
 				const { emoji } = activity;
 				if (emoji === undefined) break;
 
-				const assetUrl = new URL(
-					`https://cdn.discordapp.com/emojis/${emoji.id}.webp`,
-				);
+				const { animated = false, id, name } = emoji;
+				if (id === undefined || id === null) break;
 
-				if (emoji.animated) assetUrl.searchParams.set('animated', 'true');
+				const assetUrl = new URL(`https://cdn.discordapp.com/emojis/${id}.webp`);
+
+				if (animated) assetUrl.searchParams.set('animated', 'true');
 
 				customStatus = {
-					animated: emoji.animated,
+					animated,
 					asset: {
 						height: 128,
 						mimeType: 'image/webp',
 						url: assetUrl.href,
 						width: 128,
 					},
-					id: emoji.id,
-					name: emoji.name,
+					id,
+					name,
 				};
 				break;
 			}
-			// Other activities, such as VSCode and games
+			// Other activities, such as Spotify, VSCode and games
 			default: {
+				// Spotify, the only shape that keeps `sync_id`
+				if ('sync_id' in activity) {
+					spotifyActivity = activity;
+					break;
+				}
+
 				// Visual Studio Code
 				if (activity.application_id === '383226320970055681') {
 					vscode = {
@@ -103,8 +105,8 @@ export async function transformPresenceUpdate(
 					session_id: activity.session_id,
 					state: activity.state,
 					timestamps: {
-						end: activity.timestamps.end,
-						start: activity.timestamps.start,
+						end: activity.timestamps?.end,
+						start: activity.timestamps?.start,
 					},
 					type: activity.type,
 				});
