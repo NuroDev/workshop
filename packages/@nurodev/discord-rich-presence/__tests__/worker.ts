@@ -16,6 +16,16 @@ export const HOOK_REJECTION_MESSAGE = 'The first `onPresenceUpdate` rejected';
 const GATEWAY_OFF_KEY = 'test:gateway-off';
 
 /**
+ * Configured from its variables by the default `configure`, with
+ * `DISCORD_GATEWAY_ENABLED` set to `'false'` for this object only.
+ */
+export class GatewayOffPresence extends DiscordRichPresence {
+	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
+		super(ctx, { ...env, DISCORD_GATEWAY_ENABLED: 'false' });
+	}
+}
+
+/**
  * Hands every presence it pushes to the hook, which records it.
  */
 export class HookedPresence extends DiscordRichPresence<Cloudflare.Env> {
