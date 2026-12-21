@@ -60,7 +60,7 @@ A Worker is configured in TypeScript through `cloudflare.config.ts`. The reposit
 
 The generated types live in `.cloudflare/types`, which Git ignores. `task:typecheck` of a Worker therefore depends on `task:cf-typegen`.
 
-`@cloudflare/vite-plugin` builds and serves a Worker. Under test, the Worker's `vite.config.ts` swaps that plugin for `@cloudflare/vitest-plugin`, which runs the tests inside the Workers runtime.
+`@cloudflare/vite-plugin` builds and serves a Worker. A Worker's tests run against the built Worker through `@cloudflare/test-server`. A package that needs the Workers runtime under test uses `@cloudflare/vitest-plugin`, which runs its tests inside the runtime.
 
 Each Worker's README documents its own setup, secrets, and operations.
 
