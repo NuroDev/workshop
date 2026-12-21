@@ -1,9 +1,10 @@
 import { reset, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
+import { SocketConnectionLostError, SocketTimeoutError } from 'durability/client';
 import { afterEach, describe, it, onTestFinished, vi } from 'vite-plus/test';
 import { z } from 'zod';
 
-import { subscribeToPresence } from '#/client.ts';
+import { PresenceRequestError, getPresence, subscribeToPresence } from '#/client.ts';
 import type {
 	PresenceConnectionStatus,
 	PresenceSubscription,
@@ -11,7 +12,7 @@ import type {
 } from '#/client.ts';
 import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
 import type { Presence } from '#/schemas/presence.ts';
-import { TRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
+import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
 import { createStub } from '#/tests/helpers/durable-object.ts';
 import { Waiter } from '#/tests/helpers/waiter.ts';
@@ -21,6 +22,9 @@ import { connect } from '#/tests/mocks/presence.ts';
 const ResultFrameSchema = z.object({
 	type: z.literal('result'),
 });
+
+// What a held timer hands back in place of a runtime timer ID. Clearing it does nothing.
+const HELD_TIMER_ID = -1;
 
 type WebSocketClass = new (url: string) => StubWebSocket;
 
@@ -129,6 +133,115 @@ class ResultGate {
 			deliver();
 		}
 	}
+}
+
+/**
+ * Holds every timer that `setTimeout` sets while {@link HeldTimers.run} runs, instead of
+ * handing it to the runtime. It is the global only for one synchronous run, so the
+ * Durable Objects in the same isolate keep real timers.
+ */
+class HeldTimers {
+	/**
+	 * The delay of every timer held, in order.
+	 */
+	readonly delays: Array<number> = [];
+
+	readonly #callbacks: Array<() => void> = [];
+
+	/**
+	 * Runs `action`, holding the timers it sets.
+	 */
+	run<T>(action: () => T): T {
+		const { setTimeout: original } = globalThis;
+		vi.stubGlobal('setTimeout', (callback: () => void, delay: number) => {
+			this.#callbacks.push(callback);
+			this.delays.push(delay);
+			return HELD_TIMER_ID;
+		});
+		const value = action();
+		vi.stubGlobal('setTimeout', original);
+
+		return value;
+	}
+
+	/**
+	 * Runs every timer held so far, as if its time had come. The timers they set are held
+	 * for the next call, so a timer that repeats runs once per call.
+	 */
+	elapse(): void {
+		this.run(() => {
+			for (const callback of this.#callbacks.splice(0)) {
+				callback();
+			}
+		});
+	}
+}
+
+/**
+ * A `WebSocket` class built on `base` that records each socket it dials, and holds the
+ * timers the client sets in reply to the socket's events.
+ */
+class Dialer {
+	/**
+	 * Each socket dialed, in order, and whether it is still open.
+	 */
+	readonly sockets: Array<'closed' | 'open'> = [];
+	readonly webSocket: WebSocketClass;
+
+	#disconnects = 0;
+	readonly #waiter = new Waiter();
+
+	constructor(base: WebSocketClass, timers: HeldTimers) {
+		const { sockets } = this;
+		const disconnect = (index: number): void => {
+			sockets[index] = 'closed';
+			this.#disconnects += 1;
+			this.#waiter.notify();
+		};
+
+		this.webSocket = class extends base {
+			readonly #index = sockets.push('open') - 1;
+
+			override close(code?: number, reason?: string): void {
+				sockets[this.#index] = 'closed';
+				super.close(code, reason);
+			}
+
+			override dispatchEvent(event: Event): boolean {
+				const delivered = timers.run(() => super.dispatchEvent(event));
+				if (event.type === 'close') disconnect(this.#index);
+
+				return delivered;
+			}
+		};
+	}
+
+	/**
+	 * Resolves once sockets have reported `count` closes.
+	 */
+	async disconnected(count: number): Promise<void> {
+		await this.#waiter.until(() => (this.#disconnects >= count ? true : null));
+	}
+}
+
+/**
+ * Reads `userId` once through `webSocket`, holding the timers the read sets.
+ */
+async function requestPresence(
+	webSocket: WebSocketClass,
+	timers: HeldTimers,
+	userId = TRACKED_ID,
+): ReturnType<typeof getPresence> {
+	vi.stubGlobal('WebSocket', webSocket);
+	const presence = timers.run(async () =>
+		getPresence({
+			url: PRESENCE_URL,
+			userId,
+		}),
+	);
+	vi.unstubAllGlobals();
+
+	return presence;
 }
 
 function isResult(data: unknown): boolean {
@@ -317,5 +430,96 @@ describe('subscribeToPresence', () => {
 			'connecting',
 			'connected',
 		]);
+	});
+});
+
+describe('getPresence', () => {
+	it('reads `null` before the first update, then closes', async ({ expect }) => {
+		const { webSocket } = await setUp();
+		const timers = new HeldTimers();
+		const dialer = new Dialer(webSocket, timers);
+
+		const result = await requestPresence(dialer.webSocket, timers);
+
+		expect(result.isOk() && result.value).toBeNull();
+		expect(dialer.sockets).toEqual(['closed']);
+		timers.elapse();
+		expect(dialer.sockets).toEqual(['closed']);
+	});
+
+	it('reads the stored presence', async ({ expect }) => {
+		const { first, stub, webSocket } = await setUp();
+		const earlier = await subscribe(stub, TRACKED_ID);
+		await first.send(presenceUpdate(TRACKED_ID, 2));
+		await earlier.received(1);
+		const timers = new HeldTimers();
+		const dialer = new Dialer(webSocket, timers);
+
+		const result = await requestPresence(dialer.webSocket, timers);
+
+		expect(result.isOk() && result.value).toEqual(expectedPresence(TRACKED_ID));
+		expect(dialer.sockets).toEqual(['closed']);
+	});
+
+	it('fails without dialing again when the connection is lost', async ({ expect }) => {
+		const { gate, stub, webSocket } = await setUp();
+		gate.holding = true;
+		const timers = new HeldTimers();
+		const dialer = new Dialer(webSocket, timers);
+		const request = requestPresence(dialer.webSocket, timers);
+		await gate.held();
+
+		await runInDurableObject(stub, (_, ctx) => {
+			for (const ws of ctx.getWebSockets()) {
+				ws.close();
+			}
+		});
+		const result = await request;
+
+		expect(result.isErr() && result.error).toBeInstanceOf(PresenceRequestError);
+		expect(result.isErr() && result.error.cause).toBeInstanceOf(
+			SocketConnectionLostError,
+		);
+		timers.elapse();
+		expect(dialer.sockets).toEqual(['closed']);
+	});
+
+	it('gives up after 5 seconds without an answer', async ({ expect }) => {
+		const { gate, webSocket } = await setUp();
+		gate.holding = true;
+		const timers = new HeldTimers();
+		const dialer = new Dialer(webSocket, timers);
+		const request = requestPresence(dialer.webSocket, timers);
+		await gate.held();
+		expect(timers.delays).toEqual([5_000]);
+
+		timers.elapse();
+		const result = await request;
+
+		expect(result.isErr() && result.error).toMatchObject({
+			_tag: 'PresenceRequestError',
+			message: `Could not read the presence of user ${TRACKED_ID}`,
+		});
+		expect(result.isErr() && result.error.cause).toBeInstanceOf(SocketTimeoutError);
+		expect(dialer.sockets).toEqual(['closed']);
+		timers.elapse();
+		expect(dialer.sockets).toEqual(['closed']);
+	});
+
+	it('gives up on an untracked user, whose upgrade is refused', async ({ expect }) => {
+		const { webSocket } = await setUp();
+		const timers = new HeldTimers();
+		const dialer = new Dialer(webSocket, timers);
+		const request = requestPresence(dialer.webSocket, timers, UNTRACKED_ID);
+		await dialer.disconnected(1);
+
+		// The retry dials again, and the 5 second limit ends the read.
+		timers.elapse();
+		const result = await request;
+
+		expect(result.isErr() && result.error.cause).toBeInstanceOf(SocketTimeoutError);
+		await dialer.disconnected(2);
+		timers.elapse();
+		expect(dialer.sockets).toEqual(['closed', 'closed']);
 	});
 });
