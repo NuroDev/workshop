@@ -27,10 +27,12 @@ import {
 	fakeDateInEachTest,
 } from '#/tests/helpers/clock.ts';
 import { createStub } from '#/tests/helpers/durable-object.ts';
+import { takeUnhandledRejection } from '#/tests/helpers/unhandled-rejection.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
 import { HEARTBEAT_INTERVAL_MS, SESSION_ID } from '#/tests/mocks/gateway.ts';
 import { connect } from '#/tests/mocks/presence.ts';
 import { server } from '#/tests/mocks/server.ts';
+import { HOOK_REJECTION_MESSAGE } from '#/tests/worker.ts';
 
 async function request(
 	stub: DurableObjectStub<DiscordRichPresence>,
@@ -145,6 +147,48 @@ describe('DiscordRichPresence updates', () => {
 		const pushed = await client.received(1);
 		const updates = await stub.updates();
 		expect(updates).toEqual(pushed);
+	});
+
+	it('keeps the update a rejecting `onPresenceUpdate` was handed, and handles the next', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.REJECTING_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+		const rejection = takeUnhandledRejection();
+
+		await first.send(presenceUpdate(TRACKED_ID, 2));
+
+		const reason = await rejection;
+		expect(reason).toBe(String(new Error(HOOK_REJECTION_MESSAGE)));
+
+		const pushed = await client.received(1);
+		expect(pushed).toEqual([expectedPresence(TRACKED_ID)]);
+
+		const stored = await stub.getPresence(TRACKED_ID);
+		expect(stored).toEqual(expectedPresence(TRACKED_ID));
+
+		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+
+		const expected = [
+			expectedPresence(TRACKED_ID),
+			expectedPresence(TRACKED_ID, 'idle'),
+		];
+		const received = await client.received(2);
+		expect(received).toEqual(expected);
+
+		const updates = await stub.updates();
+		expect(updates).toEqual(expected);
+
+		const storedNext = await stub.getPresence(TRACKED_ID);
+		expect(storedNext).toEqual(expected[1]);
+
+		const health = await stub.getHealth();
+		expect(health).toMatchObject({
+			connected: true,
+			lastSequence: 3,
+			status: 'connected',
+		});
 	});
 
 	it('discards an update that a newer one overtook while it awaited its artwork', async ({
