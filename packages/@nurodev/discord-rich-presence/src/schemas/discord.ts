@@ -105,7 +105,7 @@ export const GuildMemberUpdateDataSchema = z.object({
 
 export type GuildMemberUpdateData = z.infer<typeof GuildMemberUpdateDataSchema>;
 
-const DispatchGuildUpdateSchema = z.object({
+const DispatchGuildMemberUpdateSchema = z.object({
 	d: GuildMemberUpdateDataSchema,
 	op: z.literal(GatewayOpcodes.Dispatch),
 	s: z.number(),
@@ -161,7 +161,7 @@ const DispatchResumedSchema = z.object({
 
 export const GatewayDispatchSchema = z.discriminatedUnion('t', [
 	DispatchGuildCreateSchema,
-	DispatchGuildUpdateSchema,
+	DispatchGuildMemberUpdateSchema,
 	DispatchPresenceUpdateSchema,
 ]);
 
