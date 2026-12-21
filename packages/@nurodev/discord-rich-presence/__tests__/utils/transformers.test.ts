@@ -243,10 +243,43 @@ describe('transformPresenceUpdate', () => {
 		]);
 
 		const result = await transformPresenceUpdate(data);
-		expect(result.vscode).toMatchObject({
+		expect(result.vscode).toEqual({
 			file: 'foo.ts',
+			logo: {
+				height: 128,
+				mimeType: 'image/webp',
+				url: 'https://cdn.discordapp.com/app-assets/383226320970055681/vscode-logo.webp',
+				width: 128,
+			},
 			workspace: 'my-repo',
 		});
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
+	});
+
+	it('returns a `null` VS Code logo without a large image', async ({ expect }) => {
+		const data = createPresenceUpdate([
+			{
+				application_id: '383226320970055681',
+				assets: {
+					large_text: 'Visual Studio Code',
+				},
+				created_at: 0,
+				details: 'Editing foo.ts',
+				id: 'vscode',
+				name: 'Visual Studio Code',
+				state: 'Workspace: my-repo',
+				timestamps: {},
+				type: ActivityType.Playing,
+			},
+		]);
+
+		const result = await transformPresenceUpdate(data);
+		expect(result.vscode).toEqual({
+			file: 'foo.ts',
+			logo: null,
+			workspace: 'my-repo',
+		});
+		expect(PresenceSchema.safeParse(result).success).toBe(true);
 	});
 
 	it('returns a `null` VS Code file and workspace without details or state', async ({

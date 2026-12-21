@@ -59,7 +59,7 @@ export type PresenceUser = z.infer<typeof PresenceUserSchema>;
 
 const VSCodeSchema = z.object({
 	file: z.string().nullable(),
-	logo: AssetSchema,
+	logo: AssetSchema.nullable(),
 	workspace: z.string().nullable(),
 });
 

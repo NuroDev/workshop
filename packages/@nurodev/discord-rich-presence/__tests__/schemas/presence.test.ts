@@ -70,6 +70,22 @@ describe('PresenceSchema', () => {
 		expect(result.success).toBe(true);
 	});
 
+	it.for([
+		{ logo: sampleAsset, name: 'a logo' },
+		{ logo: null, name: 'a `null` logo' },
+	])('accepts a VS Code payload with $name', ({ logo }, { expect }) => {
+		const result = PresenceSchema.safeParse({
+			...base,
+			vscode: {
+				file: 'foo.ts',
+				logo,
+				workspace: 'my-repo',
+			},
+		});
+
+		expect(result.success).toBe(true);
+	});
+
 	it('rejects a status/message mismatch', ({ expect }) => {
 		const result = PresenceSchema.safeParse({
 			...base,

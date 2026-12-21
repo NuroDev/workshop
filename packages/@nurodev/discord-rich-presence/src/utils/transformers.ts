@@ -60,14 +60,18 @@ export async function transformPresenceUpdate(
 				}
 
 				if (activity.application_id === APPLICATION_ID_MAP.VSCODE) {
+					const largeImage = activity.assets?.large_image;
 					vscode = {
 						file: activity.details?.replace('Editing ', '') ?? null,
-						logo: {
-							height: 128,
-							mimeType: 'image/webp',
-							url: `https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets?.large_image}.webp`,
-							width: 128,
-						},
+						logo:
+							largeImage === undefined
+								? null
+								: {
+										height: 128,
+										mimeType: 'image/webp',
+										url: `https://cdn.discordapp.com/app-assets/${activity.application_id}/${largeImage}.webp`,
+										width: 128,
+									},
 						workspace: activity.state?.replace('Workspace: ', '') ?? null,
 					};
 					break;
