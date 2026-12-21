@@ -31,6 +31,9 @@ catalogs:
     '@cloudflare/oxlint-config':
       specifier: ^0.3.0
       version: 0.3.0
+    '@durability/lint':
+      specifier: ^0.6.0
+      version: 0.6.0
     '@total-typescript/ts-reset':
       specifier: ^0.6.1
       version: 0.6.1
@@ -195,6 +198,9 @@ importers:
       '@cloudflare/oxlint-config':
         specifier: catalog:tools
         version: 0.3.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1)))(tsrs@7.1.0-rc.5)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1))
+      '@durability/lint':
+        specifier: catalog:tools
+        version: 0.6.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1)))
       '@total-typescript/ts-reset':
         specifier: catalog:tools
         version: 0.6.1
@@ -586,6 +592,11 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@durability/lint@0.6.0':
+    resolution: {integrity: sha512-uOg8ClnCDcq0l1jfEg1JIQLq/2EdSBWiaMpL9qWWknMsWHXkFThKU5Sn0V5uTQQzVDDN51x6kE1qCfJnYFL2Zg==}
+    peerDependencies:
+      oxlint: '>=1.73.0'
 
   '@durability/storage@0.1.1':
     resolution: {integrity: sha512-FPJQwIOuUbAeI4/1xg/kW3a4iME8XwyGkTktyI0d9qbHplggtzdBVu2yw/YG+na53B0GoxL23+BDK7lcZY3M9w==}
@@ -3204,6 +3215,10 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@durability/lint@0.6.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1)))':
+    dependencies:
+      oxlint: 1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1))
 
   '@durability/storage@0.1.1': {}
 

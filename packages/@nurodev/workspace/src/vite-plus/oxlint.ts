@@ -13,6 +13,10 @@ export const oxlint = {
 	ignorePatterns: cloudflare.ignorePatterns,
 	jsPlugins: [
 		{
+			name: 'durability',
+			specifier: import.meta.resolve('@durability/lint'),
+		},
+		{
 			name: 'nurodev',
 			specifier: import.meta.resolve('@nurodev/workspace/oxlint/plugin'),
 		},
@@ -88,6 +92,12 @@ export const oxlint = {
 		'vitest',
 	],
 	rules: {
+		'durability/abort-after-sync': 'error',
+		'durability/alarm-runner-only': 'error',
+		'durability/no-deferred-storage-writes': 'error',
+		'durability/no-delete-all-in-transaction': 'error',
+		'durability/no-workflow-event-mutation': 'error',
+		'durability/transaction-sync-callback': 'error',
 		'eslint/arrow-body-style': [
 			'error',
 			'as-needed',
