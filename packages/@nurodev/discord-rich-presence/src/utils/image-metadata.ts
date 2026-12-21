@@ -79,11 +79,28 @@ function readImageHeader(buffer: ArrayBuffer): ImageMetadata {
 		}
 	}
 
-	// WebP: Check for WEBP signature
+	// WebP: a RIFF header with the WEBP signature, then the first chunk at byte 12, whose
+	// data starts at byte 20. Every value in the chunks is little-endian.
 	if (view.getUint32(0) === 0x52494646 && view.getUint32(8) === 0x57454250) {
-		// VP8 lossless
+		// `VP8 ` (lossy): a 3-byte frame tag, the start code `9d 01 2a`, then width and
+		// height in the low 14 bits of a 16-bit value each.
 		if (view.getUint32(12) === 0x56503820) {
-			const bits = view.getUint32(23);
+			if (view.getUint16(23) !== 0x9d01 || view.getUint8(25) !== 0x2a)
+				return FALLBACK_METADATA;
+
+			return {
+				height: view.getUint16(28, true) & 0x3fff,
+				mimeType: 'image/webp',
+				width: view.getUint16(26, true) & 0x3fff,
+			};
+		}
+
+		// `VP8L` (lossless): the signature `2f`, then width minus one and height minus one
+		// in the low 28 bits of a 32-bit value, 14 bits each.
+		if (view.getUint32(12) === 0x5650384c) {
+			if (view.getUint8(20) !== 0x2f) return FALLBACK_METADATA;
+
+			const bits = view.getUint32(21, true);
 			return {
 				height: ((bits >> 14) & 0x3fff) + 1,
 				mimeType: 'image/webp',
@@ -91,13 +108,13 @@ function readImageHeader(buffer: ArrayBuffer): ImageMetadata {
 			};
 		}
 
-		// VP8L
-		if (view.getUint32(12) === 0x5650384c) {
-			const bits = view.getUint32(21);
+		// `VP8X` (extended): flags and reserved bytes, then canvas width minus one and
+		// height minus one as 24-bit values.
+		if (view.getUint32(12) === 0x56503858) {
 			return {
-				height: ((bits >> 14) & 0x3fff) + 1,
+				height: (view.getUint16(27, true) | (view.getUint8(29) << 16)) + 1,
 				mimeType: 'image/webp',
-				width: (bits & 0x3fff) + 1,
+				width: (view.getUint16(24, true) | (view.getUint8(26) << 16)) + 1,
 			};
 		}
 	}
