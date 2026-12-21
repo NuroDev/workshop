@@ -14,7 +14,11 @@ import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
 import { guildCreate, memberUpdate, presenceUpdate } from '#/tests/fixtures/discord.ts';
-import { ONE_HOUR_MS, elapse, fakeDateInEachTest } from '#/tests/helpers/clock.ts';
+import {
+	FATAL_RETRY_DELAY_MS,
+	elapse,
+	fakeDateInEachTest,
+} from '#/tests/helpers/clock.ts';
 import { createStub } from '#/tests/helpers/durable-object.ts';
 import {
 	GATEWAY_URL,
@@ -370,7 +374,7 @@ describe('Gateway close codes', () => {
 			const { first, gateway, stub } = await connect();
 
 			await first.close(code);
-			await elapse(stub, ONE_HOUR_MS - 1);
+			await elapse(stub, FATAL_RETRY_DELAY_MS - 1);
 			expect(gateway.connections).toHaveLength(1);
 			await elapse(stub, 1);
 
@@ -624,7 +628,7 @@ describe('Gateway eviction', () => {
 			status: 'disconnected',
 		});
 		expect(gateway.connections).toHaveLength(1);
-		vi.advanceTimersByTime(ONE_HOUR_MS);
+		vi.advanceTimersByTime(FATAL_RETRY_DELAY_MS);
 
 		const didAlarmRun = await runDurableObjectAlarm(stub);
 		expect(didAlarmRun).toBe(true);

@@ -5,10 +5,13 @@ import type { Presence, PresenceUser } from '#/schemas/presence.ts';
 import { ReadableStatusEnum } from '#/schemas/utils.ts';
 import { getImageMetadata } from '#/utils/image-metadata.ts';
 
-type SpotifyActivity = Extract<
-	PresenceUpdateData['activities'][number],
-	{ sync_id: string }
->;
+type Activity = PresenceUpdateData['activities'][number];
+
+type SpotifyActivity = Extract<Activity, { sync_id: string }>;
+
+const APPLICATION_ID_MAP = {
+	VSCODE: '383226320970055681',
+} as const satisfies Record<string, string>;
 
 /**
  * Normalise a Discord `PRESENCE_UPDATE` payload into the package's presence shape.
@@ -51,12 +54,12 @@ export async function transformPresenceUpdate(
 				break;
 			}
 			default: {
-				if ('sync_id' in activity) {
+				if (isSpotifyActivity(activity)) {
 					spotifyActivity = activity;
 					break;
 				}
 
-				if (activity.application_id === '383226320970055681') {
+				if (activity.application_id === APPLICATION_ID_MAP.VSCODE) {
 					vscode = {
 						file: activity.details?.replace('Editing ', '') ?? null,
 						logo: {
@@ -123,6 +126,10 @@ export async function transformPresenceUpdate(
 		},
 		vscode,
 	};
+}
+
+function isSpotifyActivity(activity: Activity): activity is SpotifyActivity {
+	return 'sync_id' in activity;
 }
 
 async function transformSpotifyActivity(

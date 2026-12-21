@@ -21,7 +21,11 @@ import {
 	spotifyActivity,
 } from '#/tests/fixtures/discord.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
-import { ONE_HOUR_MS, elapse, fakeDateInEachTest } from '#/tests/helpers/clock.ts';
+import {
+	FATAL_RETRY_DELAY_MS,
+	elapse,
+	fakeDateInEachTest,
+} from '#/tests/helpers/clock.ts';
 import { createStub } from '#/tests/helpers/durable-object.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
 import { HEARTBEAT_INTERVAL_MS, SESSION_ID } from '#/tests/mocks/gateway.ts';
@@ -540,7 +544,7 @@ describe('DiscordRichPresence configuration', () => {
 
 		await stub.turnGatewayOff();
 		await evictDurableObject(stub);
-		vi.advanceTimersByTime(ONE_HOUR_MS);
+		vi.advanceTimersByTime(FATAL_RETRY_DELAY_MS);
 
 		const healthBeforeAlarm = await stub.getHealth();
 		expect(healthBeforeAlarm).toEqual({

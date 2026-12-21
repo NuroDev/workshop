@@ -14,7 +14,7 @@ import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
 import type { Presence } from '#/schemas/presence.ts';
 import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
-import { createStub } from '#/tests/helpers/durable-object.ts';
+import { createStub, roundTrip } from '#/tests/helpers/durable-object.ts';
 import { Waiter } from '#/tests/helpers/waiter.ts';
 import { PRESENCE_URL, StubWebSocket, subscribe } from '#/tests/mocks/client.ts';
 import { connect } from '#/tests/mocks/presence.ts';
@@ -322,7 +322,7 @@ describe('subscribeToPresence', () => {
 
 		subscription.unsubscribe();
 		gate.release();
-		await stub.getHealth();
+		await roundTrip(stub);
 
 		expect(subscription.presences).toEqual([]);
 	});
@@ -335,7 +335,7 @@ describe('subscribeToPresence', () => {
 
 		gate.release();
 		subscription.unsubscribe();
-		await stub.getHealth();
+		await roundTrip(stub);
 
 		expect(subscription.presences).toEqual([]);
 	});

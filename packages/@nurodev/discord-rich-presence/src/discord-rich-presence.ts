@@ -224,17 +224,22 @@ export class DiscordRichPresence<
 		const socket = this.#sockets.get(userId);
 		if (socket === undefined) return;
 
-		const revision = (this.#revisions.get(userId) ?? 0) + 1;
-		this.#revisions.set(userId, revision);
+		const isLatest = this.#beginUpdate(userId);
 
 		const profile = PresenceUserSchema.safeParse(
 			this.ctx.storage.kv.get(`${PROFILE_KEY_PREFIX}${userId}`),
 		).data;
 		const presence = await transformPresenceUpdate(data, profile);
-		if (this.#revisions.get(userId) !== revision) return;
+		if (!isLatest()) return;
 
 		this.ctx.storage.kv.put(`${PRESENCE_KEY_PREFIX}${userId}`, presence);
 		socket.presence(presence);
 		await this.onPresenceUpdate(presence);
+	}
+
+	#beginUpdate(userId: string): () => boolean {
+		const revision = (this.#revisions.get(userId) ?? 0) + 1;
+		this.#revisions.set(userId, revision);
+		return () => this.#revisions.get(userId) === revision;
 	}
 }

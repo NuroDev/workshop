@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import { UnixTimestampSchema } from '#/schemas/utils.ts';
+import { UnixMillisecondsSchema } from '#/schemas/utils.ts';
 
 const GatewayCloseSchema = z.object({
-	at: UnixTimestampSchema,
+	at: UnixMillisecondsSchema,
 	code: z.number().int(),
 });
 
@@ -16,7 +16,7 @@ const GatewaySessionSchema = z.object({
 export const GatewayRecordSchema = z.object({
 	failures: z.number().int().min(0),
 	lastClose: GatewayCloseSchema.nullable(),
-	retryAt: UnixTimestampSchema.nullable(),
+	retryAt: UnixMillisecondsSchema.nullable(),
 	session: GatewaySessionSchema.nullable(),
 });
 

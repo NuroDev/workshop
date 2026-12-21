@@ -6,7 +6,7 @@ import {
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 
-import { StatusSchema, UnixTimestampSchema } from '#/schemas/utils.ts';
+import { StatusSchema, UnixMillisecondsSchema } from '#/schemas/utils.ts';
 
 export const CustomStatusEmojiSchema = z.object({
 	animated: z.boolean().optional(),
@@ -15,7 +15,7 @@ export const CustomStatusEmojiSchema = z.object({
 });
 
 const BaseActivitySchema = z.object({
-	created_at: UnixTimestampSchema,
+	created_at: UnixMillisecondsSchema,
 	session_id: z.string().optional(),
 });
 
@@ -41,8 +41,8 @@ export const ActivitySchema = {
 		state: z.string(),
 		sync_id: z.string(),
 		timestamps: z.object({
-			end: UnixTimestampSchema,
-			start: UnixTimestampSchema,
+			end: UnixMillisecondsSchema,
+			start: UnixMillisecondsSchema,
 		}),
 		type: z.literal(ActivityType.Listening),
 	}),
@@ -65,8 +65,8 @@ export const ActivitySchema = {
 		state: z.string().nullish(),
 		timestamps: z
 			.object({
-				end: UnixTimestampSchema.optional(),
-				start: UnixTimestampSchema.optional(),
+				end: UnixMillisecondsSchema.optional(),
+				start: UnixMillisecondsSchema.optional(),
 			})
 			.optional(),
 		type: z.union([

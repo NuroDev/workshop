@@ -1,7 +1,7 @@
 import type { Presence } from '#/schemas/presence.ts';
 import type { Status } from '#/schemas/utils.ts';
 
-const READABLE_STATUS = {
+const EXPECTED_READABLE_STATUS = {
 	dnd: 'Do Not Disturb',
 	idle: 'Idle',
 	offline: 'Offline',
@@ -23,7 +23,7 @@ export function expectedPresence(userId: string, status: Status = 'online'): Pre
 		spotify: null,
 		status: {
 			code: status,
-			message: READABLE_STATUS[status],
+			message: EXPECTED_READABLE_STATUS[status],
 		},
 		user: {
 			avatar: null,
