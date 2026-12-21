@@ -282,6 +282,7 @@ export class Gateway {
 		const socket = opened.value;
 		this.#connection = { socket, status: 'connecting', watchdogAt };
 		socket.addEventListener('message', (event) => {
+			// oxlint-disable-next-line durability/no-deferred-storage-writes -- This socket is outbound, so no response waits on the write.
 			void this.#onMessage(socket, event.data);
 		});
 		socket.addEventListener('close', (event) => {
