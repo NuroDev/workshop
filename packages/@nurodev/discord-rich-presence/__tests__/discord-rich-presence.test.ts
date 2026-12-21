@@ -29,7 +29,7 @@ import {
 import { createStub } from '#/tests/helpers/durable-object.ts';
 import { takeUnhandledRejection } from '#/tests/helpers/unhandled-rejection.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
-import { HEARTBEAT_INTERVAL_MS, SESSION_ID } from '#/tests/mocks/gateway.ts';
+import { HEARTBEAT_INTERVAL_MS, MockGateway, SESSION_ID } from '#/tests/mocks/gateway.ts';
 import { connect } from '#/tests/mocks/presence.ts';
 import { server } from '#/tests/mocks/server.ts';
 import { HOOK_REJECTION_MESSAGE } from '#/tests/worker.ts';
@@ -554,6 +554,15 @@ describe('DiscordRichPresence configuration', () => {
 				DISCORD_USER_IDS: ' , ',
 			},
 		},
+		{
+			name: 'a gateway switch other than `true` or `false`',
+			variable: 'DISCORD_GATEWAY_ENABLED',
+			variables: {
+				DISCORD_BOT_TOKEN: 'token',
+				DISCORD_GATEWAY_ENABLED: 'no',
+				DISCORD_USER_IDS: '1',
+			},
+		},
 	])(
 		'fails to construct with $name, naming $variable',
 		async ({ variable, variables }, { expect }) => {
@@ -566,6 +575,32 @@ describe('DiscordRichPresence configuration', () => {
 			expect(panic?.message).toContain(variable);
 		},
 	);
+
+	it('opens no gateway session when `DISCORD_GATEWAY_ENABLED` is `false`', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.GATEWAY_OFF_PRESENCE);
+		const gateway = new MockGateway(stub);
+
+		const response = await request(stub, `/presence/${TRACKED_ID}`);
+		expect(response.status).toBe(200);
+
+		const body = await response.json();
+		expect(body).toBeNull();
+
+		const health = await stub.getHealth();
+		expect(health).toEqual({
+			connected: false,
+			lastClose: null,
+			lastSequence: null,
+			sessionId: null,
+			status: 'disconnected',
+		});
+
+		const didAlarmRun = await runDurableObjectAlarm(stub);
+		expect(didAlarmRun).toBe(false);
+		expect(gateway.connections).toEqual([]);
+	});
 
 	it('serves stored snapshots without a gateway session once the gateway is off', async ({
 		expect,

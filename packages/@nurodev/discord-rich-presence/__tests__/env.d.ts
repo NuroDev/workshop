@@ -1,6 +1,7 @@
 import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
 import type {
 	GatewayHost,
+	GatewayOffPresence,
 	HookedPresence,
 	RejectingPresence,
 	RenamedTokenPresence,
@@ -14,6 +15,7 @@ declare global {
 			DISCORD_RICH_PRESENCE: DurableObjectNamespace<DiscordRichPresence>;
 			DISCORD_USER_IDS: string;
 			GATEWAY_HOST: DurableObjectNamespace<GatewayHost>;
+			GATEWAY_OFF_PRESENCE: DurableObjectNamespace<GatewayOffPresence>;
 			HOOKED_PRESENCE: DurableObjectNamespace<HookedPresence>;
 			PRESENCE_BOT_TOKEN: string;
 			PRESENCE_USER_ID: string;

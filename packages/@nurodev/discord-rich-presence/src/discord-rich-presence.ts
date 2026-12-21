@@ -53,8 +53,9 @@ export interface DiscordRichPresenceOptions {
  * of each tracked user, and serves it over RPC, HTTP, and WebSockets.
  *
  * Export it from a Worker as a SQLite-backed Durable Object. It reads its configuration
- * from the `DISCORD_BOT_TOKEN` and `DISCORD_USER_IDS` variables, and fails to construct
- * when they are missing or empty. To configure it any other way, subclass it and override
+ * from the `DISCORD_BOT_TOKEN`, `DISCORD_USER_IDS`, and optional
+ * `DISCORD_GATEWAY_ENABLED` variables, and fails to construct when a required one is
+ * missing or any is invalid. To configure it any other way, subclass it and override
  * {@link DiscordRichPresence.configure}. The constructor reads the options before the
  * fields of a subclass exist, so override `configure`, not class fields.
  *
@@ -106,7 +107,9 @@ export class DiscordRichPresence<
 	 * Decides the object's configuration, once, in its constructor. By default it reads
 	 * the `DISCORD_BOT_TOKEN` and `DISCORD_USER_IDS` variables, and panics when either is
 	 * missing or empty, so the object fails to construct rather than run half configured.
-	 * Override it to configure the object any other way.
+	 * The optional `DISCORD_GATEWAY_ENABLED` turns the gateway off with `'false'`, and
+	 * panics with any value other than `'true'` or `'false'`. Override it to configure
+	 * the object any other way.
 	 */
 	protected configure(): DiscordRichPresenceOptions {
 		const parsed = DiscordRichPresenceEnvSchema.safeParse(this.env);

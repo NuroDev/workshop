@@ -43,6 +43,10 @@ export default defineConfig({
 							className: 'GatewayHost',
 							useSQLite: true,
 						},
+						GATEWAY_OFF_PRESENCE: {
+							className: 'GatewayOffPresence',
+							useSQLite: true,
+						},
 						HOOKED_PRESENCE: {
 							className: 'HookedPresence',
 							useSQLite: true,

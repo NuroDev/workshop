@@ -96,6 +96,32 @@ describe('the default Worker', () => {
 			});
 	});
 
+	it('reports the health of a gateway that is off, without the session ID', async ({
+		expect,
+	}) => {
+		const ctx = createExecutionContext();
+		Object.defineProperty(ctx, 'exports', {
+			value: {
+				DiscordRichPresence: env.GATEWAY_OFF_PRESENCE,
+			},
+		});
+
+		const response = await worker.fetch(
+			new Request('https://presence.test/health'),
+			env,
+			ctx,
+		);
+		expect(response.status).toBe(200);
+
+		const body = await response.json();
+		expect(body).toEqual({
+			connected: false,
+			lastClose: null,
+			lastSequence: null,
+			status: 'disconnected',
+		});
+	});
+
 	it('forwards a request to `/health` that is not a `GET` to the object', async ({
 		expect,
 	}) => {
