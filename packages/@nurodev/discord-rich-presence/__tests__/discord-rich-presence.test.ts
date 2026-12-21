@@ -42,10 +42,6 @@ async function countConnections(
 	return runInDurableObject(stub, (_, ctx) => ctx.getWebSockets().length);
 }
 
-/**
- * Constructs the object with `variables` as its environment, as the runtime does, and
- * returns the panic the construction threw, or null.
- */
 function getConstructionPanic(ctx: DurableObjectState, variables: object): Panic | null {
 	return Result.try(() => new DiscordRichPresence<object>(ctx, variables)).match({
 		err: (error) => (Panic.is(error.cause) ? error.cause : null),
@@ -424,7 +420,6 @@ describe('DiscordRichPresence getPresence', () => {
 		await client.received(1);
 
 		await runInDurableObject(stub, (_, ctx) => {
-			// Collected first, so no write lands while the listing is open.
 			const entries = [...ctx.storage.kv.list()];
 			for (const [key] of entries) {
 				ctx.storage.kv.put(key, {

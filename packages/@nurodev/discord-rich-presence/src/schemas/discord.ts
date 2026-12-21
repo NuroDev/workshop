@@ -8,9 +8,6 @@ import { z } from 'zod';
 
 import { StatusSchema, UnixTimestampSchema } from '#/schemas/utils.ts';
 
-/**
- * The emoji attached to a Discord custom status. A unicode emoji has only a name.
- */
 export const CustomStatusEmojiSchema = z.object({
 	animated: z.boolean().optional(),
 	id: z.string().nullish(),
@@ -22,9 +19,6 @@ const BaseActivitySchema = z.object({
 	session_id: z.string().optional(),
 });
 
-/**
- * The activity shapes a Discord presence update carries, keyed by kind.
- */
 export const ActivitySchema = {
 	CustomStatus: BaseActivitySchema.extend({
 		emoji: CustomStatusEmojiSchema.optional(),
@@ -85,8 +79,6 @@ export const ActivitySchema = {
 	}),
 };
 
-// Spotify comes first, so a Listening activity takes the Spotify shape only when it has
-// every Spotify field, and is an ordinary activity otherwise.
 const KnownActivitySchema = z.union([
 	ActivitySchema.Spotify,
 	ActivitySchema.CustomStatus,
@@ -94,7 +86,6 @@ const KnownActivitySchema = z.union([
 ]);
 
 const DispatchGuildCreateSchema = z.object({
-	// Discord sends many more fields here, but most are not needed right now.
 	d: z.object({
 		id: z.string(),
 	}),
@@ -103,11 +94,7 @@ const DispatchGuildCreateSchema = z.object({
 	t: z.literal(GatewayDispatchEvents.GuildCreate),
 });
 
-/**
- * The data of a `GUILD_MEMBER_UPDATE` dispatch frame from the Discord gateway.
- */
 export const GuildMemberUpdateDataSchema = z.object({
-	// Discord sends many more fields here, but most are not needed right now.
 	user: z.object({
 		avatar: z.string().nullable(),
 		global_name: z.string().nullable(),
@@ -116,9 +103,6 @@ export const GuildMemberUpdateDataSchema = z.object({
 	}),
 });
 
-/**
- * The data of a `GUILD_MEMBER_UPDATE` dispatch frame from the Discord gateway.
- */
 export type GuildMemberUpdateData = z.infer<typeof GuildMemberUpdateDataSchema>;
 
 const DispatchGuildUpdateSchema = z.object({
@@ -128,12 +112,7 @@ const DispatchGuildUpdateSchema = z.object({
 	t: z.literal(GatewayDispatchEvents.GuildMemberUpdate),
 });
 
-/**
- * The data of a `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
- */
 export const PresenceUpdateDataSchema = z.object({
-	// An activity of no known shape is skipped on its own, so it cannot discard the rest
-	// of the update.
 	activities: z.array(z.unknown()).transform((activities) =>
 		activities.flatMap((activity) => {
 			const parsed = KnownActivitySchema.safeParse(activity);
@@ -151,14 +130,8 @@ export const PresenceUpdateDataSchema = z.object({
 	}),
 });
 
-/**
- * The data of a `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
- */
 export type PresenceUpdateData = z.infer<typeof PresenceUpdateDataSchema>;
 
-/**
- * A `PRESENCE_UPDATE` dispatch frame from the Discord gateway.
- */
 export const DispatchPresenceUpdateSchema = z.object({
 	d: PresenceUpdateDataSchema,
 	op: z.literal(GatewayOpcodes.Dispatch),
@@ -167,7 +140,6 @@ export const DispatchPresenceUpdateSchema = z.object({
 });
 
 const DispatchReadySchema = z.object({
-	// Discord sends many more fields here, but most are not needed right now.
 	d: z.object({
 		_trace: z.array(z.string()),
 		resume_gateway_url: z.url(),
@@ -187,10 +159,6 @@ const DispatchResumedSchema = z.object({
 	t: z.literal(GatewayDispatchEvents.Resumed),
 });
 
-/**
- * A dispatch frame for the gateway's consumer: every modelled dispatch other than `READY`
- * and `RESUMED`, which the gateway handles itself.
- */
 export const GatewayDispatchSchema = z.discriminatedUnion('t', [
 	DispatchGuildCreateSchema,
 	DispatchGuildUpdateSchema,
@@ -254,10 +222,6 @@ const GatewayPayloadSchema = z.discriminatedUnion('op', [
 	GatewayReconnectPayloadSchema,
 ]);
 
-/**
- * A raw gateway frame, as the JSON text the WebSocket receives, parsed into one of the
- * payloads this package models.
- */
 export const RawGatewayPayloadSchema = z.string().pipe(
 	z
 		.transform((text: string, context) => {
@@ -274,38 +238,21 @@ export const RawGatewayPayloadSchema = z.string().pipe(
 		.pipe(GatewayPayloadSchema),
 );
 
-/**
- * The response body of Discord's `GET /gateway` endpoint.
- */
 export const GetGatewayResponseSchema = z.object({
 	url: z.url(),
 });
 
-/**
- * The subset of a gateway frame that is shared by every opcode.
- *
- * `RawGatewayPayloadSchema` is a strict union of the frames this package models, so it
- * rejects the dispatch events Discord sends that are not handled. This schema reads a
- * frame's opcode, sequence and event name on its own, so a well-formed but unmodelled
- * frame can be told apart from a malformed one.
- */
 const GatewayEnvelopeSchema = z.object({
 	op: z.number().int(),
 	s: z.number().nullish(),
 	t: z.string().nullish(),
 });
 
-/**
- * The opcode, sequence and event name shared by every gateway frame.
- */
 export type GatewayEnvelope = z.infer<typeof GatewayEnvelopeSchema>;
 
 /**
  * Read the shared envelope of a raw gateway frame, or `null` when the frame is not a JSON
  * object with a numeric opcode.
- *
- * @param raw The data of a WebSocket message
- * @returns The frame's envelope, or `null`
  */
 export function readGatewayEnvelope(raw: unknown): GatewayEnvelope | null {
 	if (typeof raw !== 'string') return null;

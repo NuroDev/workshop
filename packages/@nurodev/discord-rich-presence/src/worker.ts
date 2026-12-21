@@ -2,7 +2,6 @@ import { panic } from 'better-result';
 
 import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
 
-// One object holds the one gateway session, so every request reaches the same instance.
 const INSTANCE_NAME = 'default';
 
 // The part of `ctx.exports` the Worker reads. A library cannot name its consumer's main
@@ -25,7 +24,6 @@ interface WorkerExports {
  * ```
  */
 export default {
-	// It reads nothing from `request.cf`, so it takes any request.
 	async fetch(request: Request, _env, ctx) {
 		const { DiscordRichPresence: namespace }: WorkerExports = ctx.exports;
 		if (namespace?.getByName === undefined) {

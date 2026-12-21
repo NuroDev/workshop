@@ -8,21 +8,10 @@ import type { z } from 'zod';
 import type { ActivitySchema } from '#/schemas/discord.ts';
 import type { Status } from '#/schemas/utils.ts';
 
-// `DISCORD_USER_IDS` in the test configuration lists `1` and `2`.
-
-/**
- * A user the test configuration tracks.
- */
 export const TRACKED_ID = '1';
 
-/**
- * The other user the test configuration tracks.
- */
 export const OTHER_TRACKED_ID = '2';
 
-/**
- * A user the test configuration does not track.
- */
 export const UNTRACKED_ID = '9';
 
 interface PresenceUpdateOptions {

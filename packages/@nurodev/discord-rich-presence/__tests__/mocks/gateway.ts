@@ -8,29 +8,14 @@ import { z } from 'zod';
 import { Waiter } from '#/tests/helpers/waiter.ts';
 import { server } from '#/tests/mocks/server.ts';
 
-/**
- * The URL the mocked `GET /gateway` endpoint hands out.
- */
 export const GATEWAY_URL = 'wss://gateway.discord.test/';
 
-/**
- * The `resume_gateway_url` the mock gateway sends in `READY`.
- */
 export const RESUME_URL = 'wss://resume.discord.test/';
 
-/**
- * The `session_id` the mock gateway sends in `READY`.
- */
 export const SESSION_ID = 'mock-session';
 
-/**
- * The `heartbeat_interval` the mock gateway sends in `HELLO`, Discord's usual value.
- */
 export const HEARTBEAT_INTERVAL_MS = 41_250;
 
-/**
- * The `HELLO` frame the mock gateway opens each connection with.
- */
 export const HELLO = {
 	d: { _trace: [], heartbeat_interval: HEARTBEAT_INTERVAL_MS },
 	op: GatewayOpcodes.Hello,
@@ -43,9 +28,6 @@ const SentFrameSchema = z.object({
 	op: z.enum(GatewayOpcodes),
 });
 
-/**
- * A frame the gateway sent to Discord.
- */
 export type SentFrame = z.infer<typeof SentFrameSchema>;
 
 const ResumeDataSchema = z.object({
@@ -54,21 +36,9 @@ const ResumeDataSchema = z.object({
 
 type Client = WebSocketHandlerConnection['client'];
 
-/**
- * How the mock gateway answers the gateway, by default as Discord does.
- */
 export interface MockGatewayOptions {
-	/**
-	 * Whether heartbeats are acknowledged.
-	 */
 	acknowledge?: boolean;
-	/**
-	 * Whether a new connection receives `HELLO`.
-	 */
 	hello?: boolean;
-	/**
-	 * Whether `IDENTIFY` is answered with `READY`, and `RESUME` with `RESUMED`.
-	 */
 	ready?: boolean;
 }
 
@@ -92,17 +62,8 @@ function patchCoverageWindow(): void {
  * One WebSocket connection the gateway opened to the mock gateway.
  */
 export class MockConnection {
-	/**
-	 * The code the connection closed with, or null while it is open.
-	 */
 	closeCode: number | null = null;
-	/**
-	 * Every frame the gateway sent on this connection.
-	 */
 	readonly frames: Array<SentFrame> = [];
-	/**
-	 * The URL the gateway connected to.
-	 */
 	readonly url: URL;
 
 	readonly #client: Client;
@@ -120,25 +81,16 @@ export class MockConnection {
 		});
 	}
 
-	/**
-	 * Closes the connection from Discord's side.
-	 */
 	async close(code: number): Promise<void> {
 		await runInDurableObject(this.#stub, () => {
 			this.#client.close(code);
 		});
 	}
 
-	/**
-	 * Resolves with the code the connection closed with.
-	 */
 	async closed(): Promise<number> {
 		return this.#waiter.until(() => this.closeCode);
 	}
 
-	/**
-	 * Resolves with the frames of `op` the gateway sent, once there are at least `count`.
-	 */
 	async received(op: GatewayOpcodes, count = 1): Promise<Array<SentFrame>> {
 		return this.#waiter.until(() => {
 			const frames = this.frames.filter((frame) => frame.op === op);
@@ -146,9 +98,6 @@ export class MockConnection {
 		});
 	}
 
-	/**
-	 * Records a frame the gateway sent.
-	 */
 	record(data: unknown): SentFrame {
 		const frame = SentFrameSchema.parse(JSON.parse(String(data)));
 		this.frames.push(frame);
@@ -157,8 +106,6 @@ export class MockConnection {
 	}
 
 	/**
-	 * Sends a frame from Discord's side: an object as JSON, or a string as it is.
-	 *
 	 * It sends from inside the Durable Object, so the gateway's handlers run in the
 	 * object's I/O context and can use its storage.
 	 */
@@ -168,9 +115,6 @@ export class MockConnection {
 		});
 	}
 
-	/**
-	 * Sends a frame from Discord's side, from a handler that already runs in the object.
-	 */
 	reply(frame: object | string): void {
 		this.#client.send(typeof frame === 'string' ? frame : JSON.stringify(frame));
 	}
@@ -181,9 +125,6 @@ export class MockConnection {
  * gateway and resume URLs, recorded in the order the gateway opened them.
  */
 export class MockGateway {
-	/**
-	 * Every connection the gateway opened, in order.
-	 */
 	readonly connections: Array<MockConnection> = [];
 
 	readonly #options: Required<MockGatewayOptions>;
@@ -212,9 +153,6 @@ export class MockGateway {
 		);
 	}
 
-	/**
-	 * Resolves with the connection at `index`, once the gateway has opened it.
-	 */
 	async connection(index: number): Promise<MockConnection> {
 		return this.#waiter.until(() => this.connections.at(index) ?? null);
 	}

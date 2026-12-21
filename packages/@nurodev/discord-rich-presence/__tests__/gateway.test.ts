@@ -35,7 +35,6 @@ const RESUMABLE_CLOSE_CODE = 4_000;
 const GATEWAY_SOCKET_URL = `${GATEWAY_URL}?v=10&encoding=json`;
 const RESUME_SOCKET_URL = `${RESUME_URL}?v=10&encoding=json`;
 
-// The frame Discord sends to ask for a heartbeat at once.
 const HEARTBEAT_REQUEST = {
 	d: null,
 	op: GatewayOpcodes.Heartbeat,
@@ -49,9 +48,6 @@ interface Connected {
 	stub: DurableObjectStub<GatewayHost>;
 }
 
-/**
- * Starts a host on a mock gateway, and resolves once its first connection is `READY`.
- */
 async function connect(options?: MockGatewayOptions): Promise<Connected> {
 	const stub = createStub(env.GATEWAY_HOST);
 	const gateway = new MockGateway(stub, options);

@@ -77,7 +77,6 @@ describe('transformPresenceUpdate', () => {
 			),
 		);
 
-		// The artwork and the track have different IDs, so each is read from its own field.
 		const data = createPresenceUpdate([
 			{
 				...spotifyActivity('trackid'),

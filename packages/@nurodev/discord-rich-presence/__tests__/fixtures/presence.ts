@@ -1,8 +1,6 @@
 import type { Presence } from '#/schemas/presence.ts';
 import type { Status } from '#/schemas/utils.ts';
 
-// Restates `ReadableStatusEnum`, so an expected message does not come from the code under
-// test.
 const READABLE_STATUS = {
 	dnd: 'Do Not Disturb',
 	idle: 'Idle',

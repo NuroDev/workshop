@@ -6,14 +6,8 @@ import type { Presence } from '#/schemas/presence.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import { Waiter } from '#/tests/helpers/waiter.ts';
 
-/**
- * Where the presence endpoint is served in tests. The user ID is the last path segment.
- */
 export const PRESENCE_URL = 'https://presence.test/presence';
 
-/**
- * Whatever serves the upgrade: a Durable Object stub, or a Worker's `fetch`.
- */
 export interface UpgradeTarget {
 	fetch: (url: string, init: RequestInit) => Promise<Response>;
 }
@@ -70,9 +64,6 @@ export class StubWebSocket extends EventTarget {
  * `durability/client`. It closes when the test finishes.
  */
 export class PresenceClient {
-	/**
-	 * Every presence the client received, in order.
-	 */
 	readonly presences: Array<Presence> = [];
 
 	readonly #connection: SocketConnection<PresenceSocket>;
@@ -104,31 +95,18 @@ export class PresenceClient {
 		});
 	}
 
-	/**
-	 * Resolves once the server has acknowledged the subscription, after which every
-	 * update reaches the client.
-	 */
 	async subscribed(): Promise<void> {
 		await this.#subscribed;
 	}
 
-	/**
-	 * Closes the connection for good.
-	 */
 	close(): void {
 		this.#connection.close();
 	}
 
-	/**
-	 * Asks the server for the stored snapshot, as a client does on `resync`.
-	 */
 	async get(): Promise<Presence | null> {
 		return this.#connection.rpc.get();
 	}
 
-	/**
-	 * Resolves with the presences received, once there are at least `count`.
-	 */
 	async received(count: number): Promise<Array<Presence>> {
 		return this.#waiter.until(() =>
 			this.presences.length >= count ? this.presences : null,

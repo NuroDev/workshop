@@ -1,9 +1,5 @@
 import { z } from 'zod';
 
-/**
- * The variables the default configuration of `DiscordRichPresence` reads, parsed into its
- * options.
- */
 export const DiscordRichPresenceEnvSchema = z
 	.object({
 		/**
@@ -28,7 +24,4 @@ export const DiscordRichPresenceEnvSchema = z
 		userIds: DISCORD_USER_IDS,
 	}));
 
-/**
- * The variables the default configuration of `DiscordRichPresence` reads.
- */
 export type DiscordRichPresenceEnv = z.input<typeof DiscordRichPresenceEnvSchema>;

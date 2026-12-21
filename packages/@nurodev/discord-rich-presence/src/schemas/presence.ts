@@ -48,9 +48,6 @@ const PresenceStatusSchema = z.discriminatedUnion('code', [
 	}),
 ]);
 
-/**
- * The Discord user a presence belongs to.
- */
 export const PresenceUserSchema = z.object({
 	avatar: AssetSchema.nullable(),
 	id: z.string(),
@@ -58,9 +55,6 @@ export const PresenceUserSchema = z.object({
 	username: z.string().nullable(),
 });
 
-/**
- * The Discord user a presence belongs to.
- */
 export type PresenceUser = z.infer<typeof PresenceUserSchema>;
 
 const VSCodeSchema = z.object({
@@ -69,9 +63,6 @@ const VSCodeSchema = z.object({
 	workspace: z.string().nullable(),
 });
 
-/**
- * A Discord user's rich presence, in the shape this package sends to its clients.
- */
 export const PresenceSchema = z.object({
 	activeOn: z.object({
 		desktop: z.boolean(),
