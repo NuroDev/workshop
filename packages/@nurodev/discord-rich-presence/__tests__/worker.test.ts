@@ -78,6 +78,35 @@ describe('the default Worker', () => {
 		},
 	);
 
+	it('reports the health of the gateway from any route, without the session ID', async ({
+		expect,
+	}) => {
+		await connect(getStub());
+
+		await expect
+			.poll(async () => {
+				const response = await request('https://presence.test/presence/health');
+				return response.json();
+			})
+			.toEqual({
+				connected: true,
+				lastClose: null,
+				lastSequence: 1,
+				status: 'connected',
+			});
+	});
+
+	it('forwards a request to `/health` that is not a `GET` to the object', async ({
+		expect,
+	}) => {
+		await connect(getStub());
+
+		const response = await request('https://presence.test/presence/health', {
+			method: 'POST',
+		});
+		expect(response.status).toBe(404);
+	});
+
 	it('subscribes a WebSocket to the updates of a tracked user', async ({ expect }) => {
 		const { first } = await connect(getStub());
 		const client = await subscribe(

@@ -191,8 +191,8 @@ export class DiscordRichPresence<
 	}
 
 	/**
-	 * A snapshot of the gateway connection. It includes the session ID, so it is served
-	 * over RPC only.
+	 * A snapshot of the gateway connection. It includes the session ID, so the object
+	 * serves it over RPC only. The provided Worker serves it without the session ID.
 	 */
 	getHealth(): GatewayHealth {
 		return this.#gateway?.health ?? DISABLED_HEALTH;

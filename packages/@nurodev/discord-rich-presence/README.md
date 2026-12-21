@@ -43,7 +43,7 @@ export default defineConfig({
 });
 ```
 
-`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. The Worker finds the object by its export name, so keep the name `DiscordRichPresence`. The object needs no binding.
+`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. The Worker finds the object by its export name, so keep the name `DiscordRichPresence`. The object needs no binding. A `GET` to `/health`, under any route prefix, returns the health of the gateway as JSON.
 
 ## Client
 
@@ -145,5 +145,5 @@ The object must be SQLite-backed, and its `alarm` must call `gateway.alarm`. The
 ## Operations
 
 - One bot token holds one gateway session. A deployment that shares a token with another, such as a preview, must set `gatewayEnabled: false`. It then serves stored presences without connecting.
-- The package writes no logs. `getHealth()`, over RPC, reports the connection status and the code of the last close from Discord.
+- The package writes no logs. `getHealth()`, over RPC, reports the connection status and the code of the last close from Discord. The provided Worker serves the same at `/health`, without the session ID.
 - After close code `4004` (wrong token) or `4014` (missing intent), the gateway waits one hour before it tries again. Once the cause is fixed, `reconnect()`, over RPC, tries again at once.
