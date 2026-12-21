@@ -1,6 +1,6 @@
 # @nurodev/discord-rich-presence
 
-Cloudflare Durable Objects that hold a Discord Gateway connection and serve real-time Discord rich presence over WebSockets.
+A Cloudflare Durable Object that holds a Discord Gateway session and serves the live rich presence of chosen Discord users. It comes with a Worker that serves the object, and a small browser client that subscribes to it.
 
 ## Setup
 
@@ -10,4 +10,99 @@ pnpm add @nurodev/discord-rich-presence
 
 To work on the package inside this repository, run `pnpm install` at the repository root.
 
-<!-- TODO(@nurodev): Populate this README with content -->
+You need a Discord bot with the **Server Members Intent** and the **Presence Intent** turned on. The bot must be in a server that each tracked user is a member of.
+
+## Worker
+
+```ts
+// src/index.ts
+export { default, DiscordRichPresence } from '@nurodev/discord-rich-presence';
+```
+
+```ts
+// cloudflare.config.ts
+import { bindings, defineConfig, exports } from 'cf/config';
+
+import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
+
+export default defineConfig({
+	worker: {
+		compatibilityDate: '2026-10-01',
+		entrypoint,
+		env: {
+			DISCORD_BOT_TOKEN: bindings.secret(),
+			DISCORD_USER_IDS: bindings.text('123456789012345678'),
+		},
+		exports: {
+			DiscordRichPresence: exports.durableObject({
+				storage: 'sqlite',
+			}),
+		},
+		name: 'presence',
+	},
+});
+```
+
+`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. The Worker finds the object by its export name, so keep the name `DiscordRichPresence`. The object needs no binding.
+
+## Client
+
+```ts
+import { subscribeToPresence } from '@nurodev/discord-rich-presence/client';
+
+const { unsubscribe } = subscribeToPresence({
+	onPresence: (presence) => render(presence),
+	onStatus: (status) => setStatus(status),
+	url: 'https://presence.example.com',
+	userId: '123456789012345678',
+});
+```
+
+`onPresence` receives the stored presence first, or `null` when there is none yet, then every update. `url` is where the Worker is served: an absolute URL, or a path on the same origin. `onStatus` is optional. The client reconnects by itself until you call `unsubscribe`.
+
+## Your own Worker
+
+The object serves the user named by the last path segment of the URL, so any route can forward to it. A WebSocket upgrade subscribes, and a plain `GET` returns the presence as JSON.
+
+```ts
+export { DiscordRichPresence } from '@nurodev/discord-rich-presence';
+
+// In the handler of a route such as `/presence/:userId`:
+const stub = ctx.exports.DiscordRichPresence.getByName('default');
+return stub.fetch(request);
+
+// Or read a presence over RPC:
+const presence = await stub.getPresence('123456789012345678');
+```
+
+## Customise
+
+Subclass the object to configure it in code, or to react to updates. Override `configure`, not class fields, because the constructor calls it first.
+
+```ts
+import { DiscordRichPresence as BasePresence } from '@nurodev/discord-rich-presence';
+import type {
+	DiscordRichPresenceOptions,
+	Presence,
+} from '@nurodev/discord-rich-presence';
+
+export class DiscordRichPresence extends BasePresence<Env> {
+	protected override configure(): DiscordRichPresenceOptions {
+		return {
+			gatewayEnabled: this.env.ENVIRONMENT === 'production',
+			token: this.env.BOT_TOKEN,
+			userIds: [this.env.DISCORD_USER_ID],
+		};
+	}
+
+	protected override async onPresenceUpdate(presence: Presence): Promise<void> {
+		await this.env.PRESENCE_QUEUE.send(presence);
+	}
+}
+```
+
+## Operations
+
+- One bot token holds one gateway session. A deployment that shares a token with another, such as a preview, must set `gatewayEnabled: false`. It then serves stored presences without connecting.
+- The package writes no logs. `getHealth()`, over RPC, reports the connection status and the code of the last close from Discord.
+- After close code `4004` (wrong token) or `4014` (missing intent), the gateway waits one hour before it tries again.
