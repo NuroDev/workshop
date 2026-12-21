@@ -51,7 +51,7 @@ export default defineConfig({
 
 `task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `test`, `typecheck`, and `typegen`.
 
-The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin, turns on type-aware linting, and fails on warnings.
+The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin and some rules of [`@durability/lint`](https://durability.build/lint/), turns on type-aware linting, and fails on warnings.
 
 ### Workspace config
 

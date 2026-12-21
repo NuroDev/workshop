@@ -54,6 +54,7 @@
 	},
 	"dependencies": {
 		"@cloudflare/oxlint-config": "catalog:tools",
+		"@durability/lint": "catalog:tools",
 		"@total-typescript/ts-reset": "catalog:tools",
 		"better-result": "catalog:utils",
 		"gunshi": "catalog:utils"
