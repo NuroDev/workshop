@@ -22,10 +22,7 @@ import { requireObservability } from '#/oxlint/rules/cloudflare/require-observab
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
 import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
-import { noNestedStep } from '#/oxlint/rules/cloudflare/workflows/no-nested-step.ts';
-import { noOuterStateInStep } from '#/oxlint/rules/cloudflare/workflows/no-outer-state-in-step.ts';
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
-import { requireAwaitStep } from '#/oxlint/rules/cloudflare/workflows/require-await-step.ts';
 import { preferDotNotationQueries } from '#/oxlint/rules/drizzle/prefer-dot-notation-queries.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/drizzle/require-snake-case-table.ts';
 import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.ts';
@@ -91,10 +88,7 @@ export default definePlugin({
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
 		'cloudflare/workflows/no-long-step-timeout': noLongStepTimeout,
-		'cloudflare/workflows/no-nested-step': noNestedStep,
-		'cloudflare/workflows/no-outer-state-in-step': noOuterStateInStep,
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
-		'cloudflare/workflows/require-await-step': requireAwaitStep,
 		'drizzle/prefer-dot-notation-queries': preferDotNotationQueries,
 		'drizzle/require-snake-case-table': requireSnakeCaseTable,
 		'hono/prefer-chained-routes': preferChainedRoutes,
