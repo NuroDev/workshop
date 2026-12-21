@@ -39,26 +39,113 @@ function jpegWithSegmentFixture(width: number, height: number): ArrayBuffer {
 	return buffer;
 }
 
-function webpVP8Fixture(width: number, height: number): ArrayBuffer {
-	const buffer = new ArrayBuffer(32);
-	const view = new DataView(buffer);
-	view.setUint32(0, 0x52494646);
-	view.setUint32(8, 0x57454250);
-	view.setUint32(12, 0x56503820);
-	const bits = ((height - 1) << 14) | (width - 1);
-	view.setUint32(23, bits);
-	return buffer;
-}
+// The header bytes of real WebP files that `cwebp` 1.6.0 encoded, up to the last byte
+// that holds a dimension. Each starts with the RIFF header: `RIFF`, the file size, `WEBP`.
 
-function webpVP8LFixture(width: number, height: number): ArrayBuffer {
-	const buffer = new ArrayBuffer(32);
-	const view = new DataView(buffer);
-	view.setUint32(0, 0x52494646);
-	view.setUint32(8, 0x57454250);
-	view.setUint32(12, 0x5650384c);
-	const bits = ((height - 1) << 14) | (width - 1);
-	view.setUint32(21, bits);
-	return buffer;
+// A lossy 300x200 image: the `VP8 ` chunk header, a 3-byte frame tag, the start code
+// `9d 01 2a`, then width and height as 16-bit little-endian values.
+const WEBP_LOSSY_HEADER = Uint8Array.of(
+	0x52,
+	0x49,
+	0x46,
+	0x46,
+	0x78,
+	0x02,
+	0x00,
+	0x00,
+	0x57,
+	0x45,
+	0x42,
+	0x50,
+	0x56,
+	0x50,
+	0x38,
+	0x20,
+	0x6c,
+	0x02,
+	0x00,
+	0x00,
+	0x90,
+	0x1c,
+	0x00,
+	0x9d,
+	0x01,
+	0x2a,
+	0x2c,
+	0x01,
+	0xc8,
+	0x00,
+);
+
+// A lossless 401x123 image: the `VP8L` chunk header, the signature `2f`, then width minus
+// one and height minus one in 14 bits each of a 32-bit little-endian value.
+const WEBP_LOSSLESS_HEADER = Uint8Array.of(
+	0x52,
+	0x49,
+	0x46,
+	0x46,
+	0x6a,
+	0x00,
+	0x00,
+	0x00,
+	0x57,
+	0x45,
+	0x42,
+	0x50,
+	0x56,
+	0x50,
+	0x38,
+	0x4c,
+	0x5e,
+	0x00,
+	0x00,
+	0x00,
+	0x2f,
+	0x90,
+	0x81,
+	0x1e,
+	0x00,
+);
+
+// An extended 301x203 image with alpha: the `VP8X` chunk header, flags and reserved
+// bytes, then canvas width minus one and height minus one as 24-bit little-endian values.
+const WEBP_EXTENDED_HEADER = Uint8Array.of(
+	0x52,
+	0x49,
+	0x46,
+	0x46,
+	0xf0,
+	0x00,
+	0x00,
+	0x00,
+	0x57,
+	0x45,
+	0x42,
+	0x50,
+	0x56,
+	0x50,
+	0x38,
+	0x58,
+	0x0a,
+	0x00,
+	0x00,
+	0x00,
+	0x10,
+	0x00,
+	0x00,
+	0x00,
+	0x2c,
+	0x01,
+	0x00,
+	0xca,
+	0x00,
+	0x00,
+);
+
+function withByte(header: Uint8Array, offset: number, value: number): Uint8Array {
+	const copy = header.slice();
+	copy[offset] = value;
+	return copy;
 }
 
 const URL_PATTERN = 'https://example.com/*';
@@ -105,33 +192,65 @@ describe('getImageMetadata', () => {
 		});
 	});
 
-	it('parses WebP VP8 dimensions', async ({ expect }) => {
-		server.use(
-			http.get(URL_PATTERN, () =>
-				HttpResponse.arrayBuffer(webpVP8Fixture(1_024, 768)),
-			),
-		);
+	it.for([
+		{
+			header: WEBP_LOSSY_HEADER,
+			height: 200,
+			name: 'lossy (VP8)',
+			width: 300,
+		},
+		{
+			header: WEBP_LOSSLESS_HEADER,
+			height: 123,
+			name: 'lossless (VP8L)',
+			width: 401,
+		},
+		{
+			header: WEBP_EXTENDED_HEADER,
+			height: 203,
+			name: 'extended (VP8X)',
+			width: 301,
+		},
+	])('parses $name WebP dimensions', async ({ header, height, width }, { expect }) => {
+		server.use(http.get(URL_PATTERN, () => HttpResponse.arrayBuffer(header.buffer)));
 
 		const result = await getImageMetadata('https://example.com/image.webp');
 		expect(result).toEqual({
-			height: 768,
+			height,
 			mimeType: 'image/webp',
-			width: 1_024,
+			width,
 		});
 	});
 
-	it('parses WebP VP8L dimensions', async ({ expect }) => {
-		server.use(
-			http.get(URL_PATTERN, () =>
-				HttpResponse.arrayBuffer(webpVP8LFixture(1_024, 768)),
-			),
-		);
+	it.for([
+		{
+			header: WEBP_LOSSY_HEADER.slice(0, -1),
+			name: 'a truncated lossy',
+		},
+		{
+			header: WEBP_LOSSLESS_HEADER.slice(0, -1),
+			name: 'a truncated lossless',
+		},
+		{
+			header: WEBP_EXTENDED_HEADER.slice(0, -1),
+			name: 'a truncated extended',
+		},
+		{
+			header: withByte(WEBP_LOSSY_HEADER, 23, 0x00),
+			name: 'a lossy without the start code',
+		},
+		{
+			header: withByte(WEBP_LOSSLESS_HEADER, 20, 0x00),
+			name: 'a lossless without the signature',
+		},
+	])('falls back on $name WebP header', async ({ header }, { expect }) => {
+		server.use(http.get(URL_PATTERN, () => HttpResponse.arrayBuffer(header.buffer)));
 
 		const result = await getImageMetadata('https://example.com/image.webp');
 		expect(result).toEqual({
-			height: 768,
-			mimeType: 'image/webp',
-			width: 1_024,
+			height: 640,
+			mimeType: 'image/jpeg',
+			width: 640,
 		});
 	});
 
@@ -155,12 +274,13 @@ describe('getImageMetadata', () => {
 				const view = new DataView(buffer);
 				view.setUint32(0, 0x52494646);
 				view.setUint32(8, 0x57454250);
-				view.setUint32(12, 0x56503858);
+				// `ALPH`, a chunk that never comes first.
+				view.setUint32(12, 0x414c5048);
 				return HttpResponse.arrayBuffer(buffer);
 			}),
 		);
 
-		const result = await getImageMetadata('https://example.com/extended.webp');
+		const result = await getImageMetadata('https://example.com/alpha.webp');
 		expect(result).toEqual({
 			height: 640,
 			mimeType: 'image/jpeg',
