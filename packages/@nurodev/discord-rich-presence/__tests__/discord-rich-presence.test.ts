@@ -6,7 +6,12 @@ import {
 	runInDurableObject,
 } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { ActivityType, GatewayCloseCodes, GatewayOpcodes } from 'discord-api-types/v10';
+import {
+	ActivityType,
+	GatewayCloseCodes,
+	GatewayDispatchEvents,
+	GatewayOpcodes,
+} from 'discord-api-types/v10';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
@@ -16,11 +21,17 @@ import {
 	TRACKED_ID,
 	UNTRACKED_ID,
 	guildCreate,
+	memberData,
 	memberUpdate,
 	presenceUpdate,
+	presenceUpdateData,
 	spotifyActivity,
 } from '#/tests/fixtures/discord.ts';
-import { expectedPresence } from '#/tests/fixtures/presence.ts';
+import {
+	expectedOfflinePresence,
+	expectedPresence,
+	expectedUser,
+} from '#/tests/fixtures/presence.ts';
 import {
 	FATAL_RETRY_DELAY_MS,
 	elapse,
@@ -228,6 +239,290 @@ describe('DiscordRichPresence updates', () => {
 
 		const storedPresence = await stub.getPresence(TRACKED_ID);
 		expect(storedPresence).toEqual(expected[1]);
+	});
+});
+
+describe('DiscordRichPresence guilds', () => {
+	it('stores, pushes, and hands on a tracked presence from the guild, with the profile from its members', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.HOOKED_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+
+		await first.send(
+			guildCreate(2, {
+				members: [memberData(TRACKED_ID)],
+				presences: [presenceUpdateData(TRACKED_ID, { status: 'idle' })],
+			}),
+		);
+
+		const expected = {
+			...expectedPresence(TRACKED_ID, 'idle'),
+			user: expectedUser(TRACKED_ID),
+		};
+
+		const received = await client.received(1);
+		expect(received).toEqual([expected]);
+
+		const updates = await stub.updates();
+		expect(updates).toEqual([expected]);
+
+		const stored = await stub.getPresence(TRACKED_ID);
+		expect(stored).toEqual(expected);
+	});
+
+	it('marks a tracked member the guild reports no presence for as offline', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+		await first.send(presenceUpdate(TRACKED_ID, 2));
+		await client.received(1);
+
+		await first.send(guildCreate(3, { members: [memberData(TRACKED_ID)] }));
+
+		const received = await client.received(2);
+		expect(received).toEqual([
+			expectedPresence(TRACKED_ID),
+			expectedOfflinePresence(TRACKED_ID),
+		]);
+
+		const stored = await stub.getPresence(TRACKED_ID);
+		expect(stored).toEqual(expectedOfflinePresence(TRACKED_ID));
+	});
+
+	it('keeps the stored presence of a tracked user the guild does not report', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.HOOKED_PRESENCE);
+		const { first } = await connect(stub);
+		const tracked = await subscribe(stub, TRACKED_ID);
+		const other = await subscribe(stub, OTHER_TRACKED_ID);
+		await first.send(presenceUpdate(TRACKED_ID, 2));
+		await tracked.received(1);
+
+		await first.send(
+			guildCreate(3, {
+				members: [memberData(OTHER_TRACKED_ID)],
+				presences: [presenceUpdateData(OTHER_TRACKED_ID)],
+			}),
+		);
+		await other.received(1);
+
+		const updates = await stub.updates();
+		expect(updates).toEqual([
+			expectedPresence(TRACKED_ID),
+			{
+				...expectedPresence(OTHER_TRACKED_ID),
+				user: expectedUser(OTHER_TRACKED_ID),
+			},
+		]);
+
+		const stored = await stub.getPresence(TRACKED_ID);
+		expect(stored).toEqual(expectedPresence(TRACKED_ID));
+	});
+
+	it('stores and serves no untracked member or presence', async ({ expect }) => {
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+
+		await first.send(
+			guildCreate(2, {
+				members: [memberData(UNTRACKED_ID), memberData(TRACKED_ID)],
+				presences: [
+					presenceUpdateData(UNTRACKED_ID),
+					presenceUpdateData(TRACKED_ID),
+				],
+			}),
+		);
+		await client.received(1);
+
+		const untrackedPresence = await stub.getPresence(UNTRACKED_ID);
+		expect(untrackedPresence).toBeNull();
+
+		const stored = await runInDurableObject(stub, (_, ctx) =>
+			JSON.stringify([...ctx.storage.kv.list()]),
+		);
+		expect(stored).not.toContain(`"id":"${UNTRACKED_ID}"`);
+	});
+
+	it('changes nothing for an unavailable guild, and handles the next dispatch', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.HOOKED_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+		await first.send(presenceUpdate(TRACKED_ID, 2));
+		await client.received(1);
+
+		await first.send({
+			d: { id: '10', unavailable: true },
+			op: GatewayOpcodes.Dispatch,
+			s: 3,
+			t: GatewayDispatchEvents.GuildCreate,
+		});
+		await first.send(presenceUpdate(TRACKED_ID, 4, { status: 'idle' }));
+
+		const expected = [
+			expectedPresence(TRACKED_ID),
+			expectedPresence(TRACKED_ID, 'idle'),
+		];
+		const received = await client.received(2);
+		expect(received).toEqual(expected);
+
+		const updates = await stub.updates();
+		expect(updates).toEqual(expected);
+	});
+
+	it('seeds a tracked user in a guild whose untracked entries it cannot read', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+
+		await first.send(
+			guildCreate(2, {
+				members: [
+					{ user: { id: UNTRACKED_ID } },
+					{ nick: 'no user' },
+					{ user: { username: 'no ID' } },
+					memberData(TRACKED_ID),
+				],
+				presences: [
+					{ status: 'invisible', user: { id: UNTRACKED_ID } },
+					{ status: 'online' },
+					{ status: 'online', user: { id: 9 } },
+					presenceUpdateData(TRACKED_ID),
+				],
+			}),
+		);
+
+		const received = await client.received(1);
+		expect(received).toEqual([
+			{ ...expectedPresence(TRACKED_ID), user: expectedUser(TRACKED_ID) },
+		]);
+	});
+
+	it('skips a tracked entry it cannot parse, and seeds the rest', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.HOOKED_PRESENCE);
+		const { first } = await connect(stub);
+		const tracked = await subscribe(stub, TRACKED_ID);
+		const other = await subscribe(stub, OTHER_TRACKED_ID);
+
+		await first.send(
+			guildCreate(2, {
+				members: [{ user: { id: TRACKED_ID } }, memberData(OTHER_TRACKED_ID)],
+				presences: [
+					{ ...presenceUpdateData(TRACKED_ID), status: 'invisible' },
+					presenceUpdateData(OTHER_TRACKED_ID),
+				],
+			}),
+		);
+
+		const otherExpected = {
+			...expectedPresence(OTHER_TRACKED_ID),
+			user: expectedUser(OTHER_TRACKED_ID),
+		};
+		const otherReceived = await other.received(1);
+		expect(otherReceived).toEqual([otherExpected]);
+
+		const updates = await stub.updates();
+		expect(updates).toEqual([otherExpected]);
+
+		await first.send(presenceUpdate(TRACKED_ID, 3));
+
+		const trackedReceived = await tracked.received(1);
+		expect(trackedReceived).toEqual([expectedPresence(TRACKED_ID)]);
+	});
+
+	it('lets a presence update that overtakes a seeded presence mid-transform win', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.HOOKED_PRESENCE);
+		const { first } = await connect(stub);
+		const client = await subscribe(stub, TRACKED_ID);
+		const artwork = Promise.withResolvers<void>();
+		server.use(
+			http.get('https://i.scdn.co/image/slow', async () => {
+				await artwork.promise;
+				return HttpResponse.error();
+			}),
+		);
+
+		await first.send(
+			guildCreate(2, {
+				presences: [
+					presenceUpdateData(TRACKED_ID, {
+						activities: [spotifyActivity('slow')],
+					}),
+				],
+			}),
+		);
+		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+		await client.received(1);
+		await runInDurableObject(stub, () => {
+			artwork.resolve();
+		});
+		await first.send(presenceUpdate(TRACKED_ID, 4, { status: 'dnd' }));
+
+		const expected = [
+			expectedPresence(TRACKED_ID, 'idle'),
+			expectedPresence(TRACKED_ID, 'dnd'),
+		];
+
+		const received = await client.received(2);
+		expect(received).toEqual(expected);
+
+		const updates = await stub.updates();
+		expect(updates).toEqual(expected);
+	});
+
+	it('lets a presence update win over a seed from the same guild as a slower one', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
+		const { first } = await connect(stub);
+		const tracked = await subscribe(stub, TRACKED_ID);
+		const other = await subscribe(stub, OTHER_TRACKED_ID);
+		const artwork = Promise.withResolvers<void>();
+		server.use(
+			http.get('https://i.scdn.co/image/slow', async () => {
+				await artwork.promise;
+				return HttpResponse.error();
+			}),
+		);
+
+		await first.send(
+			guildCreate(2, {
+				presences: [
+					presenceUpdateData(TRACKED_ID, {
+						activities: [spotifyActivity('slow')],
+					}),
+					presenceUpdateData(OTHER_TRACKED_ID),
+				],
+			}),
+		);
+		await first.send(presenceUpdate(OTHER_TRACKED_ID, 3, { status: 'idle' }));
+		await runInDurableObject(stub, () => {
+			artwork.resolve();
+		});
+		await tracked.received(1);
+
+		const expected = [
+			expectedPresence(OTHER_TRACKED_ID),
+			expectedPresence(OTHER_TRACKED_ID, 'idle'),
+		];
+		const received = await other.received(2);
+		expect(received).toEqual(expected);
+
+		const stored = await stub.getPresence(OTHER_TRACKED_ID);
+		expect(stored).toEqual(expected[1]);
 	});
 });
 

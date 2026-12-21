@@ -85,10 +85,36 @@ const KnownActivitySchema = z.union([
 	ActivitySchema.Unknown,
 ]);
 
+// Workers RPC types a value with `unknown` fields as `never`, so the output type names only
+// the user ID.
+const UnparsedGuildEntrySchema = z
+	.looseObject({
+		user: z.looseObject({
+			id: z.string(),
+		}),
+	})
+	.transform((entry): { user: { id: string } } => entry);
+
+const UnparsedGuildEntriesSchema = z
+	.array(z.unknown())
+	.transform((entries) =>
+		entries.flatMap((entry) => {
+			const parsed = UnparsedGuildEntrySchema.safeParse(entry);
+			return parsed.success ? [parsed.data] : [];
+		}),
+	)
+	.default([]);
+
+const GuildCreateDataSchema = z.object({
+	id: z.string(),
+	members: UnparsedGuildEntriesSchema,
+	presences: UnparsedGuildEntriesSchema,
+});
+
+export type GuildCreateData = z.infer<typeof GuildCreateDataSchema>;
+
 const DispatchGuildCreateSchema = z.object({
-	d: z.object({
-		id: z.string(),
-	}),
+	d: GuildCreateDataSchema,
 	op: z.literal(GatewayOpcodes.Dispatch),
 	s: z.number(),
 	t: z.literal(GatewayDispatchEvents.GuildCreate),
