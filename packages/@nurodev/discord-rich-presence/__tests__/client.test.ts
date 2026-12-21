@@ -136,16 +136,8 @@ class Dialer {
 	readonly sockets: Array<'closed' | 'open'> = [];
 	readonly webSocket: WebSocketClass;
 
-	#disconnects = 0;
-	readonly #waiter = new Waiter();
-
 	constructor(base: WebSocketClass, timers: HeldTimers) {
 		const { sockets } = this;
-		const disconnect = (index: number): void => {
-			sockets[index] = 'closed';
-			this.#disconnects += 1;
-			this.#waiter.notify();
-		};
 
 		this.webSocket = class extends base {
 			readonly #index = sockets.push('open') - 1;
@@ -157,15 +149,11 @@ class Dialer {
 
 			override dispatchEvent(event: Event): boolean {
 				const delivered = timers.run(() => super.dispatchEvent(event));
-				if (event.type === 'close') disconnect(this.#index);
+				if (event.type === 'close') sockets[this.#index] = 'closed';
 
 				return delivered;
 			}
 		};
-	}
-
-	async disconnected(count: number): Promise<void> {
-		await this.#waiter.until(() => (this.#disconnects >= count ? true : null));
 	}
 }
 
@@ -442,19 +430,21 @@ describe('getPresence', () => {
 		expect(dialer.sockets).toEqual(['closed']);
 	});
 
-	it('gives up on an untracked user, whose upgrade is refused', async ({ expect }) => {
+	it('fails at once on an untracked user, whose upgrade is refused', async ({
+		expect,
+	}) => {
 		const { webSocket } = await setUp();
 		const timers = new HeldTimers();
 		const dialer = new Dialer(webSocket, timers);
-		const request = requestPresence(dialer.webSocket, timers, UNTRACKED_ID);
-		await dialer.disconnected(1);
 
-		timers.elapse();
-		const result = await request;
+		const result = await requestPresence(dialer.webSocket, timers, UNTRACKED_ID);
 
-		expect(result.isErr() && result.error.cause).toBeInstanceOf(SocketTimeoutError);
-		await dialer.disconnected(2);
+		expect(result.isErr() && result.error).toBeInstanceOf(PresenceRequestError);
+		expect(result.isErr() && result.error.cause).toEqual(
+			new Error('The connection could not be opened'),
+		);
+		expect(dialer.sockets).toEqual(['closed']);
 		timers.elapse();
-		expect(dialer.sockets).toEqual(['closed', 'closed']);
+		expect(dialer.sockets).toEqual(['closed']);
 	});
 });

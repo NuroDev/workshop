@@ -141,20 +141,33 @@ export function subscribeToPresence(
  * if (result.isOk()) render(result.value);
  * ```
  *
- * @returns `Ok` with the presence, or `null` when there is none yet, or `Err` when it
- *   could not be read within 5 seconds
+ * @returns `Ok` with the presence, or `null` when there is none yet, or `Err` as soon as
+ *   the connection fails, or when no answer comes within 5 seconds
  */
 export async function getPresence(
 	options: PresenceRequestOptions,
 ): Promise<Result<Presence | null, PresenceRequestError>> {
 	const connection = connect(options, PRESENCE_REQUEST_TIMEOUT_MS);
+	const read = connection.rpc.get();
 	const presence = await Result.tryPromise({
 		catch: (cause) => new PresenceRequestError({ cause, userId: options.userId }),
-		try: async () => connection.rpc.get(),
+		try: async () => Promise.race([read, rejectOnDisconnect(connection)]),
 	});
 	connection.close();
 
 	return presence;
+}
+
+async function rejectOnDisconnect(
+	connection: SocketConnection<PresenceSocket>,
+): Promise<never> {
+	return new Promise((_resolve, reject) => {
+		connection.on.status((status) => {
+			if (status === 'disconnected') {
+				reject(new Error('The connection could not be opened'));
+			}
+		});
+	});
 }
 
 function connect(
