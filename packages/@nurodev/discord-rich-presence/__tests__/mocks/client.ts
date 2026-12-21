@@ -6,18 +6,23 @@ import type { Presence } from '#/schemas/presence.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import { Waiter } from '#/tests/mocks/gateway.ts';
 
-type Stub = DurableObjectStub<Rpc.DurableObjectBranded>;
+/**
+ * Whatever serves the upgrade: a Durable Object stub, or a Worker's `fetch`.
+ */
+export interface UpgradeTarget {
+	fetch: (url: string, init: RequestInit) => Promise<Response>;
+}
 
 /**
  * A WebSocket that dials a Durable Object through its `fetch`, as a Worker that forwards
  * the upgrade does, since the test pool has no port to connect to.
  */
-class StubWebSocket extends EventTarget {
+export class StubWebSocket extends EventTarget {
 	#socket: WebSocket | null = null;
 
-	constructor(stub: Stub, url: string) {
+	constructor(target: UpgradeTarget, url: string) {
 		super();
-		void this.#open(stub, url);
+		void this.#open(target, url);
 	}
 
 	close(code?: number, reason?: string): void {
@@ -28,8 +33,9 @@ class StubWebSocket extends EventTarget {
 		this.#socket?.send(message);
 	}
 
-	async #open(stub: Stub, url: string): Promise<void> {
-		const response = await stub.fetch(url, {
+	async #open(target: UpgradeTarget, url: string): Promise<void> {
+		// A WebSocket handshake is an HTTP request, and `fetch` takes no `ws` URL.
+		const response = await target.fetch(url.replace(/^ws/u, 'http'), {
 			headers: {
 				Upgrade: 'websocket',
 			},
@@ -68,12 +74,12 @@ export class PresenceClient {
 	readonly #subscribed: Promise<void>;
 	readonly #waiter = new Waiter();
 
-	constructor(stub: Stub, userId: string) {
+	constructor(target: UpgradeTarget, userId: string) {
 		const client = new DurabilitySocketClient<PresenceSocket>({
 			url: (id) => `https://presence.test/presence/${id}`,
 			webSocket: class extends StubWebSocket {
 				constructor(url: string) {
-					super(stub, url);
+					super(target, url);
 				}
 			},
 		});
@@ -126,10 +132,13 @@ export class PresenceClient {
 }
 
 /**
- * Opens a client subscribed to `userId` on `stub`, and resolves once it is subscribed.
+ * Opens a client subscribed to `userId` on `target`, and resolves once it is subscribed.
  */
-export async function subscribe(stub: Stub, userId: string): Promise<PresenceClient> {
-	const client = new PresenceClient(stub, userId);
+export async function subscribe(
+	target: UpgradeTarget,
+	userId: string,
+): Promise<PresenceClient> {
+	const client = new PresenceClient(target, userId);
 	await client.subscribed();
 	return client;
 }

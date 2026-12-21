@@ -16,10 +16,9 @@ import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, it, vi } from 'vite-plus/test';
 
 import { DiscordRichPresence } from '#/discord-rich-presence.ts';
-import type { Presence } from '#/schemas/presence.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
-import { HEARTBEAT_INTERVAL_MS, MockGateway, SESSION_ID } from '#/tests/mocks/gateway.ts';
-import type { MockConnection } from '#/tests/mocks/gateway.ts';
+import { HEARTBEAT_INTERVAL_MS, SESSION_ID } from '#/tests/mocks/gateway.ts';
+import { connect, expectedPresence, presenceUpdate } from '#/tests/mocks/presence.ts';
 import { server } from '#/tests/mocks/server.ts';
 
 const ONE_HOUR_MS = 3_600_000;
@@ -29,37 +28,10 @@ const TRACKED_ID = '1';
 const OTHER_TRACKED_ID = '2';
 const UNTRACKED_ID = '9';
 
-const READABLE_STATUS = {
-	dnd: 'Do Not Disturb',
-	idle: 'Idle',
-	online: 'Online',
-} as const;
-
-type Status = keyof typeof READABLE_STATUS;
-
 type Stub = DurableObjectStub<DiscordRichPresence>;
 
 function createStub(): Stub {
 	return env.DISCORD_RICH_PRESENCE.getByName(crypto.randomUUID());
-}
-
-/**
- * Constructs the object on a mock gateway, and resolves once the gateway has identified,
- * so every frame sent after it reaches the object's dispatch handler.
- */
-async function connect(stub: Stub): Promise<{
-	first: MockConnection;
-	gateway: MockGateway;
-}> {
-	const gateway = new MockGateway(stub);
-	await stub.getHealth();
-	const first = await gateway.connection(0);
-	await first.received(GatewayOpcodes.Identify);
-
-	return {
-		first,
-		gateway,
-	};
 }
 
 async function request(stub: Stub, path: string, init?: RequestInit): Promise<Response> {
@@ -76,34 +48,6 @@ function guildCreate(sequence: number): object {
 		op: GatewayOpcodes.Dispatch,
 		s: sequence,
 		t: GatewayDispatchEvents.GuildCreate,
-	};
-}
-
-function presenceUpdate(
-	userId: string,
-	sequence: number,
-	{
-		activities = [],
-		status = 'online',
-	}: {
-		activities?: Array<object>;
-		status?: Status;
-	} = {},
-): object {
-	return {
-		d: {
-			activities,
-			client_status: {
-				desktop: status,
-			},
-			status,
-			user: {
-				id: userId,
-			},
-		},
-		op: GatewayOpcodes.Dispatch,
-		s: sequence,
-		t: GatewayDispatchEvents.PresenceUpdate,
 	};
 }
 
@@ -156,33 +100,6 @@ function getConstructionPanic(ctx: DurableObjectState, variables: object): Panic
 		err: (error) => (Panic.is(error.cause) ? error.cause : null),
 		ok: () => null,
 	});
-}
-
-/**
- * The presence of an update with no activities and no stored profile.
- */
-function expectedPresence(userId: string, status: Status = 'online'): Presence {
-	return {
-		activeOn: {
-			desktop: true,
-			mobile: false,
-			web: false,
-		},
-		activities: [],
-		customStatus: null,
-		spotify: null,
-		status: {
-			code: status,
-			message: READABLE_STATUS[status],
-		},
-		user: {
-			avatar: null,
-			id: userId,
-			name: null,
-			username: null,
-		},
-		vscode: null,
-	};
 }
 
 beforeEach(() => {
