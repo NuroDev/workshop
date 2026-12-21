@@ -47,6 +47,10 @@ export default defineConfig({
 							className: 'HookedPresence',
 							useSQLite: true,
 						},
+						REJECTING_PRESENCE: {
+							className: 'RejectingPresence',
+							useSQLite: true,
+						},
 						RENAMED_TOKEN_PRESENCE: {
 							className: 'RenamedTokenPresence',
 							useSQLite: true,

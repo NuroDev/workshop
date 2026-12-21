@@ -11,6 +11,8 @@ export { DiscordRichPresence } from '#/discord-rich-presence.ts';
 
 export const TEST_TOKEN = 'test-token';
 
+export const HOOK_REJECTION_MESSAGE = 'The first `onPresenceUpdate` rejected';
+
 const GATEWAY_OFF_KEY = 'test:gateway-off';
 
 /**
@@ -25,6 +27,24 @@ export class HookedPresence extends DiscordRichPresence<Cloudflare.Env> {
 
 	protected override onPresenceUpdate(presence: Presence): void {
 		this.#updates.push(presence);
+	}
+}
+
+/**
+ * Hands every presence it pushes to the hook, which records it, and rejects the first.
+ */
+export class RejectingPresence extends DiscordRichPresence<Cloudflare.Env> {
+	readonly #updates: Array<Presence> = [];
+
+	updates(): Array<Presence> {
+		return this.#updates;
+	}
+
+	protected override async onPresenceUpdate(presence: Presence): Promise<void> {
+		this.#updates.push(presence);
+		if (this.#updates.length > 1) return;
+
+		await Promise.reject(new Error(HOOK_REJECTION_MESSAGE));
 	}
 }
 
