@@ -15,6 +15,7 @@ import {
 } from '#/schemas/discord.ts';
 import type { PresenceUpdateData } from '#/schemas/discord.ts';
 import {
+	guildCreate,
 	presenceUpdate,
 	presenceUpdateData,
 	spotifyActivity,
@@ -215,6 +216,72 @@ describe('RawGatewayPayloadSchema', () => {
 			op: GatewayOpcodes.Dispatch,
 			t: GatewayDispatchEvents.GuildMemberUpdate,
 		});
+	});
+
+	it('parses a GUILD_CREATE, keeping each member and presence whole', ({ expect }) => {
+		const member = {
+			joined_at: '2026-01-01T00:00:00Z',
+			roles: [],
+			user: {
+				avatar: null,
+				global_name: null,
+				id: '42',
+				username: 'test',
+			},
+		};
+		const presence = {
+			guild_id: 'g',
+			status: 'invisible',
+			user: {
+				id: '42',
+			},
+		};
+
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify(guildCreate(2, { members: [member], presences: [presence] })),
+		);
+		expect(parsed).toEqual(
+			guildCreate(2, { members: [member], presences: [presence] }),
+		);
+	});
+
+	it('parses a GUILD_CREATE of an unavailable guild as one with no members or presences', ({
+		expect,
+	}) => {
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify({
+				d: { id: '10', unavailable: true },
+				op: GatewayOpcodes.Dispatch,
+				s: 2,
+				t: GatewayDispatchEvents.GuildCreate,
+			}),
+		);
+
+		expect(parsed).toEqual(guildCreate(2));
+	});
+
+	it('drops a GUILD_CREATE member or presence with no readable user ID, and keeps the rest', ({
+		expect,
+	}) => {
+		const unreadable = [
+			{ nick: 'no user' },
+			{ user: {} },
+			{ user: { id: 42 } },
+			'member',
+		];
+		const member = { user: { id: '42' } };
+
+		const parsed = RawGatewayPayloadSchema.parse(
+			JSON.stringify(
+				guildCreate(2, {
+					members: [...unreadable, member],
+					presences: [...unreadable, member],
+				}),
+			),
+		);
+		expect(parsed).toEqual(
+			guildCreate(2, { members: [member], presences: [member] }),
+		);
 	});
 
 	it('rejects a dispatch event the union does not model', ({ expect }) => {

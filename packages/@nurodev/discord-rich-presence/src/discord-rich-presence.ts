@@ -4,7 +4,16 @@ import { GatewayDispatchEvents } from 'discord-api-types/v10';
 
 import { Gateway } from '#/gateway.ts';
 import type { GatewayHealth } from '#/gateway.ts';
-import type { GatewayDispatch, PresenceUpdateData } from '#/schemas/discord.ts';
+import {
+	GuildMemberUpdateDataSchema,
+	PresenceUpdateDataSchema,
+} from '#/schemas/discord.ts';
+import type {
+	GatewayDispatch,
+	GuildCreateData,
+	GuildMemberUpdateData,
+	PresenceUpdateData,
+} from '#/schemas/discord.ts';
 import { DiscordRichPresenceEnvSchema } from '#/schemas/env.ts';
 import type { DiscordRichPresenceEnv } from '#/schemas/env.ts';
 import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.ts';
@@ -26,6 +35,17 @@ const DISABLED_HEALTH = {
 	sessionId: null,
 	status: 'disconnected',
 } as const satisfies GatewayHealth;
+
+function offlinePresenceUpdate(userId: string): PresenceUpdateData {
+	return {
+		activities: [],
+		client_status: {},
+		status: 'offline',
+		user: {
+			id: userId,
+		},
+	};
+}
 
 /**
  * How a {@link DiscordRichPresence} is configured.
@@ -124,8 +144,10 @@ export class DiscordRichPresence<
 	}
 
 	/**
-	 * Runs after an update is stored and pushed to the user's subscribers. Does nothing
-	 * by default. A rejection is not caught, so the runtime logs it.
+	 * Runs after an update is stored and pushed to the user's subscribers. An update is a
+	 * `PRESENCE_UPDATE`, or a presence a guild reports when the gateway connects afresh.
+	 * A tracked member the guild lists without a presence is reported offline. Does
+	 * nothing by default. A rejection is not caught, so the runtime logs it.
 	 *
 	 * @param presence The presence that was pushed
 	 */
@@ -214,16 +236,13 @@ export class DiscordRichPresence<
 	async #onDispatch(payload: GatewayDispatch): Promise<void> {
 		switch (payload.t) {
 			case GatewayDispatchEvents.GuildCreate: {
+				await this.#seedGuild(payload.d);
 				return;
 			}
 			case GatewayDispatchEvents.GuildMemberUpdate: {
-				const userId = payload.d.user.id;
-				if (!this.#sockets.has(userId)) return;
+				if (!this.#sockets.has(payload.d.user.id)) return;
 
-				this.ctx.storage.kv.put(
-					`${PROFILE_KEY_PREFIX}${userId}`,
-					transformGuildMemberUpdate(payload.d),
-				);
+				this.#storeProfile(payload.d);
 				return;
 			}
 			case GatewayDispatchEvents.PresenceUpdate: {
@@ -232,13 +251,63 @@ export class DiscordRichPresence<
 		}
 	}
 
+	async #seedGuild({ members, presences }: GuildCreateData): Promise<void> {
+		const updates = new Array<{ data: PresenceUpdateData; socket: PresenceSocket }>();
+		for (const [userId, socket] of this.#sockets) {
+			const member = members.find((entry) => entry.user.id === userId);
+			const presence = presences.find((entry) => entry.user.id === userId);
+
+			if (member !== undefined) {
+				const profile = GuildMemberUpdateDataSchema.safeParse(member);
+				if (profile.success) this.#storeProfile(profile.data);
+			}
+
+			// Discord lists a presence for every member who is not offline. A large guild
+			// also omits its offline members, so a user in neither list keeps their stored
+			// presence.
+			if (presence === undefined) {
+				if (member !== undefined) {
+					updates.push({ data: offlinePresenceUpdate(userId), socket });
+				}
+				continue;
+			}
+
+			const parsed = PresenceUpdateDataSchema.safeParse(presence);
+			if (parsed.success) updates.push({ data: parsed.data, socket });
+		}
+
+		const claimed = updates.map(({ data, socket }) => ({
+			data,
+			isLatest: this.#beginUpdate(data.user.id),
+			socket,
+		}));
+		await Promise.all(
+			claimed.map(async ({ data, isLatest, socket }) =>
+				this.#applyPresence(socket, data, isLatest),
+			),
+		);
+	}
+
+	#storeProfile(data: GuildMemberUpdateData): void {
+		this.ctx.storage.kv.put(
+			`${PROFILE_KEY_PREFIX}${data.user.id}`,
+			transformGuildMemberUpdate(data),
+		);
+	}
+
 	async #updatePresence(data: PresenceUpdateData): Promise<void> {
-		const userId = data.user.id;
-		const socket = this.#sockets.get(userId);
+		const socket = this.#sockets.get(data.user.id);
 		if (socket === undefined) return;
 
-		const isLatest = this.#beginUpdate(userId);
+		await this.#applyPresence(socket, data, this.#beginUpdate(data.user.id));
+	}
 
+	async #applyPresence(
+		socket: PresenceSocket,
+		data: PresenceUpdateData,
+		isLatest: () => boolean,
+	): Promise<void> {
+		const userId = data.user.id;
 		const profile = PresenceUserSchema.safeParse(
 			this.ctx.storage.kv.get(`${PROFILE_KEY_PREFIX}${userId}`),
 		).data;

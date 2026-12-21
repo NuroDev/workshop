@@ -54,15 +54,37 @@ export function presenceUpdate(
 	};
 }
 
+interface GuildCreateOptions {
+	members?: Array<unknown>;
+	presences?: Array<unknown>;
+}
+
 /**
- * A `GUILD_CREATE` dispatch.
+ * A `GUILD_CREATE` dispatch of an available guild, with the given members and presences.
  */
-export function guildCreate(sequence: number): object {
+export function guildCreate(
+	sequence: number,
+	{ members = [], presences = [] }: GuildCreateOptions = {},
+): object {
 	return {
-		d: { id: '10' },
+		d: { id: '10', members, presences },
 		op: GatewayOpcodes.Dispatch,
 		s: sequence,
 		t: GatewayDispatchEvents.GuildCreate,
+	};
+}
+
+/**
+ * A guild member for `userId`, whose user has an avatar and a global name.
+ */
+export function memberData(userId: string): object {
+	return {
+		user: {
+			avatar: 'abc',
+			global_name: 'nuro',
+			id: userId,
+			username: 'nuro',
+		},
 	};
 }
 
@@ -72,14 +94,7 @@ export function guildCreate(sequence: number): object {
  */
 export function memberUpdate(userId: string, sequence: number): object {
 	return {
-		d: {
-			user: {
-				avatar: 'abc',
-				global_name: 'nuro',
-				id: userId,
-				username: 'nuro',
-			},
-		},
+		d: memberData(userId),
 		op: GatewayOpcodes.Dispatch,
 		s: sequence,
 		t: GatewayDispatchEvents.GuildMemberUpdate,

@@ -14,7 +14,8 @@ const APPLICATION_ID_MAP = {
 } as const satisfies Record<string, string>;
 
 /**
- * Normalise a Discord `PRESENCE_UPDATE` payload into the package's presence shape.
+ * Normalise a Discord presence, from `PRESENCE_UPDATE` or a guild's `GUILD_CREATE`, into
+ * the package's presence shape.
  */
 export async function transformPresenceUpdate(
 	data: PresenceUpdateData,
@@ -162,8 +163,8 @@ async function transformSpotifyActivity(
 }
 
 /**
- * Project a Discord `GUILD_MEMBER_UPDATE` payload onto the cached user shape used to
- * enrich subsequent presence updates.
+ * Project a Discord guild member, from `GUILD_MEMBER_UPDATE` or a guild's `GUILD_CREATE`,
+ * onto the cached user shape used to enrich subsequent presence updates.
  */
 export function transformGuildMemberUpdate(data: GuildMemberUpdateData): PresenceUser {
 	const { avatar } = data.user;
