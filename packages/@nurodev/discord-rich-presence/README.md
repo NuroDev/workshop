@@ -67,7 +67,7 @@ const result = await getPresence({ url: '/presence', userId: '123456789012345678
 if (result.isOk()) render(result.value);
 ```
 
-`getPresence` reads the presence once, or `null` when there is none yet, then closes the connection. Its `Result`, from `better-result`, is an error when no answer comes within 5 seconds.
+`getPresence` reads the presence once, or `null` when there is none yet, then closes the connection. Its `Result`, from `better-result`, is an error as soon as the connection fails, or when no answer comes within 5 seconds.
 
 ## Your own Worker
 
