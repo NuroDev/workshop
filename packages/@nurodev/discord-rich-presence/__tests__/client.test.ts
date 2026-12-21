@@ -11,22 +11,18 @@ import type {
 } from '#/client.ts';
 import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
 import type { Presence } from '#/schemas/presence.ts';
-import { StubWebSocket, subscribe } from '#/tests/mocks/client.ts';
-import { Waiter } from '#/tests/mocks/gateway.ts';
-import { connect, expectedPresence, presenceUpdate } from '#/tests/mocks/presence.ts';
-
-// `DISCORD_USER_IDS` in the test configuration lists `1` and `2`.
-const TRACKED_ID = '1';
+import { TRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
+import { expectedPresence } from '#/tests/fixtures/presence.ts';
+import { createStub } from '#/tests/helpers/durable-object.ts';
+import { Waiter } from '#/tests/helpers/waiter.ts';
+import { PRESENCE_URL, StubWebSocket, subscribe } from '#/tests/mocks/client.ts';
+import { connect } from '#/tests/mocks/presence.ts';
 
 const ResultFrameSchema = z.object({
 	type: z.literal('result'),
 });
 
-type Stub = DurableObjectStub<DiscordRichPresence>;
-
 type WebSocketClass = new (url: string) => StubWebSocket;
-
-const PRESENCE_URL = 'https://presence.test/presence';
 
 /**
  * Subscribes with `webSocket` as the global `WebSocket`, and closes the subscription when
@@ -146,11 +142,11 @@ function isResult(data: unknown): boolean {
 async function setUp(): Promise<
 	Awaited<ReturnType<typeof connect>> & {
 		gate: ResultGate;
-		stub: Stub;
+		stub: DurableObjectStub<DiscordRichPresence>;
 		webSocket: WebSocketClass;
 	}
 > {
-	const stub = env.DISCORD_RICH_PRESENCE.getByName(crypto.randomUUID());
+	const stub = createStub(env.DISCORD_RICH_PRESENCE);
 	const gate = new ResultGate();
 	const connected = await connect(stub);
 

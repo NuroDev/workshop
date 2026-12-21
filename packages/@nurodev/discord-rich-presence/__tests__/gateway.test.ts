@@ -7,13 +7,15 @@ import {
 import { env } from 'cloudflare:workers';
 import {
 	GatewayCloseCodes,
-	GatewayDispatchEvents,
 	GatewayIntentBits,
 	GatewayOpcodes,
 } from 'discord-api-types/v10';
 import { http, HttpResponse } from 'msw/http';
-import { afterEach, beforeEach, describe, it, vi } from 'vite-plus/test';
+import { afterEach, describe, it, vi } from 'vite-plus/test';
 
+import { guildCreate, memberUpdate, presenceUpdate } from '#/tests/fixtures/discord.ts';
+import { ONE_HOUR_MS, elapse, fakeDateInEachTest } from '#/tests/helpers/clock.ts';
+import { createStub } from '#/tests/helpers/durable-object.ts';
 import {
 	GATEWAY_URL,
 	HEARTBEAT_INTERVAL_MS,
@@ -28,38 +30,30 @@ import { TEST_TOKEN } from '#/tests/worker.ts';
 import type { GatewayHost } from '#/tests/worker.ts';
 
 const CONNECT_TIMEOUT_MS = 30_000;
-const ONE_HOUR_MS = 3_600_000;
 const RESUMABLE_CLOSE_CODE = 4_000;
 
 const GATEWAY_SOCKET_URL = `${GATEWAY_URL}?v=10&encoding=json`;
 const RESUME_SOCKET_URL = `${RESUME_URL}?v=10&encoding=json`;
 
-type Stub = DurableObjectStub<GatewayHost>;
+// The frame Discord sends to ask for a heartbeat at once.
+const HEARTBEAT_REQUEST = {
+	d: null,
+	op: GatewayOpcodes.Heartbeat,
+	s: null,
+	t: null,
+};
 
 interface Connected {
 	first: MockConnection;
 	gateway: MockGateway;
-	stub: Stub;
-}
-
-function createHost(): Stub {
-	return env.GATEWAY_HOST.getByName(crypto.randomUUID());
-}
-
-/**
- * Moves the clock forward and runs the host's alarm, as the runtime would once the time
- * passed.
- */
-async function elapse(stub: Stub, ms: number): Promise<void> {
-	vi.advanceTimersByTime(ms);
-	await runDurableObjectAlarm(stub);
+	stub: DurableObjectStub<GatewayHost>;
 }
 
 /**
  * Starts a host on a mock gateway, and resolves once its first connection is `READY`.
  */
 async function connect(options?: MockGatewayOptions): Promise<Connected> {
-	const stub = createHost();
+	const stub = createStub(env.GATEWAY_HOST);
 	const gateway = new MockGateway(stub, options);
 	await stub.start();
 	const first = await gateway.connection(0);
@@ -77,28 +71,9 @@ async function connect(options?: MockGatewayOptions): Promise<Connected> {
 	};
 }
 
-function presenceUpdate(sequence: number): object {
-	return {
-		d: {
-			activities: [],
-			client_status: { desktop: 'online' },
-			status: 'online',
-			user: { id: '1' },
-		},
-		op: GatewayOpcodes.Dispatch,
-		s: sequence,
-		t: GatewayDispatchEvents.PresenceUpdate,
-	};
-}
-
-beforeEach(() => {
-	vi.useFakeTimers({
-		toFake: ['Date'],
-	});
-});
+fakeDateInEachTest();
 
 afterEach(async () => {
-	vi.useRealTimers();
 	await reset();
 });
 
@@ -122,7 +97,7 @@ describe('Gateway', () => {
 		expect,
 	}) => {
 		const { first, gateway, stub } = await connect();
-		await first.send(presenceUpdate(2));
+		await first.send(presenceUpdate('1', 2));
 		await elapse(stub, HEARTBEAT_INTERVAL_MS);
 		await first.received(GatewayOpcodes.Heartbeat);
 
@@ -165,7 +140,7 @@ describe('Gateway connecting', () => {
 	it('treats a gateway URL the WebSocket constructor rejects as a failed connect', async ({
 		expect,
 	}) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub);
 		server.use(
 			http.get(
@@ -186,7 +161,7 @@ describe('Gateway connecting', () => {
 	});
 
 	it('opens one connection however often it is started', async ({ expect }) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub);
 
 		await Promise.all([stub.start(), stub.start(), stub.start()]);
@@ -211,7 +186,7 @@ describe('Gateway heartbeating', () => {
 	});
 
 	it('sends a `null` sequence before any frame carried one', async ({ expect }) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { ready: false });
 		await stub.start();
 		const first = await gateway.connection(0);
@@ -251,12 +226,7 @@ describe('Gateway heartbeating', () => {
 	it('answers a heartbeat request at once', async ({ expect }) => {
 		const { first } = await connect();
 
-		await first.send({
-			d: null,
-			op: GatewayOpcodes.Heartbeat,
-			s: null,
-			t: null,
-		});
+		await first.send(HEARTBEAT_REQUEST);
 
 		const [heartbeat] = await first.received(GatewayOpcodes.Heartbeat);
 		expect(heartbeat?.d).toBe(1);
@@ -268,33 +238,14 @@ describe('Gateway frames', () => {
 		expect,
 	}) => {
 		const { first, stub } = await connect();
-		const guildCreate = {
-			d: { id: '2' },
-			op: GatewayOpcodes.Dispatch,
-			s: 3,
-			t: GatewayDispatchEvents.GuildCreate,
-		};
-		const guildMemberUpdate = {
-			d: {
-				user: {
-					avatar: null,
-					global_name: null,
-					id: '1',
-					username: 'nuro',
-				},
-			},
-			op: GatewayOpcodes.Dispatch,
-			s: 4,
-			t: GatewayDispatchEvents.GuildMemberUpdate,
-		};
 
-		await first.send(presenceUpdate(2));
-		await first.send(guildCreate);
-		await first.send(guildMemberUpdate);
+		await first.send(presenceUpdate('1', 2));
+		await first.send(guildCreate(3));
+		await first.send(memberUpdate('1', 4));
 
 		await expect
 			.poll(async () => stub.dispatches())
-			.toEqual([presenceUpdate(2), guildCreate, guildMemberUpdate]);
+			.toEqual([presenceUpdate('1', 2), guildCreate(3), memberUpdate('1', 4)]);
 	});
 
 	it('tracks the sequence of frames it does not model, and ignores malformed ones', async ({
@@ -319,20 +270,15 @@ describe('Gateway frames', () => {
 	});
 
 	it('ignores frames before `HELLO`', async ({ expect }) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		const first = await gateway.connection(0);
 
-		await first.send(presenceUpdate(5));
+		await first.send(presenceUpdate('1', 5));
 		await first.send(HELLO);
 		await first.received(GatewayOpcodes.Identify);
-		await first.send({
-			d: null,
-			op: GatewayOpcodes.Heartbeat,
-			s: null,
-			t: null,
-		});
+		await first.send(HEARTBEAT_REQUEST);
 
 		const [heartbeat] = await first.received(GatewayOpcodes.Heartbeat);
 		expect(heartbeat?.d).toBe(1);
@@ -344,12 +290,7 @@ describe('Gateway frames', () => {
 		const { first } = await connect();
 
 		await first.send(HELLO);
-		await first.send({
-			d: null,
-			op: GatewayOpcodes.Heartbeat,
-			s: null,
-			t: null,
-		});
+		await first.send(HEARTBEAT_REQUEST);
 		await first.received(GatewayOpcodes.Heartbeat);
 
 		expect(
@@ -364,7 +305,7 @@ describe('Gateway reconnect requests', () => {
 	}) => {
 		const { first, gateway, stub } = await connect();
 
-		await first.send(presenceUpdate(5));
+		await first.send(presenceUpdate('1', 5));
 		await first.send({
 			d: null,
 			op: GatewayOpcodes.Reconnect,
@@ -479,7 +420,7 @@ describe('Gateway backoff', () => {
 	it('doubles from a second up to a minute, landing in the upper half', async ({
 		expect,
 	}) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 
@@ -496,7 +437,7 @@ describe('Gateway backoff', () => {
 	});
 
 	it('starts over once a connection is `READY`', async ({ expect }) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		await (await gateway.connection(0)).close(GatewayCloseCodes.UnknownError);
@@ -516,7 +457,7 @@ describe('Gateway backoff', () => {
 	});
 
 	it('starts over once a connection is `RESUMED`', async ({ expect }) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		const first = await gateway.connection(0);
@@ -544,7 +485,7 @@ describe('Gateway stale session', () => {
 	it('drops a session that fails to resume three times running, and identifies afresh', async ({
 		expect,
 	}) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		const first = await gateway.connection(0);
@@ -575,7 +516,7 @@ describe('Gateway stale session', () => {
 
 describe('Gateway connect watchdog', () => {
 	it('fails a connect that gets no `HELLO` within 30 seconds', async ({ expect }) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		const first = await gateway.connection(0);
@@ -593,7 +534,7 @@ describe('Gateway connect watchdog', () => {
 	it('abandons a connect whose gateway URL lookup outlives the watchdog', async ({
 		expect,
 	}) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub);
 		const lookup = Promise.withResolvers<void>();
 		server.use(
@@ -649,7 +590,7 @@ describe('Gateway eviction', () => {
 	it('is woken by its watchdog alarm and connects after an eviction mid-connect', async ({
 		expect,
 	}) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		await gateway.connection(0);
@@ -700,7 +641,7 @@ describe('Gateway health', () => {
 	it('reports the connection, the session it resumes, and the last close Discord sent', async ({
 		expect,
 	}) => {
-		const stub = createHost();
+		const stub = createStub(env.GATEWAY_HOST);
 		const gateway = new MockGateway(stub, { hello: false });
 		await stub.start();
 		const first = await gateway.connection(0);
@@ -724,7 +665,7 @@ describe('Gateway health', () => {
 				status: 'connected',
 			});
 
-		await first.send(presenceUpdate(2));
+		await first.send(presenceUpdate('1', 2));
 		await first.close(GatewayCloseCodes.UnknownError);
 		await expect
 			.poll(async () => stub.health())

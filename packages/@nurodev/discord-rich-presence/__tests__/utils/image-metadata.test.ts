@@ -150,6 +150,13 @@ function withByte(header: Uint8Array, offset: number, value: number): Uint8Array
 
 const URL_PATTERN = 'https://example.com/*';
 
+// What `getImageMetadata` returns when it cannot read the dimensions.
+const FALLBACK_METADATA = {
+	height: 640,
+	mimeType: 'image/jpeg',
+	width: 640,
+};
+
 describe('getImageMetadata', () => {
 	it('parses PNG dimensions', async ({ expect }) => {
 		server.use(
@@ -247,11 +254,7 @@ describe('getImageMetadata', () => {
 		server.use(http.get(URL_PATTERN, () => HttpResponse.arrayBuffer(header.buffer)));
 
 		const result = await getImageMetadata('https://example.com/image.webp');
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 
 	it('falls back to 640x640 JPEG on unknown format', async ({ expect }) => {
@@ -260,11 +263,7 @@ describe('getImageMetadata', () => {
 		);
 
 		const result = await getImageMetadata('https://example.com/unknown.bin');
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 
 	it('falls back on a WebP chunk it does not read', async ({ expect }) => {
@@ -281,11 +280,7 @@ describe('getImageMetadata', () => {
 		);
 
 		const result = await getImageMetadata('https://example.com/alpha.webp');
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 
 	it('returns the fallback when the header is truncated', async ({ expect }) => {
@@ -298,22 +293,14 @@ describe('getImageMetadata', () => {
 		);
 
 		const result = await getImageMetadata('https://example.com/truncated.png');
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 
 	it('returns the fallback when fetch fails', async ({ expect }) => {
 		server.use(http.get(URL_PATTERN, () => HttpResponse.error()));
 
 		const result = await getImageMetadata('https://example.com/oops');
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 
 	it('returns the fallback when no response arrives within 5 seconds', async ({
@@ -336,11 +323,7 @@ describe('getImageMetadata', () => {
 
 		const result = await getImageMetadata('https://example.com/slow.png');
 		expect(timeout).toHaveBeenCalledWith(5_000);
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 
 	it('returns the fallback when the response is not ok', async ({ expect }) => {
@@ -353,10 +336,6 @@ describe('getImageMetadata', () => {
 		);
 
 		const result = await getImageMetadata('https://example.com/404');
-		expect(result).toEqual({
-			height: 640,
-			mimeType: 'image/jpeg',
-			width: 640,
-		});
+		expect(result).toEqual(FALLBACK_METADATA);
 	});
 });

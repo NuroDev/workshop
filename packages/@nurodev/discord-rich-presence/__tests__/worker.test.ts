@@ -3,13 +3,11 @@ import { env } from 'cloudflare:workers';
 import { afterEach, describe, it } from 'vite-plus/test';
 
 import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
+import { expectedPresence } from '#/tests/fixtures/presence.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
-import { connect, expectedPresence, presenceUpdate } from '#/tests/mocks/presence.ts';
+import { connect } from '#/tests/mocks/presence.ts';
 import worker from '#/worker.ts';
-
-// `DISCORD_USER_IDS` in the test configuration lists `1` and `2`.
-const TRACKED_ID = '1';
-const UNTRACKED_ID = '9';
 
 /**
  * The instance the Worker forwards every request to. A stub does not outlive `reset()`.

@@ -1,6 +1,7 @@
 import { describe, it } from 'vite-plus/test';
 
 import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.ts';
+import { expectedPresence } from '#/tests/fixtures/presence.ts';
 
 const sampleAsset = {
 	height: 128,
@@ -44,27 +45,7 @@ describe('PresenceUserSchema', () => {
 });
 
 describe('PresenceSchema', () => {
-	const base = {
-		activeOn: {
-			desktop: true,
-			mobile: false,
-			web: false,
-		},
-		activities: [],
-		customStatus: null,
-		spotify: null,
-		status: {
-			code: 'online',
-			message: 'Online',
-		},
-		user: {
-			avatar: null,
-			id: '123',
-			name: null,
-			username: null,
-		},
-		vscode: null,
-	};
+	const base = expectedPresence('123');
 
 	it('accepts minimal valid payload', ({ expect }) => {
 		expect(PresenceSchema.safeParse(base).success).toBe(true);

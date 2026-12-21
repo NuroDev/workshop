@@ -6,89 +6,40 @@ import {
 	runInDurableObject,
 } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import {
-	ActivityType,
-	GatewayCloseCodes,
-	GatewayDispatchEvents,
-	GatewayOpcodes,
-} from 'discord-api-types/v10';
+import { ActivityType, GatewayCloseCodes, GatewayOpcodes } from 'discord-api-types/v10';
 import { http, HttpResponse } from 'msw/http';
-import { afterEach, beforeEach, describe, it, vi } from 'vite-plus/test';
+import { afterEach, describe, it, vi } from 'vite-plus/test';
 
 import { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import {
+	OTHER_TRACKED_ID,
+	TRACKED_ID,
+	UNTRACKED_ID,
+	guildCreate,
+	memberUpdate,
+	presenceUpdate,
+	spotifyActivity,
+} from '#/tests/fixtures/discord.ts';
+import { expectedPresence } from '#/tests/fixtures/presence.ts';
+import { ONE_HOUR_MS, elapse, fakeDateInEachTest } from '#/tests/helpers/clock.ts';
+import { createStub } from '#/tests/helpers/durable-object.ts';
 import { subscribe } from '#/tests/mocks/client.ts';
 import { HEARTBEAT_INTERVAL_MS, SESSION_ID } from '#/tests/mocks/gateway.ts';
-import { connect, expectedPresence, presenceUpdate } from '#/tests/mocks/presence.ts';
+import { connect } from '#/tests/mocks/presence.ts';
 import { server } from '#/tests/mocks/server.ts';
 
-const ONE_HOUR_MS = 3_600_000;
-
-// `DISCORD_USER_IDS` in the test configuration lists `1` and `2`.
-const TRACKED_ID = '1';
-const OTHER_TRACKED_ID = '2';
-const UNTRACKED_ID = '9';
-
-type Stub = DurableObjectStub<DiscordRichPresence>;
-
-function createStub(): Stub {
-	return env.DISCORD_RICH_PRESENCE.getByName(crypto.randomUUID());
-}
-
-async function request(stub: Stub, path: string, init?: RequestInit): Promise<Response> {
+async function request(
+	stub: DurableObjectStub<DiscordRichPresence>,
+	path: string,
+	init?: RequestInit,
+): Promise<Response> {
 	return stub.fetch(`https://presence.test${path}`, init);
 }
 
-async function countConnections(stub: Stub): Promise<number> {
+async function countConnections(
+	stub: DurableObjectStub<DiscordRichPresence>,
+): Promise<number> {
 	return runInDurableObject(stub, (_, ctx) => ctx.getWebSockets().length);
-}
-
-function guildCreate(sequence: number): object {
-	return {
-		d: { id: '10' },
-		op: GatewayOpcodes.Dispatch,
-		s: sequence,
-		t: GatewayDispatchEvents.GuildCreate,
-	};
-}
-
-function memberUpdate(userId: string, sequence: number): object {
-	return {
-		d: {
-			user: {
-				avatar: 'abc',
-				global_name: 'nuro',
-				id: userId,
-				username: 'nuro',
-			},
-		},
-		op: GatewayOpcodes.Dispatch,
-		s: sequence,
-		t: GatewayDispatchEvents.GuildMemberUpdate,
-	};
-}
-
-function spotifyActivity(trackId: string): object {
-	return {
-		assets: {
-			large_image: `spotify:${trackId}`,
-			large_text: 'Album',
-		},
-		created_at: 1,
-		details: 'Song',
-		flags: 48,
-		id: 'spotify:1',
-		name: 'Spotify',
-		party: {
-			id: 'spotify:1',
-		},
-		state: 'Artist',
-		sync_id: trackId,
-		timestamps: {
-			end: 2_000,
-			start: 1_000,
-		},
-		type: ActivityType.Listening,
-	};
 }
 
 /**
@@ -102,14 +53,9 @@ function getConstructionPanic(ctx: DurableObjectState, variables: object): Panic
 	});
 }
 
-beforeEach(() => {
-	vi.useFakeTimers({
-		toFake: ['Date'],
-	});
-});
+fakeDateInEachTest();
 
 afterEach(async () => {
-	vi.useRealTimers();
 	await reset();
 });
 
@@ -117,7 +63,7 @@ describe('DiscordRichPresence updates', () => {
 	it('pushes an update only to the clients subscribed to its user', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const tracked = await subscribe(stub, TRACKED_ID);
 		const other = await subscribe(stub, OTHER_TRACKED_ID);
@@ -134,7 +80,7 @@ describe('DiscordRichPresence updates', () => {
 	});
 
 	it('lets a client go, and keeps pushing to the rest', async ({ expect }) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const leaving = await subscribe(stub, TRACKED_ID);
 		const staying = await subscribe(stub, TRACKED_ID);
@@ -151,7 +97,7 @@ describe('DiscordRichPresence updates', () => {
 	it('answers `get` with `null` before the first update, then with the stored snapshot', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const early = await subscribe(stub, TRACKED_ID);
 		const earlyPresence = await early.get();
@@ -168,7 +114,7 @@ describe('DiscordRichPresence updates', () => {
 	it('attaches the profile from the last member update to the next presence', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 
@@ -190,7 +136,7 @@ describe('DiscordRichPresence updates', () => {
 	});
 
 	it('hands each pushed presence to `onPresenceUpdate`', async ({ expect }) => {
-		const stub = env.HOOKED_PRESENCE.getByName(crypto.randomUUID());
+		const stub = createStub(env.HOOKED_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 
@@ -204,7 +150,7 @@ describe('DiscordRichPresence updates', () => {
 	it('discards an update that a newer one overtook while it awaited its artwork', async ({
 		expect,
 	}) => {
-		const stub = env.HOOKED_PRESENCE.getByName(crypto.randomUUID());
+		const stub = createStub(env.HOOKED_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 		const artwork = Promise.withResolvers<void>();
@@ -307,7 +253,7 @@ describe('DiscordRichPresence activities', () => {
 			],
 		},
 	])('stores and pushes an update with $name', async ({ sent, stored }, { expect }) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 
@@ -328,7 +274,7 @@ describe('DiscordRichPresence activities', () => {
 	it('skips an activity of no known shape, and keeps the rest of the update', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 		server.use(http.get('https://i.scdn.co/image/*', () => HttpResponse.error()));
@@ -376,7 +322,7 @@ describe('DiscordRichPresence allowlist', () => {
 	it('drops the dispatches of an untracked user before any write or request', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 		const requested: Array<string> = [];
@@ -412,7 +358,7 @@ describe('DiscordRichPresence allowlist', () => {
 	it('treats an untracked user as unknown over HTTP and WebSockets', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		await connect(stub);
 
 		const read = await request(stub, `/presence/${UNTRACKED_ID}`);
@@ -434,7 +380,7 @@ describe('DiscordRichPresence over HTTP', () => {
 	it('returns `null`, then the stored snapshot, as JSON at any route ending in the user ID', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 
@@ -454,7 +400,7 @@ describe('DiscordRichPresence over HTTP', () => {
 	});
 
 	it('is 405 for a tracked user with a method other than `GET`', async ({ expect }) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		await connect(stub);
 
 		const response = await request(stub, `/presence/${TRACKED_ID}`, {
@@ -470,7 +416,7 @@ describe('DiscordRichPresence getPresence', () => {
 	it('reads a stored presence or profile that is no longer valid as absent', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 		await first.send(memberUpdate(TRACKED_ID, 2));
@@ -504,7 +450,7 @@ describe('DiscordRichPresence configuration', () => {
 	it('reads its token and users from `DISCORD_BOT_TOKEN` and `DISCORD_USER_IDS`', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 
 		const [identify] = await first.received(GatewayOpcodes.Identify);
@@ -518,7 +464,7 @@ describe('DiscordRichPresence configuration', () => {
 	});
 
 	it('takes its options from an overriding `configure`', async ({ expect }) => {
-		const stub = env.RENAMED_TOKEN_PRESENCE.getByName(crypto.randomUUID());
+		const stub = createStub(env.RENAMED_TOKEN_PRESENCE);
 		const { first } = await connect(stub);
 
 		const [identify] = await first.received(GatewayOpcodes.Identify);
@@ -568,7 +514,7 @@ describe('DiscordRichPresence configuration', () => {
 	])(
 		'fails to construct with $name, naming $variable',
 		async ({ variable, variables }, { expect }) => {
-			const stub = createStub();
+			const stub = createStub(env.DISCORD_RICH_PRESENCE);
 			await connect(stub);
 
 			const panic = await runInDurableObject(stub, (_, ctx) =>
@@ -581,7 +527,7 @@ describe('DiscordRichPresence configuration', () => {
 	it('serves stored snapshots without a gateway session once the gateway is off', async ({
 		expect,
 	}) => {
-		const stub = env.SWITCHABLE_PRESENCE.getByName(crypto.randomUUID());
+		const stub = createStub(env.SWITCHABLE_PRESENCE);
 		const { first, gateway } = await connect(stub);
 		const client = await subscribe(stub, TRACKED_ID);
 
@@ -590,8 +536,7 @@ describe('DiscordRichPresence configuration', () => {
 
 		// The first heartbeat may be due within durability's in-memory timer window, which
 		// blocks an eviction, so it fires first.
-		vi.advanceTimersByTime(HEARTBEAT_INTERVAL_MS);
-		await runDurableObjectAlarm(stub);
+		await elapse(stub, HEARTBEAT_INTERVAL_MS);
 		await first.received(GatewayOpcodes.Heartbeat);
 		await first.close(GatewayCloseCodes.AuthenticationFailed);
 		await expect
@@ -631,7 +576,7 @@ describe('DiscordRichPresence health', () => {
 	it('reports the gateway connection, with the last close Discord sent', async ({
 		expect,
 	}) => {
-		const stub = createStub();
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
 		const { first } = await connect(stub);
 		await expect
 			.poll(async () => stub.getHealth())
