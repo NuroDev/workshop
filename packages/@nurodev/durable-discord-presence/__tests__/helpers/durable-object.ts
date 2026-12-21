@@ -1,4 +1,4 @@
-import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 
 /**
  * A stub of a new object in `namespace`, under a name no other test uses.
@@ -13,7 +13,7 @@ export function createStub<T extends Rpc.DurableObjectBranded | undefined>(
  * Resolves once a call has reached the object and come back.
  */
 export async function roundTrip(
-	stub: DurableObjectStub<DiscordRichPresence>,
+	stub: DurableObjectStub<DurableDiscordPresence>,
 ): Promise<void> {
 	await stub.getHealth();
 }

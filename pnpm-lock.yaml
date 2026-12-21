@@ -108,7 +108,7 @@ importers:
         specifier: catalog:tools
         version: 1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.11(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2))(yaml@2.9.1)
 
-  packages/@nurodev/discord-rich-presence:
+  packages/@nurodev/durable-discord-presence:
     dependencies:
       '@nurodev/workers-utils':
         specifier: 'workspace:'

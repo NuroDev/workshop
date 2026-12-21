@@ -35,8 +35,8 @@ export default defineConfig({
 					},
 					compatibilityDate: '2026-10-01',
 					durableObjects: {
-						DISCORD_RICH_PRESENCE: {
-							className: 'DiscordRichPresence',
+						DURABLE_DISCORD_PRESENCE: {
+							className: 'DurableDiscordPresence',
 							useSQLite: true,
 						},
 						GATEWAY_HOST: {
@@ -97,7 +97,7 @@ export default defineConfig({
 		},
 		include: ['__tests__/**/*.test.ts'],
 		isolate: false,
-		name: '@nurodev/discord-rich-presence',
+		name: '@nurodev/durable-discord-presence',
 		setupFiles: ['__tests__/setup.ts'],
 	},
 });

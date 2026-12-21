@@ -4,7 +4,7 @@ import type { SocketOutboundEvent } from 'durability/socket';
 import type { Presence } from '#/schemas/presence.ts';
 import { NoInputSchema } from '#/schemas/socket.ts';
 
-const CHANNEL_PREFIX = 'discord-rich-presence:presence:';
+const CHANNEL_PREFIX = 'durable-discord-presence:presence:';
 
 export type PresenceSocket = DurabilitySocket<
 	{

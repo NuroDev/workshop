@@ -1,6 +1,6 @@
 import { GatewayOpcodes } from 'discord-api-types/v10';
 
-import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 import { roundTrip } from '#/tests/helpers/durable-object.ts';
 import { MockGateway } from '#/tests/mocks/gateway.ts';
 import type { MockConnection } from '#/tests/mocks/gateway.ts';
@@ -9,7 +9,7 @@ import type { MockConnection } from '#/tests/mocks/gateway.ts';
  * Constructs the object on a mock gateway, and resolves once the gateway has identified,
  * so every frame sent after it reaches the object's dispatch handler.
  */
-export async function connect(stub: DurableObjectStub<DiscordRichPresence>): Promise<{
+export async function connect(stub: DurableObjectStub<DurableDiscordPresence>): Promise<{
 	first: MockConnection;
 	gateway: MockGateway;
 }> {

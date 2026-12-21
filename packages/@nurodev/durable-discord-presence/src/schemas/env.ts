@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const DiscordRichPresenceEnvSchema = z
+export const DurableDiscordPresenceEnvSchema = z
 	.object({
 		/**
 		 * The token of the Discord bot the gateway identifies as.
@@ -33,4 +33,4 @@ export const DiscordRichPresenceEnvSchema = z
 		userIds: DISCORD_USER_IDS,
 	}));
 
-export type DiscordRichPresenceEnv = z.input<typeof DiscordRichPresenceEnvSchema>;
+export type DurableDiscordPresenceEnv = z.input<typeof DurableDiscordPresenceEnvSchema>;

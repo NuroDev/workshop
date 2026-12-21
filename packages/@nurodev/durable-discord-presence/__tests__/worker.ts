@@ -1,13 +1,13 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 
-import { DiscordRichPresence } from '#/discord-rich-presence.ts';
-import type { DiscordRichPresenceOptions } from '#/discord-rich-presence.ts';
+import { DurableDiscordPresence } from '#/durable-discord-presence.ts';
+import type { DurableDiscordPresenceOptions } from '#/durable-discord-presence.ts';
 import { Gateway } from '#/gateway.ts';
 import type { GatewayHealth } from '#/gateway.ts';
 import type { GatewayDispatch } from '#/schemas/discord.ts';
 import type { Presence } from '#/schemas/presence.ts';
 
-export { DiscordRichPresence } from '#/discord-rich-presence.ts';
+export { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 
 export const TEST_TOKEN = 'test-token';
 
@@ -19,7 +19,7 @@ const GATEWAY_OFF_KEY = 'test:gateway-off';
  * Configured from its variables by the default `configure`, with
  * `DISCORD_GATEWAY_ENABLED` set to `'false'` for this object only.
  */
-export class GatewayOffPresence extends DiscordRichPresence {
+export class GatewayOffPresence extends DurableDiscordPresence {
 	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
 		super(ctx, { ...env, DISCORD_GATEWAY_ENABLED: 'false' });
 	}
@@ -28,7 +28,7 @@ export class GatewayOffPresence extends DiscordRichPresence {
 /**
  * Hands every presence it pushes to the hook, which records it.
  */
-export class HookedPresence extends DiscordRichPresence<Cloudflare.Env> {
+export class HookedPresence extends DurableDiscordPresence<Cloudflare.Env> {
 	readonly #updates: Array<Presence> = [];
 
 	updates(): Array<Presence> {
@@ -43,7 +43,7 @@ export class HookedPresence extends DiscordRichPresence<Cloudflare.Env> {
 /**
  * Hands every presence it pushes to the hook, which records it, and rejects the first.
  */
-export class RejectingPresence extends DiscordRichPresence<Cloudflare.Env> {
+export class RejectingPresence extends DurableDiscordPresence<Cloudflare.Env> {
 	readonly #updates: Array<Presence> = [];
 
 	updates(): Array<Presence> {
@@ -61,8 +61,8 @@ export class RejectingPresence extends DiscordRichPresence<Cloudflare.Env> {
 /**
  * Reads its token and its one user from differently named variables.
  */
-export class RenamedTokenPresence extends DiscordRichPresence<Cloudflare.Env> {
-	protected override configure(): DiscordRichPresenceOptions {
+export class RenamedTokenPresence extends DurableDiscordPresence<Cloudflare.Env> {
+	protected override configure(): DurableDiscordPresenceOptions {
 		return {
 			token: this.env.PRESENCE_BOT_TOKEN,
 			userIds: [this.env.PRESENCE_USER_ID],
@@ -75,12 +75,12 @@ export class RenamedTokenPresence extends DiscordRichPresence<Cloudflare.Env> {
  * after {@link SwitchablePresence.turnGatewayOff}, as a deploy that changes the
  * configuration would.
  */
-export class SwitchablePresence extends DiscordRichPresence<Cloudflare.Env> {
+export class SwitchablePresence extends DurableDiscordPresence<Cloudflare.Env> {
 	turnGatewayOff(): void {
 		this.ctx.storage.kv.put(GATEWAY_OFF_KEY, true);
 	}
 
-	protected override configure(): DiscordRichPresenceOptions {
+	protected override configure(): DurableDiscordPresenceOptions {
 		return {
 			...super.configure(),
 			gatewayEnabled: this.ctx.storage.kv.get(GATEWAY_OFF_KEY) === undefined,
@@ -134,7 +134,7 @@ export class GatewayHost extends DurableObject {
  */
 export default class extends WorkerEntrypoint {
 	async fetch(): Promise<Response> {
-		return new Response('@nurodev/discord-rich-presence', {
+		return new Response('@nurodev/durable-discord-presence', {
 			status: 200,
 		});
 	}

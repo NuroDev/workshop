@@ -10,7 +10,7 @@ import type {
 	PresenceSubscription,
 	PresenceSubscriptionOptions,
 } from '#/client.ts';
-import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 import type { Presence } from '#/schemas/presence.ts';
 import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
@@ -181,11 +181,11 @@ function isResult(data: unknown): boolean {
 async function setUp(): Promise<
 	Awaited<ReturnType<typeof connect>> & {
 		gate: ResultGate;
-		stub: DurableObjectStub<DiscordRichPresence>;
+		stub: DurableObjectStub<DurableDiscordPresence>;
 		webSocket: WebSocketClass;
 	}
 > {
-	const stub = createStub(env.DISCORD_RICH_PRESENCE);
+	const stub = createStub(env.DURABLE_DISCORD_PRESENCE);
 	const gate = new ResultGate();
 	const connected = await connect(stub);
 

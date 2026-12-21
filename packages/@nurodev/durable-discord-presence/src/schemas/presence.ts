@@ -78,6 +78,6 @@ export const PresenceSchema = z.object({
 });
 
 /**
- * A Discord user's rich presence, in the shape this package sends to its clients.
+ * A Discord user's presence, in the shape this package sends to its clients.
  */
 export type Presence = z.infer<typeof PresenceSchema>;
