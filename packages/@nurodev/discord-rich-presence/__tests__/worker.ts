@@ -110,6 +110,10 @@ export class GatewayHost extends DurableObject {
 		return this.#gateway.health;
 	}
 
+	async reconnect(): Promise<void> {
+		await this.#gateway.reconnect();
+	}
+
 	async start(): Promise<void> {
 		await this.#gateway.start();
 	}
