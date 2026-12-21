@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ActivitySchema, CustomStatusEmojiSchema } from '#/schemas/discord.ts';
+import { ActivitySchema } from '#/schemas/discord.ts';
 import { ReadableStatusEnum, StatusSchema } from '#/schemas/utils.ts';
 
 const AssetSchema = z.object({
@@ -10,8 +10,11 @@ const AssetSchema = z.object({
 	width: z.number().int().positive(),
 });
 
-const CustomStatusSchema = CustomStatusEmojiSchema.extend({
+const CustomStatusSchema = z.object({
+	animated: z.boolean(),
 	asset: AssetSchema,
+	id: z.string(),
+	name: z.string(),
 });
 
 const SpotifySchema = z.object({
