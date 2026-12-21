@@ -5,6 +5,7 @@ import { ws } from 'msw/ws';
 import type { WebSocketHandlerConnection } from 'msw/ws';
 import { z } from 'zod';
 
+import { Waiter } from '#/tests/helpers/waiter.ts';
 import { server } from '#/tests/mocks/server.ts';
 
 /**
@@ -53,9 +54,6 @@ const ResumeDataSchema = z.object({
 
 type Client = WebSocketHandlerConnection['client'];
 
-// Any Durable Object of the test worker that owns a gateway.
-type Stub = DurableObjectStub<Rpc.DurableObjectBranded>;
-
 /**
  * How the mock gateway answers the gateway, by default as Discord does.
  */
@@ -91,34 +89,6 @@ function patchCoverageWindow(): void {
 }
 
 /**
- * Resolves once `read` returns something other than null, re-checking on each `notify()`.
- */
-export class Waiter {
-	readonly #checks = new Set<() => void>();
-
-	notify(): void {
-		for (const check of this.#checks) {
-			check();
-		}
-	}
-
-	async until<T>(read: () => T | null): Promise<T> {
-		return new Promise((resolve) => {
-			const check = (): void => {
-				const value = read();
-				if (value === null) return;
-
-				this.#checks.delete(check);
-				resolve(value);
-			};
-
-			this.#checks.add(check);
-			check();
-		});
-	}
-}
-
-/**
  * One WebSocket connection the gateway opened to the mock gateway.
  */
 export class MockConnection {
@@ -136,10 +106,10 @@ export class MockConnection {
 	readonly url: URL;
 
 	readonly #client: Client;
-	readonly #stub: Stub;
+	readonly #stub: DurableObjectStub;
 	readonly #waiter = new Waiter();
 
-	constructor(client: Client, stub: Stub) {
+	constructor(client: Client, stub: DurableObjectStub) {
 		this.#client = client;
 		this.#stub = stub;
 		this.url = client.url;
@@ -217,10 +187,10 @@ export class MockGateway {
 	readonly connections: Array<MockConnection> = [];
 
 	readonly #options: Required<MockGatewayOptions>;
-	readonly #stub: Stub;
+	readonly #stub: DurableObjectStub;
 	readonly #waiter = new Waiter();
 
-	constructor(stub: Stub, options: MockGatewayOptions = {}) {
+	constructor(stub: DurableObjectStub, options: MockGatewayOptions = {}) {
 		this.#stub = stub;
 		this.#options = {
 			acknowledge: options.acknowledge ?? true,

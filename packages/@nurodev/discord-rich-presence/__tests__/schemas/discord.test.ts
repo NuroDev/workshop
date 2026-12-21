@@ -14,16 +14,15 @@ import {
 	readGatewayEnvelope,
 } from '#/schemas/discord.ts';
 import type { PresenceUpdateData } from '#/schemas/discord.ts';
+import {
+	presenceUpdate,
+	presenceUpdateData,
+	spotifyActivity,
+} from '#/tests/fixtures/discord.ts';
 
 function parseActivities(activities: Array<object>): PresenceUpdateData['activities'] {
-	return PresenceUpdateDataSchema.parse({
-		activities,
-		client_status: {},
-		status: 'online',
-		user: {
-			id: '1',
-		},
-	}).activities;
+	return PresenceUpdateDataSchema.parse(presenceUpdateData('1', { activities }))
+		.activities;
 }
 
 describe('CustomStatusEmojiSchema', () => {
@@ -67,79 +66,25 @@ describe('CustomStatusEmojiSchema', () => {
 describe('ActivitySchema.Spotify', () => {
 	it('requires `spotify:` prefix on large_image', ({ expect }) => {
 		const result = ActivitySchema.Spotify.safeParse({
+			...spotifyActivity('track'),
 			assets: {
 				large_image: 'not-spotify-prefix',
 				large_text: 'Album',
 			},
-			created_at: 0,
-			details: 'Song',
-			flags: 48,
-			id: 'spotify:1',
-			name: 'Spotify',
-			party: {
-				id: 'spotify:party123',
-			},
-			state: 'Artist',
-			sync_id: 'sync',
-			timestamps: {
-				end: 1,
-				start: 0,
-			},
-			type: 2,
 		});
 
 		expect(result.success).toBe(false);
 	});
 
 	it('accepts a valid Spotify activity', ({ expect }) => {
-		const result = ActivitySchema.Spotify.safeParse({
-			assets: {
-				large_image: 'spotify:abcdef',
-				large_text: 'Album',
-			},
-			created_at: 0,
-			details: 'Song',
-			flags: 48,
-			id: 'spotify:1',
-			name: 'Spotify',
-			party: {
-				id: 'spotify:party123',
-			},
-			state: 'Artist',
-			sync_id: 'sync',
-			timestamps: {
-				end: 1,
-				start: 0,
-			},
-			type: 2,
-		});
+		const result = ActivitySchema.Spotify.safeParse(spotifyActivity('track'));
 
 		expect(result.success).toBe(true);
 	});
 });
 
 describe('PresenceUpdateDataSchema', () => {
-	const spotify = {
-		assets: {
-			large_image: 'spotify:abcdef',
-			large_text: 'Album',
-		},
-		created_at: 0,
-		details: 'Song',
-		flags: 48,
-		id: 'spotify:1',
-		name: 'Spotify',
-		party: {
-			id: 'spotify:party123',
-		},
-		state: 'Artist',
-		sync_id: 'sync',
-		timestamps: {
-			end: 1,
-			start: 0,
-		},
-		type: ActivityType.Listening,
-	};
+	const spotify = spotifyActivity('track');
 
 	it('keeps a Spotify activity in its Spotify shape', ({ expect }) => {
 		expect(parseActivities([spotify])).toEqual([spotify]);
@@ -200,21 +145,7 @@ describe('PresenceUpdateDataSchema', () => {
 
 describe('DispatchPresenceUpdateSchema', () => {
 	it('accepts a minimal presence update', ({ expect }) => {
-		const payload = {
-			d: {
-				activities: [],
-				client_status: {
-					desktop: 'online',
-				},
-				status: 'online',
-				user: {
-					id: '123',
-				},
-			},
-			op: GatewayOpcodes.Dispatch,
-			s: 1,
-			t: GatewayDispatchEvents.PresenceUpdate,
-		};
+		const payload = presenceUpdate('123', 1);
 
 		expect(DispatchPresenceUpdateSchema.safeParse(payload).success).toBe(true);
 	});

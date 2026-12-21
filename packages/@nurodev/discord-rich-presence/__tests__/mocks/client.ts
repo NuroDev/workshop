@@ -4,7 +4,12 @@ import { onTestFinished } from 'vite-plus/test';
 
 import type { Presence } from '#/schemas/presence.ts';
 import type { PresenceSocket } from '#/socket.ts';
-import { Waiter } from '#/tests/mocks/gateway.ts';
+import { Waiter } from '#/tests/helpers/waiter.ts';
+
+/**
+ * Where the presence endpoint is served in tests. The user ID is the last path segment.
+ */
+export const PRESENCE_URL = 'https://presence.test/presence';
 
 /**
  * Whatever serves the upgrade: a Durable Object stub, or a Worker's `fetch`.
@@ -76,7 +81,7 @@ export class PresenceClient {
 
 	constructor(target: UpgradeTarget, userId: string) {
 		const client = new DurabilitySocketClient<PresenceSocket>({
-			url: (id) => `https://presence.test/presence/${id}`,
+			url: (id) => `${PRESENCE_URL}/${id}`,
 			webSocket: class extends StubWebSocket {
 				constructor(url: string) {
 					super(target, url);

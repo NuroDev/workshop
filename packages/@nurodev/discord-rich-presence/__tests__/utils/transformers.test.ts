@@ -8,32 +8,21 @@ import {
 } from '#/schemas/discord.ts';
 import type { GuildMemberUpdateData, PresenceUpdateData } from '#/schemas/discord.ts';
 import { PresenceSchema } from '#/schemas/presence.ts';
+import { presenceUpdateData, spotifyActivity } from '#/tests/fixtures/discord.ts';
 import { server } from '#/tests/mocks/server.ts';
 import {
 	transformGuildMemberUpdate,
 	transformPresenceUpdate,
 } from '#/utils/transformers.ts';
 
-describe('transformPresenceUpdate', () => {
-	const baseData = PresenceUpdateDataSchema.parse({
-		activities: [],
-		client_status: {
-			desktop: 'online',
-		},
-		status: 'online',
-		user: {
-			id: '42',
-		},
-	});
+function createPresenceUpdate(
+	activities: PresenceUpdateData['activities'],
+): PresenceUpdateData {
+	return PresenceUpdateDataSchema.parse(presenceUpdateData('42', { activities }));
+}
 
-	function createPresenceUpdate(
-		activities: PresenceUpdateData['activities'],
-	): PresenceUpdateData {
-		return PresenceUpdateDataSchema.parse({
-			...baseData,
-			activities,
-		});
-	}
+describe('transformPresenceUpdate', () => {
+	const baseData = PresenceUpdateDataSchema.parse(presenceUpdateData('42'));
 
 	it('maps `status` to readable message', async ({ expect }) => {
 		const result = await transformPresenceUpdate(baseData);
@@ -88,27 +77,14 @@ describe('transformPresenceUpdate', () => {
 			),
 		);
 
+		// The artwork and the track have different IDs, so each is read from its own field.
 		const data = createPresenceUpdate([
 			{
+				...spotifyActivity('trackid'),
 				assets: {
 					large_image: 'spotify:abc',
 					large_text: 'Album',
 				},
-				created_at: 0,
-				details: 'Song',
-				flags: 48,
-				id: 'spotify:1',
-				name: 'Spotify',
-				party: {
-					id: 'spotify:party123',
-				},
-				state: 'Artist',
-				sync_id: 'trackid',
-				timestamps: {
-					end: 2_000,
-					start: 1_000,
-				},
-				type: ActivityType.Listening,
 			},
 		]);
 
