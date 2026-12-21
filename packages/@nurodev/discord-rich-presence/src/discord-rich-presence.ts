@@ -198,6 +198,16 @@ export class DiscordRichPresence<
 		return this.#gateway?.health ?? DISABLED_HEALTH;
 	}
 
+	/**
+	 * Connects the gateway now. It skips the wait of a stored retry, such as the hour
+	 * after Discord rejects the token, so a fixed token or intent takes effect at once.
+	 * While connected, it reconnects and resumes the session. Does nothing while a
+	 * connect is in flight, or when the gateway is disabled. It is served over RPC only.
+	 */
+	async reconnect(): Promise<void> {
+		await this.#gateway?.reconnect();
+	}
+
 	async #onDispatch(payload: GatewayDispatch): Promise<void> {
 		switch (payload.t) {
 			case GatewayDispatchEvents.GuildCreate: {

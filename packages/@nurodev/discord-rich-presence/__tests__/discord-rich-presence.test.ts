@@ -642,3 +642,42 @@ describe('DiscordRichPresence health', () => {
 			});
 	});
 });
+
+describe('DiscordRichPresence reconnect', () => {
+	it('connects the gateway at once after Discord rejects the token', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.DISCORD_RICH_PRESENCE);
+		const { first, gateway } = await connect(stub);
+		await first.close(GatewayCloseCodes.AuthenticationFailed);
+		await expect
+			.poll(async () => stub.getHealth())
+			.toMatchObject({ status: 'disconnected' });
+
+		await stub.reconnect();
+
+		const second = await gateway.connection(1);
+		const [identify] = await second.received(GatewayOpcodes.Identify);
+		expect(identify?.d).toMatchObject({ token: env.DISCORD_BOT_TOKEN });
+		await expect
+			.poll(async () => stub.getHealth())
+			.toMatchObject({ connected: true, sessionId: SESSION_ID });
+	});
+
+	it('does nothing once the gateway is off', async ({ expect }) => {
+		const stub = createStub(env.SWITCHABLE_PRESENCE);
+		const { first, gateway } = await connect(stub);
+		// The first heartbeat may be due within durability's in-memory timer window, which
+		// blocks an eviction, so it fires first.
+		await elapse(stub, HEARTBEAT_INTERVAL_MS);
+		await first.received(GatewayOpcodes.Heartbeat);
+		await stub.turnGatewayOff();
+		await evictDurableObject(stub);
+
+		await stub.reconnect();
+
+		const health = await stub.getHealth();
+		expect(health).toMatchObject({ status: 'disconnected' });
+		expect(gateway.connections).toHaveLength(1);
+	});
+});

@@ -143,6 +143,12 @@ interface Reconnect {
 	resume: boolean;
 }
 
+const RECONNECT_NOW = {
+	closeReason: 'Reconnect requested',
+	delay: () => 0,
+	resume: true,
+} as const satisfies Reconnect;
+
 /**
  * A Discord Gateway connection, owned and hosted by a SQLite-backed Durable Object.
  *
@@ -198,6 +204,27 @@ export class Gateway {
 		const { retryAt } = this.#readRecord();
 		if (retryAt !== null && Date.now() < retryAt) return;
 
+		await this.#connect();
+	}
+
+	/**
+	 * Connects now. While a retry is stored, such as the hour after Discord rejects the
+	 * token, it skips the wait. While connected, it closes resumably and resumes the
+	 * session on a new connection. Does nothing while a connect is in flight.
+	 */
+	async reconnect(): Promise<void> {
+		const connection = this.#connection;
+		if (connection.status === 'connecting') return;
+
+		if (connection.status === 'connected') {
+			await this.#reconnect(RECONNECT_NOW);
+			return;
+		}
+
+		this.#writeRecord({
+			...this.#readRecord(),
+			retryAt: null,
+		});
 		await this.#connect();
 	}
 
@@ -333,11 +360,7 @@ export class Gateway {
 				return;
 			}
 			case GatewayOpcodes.Reconnect: {
-				await this.#reconnect({
-					closeReason: 'Reconnect requested',
-					delay: () => 0,
-					resume: true,
-				});
+				await this.#reconnect(RECONNECT_NOW);
 			}
 		}
 	}

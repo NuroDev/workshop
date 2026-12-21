@@ -360,6 +360,96 @@ describe('Gateway reconnect requests', () => {
 	);
 });
 
+describe('Gateway reconnect', () => {
+	it('connects at once after a fatal close, and identifies afresh', async ({
+		expect,
+	}) => {
+		const { first, gateway, stub } = await connect();
+		await first.close(GatewayCloseCodes.DisallowedIntents);
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({ status: 'disconnected' });
+
+		await stub.reconnect();
+
+		const second = await gateway.connection(1);
+		const [identify] = await second.received(GatewayOpcodes.Identify);
+		expect(second.url.href).toBe(GATEWAY_SOCKET_URL);
+		expect(identify?.d).toMatchObject({ token: TEST_TOKEN });
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({
+				lastClose: {
+					at: Date.now(),
+					code: GatewayCloseCodes.DisallowedIntents,
+				},
+				sessionId: SESSION_ID,
+			});
+	});
+
+	it('opens no other connection when the skipped retry comes due', async ({
+		expect,
+	}) => {
+		const { first, gateway, stub } = await connect();
+		await first.close(GatewayCloseCodes.AuthenticationFailed);
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({ status: 'disconnected' });
+		await stub.reconnect();
+		const second = await gateway.connection(1);
+		await second.received(GatewayOpcodes.Identify);
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({ sessionId: SESSION_ID });
+
+		await elapse(stub, FATAL_RETRY_DELAY_MS);
+
+		expect(gateway.connections).toHaveLength(2);
+		expect(second.closeCode).toBeNull();
+	});
+
+	it('closes resumably while connected, and resumes the session', async ({
+		expect,
+	}) => {
+		const { first, gateway, stub } = await connect();
+		await first.send(presenceUpdate('1', 2));
+
+		await stub.reconnect();
+
+		const closeCode = await first.closed();
+		expect(closeCode).toBe(RESUMABLE_CLOSE_CODE);
+
+		const second = await gateway.connection(1);
+		const [resume] = await second.received(GatewayOpcodes.Resume);
+		expect(second.url.href).toBe(RESUME_SOCKET_URL);
+		expect(resume?.d).toEqual({
+			seq: 2,
+			session_id: SESSION_ID,
+			token: TEST_TOKEN,
+		});
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({ connected: true, lastSequence: 3 });
+	});
+
+	it('opens no second connection while a connect is in flight', async ({ expect }) => {
+		const stub = createStub(env.GATEWAY_HOST);
+		const gateway = new MockGateway(stub, { hello: false });
+		await stub.start();
+		const first = await gateway.connection(0);
+
+		await stub.reconnect();
+		await first.send(HELLO);
+
+		await first.received(GatewayOpcodes.Identify);
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({ sessionId: SESSION_ID });
+		expect(gateway.connections).toHaveLength(1);
+		expect(first.closeCode).toBeNull();
+	});
+});
+
 describe('Gateway close codes', () => {
 	it.for([
 		{ code: GatewayCloseCodes.AuthenticationFailed },
@@ -604,6 +694,31 @@ describe('Gateway eviction', () => {
 		await second.send(HELLO);
 		await second.received(GatewayOpcodes.Identify);
 		expect(gateway.connections).toHaveLength(2);
+	});
+
+	it('connects after an eviction during a connect that `reconnect()` started early', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.GATEWAY_HOST);
+		const gateway = new MockGateway(stub, { hello: false });
+		await stub.start();
+		const first = await gateway.connection(0);
+		await first.close(GatewayCloseCodes.AuthenticationFailed);
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({ status: 'disconnected' });
+		await stub.reconnect();
+		await gateway.connection(1);
+
+		await evictDurableObject(stub);
+		vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
+
+		const didAlarmRun = await runDurableObjectAlarm(stub);
+		expect(didAlarmRun).toBe(true);
+		const third = await gateway.connection(2);
+		await third.send(HELLO);
+		await third.received(GatewayOpcodes.Identify);
+		expect(gateway.connections).toHaveLength(3);
 	});
 
 	it('stays down after an eviction until its pending retry is due', async ({

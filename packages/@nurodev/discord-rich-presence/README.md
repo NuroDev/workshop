@@ -146,4 +146,4 @@ The object must be SQLite-backed, and its `alarm` must call `gateway.alarm`. The
 
 - One bot token holds one gateway session. A deployment that shares a token with another, such as a preview, must set `gatewayEnabled: false`. It then serves stored presences without connecting.
 - The package writes no logs. `getHealth()`, over RPC, reports the connection status and the code of the last close from Discord.
-- After close code `4004` (wrong token) or `4014` (missing intent), the gateway waits one hour before it tries again.
+- After close code `4004` (wrong token) or `4014` (missing intent), the gateway waits one hour before it tries again. Once the cause is fixed, `reconnect()`, over RPC, tries again at once.
