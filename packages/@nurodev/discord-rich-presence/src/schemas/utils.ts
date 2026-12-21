@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const UnixTimestampSchema = z.number().int().min(0);
+export const UnixMillisecondsSchema = z.number().int().min(0);
 
 export const StatusSchema = z.enum(['dnd', 'idle', 'offline', 'online']);
 

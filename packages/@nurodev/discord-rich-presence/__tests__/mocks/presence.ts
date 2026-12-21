@@ -1,6 +1,7 @@
 import { GatewayOpcodes } from 'discord-api-types/v10';
 
 import type { DiscordRichPresence } from '#/discord-rich-presence.ts';
+import { roundTrip } from '#/tests/helpers/durable-object.ts';
 import { MockGateway } from '#/tests/mocks/gateway.ts';
 import type { MockConnection } from '#/tests/mocks/gateway.ts';
 
@@ -13,7 +14,7 @@ export async function connect(stub: DurableObjectStub<DiscordRichPresence>): Pro
 	gateway: MockGateway;
 }> {
 	const gateway = new MockGateway(stub);
-	await stub.getHealth();
+	await roundTrip(stub);
 	const first = await gateway.connection(0);
 	await first.received(GatewayOpcodes.Identify);
 

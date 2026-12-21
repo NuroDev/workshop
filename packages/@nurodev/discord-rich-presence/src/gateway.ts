@@ -65,7 +65,7 @@ const FATAL_CLOSE_CODES: ReadonlySet<number> = new Set([
 	GatewayCloseCodes.ShardingRequired,
 ]);
 
-const SESSION_CLOSE_CODES: ReadonlySet<number> = new Set([
+const SESSION_ENDING_CLOSE_CODES: ReadonlySet<number> = new Set([
 	GatewayCloseCodes.InvalidSeq,
 	GatewayCloseCodes.SessionTimedOut,
 ]);
@@ -122,9 +122,9 @@ interface Disconnected {
 }
 
 interface Connecting {
-	readonly deadline: number;
 	readonly socket: WebSocket | null;
 	readonly status: 'connecting';
+	readonly watchdogAt: number;
 }
 
 interface Connected {
@@ -138,6 +138,7 @@ interface Connected {
 type Connection = Disconnected | Connecting | Connected;
 
 interface Reconnect {
+	closeReason?: string;
 	delay: (failures: number) => number;
 	resume: boolean;
 }
@@ -230,14 +231,14 @@ export class Gateway {
 	}
 
 	async #connect(): Promise<void> {
-		const deadline = Date.now() + CONNECT_TIMEOUT_MS;
-		const connecting: Connection = { deadline, socket: null, status: 'connecting' };
-		this.#connection = connecting;
-		await this.#alarms.reconnect(deadline);
+		const watchdogAt = Date.now() + CONNECT_TIMEOUT_MS;
+		const attempt: Connection = { socket: null, status: 'connecting', watchdogAt };
+		this.#connection = attempt;
+		await this.#alarms.reconnect(watchdogAt);
 
 		const { session } = this.#readRecord();
 		const url = new URL(session?.resumeUrl ?? (await getGatewayUrl()));
-		if (this.#connection !== connecting) return;
+		if (this.#connection !== attempt) return;
 
 		url.searchParams.set('v', '10');
 		url.searchParams.set('encoding', 'json');
@@ -252,7 +253,7 @@ export class Gateway {
 		}
 
 		const socket = opened.value;
-		this.#connection = { deadline, socket, status: 'connecting' };
+		this.#connection = { socket, status: 'connecting', watchdogAt };
 		socket.addEventListener('message', (event) => {
 			void this.#onMessage(socket, event.data);
 		});
@@ -324,16 +325,16 @@ export class Gateway {
 				return;
 			}
 			case GatewayOpcodes.InvalidSession: {
-				connection.socket.close(RESUMABLE_CLOSE_CODE, 'Invalid session');
 				await this.#reconnect({
+					closeReason: 'Invalid session',
 					delay: getInvalidSessionDelay,
 					resume: payload.d,
 				});
 				return;
 			}
 			case GatewayOpcodes.Reconnect: {
-				connection.socket.close(RESUMABLE_CLOSE_CODE, 'Reconnect requested');
 				await this.#reconnect({
+					closeReason: 'Reconnect requested',
 					delay: () => 0,
 					resume: true,
 				});
@@ -402,7 +403,7 @@ export class Gateway {
 		const fatal = FATAL_CLOSE_CODES.has(code);
 		await this.#reconnect({
 			delay: fatal ? () => FATAL_RETRY_DELAY_MS : getBackoffDelay,
-			resume: !fatal && !SESSION_CLOSE_CODES.has(code),
+			resume: !fatal && !SESSION_ENDING_CLOSE_CODES.has(code),
 		});
 	}
 
@@ -415,8 +416,8 @@ export class Gateway {
 			return;
 		}
 
-		connection.socket.close(RESUMABLE_CLOSE_CODE, 'Heartbeat not acknowledged');
 		await this.#reconnect({
+			closeReason: 'Heartbeat not acknowledged',
 			delay: () => 0,
 			resume: true,
 		});
@@ -424,13 +425,15 @@ export class Gateway {
 
 	async #onReconnectAlarm({ scheduledTime }: DurableAlarmInfo): Promise<void> {
 		const connection = this.#connection;
-		if (connection.status !== 'connecting' || scheduledTime !== connection.deadline) {
+		const isWatchdog =
+			connection.status === 'connecting' && scheduledTime === connection.watchdogAt;
+		if (!isWatchdog) {
 			await this.start();
 			return;
 		}
 
-		connection.socket?.close(RESUMABLE_CLOSE_CODE, 'No HELLO received');
 		await this.#reconnect({
+			closeReason: 'No HELLO received',
 			delay: getBackoffDelay,
 			resume: true,
 		});
@@ -451,12 +454,12 @@ export class Gateway {
 			} satisfies GatewaySendPayload),
 		);
 		connection.acknowledged = false;
-		this.#checkpoint(connection);
+		this.#saveSequence(connection);
 
 		await this.#alarms.heartbeat(Date.now() + connection.heartbeatIntervalMs);
 	}
 
-	#checkpoint({ sequence }: Connected): void {
+	#saveSequence({ sequence }: Connected): void {
 		const record = this.#readRecord();
 		if (record.session === null || sequence === null) return;
 
@@ -469,9 +472,12 @@ export class Gateway {
 		});
 	}
 
-	async #reconnect({ delay, resume }: Reconnect): Promise<void> {
+	async #reconnect({ closeReason, delay, resume }: Reconnect): Promise<void> {
 		const connection = this.#connection;
-		if (connection.status === 'connected') this.#checkpoint(connection);
+		if (closeReason !== undefined && connection.status !== 'disconnected') {
+			connection.socket?.close(RESUMABLE_CLOSE_CODE, closeReason);
+		}
+		if (connection.status === 'connected') this.#saveSequence(connection);
 		this.#connection = { status: 'disconnected' };
 
 		const record = this.#readRecord();

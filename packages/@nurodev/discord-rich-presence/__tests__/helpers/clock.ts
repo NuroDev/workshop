@@ -1,7 +1,7 @@
 import { runDurableObjectAlarm } from 'cloudflare:test';
 import { afterEach, beforeEach, vi } from 'vite-plus/test';
 
-export const ONE_HOUR_MS = 3_600_000;
+export const FATAL_RETRY_DELAY_MS = 3_600_000;
 
 /**
  * Fakes `Date`, and only `Date`, during each test of the file that calls it. Timers stay

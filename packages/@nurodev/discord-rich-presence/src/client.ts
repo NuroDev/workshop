@@ -90,34 +90,40 @@ export function subscribeToPresence(
 	const connection = connect(options);
 
 	let revision = 0;
-	let owed = false;
+	let snapshotFailed = false;
+
+	function supersede(): () => boolean {
+		revision += 1;
+		const current = revision;
+		return () => revision === current;
+	}
 
 	async function deliverSnapshot(): Promise<void> {
-		revision += 1;
-		owed = false;
-		const requested = revision;
+		const isLatest = supersede();
+		snapshotFailed = false;
 		const [snapshot] = await Promise.allSettled([connection.rpc.get()]);
-		if (revision !== requested) return;
+		if (!isLatest()) return;
 
-		owed = snapshot.status === 'rejected';
+		snapshotFailed = snapshot.status === 'rejected';
 		if (snapshot.status === 'fulfilled') onPresence(snapshot.value);
 	}
 
 	connection.on.presence((presence) => {
-		revision += 1;
+		supersede();
 		onPresence(presence);
 	});
 	connection.on.resync(() => {
 		void deliverSnapshot();
 	});
 	connection.on.status((status) => {
-		if (status === 'connected' && owed) void deliverSnapshot();
+		// durability does not resync after a reconnect that dropped a call.
+		if (status === 'connected' && snapshotFailed) void deliverSnapshot();
 		onStatus?.(status);
 	});
 
 	return {
 		unsubscribe: () => {
-			revision += 1;
+			supersede();
 			connection.close();
 		},
 	};

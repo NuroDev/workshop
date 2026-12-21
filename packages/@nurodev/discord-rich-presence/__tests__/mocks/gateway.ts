@@ -111,11 +111,11 @@ export class MockConnection {
 	 */
 	async send(frame: object | string): Promise<void> {
 		await runInDurableObject(this.#stub, () => {
-			this.reply(frame);
+			this.sendFromHandler(frame);
 		});
 	}
 
-	reply(frame: object | string): void {
+	sendFromHandler(frame: object | string): void {
 		this.#client.send(typeof frame === 'string' ? frame : JSON.stringify(frame));
 	}
 }
@@ -166,7 +166,7 @@ export class MockGateway {
 		});
 
 		if (this.#options.hello) {
-			connection.reply(HELLO);
+			connection.sendFromHandler(HELLO);
 		}
 
 		this.#waiter.notify();
@@ -174,7 +174,7 @@ export class MockGateway {
 
 	#answer(connection: MockConnection, frame: SentFrame): void {
 		if (frame.op === GatewayOpcodes.Heartbeat && this.#options.acknowledge) {
-			connection.reply({
+			connection.sendFromHandler({
 				d: null,
 				op: GatewayOpcodes.HeartbeatAck,
 				s: null,
@@ -186,7 +186,7 @@ export class MockGateway {
 		if (!this.#options.ready) return;
 
 		if (frame.op === GatewayOpcodes.Identify) {
-			connection.reply({
+			connection.sendFromHandler({
 				d: { _trace: [], resume_gateway_url: RESUME_URL, session_id: SESSION_ID },
 				op: GatewayOpcodes.Dispatch,
 				s: 1,
@@ -197,7 +197,7 @@ export class MockGateway {
 
 		if (frame.op === GatewayOpcodes.Resume) {
 			const { seq } = ResumeDataSchema.parse(frame.d);
-			connection.reply({
+			connection.sendFromHandler({
 				d: { _trace: [] },
 				op: GatewayOpcodes.Dispatch,
 				s: seq + 1,

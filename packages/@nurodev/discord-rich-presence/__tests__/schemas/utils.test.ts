@@ -3,25 +3,25 @@ import { describe, it } from 'vite-plus/test';
 import {
 	ReadableStatusEnum,
 	StatusSchema,
-	UnixTimestampSchema,
+	UnixMillisecondsSchema,
 } from '#/schemas/utils.ts';
 
-describe('UnixTimestampSchema', () => {
+describe('UnixMillisecondsSchema', () => {
 	it('accepts non-negative integers', ({ expect }) => {
-		expect(UnixTimestampSchema.parse(0)).toBe(0);
-		expect(UnixTimestampSchema.parse(1_000_000_000)).toBe(1_000_000_000);
+		expect(UnixMillisecondsSchema.parse(0)).toBe(0);
+		expect(UnixMillisecondsSchema.parse(1_000_000_000)).toBe(1_000_000_000);
 	});
 
 	it('rejects negative numbers', ({ expect }) => {
-		expect(UnixTimestampSchema.safeParse(-1).success).toBe(false);
+		expect(UnixMillisecondsSchema.safeParse(-1).success).toBe(false);
 	});
 
 	it('rejects non-integer numbers', ({ expect }) => {
-		expect(UnixTimestampSchema.safeParse(1.5).success).toBe(false);
+		expect(UnixMillisecondsSchema.safeParse(1.5).success).toBe(false);
 	});
 
 	it('rejects non-numbers', ({ expect }) => {
-		expect(UnixTimestampSchema.safeParse('123').success).toBe(false);
+		expect(UnixMillisecondsSchema.safeParse('123').success).toBe(false);
 	});
 });
 

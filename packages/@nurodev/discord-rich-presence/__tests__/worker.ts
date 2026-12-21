@@ -104,9 +104,4 @@ export default class extends WorkerEntrypoint {
 			status: 200,
 		});
 	}
-
-	// Stub called by `@cloudflare/vitest-plugin` during teardown to
-	// introspect the entrypoint. Without it the pool emits an unhandled
-	// `TypeError: The RPC receiver does not implement "inspect"` rejection.
-	inspect(): void {}
 }
