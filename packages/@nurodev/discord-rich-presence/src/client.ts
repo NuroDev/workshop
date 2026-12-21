@@ -8,8 +8,6 @@ import { getPresenceUrl } from '#/utils/presence-url.ts';
 
 export type { Presence } from '#/schemas/presence.ts';
 
-// A one-off read gives up after this long, counted from the call, so it covers connecting.
-// The server refuses the upgrade for an untracked user, so that read ends here too.
 const PRESENCE_REQUEST_TIMEOUT_MS = 5_000;
 
 /**
@@ -91,11 +89,7 @@ export function subscribeToPresence(
 	const { onPresence, onStatus } = options;
 	const connection = connect(options);
 
-	// Each delivery, resync and close bumps the revision, so a snapshot is delivered only
-	// when nothing newer happened while it was requested.
 	let revision = 0;
-	// Whether a `get` failed with nothing newer delivered since. The connection does not
-	// resync after it drops a call, so the snapshot is asked for again once it is back.
 	let owed = false;
 
 	async function deliverSnapshot(): Promise<void> {

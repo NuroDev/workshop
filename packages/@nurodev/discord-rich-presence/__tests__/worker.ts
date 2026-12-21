@@ -9,12 +9,8 @@ import type { Presence } from '#/schemas/presence.ts';
 
 export { DiscordRichPresence } from '#/discord-rich-presence.ts';
 
-/**
- * The bot token the test host identifies with. It is not a real token.
- */
 export const TEST_TOKEN = 'test-token';
 
-// Owned by `SwitchablePresence`, not by the package.
 const GATEWAY_OFF_KEY = 'test:gateway-off';
 
 /**
@@ -23,9 +19,6 @@ const GATEWAY_OFF_KEY = 'test:gateway-off';
 export class HookedPresence extends DiscordRichPresence<Cloudflare.Env> {
 	readonly #updates: Array<Presence> = [];
 
-	/**
-	 * Every presence the hook received, in order.
-	 */
 	updates(): Array<Presence> {
 		return this.#updates;
 	}
@@ -53,9 +46,6 @@ export class RenamedTokenPresence extends DiscordRichPresence<Cloudflare.Env> {
  * configuration would.
  */
 export class SwitchablePresence extends DiscordRichPresence<Cloudflare.Env> {
-	/**
-	 * Turns the gateway off from the next construction on.
-	 */
 	turnGatewayOff(): void {
 		this.ctx.storage.kv.put(GATEWAY_OFF_KEY, true);
 	}

@@ -1,9 +1,6 @@
 import { runDurableObjectAlarm } from 'cloudflare:test';
 import { afterEach, beforeEach, vi } from 'vite-plus/test';
 
-/**
- * How long the gateway waits after a close code that a retry cannot fix.
- */
 export const ONE_HOUR_MS = 3_600_000;
 
 /**

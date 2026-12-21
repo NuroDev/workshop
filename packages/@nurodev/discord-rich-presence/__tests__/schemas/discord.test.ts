@@ -255,8 +255,6 @@ describe('RawGatewayPayloadSchema', () => {
 	});
 
 	it('rejects a modelled event whose shape the union does not model', ({ expect }) => {
-		// A presence update with no `user` is not modelled, so the strict union rejects
-		// the frame; `readGatewayEnvelope` still reads it.
 		const raw = JSON.stringify({
 			d: {
 				activities: [],

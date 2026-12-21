@@ -16,7 +16,6 @@ import {
 	transformPresenceUpdate,
 } from '#/utils/transformers.ts';
 
-// Partitions the object's records from the gateway's, as its record key does.
 const PRESENCE_KEY_PREFIX = 'discord-rich-presence:presence:';
 const PROFILE_KEY_PREFIX = 'discord-rich-presence:profile:';
 
@@ -74,15 +73,10 @@ export interface DiscordRichPresenceOptions {
 export class DiscordRichPresence<
 	Env = DiscordRichPresenceEnv,
 > extends DurableObject<Env> {
-	// Null when the gateway is disabled, so not even an alarm left by an earlier session
-	// can connect it.
 	readonly #gateway: Gateway | null;
-	// Each update a user's dispatch starts, counted, so the result of one that a newer
-	// update overtook while it awaited its artwork is discarded.
 	readonly #revisions = new Map<string, number>();
 	// Any socket routes a connection's frames to the socket of the connection's channel.
 	readonly #router: PresenceSocket | undefined;
-	// The allowlist: one socket per tracked user.
 	readonly #sockets: ReadonlyMap<string, PresenceSocket>;
 
 	constructor(ctx: DurableObjectState, env: Env) {
@@ -168,16 +162,10 @@ export class DiscordRichPresence<
 		return Response.json(this.getPresence(userId));
 	}
 
-	/**
-	 * Handles a frame from a subscribed client.
-	 */
 	async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
 		await this.#router?.webSocketMessage(ws, message);
 	}
 
-	/**
-	 * Handles the close of a subscribed client.
-	 */
 	webSocketClose(ws: WebSocket): void {
 		this.#router?.webSocketClose(ws);
 	}

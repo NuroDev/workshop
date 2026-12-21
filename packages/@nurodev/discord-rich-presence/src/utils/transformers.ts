@@ -12,16 +12,6 @@ type SpotifyActivity = Extract<
 
 /**
  * Normalise a Discord `PRESENCE_UPDATE` payload into the package's presence shape.
- *
- * Extracts first-class fields for Spotify (matched by its activity shape), custom
- * statuses (type 4), and Visual Studio Code (matched by application id), and passes
- * through any other activities unchanged. Spotify artwork is resolved to a CDN URL and
- * probed for dimensions via `getImageMetadata`.
- *
- * @param data - The Discord `PRESENCE_UPDATE` payload data.
- * @param user - Optional cached user to attach to the result; when absent, name/avatar
- *   fields are returned as `null`.
- * @returns The presence data.
  */
 export async function transformPresenceUpdate(
 	data: PresenceUpdateData,
@@ -36,10 +26,7 @@ export async function transformPresenceUpdate(
 	const activities = new Array<Presence['activities'][number]>();
 	for (const activity of data.activities) {
 		switch (activity.type) {
-			// Custom Status
 			case ActivityType.Custom: {
-				// The custom status shape carries only a custom emoji's image, so a status
-				// with no emoji, or a unicode one, has nothing to show.
 				const { emoji } = activity;
 				if (emoji === undefined) break;
 
@@ -63,15 +50,12 @@ export async function transformPresenceUpdate(
 				};
 				break;
 			}
-			// Other activities, such as Spotify, VSCode and games
 			default: {
-				// Spotify, the only shape that keeps `sync_id`
 				if ('sync_id' in activity) {
 					spotifyActivity = activity;
 					break;
 				}
 
-				// Visual Studio Code
 				if (activity.application_id === '383226320970055681') {
 					vscode = {
 						file: activity.details?.replace('Editing ', '') ?? null,
@@ -86,7 +70,6 @@ export async function transformPresenceUpdate(
 					break;
 				}
 
-				// Any other unknown activities get passed through as normal
 				activities.push({
 					application_id: activity.application_id,
 					assets: {
@@ -142,7 +125,6 @@ export async function transformPresenceUpdate(
 	};
 }
 
-// Only the last Spotify activity reaches the presence, so only its artwork is probed.
 async function transformSpotifyActivity(
 	activity: SpotifyActivity,
 ): Promise<NonNullable<Presence['spotify']>> {
@@ -171,17 +153,8 @@ async function transformSpotifyActivity(
 /**
  * Project a Discord `GUILD_MEMBER_UPDATE` payload onto the cached user shape used to
  * enrich subsequent presence updates.
- *
- * Avatar URL is built against Discord's CDN and stored as a 128px webp, or `null` when
- * the member has no custom avatar. The display name comes from `global_name`, or is
- * `null` if unset.
- *
- * @param data - The Discord `GUILD_MEMBER_UPDATE` payload data.
- * @returns The presence user.
  */
 export function transformGuildMemberUpdate(data: GuildMemberUpdateData): PresenceUser {
-	// `avatar` and `global_name` are `null` on the Discord user object when the
-	// member has not set a custom avatar or display name.
 	const { avatar } = data.user;
 
 	return {

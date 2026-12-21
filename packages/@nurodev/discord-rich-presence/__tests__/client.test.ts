@@ -23,16 +23,13 @@ const ResultFrameSchema = z.object({
 	type: z.literal('result'),
 });
 
-// What a held timer hands back in place of a runtime timer ID. Clearing it does nothing.
 const HELD_TIMER_ID = -1;
 
 type WebSocketClass = new (url: string) => StubWebSocket;
 
 /**
- * Subscribes with `webSocket` as the global `WebSocket`, and closes the subscription when
- * the test finishes. It is the global only while the client is created, which reads it
- * once, so the gateway of the object, in the same isolate, keeps dialing the mock
- * gateway.
+ * `webSocket` is the global only while the client is created, which reads it once, so the
+ * gateway of the object, in the same isolate, keeps dialing the mock gateway.
  */
 function subscribeWith(
 	webSocket: WebSocketClass,
@@ -50,21 +47,9 @@ function subscribeWith(
 	return subscription;
 }
 
-/**
- * What one subscription handed its callbacks, in order.
- */
 class Subscription {
-	/**
-	 * Every presence delivered to `onPresence`.
-	 */
 	readonly presences: Array<Presence | null> = [];
-	/**
-	 * Every status delivered to `onStatus`.
-	 */
 	readonly statuses: Array<PresenceConnectionStatus> = [];
-	/**
-	 * Closes the subscription.
-	 */
 	readonly unsubscribe: () => void;
 
 	readonly #waiter = new Waiter();
@@ -82,51 +67,32 @@ class Subscription {
 		}).unsubscribe;
 	}
 
-	/**
-	 * Resolves with the presences delivered, once there are at least `count`.
-	 */
 	async received(count: number): Promise<Array<Presence | null>> {
 		return this.#waiter.until(() =>
 			this.presences.length >= count ? this.presences : null,
 		);
 	}
 
-	/**
-	 * Resolves once the connection has reported `status`.
-	 */
 	async reported(status: PresenceConnectionStatus): Promise<void> {
 		await this.#waiter.until(() => (this.statuses.includes(status) ? true : null));
 	}
 }
 
-/**
- * While `holding`, keeps back the results of calls the server answered, so a test decides
- * when a `get` settles.
- */
 class ResultGate {
 	holding = false;
 
 	readonly #held: Array<() => void> = [];
 	readonly #waiter = new Waiter();
 
-	/**
-	 * Keeps back a result, until {@link ResultGate.release}.
-	 */
 	hold(deliver: () => void): void {
 		this.#held.push(deliver);
 		this.#waiter.notify();
 	}
 
-	/**
-	 * Resolves once the server has answered a call that is held back.
-	 */
 	async held(): Promise<void> {
 		await this.#waiter.until(() => (this.#held.length > 0 ? true : null));
 	}
 
-	/**
-	 * Hands every held result to the client, and stops holding.
-	 */
 	release(): void {
 		this.holding = false;
 		for (const deliver of this.#held.splice(0)) {
@@ -136,21 +102,14 @@ class ResultGate {
 }
 
 /**
- * Holds every timer that `setTimeout` sets while {@link HeldTimers.run} runs, instead of
- * handing it to the runtime. It is the global only for one synchronous run, so the
- * Durable Objects in the same isolate keep real timers.
+ * The stubbed `setTimeout` is the global only for one synchronous run, so the Durable
+ * Objects in the same isolate keep real timers.
  */
 class HeldTimers {
-	/**
-	 * The delay of every timer held, in order.
-	 */
 	readonly delays: Array<number> = [];
 
 	readonly #callbacks: Array<() => void> = [];
 
-	/**
-	 * Runs `action`, holding the timers it sets.
-	 */
 	run<T>(action: () => T): T {
 		const { setTimeout: original } = globalThis;
 		vi.stubGlobal('setTimeout', (callback: () => void, delay: number) => {
@@ -164,10 +123,6 @@ class HeldTimers {
 		return value;
 	}
 
-	/**
-	 * Runs every timer held so far, as if its time had come. The timers they set are held
-	 * for the next call, so a timer that repeats runs once per call.
-	 */
 	elapse(): void {
 		this.run(() => {
 			for (const callback of this.#callbacks.splice(0)) {
@@ -177,14 +132,7 @@ class HeldTimers {
 	}
 }
 
-/**
- * A `WebSocket` class built on `base` that records each socket it dials, and holds the
- * timers the client sets in reply to the socket's events.
- */
 class Dialer {
-	/**
-	 * Each socket dialed, in order, and whether it is still open.
-	 */
 	readonly sockets: Array<'closed' | 'open'> = [];
 	readonly webSocket: WebSocketClass;
 
@@ -216,17 +164,11 @@ class Dialer {
 		};
 	}
 
-	/**
-	 * Resolves once sockets have reported `count` closes.
-	 */
 	async disconnected(count: number): Promise<void> {
 		await this.#waiter.until(() => (this.#disconnects >= count ? true : null));
 	}
 }
 
-/**
- * Reads `userId` once through `webSocket`, holding the timers the read sets.
- */
 async function requestPresence(
 	webSocket: WebSocketClass,
 	timers: HeldTimers,
@@ -248,10 +190,6 @@ function isResult(data: unknown): boolean {
 	return ResultFrameSchema.safeParse(JSON.parse(String(data))).success;
 }
 
-/**
- * Creates an object on a mock gateway, and a `WebSocket` that dials it through a
- * {@link ResultGate}.
- */
 async function setUp(): Promise<
 	Awaited<ReturnType<typeof connect>> & {
 		gate: ResultGate;
@@ -384,7 +322,6 @@ describe('subscribeToPresence', () => {
 
 		subscription.unsubscribe();
 		gate.release();
-		// A round trip to the object, by when the client has settled the `get`.
 		await stub.getHealth();
 
 		expect(subscription.presences).toEqual([]);
@@ -411,7 +348,6 @@ describe('subscribeToPresence', () => {
 		const subscription = new Subscription(webSocket);
 		await gate.held();
 
-		// The answer to the first `get` dies with the connection, and the client reconnects.
 		gate.holding = false;
 		await runInDurableObject(stub, (_, ctx) => {
 			for (const ws of ctx.getWebSockets()) {
@@ -513,7 +449,6 @@ describe('getPresence', () => {
 		const request = requestPresence(dialer.webSocket, timers, UNTRACKED_ID);
 		await dialer.disconnected(1);
 
-		// The retry dials again, and the 5 second limit ends the read.
 		timers.elapse();
 		const result = await request;
 

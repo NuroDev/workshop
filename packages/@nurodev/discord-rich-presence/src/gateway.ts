@@ -20,7 +20,6 @@ import { getGatewayUrl } from '#/utils/gateway-url.ts';
 
 export type { GatewayDispatch } from '#/schemas/discord.ts';
 
-// Partitions the gateway's alarms and its record from the owning object's own.
 const ALARM_CHANNEL = 'discord-rich-presence:gateway';
 const RECORD_KEY = 'discord-rich-presence:gateway';
 
@@ -31,8 +30,6 @@ const FATAL_RETRY_DELAY_MS = 3_600_000;
 const INVALID_SESSION_MIN_DELAY_MS = 1_000;
 const INVALID_SESSION_MAX_DELAY_MS = 5_000;
 
-// A session that has failed to resume this many times running is dropped, so a resume URL
-// that no longer answers cannot keep the gateway from identifying afresh.
 const MAX_RESUME_FAILURES = 3;
 
 // Closing with 1000 or 1001 ends the Discord session, so a close that means to resume uses
@@ -68,7 +65,6 @@ const FATAL_CLOSE_CODES: ReadonlySet<number> = new Set([
 	GatewayCloseCodes.ShardingRequired,
 ]);
 
-// These end the session, so the next connection identifies afresh.
 const SESSION_CLOSE_CODES: ReadonlySet<number> = new Set([
 	GatewayCloseCodes.InvalidSeq,
 	GatewayCloseCodes.SessionTimedOut,
@@ -126,9 +122,7 @@ interface Disconnected {
 }
 
 interface Connecting {
-	// When this attempt's watchdog fires.
 	readonly deadline: number;
-	// Null while the gateway URL is being looked up.
 	readonly socket: WebSocket | null;
 	readonly status: 'connecting';
 }
@@ -144,14 +138,7 @@ interface Connected {
 type Connection = Disconnected | Connecting | Connected;
 
 interface Reconnect {
-	/**
-	 * Milliseconds until the next connect, given the failure count including this one.
-	 * Zero connects at once.
-	 */
 	delay: (failures: number) => number;
-	/**
-	 * Whether the next connect resumes the session, rather than identifying afresh.
-	 */
 	resume: boolean;
 }
 
@@ -250,7 +237,6 @@ export class Gateway {
 
 		const { session } = this.#readRecord();
 		const url = new URL(session?.resumeUrl ?? (await getGatewayUrl()));
-		// The watchdog abandons an attempt whose lookup outlives it.
 		if (this.#connection !== connecting) return;
 
 		url.searchParams.set('v', '10');
@@ -258,8 +244,6 @@ export class Gateway {
 
 		const opened = Result.try(() => new WebSocket(url.href));
 		if (opened.isErr()) {
-			// A URL the WebSocket constructor rejects fails the same way next time, so drop the
-			// session that supplied it.
 			await this.#reconnect({
 				delay: getBackoffDelay,
 				resume: false,
@@ -295,7 +279,6 @@ export class Gateway {
 		}
 
 		const connection = this.#connectedOn(socket);
-		// Discord sends nothing before `HELLO`.
 		if (connection === null) return;
 
 		if (typeof payload.s === 'number') {
@@ -358,7 +341,6 @@ export class Gateway {
 		}
 	}
 
-	// A frame outside the modelled payloads still advances the sequence when it carries one.
 	#onUnmodelledFrame(socket: WebSocket, data: unknown): void {
 		const connection = this.#connectedOn(socket);
 		const envelope = readGatewayEnvelope(data);
@@ -369,7 +351,6 @@ export class Gateway {
 
 	async #onHello(socket: WebSocket, heartbeatIntervalMs: number): Promise<void> {
 		const connection = this.#connection;
-		// `HELLO` opens a connection once. Answering a repeat would identify twice.
 		if (connection.status !== 'connecting' || connection.socket !== socket) return;
 
 		const { session } = this.#readRecord();
@@ -408,7 +389,6 @@ export class Gateway {
 
 	async #onClose(socket: WebSocket, code: number): Promise<void> {
 		const connection = this.#connection;
-		// The close of a socket the gateway already left, such as one it closed itself.
 		if (connection.status === 'disconnected' || connection.socket !== socket) return;
 
 		this.#writeRecord({
@@ -428,7 +408,6 @@ export class Gateway {
 
 	async #onHeartbeatAlarm(): Promise<void> {
 		const connection = this.#connection;
-		// An occurrence left over from a connection that has since ended.
 		if (connection.status !== 'connected') return;
 
 		if (connection.acknowledged) {
@@ -436,7 +415,6 @@ export class Gateway {
 			return;
 		}
 
-		// No ACK since the last beat, so the connection is a zombie.
 		connection.socket.close(RESUMABLE_CLOSE_CODE, 'Heartbeat not acknowledged');
 		await this.#reconnect({
 			delay: () => 0,
@@ -446,8 +424,6 @@ export class Gateway {
 
 	async #onReconnectAlarm({ scheduledTime }: DurableAlarmInfo): Promise<void> {
 		const connection = this.#connection;
-		// Only the current attempt's own watchdog ends it. Any other occurrence, such as the
-		// retry that woke the object, converges like a wake.
 		if (connection.status !== 'connecting' || scheduledTime !== connection.deadline) {
 			await this.start();
 			return;
@@ -480,7 +456,6 @@ export class Gateway {
 		await this.#alarms.heartbeat(Date.now() + connection.heartbeatIntervalMs);
 	}
 
-	// Stores the live sequence in the session, so a restart resumes from it.
 	#checkpoint({ sequence }: Connected): void {
 		const record = this.#readRecord();
 		if (record.session === null || sequence === null) return;
@@ -494,8 +469,6 @@ export class Gateway {
 		});
 	}
 
-	// Leaves the current connection, which the caller has closed if it needed to, and
-	// connects again now or stores a retry with an alarm at its time.
 	async #reconnect({ delay, resume }: Reconnect): Promise<void> {
 		const connection = this.#connection;
 		if (connection.status === 'connected') this.#checkpoint(connection);
@@ -533,8 +506,6 @@ export class Gateway {
 	}
 }
 
-// Exponential from one second, doubling per failure up to a minute, landing between half
-// and all of that ceiling.
 function getBackoffDelay(failures: number): number {
 	const ceiling = Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** (failures - 1));
 	return Math.round(ceiling / 2 + (Math.random() * ceiling) / 2);

@@ -9,16 +9,10 @@ import { subscribe } from '#/tests/mocks/client.ts';
 import { connect } from '#/tests/mocks/presence.ts';
 import worker from '#/worker.ts';
 
-/**
- * The instance the Worker forwards every request to. A stub does not outlive `reset()`.
- */
 function getStub(): DurableObjectStub<DiscordRichPresence> {
 	return env.DISCORD_RICH_PRESENCE.getByName('default');
 }
 
-/**
- * Sends a request through the Worker, as the runtime does.
- */
 async function request(url: string, init?: RequestInit): Promise<Response> {
 	return worker.fetch(new Request(url, init), env, createExecutionContext());
 }

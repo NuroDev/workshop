@@ -4,8 +4,6 @@
  *
  * @param base An absolute `ws`, `wss`, `http` or `https` URL, or a path resolved against
  *   the page
- * @param userId The Discord user ID
- * @returns The URL to dial
  */
 export function getPresenceUrl(base: string | URL, userId: string): string {
 	const url = URL.canParse(base) ? new URL(base) : new URL(base, location.href);

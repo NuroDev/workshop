@@ -150,7 +150,6 @@ function withByte(header: Uint8Array, offset: number, value: number): Uint8Array
 
 const URL_PATTERN = 'https://example.com/*';
 
-// What `getImageMetadata` returns when it cannot read the dimensions.
 const FALLBACK_METADATA = {
 	height: 640,
 	mimeType: 'image/jpeg',
@@ -306,7 +305,6 @@ describe('getImageMetadata', () => {
 	it('returns the fallback when no response arrives within 5 seconds', async ({
 		expect,
 	}) => {
-		// Stands in for the 5 seconds passing, which a fake clock cannot advance.
 		const timeout = vi
 			.spyOn(AbortSignal, 'timeout')
 			.mockReturnValue(
