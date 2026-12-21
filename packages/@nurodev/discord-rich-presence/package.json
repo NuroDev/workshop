@@ -38,6 +38,7 @@
 	},
 	"dependencies": {
 		"@nurodev/workers-utils": "workspace:",
+		"better-result": "catalog:utils",
 		"discord-api-types": "catalog:utils",
 		"durability": "catalog:cloudflare",
 		"zod": "catalog:utils"
@@ -49,12 +50,8 @@
 		"@nurodev/workspace": "workspace:",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
-		"better-result": "catalog:utils",
 		"msw": "catalog:tools",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
-	},
-	"peerDependencies": {
-		"better-result": "catalog:utils"
 	}
 }
