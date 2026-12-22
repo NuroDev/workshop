@@ -1,0 +1,39 @@
+import { coverage, task } from '@nurodev/workspace/vite-plus';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+
+export default defineConfig(({ mode }) => ({
+	plugins: lazyPlugins(async () => {
+		if (mode === 'test') return [];
+
+		const { cloudflare } = await import('@cloudflare/vite-plugin');
+		return [cloudflare()];
+	}),
+	run: {
+		tasks: {
+			'task:build': task.build(),
+			'task:cf-typegen': task.typegen(),
+			'task:deploy': task.deploy(),
+			'task:deploy:preview': task.deploy({
+				preview: true,
+			}),
+			'task:dev': task.dev(),
+			'task:preview': task.preview(),
+			'task:test': task.test({
+				dependsOn: ['task:build'],
+			}),
+			'task:test:coverage': task.test({
+				coverage: true,
+				dependsOn: ['task:build'],
+			}),
+			'task:typecheck': task.typecheck({
+				dependsOn: ['task:cf-typegen'],
+			}),
+		},
+	},
+	test: {
+		coverage,
+		include: ['__tests__/**/*.test.ts'],
+		isolate: false,
+		name: '@workers/discord-presence',
+	},
+}));
