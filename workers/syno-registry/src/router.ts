@@ -10,9 +10,6 @@ import { CatalogRequestSchema } from '#/schemas/catalog-request.ts';
 interface AppEnv {
 	Bindings: Env;
 	Variables: {
-		/**
-		 * The device that asks for the catalog, set by the `/` routes.
-		 */
 		device: Device;
 	};
 }
@@ -45,10 +42,6 @@ const serveCatalog = factory.defineHandler(async (c) => {
 	return c.json(catalog.value);
 });
 
-/**
- * The registry's routes. Package Center sends its catalog request as a `GET` with a query
- * or as a form `POST`, with the same parameters.
- */
 export const app = factory
 	.createApp()
 	.get(

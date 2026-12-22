@@ -1,10 +1,9 @@
 import { exports } from 'cloudflare:workers';
 
 /**
- * Creates an origin that no other test uses. The registry caches digests under the origin
- * of the request, and the cache outlives a test.
+ * Creates an origin that no other test uses.
  */
-export function createOrigin(): string {
+export function createUncachedOrigin(): string {
 	return `https://${crypto.randomUUID()}.test`;
 }
 
@@ -13,7 +12,7 @@ export function createOrigin(): string {
  */
 export async function getCatalog(
 	params: Record<string, string>,
-	origin = createOrigin(),
+	origin = createUncachedOrigin(),
 ): Promise<Response> {
 	const query = new URLSearchParams(params);
 	return exports.default.fetch(`${origin}/?${query.toString()}`);

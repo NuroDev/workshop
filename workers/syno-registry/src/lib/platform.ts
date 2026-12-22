@@ -1,6 +1,3 @@
-/**
- * A generic arch family. One build for a family runs on every platform in it.
- */
 export type ArchFamily = 'armv7' | 'armv8' | 'i686' | 'x86_64';
 
 // The platforms of each family, from `mk/spksrc.common/archs.mk` in SynoCommunity/spksrc
@@ -67,9 +64,6 @@ const ARCH_FAMILIES: ReadonlyArray<{
 
 /**
  * Resolves the arch family of a platform.
- *
- * @param platform The NAS platform that Package Center reports, such as `apollolake`
- * @returns The family, or `null` for a platform in no family
  */
 export function resolveArchFamily(platform: string): ArchFamily | null {
 	const match = ARCH_FAMILIES.find(({ platforms }) => platforms.includes(platform));

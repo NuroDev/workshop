@@ -18,7 +18,6 @@ export default defineConfig({
 				enabled: true,
 			},
 		},
-		// Package Center points at `https://syno-registry.<subdomain>.workers.dev`.
 		workersDev: true,
 	},
 });

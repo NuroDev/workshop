@@ -6,7 +6,7 @@ import type { Device, PackageInfo, RegistryPackage } from '#/lib/package.ts';
 import type { SpkDigest } from '#/schemas/spk-digest.ts';
 
 /**
- * One package of a {@link Catalog}. The field names are the protocol's.
+ * The field names are the protocol's.
  */
 export interface CatalogEntry extends PackageInfo, SpkDigest {
 	download_count: number;
@@ -20,9 +20,6 @@ export interface CatalogEntry extends PackageInfo, SpkDigest {
 	version: string;
 }
 
-/**
- * The response Package Center expects from a package source.
- */
 export interface Catalog {
 	packages: Array<CatalogEntry>;
 }
@@ -46,13 +43,7 @@ export class CatalogError extends TaggedError('CatalogError')<{
 
 /**
  * Builds the catalog for one device, with an entry for each package that has a build for
- * it, in the order of `packages`.
- *
- * One failed package fails the whole catalog. DSM reads a missing entry as a package that
- * no longer exists, so a partial catalog would hide the updates of an installed package.
- *
- * @param options The device, the origin of the request, and the packages to offer
- * @returns `Ok` with the catalog, or `Err` with the first package that failed
+ * it.
  */
 export async function buildCatalog(options: {
 	device: Device;

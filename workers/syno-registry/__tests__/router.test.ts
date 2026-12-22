@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
 import type { Catalog } from '#/lib/catalog.ts';
-import { createOrigin, getCatalog } from '#/tests/helpers.ts';
+import { createUncachedOrigin, getCatalog } from '#/tests/helpers.ts';
 import { server } from '#/tests/mocks/server.ts';
 import { INDEX_URL, mockTailscale } from '#/tests/mocks/tailscale.ts';
 
@@ -11,6 +11,16 @@ const DSM_6_X86_64 = 'tailscale-x86_64-1.106.6-600106006-dsm6.spk';
 const DSM_7_X86_64 = 'tailscale-x86_64-1.106.6-700106006-dsm7.spk';
 const DSM_7_MONACO = 'tailscale-monaco-1.106.6-700106006-dsm7.spk';
 const DSM_7_ARMV7 = 'tailscale-armv7-1.106.6-700106006-dsm7.spk';
+const DSM_7_2_PARAMS = {
+	arch: 'apollolake',
+	build: '72806',
+	language: 'enu',
+	major: '7',
+	minor: '2',
+	package_update_channel: 'stable',
+	timezone: 'London',
+	unique: 'synology_apollolake_920+',
+} as const satisfies Record<string, string>;
 
 function expectedCatalog(origin: string): Catalog {
 	return {
@@ -44,18 +54,6 @@ afterEach(() => {
 });
 
 describe('a catalog request', () => {
-	// What DSM 7.2 sends, with the parameters the registry has no use for.
-	const params = {
-		arch: 'apollolake',
-		build: '72806',
-		language: 'enu',
-		major: '7',
-		minor: '2',
-		package_update_channel: 'stable',
-		timezone: 'London',
-		unique: 'synology_apollolake_920+',
-	} as const satisfies Record<string, string>;
-
 	it('sent as a `GET` answers with the full Tailscale entry', async ({ expect }) => {
 		mockTailscale({
 			spks: {
@@ -65,9 +63,9 @@ describe('a catalog request', () => {
 			},
 		});
 
-		const origin = createOrigin();
+		const origin = createUncachedOrigin();
 
-		const response = await getCatalog(params, origin);
+		const response = await getCatalog(DSM_7_2_PARAMS, origin);
 		expect(response.status).toBe(200);
 
 		const json = await response.json();
@@ -76,13 +74,13 @@ describe('a catalog request', () => {
 
 	it.for([
 		{
-			encode: () => new URLSearchParams(params),
+			encode: () => new URLSearchParams(DSM_7_2_PARAMS),
 			name: 'a urlencoded',
 		},
 		{
 			encode: () => {
 				const form = new FormData();
-				for (const [name, value] of Object.entries(params)) {
+				for (const [name, value] of Object.entries(DSM_7_2_PARAMS)) {
 					form.set(name, value);
 				}
 				return form;
@@ -99,7 +97,7 @@ describe('a catalog request', () => {
 					},
 				},
 			});
-			const origin = createOrigin();
+			const origin = createUncachedOrigin();
 
 			const response = await exports.default.fetch(`${origin}/`, {
 				body: encode(),
@@ -126,7 +124,7 @@ describe('a catalog request', () => {
 			query: 'arch=%20%20&major=7',
 		},
 	])('with $name is a 400, by `GET` and by `POST`', async ({ query }, { expect }) => {
-		const got = await exports.default.fetch(`${createOrigin()}/?${query}`);
+		const got = await exports.default.fetch(`${createUncachedOrigin()}/?${query}`);
 		expect(got.status).toBe(400);
 
 		const gotJson = await got.json();
@@ -134,7 +132,7 @@ describe('a catalog request', () => {
 			error: 'Missing or malformed `arch` parameter',
 		});
 
-		const posted = await exports.default.fetch(`${createOrigin()}/`, {
+		const posted = await exports.default.fetch(`${createUncachedOrigin()}/`, {
 			body: new URLSearchParams(query),
 			method: 'POST',
 		});
@@ -147,7 +145,7 @@ describe('a catalog request', () => {
 	});
 
 	it('with a form that cannot be parsed is a 400', async ({ expect }) => {
-		const response = await exports.default.fetch(`${createOrigin()}/`, {
+		const response = await exports.default.fetch(`${createUncachedOrigin()}/`, {
 			body: 'not a form',
 			headers: {
 				'Content-Type': 'multipart/form-data',
@@ -464,7 +462,7 @@ describe('a failed upstream', () => {
 describe('the icon', () => {
 	it('is served where the catalog points', async ({ expect }) => {
 		const response = await exports.default.fetch(
-			`${createOrigin()}/tailscale/icon.svg`,
+			`${createUncachedOrigin()}/tailscale/icon.svg`,
 		);
 		expect(response.status).toBe(200);
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
@@ -484,7 +482,7 @@ describe('the icon', () => {
 			path: 'tailscale/icon.png',
 		},
 	])('of $name is a 404', async ({ path }, { expect }) => {
-		const response = await exports.default.fetch(`${createOrigin()}/${path}`);
+		const response = await exports.default.fetch(`${createUncachedOrigin()}/${path}`);
 		expect(response.status).toBe(404);
 	});
 });

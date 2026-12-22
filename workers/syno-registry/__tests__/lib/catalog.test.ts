@@ -4,7 +4,7 @@ import { describe, it } from 'vite-plus/test';
 
 import { buildCatalog } from '#/lib/catalog.ts';
 import type { Device, RegistryPackage } from '#/lib/package.ts';
-import { createOrigin } from '#/tests/helpers.ts';
+import { createUncachedOrigin } from '#/tests/helpers.ts';
 import { server } from '#/tests/mocks/server.ts';
 
 const DEVICE = {
@@ -61,7 +61,7 @@ describe('buildCatalog', () => {
 
 		const catalog = await buildCatalog({
 			device: DEVICE,
-			origin: createOrigin(),
+			origin: createUncachedOrigin(),
 			packages: [
 				createPackage('alpha', async (device) => {
 					await betaAsked.promise;
@@ -85,11 +85,10 @@ describe('buildCatalog', () => {
 	it('caches the digest of each package on its own, even when the filenames match', async ({
 		expect,
 	}) => {
-		const origin = createOrigin();
+		const origin = createUncachedOrigin();
 		const alpha = createAvailable('alpha');
 		const beta = createAvailable('beta');
 
-		// The second catalog finds the digest of `alpha` already in the cache.
 		await buildCatalog({
 			device: DEVICE,
 			origin,
@@ -139,7 +138,7 @@ describe('buildCatalog', () => {
 	it('leaves out a package with no build for the device', async ({ expect }) => {
 		const catalog = await buildCatalog({
 			device: DEVICE,
-			origin: createOrigin(),
+			origin: createUncachedOrigin(),
 			packages: [
 				createPackage('alpha', async () => Result.ok(null)),
 				createAvailable('beta'),
@@ -157,7 +156,7 @@ describe('buildCatalog', () => {
 	it('fails as a whole when one package fails', async ({ expect }) => {
 		const catalog = await buildCatalog({
 			device: DEVICE,
-			origin: createOrigin(),
+			origin: createUncachedOrigin(),
 			packages: [
 				createAvailable('alpha'),
 				createPackage('beta', async () =>
