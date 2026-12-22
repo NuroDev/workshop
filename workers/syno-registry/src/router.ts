@@ -10,6 +10,7 @@ import { z } from 'zod';
 // mark is built from.
 import iconSvg from '#/assets/tailscale.svg?raw';
 import { buildCatalog } from '#/lib/catalog.ts';
+import { openRexSpk, REX_ICON } from '#/lib/rex.ts';
 
 /** DSM 7.0's first build number, the boundary Tailscale builds against. */
 const DSM_7_BUILD = 40_000;
@@ -27,7 +28,7 @@ const DsmNumberSchema = z.preprocess((value) => {
 /**
  * The catalog request. Package Center also sends `language`, `minor`,
  * `timezone`, `unique` and `package_update_channel`, which this registry has
- * no use for. There is one package, described in one language, on the stable
+ * no use for. Every package is described in one language, on the stable
  * channel.
  *
  * `major` is sent by every DSM version seen in the wild, but it is optional in
@@ -82,7 +83,7 @@ export const app = new Hono<{ Bindings: Env }>()
 
 				return c.json(
 					{
-						error: 'Tailscale package index unavailable',
+						error: 'Package index unavailable',
 					},
 					502,
 				);
@@ -110,7 +111,7 @@ export const app = new Hono<{ Bindings: Env }>()
 
 				return c.json(
 					{
-						error: 'Tailscale package index unavailable',
+						error: 'Package index unavailable',
 					},
 					502,
 				);
@@ -120,10 +121,51 @@ export const app = new Hono<{ Bindings: Env }>()
 		},
 	)
 
-	/** Serves the icon every catalog entry's `thumbnail` points at. */
+	/** Serves the icon Tailscale's catalog entry's `thumbnail` points at. */
 	.get('/icon.svg', (c) =>
 		c.body(iconSvg, 200, {
 			'Cache-Control': 'public, max-age=86400',
 			'Content-Type': 'image/svg+xml',
 		}),
-	);
+	)
+
+	/** Serves the icon Rex's catalog entry's `thumbnail` points at. */
+	.get('/rex/icon.png', (c) =>
+		c.body(REX_ICON, 200, {
+			'Cache-Control': 'public, max-age=86400',
+			'Content-Type': 'image/png',
+		}),
+	)
+
+	/**
+	 * Serves the SPK a Rex catalog entry's `link` points at, built on the fly
+	 * around Superlogical's release archive. Rex publishes no SPK of its own.
+	 */
+	.get('/rex/:commit/:filename', async (c) => {
+		const spk = await openRexSpk(c.req.param());
+		if (spk.isErr()) {
+			console.error('[syno-registry] Rex package build failed', {
+				error: spk.error.message,
+			});
+
+			return c.json(
+				{
+					error: 'Rex release unavailable',
+				},
+				502,
+			);
+		}
+
+		if (!spk.value)
+			return c.json(
+				{
+					error: 'Not the current Rex release. Refresh Package Center.',
+				},
+				404,
+			);
+
+		return c.body(spk.value.body, 200, {
+			'Content-Length': String(spk.value.size),
+			'Content-Type': 'application/octet-stream',
+		});
+	});

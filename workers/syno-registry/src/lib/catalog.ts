@@ -1,6 +1,7 @@
 import { Result } from 'better-result';
 
 import { resolveTailscaleArch } from '#/lib/arch.ts';
+import { buildRexEntry } from '#/lib/rex.ts';
 import { fetchSpkDigest } from '#/lib/spk.ts';
 import { fetchSynologyPackages, SPK_BASE_URL } from '#/lib/tailscale.ts';
 
@@ -54,26 +55,27 @@ export interface Catalog {
 	packages: Array<CatalogEntry>;
 }
 
-/**
- * Builds the catalog Package Center expects for one device.
- *
- * An `Ok` with no packages means Tailscale ships nothing for this platform or
- * DSM version, which is the honest answer; an `Err` means the upstream index
- * could not be read or understood.
- */
-export async function buildCatalog(options: {
+interface CatalogOptions {
 	major: number;
 	origin: string;
 	platform: string;
-}): Promise<Result<Catalog, Error>> {
+}
+
+/**
+ * Builds Tailscale's entry for one device, or `undefined` when Tailscale ships
+ * nothing for its platform or DSM version.
+ */
+async function buildTailscaleEntry(
+	options: CatalogOptions,
+): Promise<Result<CatalogEntry | undefined, Error>> {
 	const arch = resolveTailscaleArch(options.platform);
-	if (!arch) return Result.ok({ packages: [] });
+	if (!arch) return Result.ok(undefined);
 
 	const index = await fetchSynologyPackages();
 	if (index.isErr()) return Result.err(index.error);
 
 	const filename = index.value[`dsm${options.major}`]?.[arch];
-	if (!filename) return Result.ok({ packages: [] });
+	if (!filename) return Result.ok(undefined);
 
 	const version = FILENAME_VERSION.exec(filename);
 	if (!version) return Result.err(new Error(`Unrecognized SPK filename: ${filename}`));
@@ -91,24 +93,46 @@ export async function buildCatalog(options: {
 	}
 
 	return Result.ok({
-		packages: [
-			{
-				...PACKAGE_INFO,
-				// Package Center only renders counts above 1000, so zero hides them.
-				download_count: 0,
-				link,
-				// Tailscale's packages carry no license or install wizard, so DSM
-				// can install, upgrade and start them without prompting.
-				price: 0,
-				qinst: true,
-				qstart: true,
-				qupgrade: true,
-				recent_download_count: 0,
-				// Served by this Worker's own `/icon.svg` route.
-				thumbnail: [`${options.origin}/icon.svg`],
-				version: `${version[1]}-${version[2]}`,
-				...(digest.isOk() ? digest.value : {}),
-			},
-		],
+		...PACKAGE_INFO,
+		// Package Center only renders counts above 1000, so zero hides them.
+		download_count: 0,
+		link,
+		// Tailscale's packages carry no license or install wizard, so DSM
+		// can install, upgrade and start them without prompting.
+		price: 0,
+		qinst: true,
+		qstart: true,
+		qupgrade: true,
+		recent_download_count: 0,
+		// Served by this Worker's own `/icon.svg` route.
+		thumbnail: [`${options.origin}/icon.svg`],
+		version: `${version[1]}-${version[2]}`,
+		...(digest.isOk() ? digest.value : {}),
 	});
+}
+
+/**
+ * Builds the catalog Package Center expects for one device: every package
+ * this registry serves that has a build for it.
+ *
+ * An `Ok` with no packages means nothing here fits this platform or DSM
+ * version, which is the honest answer. An `Err` means an upstream index
+ * could not be read or understood. The whole catalog fails then, since a
+ * catalog that leaves a package out tells DSM the package no longer exists.
+ */
+export async function buildCatalog(
+	options: CatalogOptions,
+): Promise<Result<Catalog, Error>> {
+	const entries = await Promise.all([
+		buildTailscaleEntry(options),
+		buildRexEntry(options),
+	]);
+
+	const packages: Array<CatalogEntry> = [];
+	for (const entry of entries) {
+		if (entry.isErr()) return Result.err(entry.error);
+		if (entry.value) packages.push(entry.value);
+	}
+
+	return Result.ok({ packages });
 }

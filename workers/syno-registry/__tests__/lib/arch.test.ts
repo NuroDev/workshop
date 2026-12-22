@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { resolveTailscaleArch } from '#/lib/arch.ts';
+import { resolveRexArch, resolveTailscaleArch } from '#/lib/arch.ts';
 
 describe('resolveTailscaleArch', () => {
 	it('keeps a platform Tailscale builds for by name', () => {
@@ -21,5 +21,21 @@ describe('resolveTailscaleArch', () => {
 		expect(resolveTailscaleArch('qoriq')).toBeUndefined();
 		expect(resolveTailscaleArch('ppc853x')).toBeUndefined();
 		expect(resolveTailscaleArch('not-a-platform')).toBeUndefined();
+	});
+});
+
+describe('resolveRexArch', () => {
+	it('maps x86_64 and armv8 platforms onto the Linux builds Rex ships', () => {
+		expect(resolveRexArch('v1000')).toEqual({ dsm: 'x86_64', rex: 'amd64' });
+		expect(resolveRexArch('geminilake')).toEqual({ dsm: 'x86_64', rex: 'amd64' });
+		expect(resolveRexArch('rtd1296')).toEqual({ dsm: 'armv8', rex: 'arm64' });
+		expect(resolveRexArch('armada37xx')).toEqual({ dsm: 'armv8', rex: 'arm64' });
+	});
+
+	it('returns undefined for a platform Rex does not build for', () => {
+		expect(resolveRexArch('armada38x')).toBeUndefined();
+		expect(resolveRexArch('evansport')).toBeUndefined();
+		expect(resolveRexArch('qoriq')).toBeUndefined();
+		expect(resolveRexArch('not-a-platform')).toBeUndefined();
 	});
 });

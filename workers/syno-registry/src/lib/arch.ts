@@ -76,3 +76,37 @@ export function resolveTailscaleArch(platform: string): string | undefined {
 	if (TAILSCALE_ARCHS.has(platform)) return platform;
 	return PLATFORM_ARCHS[platform];
 }
+
+/**
+ * Rex's Linux builds, keyed by the DSM arch family each runs on. Rex names
+ * them after Go's architectures. It ships nothing for 32-bit ARM or x86.
+ */
+const REX_ARCHS = {
+	armv8: 'arm64',
+	x86_64: 'amd64',
+} as const;
+
+export type RexDsmArch = keyof typeof REX_ARCHS;
+
+export interface RexArch {
+	/** The arch family the SPK's `INFO` declares, and DSM installs it on. */
+	dsm: RexDsmArch;
+	/** The architecture in Rex's artifact name, such as `rex-linux-amd64.tar.gz`. */
+	rex: (typeof REX_ARCHS)[RexDsmArch];
+}
+
+/** Narrows a string to one of the arch families Rex builds for. */
+export function isRexDsmArch(arch: string): arch is RexDsmArch {
+	return Object.hasOwn(REX_ARCHS, arch);
+}
+
+/**
+ * Resolves the Rex build for a Synology-reported platform through the same
+ * platform families Tailscale uses, or `undefined` when Rex publishes no
+ * Linux build for it.
+ */
+export function resolveRexArch(platform: string): RexArch | undefined {
+	const family = resolveTailscaleArch(platform);
+	if (!family || !isRexDsmArch(family)) return undefined;
+	return { dsm: family, rex: REX_ARCHS[family] };
+}
