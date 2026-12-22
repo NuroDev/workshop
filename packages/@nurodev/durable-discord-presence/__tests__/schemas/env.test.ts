@@ -20,8 +20,14 @@ describe('DurableDiscordPresenceEnvSchema', () => {
 	});
 
 	it.for([
-		{ gatewayEnabled: true, value: 'true' },
-		{ gatewayEnabled: false, value: 'false' },
+		{
+			gatewayEnabled: true,
+			value: 'true',
+		},
+		{
+			gatewayEnabled: false,
+			value: 'false',
+		},
 	])(
 		'reads `DISCORD_GATEWAY_ENABLED` of `$value` as $gatewayEnabled',
 		({ gatewayEnabled, value }, { expect }) => {

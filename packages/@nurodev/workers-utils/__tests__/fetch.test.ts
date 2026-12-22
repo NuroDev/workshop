@@ -272,8 +272,14 @@ describe('safeFetch', () => {
 	});
 
 	it.for([
-		{ input: () => new URL(`${API_BASE_URL}/url-input`), name: 'URL' },
-		{ input: () => new Request(`${API_BASE_URL}/req-input`), name: 'Request' },
+		{
+			input: () => new URL(`${API_BASE_URL}/url-input`),
+			name: 'URL',
+		},
+		{
+			input: () => new Request(`${API_BASE_URL}/req-input`),
+			name: 'Request',
+		},
 	])('accepts a `$name` as input', async ({ input }, { expect }) => {
 		server.use(
 			http.get(`${API_BASE_URL}/url-input`, () => HttpResponse.text('ok')),

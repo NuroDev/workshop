@@ -50,6 +50,7 @@ import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-
 import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix.ts';
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
 import { noAwaitInExpect } from '#/oxlint/rules/test/no-await-in-expect.ts';
+import { preferMultilineTestCases } from '#/oxlint/rules/test/prefer-multiline-test-cases.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
 import { requireSharedConfig } from '#/oxlint/rules/test/require-shared-config.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
@@ -116,6 +117,7 @@ export default definePlugin({
 		'schema/require-schema-suffix': requireSchemaSuffix,
 		'schema/require-schemas-folder': requireSchemasFolder,
 		'test/no-await-in-expect': noAwaitInExpect,
+		'test/prefer-multiline-test-cases': preferMultilineTestCases,
 		'test/prefer-named-test-cases': preferNamedTestCases,
 		'test/require-shared-config': requireSharedConfig,
 		'typescript/no-interface-prefix': noInterfacePrefix,
