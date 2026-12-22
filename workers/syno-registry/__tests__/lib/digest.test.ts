@@ -1,6 +1,6 @@
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
-import { createOrigin, getCatalog } from '#/tests/helpers.ts';
+import { createUncachedOrigin, getCatalog } from '#/tests/helpers.ts';
 import { mockTailscale } from '#/tests/mocks/tailscale.ts';
 
 const DEVICE = {
@@ -23,7 +23,7 @@ describe('the digest of an `.spk`', () => {
 		const calls = mockTailscale({
 			spks: SPKS,
 		});
-		const origin = createOrigin();
+		const origin = createUncachedOrigin();
 
 		await getCatalog(DEVICE, origin);
 		const response = await getCatalog(DEVICE, origin);
@@ -48,7 +48,7 @@ describe('the digest of an `.spk`', () => {
 			spks: SPKS,
 		});
 
-		const origin = createOrigin();
+		const origin = createUncachedOrigin();
 		const put = vi.spyOn(caches.default, 'put');
 
 		await getCatalog(DEVICE, origin);

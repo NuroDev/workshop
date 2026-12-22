@@ -2,14 +2,12 @@ import { safeFetch } from '@nurodev/workers-utils/fetch';
 import { Result, TaggedError } from 'better-result';
 
 import type { RegistryPackage } from '#/lib/package.ts';
-// Tailscale publishes no logo file, so this is a stand-in: the dot grid of its mark.
-import icon from '#/packages/tailscale/icon.svg?raw';
+import placeholderIcon from '#/packages/tailscale/icon.svg?raw';
 import { PackageIndexSchema } from '#/packages/tailscale/schemas/package-index.ts';
 
 const BASE_URL = 'https://pkgs.tailscale.com/stable/';
 const INDEX_TIMEOUT_MS = 10_000;
 
-// Matches `1.106.6-700106006` in `tailscale-x86_64-1.106.6-700106006-dsm7.spk`.
 const SPK_FILENAME = /^tailscale-\w+-(?<version>\d+(?:\.\d+)+-\d+)-dsm\d+\.spk$/u;
 
 class SpkFilenameError extends TaggedError('SpkFilenameError')<{
@@ -24,9 +22,6 @@ class SpkFilenameError extends TaggedError('SpkFilenameError')<{
 	}
 }
 
-/**
- * Tailscale, from the stable channel of its own package server.
- */
 export const tailscale: RegistryPackage = {
 	findRelease: async (device) => {
 		const index = await safeFetch(`${BASE_URL}?mode=json`, {
@@ -59,13 +54,11 @@ export const tailscale: RegistryPackage = {
 		});
 	},
 	icon: {
-		body: icon,
+		body: placeholderIcon,
 		contentType: 'image/svg+xml',
 		filename: 'icon.svg',
 	},
 	id: 'tailscale',
-	// The `INFO` fields of every Tailscale `.spk`, from `release/dist/synology/pkgs.go` in
-	// tailscale/tailscale.
 	info: {
 		desc: 'Connect all your devices using WireGuard, without the hassle.',
 		distributor: 'Tailscale, Inc.',

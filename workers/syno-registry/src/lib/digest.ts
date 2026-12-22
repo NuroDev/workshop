@@ -26,9 +26,6 @@ export class SpkReadError extends TaggedError('SpkReadError')<{
 	}
 }
 
-/**
- * Every error {@link getSpkDigest} can return.
- */
 export type SpkDigestError = HttpError | NetworkError | SpkReadError | TimeoutError;
 
 class DigestCacheError extends TaggedError('DigestCacheError')<{
@@ -44,11 +41,7 @@ class DigestCacheError extends TaggedError('DigestCacheError')<{
 }
 
 /**
- * Gets the digest of an upstream `.spk`. The first call streams the file through a hash,
- * and later calls read the digest from the cache.
- *
- * @param options The package, its `.spk` URL, and the origin to cache the digest under
- * @returns `Ok` with the digest, or `Err` when the `.spk` cannot be downloaded
+ * Gets the digest of an upstream `.spk`, from the cache when it is there.
  */
 export async function getSpkDigest(options: {
 	origin: string;

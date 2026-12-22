@@ -7,8 +7,7 @@ export const INDEX_URL = 'https://pkgs.tailscale.com/stable/';
 const SPK_URL = `${INDEX_URL}:filename`;
 
 /**
- * Serves `spks` as Tailscale's release index, and answers every `.spk` download with
- * `spk`, which is `hello` by default. The returned object counts the downloads.
+ * Serves `spks` as Tailscale's release index, and `spk` as every download.
  */
 export function mockTailscale(options: {
 	spk?: () => Response;
