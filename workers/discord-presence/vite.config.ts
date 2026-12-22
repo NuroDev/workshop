@@ -1,4 +1,4 @@
-import { coverage, task } from '@nurodev/workspace/vite-plus';
+import { task, test } from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 import pkg from '#/package.json' with { type: 'json' };
@@ -32,10 +32,7 @@ export default defineConfig(({ mode }) => ({
 			}),
 		},
 	},
-	test: {
-		coverage,
-		include: ['__tests__/**/*.test.ts'],
+	test: test(pkg, {
 		isolate: false,
-		name: pkg.name,
-	},
+	}),
 }));

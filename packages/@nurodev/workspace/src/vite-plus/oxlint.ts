@@ -45,8 +45,7 @@ export const oxlint = {
 		{
 			files: ['*/**/vite.config.ts'],
 			rules: {
-				'nurodev/test/require-coverage': 'error',
-				'nurodev/test/require-package-name': 'error',
+				'nurodev/test/require-shared-config': 'error',
 				'nurodev/vite-plus/no-workspace-tool-config': 'error',
 				'nurodev/vite-plus/require-workspace-tasks': 'error',
 			},
