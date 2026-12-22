@@ -50,7 +50,7 @@ Copy the shape of [`workers/pds`](../workers/pds).
 1. Follow the package steps under `workers/<name>`, but define `task:build` with `vp.task.build()`. Add the `task:cf-typegen`, `task:deploy`, `task:deploy:preview`, `task:dev`, and `task:preview` tasks, and make `task:typecheck` depend on `task:cf-typegen`.
 2. Configure the Worker in `cloudflare.config.ts`. Do not add a Wrangler config.
 3. List each secret in `.env.example`, set to the placeholder `"000"`.
-4. Test the built Worker with `@cloudflare/test-server`, as [`pds.test.ts`](../workers/pds/__tests__/pds.test.ts) does, and make `task:test` depend on `task:build`.
+4. If the Worker only hosts a package, test the built Worker with `@cloudflare/test-server`, as [`pds.test.ts`](../workers/pds/__tests__/pds.test.ts) does, and make `task:test` depend on `task:build`. If the Worker has code of its own, test its source with `@cloudflare/vitest-plugin`, as [`workers/syno-registry`](../workers/syno-registry) does.
 5. Add `build:<name>`, `deploy:<name>`, and `preview:<name>` scripts to the root `package.json`.
 6. Add `<name>` to the `worker` matrix in [`ci.yml`](../.github/workflows/ci.yml).
 7. Write a README that covers setup, secrets, and operations.
