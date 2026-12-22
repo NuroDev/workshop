@@ -1,3 +1,4 @@
+import { compatibilityDate } from '@nurodev/workspace/cloudflare';
 import { bindings, defineConfig, exports } from 'cf/config';
 
 import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
@@ -10,7 +11,7 @@ const HOSTNAME = `nuro.${WORKER_NAME}.${ROOT_DOMAIN}`;
 // Run `pnpm pds init` to configure, or `pnpm pds init --production` to deploy secrets
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-10-01',
+		compatibilityDate,
 		compatibilityFlags: ['nodejs_compat'],
 		domains: ctx.isPreview ? [] : [HOSTNAME],
 		entrypoint,

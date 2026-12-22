@@ -23,6 +23,7 @@
 	},
 	"exports": {
 		".": "./src/index.ts",
+		"./cloudflare": "./src/cloudflare.ts",
 		"./forge": "./src/forge/index.ts",
 		"./forge/clean": "./src/forge/clean.ts",
 		"./oxlint/plugin": "./src/oxlint/plugin.ts",
@@ -36,6 +37,7 @@
 		},
 		"exports": {
 			".": "./dist/index.mjs",
+			"./cloudflare": "./dist/cloudflare.mjs",
 			"./forge": "./dist/forge.mjs",
 			"./forge/clean": "./dist/forge/clean.mjs",
 			"./oxlint/plugin": "./dist/oxlint/plugin.mjs",

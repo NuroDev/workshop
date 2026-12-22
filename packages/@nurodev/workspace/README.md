@@ -15,6 +15,7 @@ pnpm add -D @nurodev/workspace vite-plus
 | Export                             | Contents                                                              |
 | ---------------------------------- | --------------------------------------------------------------------- |
 | `@nurodev/workspace/vite-plus`     | `task` and `test` helpers, and `coverage`, `oxfmt`, `oxlint` presets  |
+| `@nurodev/workspace/cloudflare`    | `compatibilityDate`, the one date that every Worker runs on           |
 | `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                             |
 | `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors          |
 | `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                           |

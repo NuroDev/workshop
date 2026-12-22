@@ -37,6 +37,7 @@ The build helpers, `vp.task.build()` and `vp.task.pack()`, depend on `task:build
 | Export                             | Contents                                                        |
 | ---------------------------------- | --------------------------------------------------------------- |
 | `@nurodev/workspace/vite-plus`     | The `task` helpers, the `oxfmt` preset, and the `oxlint` preset |
+| `@nurodev/workspace/cloudflare`    | `compatibilityDate`, the one date that every Worker runs on     |
 | `@nurodev/workspace/oxlint/plugin` | The `nurodev` lint plugin, which has no rules yet               |
 | `@nurodev/workspace/tsconfig.json` | The base `tsconfig` that every workspace extends                |
 
