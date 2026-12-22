@@ -43,7 +43,9 @@ export const noSideEffectOutsideStep = defineRule({
 				if (!isInRunBody(node)) return;
 
 				context.report({
-					data: { call: source.getText(node.callee) },
+					data: {
+						call: source.getText(node.callee),
+					},
 					messageId: 'noSideEffectOutsideStep',
 					node,
 				});
@@ -59,7 +61,9 @@ export const noSideEffectOutsideStep = defineRule({
 				}
 
 				context.report({
-					data: { call: 'new Date' },
+					data: {
+						call: 'new Date',
+					},
 					messageId: 'noSideEffectOutsideStep',
 					node,
 				});

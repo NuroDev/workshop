@@ -159,7 +159,14 @@ export function test(options: TestTaskOptions = {}): Task {
 		...(options.coverage ? ['--coverage'] : []),
 	].join(' ');
 
-	const task: Task = options.watch ? { cache: false, command } : { command };
+	const task: Task = options.watch
+		? {
+				cache: false,
+				command,
+			}
+		: {
+				command,
+			};
 	if (options.dependsOn) {
 		task.dependsOn = options.dependsOn;
 	}

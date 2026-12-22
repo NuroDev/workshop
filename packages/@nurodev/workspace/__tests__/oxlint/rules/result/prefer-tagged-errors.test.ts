@@ -14,19 +14,27 @@ ruleTester.run('result/prefer-tagged-errors', preferTaggedErrors, {
 			`,
 			errors: [
 				{
-					data: { name: 'Error' },
+					data: {
+						name: 'Error',
+					},
 					messageId: 'preferTaggedErrors',
 				},
 				{
-					data: { name: 'Error' },
+					data: {
+						name: 'Error',
+					},
 					messageId: 'preferTaggedErrors',
 				},
 				{
-					data: { name: 'TypeError' },
+					data: {
+						name: 'TypeError',
+					},
 					messageId: 'preferTaggedErrors',
 				},
 				{
-					data: { name: 'RangeError' },
+					data: {
+						name: 'RangeError',
+					},
 					messageId: 'preferTaggedErrors',
 				},
 			],

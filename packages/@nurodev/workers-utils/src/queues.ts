@@ -190,7 +190,9 @@ export class QueueController<
 				if (!handler) {
 					// oxlint-disable-next-line no-console -- An unhandled message type is a deployment fault the operator has to see.
 					console.error(`No handler found for message type: ${type}`);
-					message.retry({ delaySeconds: 30 });
+					message.retry({
+						delaySeconds: 30,
+					});
 					continue;
 				}
 
@@ -203,7 +205,9 @@ export class QueueController<
 				if (result.isErr()) {
 					// oxlint-disable-next-line no-console -- The error is swallowed to retry the message, so the log is its only trace.
 					console.error(`Error processing message type ${type}:`, result.error);
-					message.retry({ delaySeconds: 30 });
+					message.retry({
+						delaySeconds: 30,
+					});
 					continue;
 				}
 
@@ -216,7 +220,13 @@ export class QueueController<
 		// oxlint-disable-next-line typescript/consistent-type-assertions, typescript/no-unsafe-type-assertion -- The proxy answers for every registered type, so its target stays empty.
 		return new Proxy({} as SendMethods<H>, {
 			get: (_, type) => async (payload?: unknown, options?: QueueSendOptions) => {
-				await this._queue.send({ payload, type }, options);
+				await this._queue.send(
+					{
+						payload,
+						type,
+					},
+					options,
+				);
 			},
 		});
 	}

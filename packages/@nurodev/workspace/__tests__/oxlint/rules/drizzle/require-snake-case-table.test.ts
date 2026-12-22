@@ -12,19 +12,27 @@ ruleTester.run('drizzle/require-snake-case-table', requireSnakeCaseTable, {
 			`,
 			errors: [
 				{
-					data: { name: 'userSessions' },
+					data: {
+						name: 'userSessions',
+					},
 					messageId: 'requireSnakeCase',
 				},
 				{
-					data: { name: 'Accounts' },
+					data: {
+						name: 'Accounts',
+					},
 					messageId: 'requireSnakeCase',
 				},
 				{
-					data: { name: 'api-tokens' },
+					data: {
+						name: 'api-tokens',
+					},
 					messageId: 'requireSnakeCase',
 				},
 				{
-					data: { name: '_logs' },
+					data: {
+						name: '_logs',
+					},
 					messageId: 'requireSnakeCase',
 				},
 			],
@@ -37,11 +45,15 @@ ruleTester.run('drizzle/require-snake-case-table', requireSnakeCaseTable, {
 			`,
 			errors: [
 				{
-					data: { name: 'user' },
+					data: {
+						name: 'user',
+					},
 					messageId: 'requirePlural',
 				},
 				{
-					data: { name: 'user_session' },
+					data: {
+						name: 'user_session',
+					},
 					messageId: 'requirePlural',
 				},
 			],

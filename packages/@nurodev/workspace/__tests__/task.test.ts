@@ -21,15 +21,21 @@ describe('task.build', () => {
 	}) => {
 		expect(task.build().cache).toEqual({
 			env: ['CLOUDFLARE_PREVIEW_BUILD'],
-			input: [{ auto: true }, '!.cloudflare/**'],
+			input: [
+				{
+					auto: true,
+				},
+				'!.cloudflare/**',
+			],
 		});
 	});
 
 	it('appends extra dependencies after the defaults', ({ expect }) => {
-		expect(task.build({ dependsOn: ['task:typecheck'] }).dependsOn).toEqual([
-			WORKSPACE_BUILDS,
-			'task:typecheck',
-		]);
+		expect(
+			task.build({
+				dependsOn: ['task:typecheck'],
+			}).dependsOn,
+		).toEqual([WORKSPACE_BUILDS, 'task:typecheck']);
 	});
 });
 
@@ -43,7 +49,11 @@ describe('task.deploy', () => {
 	});
 
 	it('uploads a preview when asked', ({ expect }) => {
-		expect(task.deploy({ preview: true }).command).toBe('cf previews deploy');
+		expect(
+			task.deploy({
+				preview: true,
+			}).command,
+		).toBe('cf previews deploy');
 	});
 });
 
@@ -68,12 +78,16 @@ describe('task.dev and task.preview', () => {
 	);
 
 	it('passes dependencies through', ({ expect }) => {
-		expect(task.dev({ dependsOn: ['task:cf-typegen'] }).dependsOn).toEqual([
-			'task:cf-typegen',
-		]);
-		expect(task.preview({ dependsOn: ['task:build'] }).dependsOn).toEqual([
-			'task:build',
-		]);
+		expect(
+			task.dev({
+				dependsOn: ['task:cf-typegen'],
+			}).dependsOn,
+		).toEqual(['task:cf-typegen']);
+		expect(
+			task.preview({
+				dependsOn: ['task:build'],
+			}).dependsOn,
+		).toEqual(['task:build']);
 	});
 });
 
@@ -86,7 +100,11 @@ describe('task.pack', () => {
 	});
 
 	it('watches uncached without cleaning the output', ({ expect }) => {
-		expect(task.pack({ watch: true })).toEqual({
+		expect(
+			task.pack({
+				watch: true,
+			}),
+		).toEqual({
 			cache: false,
 			command: 'vp pack --watch --no-clean',
 			dependsOn: [WORKSPACE_BUILDS],
@@ -102,20 +120,29 @@ describe('task.test', () => {
 		},
 		{
 			command: 'vp test run --coverage',
-			options: { coverage: true },
+			options: {
+				coverage: true,
+			},
 		},
 	])('$options runs $command cached', ({ command, options }, { expect }) => {
-		expect(task.test(options)).toEqual({ command });
+		expect(task.test(options)).toEqual({
+			command,
+		});
 	});
 
 	it.for([
 		{
 			command: 'vp test',
-			options: { watch: true },
+			options: {
+				watch: true,
+			},
 		},
 		{
 			command: 'vp test --coverage',
-			options: { coverage: true, watch: true },
+			options: {
+				coverage: true,
+				watch: true,
+			},
 		},
 	])('$options runs $command uncached', ({ command, options }, { expect }) => {
 		expect(task.test(options)).toEqual({
@@ -143,15 +170,19 @@ describe('task.typecheck', () => {
 	});
 
 	it('passes dependencies through', ({ expect }) => {
-		expect(task.typecheck({ dependsOn: ['task:cf-typegen'] }).dependsOn).toEqual([
-			'task:cf-typegen',
-		]);
+		expect(
+			task.typecheck({
+				dependsOn: ['task:cf-typegen'],
+			}).dependsOn,
+		).toEqual(['task:cf-typegen']);
 	});
 
 	it('checks each listed project', ({ expect }) => {
-		expect(task.typecheck({ projects: ['tsconfig.json'] }).command).toBe(
-			'tsrs -b tsconfig.json --noEmit --fast',
-		);
+		expect(
+			task.typecheck({
+				projects: ['tsconfig.json'],
+			}).command,
+		).toBe('tsrs -b tsconfig.json --noEmit --fast');
 	});
 });
 
@@ -162,9 +193,14 @@ describe('task.typegen', () => {
 		expect(task.typegen()).toEqual({
 			cache: {
 				input: [
-					{ auto: true },
+					{
+						auto: true,
+					},
 					'!.cloudflare/**',
-					{ base: 'workspace', pattern: 'pnpm-lock.yaml' },
+					{
+						base: 'workspace',
+						pattern: 'pnpm-lock.yaml',
+					},
 				],
 				output: ['.cloudflare/types/**'],
 			},
@@ -173,9 +209,11 @@ describe('task.typegen', () => {
 	});
 
 	it('passes dependencies through', ({ expect }) => {
-		expect(task.typegen({ dependsOn: ['task:build'] }).dependsOn).toEqual([
-			'task:build',
-		]);
+		expect(
+			task.typegen({
+				dependsOn: ['task:build'],
+			}).dependsOn,
+		).toEqual(['task:build']);
 	});
 });
 
@@ -227,13 +265,19 @@ describe('task.workspace', () => {
 	});
 
 	it('builds every Worker before it tests', ({ expect }) => {
-		expect(task.workspace.test({ coverage: true })).toEqual({
+		expect(
+			task.workspace.test({
+				coverage: true,
+			}),
+		).toEqual({
 			command: "vp run --filter './workers/*' task:build && vp test run --coverage",
 		});
 	});
 
 	it('passes dependencies through', ({ expect }) => {
-		const options = { dependsOn: ['workspace:build'] };
+		const options = {
+			dependsOn: ['workspace:build'],
+		};
 
 		expect(task.workspace.build(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.dev(options).dependsOn).toEqual(['workspace:build']);
@@ -262,15 +306,25 @@ describe('task types', () => {
 
 	// oxlint-disable-next-line vitest/expect-expect -- The `@ts-expect-error` directives are the assertions. The typecheck fails when one goes unused.
 	it('reject unknown or mistyped options', () => {
-		// @ts-expect-error -- `coverag` is a typo of `coverage`.
-		task.test({ coverag: true });
-		// @ts-expect-error -- Only `deploy` uploads a preview.
-		task.build({ preview: true });
-		// @ts-expect-error -- `deploy` has no watch mode.
-		task.deploy({ watch: true });
-		// @ts-expect-error -- `projects` is a list of tsconfig paths.
-		task.typecheck({ projects: 'tsconfig.json' });
-		// @ts-expect-error -- `coverag` is a typo of `coverage`.
-		task.workspace.test({ coverag: true });
+		task.test({
+			// @ts-expect-error -- `coverag` is a typo of `coverage`.
+			coverag: true,
+		});
+		task.build({
+			// @ts-expect-error -- Only `deploy` uploads a preview.
+			preview: true,
+		});
+		task.deploy({
+			// @ts-expect-error -- `deploy` has no watch mode.
+			watch: true,
+		});
+		task.typecheck({
+			// @ts-expect-error -- `projects` is a list of tsconfig paths.
+			projects: 'tsconfig.json',
+		});
+		task.workspace.test({
+			// @ts-expect-error -- `coverag` is a typo of `coverage`.
+			coverag: true,
+		});
 	});
 });

@@ -57,7 +57,9 @@ function isShipped(target: string, shipped: Array<string>): boolean {
 }
 
 const manifestPaths = await find('{packages,workers}/**/package.json');
-const manifests = ['package.json', ...manifestPaths].map((path) => ({ path }));
+const manifests = ['package.json', ...manifestPaths].map((path) => ({
+	path,
+}));
 
 const workspacePaths = await find('{packages,workers}/**/vite.config.ts');
 const workspaces = workspacePaths.map((path) => ({

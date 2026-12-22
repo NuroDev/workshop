@@ -71,7 +71,10 @@ export const requirePreviewIsolation = defineRule({
 					}
 
 					context.report({
-						data: { helper, option },
+						data: {
+							helper,
+							option,
+						},
 						messageId: 'sharedWithPreviews',
 						node: property.value,
 					});

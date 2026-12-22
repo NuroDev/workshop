@@ -21,7 +21,10 @@ const GATEWAY_OFF_KEY = 'test:gateway-off';
  */
 export class GatewayOffPresence extends DurableDiscordPresence {
 	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
-		super(ctx, { ...env, DISCORD_GATEWAY_ENABLED: 'false' });
+		super(ctx, {
+			...env,
+			DISCORD_GATEWAY_ENABLED: 'false',
+		});
 	}
 }
 

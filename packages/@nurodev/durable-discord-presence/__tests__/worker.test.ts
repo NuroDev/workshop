@@ -57,14 +57,18 @@ describe('the default Worker', () => {
 		{
 			// The runtime's stand-in for a class that is not a Durable Object has none of the
 			// namespace's methods.
-			exports: { DurableDiscordPresence: {} },
+			exports: {
+				DurableDiscordPresence: {},
+			},
 			name: 'does not declare the class as a Durable Object',
 		},
 	])(
 		'fails, naming the fix, in a Worker that $name',
 		async ({ exports }, { expect }) => {
 			const ctx = createExecutionContext();
-			Object.defineProperty(ctx, 'exports', { value: exports });
+			Object.defineProperty(ctx, 'exports', {
+				value: exports,
+			});
 
 			const response = worker.fetch(
 				new Request(`https://presence.test/presence/${TRACKED_ID}`),

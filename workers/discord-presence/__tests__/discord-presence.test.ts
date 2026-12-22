@@ -61,7 +61,9 @@ describe('the discord-presence Worker', () => {
 	it('answers a method other than `GET` with a 405', async ({ expect }) => {
 		const { DISCORD_USER_IDS: userId } = await worker.getEnv();
 
-		const response = await server.fetch(`/${userId}`, { method: 'POST' });
+		const response = await server.fetch(`/${userId}`, {
+			method: 'POST',
+		});
 		expect(response.status).toBe(405);
 	});
 });

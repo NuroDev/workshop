@@ -15,7 +15,9 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 			`,
 			errors: [
 				{
-					data: { task: 'task:typecheck' },
+					data: {
+						task: 'task:typecheck',
+					},
 					messageId: 'missingTask',
 				},
 			],
@@ -30,11 +32,15 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 			`,
 			errors: [
 				{
-					data: { task: 'task:build' },
+					data: {
+						task: 'task:build',
+					},
 					messageId: 'missingTask',
 				},
 				{
-					data: { task: 'task:typecheck' },
+					data: {
+						task: 'task:typecheck',
+					},
 					messageId: 'missingTask',
 				},
 			],
@@ -51,11 +57,15 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 			`,
 			errors: [
 				{
-					data: { task: 'task:build' },
+					data: {
+						task: 'task:build',
+					},
 					messageId: 'missingTask',
 				},
 				{
-					data: { task: 'task:typecheck' },
+					data: {
+						task: 'task:typecheck',
+					},
 					messageId: 'missingTask',
 				},
 			],

@@ -67,7 +67,11 @@ export function guildCreate(
 	{ members = [], presences = [] }: GuildCreateOptions = {},
 ): object {
 	return {
-		d: { id: '10', members, presences },
+		d: {
+			id: '10',
+			members,
+			presences,
+		},
 		op: GatewayOpcodes.Dispatch,
 		s: sequence,
 		t: GatewayDispatchEvents.GuildCreate,

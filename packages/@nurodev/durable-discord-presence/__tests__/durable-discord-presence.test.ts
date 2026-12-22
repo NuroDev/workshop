@@ -86,7 +86,11 @@ describe('DurableDiscordPresence updates', () => {
 		const trackedPresences = await tracked.received(1);
 		expect(trackedPresences).toEqual([expectedPresence(TRACKED_ID)]);
 
-		await first.send(presenceUpdate(OTHER_TRACKED_ID, 4, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(OTHER_TRACKED_ID, 4, {
+				status: 'idle',
+			}),
+		);
 		const otherPresences = await other.received(1);
 		expect(otherPresences).toEqual([expectedPresence(OTHER_TRACKED_ID, 'idle')]);
 		expect(tracked.presences).toEqual([expectedPresence(TRACKED_ID)]);
@@ -179,7 +183,11 @@ describe('DurableDiscordPresence updates', () => {
 		const stored = await stub.getPresence(TRACKED_ID);
 		expect(stored).toEqual(expectedPresence(TRACKED_ID));
 
-		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 3, {
+				status: 'idle',
+			}),
+		);
 
 		const expected = [
 			expectedPresence(TRACKED_ID),
@@ -217,14 +225,24 @@ describe('DurableDiscordPresence updates', () => {
 		);
 
 		await first.send(
-			presenceUpdate(TRACKED_ID, 2, { activities: [spotifyActivity('slow')] }),
+			presenceUpdate(TRACKED_ID, 2, {
+				activities: [spotifyActivity('slow')],
+			}),
 		);
-		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 3, {
+				status: 'idle',
+			}),
+		);
 		await client.received(1);
 		await runInDurableObject(stub, () => {
 			artwork.resolve();
 		});
-		await first.send(presenceUpdate(TRACKED_ID, 4, { status: 'dnd' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 4, {
+				status: 'dnd',
+			}),
+		);
 
 		const expected = [
 			expectedPresence(TRACKED_ID, 'idle'),
@@ -253,7 +271,11 @@ describe('DurableDiscordPresence guilds', () => {
 		await first.send(
 			guildCreate(2, {
 				members: [memberData(TRACKED_ID)],
-				presences: [presenceUpdateData(TRACKED_ID, { status: 'idle' })],
+				presences: [
+					presenceUpdateData(TRACKED_ID, {
+						status: 'idle',
+					}),
+				],
 			}),
 		);
 
@@ -281,7 +303,11 @@ describe('DurableDiscordPresence guilds', () => {
 		await first.send(presenceUpdate(TRACKED_ID, 2));
 		await client.received(1);
 
-		await first.send(guildCreate(3, { members: [memberData(TRACKED_ID)] }));
+		await first.send(
+			guildCreate(3, {
+				members: [memberData(TRACKED_ID)],
+			}),
+		);
 
 		const received = await client.received(2);
 		expect(received).toEqual([
@@ -359,12 +385,19 @@ describe('DurableDiscordPresence guilds', () => {
 		await client.received(1);
 
 		await first.send({
-			d: { id: '10', unavailable: true },
+			d: {
+				id: '10',
+				unavailable: true,
+			},
 			op: GatewayOpcodes.Dispatch,
 			s: 3,
 			t: GatewayDispatchEvents.GuildCreate,
 		});
-		await first.send(presenceUpdate(TRACKED_ID, 4, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 4, {
+				status: 'idle',
+			}),
+		);
 
 		const expected = [
 			expectedPresence(TRACKED_ID),
@@ -387,15 +420,37 @@ describe('DurableDiscordPresence guilds', () => {
 		await first.send(
 			guildCreate(2, {
 				members: [
-					{ user: { id: UNTRACKED_ID } },
-					{ nick: 'no user' },
-					{ user: { username: 'no ID' } },
+					{
+						user: {
+							id: UNTRACKED_ID,
+						},
+					},
+					{
+						nick: 'no user',
+					},
+					{
+						user: {
+							username: 'no ID',
+						},
+					},
 					memberData(TRACKED_ID),
 				],
 				presences: [
-					{ status: 'invisible', user: { id: UNTRACKED_ID } },
-					{ status: 'online' },
-					{ status: 'online', user: { id: 9 } },
+					{
+						status: 'invisible',
+						user: {
+							id: UNTRACKED_ID,
+						},
+					},
+					{
+						status: 'online',
+					},
+					{
+						status: 'online',
+						user: {
+							id: 9,
+						},
+					},
 					presenceUpdateData(TRACKED_ID),
 				],
 			}),
@@ -403,7 +458,10 @@ describe('DurableDiscordPresence guilds', () => {
 
 		const received = await client.received(1);
 		expect(received).toEqual([
-			{ ...expectedPresence(TRACKED_ID), user: expectedUser(TRACKED_ID) },
+			{
+				...expectedPresence(TRACKED_ID),
+				user: expectedUser(TRACKED_ID),
+			},
 		]);
 	});
 
@@ -417,9 +475,19 @@ describe('DurableDiscordPresence guilds', () => {
 
 		await first.send(
 			guildCreate(2, {
-				members: [{ user: { id: TRACKED_ID } }, memberData(OTHER_TRACKED_ID)],
+				members: [
+					{
+						user: {
+							id: TRACKED_ID,
+						},
+					},
+					memberData(OTHER_TRACKED_ID),
+				],
 				presences: [
-					{ ...presenceUpdateData(TRACKED_ID), status: 'invisible' },
+					{
+						...presenceUpdateData(TRACKED_ID),
+						status: 'invisible',
+					},
 					presenceUpdateData(OTHER_TRACKED_ID),
 				],
 			}),
@@ -464,12 +532,20 @@ describe('DurableDiscordPresence guilds', () => {
 				],
 			}),
 		);
-		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 3, {
+				status: 'idle',
+			}),
+		);
 		await client.received(1);
 		await runInDurableObject(stub, () => {
 			artwork.resolve();
 		});
-		await first.send(presenceUpdate(TRACKED_ID, 4, { status: 'dnd' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 4, {
+				status: 'dnd',
+			}),
+		);
 
 		const expected = [
 			expectedPresence(TRACKED_ID, 'idle'),
@@ -508,7 +584,11 @@ describe('DurableDiscordPresence guilds', () => {
 				],
 			}),
 		);
-		await first.send(presenceUpdate(OTHER_TRACKED_ID, 3, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(OTHER_TRACKED_ID, 3, {
+				status: 'idle',
+			}),
+		);
 		await runInDurableObject(stub, () => {
 			artwork.resolve();
 		});
@@ -597,7 +677,10 @@ describe('DurableDiscordPresence activities', () => {
 		const client = await subscribe(stub, TRACKED_ID);
 
 		await first.send(
-			presenceUpdate(TRACKED_ID, 2, { activities: [sent], status: 'idle' }),
+			presenceUpdate(TRACKED_ID, 2, {
+				activities: [sent],
+				status: 'idle',
+			}),
 		);
 
 		const expected = {
@@ -679,7 +762,9 @@ describe('DurableDiscordPresence allowlist', () => {
 			}),
 		);
 		await first.send(
-			presenceUpdate(TRACKED_ID, 4, { activities: [spotifyActivity('tracked')] }),
+			presenceUpdate(TRACKED_ID, 4, {
+				activities: [spotifyActivity('tracked')],
+			}),
 		);
 		await client.received(1);
 
@@ -778,7 +863,11 @@ describe('DurableDiscordPresence getPresence', () => {
 		const body = await response.json();
 		expect(body).toBeNull();
 
-		await first.send(presenceUpdate(TRACKED_ID, 4, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 4, {
+				status: 'idle',
+			}),
+		);
 		const [, next] = await client.received(2);
 		expect(next).toEqual(expectedPresence(TRACKED_ID, 'idle'));
 	});
@@ -792,7 +881,9 @@ describe('DurableDiscordPresence configuration', () => {
 		const { first } = await connect(stub);
 
 		const [identify] = await first.received(GatewayOpcodes.Identify);
-		expect(identify?.d).toMatchObject({ token: env.DISCORD_BOT_TOKEN });
+		expect(identify?.d).toMatchObject({
+			token: env.DISCORD_BOT_TOKEN,
+		});
 
 		const trackedResponse = await request(stub, `/presence/${OTHER_TRACKED_ID}`);
 		expect(trackedResponse.status).toBe(200);
@@ -806,7 +897,9 @@ describe('DurableDiscordPresence configuration', () => {
 		const { first } = await connect(stub);
 
 		const [identify] = await first.received(GatewayOpcodes.Identify);
-		expect(identify?.d).toMatchObject({ token: env.PRESENCE_BOT_TOKEN });
+		expect(identify?.d).toMatchObject({
+			token: env.PRESENCE_BOT_TOKEN,
+		});
 
 		const configuredResponse = await request(
 			stub,
@@ -914,7 +1007,9 @@ describe('DurableDiscordPresence configuration', () => {
 		await first.close(GatewayCloseCodes.AuthenticationFailed);
 		await expect
 			.poll(async () => stub.getHealth())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 
 		await stub.turnGatewayOff();
 		await evictDurableObject(stub);
@@ -933,7 +1028,9 @@ describe('DurableDiscordPresence configuration', () => {
 		expect(didAlarmRun).toBe(true);
 
 		const healthAfterAlarm = await stub.getHealth();
-		expect(healthAfterAlarm).toMatchObject({ status: 'disconnected' });
+		expect(healthAfterAlarm).toMatchObject({
+			status: 'disconnected',
+		});
 		expect(gateway.connections).toHaveLength(1);
 
 		const presence = await stub.getPresence(TRACKED_ID);
@@ -982,16 +1079,23 @@ describe('DurableDiscordPresence reconnect', () => {
 		await first.close(GatewayCloseCodes.AuthenticationFailed);
 		await expect
 			.poll(async () => stub.getHealth())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 
 		await stub.reconnect();
 
 		const second = await gateway.connection(1);
 		const [identify] = await second.received(GatewayOpcodes.Identify);
-		expect(identify?.d).toMatchObject({ token: env.DISCORD_BOT_TOKEN });
+		expect(identify?.d).toMatchObject({
+			token: env.DISCORD_BOT_TOKEN,
+		});
 		await expect
 			.poll(async () => stub.getHealth())
-			.toMatchObject({ connected: true, sessionId: SESSION_ID });
+			.toMatchObject({
+				connected: true,
+				sessionId: SESSION_ID,
+			});
 	});
 
 	it('does nothing once the gateway is off', async ({ expect }) => {
@@ -1007,7 +1111,9 @@ describe('DurableDiscordPresence reconnect', () => {
 		await stub.reconnect();
 
 		const health = await stub.getHealth();
-		expect(health).toMatchObject({ status: 'disconnected' });
+		expect(health).toMatchObject({
+			status: 'disconnected',
+		});
 		expect(gateway.connections).toHaveLength(1);
 	});
 });

@@ -7,7 +7,14 @@ ruleTester.run('require-constant-case', requireConstantCase, {
 			code: dedent /* javascript */ `
 				const apiUrl = 'https://example.com';
 			`,
-			errors: [{ data: { name: 'apiUrl' }, messageId: 'requireConstantCase' }],
+			errors: [
+				{
+					data: {
+						name: 'apiUrl',
+					},
+					messageId: 'requireConstantCase',
+				},
+			],
 			filename: 'constants.ts',
 			name: 'a camelCase string constant',
 		},

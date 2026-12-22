@@ -41,13 +41,27 @@ describe('DurableDiscordPresenceEnvSchema', () => {
 	);
 
 	it.for([
-		{ value: '' },
-		{ value: '0' },
-		{ value: '1' },
-		{ value: 'FALSE' },
-		{ value: 'no' },
-		{ value: 'off' },
-		{ value: 'True' },
+		{
+			value: '',
+		},
+		{
+			value: '0',
+		},
+		{
+			value: '1',
+		},
+		{
+			value: 'FALSE',
+		},
+		{
+			value: 'no',
+		},
+		{
+			value: 'off',
+		},
+		{
+			value: 'True',
+		},
 	])('rejects `DISCORD_GATEWAY_ENABLED` of `$value`', ({ value }, { expect }) => {
 		const result = DurableDiscordPresenceEnvSchema.safeParse({
 			...REQUIRED,

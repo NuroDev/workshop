@@ -70,7 +70,9 @@ export async function getSpkDigest(options: {
 }
 
 async function hashSpk(url: string): Promise<Result<SpkDigest, SpkDigestError>> {
-	const response = await safeFetch(url, { timeout: DOWNLOAD_TIMEOUT_MS });
+	const response = await safeFetch(url, {
+		timeout: DOWNLOAD_TIMEOUT_MS,
+	});
 	if (response.isErr()) return Result.err(response.error);
 
 	const { body } = response.value;
@@ -83,7 +85,11 @@ async function hashSpk(url: string): Promise<Result<SpkDigest, SpkDigestError>> 
 		);
 
 	return Result.tryPromise({
-		catch: (cause) => new SpkReadError({ cause, url }),
+		catch: (cause) =>
+			new SpkReadError({
+				cause,
+				url,
+			}),
 		try: async () => {
 			const stream = new crypto.DigestStream('MD5');
 			// A failed download rejects both promises, so both are awaited together.
@@ -99,7 +105,11 @@ async function hashSpk(url: string): Promise<Result<SpkDigest, SpkDigestError>> 
 
 async function readCache(key: string): Promise<SpkDigest | null> {
 	const cached = await Result.tryPromise({
-		catch: (cause) => new DigestCacheError({ cause, operation: 'read' }),
+		catch: (cause) =>
+			new DigestCacheError({
+				cause,
+				operation: 'read',
+			}),
 		try: async () => {
 			const response = await caches.default.match(key);
 			return response ? await response.text() : null;
@@ -116,7 +126,11 @@ async function readCache(key: string): Promise<SpkDigest | null> {
 
 async function writeCache(key: string, digest: SpkDigest): Promise<void> {
 	const written = await Result.tryPromise({
-		catch: (cause) => new DigestCacheError({ cause, operation: 'write' }),
+		catch: (cause) =>
+			new DigestCacheError({
+				cause,
+				operation: 'write',
+			}),
 		try: async () =>
 			caches.default.put(
 				key,

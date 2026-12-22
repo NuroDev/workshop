@@ -19,7 +19,9 @@ export default defineConfig(({ mode }) => ({
 			'task:build': vp.task.build(),
 			'task:cf-typegen': vp.task.typegen(),
 			'task:deploy': vp.task.deploy(),
-			'task:deploy:preview': vp.task.deploy({ preview: true }),
+			'task:deploy:preview': vp.task.deploy({
+				preview: true,
+			}),
 			'task:dev': vp.task.dev(),
 			'task:preview': vp.task.preview(),
 			'task:test': vp.task.test({

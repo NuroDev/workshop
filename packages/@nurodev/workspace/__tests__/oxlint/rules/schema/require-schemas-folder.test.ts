@@ -14,7 +14,9 @@ ruleTester.run('schema/require-schemas-folder', requireSchemasFolder, {
 			`,
 			errors: [
 				{
-					data: { module: 'zod' },
+					data: {
+						module: 'zod',
+					},
 					messageId: 'requireSchemasFolder',
 				},
 			],
@@ -30,7 +32,9 @@ ruleTester.run('schema/require-schemas-folder', requireSchemasFolder, {
 			`,
 			errors: [
 				{
-					data: { module: 'valibot' },
+					data: {
+						module: 'valibot',
+					},
 					messageId: 'requireSchemasFolder',
 				},
 			],
@@ -43,7 +47,9 @@ ruleTester.run('schema/require-schemas-folder', requireSchemasFolder, {
 			`,
 			errors: [
 				{
-					data: { module: 'zod/mini' },
+					data: {
+						module: 'zod/mini',
+					},
 					messageId: 'requireSchemasFolder',
 				},
 			],
@@ -56,7 +62,9 @@ ruleTester.run('schema/require-schemas-folder', requireSchemasFolder, {
 			`,
 			errors: [
 				{
-					data: { module: 'zod' },
+					data: {
+						module: 'zod',
+					},
 					messageId: 'requireSchemasFolder',
 				},
 			],
@@ -69,7 +77,9 @@ ruleTester.run('schema/require-schemas-folder', requireSchemasFolder, {
 			`,
 			errors: [
 				{
-					data: { module: 'zod' },
+					data: {
+						module: 'zod',
+					},
 					messageId: 'requireSchemasFolder',
 				},
 			],

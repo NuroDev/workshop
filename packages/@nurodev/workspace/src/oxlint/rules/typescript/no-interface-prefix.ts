@@ -12,7 +12,10 @@ export const noInterfacePrefix = defineRule({
 			}
 
 			context.report({
-				data: { name, prefixed: id.name },
+				data: {
+					name,
+					prefixed: id.name,
+				},
 				messageId: 'noInterfacePrefix',
 				node: id,
 			});

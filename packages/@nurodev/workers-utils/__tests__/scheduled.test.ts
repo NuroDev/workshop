@@ -36,7 +36,9 @@ describe('ScheduleController#task', () => {
 			.task('*/30 * * * *', first)
 			.task('*/30 * * * *', second);
 
-		const controller = createScheduledController({ cron: '*/30 * * * *' });
+		const controller = createScheduledController({
+			cron: '*/30 * * * *',
+		});
 		await app.scheduled(controller, env, executionCtx);
 
 		expect(first).toHaveBeenCalledTimes(1);
@@ -51,7 +53,9 @@ describe('ScheduleController#scheduled', () => {
 		const handler = vi.fn<ScheduleHandler>();
 
 		const app = new ScheduleController().task('0 * * * *', handler);
-		const controller = createScheduledController({ cron: '0 * * * *' });
+		const controller = createScheduledController({
+			cron: '0 * * * *',
+		});
 
 		await app.scheduled(controller, env, executionCtx);
 
@@ -73,7 +77,9 @@ describe('ScheduleController#scheduled', () => {
 			.task('0 * * * *', hourly)
 			.task('0 0 * * *', daily);
 
-		const controller = createScheduledController({ cron: '0 * * * *' });
+		const controller = createScheduledController({
+			cron: '0 * * * *',
+		});
 		await app.scheduled(controller, env, executionCtx);
 
 		expect(hourly).toHaveBeenCalledTimes(1);
@@ -99,7 +105,9 @@ describe('ScheduleController#scheduled', () => {
 				});
 			});
 
-		const controller = createScheduledController({ cron: '*/5 * * * *' });
+		const controller = createScheduledController({
+			cron: '*/5 * * * *',
+		});
 		const pending = app.scheduled(controller, env, executionCtx);
 
 		// Both handlers should have started synchronously before either resolves.
@@ -119,7 +127,9 @@ describe('ScheduleController#scheduled', () => {
 			completed = true;
 		});
 
-		const controller = createScheduledController({ cron: '0 * * * *' });
+		const controller = createScheduledController({
+			cron: '0 * * * *',
+		});
 		await app.scheduled(controller, env, executionCtx);
 
 		expect(completed).toBe(true);
@@ -130,7 +140,9 @@ describe('ScheduleController#scheduled', () => {
 
 		const app = new ScheduleController().task('0 * * * *', handler);
 
-		const controller = createScheduledController({ cron: '*/15 * * * *' });
+		const controller = createScheduledController({
+			cron: '*/15 * * * *',
+		});
 		await app.scheduled(controller, env, executionCtx);
 
 		expect(handler).not.toHaveBeenCalled();
@@ -172,9 +184,9 @@ describe('scheduled types', () => {
 	});
 
 	it('export a scheduled handler for the env', () => {
-		expectTypeOf({ scheduled: new ScheduleController().scheduled }).toExtend<
-			ExportedHandler<Cloudflare.Env>
-		>();
+		expectTypeOf({
+			scheduled: new ScheduleController().scheduled,
+		}).toExtend<ExportedHandler<Cloudflare.Env>>();
 		expectTypeOf({
 			scheduled: new ScheduleController<TaskEnv>().scheduled,
 		}).toExtend<ExportedHandler<TaskEnv>>();

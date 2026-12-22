@@ -26,7 +26,9 @@ export const noPlainSecretBinding = defineRule({
 			if (!isSecretName || !isPlainBinding(node.value)) return;
 
 			context.report({
-				data: { name },
+				data: {
+					name,
+				},
 				messageId: 'noPlainSecretBinding',
 				node: node.value,
 			});

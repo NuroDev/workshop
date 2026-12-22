@@ -45,7 +45,9 @@ export const preferDotNotationQueries = defineRule({
 				if (!hasOnlyRelationalMethods(node)) return;
 
 				context.report({
-					data: { table: source.getText(table) },
+					data: {
+						table: source.getText(table),
+					},
 					messageId: 'preferDotNotationQueries',
 					node,
 				});

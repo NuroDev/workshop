@@ -15,7 +15,9 @@ ruleTester.run('vite-plus/no-workspace-tool-config', noWorkspaceToolConfig, {
 			`,
 			errors: [
 				{
-					data: { key: 'lint' },
+					data: {
+						key: 'lint',
+					},
 					messageId: 'noWorkspaceToolConfig',
 				},
 			],
@@ -32,7 +34,9 @@ ruleTester.run('vite-plus/no-workspace-tool-config', noWorkspaceToolConfig, {
 			`,
 			errors: [
 				{
-					data: { key: 'fmt' },
+					data: {
+						key: 'fmt',
+					},
 					messageId: 'noWorkspaceToolConfig',
 				},
 			],

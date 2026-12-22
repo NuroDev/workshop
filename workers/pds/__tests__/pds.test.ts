@@ -42,7 +42,9 @@ describe('the PDS Worker', () => {
 		expect(response.status).toBe(200);
 
 		const json = await response.json();
-		expect(json).toMatchObject({ status: 'ok' });
+		expect(json).toMatchObject({
+			status: 'ok',
+		});
 	});
 
 	it('serves the DID of the account', async ({ expect }) => {
@@ -77,7 +79,9 @@ describe('the PDS Worker', () => {
 		expect(response.status).toBe(200);
 
 		const json = await response.json();
-		expect(json).toMatchObject({ did: env.DID });
+		expect(json).toMatchObject({
+			did: env.DID,
+		});
 	});
 
 	it.for([
@@ -96,7 +100,9 @@ describe('the PDS Worker', () => {
 	])(
 		'rejects $method $path without credentials',
 		async ({ method, path }, { expect }) => {
-			const response = await server.fetch(path, { method });
+			const response = await server.fetch(path, {
+				method,
+			});
 			expect(response.status).toBe(401);
 		},
 	);

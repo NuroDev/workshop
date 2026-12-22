@@ -43,7 +43,9 @@ export const requireConstantCase = defineRule({
 			if (!node.init || !isPrimitiveLiteral(node.init)) return;
 
 			context.report({
-				data: { name: node.id.name },
+				data: {
+					name: node.id.name,
+				},
 				messageId: 'requireConstantCase',
 				node: node.id,
 			});

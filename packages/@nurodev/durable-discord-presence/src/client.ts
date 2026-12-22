@@ -150,7 +150,11 @@ export async function getPresence(
 	const connection = connect(options, PRESENCE_REQUEST_TIMEOUT_MS);
 	const read = connection.rpc.get();
 	const presence = await Result.tryPromise({
-		catch: (cause) => new PresenceRequestError({ cause, userId: options.userId }),
+		catch: (cause) =>
+			new PresenceRequestError({
+				cause,
+				userId: options.userId,
+			}),
 		try: async () => Promise.race([read, rejectOnDisconnect(connection)]),
 	});
 	connection.close();

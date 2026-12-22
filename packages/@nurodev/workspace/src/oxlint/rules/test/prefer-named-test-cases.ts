@@ -1,9 +1,27 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { isTableCall } from '#/oxlint/utils/test-table.ts';
-
 const PLACEHOLDER = /%[#Odfijos]/u;
+const TABLE_METHODS = new Set(['each', 'for']);
+const TEST_FUNCTIONS = new Set(['describe', 'it', 'test']);
+
+function isTableCall(node: ESTree.Node): node is ESTree.CallExpression {
+	if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') {
+		return false;
+	}
+
+	const { property } = node.callee;
+	if (property.type !== 'Identifier' || !TABLE_METHODS.has(property.name)) {
+		return false;
+	}
+
+	let root = node.callee.object;
+	while (root.type === 'MemberExpression') {
+		root = root.object;
+	}
+
+	return root.type === 'Identifier' && TEST_FUNCTIONS.has(root.name);
+}
 
 function findTuple(
 	cases: ESTree.Node | undefined,

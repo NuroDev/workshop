@@ -149,7 +149,9 @@ describe('a catalog request', () => {
 	it('with a form that cannot be parsed is a 400', async ({ expect }) => {
 		const response = await exports.default.fetch(`${createOrigin()}/`, {
 			body: 'not a form',
-			headers: { 'Content-Type': 'multipart/form-data' },
+			headers: {
+				'Content-Type': 'multipart/form-data',
+			},
 			method: 'POST',
 		});
 		expect(response.status).toBe(400);
@@ -179,27 +181,40 @@ describe('the DSM version', () => {
 		{
 			expected: '1.106.6-600106006',
 			name: '`major` over `build`',
-			params: { build: '72806', major: '6' },
+			params: {
+				build: '72806',
+				major: '6',
+			},
 		},
 		{
 			expected: '1.106.6-700106006',
 			name: '7 from the first DSM 7 build',
-			params: { build: '40000' },
+			params: {
+				build: '40000',
+			},
 		},
 		{
 			expected: '1.106.6-600106006',
 			name: '6 from the build before it',
-			params: { build: '39999' },
+			params: {
+				build: '39999',
+			},
 		},
 		{
 			expected: '1.106.6-700106006',
 			name: '`build` when `major` is empty',
-			params: { build: '72806', major: '' },
+			params: {
+				build: '72806',
+				major: '',
+			},
 		},
 		{
 			expected: '1.106.6-600106006',
 			name: '6 when neither is readable',
-			params: { build: 'x', major: '-7' },
+			params: {
+				build: 'x',
+				major: '-7',
+			},
 		},
 		{
 			expected: '1.106.6-600106006',

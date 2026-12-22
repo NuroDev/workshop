@@ -23,7 +23,9 @@ describe('getGatewayUrl', () => {
 	it('returns the default endpoint when the response is not ok', async ({ expect }) => {
 		server.use(
 			http.get('https://discord.com/api/gateway', () =>
-				HttpResponse.text('oops', { status: 500 }),
+				HttpResponse.text('oops', {
+					status: 500,
+				}),
 			),
 		);
 

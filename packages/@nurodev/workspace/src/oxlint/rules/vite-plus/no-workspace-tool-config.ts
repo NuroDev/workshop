@@ -19,7 +19,9 @@ export const noWorkspaceToolConfig = defineRule({
 				}
 
 				context.report({
-					data: { key },
+					data: {
+						key,
+					},
 					messageId: 'noWorkspaceToolConfig',
 					node: property.key,
 				});

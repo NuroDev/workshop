@@ -33,7 +33,10 @@ export const noThrowingParse = defineRule({
 				if (!isSchema || isInsideResultCallback(node)) return;
 
 				context.report({
-					data: { method, safeMethod },
+					data: {
+						method,
+						safeMethod,
+					},
 					messageId: 'noThrowingParse',
 					node: callee.property,
 				});

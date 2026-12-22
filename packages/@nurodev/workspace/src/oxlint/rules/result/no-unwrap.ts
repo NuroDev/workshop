@@ -16,7 +16,10 @@ export const noUnwrap = defineRule({
 					return;
 				}
 
-				context.report({ messageId: 'noUnwrap', node: callee.property });
+				context.report({
+					messageId: 'noUnwrap',
+					node: callee.property,
+				});
 			},
 			ImportDeclaration: (node): void => {
 				if (node.source.value === 'better-result') {

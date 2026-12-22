@@ -36,7 +36,11 @@ export const noIoBetweenReadAndWrite = defineRule({
 		function record(node: ESTree.Node, kind: Event['kind']): void {
 			const owner = findFunction(node);
 			const list = events.get(owner) ?? [];
-			list.push({ end: node.end, kind, node });
+			list.push({
+				end: node.end,
+				kind,
+				node,
+			});
 			events.set(owner, list);
 		}
 

@@ -63,9 +63,17 @@ export async function buildCatalog(options: {
 
 	const entries = await Result.allAsync(
 		packages.map(async (pkg) => {
-			const entry = await buildEntry({ device, origin, pkg });
+			const entry = await buildEntry({
+				device,
+				origin,
+				pkg,
+			});
 			return entry.mapError(
-				(cause) => new CatalogError({ cause, packageId: pkg.id }),
+				(cause) =>
+					new CatalogError({
+						cause,
+						packageId: pkg.id,
+					}),
 			);
 		}),
 	);
@@ -87,7 +95,11 @@ async function buildEntry(options: {
 	if (release.value === null) return Result.ok(null);
 
 	const { url, version } = release.value;
-	const digest = await getSpkDigest({ origin, packageId: pkg.id, url });
+	const digest = await getSpkDigest({
+		origin,
+		packageId: pkg.id,
+		url,
+	});
 	if (digest.isErr()) return Result.err(digest.error);
 
 	return Result.ok({
