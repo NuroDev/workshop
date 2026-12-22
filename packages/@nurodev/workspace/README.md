@@ -1,6 +1,6 @@
 # @nurodev/workspace
 
-Shared tooling for a [Vite+](https://viteplus.dev/) monorepo: task helpers, Oxfmt and Oxlint presets, a coverage preset, the `nurodev` lint plugin, and a base `tsconfig`.
+Shared tooling for a [Vite+](https://viteplus.dev/) monorepo: task helpers, Oxfmt and Oxlint presets, a shared test config, the `nurodev` lint plugin, and a base `tsconfig`.
 
 ## Setup
 
@@ -14,7 +14,7 @@ pnpm add -D @nurodev/workspace vite-plus
 
 | Export                             | Contents                                                              |
 | ---------------------------------- | --------------------------------------------------------------------- |
-| `@nurodev/workspace/vite-plus`     | `task` helpers, and the `coverage`, `oxfmt`, and `oxlint` presets     |
+| `@nurodev/workspace/vite-plus`     | `task` and `test` helpers, and `coverage`, `oxfmt`, `oxlint` presets  |
 | `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                             |
 | `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors          |
 | `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                           |
@@ -55,11 +55,13 @@ The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/clo
 
 ### Workspace config
 
-Each workspace defines its `task:*` tasks with the `task` helpers, and uses the `coverage` preset, which requires 100% coverage of `src`.
+Each workspace defines its `task:*` tasks with the `task` helpers, and its test project with the `test` helper.
 
 ```ts
-import { coverage, task } from '@nurodev/workspace/vite-plus';
+import { task, test } from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
+
+import pkg from '#/package.json' with { type: 'json' };
 
 export default defineConfig({
 	run: {
@@ -70,12 +72,11 @@ export default defineConfig({
 			'task:typecheck': task.typecheck(),
 		},
 	},
-	test: {
-		coverage,
-		include: ['__tests__/**/*.test.ts'],
-	},
+	test: test(pkg),
 });
 ```
+
+`test` names the project after the package, runs `__tests__/**/*.test.ts`, and requires 100% coverage of `src`. Pass other Vitest options as the second argument, such as `test(pkg, { isolate: false })`.
 
 `task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
 
@@ -124,4 +125,4 @@ const result = await clean(pathToFileURL(`${process.cwd()}/`), ['dist'], {
 
 ### Lint rules
 
-The `nurodev` plugin's rules live in [`src/oxlint/rules`](./src/oxlint/rules), and [`src/oxlint/plugin.ts`](./src/oxlint/plugin.ts) lists them. They cover `better-result` usage, schema conventions, Durable Object pitfalls, Cloudflare config, disable comments, and test coverage. The `oxlint` preset turns them on, some only for the files they apply to.
+The `nurodev` plugin's rules live in [`src/oxlint/rules`](./src/oxlint/rules), and [`src/oxlint/plugin.ts`](./src/oxlint/plugin.ts) lists them. They cover `better-result` usage, schema conventions, Durable Object pitfalls, Cloudflare config, disable comments, and test config. The `oxlint` preset turns them on, some only for the files they apply to.

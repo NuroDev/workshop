@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite-plus';
 
 import pkg from '#/package.json' with { type: 'json' };
-import { coverage, task } from '#/vite-plus/index.ts';
+import { task, test } from '#/vite-plus/index.ts';
 
 export default defineConfig({
 	pack: {
@@ -52,10 +52,7 @@ export default defineConfig({
 			'task:typecheck': task.typecheck(),
 		},
 	},
-	test: {
-		coverage,
-		include: ['__tests__/**/*.test.ts'],
+	test: test(pkg, {
 		isolate: false,
-		name: pkg.name,
-	},
+	}),
 });
