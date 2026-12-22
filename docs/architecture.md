@@ -9,7 +9,7 @@ How the repository fits together, and why. For task recipes, read [development.m
 - `packages/*` and `packages/@nurodev/*` hold shared TypeScript packages.
 - `workers/*` holds Cloudflare Workers, one directory per Worker.
 
-[`@nurodev/workspace`](../packages/@nurodev/workspace) is the shared tooling package. [`@nurodev/durable-discord-presence`](../packages/@nurodev/durable-discord-presence) is a Durable Object that serves Discord presence, with a Worker and a browser client for it. [`@nurodev/workers-utils`](../packages/@nurodev/workers-utils) is a library of utilities for Workers. [`@workers/discord-presence`](../workers/discord-presence) hosts that Durable Object in a Worker of its own. [`@workers/pds`](../workers/pds) is an AT Protocol Personal Data Server. [`@workers/syno-registry`](../workers/syno-registry) is a package source for Synology Package Center.
+[`@nurodev/workspace`](../packages/@nurodev/workspace) is the shared tooling package. [`@nurodev/durable-discord-presence`](../packages/@nurodev/durable-discord-presence) is a Durable Object that serves Discord presence, with a Worker and a browser client for it. [`@nurodev/workers-utils`](../packages/@nurodev/workers-utils) is a library of utilities for Workers. [`@workers/cf-careers-forwarder`](../workers/cf-careers-forwarder) is a Workflow that posts new Cloudflare Trust & Safety roles in London to Discord. [`@workers/discord-presence`](../workers/discord-presence) hosts that Durable Object in a Worker of its own. [`@workers/pds`](../workers/pds) is an AT Protocol Personal Data Server. [`@workers/syno-registry`](../workers/syno-registry) is a package source for Synology Package Center.
 
 ## One toolchain: Vite+
 
