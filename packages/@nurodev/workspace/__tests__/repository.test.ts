@@ -238,14 +238,14 @@ describe('every Worker', () => {
 	);
 
 	it.for(workers)(
-		'$folder lists exactly its secrets in `.env.example`, without a value',
+		'$folder lists exactly its secrets in `.env.example`, each set to `"000"`',
 		async ({ folder }, { expect }) => {
 			const config = await read(`${folder}cloudflare.config.ts`);
 			const example = await read(`${folder}.env.example`);
 
 			const secrets = config
 				.matchAll(SECRET_BINDING)
-				.map((match) => `${match.groups?.name}=`);
+				.map((match) => `${match.groups?.name}="000"`);
 			const listed = example
 				.split('\n')
 				.filter((line) => line !== '' && !line.startsWith('#'));

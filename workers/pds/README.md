@@ -198,7 +198,7 @@ dig TXT _atproto.alice.example.com
 ├── cloudflare.config.ts  # Cloudflare Worker configuration
 ├── vite.config.ts        # Vite+ tasks and the Cloudflare Vite plugin
 ├── .env                  # Local secrets (not committed)
-├── .env.example          # Names of the local secrets
+├── .env.example          # Local secrets, with placeholder values
 └── package.json
 ```
 
