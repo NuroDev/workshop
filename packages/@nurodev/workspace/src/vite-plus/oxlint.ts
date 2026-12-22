@@ -60,7 +60,12 @@ export const oxlint = {
 		{
 			files: ['**/__tests__/**'],
 			rules: {
-				'eslint/max-nested-callbacks': ['error', { max: 3 }],
+				'eslint/max-nested-callbacks': [
+					'error',
+					{
+						max: 3,
+					},
+				],
 				// A test names each Durable Object it creates, often with a fixed string.
 				'nurodev/cloudflare/durable-objects/no-global-singleton': 'off',
 				'nurodev/hono/prefer-test-client': 'error',
@@ -256,6 +261,7 @@ export const oxlint = {
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
+		'nurodev/prefer-multiline-objects': 'error',
 		'nurodev/require-constant-case': 'error',
 		'nurodev/require-export-jsdoc': 'error',
 		'nurodev/require-todo-owner': 'error',
@@ -271,7 +277,6 @@ export const oxlint = {
 		'nurodev/schema/require-schema-suffix': 'error',
 		'nurodev/schema/require-schemas-folder': 'error',
 		'nurodev/test/no-await-in-expect': 'error',
-		'nurodev/test/prefer-multiline-test-cases': 'error',
 		'nurodev/test/prefer-named-test-cases': 'error',
 		'nurodev/typescript/no-interface-prefix': 'error',
 		'oxc/branches-sharing-code': 'error',
@@ -354,10 +359,19 @@ export const oxlint = {
 		'unicorn/numeric-separators-style': [
 			'error',
 			{
-				binary: { onlyIfContainsSeparator: true },
-				hexadecimal: { onlyIfContainsSeparator: true },
-				number: { groupLength: 3, minimumDigits: 4 },
-				octal: { onlyIfContainsSeparator: true },
+				binary: {
+					onlyIfContainsSeparator: true,
+				},
+				hexadecimal: {
+					onlyIfContainsSeparator: true,
+				},
+				number: {
+					groupLength: 3,
+					minimumDigits: 4,
+				},
+				octal: {
+					onlyIfContainsSeparator: true,
+				},
 			},
 		],
 		'unicorn/prefer-node-protocol': 'error',

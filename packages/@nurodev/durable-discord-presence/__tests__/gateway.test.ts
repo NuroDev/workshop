@@ -145,15 +145,22 @@ describe('Gateway connecting', () => {
 		server.use(
 			http.get(
 				'https://discord.com/api/gateway',
-				() => HttpResponse.json({ url: 'ftp://gateway.discord.test/' }),
-				{ once: true },
+				() =>
+					HttpResponse.json({
+						url: 'ftp://gateway.discord.test/',
+					}),
+				{
+					once: true,
+				},
 			),
 		);
 
 		await stub.start();
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 		await elapse(stub, 1_000);
 
 		const first = await gateway.connection(0);
@@ -187,7 +194,9 @@ describe('Gateway heartbeating', () => {
 
 	it('sends a `null` sequence before any frame carried one', async ({ expect }) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { ready: false });
+		const gateway = new MockGateway(stub, {
+			ready: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 		await first.received(GatewayOpcodes.Identify);
@@ -210,7 +219,9 @@ describe('Gateway heartbeating', () => {
 	});
 
 	it('closes a zombie connection resumably and resumes at once', async ({ expect }) => {
-		const { first, gateway, stub } = await connect({ acknowledge: false });
+		const { first, gateway, stub } = await connect({
+			acknowledge: false,
+		});
 
 		await elapse(stub, HEARTBEAT_INTERVAL_MS);
 		await first.received(GatewayOpcodes.Heartbeat);
@@ -220,7 +231,10 @@ describe('Gateway heartbeating', () => {
 		expect(closeCode).toBe(RESUMABLE_CLOSE_CODE);
 		const second = await gateway.connection(1);
 		const [resume] = await second.received(GatewayOpcodes.Resume);
-		expect(resume?.d).toMatchObject({ seq: 1, session_id: SESSION_ID });
+		expect(resume?.d).toMatchObject({
+			seq: 1,
+			session_id: SESSION_ID,
+		});
 	});
 
 	it('answers a heartbeat request at once', async ({ expect }) => {
@@ -260,7 +274,9 @@ describe('Gateway frames', () => {
 			t: 'MESSAGE_CREATE',
 		});
 		await first.send('not json');
-		await first.send({ op: 99 });
+		await first.send({
+			op: 99,
+		});
 		await elapse(stub, HEARTBEAT_INTERVAL_MS);
 
 		const [heartbeat] = await first.received(GatewayOpcodes.Heartbeat);
@@ -271,7 +287,9 @@ describe('Gateway frames', () => {
 
 	it('ignores frames before `HELLO`', async ({ expect }) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 
@@ -325,7 +343,9 @@ describe('Gateway reconnect requests', () => {
 		});
 
 		const health = await stub.health();
-		expect(health).toMatchObject({ lastClose: null });
+		expect(health).toMatchObject({
+			lastClose: null,
+		});
 	});
 
 	it.for([
@@ -368,14 +388,18 @@ describe('Gateway reconnect', () => {
 		await first.close(GatewayCloseCodes.DisallowedIntents);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 
 		await stub.reconnect();
 
 		const second = await gateway.connection(1);
 		const [identify] = await second.received(GatewayOpcodes.Identify);
 		expect(second.url.href).toBe(GATEWAY_SOCKET_URL);
-		expect(identify?.d).toMatchObject({ token: TEST_TOKEN });
+		expect(identify?.d).toMatchObject({
+			token: TEST_TOKEN,
+		});
 		await expect
 			.poll(async () => stub.health())
 			.toMatchObject({
@@ -394,13 +418,17 @@ describe('Gateway reconnect', () => {
 		await first.close(GatewayCloseCodes.AuthenticationFailed);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 		await stub.reconnect();
 		const second = await gateway.connection(1);
 		await second.received(GatewayOpcodes.Identify);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ sessionId: SESSION_ID });
+			.toMatchObject({
+				sessionId: SESSION_ID,
+			});
 
 		await elapse(stub, FATAL_RETRY_DELAY_MS);
 
@@ -429,12 +457,17 @@ describe('Gateway reconnect', () => {
 		});
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ connected: true, lastSequence: 3 });
+			.toMatchObject({
+				connected: true,
+				lastSequence: 3,
+			});
 	});
 
 	it('opens no second connection while a connect is in flight', async ({ expect }) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 
@@ -444,7 +477,9 @@ describe('Gateway reconnect', () => {
 		await first.received(GatewayOpcodes.Identify);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ sessionId: SESSION_ID });
+			.toMatchObject({
+				sessionId: SESSION_ID,
+			});
 		expect(gateway.connections).toHaveLength(1);
 		expect(first.closeCode).toBeNull();
 	});
@@ -452,12 +487,24 @@ describe('Gateway reconnect', () => {
 
 describe('Gateway close codes', () => {
 	it.for([
-		{ code: GatewayCloseCodes.AuthenticationFailed },
-		{ code: GatewayCloseCodes.DisallowedIntents },
-		{ code: GatewayCloseCodes.InvalidAPIVersion },
-		{ code: GatewayCloseCodes.InvalidIntents },
-		{ code: GatewayCloseCodes.InvalidShard },
-		{ code: GatewayCloseCodes.ShardingRequired },
+		{
+			code: GatewayCloseCodes.AuthenticationFailed,
+		},
+		{
+			code: GatewayCloseCodes.DisallowedIntents,
+		},
+		{
+			code: GatewayCloseCodes.InvalidAPIVersion,
+		},
+		{
+			code: GatewayCloseCodes.InvalidIntents,
+		},
+		{
+			code: GatewayCloseCodes.InvalidShard,
+		},
+		{
+			code: GatewayCloseCodes.ShardingRequired,
+		},
 	])(
 		'waits an hour after close code $code, then identifies afresh',
 		async ({ code }, { expect }) => {
@@ -515,7 +562,9 @@ describe('Gateway backoff', () => {
 		expect,
 	}) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 
 		const ceilings = [1_000, 2_000, 4_000, 8_000, 16_000, 32_000, 60_000, 60_000];
@@ -532,7 +581,9 @@ describe('Gateway backoff', () => {
 
 	it('starts over once a connection is `READY`', async ({ expect }) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		await (await gateway.connection(0)).close(GatewayCloseCodes.UnknownError);
 		await elapse(stub, 1_000);
@@ -542,7 +593,9 @@ describe('Gateway backoff', () => {
 		await third.send(HELLO);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ sessionId: SESSION_ID });
+			.toMatchObject({
+				sessionId: SESSION_ID,
+			});
 
 		await third.close(GatewayCloseCodes.UnknownError);
 		await elapse(stub, 1_000);
@@ -552,13 +605,17 @@ describe('Gateway backoff', () => {
 
 	it('starts over once a connection is `RESUMED`', async ({ expect }) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 		await first.send(HELLO);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ sessionId: SESSION_ID });
+			.toMatchObject({
+				sessionId: SESSION_ID,
+			});
 		await first.close(GatewayCloseCodes.UnknownError);
 		await elapse(stub, 1_000);
 		await (await gateway.connection(1)).close(GatewayCloseCodes.UnknownError);
@@ -580,13 +637,17 @@ describe('Gateway stale session', () => {
 		expect,
 	}) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 		await first.send(HELLO);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ sessionId: SESSION_ID });
+			.toMatchObject({
+				sessionId: SESSION_ID,
+			});
 
 		await first.close(GatewayCloseCodes.UnknownError);
 		await elapse(stub, 1_000);
@@ -597,21 +658,29 @@ describe('Gateway stale session', () => {
 		const third = await gateway.connection(2);
 		expect(third.url.href).toBe(RESUME_SOCKET_URL);
 		await third.close(GatewayCloseCodes.UnknownError);
-		await expect.poll(async () => stub.health()).toMatchObject({ sessionId: null });
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({
+				sessionId: null,
+			});
 		await elapse(stub, 4_000);
 
 		const fourth = await gateway.connection(3);
 		expect(fourth.url.href).toBe(GATEWAY_SOCKET_URL);
 		await fourth.send(HELLO);
 		const [identify] = await fourth.received(GatewayOpcodes.Identify);
-		expect(identify?.d).toMatchObject({ token: TEST_TOKEN });
+		expect(identify?.d).toMatchObject({
+			token: TEST_TOKEN,
+		});
 	});
 });
 
 describe('Gateway connect watchdog', () => {
 	it('fails a connect that gets no `HELLO` within 30 seconds', async ({ expect }) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 
@@ -636,9 +705,13 @@ describe('Gateway connect watchdog', () => {
 				'https://discord.com/api/gateway',
 				async () => {
 					await lookup.promise;
-					return HttpResponse.json({ url: GATEWAY_URL });
+					return HttpResponse.json({
+						url: GATEWAY_URL,
+					});
 				},
-				{ once: true },
+				{
+					once: true,
+				},
 			),
 		);
 		await stub.start();
@@ -685,7 +758,9 @@ describe('Gateway eviction', () => {
 		expect,
 	}) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		await gateway.connection(0);
 
@@ -704,13 +779,17 @@ describe('Gateway eviction', () => {
 		expect,
 	}) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 		await first.close(GatewayCloseCodes.AuthenticationFailed);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 		await stub.reconnect();
 		await gateway.connection(1);
 
@@ -734,7 +813,9 @@ describe('Gateway eviction', () => {
 		await first.close(GatewayCloseCodes.AuthenticationFailed);
 		await expect
 			.poll(async () => stub.health())
-			.toMatchObject({ status: 'disconnected' });
+			.toMatchObject({
+				status: 'disconnected',
+			});
 
 		await evictDurableObject(stub);
 		await stub.start();
@@ -761,7 +842,9 @@ describe('Gateway health', () => {
 		expect,
 	}) => {
 		const stub = createStub(env.GATEWAY_HOST);
-		const gateway = new MockGateway(stub, { hello: false });
+		const gateway = new MockGateway(stub, {
+			hello: false,
+		});
 		await stub.start();
 		const first = await gateway.connection(0);
 		const health = await stub.health();

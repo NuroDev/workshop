@@ -14,27 +14,39 @@ ruleTester.run('cloudflare/prefer-binding', preferBinding, {
 			`,
 			errors: [
 				{
-					data: { product: 'R2' },
+					data: {
+						product: 'R2',
+					},
 					messageId: 'preferBinding',
 				},
 				{
-					data: { product: 'KV' },
+					data: {
+						product: 'KV',
+					},
 					messageId: 'preferBinding',
 				},
 				{
-					data: { product: 'KV' },
+					data: {
+						product: 'KV',
+					},
 					messageId: 'preferBinding',
 				},
 				{
-					data: { product: 'D1' },
+					data: {
+						product: 'D1',
+					},
 					messageId: 'preferBinding',
 				},
 				{
-					data: { product: 'Queues' },
+					data: {
+						product: 'Queues',
+					},
 					messageId: 'preferBinding',
 				},
 				{
-					data: { product: 'Workers AI' },
+					data: {
+						product: 'Workers AI',
+					},
 					messageId: 'preferBinding',
 				},
 			],

@@ -264,8 +264,18 @@ export async function safeFetch(
 	const signal = composeSignals(timeoutSignal, callerSignal ?? undefined);
 
 	const sent = await Result.tryPromise({
-		catch: (cause) => toRequestError({ cause, signal, timeout, url }),
-		try: async () => fetch(input, { ...requestInit, signal }),
+		catch: (cause) =>
+			toRequestError({
+				cause,
+				signal,
+				timeout,
+				url,
+			}),
+		try: async () =>
+			fetch(input, {
+				...requestInit,
+				signal,
+			}),
 	});
 	if (sent.isErr()) return Result.err(sent.error);
 
@@ -283,7 +293,12 @@ export async function safeFetch(
 	if (format === undefined) return Result.ok(response);
 
 	const read = await Result.tryPromise({
-		catch: (cause) => new ParseError({ as: format, cause, url }),
+		catch: (cause) =>
+			new ParseError({
+				as: format,
+				cause,
+				url,
+			}),
 		try: async () => {
 			const body: unknown = await response[format]();
 			return body;

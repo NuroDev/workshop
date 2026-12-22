@@ -37,7 +37,9 @@ export const preferBinding = defineRule({
 			if (match === undefined) return;
 
 			context.report({
-				data: { product: match[0] },
+				data: {
+					product: match[0],
+				},
 				messageId: 'preferBinding',
 				node,
 			});

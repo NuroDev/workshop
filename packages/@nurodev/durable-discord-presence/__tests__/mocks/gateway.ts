@@ -17,7 +17,10 @@ export const SESSION_ID = 'mock-session';
 export const HEARTBEAT_INTERVAL_MS = 41_250;
 
 export const HELLO = {
-	d: { _trace: [], heartbeat_interval: HEARTBEAT_INTERVAL_MS },
+	d: {
+		_trace: [],
+		heartbeat_interval: HEARTBEAT_INTERVAL_MS,
+	},
 	op: GatewayOpcodes.Hello,
 	s: null,
 	t: null,
@@ -146,7 +149,9 @@ export class MockGateway {
 		patchCoverageWindow();
 		server.use(
 			http.get('https://discord.com/api/gateway', () =>
-				HttpResponse.json({ url: GATEWAY_URL }),
+				HttpResponse.json({
+					url: GATEWAY_URL,
+				}),
 			),
 			ws.link(`${GATEWAY_URL}*`).addEventListener('connection', accept),
 			ws.link(`${RESUME_URL}*`).addEventListener('connection', accept),
@@ -187,7 +192,11 @@ export class MockGateway {
 
 		if (frame.op === GatewayOpcodes.Identify) {
 			connection.sendFromHandler({
-				d: { _trace: [], resume_gateway_url: RESUME_URL, session_id: SESSION_ID },
+				d: {
+					_trace: [],
+					resume_gateway_url: RESUME_URL,
+					session_id: SESSION_ID,
+				},
 				op: GatewayOpcodes.Dispatch,
 				s: 1,
 				t: GatewayDispatchEvents.Ready,
@@ -198,7 +207,9 @@ export class MockGateway {
 		if (frame.op === GatewayOpcodes.Resume) {
 			const { seq } = ResumeDataSchema.parse(frame.d);
 			connection.sendFromHandler({
-				d: { _trace: [] },
+				d: {
+					_trace: [],
+				},
 				op: GatewayOpcodes.Dispatch,
 				s: seq + 1,
 				t: GatewayDispatchEvents.Resumed,

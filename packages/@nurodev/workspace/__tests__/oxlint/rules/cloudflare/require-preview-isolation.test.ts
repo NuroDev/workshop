@@ -19,7 +19,10 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			`,
 			errors: [
 				{
-					data: { helper: 'r2', option: 'name' },
+					data: {
+						helper: 'r2',
+						option: 'name',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 			],
@@ -41,11 +44,17 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			`,
 			errors: [
 				{
-					data: { helper: 'd1', option: 'id' },
+					data: {
+						helper: 'd1',
+						option: 'id',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 				{
-					data: { helper: 'd1', option: 'name' },
+					data: {
+						helper: 'd1',
+						option: 'name',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 			],
@@ -66,7 +75,10 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			`,
 			errors: [
 				{
-					data: { helper: 'kv', option: 'id' },
+					data: {
+						helper: 'kv',
+						option: 'id',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 			],
@@ -87,7 +99,10 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			`,
 			errors: [
 				{
-					data: { helper: 'queue', option: 'name' },
+					data: {
+						helper: 'queue',
+						option: 'name',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 			],
@@ -108,7 +123,10 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			`,
 			errors: [
 				{
-					data: { helper: 'vectorize', option: 'name' },
+					data: {
+						helper: 'vectorize',
+						option: 'name',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 			],
@@ -129,7 +147,10 @@ ruleTester.run('cloudflare/require-preview-isolation', requirePreviewIsolation, 
 			`,
 			errors: [
 				{
-					data: { helper: 'hyperdrive', option: 'id' },
+					data: {
+						helper: 'hyperdrive',
+						option: 'id',
+					},
 					messageId: 'sharedWithPreviews',
 				},
 			],

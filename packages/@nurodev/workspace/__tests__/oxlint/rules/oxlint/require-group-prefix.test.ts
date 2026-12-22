@@ -13,7 +13,9 @@ ruleTester.run('oxlint/require-group-prefix', requireGroupPrefix, {
 			`,
 			errors: [
 				{
-					data: { name: 'id-length' },
+					data: {
+						name: 'id-length',
+					},
 					messageId: 'requireGroupPrefix',
 				},
 			],
@@ -30,7 +32,9 @@ ruleTester.run('oxlint/require-group-prefix', requireGroupPrefix, {
 			`,
 			errors: [
 				{
-					data: { name: 'curly' },
+					data: {
+						name: 'curly',
+					},
 					messageId: 'requireGroupPrefix',
 				},
 			],

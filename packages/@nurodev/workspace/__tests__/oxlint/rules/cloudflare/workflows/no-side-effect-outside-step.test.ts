@@ -21,19 +21,27 @@ ruleTester.run(
 			`,
 				errors: [
 					{
-						data: { call: 'crypto.randomUUID' },
+						data: {
+							call: 'crypto.randomUUID',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 					{
-						data: { call: 'crypto.getRandomValues' },
+						data: {
+							call: 'crypto.getRandomValues',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 					{
-						data: { call: 'Math.random' },
+						data: {
+							call: 'Math.random',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 					{
-						data: { call: 'console.log' },
+						data: {
+							call: 'console.log',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 				],
@@ -51,11 +59,15 @@ ruleTester.run(
 			`,
 				errors: [
 					{
-						data: { call: 'Date.now' },
+						data: {
+							call: 'Date.now',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 					{
-						data: { call: 'new Date' },
+						data: {
+							call: 'new Date',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 				],
@@ -73,15 +85,21 @@ ruleTester.run(
 			`,
 				errors: [
 					{
-						data: { call: 'this.env.KV.get' },
+						data: {
+							call: 'this.env.KV.get',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 					{
-						data: { call: 'this.env.WELCOME.create' },
+						data: {
+							call: 'this.env.WELCOME.create',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 					{
-						data: { call: 'fetch' },
+						data: {
+							call: 'fetch',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 				],
@@ -98,7 +116,9 @@ ruleTester.run(
 			`,
 				errors: [
 					{
-						data: { call: 'crypto.randomUUID' },
+						data: {
+							call: 'crypto.randomUUID',
+						},
 						messageId: 'noSideEffectOutsideStep',
 					},
 				],

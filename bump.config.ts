@@ -9,7 +9,11 @@ const manifests = glob('{packages,workers}/**/package.json', {
 const files: Array<string> = [];
 for await (const path of manifests) {
 	const pathUrl = pathToFileURL(path);
-	const json: unknown = await import(pathUrl.href, { with: { type: 'json' } });
+	const json: unknown = await import(pathUrl.href, {
+		with: {
+			type: 'json',
+		},
+	});
 	const manifest =
 		typeof json === 'object' && json !== null && 'default' in json
 			? json.default

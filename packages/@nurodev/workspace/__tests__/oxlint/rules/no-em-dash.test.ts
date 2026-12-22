@@ -10,7 +10,14 @@ ruleTester.run('no-em-dash', noEmDash, {
 				// Fast ${EM_DASH} and correct.
 				const a = 1;
 			`,
-			errors: [{ column: 8, endColumn: 9, line: 1, messageId: 'noEmDash' }],
+			errors: [
+				{
+					column: 8,
+					endColumn: 9,
+					line: 1,
+					messageId: 'noEmDash',
+				},
+			],
 			filename: 'prose.ts',
 			name: 'a comment',
 		},
@@ -29,8 +36,14 @@ ruleTester.run('no-em-dash', noEmDash, {
 				const b = 2;
 			`,
 			errors: [
-				{ line: 1, messageId: 'noEmDash' },
-				{ line: 2, messageId: 'noEmDash' },
+				{
+					line: 1,
+					messageId: 'noEmDash',
+				},
+				{
+					line: 2,
+					messageId: 'noEmDash',
+				},
 			],
 			filename: 'prose.ts',
 			name: 'each em dash in a file',

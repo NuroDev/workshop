@@ -37,7 +37,9 @@ export const requireSchemaSuffix = defineRule({
 				if (id.name.endsWith('Schema')) return;
 
 				context.report({
-					data: { name: id.name },
+					data: {
+						name: id.name,
+					},
 					messageId: 'requireSchemaSuffix',
 					node: id,
 				});

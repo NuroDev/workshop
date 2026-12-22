@@ -53,7 +53,9 @@ export const preferTaggedErrors = defineRule({
 			if (!isResultErrArgument(node)) return;
 
 			context.report({
-				data: { name: callee.name },
+				data: {
+					name: callee.name,
+				},
 				messageId: 'preferTaggedErrors',
 				node,
 			});
@@ -61,7 +63,9 @@ export const preferTaggedErrors = defineRule({
 		TSTypeReference: (node): void => {
 			for (const error of getBuiltInErrorTypes(node)) {
 				context.report({
-					data: { name: context.sourceCode.getText(error) },
+					data: {
+						name: context.sourceCode.getText(error),
+					},
 					messageId: 'preferTaggedErrors',
 					node: error,
 				});

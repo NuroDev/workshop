@@ -9,14 +9,28 @@ ruleTester.run('require-export-jsdoc', requireExportJsdoc, {
 					return load(id);
 				}
 			`,
-			errors: [{ data: { kind: 'function' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'function',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'an exported function',
 		},
 		{
 			code: dedent /* javascript */ `
 				export class UserStore {}
 			`,
-			errors: [{ data: { kind: 'class' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'class',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'an exported class',
 		},
 		{
@@ -25,14 +39,28 @@ ruleTester.run('require-export-jsdoc', requireExportJsdoc, {
 					return load(id);
 				}
 			`,
-			errors: [{ data: { kind: 'function' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'function',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'a default export',
 		},
 		{
 			code: dedent /* javascript */ `
 				export default function () {}
 			`,
-			errors: [{ data: { kind: 'function' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'function',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'a default export without a name',
 		},
 		{
@@ -42,7 +70,14 @@ ruleTester.run('require-export-jsdoc', requireExportJsdoc, {
 					return load(id);
 				}
 			`,
-			errors: [{ data: { kind: 'function' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'function',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'a line comment',
 		},
 		{
@@ -52,7 +87,14 @@ ruleTester.run('require-export-jsdoc', requireExportJsdoc, {
 					return load(id);
 				}
 			`,
-			errors: [{ data: { kind: 'function' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'function',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'a block comment that is not JSDoc',
 		},
 		{
@@ -65,7 +107,14 @@ ruleTester.run('require-export-jsdoc', requireExportJsdoc, {
 					return load(id);
 				}
 			`,
-			errors: [{ data: { kind: 'function' }, messageId: 'requireExportJsdoc' }],
+			errors: [
+				{
+					data: {
+						kind: 'function',
+					},
+					messageId: 'requireExportJsdoc',
+				},
+			],
 			name: 'a JSDoc comment that belongs to another statement',
 		},
 	],

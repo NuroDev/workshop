@@ -12,7 +12,9 @@ ruleTester.run('schema/require-schema-suffix', requireSchemaSuffix, {
 			`,
 			errors: [
 				{
-					data: { name: 'User' },
+					data: {
+						name: 'User',
+					},
 					messageId: 'requireSchemaSuffix',
 				},
 			],

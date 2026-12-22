@@ -75,7 +75,9 @@ describe('buildCatalog', () => {
 		});
 
 		const packages = catalog
-			.unwrapOr({ packages: [] })
+			.unwrapOr({
+				packages: [],
+			})
 			.packages.map((entry) => entry.package);
 		expect(packages).toEqual(['alpha', 'beta']);
 	});
@@ -88,7 +90,11 @@ describe('buildCatalog', () => {
 		const beta = createAvailable('beta');
 
 		// The second catalog finds the digest of `alpha` already in the cache.
-		await buildCatalog({ device: DEVICE, origin, packages: [alpha] });
+		await buildCatalog({
+			device: DEVICE,
+			origin,
+			packages: [alpha],
+		});
 		const catalog = await buildCatalog({
 			device: DEVICE,
 			origin,
@@ -96,7 +102,9 @@ describe('buildCatalog', () => {
 		});
 
 		const digests = catalog
-			.unwrapOr({ packages: [] })
+			.unwrapOr({
+				packages: [],
+			})
 			.packages.map(({ md5, size }) => ({
 				md5,
 				size,
@@ -121,7 +129,9 @@ describe('buildCatalog', () => {
 		});
 
 		const thumbnails = catalog
-			.unwrapOr({ packages: [] })
+			.unwrapOr({
+				packages: [],
+			})
 			.packages.map((entry) => entry.thumbnail);
 		expect(thumbnails).toEqual([['https://registry.test/alpha/logo.png']]);
 	});
@@ -137,7 +147,9 @@ describe('buildCatalog', () => {
 		});
 
 		const packages = catalog
-			.unwrapOr({ packages: [] })
+			.unwrapOr({
+				packages: [],
+			})
 			.packages.map((entry) => entry.package);
 		expect(packages).toEqual(['beta']);
 	});

@@ -84,5 +84,10 @@ export const app = factory
 function rejectInvalid(result: { success: boolean }, c: Context): Response | undefined {
 	return result.success
 		? undefined
-		: c.json({ error: 'Missing or malformed `arch` parameter' }, 400);
+		: c.json(
+				{
+					error: 'Missing or malformed `arch` parameter',
+				},
+				400,
+			);
 }

@@ -178,7 +178,9 @@ const RECONNECT_NOW = {
  */
 export class Gateway {
 	readonly #alarms: DurabilityAlarms<'heartbeat' | 'reconnect'>;
-	#connection: Connection = { status: 'disconnected' };
+	#connection: Connection = {
+		status: 'disconnected',
+	};
 	readonly #options: GatewayOptions;
 
 	constructor(options: GatewayOptions) {
@@ -259,7 +261,11 @@ export class Gateway {
 
 	async #connect(): Promise<void> {
 		const watchdogAt = Date.now() + CONNECT_TIMEOUT_MS;
-		const attempt: Connection = { socket: null, status: 'connecting', watchdogAt };
+		const attempt: Connection = {
+			socket: null,
+			status: 'connecting',
+			watchdogAt,
+		};
 		this.#connection = attempt;
 		await this.#alarms.reconnect(watchdogAt);
 
@@ -280,7 +286,11 @@ export class Gateway {
 		}
 
 		const socket = opened.value;
-		this.#connection = { socket, status: 'connecting', watchdogAt };
+		this.#connection = {
+			socket,
+			status: 'connecting',
+			watchdogAt,
+		};
 		socket.addEventListener('message', (event) => {
 			// oxlint-disable-next-line durability/no-deferred-storage-writes -- This socket is outbound, so no response waits on the write.
 			void this.#onMessage(socket, event.data);
@@ -502,7 +512,9 @@ export class Gateway {
 			connection.socket?.close(RESUMABLE_CLOSE_CODE, closeReason);
 		}
 		if (connection.status === 'connected') this.#saveSequence(connection);
-		this.#connection = { status: 'disconnected' };
+		this.#connection = {
+			status: 'disconnected',
+		};
 
 		const record = this.#readRecord();
 		const failures = record.failures + 1;

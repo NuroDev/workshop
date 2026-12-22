@@ -226,7 +226,11 @@ describe('subscribeToPresence', () => {
 		expect(snapshot).toEqual([null]);
 
 		await first.send(presenceUpdate(TRACKED_ID, 2));
-		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 3, {
+				status: 'idle',
+			}),
+		);
 
 		const presences = await subscription.received(3);
 		expect(presences).toEqual([
@@ -293,7 +297,11 @@ describe('subscribeToPresence', () => {
 		await first.send(presenceUpdate(TRACKED_ID, 2));
 		await subscription.received(1);
 		gate.release();
-		await first.send(presenceUpdate(TRACKED_ID, 3, { status: 'idle' }));
+		await first.send(
+			presenceUpdate(TRACKED_ID, 3, {
+				status: 'idle',
+			}),
+		);
 
 		const presences = await subscription.received(2);
 		expect(presences).toEqual([

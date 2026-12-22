@@ -18,7 +18,9 @@ async function createProject(files: Array<string>): Promise<URL> {
 	await Promise.all(
 		files.map(async (file) => {
 			const url = new URL(file, root);
-			await mkdir(new URL('.', url), { recursive: true });
+			await mkdir(new URL('.', url), {
+				recursive: true,
+			});
 			await writeFile(
 				url,
 				file === 'pnpm-workspace.yaml' ? 'packages:\n  - workers/*\n' : '{}',
@@ -38,7 +40,10 @@ async function createWorkspace(files: Array<string>): Promise<URL> {
 }
 
 async function listFiles(root: URL): Promise<Array<string>> {
-	const entries = await readdir(root, { recursive: true, withFileTypes: true });
+	const entries = await readdir(root, {
+		recursive: true,
+		withFileTypes: true,
+	});
 	return entries
 		.filter((entry) => entry.isFile())
 		.map((entry) =>
@@ -66,7 +71,9 @@ describe.concurrent('clean', () => {
 			'workers/api/src/tsconfig.tsbuildinfo',
 		]);
 
-		const result = await clean(root, PATTERNS, { dryRun: false });
+		const result = await clean(root, PATTERNS, {
+			dryRun: false,
+		});
 		expect(result.isOk()).toBe(true);
 
 		const files = await listFiles(root);
@@ -89,7 +96,9 @@ describe.concurrent('clean', () => {
 		]);
 		const real = await realpath(root);
 
-		const result = await clean(root, PATTERNS, { dryRun: true });
+		const result = await clean(root, PATTERNS, {
+			dryRun: true,
+		});
 		expect(result.isOk() && result.value).toEqual([
 			`${real}/tsconfig.tsbuildinfo`,
 			`${real}/workers/api/dist`,
@@ -107,7 +116,9 @@ describe.concurrent('clean', () => {
 			'nested/dist/index.js',
 		]);
 
-		const result = await clean(root, PATTERNS, { dryRun: false });
+		const result = await clean(root, PATTERNS, {
+			dryRun: false,
+		});
 		expect(result.isOk()).toBe(true);
 
 		const files = await listFiles(root);
@@ -122,7 +133,9 @@ describe.concurrent('clean', () => {
 		const result = await clean(
 			pathToFileURL(`${tmpdir()}/forge-missing/`),
 			PATTERNS,
-			{ dryRun: false },
+			{
+				dryRun: false,
+			},
 		);
 		expect(result.isErr() && result.error._tag).toBe('ProjectNotFoundError');
 	});
@@ -131,7 +144,9 @@ describe.concurrent('clean', () => {
 		const root = await createWorkspace([]);
 		await writeFile(new URL('pnpm-workspace.yaml', root), 'packages: [\n');
 
-		const result = await clean(root, PATTERNS, { dryRun: false });
+		const result = await clean(root, PATTERNS, {
+			dryRun: false,
+		});
 		expect(result.isErr() && result.error._tag).toBe('WorkspaceListError');
 	});
 
@@ -140,7 +155,9 @@ describe.concurrent('clean', () => {
 		const api = new URL('workers/api/', root);
 		await chmod(api, 0o555);
 
-		const result = await clean(root, PATTERNS, { dryRun: false });
+		const result = await clean(root, PATTERNS, {
+			dryRun: false,
+		});
 		await chmod(api, 0o755);
 
 		expect(result.isErr() && result.error._tag).toBe('RemoveError');

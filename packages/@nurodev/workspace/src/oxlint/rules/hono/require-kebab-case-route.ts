@@ -66,7 +66,9 @@ export const requireKebabCaseRoute = defineRule({
 			if (segment === null) return;
 
 			context.report({
-				data: { segment },
+				data: {
+					segment,
+				},
 				messageId: 'requireKebabCaseRoute',
 				node: path,
 			});

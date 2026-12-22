@@ -46,7 +46,9 @@ export const requireObservability = defineRule({
 			const observability = getProperty(value, 'observability');
 			if (observability === null) {
 				context.report({
-					data: { setting: 'observability' },
+					data: {
+						setting: 'observability',
+					},
 					messageId: 'requireObservability',
 					node: key,
 				});
@@ -63,7 +65,9 @@ export const requireObservability = defineRule({
 				if (isLogsShorthand || !isOff(property)) continue;
 
 				context.report({
-					data: { setting: `observability.${setting}` },
+					data: {
+						setting: `observability.${setting}`,
+					},
 					messageId: 'requireObservability',
 					node: key,
 				});

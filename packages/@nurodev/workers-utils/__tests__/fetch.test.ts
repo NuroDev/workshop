@@ -40,12 +40,16 @@ async function fetchFull() {
 
 // oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
 async function fetchText() {
-	return safeFetch(API_BASE_URL, { as: 'text' });
+	return safeFetch(API_BASE_URL, {
+		as: 'text',
+	});
 }
 
 // oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
 async function fetchCount() {
-	return safeFetch(API_BASE_URL, { schema: CountSchema });
+	return safeFetch(API_BASE_URL, {
+		schema: CountSchema,
+	});
 }
 
 function delayed(body: string): () => Promise<Response> {
@@ -78,9 +82,14 @@ describe('safeFetch', () => {
 			),
 		);
 
-		const result = await safeFetch(`${API_BASE_URL}/users`, { as: 'json' });
+		const result = await safeFetch(`${API_BASE_URL}/users`, {
+			as: 'json',
+		});
 
-		expect(result.unwrapOr(undefined)).toEqual({ id: '1', name: 'a' });
+		expect(result.unwrapOr(undefined)).toEqual({
+			id: '1',
+			name: 'a',
+		});
 	});
 
 	it('reads the body as text when as is text', async ({ expect }) => {
@@ -88,7 +97,9 @@ describe('safeFetch', () => {
 			http.get(`${API_BASE_URL}/raw`, () => HttpResponse.text('hello world')),
 		);
 
-		const result = await safeFetch(`${API_BASE_URL}/raw`, { as: 'text' });
+		const result = await safeFetch(`${API_BASE_URL}/raw`, {
+			as: 'text',
+		});
 
 		expect(result.unwrapOr(undefined)).toBe('hello world');
 	});
@@ -105,9 +116,14 @@ describe('safeFetch', () => {
 			),
 		);
 
-		const result = await safeFetch(`${API_BASE_URL}/me`, { schema: UserSchema });
+		const result = await safeFetch(`${API_BASE_URL}/me`, {
+			schema: UserSchema,
+		});
 
-		expect(result.unwrapOr(undefined)).toEqual({ id: '1', name: 'a' });
+		expect(result.unwrapOr(undefined)).toEqual({
+			id: '1',
+			name: 'a',
+		});
 	});
 
 	it('accepts a status that `acceptStatus` allows', async ({ expect }) => {
@@ -174,7 +190,9 @@ describe('safeFetch', () => {
 			),
 		);
 
-		const result = await safeFetch(`${API_BASE_URL}/garbage`, { schema: UserSchema });
+		const result = await safeFetch(`${API_BASE_URL}/garbage`, {
+			schema: UserSchema,
+		});
 
 		const error = getError(result);
 		expect(ParseError.is(error)).toBe(true);
@@ -209,7 +227,9 @@ describe('safeFetch', () => {
 	it('returns `TimeoutError` when the timeout elapses', async ({ expect }) => {
 		server.use(http.get(`${API_BASE_URL}/slow`, delayed('done')));
 
-		const result = await safeFetch(`${API_BASE_URL}/slow`, { timeout: 20 });
+		const result = await safeFetch(`${API_BASE_URL}/slow`, {
+			timeout: 20,
+		});
 
 		const error = getError(result);
 		expect(TimeoutError.is(error)).toBe(true);
@@ -266,7 +286,9 @@ describe('safeFetch', () => {
 			http.get(`${API_BASE_URL}/null-signal`, () => HttpResponse.text('ok')),
 		);
 
-		const result = await safeFetch(`${API_BASE_URL}/null-signal`, { signal: null });
+		const result = await safeFetch(`${API_BASE_URL}/null-signal`, {
+			signal: null,
+		});
 
 		expect(result.isOk()).toBe(true);
 	});
@@ -310,7 +332,9 @@ describe('fetch errors', () => {
 				url: API_BASE_URL,
 			}),
 			new HttpError({
-				response: new Response(null, { status: 404 }),
+				response: new Response(null, {
+					status: 404,
+				}),
 				url: API_BASE_URL,
 			}),
 			new NetworkError({
@@ -327,7 +351,11 @@ describe('fetch errors', () => {
 				url: API_BASE_URL,
 			}),
 			new ValidationError({
-				issues: [{ message: 'x' }],
+				issues: [
+					{
+						message: 'x',
+					},
+				],
 				url: API_BASE_URL,
 			}),
 		];

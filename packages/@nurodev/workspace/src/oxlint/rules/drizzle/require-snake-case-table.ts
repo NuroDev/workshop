@@ -26,7 +26,9 @@ export const requireSnakeCaseTable = defineRule({
 
 			if (!SNAKE_CASE.test(name.value)) {
 				context.report({
-					data: { name: name.value },
+					data: {
+						name: name.value,
+					},
 					messageId: 'requireSnakeCase',
 					node: name,
 				});
@@ -35,7 +37,9 @@ export const requireSnakeCaseTable = defineRule({
 
 			if (!name.value.endsWith('s')) {
 				context.report({
-					data: { name: name.value },
+					data: {
+						name: name.value,
+					},
 					messageId: 'requirePlural',
 					node: name,
 				});

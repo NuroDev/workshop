@@ -2,7 +2,10 @@ import { preferInferredSchemaType } from '#/oxlint/rules/schema/prefer-inferred-
 import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const ERROR = {
-	data: { name: 'User', schema: 'UserSchema' },
+	data: {
+		name: 'User',
+		schema: 'UserSchema',
+	},
 	messageId: 'preferInferredSchemaType',
 };
 

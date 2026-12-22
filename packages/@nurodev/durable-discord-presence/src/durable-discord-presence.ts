@@ -267,13 +267,20 @@ export class DurableDiscordPresence<
 			// presence.
 			if (presence === undefined) {
 				if (member !== undefined) {
-					updates.push({ data: offlinePresenceUpdate(userId), socket });
+					updates.push({
+						data: offlinePresenceUpdate(userId),
+						socket,
+					});
 				}
 				continue;
 			}
 
 			const parsed = PresenceUpdateDataSchema.safeParse(presence);
-			if (parsed.success) updates.push({ data: parsed.data, socket });
+			if (parsed.success)
+				updates.push({
+					data: parsed.data,
+					socket,
+				});
 		}
 
 		const claimed = updates.map(({ data, socket }) => ({

@@ -44,7 +44,9 @@ export const requireWorkspaceTasks = defineRule({
 				}
 
 				context.report({
-					data: { task },
+					data: {
+						task,
+					},
 					messageId: 'missingTask',
 					node: tasks ?? config,
 				});

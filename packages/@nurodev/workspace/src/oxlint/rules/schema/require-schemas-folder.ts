@@ -26,7 +26,9 @@ export const requireSchemasFolder = defineRule({
 				if (!isValueImport) return;
 
 				context.report({
-					data: { module: node.source.value },
+					data: {
+						module: node.source.value,
+					},
 					messageId: 'requireSchemasFolder',
 					node: node.source,
 				});

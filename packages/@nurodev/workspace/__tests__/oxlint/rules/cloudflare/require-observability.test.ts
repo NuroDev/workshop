@@ -11,7 +11,9 @@ ruleTester.run('cloudflare/require-observability', requireObservability, {
 			`,
 			errors: [
 				{
-					data: { setting: 'observability' },
+					data: {
+						setting: 'observability',
+					},
 					messageId: 'requireObservability',
 				},
 			],
@@ -33,7 +35,9 @@ ruleTester.run('cloudflare/require-observability', requireObservability, {
 			`,
 			errors: [
 				{
-					data: { setting: 'observability.traces' },
+					data: {
+						setting: 'observability.traces',
+					},
 					messageId: 'requireObservability',
 				},
 			],
@@ -54,15 +58,21 @@ ruleTester.run('cloudflare/require-observability', requireObservability, {
 			`,
 			errors: [
 				{
-					data: { setting: 'observability.issues' },
+					data: {
+						setting: 'observability.issues',
+					},
 					messageId: 'requireObservability',
 				},
 				{
-					data: { setting: 'observability.logs' },
+					data: {
+						setting: 'observability.logs',
+					},
 					messageId: 'requireObservability',
 				},
 				{
-					data: { setting: 'observability.traces' },
+					data: {
+						setting: 'observability.traces',
+					},
 					messageId: 'requireObservability',
 				},
 			],

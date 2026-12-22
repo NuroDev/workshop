@@ -17,15 +17,21 @@ ruleTester.run('drizzle/prefer-dot-notation-queries', preferDotNotationQueries, 
 			`,
 			errors: [
 				{
-					data: { table: 'users' },
+					data: {
+						table: 'users',
+					},
 					messageId: 'preferDotNotationQueries',
 				},
 				{
-					data: { table: 'users' },
+					data: {
+						table: 'users',
+					},
 					messageId: 'preferDotNotationQueries',
 				},
 				{
-					data: { table: 'schema.posts' },
+					data: {
+						table: 'schema.posts',
+					},
 					messageId: 'preferDotNotationQueries',
 				},
 			],
@@ -39,15 +45,21 @@ ruleTester.run('drizzle/prefer-dot-notation-queries', preferDotNotationQueries, 
 			`,
 			errors: [
 				{
-					data: { table: 'users' },
+					data: {
+						table: 'users',
+					},
 					messageId: 'preferDotNotationQueries',
 				},
 				{
-					data: { table: 'users' },
+					data: {
+						table: 'users',
+					},
 					messageId: 'preferDotNotationQueries',
 				},
 				{
-					data: { table: 'users' },
+					data: {
+						table: 'users',
+					},
 					messageId: 'preferDotNotationQueries',
 				},
 			],

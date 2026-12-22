@@ -11,7 +11,10 @@ ruleTester.run('typescript/no-interface-prefix', noInterfacePrefix, {
 			`,
 			errors: [
 				{
-					data: { name: 'User', prefixed: 'IUser' },
+					data: {
+						name: 'User',
+						prefixed: 'IUser',
+					},
 					messageId: 'noInterfacePrefix',
 				},
 			],
@@ -24,7 +27,10 @@ ruleTester.run('typescript/no-interface-prefix', noInterfacePrefix, {
 			`,
 			errors: [
 				{
-					data: { name: 'UserOptions', prefixed: 'IUserOptions' },
+					data: {
+						name: 'UserOptions',
+						prefixed: 'IUserOptions',
+					},
 					messageId: 'noInterfacePrefix',
 				},
 			],

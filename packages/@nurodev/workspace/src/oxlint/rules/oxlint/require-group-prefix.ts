@@ -17,7 +17,9 @@ export const requireGroupPrefix = defineRule({
 			if (typeof name !== 'string' || name.includes('/')) return;
 
 			context.report({
-				data: { name },
+				data: {
+					name,
+				},
 				messageId: 'requireGroupPrefix',
 				node: key,
 			});

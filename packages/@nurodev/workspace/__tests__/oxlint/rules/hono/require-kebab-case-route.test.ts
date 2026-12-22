@@ -12,15 +12,21 @@ ruleTester.run('hono/require-kebab-case-route', requireKebabCaseRoute, {
 			`,
 			errors: [
 				{
-					data: { segment: 'myUserInfo' },
+					data: {
+						segment: 'myUserInfo',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'Avatar' },
+					data: {
+						segment: 'Avatar',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'user_settings' },
+					data: {
+						segment: 'user_settings',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 			],
@@ -36,23 +42,33 @@ ruleTester.run('hono/require-kebab-case-route', requireKebabCaseRoute, {
 			`,
 			errors: [
 				{
-					data: { segment: 'apiV2' },
+					data: {
+						segment: 'apiV2',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'adminPanel' },
+					data: {
+						segment: 'adminPanel',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'userGroups' },
+					data: {
+						segment: 'userGroups',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'notOk' },
+					data: {
+						segment: 'notOk',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'healthCheck' },
+					data: {
+						segment: 'healthCheck',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 			],
@@ -66,15 +82,21 @@ ruleTester.run('hono/require-kebab-case-route', requireKebabCaseRoute, {
 			`,
 			errors: [
 				{
-					data: { segment: 'fullName' },
+					data: {
+						segment: 'fullName',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'openApi.json' },
+					data: {
+						segment: 'openApi.json',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 				{
-					data: { segment: 'listAll' },
+					data: {
+						segment: 'listAll',
+					},
 					messageId: 'requireKebabCaseRoute',
 				},
 			],

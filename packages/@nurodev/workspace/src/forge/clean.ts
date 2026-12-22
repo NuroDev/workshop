@@ -34,7 +34,10 @@ async function listPnpmPackagePaths(cwd: URL): Promise<string> {
 		execFile(
 			'pnpm',
 			['ls', '--depth', '-1', '--parseable', '--recursive'],
-			{ cwd, encoding: 'utf8' },
+			{
+				cwd,
+				encoding: 'utf8',
+			},
 			(error, stdout) => {
 				if (error) {
 					reject(error);

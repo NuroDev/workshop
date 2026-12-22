@@ -10,7 +10,11 @@ ruleTester.run('avoid-returning-undefined', avoidReturningUndefined, {
 					return load(id);
 				}
 			`,
-			errors: [{ messageId: 'avoidReturningUndefined' }],
+			errors: [
+				{
+					messageId: 'avoidReturningUndefined',
+				},
+			],
 			filename: 'user.ts',
 			name: 'an early return of `undefined`',
 			output: dedent /* javascript */ `

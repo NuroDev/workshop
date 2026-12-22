@@ -15,7 +15,9 @@ export function mockTailscale(options: {
 	spks: Record<string, Record<string, string>>;
 }): { downloads: number } {
 	const { spk = (): Response => HttpResponse.text('hello'), spks } = options;
-	const calls = { downloads: 0 };
+	const calls = {
+		downloads: 0,
+	};
 
 	server.use(
 		http.get(INDEX_URL, () =>

@@ -22,8 +22,11 @@ import {
 } from '#/tests/fixtures/discord.ts';
 
 function parseActivities(activities: Array<object>): PresenceUpdateData['activities'] {
-	return PresenceUpdateDataSchema.parse(presenceUpdateData('1', { activities }))
-		.activities;
+	return PresenceUpdateDataSchema.parse(
+		presenceUpdateData('1', {
+			activities,
+		}),
+	).activities;
 }
 
 describe('CustomStatusEmojiSchema', () => {
@@ -238,10 +241,18 @@ describe('RawGatewayPayloadSchema', () => {
 		};
 
 		const parsed = RawGatewayPayloadSchema.parse(
-			JSON.stringify(guildCreate(2, { members: [member], presences: [presence] })),
+			JSON.stringify(
+				guildCreate(2, {
+					members: [member],
+					presences: [presence],
+				}),
+			),
 		);
 		expect(parsed).toEqual(
-			guildCreate(2, { members: [member], presences: [presence] }),
+			guildCreate(2, {
+				members: [member],
+				presences: [presence],
+			}),
 		);
 	});
 
@@ -250,7 +261,10 @@ describe('RawGatewayPayloadSchema', () => {
 	}) => {
 		const parsed = RawGatewayPayloadSchema.parse(
 			JSON.stringify({
-				d: { id: '10', unavailable: true },
+				d: {
+					id: '10',
+					unavailable: true,
+				},
 				op: GatewayOpcodes.Dispatch,
 				s: 2,
 				t: GatewayDispatchEvents.GuildCreate,
@@ -264,12 +278,24 @@ describe('RawGatewayPayloadSchema', () => {
 		expect,
 	}) => {
 		const unreadable = [
-			{ nick: 'no user' },
-			{ user: {} },
-			{ user: { id: 42 } },
+			{
+				nick: 'no user',
+			},
+			{
+				user: {},
+			},
+			{
+				user: {
+					id: 42,
+				},
+			},
 			'member',
 		];
-		const member = { user: { id: '42' } };
+		const member = {
+			user: {
+				id: '42',
+			},
+		};
 
 		const parsed = RawGatewayPayloadSchema.parse(
 			JSON.stringify(
@@ -280,13 +306,18 @@ describe('RawGatewayPayloadSchema', () => {
 			),
 		);
 		expect(parsed).toEqual(
-			guildCreate(2, { members: [member], presences: [member] }),
+			guildCreate(2, {
+				members: [member],
+				presences: [member],
+			}),
 		);
 	});
 
 	it('rejects a dispatch event the union does not model', ({ expect }) => {
 		const raw = JSON.stringify({
-			d: { guild_id: 'g' },
+			d: {
+				guild_id: 'g',
+			},
 			op: GatewayOpcodes.Dispatch,
 			s: 3,
 			t: 'GUILD_UPDATE',
@@ -345,7 +376,9 @@ describe('RawGatewayPayloadSchema', () => {
 describe('readGatewayEnvelope', () => {
 	it('reads the envelope of a dispatch event the union rejects', ({ expect }) => {
 		const raw = JSON.stringify({
-			d: { guild_id: 'g' },
+			d: {
+				guild_id: 'g',
+			},
 			op: GatewayOpcodes.Dispatch,
 			s: 7,
 			t: 'GUILD_UPDATE',
@@ -391,6 +424,12 @@ describe('readGatewayEnvelope', () => {
 	it('returns `null` for non-JSON or non-string frames', ({ expect }) => {
 		expect(readGatewayEnvelope('{nope')).toBeNull();
 		expect(readGatewayEnvelope(new ArrayBuffer(0))).toBeNull();
-		expect(readGatewayEnvelope(JSON.stringify({ op: 'zero' }))).toBeNull();
+		expect(
+			readGatewayEnvelope(
+				JSON.stringify({
+					op: 'zero',
+				}),
+			),
+		).toBeNull();
 	});
 });

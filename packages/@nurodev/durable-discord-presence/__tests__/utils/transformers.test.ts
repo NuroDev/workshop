@@ -18,7 +18,11 @@ import {
 function createPresenceUpdate(
 	activities: PresenceUpdateData['activities'],
 ): PresenceUpdateData {
-	return PresenceUpdateDataSchema.parse(presenceUpdateData('42', { activities }));
+	return PresenceUpdateDataSchema.parse(
+		presenceUpdateData('42', {
+			activities,
+		}),
+	);
 }
 
 describe('transformPresenceUpdate', () => {

@@ -57,7 +57,10 @@ export const preferInferredSchemaType = defineRule({
 				}
 
 				context.report({
-					data: { name, schema },
+					data: {
+						name,
+						schema,
+					},
 					messageId: 'preferInferredSchemaType',
 					node: statement.id,
 				});

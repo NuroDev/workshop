@@ -10,7 +10,9 @@ import type { User } from '#/tests/helpers.ts';
 
 const AsyncSchema: StandardSchemaV1<unknown, unknown> = {
 	'~standard': {
-		validate: async (value) => ({ value }),
+		validate: async (value) => ({
+			value,
+		}),
 		vendor: 'test',
 		version: 1,
 	},
@@ -19,7 +21,9 @@ const AsyncSchema: StandardSchemaV1<unknown, unknown> = {
 describe('safeJsonParse', () => {
 	it.for([
 		{
-			expected: { id: '1' },
+			expected: {
+				id: '1',
+			},
 			text: '{"id":"1"}',
 		},
 		{
@@ -54,7 +58,10 @@ describe('safeJsonParse', () => {
 	it('resolves to the validated value when the schema accepts it', ({ expect }) => {
 		const result = safeJsonParse('{"id":"1","name":"a","extra":true}', UserSchema);
 
-		expect(result.unwrapOr(undefined)).toEqual({ id: '1', name: 'a' });
+		expect(result.unwrapOr(undefined)).toEqual({
+			id: '1',
+			name: 'a',
+		});
 	});
 
 	it('returns `JsonParseError` before validating when the text is not valid JSON', ({
@@ -74,7 +81,10 @@ describe('safeJsonParse', () => {
 		if (!JsonValidationError.is(error)) return;
 
 		expect(error.issues.map((issue) => issue.path)).toEqual([['id']]);
-		expect(error.value).toEqual({ id: 1, name: 'a' });
+		expect(error.value).toEqual({
+			id: 1,
+			name: 'a',
+		});
 	});
 
 	it('returns `JsonValidationError` when the schema validates asynchronously', ({
@@ -108,7 +118,11 @@ describe('json errors', () => {
 				text: '',
 			}),
 			new JsonValidationError({
-				issues: [{ message: 'x' }],
+				issues: [
+					{
+						message: 'x',
+					},
+				],
 				value: null,
 			}),
 		];
@@ -143,7 +157,9 @@ describe('safeJsonParse types', () => {
 		expectTypeOf(safeJsonParse).toBeCallableWith('{}', UserSchema);
 		// @ts-expect-error -- Only text parses as JSON.
 		expectTypeOf(safeJsonParse).toBeCallableWith(new ArrayBuffer(0));
-		// @ts-expect-error -- A plain object is not a Standard Schema.
-		expectTypeOf(safeJsonParse).toBeCallableWith('{}', { id: 'string' });
+		expectTypeOf(safeJsonParse).toBeCallableWith('{}', {
+			// @ts-expect-error -- A plain object is not a Standard Schema.
+			id: 'string',
+		});
 	});
 });

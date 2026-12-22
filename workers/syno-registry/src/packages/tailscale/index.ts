@@ -46,7 +46,12 @@ export const tailscale: RegistryPackage = {
 		if (filename === undefined) return Result.ok(null);
 
 		const version = SPK_FILENAME.exec(filename)?.groups?.version;
-		if (version === undefined) return Result.err(new SpkFilenameError({ filename }));
+		if (version === undefined)
+			return Result.err(
+				new SpkFilenameError({
+					filename,
+				}),
+			);
 
 		return Result.ok({
 			url: `${BASE_URL}${filename}`,

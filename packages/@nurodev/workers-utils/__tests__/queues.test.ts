@@ -49,7 +49,9 @@ describe('QueueController#queue', () => {
 		const handler = vi.fn<() => void>();
 
 		const app = new QueueController('MY_QUEUE').handler('pruneCache', handler);
-		const batch = createBatch({ type: 'pruneCache' });
+		const batch = createBatch({
+			type: 'pruneCache',
+		});
 		const ctx = createExecutionContext();
 
 		await app.queue(batch, env, ctx);
@@ -106,7 +108,11 @@ describe('QueueController#queue', () => {
 
 		expect(handler).not.toHaveBeenCalled();
 		expect(result.explicitAcks).toEqual([]);
-		expect(result.retryMessages).toEqual([{ msgId: 'msg-1' }]);
+		expect(result.retryMessages).toEqual([
+			{
+				msgId: 'msg-1',
+			},
+		]);
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 	});
 
@@ -116,21 +122,29 @@ describe('QueueController#queue', () => {
 		const app = new QueueController('MY_QUEUE').handler('pruneCache', () => {
 			throw new Error('boom');
 		});
-		const batch = createBatch({ type: 'pruneCache' });
+		const batch = createBatch({
+			type: 'pruneCache',
+		});
 		const ctx = createExecutionContext();
 
 		await app.queue(batch, env, ctx);
 		const result = await getQueueResult(batch, ctx);
 
 		expect(result.explicitAcks).toEqual([]);
-		expect(result.retryMessages).toEqual([{ msgId: 'msg-1' }]);
+		expect(result.retryMessages).toEqual([
+			{
+				msgId: 'msg-1',
+			},
+		]);
 	});
 
 	it('retries with a 30 second delay', async ({ expect }) => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const app = new QueueController('MY_QUEUE');
-		const batch = createBatch({ type: 'nope' });
+		const batch = createBatch({
+			type: 'nope',
+		});
 		const [message] = batch.messages;
 		assert(message, 'The batch holds one message');
 
@@ -139,20 +153,28 @@ describe('QueueController#queue', () => {
 
 		await app.queue(batch, env, createExecutionContext());
 
-		expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
+		expect(retry).toHaveBeenCalledWith({
+			delaySeconds: 30,
+		});
 	});
 
 	it('retries unknown message types', async ({ expect }) => {
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const app = new QueueController('MY_QUEUE');
-		const batch = createBatch({ type: 'nope' });
+		const batch = createBatch({
+			type: 'nope',
+		});
 		const ctx = createExecutionContext();
 
 		await app.queue(batch, env, ctx);
 		const result = await getQueueResult(batch, ctx);
 
-		expect(result.retryMessages).toEqual([{ msgId: 'msg-1' }]);
+		expect(result.retryMessages).toEqual([
+			{
+				msgId: 'msg-1',
+			},
+		]);
 		expect(errorSpy.mock.calls[0]?.[0]).toContain('nope');
 	});
 
@@ -440,11 +462,24 @@ describe('QueueController types', () => {
 
 		expectTypeOf(send.pruneCache).toBeCallableWith();
 		// @ts-expect-error -- `pruneCache` has no schema, so it takes no payload.
-		expectTypeOf(send.pruneCache).toBeCallableWith({ id: 'a' });
-		expectTypeOf(send.sendEmail).toBeCallableWith({ id: 'a' });
-		expectTypeOf(send.sendEmail).toBeCallableWith({ id: 'a' }, { delaySeconds: 60 });
-		// @ts-expect-error -- The payload must match the schema.
-		expectTypeOf(send.sendEmail).toBeCallableWith({ id: 1 });
+		expectTypeOf(send.pruneCache).toBeCallableWith({
+			id: 'a',
+		});
+		expectTypeOf(send.sendEmail).toBeCallableWith({
+			id: 'a',
+		});
+		expectTypeOf(send.sendEmail).toBeCallableWith(
+			{
+				id: 'a',
+			},
+			{
+				delaySeconds: 60,
+			},
+		);
+		expectTypeOf(send.sendEmail).toBeCallableWith({
+			// @ts-expect-error -- The payload must match the schema.
+			id: 1,
+		});
 		// @ts-expect-error -- `sendEmail` has a schema, so it needs a payload.
 		expectTypeOf(send.sendEmail).toBeCallableWith();
 	});
@@ -454,15 +489,43 @@ describe('QueueController types', () => {
 			.handler('pruneCache', vi.fn())
 			.handler('sendEmail', IdSchema, vi.fn());
 
-		expectTypeOf(batch.pruneCache).toBeCallableWith([{}, { options: {} }]);
-		// @ts-expect-error -- `pruneCache` has no schema, so its items take no payload.
-		expectTypeOf(batch.pruneCache).toBeCallableWith([{ payload: { id: 'a' } }]);
-		expectTypeOf(batch.sendEmail).toBeCallableWith([
-			{ payload: { id: 'a' } },
-			{ options: { delaySeconds: 60 }, payload: { id: 'b' } },
+		expectTypeOf(batch.pruneCache).toBeCallableWith([
+			{},
+			{
+				options: {},
+			},
 		]);
-		// @ts-expect-error -- The payload must match the schema.
-		expectTypeOf(batch.sendEmail).toBeCallableWith([{ payload: { id: 1 } }]);
+		expectTypeOf(batch.pruneCache).toBeCallableWith([
+			{
+				// @ts-expect-error -- `pruneCache` has no schema, so its items take no payload.
+				payload: {
+					id: 'a',
+				},
+			},
+		]);
+		expectTypeOf(batch.sendEmail).toBeCallableWith([
+			{
+				payload: {
+					id: 'a',
+				},
+			},
+			{
+				options: {
+					delaySeconds: 60,
+				},
+				payload: {
+					id: 'b',
+				},
+			},
+		]);
+		expectTypeOf(batch.sendEmail).toBeCallableWith([
+			{
+				payload: {
+					// @ts-expect-error -- The payload must match the schema.
+					id: 1,
+				},
+			},
+		]);
 		// @ts-expect-error -- `sendEmail` has a schema, so its items need a payload.
 		expectTypeOf(batch.sendEmail).toBeCallableWith([{}]);
 	});
@@ -470,8 +533,8 @@ describe('QueueController types', () => {
 	it('export a queue handler for `QueueBody` messages', () => {
 		const app = new QueueController('MY_QUEUE');
 
-		expectTypeOf({ queue: app.queue }).toExtend<
-			ExportedHandler<Cloudflare.Env, QueueBody>
-		>();
+		expectTypeOf({
+			queue: app.queue,
+		}).toExtend<ExportedHandler<Cloudflare.Env, QueueBody>>();
 	});
 });

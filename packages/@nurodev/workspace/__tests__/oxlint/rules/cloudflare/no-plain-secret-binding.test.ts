@@ -15,7 +15,9 @@ ruleTester.run('cloudflare/no-plain-secret-binding', noPlainSecretBinding, {
 			`,
 			errors: [
 				{
-					data: { name: 'JWT_SECRET' },
+					data: {
+						name: 'JWT_SECRET',
+					},
 					messageId: 'noPlainSecretBinding',
 				},
 			],
@@ -35,15 +37,21 @@ ruleTester.run('cloudflare/no-plain-secret-binding', noPlainSecretBinding, {
 			`,
 			errors: [
 				{
-					data: { name: 'SIGNING_KEY' },
+					data: {
+						name: 'SIGNING_KEY',
+					},
 					messageId: 'noPlainSecretBinding',
 				},
 				{
-					data: { name: 'AUTH_TOKEN' },
+					data: {
+						name: 'AUTH_TOKEN',
+					},
 					messageId: 'noPlainSecretBinding',
 				},
 				{
-					data: { name: 'PASSWORD_HASH' },
+					data: {
+						name: 'PASSWORD_HASH',
+					},
 					messageId: 'noPlainSecretBinding',
 				},
 			],
@@ -64,7 +72,9 @@ ruleTester.run('cloudflare/no-plain-secret-binding', noPlainSecretBinding, {
 			`,
 			errors: [
 				{
-					data: { name: 'TOKEN' },
+					data: {
+						name: 'TOKEN',
+					},
 					messageId: 'noPlainSecretBinding',
 				},
 			],

@@ -58,7 +58,11 @@ describe('the digest of an `.spk`', () => {
 		}
 		await caches.default.put(
 			key,
-			new Response(body, { headers: { 'Cache-Control': 'max-age=60' } }),
+			new Response(body, {
+				headers: {
+					'Cache-Control': 'max-age=60',
+				},
+			}),
 		);
 
 		const response = await getCatalog(DEVICE, origin);

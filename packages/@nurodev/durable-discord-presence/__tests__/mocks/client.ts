@@ -41,17 +41,28 @@ export class StubWebSocket extends EventTarget {
 		});
 		const socket = response.webSocket;
 		if (socket === null) {
-			this.dispatchEvent(new CloseEvent('close', { code: response.status }));
+			this.dispatchEvent(
+				new CloseEvent('close', {
+					code: response.status,
+				}),
+			);
 			return;
 		}
 
 		socket.accept();
 		socket.addEventListener('message', (event) => {
-			this.dispatchEvent(new MessageEvent('message', { data: event.data }));
+			this.dispatchEvent(
+				new MessageEvent('message', {
+					data: event.data,
+				}),
+			);
 		});
 		socket.addEventListener('close', (event) => {
 			this.dispatchEvent(
-				new CloseEvent('close', { code: event.code, reason: event.reason }),
+				new CloseEvent('close', {
+					code: event.code,
+					reason: event.reason,
+				}),
 			);
 		});
 		this.#socket = socket;

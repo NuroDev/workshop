@@ -95,7 +95,10 @@ describe('PresenceSchema', () => {
 	it('rejects a status/message mismatch', ({ expect }) => {
 		const result = PresenceSchema.safeParse({
 			...base,
-			status: { code: 'online', message: 'Do Not Disturb' },
+			status: {
+				code: 'online',
+				message: 'Do Not Disturb',
+			},
 		});
 
 		expect(result.success).toBe(false);

@@ -9,7 +9,10 @@ ruleTester.run('schema/no-throwing-parse', noThrowingParse, {
 			`,
 			errors: [
 				{
-					data: { method: 'parse', safeMethod: 'safeParse' },
+					data: {
+						method: 'parse',
+						safeMethod: 'safeParse',
+					},
 					messageId: 'noThrowingParse',
 				},
 			],
@@ -22,7 +25,10 @@ ruleTester.run('schema/no-throwing-parse', noThrowingParse, {
 			`,
 			errors: [
 				{
-					data: { method: 'parseAsync', safeMethod: 'safeParseAsync' },
+					data: {
+						method: 'parseAsync',
+						safeMethod: 'safeParseAsync',
+					},
 					messageId: 'noThrowingParse',
 				},
 			],
@@ -129,7 +135,10 @@ ruleTester.run('schema/no-throwing-parse', noThrowingParse, {
 			`,
 			errors: [
 				{
-					data: { method: 'parse', safeMethod: 'safeParse' },
+					data: {
+						method: 'parse',
+						safeMethod: 'safeParse',
+					},
 					messageId: 'noThrowingParse',
 				},
 			],

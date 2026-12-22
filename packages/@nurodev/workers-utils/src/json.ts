@@ -85,7 +85,11 @@ export function safeJsonParse(
 	schema?: StandardSchemaV1,
 ): Result<unknown, JsonError> {
 	const parsed = Result.try({
-		catch: (cause) => new JsonParseError({ cause, text }),
+		catch: (cause) =>
+			new JsonParseError({
+				cause,
+				text,
+			}),
 		try: () => {
 			const value: unknown = JSON.parse(text);
 			return value;
@@ -98,7 +102,11 @@ export function safeJsonParse(
 	if ('then' in validation) {
 		return Result.err(
 			new JsonValidationError({
-				issues: [{ message: 'Schema validation must be synchronous' }],
+				issues: [
+					{
+						message: 'Schema validation must be synchronous',
+					},
+				],
 				value: parsed.value,
 			}),
 		);
