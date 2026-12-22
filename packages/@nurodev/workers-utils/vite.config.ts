@@ -1,3 +1,4 @@
+import { compatibilityDate } from '@nurodev/workspace/cloudflare';
 import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
@@ -28,7 +29,7 @@ export default defineConfig({
 		return [
 			cloudflareTest({
 				miniflare: {
-					compatibilityDate: '2026-10-01',
+					compatibilityDate,
 					queueProducers: {
 						MY_QUEUE: 'my-queue',
 					},

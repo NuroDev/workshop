@@ -8,6 +8,7 @@ export default defineConfig({
 		dts: true,
 		entry: {
 			'bin/forge': 'src/bin/forge.ts',
+			cloudflare: 'src/cloudflare.ts',
 			forge: 'src/forge/index.ts',
 			'forge/clean': 'src/forge/clean.ts',
 			index: 'src/index.ts',
