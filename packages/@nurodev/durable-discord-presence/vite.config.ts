@@ -1,8 +1,6 @@
 import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-import pkg from '#/package.json' with { type: 'json' };
-
 export default defineConfig({
 	pack: {
 		clean: true,
@@ -86,7 +84,7 @@ export default defineConfig({
 			'task:typecheck': vp.task.typecheck(),
 		},
 	},
-	test: vp.test(pkg, {
+	test: vp.test({
 		deps: {
 			optimizer: {
 				ssr: {

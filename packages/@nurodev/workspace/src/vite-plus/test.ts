@@ -5,21 +5,17 @@ import { coverage } from '#/vite-plus/coverage.ts';
 type TestConfig = NonNullable<UserConfig['test']>;
 
 /**
- * Configures the test project of a workspace: named after its package, with the shared
- * coverage config, and running every `*.test.ts` file in `__tests__`.
+ * Configures the test project of a workspace, with the shared coverage config, running
+ * every `*.test.ts` file in `__tests__`. It sets no name, so that Vitest names the
+ * project after the `package.json` beside the config.
  *
- * @param pkg The workspace's `package.json`
  * @param options Vitest options that only this workspace needs
  * @returns The `test` config
  */
-export function test(
-	pkg: { name: string },
-	options: Omit<TestConfig, 'coverage' | 'name'> = {},
-): TestConfig {
+export function test(options: Omit<TestConfig, 'coverage' | 'name'> = {}): TestConfig {
 	return {
 		include: ['__tests__/**/*.test.ts'],
 		...options,
 		coverage,
-		name: pkg.name,
 	};
 }

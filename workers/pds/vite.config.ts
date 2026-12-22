@@ -1,8 +1,6 @@
 import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-import pkg from '#/package.json' with { type: 'json' };
-
 export default defineConfig(({ mode }) => ({
 	plugins: lazyPlugins(async () => {
 		if (mode === 'test') return [];
@@ -36,7 +34,7 @@ export default defineConfig(({ mode }) => ({
 			}),
 		},
 	},
-	test: vp.test(pkg, {
+	test: vp.test({
 		isolate: false,
 	}),
 }));

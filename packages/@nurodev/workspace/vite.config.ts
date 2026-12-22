@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite-plus';
 
-import pkg from '#/package.json' with { type: 'json' };
 import * as vp from '#/vite-plus/index.ts';
 
 export default defineConfig({
@@ -52,7 +51,7 @@ export default defineConfig({
 			'task:typecheck': vp.task.typecheck(),
 		},
 	},
-	test: vp.test(pkg, {
+	test: vp.test({
 		isolate: false,
 	}),
 });

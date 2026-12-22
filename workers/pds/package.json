@@ -5,8 +5,7 @@
 	"type": "module",
 	"imports": {
 		"#/*": "./src/*",
-		"#/cloudflare.config.ts": "./cloudflare.config.ts",
-		"#/package.json": "./package.json"
+		"#/cloudflare.config.ts": "./cloudflare.config.ts"
 	},
 	"scripts": {
 		"build": "vp run task:build",
