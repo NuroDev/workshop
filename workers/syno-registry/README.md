@@ -28,7 +28,7 @@ Package Center asks a source for a catalog with a `GET` (or form `POST`) carryin
 
 The Worker answers with every package that has a build for that device:
 
-1. `arch` is the NAS _platform_; Tailscale names its packages after the generic architecture it built for, so [`src/lib/arch.ts`](src/lib/arch.ts) maps between them (`apollolake` to `x86_64`, `rtd1296` to `armv8`). Rex's builds map through the same families: `x86_64` platforms get `linux-amd64` and `armv8` platforms get `linux-arm64`.
+1. `arch` is the NAS _platform_, while packages are built per arch family, so [`src/lib/platform.ts`](src/lib/platform.ts) maps between them (`apollolake` to `x86_64`, `rtd1296` to `armv8`). Tailscale also builds for some platforms by name. Rex's `x86_64` platforms get `linux-amd64` and its `armv8` platforms get `linux-arm64`.
 2. `major` (or `build`, when `major` is absent) picks the `dsm6` or `dsm7` package out of Tailscale's index. Rex is DSM 7 only.
 3. Package Center verifies each download against the catalog's `md5`, which neither upstream publishes, so the Worker streams each package once per release to hash it and caches the result.
 
@@ -40,7 +40,7 @@ A platform with no build (PowerPC, say) gets no entry for that package. An unrea
 
 ### Rex
 
-The catalog follows `https://blob.superlogical.com/api/releases/rex/stable`, so a new stable release appears in Package Center with no change here. DSM versions allow only numbers, so release `1.0.1` becomes package version `1.0.1-10000011`: the build number encodes the release and the packaging revision (`PACKAGE_REVISION` in [`src/lib/rex.ts`](src/lib/rex.ts)). Bump the revision whenever the packaging changes, so DSM offers the repackaged release as an update.
+The catalog follows `https://blob.superlogical.com/api/releases/rex/stable`, so a new stable release appears in Package Center with no change here. DSM versions allow only numbers, so release `1.0.1` becomes package version `1.0.1-10000011`: the build number encodes the release and the packaging revision (`PACKAGE_REVISION` in [`src/packages/rex/index.ts`](src/packages/rex/index.ts)). Bump the revision whenever the packaging changes, so DSM offers the repackaged release as an update.
 
 `link` points at this Worker's `/rex/<commit>/rex-<arch>-<version>.spk`, which builds the package as it streams:
 
@@ -56,6 +56,18 @@ The package does not run the Rex server. DSM 7 runs third-party packages as thei
 ```sh
 rex server start --tailscale --tailscale-hostname <name>
 ```
+
+## Adding a package
+
+Each package is one module in `src/packages/<id>/` that exports a `RegistryPackage` ([`src/lib/package.ts`](src/lib/package.ts)), listed once in [`src/packages/index.ts`](src/packages/index.ts). A package gives:
+
+- `id`: its path segment on this Worker.
+- `info`: the name, description, maintainer and distributor Package Center shows.
+- `icon`: an SVG or PNG, served at `/<id>/icon.svg` or `/<id>/icon.png` as the catalog thumbnail.
+- `resolve(device, base)`: the `link`, `version` and `md5` digest of the build that fits a device. Return `undefined` when nothing fits, or an `Err` when the upstream cannot be read.
+- `download` (optional): for a package with no upstream `.spk`, the `.spk` this Worker builds at `/<id>/<release>/<filename>`.
+
+The catalog's shared fields, the icon route and the download route all come from that description. Tailscale shows the shape for a package that publishes its own `.spk` files. Rex shows it for one that this Worker builds with [`src/lib/spk/build.ts`](src/lib/spk/build.ts) and hashes once per release with [`src/lib/spk/digest.ts`](src/lib/spk/digest.ts). Add the new upstream's host to the test mocks, so tests never reach the network.
 
 ## Scope
 

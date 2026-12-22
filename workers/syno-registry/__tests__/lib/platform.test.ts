@@ -1,6 +1,28 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { resolveRexArch, resolveTailscaleArch } from '#/lib/arch.ts';
+import { resolveArchFamily } from '#/lib/platform.ts';
+import { resolveRexArch } from '#/packages/rex/index.ts';
+import { resolveTailscaleArch } from '#/packages/tailscale/index.ts';
+
+describe('resolveArchFamily', () => {
+	it('maps a platform onto its arch family', () => {
+		expect(resolveArchFamily('v1000')).toBe('x86_64');
+		expect(resolveArchFamily('rtd1296')).toBe('armv8');
+		expect(resolveArchFamily('alpine4k')).toBe('armv7');
+		expect(resolveArchFamily('evansport')).toBe('i686');
+	});
+
+	it('resolves a family name to itself', () => {
+		expect(resolveArchFamily('x86_64')).toBe('x86_64');
+		expect(resolveArchFamily('armv8')).toBe('armv8');
+	});
+
+	it('returns undefined for a platform in no family', () => {
+		expect(resolveArchFamily('armada38x')).toBeUndefined();
+		expect(resolveArchFamily('qoriq')).toBeUndefined();
+		expect(resolveArchFamily('toString')).toBeUndefined();
+	});
+});
 
 describe('resolveTailscaleArch', () => {
 	it('keeps a platform Tailscale builds for by name', () => {

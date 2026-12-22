@@ -77,7 +77,7 @@ describe('catalog', () => {
 					package: 'Tailscale',
 					qinst: true,
 					size: SPK_BODY.length,
-					thumbnail: [`${ORIGIN}/icon.svg`],
+					thumbnail: [`${ORIGIN}/tailscale/icon.svg`],
 					version: '1.104.7-700104007',
 				},
 			],
@@ -275,11 +275,26 @@ describe('catalog', () => {
 	});
 
 	it('serves the icon the catalog points at', async () => {
-		const response = await client['icon.svg'].$get();
+		const response = await app.fetch(
+			new Request(`${ORIGIN}/tailscale/icon.svg`),
+			env,
+		);
 		expect(response.status).toBe(200);
 		expect(response.headers.get('content-type')).toBe('image/svg+xml');
 
 		const text = await response.text();
 		expect(text).toContain('<svg');
+	});
+
+	it('answers 404 for a package or file this registry does not serve', async () => {
+		for (const path of [
+			'/unknown/icon.svg',
+			'/tailscale/icon.png',
+			'/tailscale/1.104.7/tailscale-x86_64-1.104.7-700104007-dsm7.spk',
+			'/unknown/release/file.spk',
+		]) {
+			const response = await app.fetch(new Request(`${ORIGIN}${path}`), env);
+			expect(response.status, path).toBe(404);
+		}
 	});
 });

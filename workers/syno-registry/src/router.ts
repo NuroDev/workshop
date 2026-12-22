@@ -4,13 +4,10 @@ import { Hono } from 'hono';
 import type { Env as HonoEnv } from 'hono';
 import { z } from 'zod';
 
-// Package Center renders `thumbnail` in the browser, so any image URL works.
-// Tailscale's own `PACKAGE_ICON.PNG` only exists inside the SPK and they
-// publish no logo file to link to, hence this stand-in: the 3x3 dot grid their
-// mark is built from.
-import iconSvg from '#/assets/tailscale.svg?raw';
 import { buildCatalog } from '#/lib/catalog.ts';
-import { openRexSpk, REX_ICON } from '#/lib/rex.ts';
+import { PACKAGES } from '#/packages/index.ts';
+
+const PACKAGES_BY_ID = new Map(PACKAGES.map((pkg) => [pkg.id, pkg]));
 
 /** DSM 7.0's first build number, the boundary Tailscale builds against. */
 const DSM_7_BUILD = 40_000;
@@ -71,9 +68,9 @@ export const app = new Hono<{ Bindings: Env }>()
 			const query = c.req.valid('query');
 
 			const catalog = await buildCatalog({
-				major: query.major,
+				device: query,
 				origin: new URL(c.req.url).origin,
-				platform: query.platform,
+				packages: PACKAGES,
 			});
 			if (catalog.isErr()) {
 				console.error('[syno-registry] Catalog build failed', {
@@ -99,9 +96,9 @@ export const app = new Hono<{ Bindings: Env }>()
 			const form = c.req.valid('form');
 
 			const catalog = await buildCatalog({
-				major: form.major,
+				device: form,
 				origin: new URL(c.req.url).origin,
-				platform: form.platform,
+				packages: PACKAGES,
 			});
 			if (catalog.isErr()) {
 				console.error('[syno-registry] Catalog build failed', {
@@ -121,36 +118,37 @@ export const app = new Hono<{ Bindings: Env }>()
 		},
 	)
 
-	/** Serves the icon Tailscale's catalog entry's `thumbnail` points at. */
-	.get('/icon.svg', (c) =>
-		c.body(iconSvg, 200, {
-			'Cache-Control': 'public, max-age=86400',
-			'Content-Type': 'image/svg+xml',
-		}),
-	)
+	/** Serves the icon a package's catalog `thumbnail` points at. */
+	.get('/:id/:filename', (c) => {
+		const { filename, id } = c.req.param();
+		const icon = PACKAGES_BY_ID.get(id)?.icon;
+		if (!icon || icon.filename !== filename) return c.notFound();
 
-	/** Serves the icon Rex's catalog entry's `thumbnail` points at. */
-	.get('/rex/icon.png', (c) =>
-		c.body(REX_ICON, 200, {
+		return c.body(icon.body, 200, {
 			'Cache-Control': 'public, max-age=86400',
-			'Content-Type': 'image/png',
-		}),
-	)
+			'Content-Type': icon.type,
+		});
+	})
 
 	/**
-	 * Serves the SPK a Rex catalog entry's `link` points at, built on the fly
-	 * around Superlogical's release archive. Rex publishes no SPK of its own.
+	 * Serves an `.spk` this Worker builds itself, for a package that publishes
+	 * none. The package's catalog `link` points here.
 	 */
-	.get('/rex/:commit/:filename', async (c) => {
-		const spk = await openRexSpk(c.req.param());
+	.get('/:id/:release/:filename', async (c) => {
+		const { filename, id, release } = c.req.param();
+		const download = PACKAGES_BY_ID.get(id)?.download;
+		if (!download) return c.notFound();
+
+		const spk = await download({ filename, release });
 		if (spk.isErr()) {
-			console.error('[syno-registry] Rex package build failed', {
+			console.error('[syno-registry] Package build failed', {
 				error: spk.error.message,
+				package: id,
 			});
 
 			return c.json(
 				{
-					error: 'Rex release unavailable',
+					error: 'Package release unavailable',
 				},
 				502,
 			);
@@ -159,7 +157,7 @@ export const app = new Hono<{ Bindings: Env }>()
 		if (!spk.value)
 			return c.json(
 				{
-					error: 'Not the current Rex release. Refresh Package Center.',
+					error: 'Not a current release. Refresh Package Center.',
 				},
 				404,
 			);
