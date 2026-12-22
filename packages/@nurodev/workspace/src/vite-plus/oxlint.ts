@@ -39,6 +39,7 @@ export const oxlint = {
 				'nurodev/cloudflare/no-plain-secret-binding': 'error',
 				'nurodev/cloudflare/require-observability': 'error',
 				'nurodev/cloudflare/require-preview-isolation': 'error',
+				'nurodev/cloudflare/require-shared-compatibility-date': 'error',
 				'nurodev/cloudflare/require-sqlite-storage': 'error',
 			},
 		},
@@ -47,6 +48,7 @@ export const oxlint = {
 			rules: {
 				// A Vite config imports the shared presets as the `vp` namespace.
 				'import/no-namespace': 'off',
+				'nurodev/cloudflare/require-shared-compatibility-date': 'error',
 			},
 		},
 		{
