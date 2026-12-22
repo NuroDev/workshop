@@ -52,6 +52,7 @@ import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-fold
 import { noAwaitInExpect } from '#/oxlint/rules/test/no-await-in-expect.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
 import { requireCoverage } from '#/oxlint/rules/test/require-coverage.ts';
+import { requirePackageName } from '#/oxlint/rules/test/require-package-name.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/vite-plus/require-workspace-tasks.ts';
@@ -118,6 +119,7 @@ export default definePlugin({
 		'test/no-await-in-expect': noAwaitInExpect,
 		'test/prefer-named-test-cases': preferNamedTestCases,
 		'test/require-coverage': requireCoverage,
+		'test/require-package-name': requirePackageName,
 		'typescript/no-interface-prefix': noInterfacePrefix,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
 		'vite-plus/require-workspace-tasks': requireWorkspaceTasks,

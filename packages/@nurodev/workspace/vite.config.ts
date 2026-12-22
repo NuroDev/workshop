@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite-plus';
 
+import pkg from '#/package.json' with { type: 'json' };
 import { coverage, task } from '#/vite-plus/index.ts';
 
 export default defineConfig({
@@ -55,6 +56,6 @@ export default defineConfig({
 		coverage,
 		include: ['__tests__/**/*.test.ts'],
 		isolate: false,
-		name: '@nurodev/workspace',
+		name: pkg.name,
 	},
 });
