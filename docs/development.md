@@ -38,7 +38,7 @@ Copy the shape of [`packages/@nurodev/workspace`](../packages/@nurodev/workspace
 
 1. Create `packages/<name>/package.json`. Add `@nurodev/workspace` as a `workspace:` dev dependency, and declare the `#/*`, `#/package.json` and `#/tests/*` aliases under `imports`.
 2. Create `tsconfig.json` and `__tests__/tsconfig.json`. Both extend `@nurodev/workspace/tsconfig.json`.
-3. Create `vite.config.ts`. Define `task:build` with `task.pack()`, `task:test` with `task.test()`, and `task:typecheck` with `task.typecheck()`, which checks both `tsconfig` files. Set `test` to `test(pkg)`, with `pkg` imported from `#/package.json`.
+3. Create `vite.config.ts`, with `import * as vp from '@nurodev/workspace/vite-plus'`. Define `task:build` with `vp.task.pack()`, `task:test` with `vp.task.test()`, and `task:typecheck` with `vp.task.typecheck()`, which checks both `tsconfig` files. Set `test` to `vp.test(pkg)`, with `pkg` imported from `#/package.json`.
 4. Run `pnpm install`, then `pnpm check` and `pnpm test`.
 
 The root [`vite.config.ts`](../vite.config.ts) makes every workspace that has a `__tests__` folder a test project, so `pnpm test` runs the new package without further setup.
@@ -47,7 +47,7 @@ The root [`vite.config.ts`](../vite.config.ts) makes every workspace that has a 
 
 Copy the shape of [`workers/pds`](../workers/pds).
 
-1. Follow the package steps under `workers/<name>`, but define `task:build` with `task.build()`. Add the `task:cf-typegen`, `task:deploy`, `task:deploy:preview`, `task:dev`, and `task:preview` tasks, and make `task:typecheck` depend on `task:cf-typegen`.
+1. Follow the package steps under `workers/<name>`, but define `task:build` with `vp.task.build()`. Add the `task:cf-typegen`, `task:deploy`, `task:deploy:preview`, `task:dev`, and `task:preview` tasks, and make `task:typecheck` depend on `task:cf-typegen`.
 2. Configure the Worker in `cloudflare.config.ts`. Do not add a Wrangler config.
 3. List the name of each secret in `.env.example`, without a value.
 4. Test the built Worker with `@cloudflare/test-server`, as [`pds.test.ts`](../workers/pds/__tests__/pds.test.ts) does, and make `task:test` depend on `task:build`.

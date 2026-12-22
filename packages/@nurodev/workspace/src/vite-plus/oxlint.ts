@@ -43,6 +43,13 @@ export const oxlint = {
 			},
 		},
 		{
+			files: ['**/vite.config.ts'],
+			rules: {
+				// A Vite config imports the shared presets as the `vp` namespace.
+				'import/no-namespace': 'off',
+			},
+		},
+		{
 			files: ['*/**/vite.config.ts'],
 			rules: {
 				'nurodev/test/require-shared-config': 'error',

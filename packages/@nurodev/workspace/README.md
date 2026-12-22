@@ -29,36 +29,36 @@ The root export `@nurodev/workspace` is empty. Import from a subpath.
 The root `vite.config.ts` applies the format and lint presets to the whole repository, and defines the `workspace:*` tasks that act on every workspace.
 
 ```ts
-import { oxfmt, oxlint, task } from '@nurodev/workspace/vite-plus';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
-	fmt: oxfmt,
+	fmt: vp.oxfmt,
 	lint: {
-		env: oxlint.env,
-		extends: [oxlint],
-		ignorePatterns: oxlint.ignorePatterns,
+		env: vp.oxlint.env,
+		extends: [vp.oxlint],
+		ignorePatterns: vp.oxlint.ignorePatterns,
 	},
 	run: {
 		tasks: {
-			'workspace:build': task.workspace.build(),
-			'workspace:check': task.workspace.check(),
-			'workspace:test': task.workspace.test(),
+			'workspace:build': vp.task.workspace.build(),
+			'workspace:check': vp.task.workspace.check(),
+			'workspace:test': vp.task.workspace.test(),
 		},
 	},
 });
 ```
 
-`task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `test`, `typecheck`, and `typegen`.
+`vp.task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `test`, `typecheck`, and `typegen`.
 
 The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin and some rules of [`@durability/lint`](https://durability.build/lint/), turns on type-aware linting, and fails on warnings.
 
 ### Workspace config
 
-Each workspace defines its `task:*` tasks with the `task` helpers, and its test project with the `test` helper.
+Each workspace defines its `task:*` tasks with the `vp.task` helpers, and its test project with `vp.test`.
 
 ```ts
-import { task, test } from '@nurodev/workspace/vite-plus';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 import pkg from '#/package.json' with { type: 'json' };
@@ -66,19 +66,19 @@ import pkg from '#/package.json' with { type: 'json' };
 export default defineConfig({
 	run: {
 		tasks: {
-			'task:build': task.pack(),
-			'task:test': task.test(),
-			'task:test:coverage': task.test({ coverage: true }),
-			'task:typecheck': task.typecheck(),
+			'task:build': vp.task.pack(),
+			'task:test': vp.task.test(),
+			'task:test:coverage': vp.task.test({ coverage: true }),
+			'task:typecheck': vp.task.typecheck(),
 		},
 	},
-	test: test(pkg),
+	test: vp.test(pkg),
 });
 ```
 
-`test` names the project after the package, runs `__tests__/**/*.test.ts`, and requires 100% coverage of `src`. Pass other Vitest options as the second argument, such as `test(pkg, { isolate: false })`.
+`vp.test` names the project after the package, runs `__tests__/**/*.test.ts`, and requires 100% coverage of `src`. Pass other Vitest options as the second argument, such as `vp.test(pkg, { isolate: false })`.
 
-`task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
+`vp.task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
 
 ### TypeScript
 
