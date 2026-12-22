@@ -1,7 +1,7 @@
 import { glob } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 
-import { coverage, oxfmt, oxlint, task } from '@nurodev/workspace/vite-plus';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 // Keep Wrangler errors visible without repeated secret-source notices.
@@ -15,32 +15,32 @@ export default defineConfig(async () => {
 	);
 
 	return {
-		fmt: oxfmt,
+		fmt: vp.oxfmt,
 		lint: {
-			env: oxlint.env,
-			extends: [oxlint],
-			ignorePatterns: oxlint.ignorePatterns,
+			env: vp.oxlint.env,
+			extends: [vp.oxlint],
+			ignorePatterns: vp.oxlint.ignorePatterns,
 		},
 		run: {
 			tasks: {
-				'workspace:build': task.workspace.build(),
-				'workspace:cf-typegen': task.workspace.typegen(),
-				'workspace:check': task.workspace.check(),
-				'workspace:dev': task.workspace.dev(),
-				'workspace:format': task.workspace.format(),
-				'workspace:lint': task.workspace.lint(),
-				'workspace:test': task.workspace.test(),
-				'workspace:test:coverage': task.workspace.test({
+				'workspace:build': vp.task.workspace.build(),
+				'workspace:cf-typegen': vp.task.workspace.typegen(),
+				'workspace:check': vp.task.workspace.check(),
+				'workspace:dev': vp.task.workspace.dev(),
+				'workspace:format': vp.task.workspace.format(),
+				'workspace:lint': vp.task.workspace.lint(),
+				'workspace:test': vp.task.workspace.test(),
+				'workspace:test:coverage': vp.task.workspace.test({
 					coverage: true,
 				}),
-				'workspace:typecheck': task.workspace.typecheck(),
+				'workspace:typecheck': vp.task.workspace.typecheck(),
 			},
 		},
 		test: {
 			coverage: {
 				include: ['packages/**/src/**/*.ts', 'workers/**/src/**/*.ts'],
-				provider: coverage.provider,
-				thresholds: coverage.thresholds,
+				provider: vp.coverage.provider,
+				thresholds: vp.coverage.thresholds,
 			},
 			maxWorkers: availableParallelism(),
 			projects: testFolders.map((folder) => folder.replace(/\/__tests__$/u, '')),

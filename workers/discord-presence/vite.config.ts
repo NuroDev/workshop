@@ -1,4 +1,4 @@
-import { task, test } from '@nurodev/workspace/vite-plus';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 import pkg from '#/package.json' with { type: 'json' };
@@ -12,27 +12,27 @@ export default defineConfig(({ mode }) => ({
 	}),
 	run: {
 		tasks: {
-			'task:build': task.build(),
-			'task:cf-typegen': task.typegen(),
-			'task:deploy': task.deploy(),
-			'task:deploy:preview': task.deploy({
+			'task:build': vp.task.build(),
+			'task:cf-typegen': vp.task.typegen(),
+			'task:deploy': vp.task.deploy(),
+			'task:deploy:preview': vp.task.deploy({
 				preview: true,
 			}),
-			'task:dev': task.dev(),
-			'task:preview': task.preview(),
-			'task:test': task.test({
+			'task:dev': vp.task.dev(),
+			'task:preview': vp.task.preview(),
+			'task:test': vp.task.test({
 				dependsOn: ['task:build'],
 			}),
-			'task:test:coverage': task.test({
+			'task:test:coverage': vp.task.test({
 				coverage: true,
 				dependsOn: ['task:build'],
 			}),
-			'task:typecheck': task.typecheck({
+			'task:typecheck': vp.task.typecheck({
 				dependsOn: ['task:cf-typegen'],
 			}),
 		},
 	},
-	test: test(pkg, {
+	test: vp.test(pkg, {
 		isolate: false,
 	}),
 }));

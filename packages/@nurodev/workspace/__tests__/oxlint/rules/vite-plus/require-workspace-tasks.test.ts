@@ -8,7 +8,7 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 				export default defineConfig({
 					run: {
 						tasks: {
-							'task:build': task.pack(),
+							'task:build': vp.task.pack(),
 						},
 					},
 				});
@@ -110,6 +110,28 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 		},
 		{
 			code: dedent /* javascript */ `
+				export default defineConfig({
+					run: {
+						tasks: {
+							'task:build': task.pack(),
+							'task:typecheck': vp.typecheck(),
+						},
+					},
+				});
+			`,
+			errors: [
+				{
+					messageId: 'preferTaskHelper',
+				},
+				{
+					messageId: 'preferTaskHelper',
+				},
+			],
+			filename: 'vite.config.ts',
+			name: 'tasks built outside the `vp.task` namespace',
+		},
+		{
+			code: dedent /* javascript */ `
 				export default defineConfig(() => {
 					return {};
 				});
@@ -165,8 +187,8 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 				export default defineConfig({
 					run: {
 						tasks: {
-							'task:build': task.pack(),
-							'task:typecheck': task.typecheck(),
+							'task:build': vp.task.pack(),
+							'task:typecheck': vp.task.typecheck(),
 						},
 					},
 				});
@@ -179,11 +201,11 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 				export default defineConfig({
 					run: {
 						tasks: {
-							'task:build': task.build(),
-							'task:deploy': task.deploy({
+							'task:build': vp.task.build(),
+							'task:deploy': vp.task.deploy({
 								preview: true,
 							}),
-							'task:typecheck': task.typecheck({
+							'task:typecheck': vp.task.typecheck({
 								dependsOn: ['task:cf-typegen'],
 							}),
 						},
@@ -198,8 +220,8 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 				export default defineConfig(({ mode }) => ({
 					run: {
 						tasks: {
-							'task:build': task.pack(),
-							'task:typecheck': task.typecheck(),
+							'task:build': vp.task.pack(),
+							'task:typecheck': vp.task.typecheck(),
 						},
 					},
 				}));
@@ -213,8 +235,8 @@ ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 					run: {
 						tasks: {
 							...shared,
-							'task:build': task.pack(),
-							'task:typecheck': task.typecheck(),
+							'task:build': vp.task.pack(),
+							'task:typecheck': vp.task.typecheck(),
 						},
 					},
 				});

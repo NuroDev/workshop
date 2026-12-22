@@ -44,7 +44,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 
 				export default defineConfig({
 					test: {
-						...test(pkg),
+						...vp.test(pkg),
 						name: 'example',
 					},
 				});
@@ -62,7 +62,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import pkg from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: other(pkg),
+					test: vp.other(pkg),
 				});
 			`,
 			errors: [
@@ -78,7 +78,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import pkg from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: task.test(pkg),
+					test: other.test(pkg),
 				});
 			`,
 			errors: [
@@ -87,14 +87,14 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				},
 			],
 			filename: 'vite.config.ts',
-			name: 'a call to a method named `test`',
+			name: 'a call to the `test` of another object',
 		},
 		{
 			code: dedent /* javascript */ `
 				import pkg from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: test(),
+					test: vp.test(),
 				});
 			`,
 			errors: [
@@ -108,7 +108,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 		{
 			code: dedent /* javascript */ `
 				export default defineConfig({
-					test: test({ name: 'example' }),
+					test: vp.test({ name: 'example' }),
 				});
 			`,
 			errors: [
@@ -124,7 +124,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				const pkg = { name: 'example' };
 
 				export default defineConfig({
-					test: test(pkg),
+					test: vp.test(pkg),
 				});
 			`,
 			errors: [
@@ -140,7 +140,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import pkg from '@nurodev/workspace/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: test(pkg),
+					test: vp.test(pkg),
 				});
 			`,
 			errors: [
@@ -156,7 +156,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import manifest from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: test(manifest),
+					test: vp.test(manifest),
 				});
 			`,
 			errors: [
@@ -172,7 +172,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import { pkg } from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: test(pkg),
+					test: vp.test(pkg),
 				});
 			`,
 			errors: [
@@ -183,6 +183,38 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 			filename: 'vite.config.ts',
 			name: 'a named import of the package',
 		},
+		{
+			code: dedent /* javascript */ `
+				import pkg from '#/package.json' with { type: 'json' };
+
+				export default defineConfig({
+					test: test(pkg),
+				});
+			`,
+			errors: [
+				{
+					messageId: 'requireSharedConfig',
+				},
+			],
+			filename: 'vite.config.ts',
+			name: 'a call without the `vp` namespace',
+		},
+		{
+			code: dedent /* javascript */ `
+				import pkg from '#/package.json' with { type: 'json' };
+
+				export default defineConfig({
+					test: vp[test](pkg),
+				});
+			`,
+			errors: [
+				{
+					messageId: 'requireSharedConfig',
+				},
+			],
+			filename: 'vite.config.ts',
+			name: 'a computed member of `vp`',
+		},
 	],
 	valid: [
 		{
@@ -190,7 +222,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import pkg from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: test(pkg),
+					test: vp.test(pkg),
 				});
 			`,
 			filename: 'vite.config.ts',
@@ -201,7 +233,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import pkg from '#/package.json' with { type: 'json' };
 
 				export default defineConfig({
-					test: test(pkg, {
+					test: vp.test(pkg, {
 						isolate: false,
 					}),
 				});
@@ -214,7 +246,7 @@ ruleTester.run('test/require-shared-config', requireSharedConfig, {
 				import pkg from '#/package.json' with { type: 'json' };
 
 				export default defineConfig(({ mode }) => ({
-					test: test(pkg),
+					test: vp.test(pkg),
 				}));
 			`,
 			filename: 'vite.config.ts',

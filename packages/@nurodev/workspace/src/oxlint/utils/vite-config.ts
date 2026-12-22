@@ -28,6 +28,24 @@ export function findConfigObject(
 	return config?.type === 'ObjectExpression' ? config : null;
 }
 
+/**
+ * Tests whether an expression reads a member of the shared presets, such as `vp.test`.
+ *
+ * @param node Expression to test
+ * @param name Name of the member
+ * @returns Whether the expression is `vp.<name>`
+ */
+export function isPresetMember(node: ESTree.Node, name: string): boolean {
+	return (
+		node.type === 'MemberExpression' &&
+		!node.computed &&
+		node.object.type === 'Identifier' &&
+		node.object.name === 'vp' &&
+		node.property.type === 'Identifier' &&
+		node.property.name === name
+	);
+}
+
 function isValueProperty(
 	property: ESTree.ObjectPropertyKind,
 ): property is ESTree.ObjectProperty {

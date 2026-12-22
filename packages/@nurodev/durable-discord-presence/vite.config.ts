@@ -1,4 +1,4 @@
-import { task, test } from '@nurodev/workspace/vite-plus';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 import pkg from '#/package.json' with { type: 'json' };
@@ -72,21 +72,21 @@ export default defineConfig({
 	}),
 	run: {
 		tasks: {
-			'task:build': task.pack(),
-			'task:dev': task.pack({
+			'task:build': vp.task.pack(),
+			'task:dev': vp.task.pack({
 				watch: true,
 			}),
-			'task:test': task.test(),
-			'task:test:coverage': task.test({
+			'task:test': vp.task.test(),
+			'task:test:coverage': vp.task.test({
 				coverage: true,
 			}),
-			'task:test:watch': task.test({
+			'task:test:watch': vp.task.test({
 				watch: true,
 			}),
-			'task:typecheck': task.typecheck(),
+			'task:typecheck': vp.task.typecheck(),
 		},
 	},
-	test: test(pkg, {
+	test: vp.test(pkg, {
 		deps: {
 			optimizer: {
 				ssr: {

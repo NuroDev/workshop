@@ -1,7 +1,11 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { findConfigObject, findProperty } from '#/oxlint/utils/vite-config.ts';
+import {
+	findConfigObject,
+	findProperty,
+	isPresetMember,
+} from '#/oxlint/utils/vite-config.ts';
 
 function importsPackage(program: ESTree.Program): boolean {
 	return program.body.some(
@@ -17,11 +21,7 @@ function importsPackage(program: ESTree.Program): boolean {
 }
 
 function isSharedConfig(value: ESTree.Node): boolean {
-	if (
-		value.type !== 'CallExpression' ||
-		value.callee.type !== 'Identifier' ||
-		value.callee.name !== 'test'
-	) {
+	if (value.type !== 'CallExpression' || !isPresetMember(value.callee, 'test')) {
 		return false;
 	}
 
@@ -46,10 +46,10 @@ export const requireSharedConfig = defineRule({
 	}),
 	meta: {
 		docs: {
-			description: `Require a workspace \`vite.config.ts\` to build its test config with the shared \`test\` helper, so every workspace is held to the same coverage thresholds and is named after its \`package.json\`.`,
+			description: `Require a workspace \`vite.config.ts\` to build its test config with the shared \`vp.test\` helper, so every workspace is held to the same coverage thresholds and is named after its \`package.json\`.`,
 		},
 		messages: {
-			requireSharedConfig: `Set \`test\` to \`test(pkg)\`, with \`test\` from \`@nurodev/workspace/vite-plus\` and \`import pkg from '#/package.json' with { type: 'json' }\`.`,
+			requireSharedConfig: `Set \`test\` to \`vp.test(pkg)\`, with \`import * as vp from '@nurodev/workspace/vite-plus'\` and \`import pkg from '#/package.json' with { type: 'json' }\`.`,
 		},
 		type: 'problem',
 	},

@@ -1,7 +1,11 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-import { findConfigObject, findProperty } from '#/oxlint/utils/vite-config.ts';
+import {
+	findConfigObject,
+	findProperty,
+	isPresetMember,
+} from '#/oxlint/utils/vite-config.ts';
 
 const REQUIRED_TASKS = ['task:build', 'task:typecheck'];
 
@@ -9,8 +13,7 @@ function isTaskHelperCall(value: ESTree.Node): boolean {
 	return (
 		value.type === 'CallExpression' &&
 		value.callee.type === 'MemberExpression' &&
-		value.callee.object.type === 'Identifier' &&
-		value.callee.object.name === 'task'
+		isPresetMember(value.callee.object, 'task')
 	);
 }
 
@@ -61,11 +64,11 @@ export const requireWorkspaceTasks = defineRule({
 	}),
 	meta: {
 		docs: {
-			description: `Require a workspace \`vite.config.ts\` to define the tasks the root scripts fan out to, each built with a \`task.*\` helper.`,
+			description: `Require a workspace \`vite.config.ts\` to define the tasks the root scripts fan out to, each built with a \`vp.task.*\` helper.`,
 		},
 		messages: {
 			missingTask: `Define \`{{task}}\` under \`run.tasks\`. The root scripts run this task in every workspace.`,
-			preferTaskHelper: `Build the task with a \`task.*\` helper from \`@nurodev/workspace/vite-plus\`, which owns the command, the cache and the dependency order.`,
+			preferTaskHelper: `Build the task with a \`vp.task.*\` helper with \`import * as vp from '@nurodev/workspace/vite-plus'\`. The helper owns the command, the cache and the dependency order.`,
 			unreadableConfig: `Export \`defineConfig\` called with an object, or with an arrow function that returns an object, so the lint rules can read the config.`,
 		},
 		type: 'problem',

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite-plus';
 
 import pkg from '#/package.json' with { type: 'json' };
-import { task, test } from '#/vite-plus/index.ts';
+import * as vp from '#/vite-plus/index.ts';
 
 export default defineConfig({
 	pack: {
@@ -38,21 +38,21 @@ export default defineConfig({
 	plugins: [],
 	run: {
 		tasks: {
-			'task:build': task.pack(),
-			'task:dev': task.pack({
+			'task:build': vp.task.pack(),
+			'task:dev': vp.task.pack({
 				watch: true,
 			}),
-			'task:test': task.test(),
-			'task:test:coverage': task.test({
+			'task:test': vp.task.test(),
+			'task:test:coverage': vp.task.test({
 				coverage: true,
 			}),
-			'task:test:watch': task.test({
+			'task:test:watch': vp.task.test({
 				watch: true,
 			}),
-			'task:typecheck': task.typecheck(),
+			'task:typecheck': vp.task.typecheck(),
 		},
 	},
-	test: test(pkg, {
+	test: vp.test(pkg, {
 		isolate: false,
 	}),
 });
