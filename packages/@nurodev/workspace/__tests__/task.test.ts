@@ -49,8 +49,14 @@ describe('task.deploy', () => {
 
 describe('task.dev and task.preview', () => {
 	it.for([
-		{ definition: task.dev(), name: 'dev' },
-		{ definition: task.preview(), name: 'preview' },
+		{
+			definition: task.dev(),
+			name: 'dev',
+		},
+		{
+			definition: task.preview(),
+			name: 'preview',
+		},
 	])(
 		'$name runs uncached without building workspace dependencies',
 		({ definition, name }, { expect }) => {
@@ -90,15 +96,27 @@ describe('task.pack', () => {
 
 describe('task.test', () => {
 	it.for([
-		{ command: 'vp test run', options: {} },
-		{ command: 'vp test run --coverage', options: { coverage: true } },
+		{
+			command: 'vp test run',
+			options: {},
+		},
+		{
+			command: 'vp test run --coverage',
+			options: { coverage: true },
+		},
 	])('$options runs $command cached', ({ command, options }, { expect }) => {
 		expect(task.test(options)).toEqual({ command });
 	});
 
 	it.for([
-		{ command: 'vp test', options: { watch: true } },
-		{ command: 'vp test --coverage', options: { coverage: true, watch: true } },
+		{
+			command: 'vp test',
+			options: { watch: true },
+		},
+		{
+			command: 'vp test --coverage',
+			options: { coverage: true, watch: true },
+		},
 	])('$options runs $command uncached', ({ command, options }, { expect }) => {
 		expect(task.test(options)).toEqual({
 			cache: false,

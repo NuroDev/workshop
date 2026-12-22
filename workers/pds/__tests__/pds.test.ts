@@ -81,9 +81,18 @@ describe('the PDS Worker', () => {
 	});
 
 	it.for([
-		{ method: 'POST', path: '/xrpc/com.atproto.repo.createRecord' },
-		{ method: 'POST', path: '/xrpc/com.atproto.repo.deleteRecord' },
-		{ method: 'GET', path: '/xrpc/com.atproto.server.getSession' },
+		{
+			method: 'POST',
+			path: '/xrpc/com.atproto.repo.createRecord',
+		},
+		{
+			method: 'POST',
+			path: '/xrpc/com.atproto.repo.deleteRecord',
+		},
+		{
+			method: 'GET',
+			path: '/xrpc/com.atproto.server.getSession',
+		},
 	])(
 		'rejects $method $path without credentials',
 		async ({ method, path }, { expect }) => {

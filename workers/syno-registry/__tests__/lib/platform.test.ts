@@ -27,12 +27,30 @@ describe('resolveArchFamily', () => {
 	});
 
 	it.for([
-		{ name: 'an ARMv5 platform', platform: '88f6281' },
-		{ name: 'an ARMv7 platform with no hardware floating point', platform: 'hi3535' },
-		{ name: 'a PowerPC platform', platform: 'qoriq' },
-		{ name: 'an ARMv7 router', platform: 'northstarplus' },
-		{ name: 'an ARMv8 router', platform: 'cypress' },
-		{ name: 'an unknown platform', platform: 'constructor' },
+		{
+			name: 'an ARMv5 platform',
+			platform: '88f6281',
+		},
+		{
+			name: 'an ARMv7 platform with no hardware floating point',
+			platform: 'hi3535',
+		},
+		{
+			name: 'a PowerPC platform',
+			platform: 'qoriq',
+		},
+		{
+			name: 'an ARMv7 router',
+			platform: 'northstarplus',
+		},
+		{
+			name: 'an ARMv8 router',
+			platform: 'cypress',
+		},
+		{
+			name: 'an unknown platform',
+			platform: 'constructor',
+		},
 	])('puts $platform, $name, in no family', ({ platform }, { expect }) => {
 		const resolved = resolveArchFamily(platform);
 		expect(resolved).toBeNull();

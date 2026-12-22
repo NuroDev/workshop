@@ -460,8 +460,14 @@ describe('the icon', () => {
 	});
 
 	it.for([
-		{ name: 'an unknown package', path: 'unknown/icon.svg' },
-		{ name: 'an unknown filename', path: 'tailscale/icon.png' },
+		{
+			name: 'an unknown package',
+			path: 'unknown/icon.svg',
+		},
+		{
+			name: 'an unknown filename',
+			path: 'tailscale/icon.png',
+		},
 	])('of $name is a 404', async ({ path }, { expect }) => {
 		const response = await exports.default.fetch(`${createOrigin()}/${path}`);
 		expect(response.status).toBe(404);

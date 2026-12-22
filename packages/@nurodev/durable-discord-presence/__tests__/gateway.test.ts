@@ -490,7 +490,11 @@ describe('Gateway close codes', () => {
 			opcode: GatewayOpcodes.Resume,
 			url: RESUME_SOCKET_URL,
 		},
-		{ code: 1_001, opcode: GatewayOpcodes.Resume, url: RESUME_SOCKET_URL },
+		{
+			code: 1_001,
+			opcode: GatewayOpcodes.Resume,
+			url: RESUME_SOCKET_URL,
+		},
 	])(
 		'reconnects within a second after close code $code, sending opcode $opcode',
 		async ({ code, opcode, url }, { expect }) => {

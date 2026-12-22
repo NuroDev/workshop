@@ -71,8 +71,14 @@ describe('PresenceSchema', () => {
 	});
 
 	it.for([
-		{ logo: sampleAsset, name: 'a logo' },
-		{ logo: null, name: 'a `null` logo' },
+		{
+			logo: sampleAsset,
+			name: 'a logo',
+		},
+		{
+			logo: null,
+			name: 'a `null` logo',
+		},
 	])('accepts a VS Code payload with $name', ({ logo }, { expect }) => {
 		const result = PresenceSchema.safeParse({
 			...base,
