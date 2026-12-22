@@ -61,8 +61,6 @@ Each workspace defines its `task:*` tasks with the `vp.task` helpers, and its te
 import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
-import pkg from '#/package.json' with { type: 'json' };
-
 export default defineConfig({
 	run: {
 		tasks: {
@@ -72,11 +70,11 @@ export default defineConfig({
 			'task:typecheck': vp.task.typecheck(),
 		},
 	},
-	test: vp.test(pkg),
+	test: vp.test(),
 });
 ```
 
-`vp.test` names the project after the package, runs `__tests__/**/*.test.ts`, and requires 100% coverage of `src`. Pass other Vitest options as the second argument, such as `vp.test(pkg, { isolate: false })`.
+`vp.test` runs `__tests__/**/*.test.ts` and requires 100% coverage of `src`. Vitest names the project after the workspace's `package.json`. Pass other Vitest options as an argument, such as `vp.test({ isolate: false })`.
 
 `vp.task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
 

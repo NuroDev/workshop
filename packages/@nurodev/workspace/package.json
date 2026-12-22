@@ -19,7 +19,6 @@
 	"type": "module",
 	"imports": {
 		"#/*": "./src/*",
-		"#/package.json": "./package.json",
 		"#/tests/*": "./__tests__/*"
 	},
 	"exports": {
