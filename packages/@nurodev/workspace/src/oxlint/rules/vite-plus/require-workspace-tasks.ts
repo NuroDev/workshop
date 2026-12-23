@@ -7,7 +7,7 @@ import {
 	isPresetMember,
 } from '#/oxlint/utils/vite-config.ts';
 
-const REQUIRED_TASKS = ['task:build', 'task:typecheck'];
+type Options = Record<'tasks', Array<string>>;
 
 function isTaskHelperCall(value: ESTree.Node): boolean {
 	return (
@@ -26,45 +26,58 @@ function findTasks(config: ESTree.ObjectExpression): ESTree.ObjectExpression | n
 }
 
 export const requireWorkspaceTasks = defineRule({
-	create: (context) => ({
-		Program: (node): void => {
-			const config = findConfigObject(node);
-			if (config === null) {
-				context.report({
-					messageId: 'unreadableConfig',
-					node,
-				});
-				return;
-			}
+	create: (context) => {
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Oxlint types options as JSON. The schema and the default options guarantee this shape.
+		const [{ tasks: requiredTasks }] = context.options as [Options];
 
-			const tasks = findTasks(config);
-			for (const task of REQUIRED_TASKS) {
-				if (tasks !== null && findProperty(tasks, task) !== null) {
-					continue;
+		return {
+			Program: (node): void => {
+				const config = findConfigObject(node);
+				if (config === null) {
+					context.report({
+						messageId: 'unreadableConfig',
+						node,
+					});
+					return;
 				}
 
-				context.report({
-					data: {
-						task,
-					},
-					messageId: 'missingTask',
-					node: tasks ?? config,
-				});
-			}
+				const tasks = findTasks(config);
+				for (const task of requiredTasks) {
+					if (tasks !== null && findProperty(tasks, task) !== null) {
+						continue;
+					}
 
-			for (const property of tasks?.properties ?? []) {
-				if (property.type !== 'Property' || isTaskHelperCall(property.value)) {
-					continue;
+					context.report({
+						data: {
+							task,
+						},
+						messageId: 'missingTask',
+						node: tasks ?? config,
+					});
 				}
 
-				context.report({
-					messageId: 'preferTaskHelper',
-					node: property.value,
-				});
-			}
-		},
-	}),
+				for (const property of tasks?.properties ?? []) {
+					if (
+						property.type !== 'Property' ||
+						isTaskHelperCall(property.value)
+					) {
+						continue;
+					}
+
+					context.report({
+						messageId: 'preferTaskHelper',
+						node: property.value,
+					});
+				}
+			},
+		};
+	},
 	meta: {
+		defaultOptions: [
+			{
+				tasks: ['task:build', 'task:dev', 'task:typecheck'],
+			},
+		],
 		docs: {
 			description: `Require a workspace \`vite.config.ts\` to define the tasks the root scripts fan out to, each built with a \`vp.task.*\` helper.`,
 		},
@@ -73,6 +86,22 @@ export const requireWorkspaceTasks = defineRule({
 			preferTaskHelper: `Build the task with a \`vp.task.*\` helper with \`import * as vp from '@nurodev/workspace/vite-plus'\`. The helper owns the command, the cache and the dependency order.`,
 			unreadableConfig: `Export \`defineConfig\` called with an object, or with an arrow function that returns an object, so the lint rules can read the config.`,
 		},
+		schema: [
+			{
+				additionalProperties: false,
+				properties: {
+					tasks: {
+						description:
+							'Tasks that the config must define. Replaces the default list.',
+						items: {
+							type: 'string',
+						},
+						type: 'array',
+					},
+				},
+				type: 'object',
+			},
+		],
 		type: 'problem',
 	},
 });
