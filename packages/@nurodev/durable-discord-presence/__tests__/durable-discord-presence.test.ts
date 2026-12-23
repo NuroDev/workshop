@@ -26,12 +26,12 @@ import {
 	presenceUpdate,
 	presenceUpdateData,
 	spotifyActivity,
-} from '#/tests/fixtures/discord.ts';
+} from '#/tests/fixtures/discord.fixture.ts';
 import {
 	expectedOfflinePresence,
 	expectedPresence,
 	expectedUser,
-} from '#/tests/fixtures/presence.ts';
+} from '#/tests/fixtures/presence.fixture.ts';
 import {
 	FATAL_RETRY_DELAY_MS,
 	elapse,
@@ -39,10 +39,14 @@ import {
 } from '#/tests/helpers/clock.ts';
 import { createStub } from '#/tests/helpers/durable-object.ts';
 import { takeUnhandledRejection } from '#/tests/helpers/unhandled-rejection.ts';
-import { subscribe } from '#/tests/mocks/client.ts';
-import { HEARTBEAT_INTERVAL_MS, MockGateway, SESSION_ID } from '#/tests/mocks/gateway.ts';
-import { connect } from '#/tests/mocks/presence.ts';
-import { server } from '#/tests/mocks/server.ts';
+import { subscribe } from '#/tests/mocks/client.mock.ts';
+import {
+	HEARTBEAT_INTERVAL_MS,
+	MockGateway,
+	SESSION_ID,
+} from '#/tests/mocks/gateway.mock.ts';
+import { connect } from '#/tests/mocks/presence.mock.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 import { HOOK_REJECTION_MESSAGE } from '#/tests/worker.ts';
 
 async function request(

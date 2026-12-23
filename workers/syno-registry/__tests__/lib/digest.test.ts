@@ -1,7 +1,7 @@
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
 import { createUncachedOrigin, getCatalog } from '#/tests/helpers.ts';
-import { mockTailscale } from '#/tests/mocks/tailscale.ts';
+import { mockTailscale } from '#/tests/mocks/tailscale.mock.ts';
 
 const DEVICE = {
 	arch: 'apollolake',

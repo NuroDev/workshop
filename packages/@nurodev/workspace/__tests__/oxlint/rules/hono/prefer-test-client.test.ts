@@ -55,7 +55,7 @@ ruleTester.run('hono/prefer-test-client', preferTestClient, {
 		},
 		{
 			code: dedent /* javascript */ `
-				import { server } from '#/tests/mocks/server.ts';
+				import { server } from '#/tests/mocks/server.mock.ts';
 				import { api } from '@nurodev/api';
 				import * as routes from '#/routes.ts';
 

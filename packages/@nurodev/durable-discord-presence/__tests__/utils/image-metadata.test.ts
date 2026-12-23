@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import { describe, it, onTestFinished, vi } from 'vite-plus/test';
 
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 import { getImageMetadata } from '#/utils/image-metadata.ts';
 
 function pngFixture(width: number, height: number): ArrayBuffer {

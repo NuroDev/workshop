@@ -3,10 +3,14 @@ import { env } from 'cloudflare:workers';
 import { afterEach, describe, it } from 'vite-plus/test';
 
 import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
-import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
-import { expectedPresence } from '#/tests/fixtures/presence.ts';
-import { subscribe } from '#/tests/mocks/client.ts';
-import { connect } from '#/tests/mocks/presence.ts';
+import {
+	TRACKED_ID,
+	UNTRACKED_ID,
+	presenceUpdate,
+} from '#/tests/fixtures/discord.fixture.ts';
+import { expectedPresence } from '#/tests/fixtures/presence.fixture.ts';
+import { subscribe } from '#/tests/mocks/client.mock.ts';
+import { connect } from '#/tests/mocks/presence.mock.ts';
 import worker from '#/worker.ts';
 
 function getStub(): DurableObjectStub<DurableDiscordPresence> {

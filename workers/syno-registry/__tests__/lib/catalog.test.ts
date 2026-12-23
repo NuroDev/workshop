@@ -5,7 +5,7 @@ import { describe, it } from 'vite-plus/test';
 import { buildCatalog } from '#/lib/catalog.ts';
 import type { Device, RegistryPackage } from '#/lib/package.ts';
 import { createUncachedOrigin } from '#/tests/helpers.ts';
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 const DEVICE = {
 	family: 'x86_64',
