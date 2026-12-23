@@ -1,3 +1,5 @@
+import { availableParallelism } from 'node:os';
+
 import { describe, it } from 'vite-plus/test';
 
 import { coverage, test } from '#/vite-plus/index.ts';
@@ -7,6 +9,7 @@ describe('test', () => {
 		expect(test()).toEqual({
 			coverage,
 			include: ['__tests__/**/*.test.ts'],
+			maxWorkers: Math.min(6, availableParallelism()),
 		});
 	});
 
