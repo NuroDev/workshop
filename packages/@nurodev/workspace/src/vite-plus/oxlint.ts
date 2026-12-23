@@ -292,6 +292,14 @@ export const oxlint = {
 						folder: 'schemas',
 						suffix: 'schema',
 					},
+					{
+						folder: 'src/workers',
+						suffix: 'worker',
+					},
+					{
+						folder: 'src/workflows',
+						suffix: 'workflow',
+					},
 				],
 			},
 		],

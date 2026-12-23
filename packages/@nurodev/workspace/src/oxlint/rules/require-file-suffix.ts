@@ -2,27 +2,36 @@ import { defineRule } from 'vite-plus/lint/plugins';
 
 type Options = Record<'suffixes', Array<Record<'folder' | 'suffix', string>>>;
 
-const PATH_SEPARATOR = /[\\/]/u;
+const BACKSLASH = /\\/gu;
 const EXTENSION = /\.[^.]+$/u;
+
+function findFolderEnd(directory: string, folder: string): number {
+	const start = directory.lastIndexOf(`/${folder}/`);
+	return start === -1 ? -1 : start + folder.length;
+}
 
 export const requireFileSuffix = defineRule({
 	create: (context) => {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Oxlint types options as JSON. The schema and the default options guarantee this shape.
 		const [{ suffixes }] = context.options as [Options];
-		const suffixByFolder = new Map(
-			suffixes.map(({ folder, suffix }) => [folder, suffix]),
-		);
 
 		return {
 			Program: (node): void => {
-				const folders = context.filename.split(PATH_SEPARATOR).slice(0, -1);
+				const path = context.filename.replaceAll(BACKSLASH, '/');
+				const directory = `/${path.slice(0, path.lastIndexOf('/') + 1)}`;
 				// The nearest folder with a convention decides the suffix.
-				const folder = folders.findLast((segment) => suffixByFolder.has(segment));
-				if (folder === undefined) return;
+				const match = suffixes
+					.map((entry) => ({
+						end: findFolderEnd(directory, entry.folder),
+						entry,
+					}))
+					.filter(({ end }) => end !== -1)
+					.toSorted((a, b) => b.end - a.end)
+					.at(0);
+				if (match === undefined) return;
 
-				const suffix = suffixByFolder.get(folder);
-				if (context.filename.replace(EXTENSION, '').endsWith(`.${suffix}`))
-					return;
+				const { folder, suffix } = match.entry;
+				if (path.replace(EXTENSION, '').endsWith(`.${suffix}`)) return;
 
 				context.report({
 					data: {
@@ -52,7 +61,7 @@ export const requireFileSuffix = defineRule({
 				additionalProperties: false,
 				properties: {
 					suffixes: {
-						description: `Folder names, each with the suffix that every file under a folder of that name must end in, before the extension.`,
+						description: `Folders, each with the suffix that every file under it must end in, before the extension. A folder may name nested folders, as in \`src/workers\`, to match only that run of folders.`,
 						items: {
 							additionalProperties: false,
 							properties: {
