@@ -279,6 +279,21 @@ describe('the Rex entry', () => {
 		expect(calls.downloads).toBe(1);
 	});
 
+	it('keeps its build until `PACKAGE_REVISION` changes, so DSM updates to each new layout', async ({
+		expect,
+	}) => {
+		await mockRex({
+			archives: {
+				amd64: AMD64_ARCHIVE,
+			},
+		});
+
+		const entry = await getRexEntry(DSM_7_X86_64);
+		expect(entry?.link).toMatch(
+			/\/rex\/b59f2c69a37ccd4c\/rex-x86_64-1\.0\.1-10000011\.spk$/u,
+		);
+	});
+
 	it('changes its link when the release does', async ({ expect }) => {
 		await mockRex({
 			archives: {
