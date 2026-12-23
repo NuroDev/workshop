@@ -1,12 +1,12 @@
 import { safeJsonParse } from '@nurodev/workers-utils/json';
+import { z } from 'zod';
+
+import { StatusSchema, UnixMillisecondsSchema } from '#/schemas/utils.schema.ts';
 import {
 	ActivityType,
 	GatewayDispatchEvents,
 	GatewayOpcodes,
-} from 'discord-api-types/v10';
-import { z } from 'zod';
-
-import { StatusSchema, UnixMillisecondsSchema } from '#/schemas/utils.schema.ts';
+} from '#/utils/discord-enums.ts';
 
 export const CustomStatusEmojiSchema = z.object({
 	animated: z.boolean().optional(),

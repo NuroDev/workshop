@@ -1,10 +1,4 @@
 import { Result } from 'better-result';
-import {
-	GatewayCloseCodes,
-	GatewayDispatchEvents,
-	GatewayIntentBits,
-	GatewayOpcodes,
-} from 'discord-api-types/v10';
 import type {
 	GatewayIdentifyProperties,
 	GatewaySendPayload,
@@ -19,6 +13,12 @@ import {
 import type { GatewayDispatch } from '#/schemas/discord.schema.ts';
 import { GatewayRecordSchema } from '#/schemas/gateway.schema.ts';
 import type { GatewayRecord } from '#/schemas/gateway.schema.ts';
+import {
+	GatewayCloseCodes,
+	GatewayDispatchEvents,
+	GatewayIntentBits,
+	GatewayOpcodes,
+} from '#/utils/discord-enums.ts';
 import { getGatewayUrl } from '#/utils/gateway-url.ts';
 
 export type { GatewayDispatch } from '#/schemas/discord.schema.ts';

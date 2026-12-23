@@ -1,6 +1,5 @@
 import { panic } from 'better-result';
 import { DurableObject } from 'cloudflare:workers';
-import { GatewayDispatchEvents } from 'discord-api-types/v10';
 
 import { Gateway } from '#/gateway.ts';
 import type { GatewayHealth } from '#/gateway.ts';
@@ -20,6 +19,7 @@ import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.schema.ts
 import type { Presence } from '#/schemas/presence.schema.ts';
 import { createPresenceSocket } from '#/socket.ts';
 import type { PresenceSocket } from '#/socket.ts';
+import { GatewayDispatchEvents } from '#/utils/discord-enums.ts';
 import {
 	transformGuildMemberUpdate,
 	transformPresenceUpdate,
