@@ -1,7 +1,7 @@
 import { describe, it } from 'vite-plus/test';
 
-import { DurableDiscordPresenceEnvSchema } from '#/schemas/env.ts';
-import type { DurableDiscordPresenceEnv } from '#/schemas/env.ts';
+import { DurableDiscordPresenceEnvSchema } from '#/schemas/env.schema.ts';
+import type { DurableDiscordPresenceEnv } from '#/schemas/env.schema.ts';
 
 const REQUIRED = {
 	DISCORD_BOT_TOKEN: 'token',

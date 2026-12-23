@@ -5,8 +5,8 @@ import {
 } from 'discord-api-types/v10';
 import type { z } from 'zod';
 
-import type { ActivitySchema } from '#/schemas/discord.ts';
-import type { Status } from '#/schemas/utils.ts';
+import type { ActivitySchema } from '#/schemas/discord.schema.ts';
+import type { Status } from '#/schemas/utils.schema.ts';
 
 export const TRACKED_ID = '1';
 

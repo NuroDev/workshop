@@ -5,7 +5,7 @@ import { createFactory } from 'hono/factory';
 import { buildCatalog } from '#/lib/catalog.ts';
 import type { Device } from '#/lib/package.ts';
 import { PACKAGES } from '#/packages/index.ts';
-import { CatalogRequestSchema } from '#/schemas/catalog-request.ts';
+import { CatalogRequestSchema } from '#/schemas/catalog-request.schema.ts';
 
 interface AppEnv {
 	Bindings: Env;

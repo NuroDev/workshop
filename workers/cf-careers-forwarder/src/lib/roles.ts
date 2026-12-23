@@ -2,8 +2,8 @@ import { safeFetch } from '@nurodev/workers-utils/fetch';
 import type { FetchError } from '@nurodev/workers-utils/fetch';
 import type { Result } from 'better-result';
 
-import { OfficesSchema } from '#/schemas/offices.ts';
-import type { Offices } from '#/schemas/offices.ts';
+import { OfficesSchema } from '#/schemas/offices.schema.ts';
+import type { Offices } from '#/schemas/offices.schema.ts';
 
 const OFFICES_URL = 'https://boards-api.greenhouse.io/v1/boards/cloudflare/offices';
 const OFFICES_TIMEOUT_MS = 30_000;

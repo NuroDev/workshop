@@ -1,5 +1,5 @@
-import type { Presence } from '#/schemas/presence.ts';
-import type { Status } from '#/schemas/utils.ts';
+import type { Presence } from '#/schemas/presence.schema.ts';
+import type { Status } from '#/schemas/utils.schema.ts';
 
 const EXPECTED_READABLE_STATUS = {
 	dnd: 'Do Not Disturb',

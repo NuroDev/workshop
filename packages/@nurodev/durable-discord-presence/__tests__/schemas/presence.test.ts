@@ -1,6 +1,6 @@
 import { describe, it } from 'vite-plus/test';
 
-import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.ts';
+import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.schema.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
 
 const sampleAsset = {

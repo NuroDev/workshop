@@ -87,6 +87,8 @@ export const oxlint = {
 				// A test names each Durable Object it creates, often with a fixed string.
 				'nurodev/cloudflare/durable-objects/no-global-singleton': 'off',
 				'nurodev/hono/prefer-test-client': 'error',
+				// A test mirrors the name of the file it tests, then ends in `.test`.
+				'nurodev/require-file-suffix': 'off',
 				// A test fails by throwing, and a mock throws to stand in for a failure.
 				'nurodev/result/no-throw': 'off',
 				// A test calls a mocked network, so a rejected request is a failing test.
@@ -282,6 +284,17 @@ export const oxlint = {
 		'nurodev/prefer-multiline-objects': 'error',
 		'nurodev/require-constant-case': 'error',
 		'nurodev/require-export-jsdoc': 'error',
+		'nurodev/require-file-suffix': [
+			'error',
+			{
+				suffixes: [
+					{
+						folder: 'schemas',
+						suffix: 'schema',
+					},
+				],
+			},
+		],
 		'nurodev/require-todo-owner': 'error',
 		'nurodev/result/no-throw': 'error',
 		'nurodev/result/no-try-catch': 'error',

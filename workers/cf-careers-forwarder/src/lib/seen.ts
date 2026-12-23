@@ -3,8 +3,8 @@ import type { JsonError } from '@nurodev/workers-utils/json';
 import { Result } from 'better-result';
 import type { UnhandledException } from 'better-result';
 
-import { SeenIdsSchema } from '#/schemas/seen-ids.ts';
-import type { SeenIds } from '#/schemas/seen-ids.ts';
+import { SeenIdsSchema } from '#/schemas/seen-ids.schema.ts';
+import type { SeenIds } from '#/schemas/seen-ids.schema.ts';
 
 const SEEN_IDS_KEY = 'seen-job-ids';
 

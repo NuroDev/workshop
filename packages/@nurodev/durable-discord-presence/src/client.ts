@@ -2,11 +2,11 @@ import { Result, TaggedError } from 'better-result';
 import { DurabilitySocketClient } from 'durability/client';
 import type { SocketConnection, SocketStatus } from 'durability/client';
 
-import type { Presence } from '#/schemas/presence.ts';
+import type { Presence } from '#/schemas/presence.schema.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import { getPresenceUrl } from '#/utils/presence-url.ts';
 
-export type { Presence } from '#/schemas/presence.ts';
+export type { Presence } from '#/schemas/presence.schema.ts';
 
 const PRESENCE_REQUEST_TIMEOUT_MS = 5_000;
 

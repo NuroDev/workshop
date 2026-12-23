@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 
 import { buildIgnoredResponse } from '#/lib/discord.ts';
 import { verifySignature } from '#/lib/signature.ts';
-import { InteractionSchema } from '#/schemas/interaction.ts';
+import { InteractionSchema } from '#/schemas/interaction.schema.ts';
 
 export const app = new Hono<{ Bindings: Env }>().post('/interactions', async (c) => {
 	const body = await c.req.text();

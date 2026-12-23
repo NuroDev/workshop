@@ -1,6 +1,6 @@
 import { safeFetch } from '@nurodev/workers-utils/fetch';
 
-import { GetGatewayResponseSchema } from '#/schemas/discord.ts';
+import { GetGatewayResponseSchema } from '#/schemas/discord.schema.ts';
 
 const DISCORD_API_GATEWAY_URL = 'https://discord.com/api/gateway';
 

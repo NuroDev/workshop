@@ -11,7 +11,7 @@ import type {
 	PresenceSubscriptionOptions,
 } from '#/client.ts';
 import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
-import type { Presence } from '#/schemas/presence.ts';
+import type { Presence } from '#/schemas/presence.schema.ts';
 import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
 import { expectedPresence } from '#/tests/fixtures/presence.ts';
 import { createStub, roundTrip } from '#/tests/helpers/durable-object.ts';

@@ -5,9 +5,12 @@ import { describe, it } from 'vite-plus/test';
 import {
 	GuildMemberUpdateDataSchema,
 	PresenceUpdateDataSchema,
-} from '#/schemas/discord.ts';
-import type { GuildMemberUpdateData, PresenceUpdateData } from '#/schemas/discord.ts';
-import { PresenceSchema } from '#/schemas/presence.ts';
+} from '#/schemas/discord.schema.ts';
+import type {
+	GuildMemberUpdateData,
+	PresenceUpdateData,
+} from '#/schemas/discord.schema.ts';
+import { PresenceSchema } from '#/schemas/presence.schema.ts';
 import { presenceUpdateData, spotifyActivity } from '#/tests/fixtures/discord.ts';
 import { server } from '#/tests/mocks/server.ts';
 import {

@@ -4,7 +4,7 @@ import {
 	ReadableStatusEnum,
 	StatusSchema,
 	UnixMillisecondsSchema,
-} from '#/schemas/utils.ts';
+} from '#/schemas/utils.schema.ts';
 
 describe('UnixMillisecondsSchema', () => {
 	it('accepts non-negative integers', ({ expect }) => {

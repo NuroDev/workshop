@@ -12,13 +12,16 @@ import type {
 import { DurabilityAlarms } from 'durability';
 import type { DurableAlarmInfo } from 'durability';
 
-import { RawGatewayPayloadSchema, readGatewayEnvelope } from '#/schemas/discord.ts';
-import type { GatewayDispatch } from '#/schemas/discord.ts';
-import { GatewayRecordSchema } from '#/schemas/gateway.ts';
-import type { GatewayRecord } from '#/schemas/gateway.ts';
+import {
+	RawGatewayPayloadSchema,
+	readGatewayEnvelope,
+} from '#/schemas/discord.schema.ts';
+import type { GatewayDispatch } from '#/schemas/discord.schema.ts';
+import { GatewayRecordSchema } from '#/schemas/gateway.schema.ts';
+import type { GatewayRecord } from '#/schemas/gateway.schema.ts';
 import { getGatewayUrl } from '#/utils/gateway-url.ts';
 
-export type { GatewayDispatch } from '#/schemas/discord.ts';
+export type { GatewayDispatch } from '#/schemas/discord.schema.ts';
 
 const ALARM_CHANNEL = 'durable-discord-presence:gateway';
 const RECORD_KEY = 'durable-discord-presence:gateway';
