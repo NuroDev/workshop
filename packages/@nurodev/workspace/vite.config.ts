@@ -3,9 +3,7 @@ import { defineConfig } from 'vite-plus';
 import * as vp from '#/vite-plus/index.ts';
 
 export default defineConfig({
-	pack: {
-		clean: true,
-		dts: true,
+	pack: vp.pack({
 		entry: {
 			'bin/forge': 'src/bin/forge.ts',
 			cloudflare: 'src/cloudflare.ts',
@@ -29,12 +27,8 @@ export default defineConfig({
 						.toSorted(([a], [b]) => a.localeCompare(b)),
 				);
 			},
-			devExports: true,
-			enabled: true,
-			packageJson: true,
 		},
-		format: 'esm',
-	},
+	}),
 	plugins: [],
 	run: {
 		tasks: {

@@ -3,25 +3,17 @@ import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
-	pack: {
-		clean: true,
+	pack: vp.pack({
 		deps: {
 			neverBundle: ['cloudflare:workers'],
 			onlyBundle: [],
 		},
-		dts: true,
 		entry: {
 			client: 'src/client.ts',
 			gateway: 'src/gateway.ts',
 			index: 'src/index.ts',
 		},
-		exports: {
-			devExports: true,
-			enabled: true,
-			packageJson: true,
-		},
-		format: 'esm',
-	},
+	}),
 	plugins: lazyPlugins(async () => {
 		const { cloudflareTest } = await import('@cloudflare/vitest-plugin');
 		return [
