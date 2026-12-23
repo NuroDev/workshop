@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 export const INDEX_URL = 'https://pkgs.tailscale.com/stable/';
 

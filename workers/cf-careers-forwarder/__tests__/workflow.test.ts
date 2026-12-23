@@ -3,8 +3,8 @@ import { HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, it, vi } from 'vite-plus/test';
 
 import { runToCompletion, runToError } from '#/tests/helpers/workflow.ts';
-import { mockDiscord } from '#/tests/mocks/discord.ts';
-import { mockGreenhouse, mockGreenhouseResponse } from '#/tests/mocks/greenhouse.ts';
+import { mockDiscord } from '#/tests/mocks/discord.mock.ts';
+import { mockGreenhouse, mockGreenhouseResponse } from '#/tests/mocks/greenhouse.mock.ts';
 
 const SEEN_IDS_KEY = 'seen-job-ids';
 

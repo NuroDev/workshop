@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 const OFFICES_URL = 'https://boards-api.greenhouse.io/v1/boards/cloudflare/offices';
 

@@ -6,7 +6,7 @@ import type { WebSocketHandlerConnection } from 'msw/ws';
 import { z } from 'zod';
 
 import { Waiter } from '#/tests/helpers/waiter.ts';
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 export const GATEWAY_URL = 'wss://gateway.discord.test/';
 

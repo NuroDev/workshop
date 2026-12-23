@@ -88,7 +88,21 @@ export const oxlint = {
 				'nurodev/cloudflare/durable-objects/no-global-singleton': 'off',
 				'nurodev/hono/prefer-test-client': 'error',
 				// A test mirrors the name of the file it tests, then ends in `.test`.
-				'nurodev/require-file-suffix': 'off',
+				'nurodev/require-file-suffix': [
+					'error',
+					{
+						suffixes: [
+							{
+								folder: 'fixtures',
+								suffix: 'fixture',
+							},
+							{
+								folder: 'mocks',
+								suffix: 'mock',
+							},
+						],
+					},
+				],
 				// A test fails by throwing, and a mock throws to stand in for a failure.
 				'nurodev/result/no-throw': 'off',
 				// A test calls a mocked network, so a rejected request is a failing test.

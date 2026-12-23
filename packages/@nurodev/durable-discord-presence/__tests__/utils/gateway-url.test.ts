@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import { describe, it } from 'vite-plus/test';
 
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 import { getGatewayUrl } from '#/utils/gateway-url.ts';
 
 const DEFAULT_GATEWAY_URL = 'wss://gateway.discord.gg/?v=10&encoding=json';

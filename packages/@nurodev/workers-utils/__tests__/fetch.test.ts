@@ -20,7 +20,7 @@ import type {
 } from '#/fetch.ts';
 import { CountSchema, UserSchema, getError } from '#/tests/helpers.ts';
 import type { User } from '#/tests/helpers.ts';
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 const API_BASE_URL = 'https://api.example.com';
 

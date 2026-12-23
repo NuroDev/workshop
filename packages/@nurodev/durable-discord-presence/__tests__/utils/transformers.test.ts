@@ -11,8 +11,8 @@ import type {
 	PresenceUpdateData,
 } from '#/schemas/discord.schema.ts';
 import { PresenceSchema } from '#/schemas/presence.schema.ts';
-import { presenceUpdateData, spotifyActivity } from '#/tests/fixtures/discord.ts';
-import { server } from '#/tests/mocks/server.ts';
+import { presenceUpdateData, spotifyActivity } from '#/tests/fixtures/discord.fixture.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 import {
 	transformGuildMemberUpdate,
 	transformPresenceUpdate,

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 const MESSAGES_URL = 'https://discord.com/api/v10/channels/:channelId/messages';
 

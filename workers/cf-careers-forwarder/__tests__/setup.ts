@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll } from 'vite-plus/test';
 
-import { server } from '#/tests/mocks/server.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 
 const unhandledRequests: Array<string> = [];
 

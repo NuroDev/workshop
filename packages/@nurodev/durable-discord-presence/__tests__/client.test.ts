@@ -12,12 +12,16 @@ import type {
 } from '#/client.ts';
 import type { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 import type { Presence } from '#/schemas/presence.schema.ts';
-import { TRACKED_ID, UNTRACKED_ID, presenceUpdate } from '#/tests/fixtures/discord.ts';
-import { expectedPresence } from '#/tests/fixtures/presence.ts';
+import {
+	TRACKED_ID,
+	UNTRACKED_ID,
+	presenceUpdate,
+} from '#/tests/fixtures/discord.fixture.ts';
+import { expectedPresence } from '#/tests/fixtures/presence.fixture.ts';
 import { createStub, roundTrip } from '#/tests/helpers/durable-object.ts';
 import { Waiter } from '#/tests/helpers/waiter.ts';
-import { PRESENCE_URL, StubWebSocket, subscribe } from '#/tests/mocks/client.ts';
-import { connect } from '#/tests/mocks/presence.ts';
+import { PRESENCE_URL, StubWebSocket, subscribe } from '#/tests/mocks/client.mock.ts';
+import { connect } from '#/tests/mocks/presence.mock.ts';
 
 const ResultFrameSchema = z.object({
 	type: z.literal('result'),

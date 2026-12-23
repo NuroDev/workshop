@@ -4,8 +4,8 @@ import { afterEach, describe, it, vi } from 'vite-plus/test';
 
 import type { Catalog } from '#/lib/catalog.ts';
 import { createUncachedOrigin, getCatalog } from '#/tests/helpers.ts';
-import { server } from '#/tests/mocks/server.ts';
-import { INDEX_URL, mockTailscale } from '#/tests/mocks/tailscale.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
+import { INDEX_URL, mockTailscale } from '#/tests/mocks/tailscale.mock.ts';
 
 const DSM_6_X86_64 = 'tailscale-x86_64-1.106.6-600106006-dsm6.spk';
 const DSM_7_X86_64 = 'tailscale-x86_64-1.106.6-700106006-dsm7.spk';

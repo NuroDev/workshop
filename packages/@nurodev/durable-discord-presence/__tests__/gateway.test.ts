@@ -13,7 +13,11 @@ import {
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
-import { guildCreate, memberUpdate, presenceUpdate } from '#/tests/fixtures/discord.ts';
+import {
+	guildCreate,
+	memberUpdate,
+	presenceUpdate,
+} from '#/tests/fixtures/discord.fixture.ts';
 import {
 	FATAL_RETRY_DELAY_MS,
 	elapse,
@@ -27,9 +31,9 @@ import {
 	MockGateway,
 	RESUME_URL,
 	SESSION_ID,
-} from '#/tests/mocks/gateway.ts';
-import type { MockConnection, MockGatewayOptions } from '#/tests/mocks/gateway.ts';
-import { server } from '#/tests/mocks/server.ts';
+} from '#/tests/mocks/gateway.mock.ts';
+import type { MockConnection, MockGatewayOptions } from '#/tests/mocks/gateway.mock.ts';
+import { server } from '#/tests/mocks/server.mock.ts';
 import { TEST_TOKEN } from '#/tests/worker.ts';
 import type { GatewayHost } from '#/tests/worker.ts';
 

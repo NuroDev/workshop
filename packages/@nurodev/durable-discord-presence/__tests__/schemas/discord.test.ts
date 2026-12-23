@@ -19,7 +19,7 @@ import {
 	presenceUpdate,
 	presenceUpdateData,
 	spotifyActivity,
-} from '#/tests/fixtures/discord.ts';
+} from '#/tests/fixtures/discord.fixture.ts';
 
 function parseActivities(activities: Array<object>): PresenceUpdateData['activities'] {
 	return PresenceUpdateDataSchema.parse(
