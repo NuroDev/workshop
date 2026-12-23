@@ -72,6 +72,36 @@ export const app = factory
 			'Cache-Control': 'public, max-age=86400',
 			'Content-Type': icon.contentType,
 		});
+	})
+	.get('/:id/:build/:filename', async (c) => {
+		const { build, filename, id } = c.req.param();
+
+		const pkg = PACKAGES.find((candidate) => candidate.id === id);
+		if (pkg?.source !== 'registry') return c.notFound();
+
+		const spk = await pkg.openSpk({
+			build,
+			filename,
+		});
+		if (spk.isErr()) {
+			// oxlint-disable-next-line no-console -- The 502 hides the cause from DSM, so the log is its only trace.
+			console.error('[syno-registry] Package build failed', {
+				error: spk.error.message,
+				package: id,
+			});
+			return c.json(
+				{
+					error: 'An upstream package source is unavailable',
+				},
+				502,
+			);
+		}
+		if (spk.value === null) return c.notFound();
+
+		return c.body(spk.value.body, 200, {
+			'Content-Length': String(spk.value.size),
+			'Content-Type': 'application/octet-stream',
+		});
 	});
 
 function rejectInvalid(result: { success: boolean }, c: Context): Response | undefined {

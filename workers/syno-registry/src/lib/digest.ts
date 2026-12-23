@@ -26,8 +26,6 @@ export class SpkReadError extends TaggedError('SpkReadError')<{
 	}
 }
 
-export type SpkDigestError = HttpError | NetworkError | SpkReadError | TimeoutError;
-
 class DigestCacheError extends TaggedError('DigestCacheError')<{
 	cause: unknown;
 	message: string;
@@ -41,20 +39,32 @@ class DigestCacheError extends TaggedError('DigestCacheError')<{
 }
 
 /**
- * Gets the digest of an upstream `.spk`, from the cache when it is there.
+ * Gets the digest of a `.spk`, from the cache when it is there. `link` must name content
+ * that never changes, because the digest is cached under it for a year.
  */
-export async function getSpkDigest(options: {
+export async function getSpkDigest<E>(options: {
+	link: string;
+	openSpk: () => Promise<Result<ReadableStream<Uint8Array> | null, E>>;
 	origin: string;
 	packageId: string;
-	url: string;
-}): Promise<Result<SpkDigest, SpkDigestError>> {
-	const { origin, packageId, url } = options;
-	const cacheKey = `${origin}/digest/${packageId}/${encodeURIComponent(url)}`;
+}): Promise<Result<SpkDigest, E | SpkReadError>> {
+	const { link, openSpk, origin, packageId } = options;
+	const cacheKey = `${origin}/digest/${packageId}/${encodeURIComponent(link)}`;
 
 	const cached = await readCache(cacheKey);
 	if (cached) return Result.ok(cached);
 
-	const digest = await hashSpk(url);
+	const body = await openSpk();
+	if (body.isErr()) return Result.err(body.error);
+	if (!body.value)
+		return Result.err(
+			new SpkReadError({
+				cause: 'empty response',
+				url: link,
+			}),
+		);
+
+	const digest = await hashSpk(body.value, link);
 	if (digest.isErr()) return Result.err(digest.error);
 
 	await writeCache(cacheKey, digest.value);
@@ -62,21 +72,26 @@ export async function getSpkDigest(options: {
 	return Result.ok(digest.value);
 }
 
-async function hashSpk(url: string): Promise<Result<SpkDigest, SpkDigestError>> {
+/**
+ * Opens the body of an upstream `.spk`.
+ */
+export async function fetchSpk(
+	url: string,
+): Promise<
+	Result<ReadableStream<Uint8Array> | null, HttpError | NetworkError | TimeoutError>
+> {
 	const response = await safeFetch(url, {
 		timeout: DOWNLOAD_TIMEOUT_MS,
 	});
 	if (response.isErr()) return Result.err(response.error);
 
-	const { body } = response.value;
-	if (!body)
-		return Result.err(
-			new SpkReadError({
-				cause: 'empty response',
-				url,
-			}),
-		);
+	return Result.ok(response.value.body);
+}
 
+async function hashSpk(
+	body: ReadableStream<Uint8Array>,
+	url: string,
+): Promise<Result<SpkDigest, SpkReadError>> {
 	return Result.tryPromise({
 		catch: (cause) =>
 			new SpkReadError({
