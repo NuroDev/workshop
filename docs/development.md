@@ -38,7 +38,7 @@ Copy the shape of [`packages/@nurodev/workspace`](../packages/@nurodev/workspace
 
 1. Create `packages/<name>/package.json`. Add `@nurodev/workspace` as a `workspace:` dev dependency, and declare the `#/*` and `#/tests/*` aliases under `imports`.
 2. Create `tsconfig.json` and `__tests__/tsconfig.json`. Both extend `@nurodev/workspace/tsconfig.json`.
-3. Create `vite.config.ts`, with `import * as vp from '@nurodev/workspace/vite-plus'`. Define `task:build` with `vp.task.pack()`, `task:test` with `vp.task.test()`, and `task:typecheck` with `vp.task.typecheck()`, which checks both `tsconfig` files. Set `test` to `vp.test()`.
+3. Create `vite.config.ts`, with `import * as vp from '@nurodev/workspace/vite-plus'`. Define `task:build` with `vp.task.pack()`, `task:test` with `vp.task.test()`, and `task:typecheck` with `vp.task.typecheck()`, which checks both `tsconfig` files. Set `pack` to `vp.pack({ entry })` and `test` to `vp.test()`.
 4. Run `pnpm install`, then `pnpm check` and `pnpm test`.
 
 The root [`vite.config.ts`](../vite.config.ts) makes every workspace that has a `__tests__` folder a test project, so `pnpm test` runs the new package without further setup.

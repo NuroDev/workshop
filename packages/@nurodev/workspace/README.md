@@ -12,14 +12,14 @@ pnpm add -D @nurodev/workspace vite-plus
 
 ## Exports
 
-| Export                             | Contents                                                              |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| `@nurodev/workspace/vite-plus`     | `task` and `test` helpers, and `coverage`, `oxfmt`, `oxlint` presets  |
-| `@nurodev/workspace/cloudflare`    | `compatibilityDate`, the one date that every Worker runs on           |
-| `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                             |
-| `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors          |
-| `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                           |
-| `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded |
+| Export                             | Contents                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `@nurodev/workspace/vite-plus`     | `pack`, `task` and `test` helpers, and `coverage`, `oxfmt`, `oxlint` presets |
+| `@nurodev/workspace/cloudflare`    | `compatibilityDate`, the one date that every Worker runs on                  |
+| `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                                    |
+| `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors                 |
+| `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                                  |
+| `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded        |
 
 The root export `@nurodev/workspace` is empty. Import from a subpath.
 
@@ -56,13 +56,16 @@ The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/clo
 
 ### Workspace config
 
-Each workspace defines its `task:*` tasks with the `vp.task` helpers, and its test project with `vp.test`.
+Each workspace defines its `task:*` tasks with the `vp.task` helpers, its test project with `vp.test`, and a library its build with `vp.pack`.
 
 ```ts
 import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
+	pack: vp.pack({
+		entry: { index: 'src/index.ts' },
+	}),
 	run: {
 		tasks: {
 			'task:build': vp.task.pack(),
@@ -76,6 +79,8 @@ export default defineConfig({
 ```
 
 `vp.test` runs `__tests__/**/*.test.ts` and requires 100% coverage of `src`. Vitest names the project after the workspace's `package.json`. Pass other Vitest options as an argument, such as `vp.test({ isolate: false })`.
+
+`vp.pack` builds a clean ESM bundle with declarations, and writes its `exports` to the `package.json`, pointing at `src` in development. Pass `entry`, `deps`, and other options as an argument. `exports` options, such as `bin`, merge into the shared ones.
 
 `vp.task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
 

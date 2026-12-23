@@ -3,13 +3,11 @@ import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
-	pack: {
-		clean: true,
+	pack: vp.pack({
 		deps: {
 			neverBundle: ['cloudflare:workers'],
 			onlyBundle: ['@standard-schema/spec'],
 		},
-		dts: true,
 		entry: {
 			fetch: 'src/fetch.ts',
 			index: 'src/index.ts',
@@ -17,13 +15,7 @@ export default defineConfig({
 			queues: 'src/queues.ts',
 			scheduled: 'src/scheduled.ts',
 		},
-		exports: {
-			devExports: true,
-			enabled: true,
-			packageJson: true,
-		},
-		format: 'esm',
-	},
+	}),
 	plugins: lazyPlugins(async () => {
 		const { cloudflareTest } = await import('@cloudflare/vitest-plugin');
 		return [
