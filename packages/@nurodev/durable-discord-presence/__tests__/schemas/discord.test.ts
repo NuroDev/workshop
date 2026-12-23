@@ -12,8 +12,8 @@ import {
 	PresenceUpdateDataSchema,
 	RawGatewayPayloadSchema,
 	readGatewayEnvelope,
-} from '#/schemas/discord.ts';
-import type { PresenceUpdateData } from '#/schemas/discord.ts';
+} from '#/schemas/discord.schema.ts';
+import type { PresenceUpdateData } from '#/schemas/discord.schema.ts';
 import {
 	guildCreate,
 	presenceUpdate,

@@ -6,7 +6,7 @@ import {
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 
-import { StatusSchema, UnixMillisecondsSchema } from '#/schemas/utils.ts';
+import { StatusSchema, UnixMillisecondsSchema } from '#/schemas/utils.schema.ts';
 
 export const CustomStatusEmojiSchema = z.object({
 	animated: z.boolean().optional(),

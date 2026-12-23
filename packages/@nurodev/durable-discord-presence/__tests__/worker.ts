@@ -4,8 +4,8 @@ import { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 import type { DurableDiscordPresenceOptions } from '#/durable-discord-presence.ts';
 import { Gateway } from '#/gateway.ts';
 import type { GatewayHealth } from '#/gateway.ts';
-import type { GatewayDispatch } from '#/schemas/discord.ts';
-import type { Presence } from '#/schemas/presence.ts';
+import type { GatewayDispatch } from '#/schemas/discord.schema.ts';
+import type { Presence } from '#/schemas/presence.schema.ts';
 
 export { DurableDiscordPresence } from '#/durable-discord-presence.ts';
 

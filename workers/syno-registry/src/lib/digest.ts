@@ -3,8 +3,8 @@ import type { HttpError, NetworkError, TimeoutError } from '@nurodev/workers-uti
 import { safeJsonParse } from '@nurodev/workers-utils/json';
 import { Result, TaggedError } from 'better-result';
 
-import { SpkDigestSchema } from '#/schemas/spk-digest.ts';
-import type { SpkDigest } from '#/schemas/spk-digest.ts';
+import { SpkDigestSchema } from '#/schemas/spk-digest.schema.ts';
+import type { SpkDigest } from '#/schemas/spk-digest.schema.ts';
 
 const CACHE_MAX_AGE_SECONDS = 31_536_000;
 const DOWNLOAD_TIMEOUT_MS = 60_000;

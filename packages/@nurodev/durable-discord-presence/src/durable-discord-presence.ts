@@ -7,17 +7,17 @@ import type { GatewayHealth } from '#/gateway.ts';
 import {
 	GuildMemberUpdateDataSchema,
 	PresenceUpdateDataSchema,
-} from '#/schemas/discord.ts';
+} from '#/schemas/discord.schema.ts';
 import type {
 	GatewayDispatch,
 	GuildCreateData,
 	GuildMemberUpdateData,
 	PresenceUpdateData,
-} from '#/schemas/discord.ts';
-import { DurableDiscordPresenceEnvSchema } from '#/schemas/env.ts';
-import type { DurableDiscordPresenceEnv } from '#/schemas/env.ts';
-import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.ts';
-import type { Presence } from '#/schemas/presence.ts';
+} from '#/schemas/discord.schema.ts';
+import { DurableDiscordPresenceEnvSchema } from '#/schemas/env.schema.ts';
+import type { DurableDiscordPresenceEnv } from '#/schemas/env.schema.ts';
+import { PresenceSchema, PresenceUserSchema } from '#/schemas/presence.schema.ts';
+import type { Presence } from '#/schemas/presence.schema.ts';
 import { createPresenceSocket } from '#/socket.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import {

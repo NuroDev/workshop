@@ -1,8 +1,11 @@
 import { ActivityType } from 'discord-api-types/v10';
 
-import type { GuildMemberUpdateData, PresenceUpdateData } from '#/schemas/discord.ts';
-import type { Presence, PresenceUser } from '#/schemas/presence.ts';
-import { ReadableStatusEnum } from '#/schemas/utils.ts';
+import type {
+	GuildMemberUpdateData,
+	PresenceUpdateData,
+} from '#/schemas/discord.schema.ts';
+import type { Presence, PresenceUser } from '#/schemas/presence.schema.ts';
+import { ReadableStatusEnum } from '#/schemas/utils.schema.ts';
 import { getImageMetadata } from '#/utils/image-metadata.ts';
 
 type Activity = PresenceUpdateData['activities'][number];

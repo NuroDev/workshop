@@ -3,7 +3,7 @@ import { Result, TaggedError } from 'better-result';
 
 import type { RegistryPackage } from '#/lib/package.ts';
 import placeholderIcon from '#/packages/tailscale/icon.svg?raw';
-import { PackageIndexSchema } from '#/packages/tailscale/schemas/package-index.ts';
+import { PackageIndexSchema } from '#/packages/tailscale/schemas/package-index.schema.ts';
 
 const BASE_URL = 'https://pkgs.tailscale.com/stable/';
 const INDEX_TIMEOUT_MS = 10_000;

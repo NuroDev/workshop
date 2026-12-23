@@ -39,6 +39,7 @@ import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-rea
 import { preferMultilineObjects } from '#/oxlint/rules/prefer-multiline-objects.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireExportJsdoc } from '#/oxlint/rules/require-export-jsdoc.ts';
+import { requireFileSuffix } from '#/oxlint/rules/require-file-suffix.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
 import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
@@ -107,6 +108,7 @@ export default definePlugin({
 		'prefer-multiline-objects': preferMultilineObjects,
 		'require-constant-case': requireConstantCase,
 		'require-export-jsdoc': requireExportJsdoc,
+		'require-file-suffix': requireFileSuffix,
 		'require-todo-owner': requireTodoOwner,
 		'result/no-throw': noThrow,
 		'result/no-try-catch': noTryCatch,

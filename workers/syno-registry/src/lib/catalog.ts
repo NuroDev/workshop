@@ -3,7 +3,7 @@ import type { AnyTaggedError } from 'better-result';
 
 import { getSpkDigest } from '#/lib/digest.ts';
 import type { Device, PackageInfo, RegistryPackage } from '#/lib/package.ts';
-import type { SpkDigest } from '#/schemas/spk-digest.ts';
+import type { SpkDigest } from '#/schemas/spk-digest.schema.ts';
 
 /**
  * The field names are the protocol's.

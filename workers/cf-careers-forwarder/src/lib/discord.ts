@@ -14,8 +14,8 @@ import type {
 } from 'discord-api-types/v10';
 
 import type { Role } from '#/lib/roles.ts';
-import { IGNORE_ID_PREFIX } from '#/schemas/interaction.ts';
-import type { RoleEmbed } from '#/schemas/interaction.ts';
+import { IGNORE_ID_PREFIX } from '#/schemas/interaction.schema.ts';
+import type { RoleEmbed } from '#/schemas/interaction.schema.ts';
 
 const CLOUDFLARE_ORANGE = 0xf6821f;
 const IGNORED_GREY = 0x4f545c;

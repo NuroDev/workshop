@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { UnixMillisecondsSchema } from '#/schemas/utils.ts';
+import { UnixMillisecondsSchema } from '#/schemas/utils.schema.ts';
 
 const GatewayCloseSchema = z.object({
 	at: UnixMillisecondsSchema,

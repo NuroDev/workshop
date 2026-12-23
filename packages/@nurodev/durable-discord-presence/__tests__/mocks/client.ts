@@ -2,7 +2,7 @@ import { DurabilitySocketClient } from 'durability/client';
 import type { SocketConnection } from 'durability/client';
 import { onTestFinished } from 'vite-plus/test';
 
-import type { Presence } from '#/schemas/presence.ts';
+import type { Presence } from '#/schemas/presence.schema.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import { Waiter } from '#/tests/helpers/waiter.ts';
 
