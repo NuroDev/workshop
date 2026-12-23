@@ -8,7 +8,7 @@ import type {
 } from '@nurodev/workers-utils/fetch';
 import { Result, TaggedError } from 'better-result';
 
-import { SpkReadError } from '#/lib/digest.ts';
+import { DOWNLOAD_TIMEOUT_MS, SpkReadError } from '#/lib/digest.ts';
 import type { BuiltPackage, BuiltSpk, PackageInfo } from '#/lib/package.ts';
 import type { ArchFamily } from '#/lib/platform.ts';
 import smallIconUrl from '#/packages/rex/icon-64.png?inline';
@@ -79,7 +79,7 @@ export const rex: BuiltPackage = {
 		return Result.ok({
 			build,
 			filename,
-			open: async () => openLayout(layout),
+			open: async () => openLayout(layout, DOWNLOAD_TIMEOUT_MS),
 			version,
 		});
 	},
@@ -126,11 +126,13 @@ async function fetchRelease(): Promise<
 
 async function openLayout(
 	layout: SpkLayout,
-): Promise<Result<BuiltSpk, HttpError | NetworkError | SpkReadError>> {
+	timeout?: number,
+): Promise<Result<BuiltSpk, HttpError | NetworkError | SpkReadError | TimeoutError>> {
 	const artifact = await safeFetch(layout.artifact.downloadUrl, {
 		headers: {
 			'User-Agent': USER_AGENT,
 		},
+		timeout,
 	});
 	if (artifact.isErr()) return Result.err(artifact.error);
 
@@ -190,7 +192,7 @@ async function planSpk(
 
 function toDsmVersion(version: string): Result<string, RexVersionError> {
 	const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number);
-	const build = ((major * 1_000 + minor) * 1_000 + patch) * 10 + PACKAGE_REVISION;
+	const build = ((major * 1_000 + minor) * 1_000 + patch) * 100 + PACKAGE_REVISION;
 	if (minor >= 1_000 || patch >= 1_000 || build > MAX_VERSION_NUMBER)
 		return Result.err(
 			new RexVersionError({
