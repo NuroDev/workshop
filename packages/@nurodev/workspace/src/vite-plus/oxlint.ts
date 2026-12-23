@@ -60,6 +60,22 @@ export const oxlint = {
 			},
 		},
 		{
+			files: ['workers/*/vite.config.ts'],
+			rules: {
+				'nurodev/vite-plus/require-workspace-tasks': [
+					'error',
+					{
+						tasks: [
+							'task:build',
+							'task:cf-typegen',
+							'task:dev',
+							'task:typecheck',
+						],
+					},
+				],
+			},
+		},
+		{
 			files: ['**/__tests__/**'],
 			rules: {
 				'eslint/max-nested-callbacks': [
