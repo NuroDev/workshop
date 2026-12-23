@@ -14,7 +14,7 @@ const DECODER = new TextDecoder();
 const AMD64_ARCHIVE = ENCODER.encode('rex linux amd64 release archive');
 const ARM64_ARCHIVE = ENCODER.encode('rex linux arm64 release archive, a little longer');
 
-const VERSION = '1.0.1-10000011';
+const VERSION = '1.0.1-100000101';
 const DSM_7_X86_64 = {
 	arch: 'v1000',
 	build: '90080',
@@ -290,7 +290,7 @@ describe('the Rex entry', () => {
 
 		const entry = await getRexEntry(DSM_7_X86_64);
 		expect(entry?.link).toMatch(
-			/\/rex\/b59f2c69a37ccd4c\/rex-x86_64-1\.0\.1-10000011\.spk$/u,
+			/\/rex\/ced4f06dbabe640a\/rex-x86_64-1\.0\.1-100000101\.spk$/u,
 		);
 	});
 
@@ -336,7 +336,7 @@ describe('the Rex `.spk`', () => {
 			},
 		});
 		const entry = await getRexEntry(DSM_7_ARMV8);
-		expect(entry?.link).toMatch(/\/rex-armv8-1\.0\.1-10000011\.spk$/u);
+		expect(entry?.link).toMatch(/\/rex-armv8-1\.0\.1-100000101\.spk$/u);
 
 		const files = readTar(await downloadBytes(entry?.link ?? ''));
 		expect(
@@ -419,7 +419,7 @@ describe('the Rex `.spk`', () => {
 		},
 		{
 			name: 'a version that is not the current one',
-			rewrite: (link: string) => link.replace(VERSION, '1.0.0-10000001'),
+			rewrite: (link: string) => link.replace(VERSION, '1.0.0-100000001'),
 		},
 		{
 			name: 'a family Rex does not build for',

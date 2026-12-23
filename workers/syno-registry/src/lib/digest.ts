@@ -7,7 +7,7 @@ import { SpkDigestSchema } from '#/schemas/spk-digest.schema.ts';
 import type { SpkDigest } from '#/schemas/spk-digest.schema.ts';
 
 const CACHE_MAX_AGE_SECONDS = 31_536_000;
-const DOWNLOAD_TIMEOUT_MS = 60_000;
+export const DOWNLOAD_TIMEOUT_MS = 60_000;
 
 /**
  * The upstream answered, but its `.spk` could not be read to the end.
