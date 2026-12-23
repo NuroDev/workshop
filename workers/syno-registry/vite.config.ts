@@ -40,6 +40,20 @@ export default defineConfig(({ mode }) => ({
 		},
 	},
 	test: vp.test({
+		deps: {
+			optimizer: {
+				ssr: {
+					enabled: true,
+					// Each test worker loads these through Vite one module at a time, and zod alone is about a hundred.
+					include: [
+						'@hono/zod-validator',
+						'better-result',
+						'hono/factory',
+						'zod',
+					],
+				},
+			},
+		},
 		isolate: false,
 		setupFiles: ['__tests__/setup.ts'],
 	}),
