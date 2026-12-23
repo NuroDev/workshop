@@ -15,6 +15,10 @@ const OPTIONS = [
 				suffix: 'schema',
 			},
 			{
+				folder: 'src/workers',
+				suffix: 'worker',
+			},
+			{
 				folder: 'workflows',
 				suffix: 'workflow',
 			},
@@ -68,6 +72,35 @@ ruleTester.run('require-file-suffix', requireFileSuffix, {
 			name: 'a file where the nearest folder sets the suffix',
 			options: OPTIONS,
 		},
+		{
+			code: CODE,
+			errors: [
+				{
+					data: {
+						folder: 'src/workers',
+						suffix: 'worker',
+					},
+					messageId: 'requireFileSuffix',
+				},
+			],
+			filename: '/workers/example/src/workers/api.ts',
+			name: 'a file in a nested folder run',
+			options: OPTIONS,
+		},
+		{
+			code: CODE,
+			errors: 1,
+			filename: String.raw`C:\workers\example\src\schemas\user.ts`,
+			name: 'a Windows path',
+			options: OPTIONS,
+		},
+		{
+			code: CODE,
+			errors: 1,
+			filename: 'src/schemas/user.ts',
+			name: 'a relative path',
+			options: OPTIONS,
+		},
 	],
 	valid: [
 		{
@@ -98,6 +131,24 @@ ruleTester.run('require-file-suffix', requireFileSuffix, {
 			code: CODE,
 			filename: '/packages/example/src/schemas.ts',
 			name: 'a file named like a configured folder',
+			options: OPTIONS,
+		},
+		{
+			code: CODE,
+			filename: '/workers/example/src/workers/api.worker.ts',
+			name: 'a file with the suffix of a nested folder run',
+			options: OPTIONS,
+		},
+		{
+			code: CODE,
+			filename: '/workers/example/src/index.ts',
+			name: 'a folder that matches only part of a nested folder run',
+			options: OPTIONS,
+		},
+		{
+			code: CODE,
+			filename: '/workers/example/lib/workers/api.ts',
+			name: 'the last folder of a run without the folders before it',
 			options: OPTIONS,
 		},
 		{
