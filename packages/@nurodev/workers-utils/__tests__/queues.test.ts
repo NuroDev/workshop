@@ -114,10 +114,14 @@ describe('QueueController#queue', () => {
 			},
 		]);
 		expect(errorSpy).toHaveBeenCalledTimes(1);
+		expect(errorSpy.mock.calls[0]?.[1]).toMatchObject({
+			_tag: 'PayloadValidationError',
+			type: 'sendEmail',
+		});
 	});
 
 	it('retries when the handler throws', async ({ expect }) => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const app = new QueueController('MY_QUEUE').handler('pruneCache', () => {
 			throw new Error('boom');
@@ -136,6 +140,10 @@ describe('QueueController#queue', () => {
 				msgId: 'msg-1',
 			},
 		]);
+		expect(errorSpy.mock.calls[0]?.[1]).toMatchObject({
+			_tag: 'UnhandledException',
+			cause: new Error('boom'),
+		});
 	});
 
 	it('retries with a 30 second delay', async ({ expect }) => {

@@ -1,10 +1,25 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
-import { Result } from 'better-result';
+import { Result, TaggedError } from 'better-result';
+import type { UnhandledException } from 'better-result';
 import { env as workerEnv } from 'cloudflare:workers';
 
 export interface QueueBody {
 	payload?: unknown;
 	type: string;
+}
+
+class PayloadValidationError extends TaggedError('PayloadValidationError')<{
+	issues: ReadonlyArray<StandardSchemaV1.Issue>;
+	message: string;
+	type: string;
+}> {
+	constructor(args: { issues: ReadonlyArray<StandardSchemaV1.Issue>; type: string }) {
+		super({
+			issues: args.issues,
+			message: `Invalid payload for message type ${args.type}: ${args.issues.map((issue) => issue.message).join(', ')}`,
+			type: args.type,
+		});
+	}
 }
 
 type KeysOfType<T, V> = {
@@ -149,21 +164,19 @@ export class QueueController<
 	private async _handleMessage(
 		handler: AnyQueueHandler<E>,
 		{ env, executionCtx, message }: BaseQueueContext<E>,
-	): Promise<Result<void, unknown>> {
+	): Promise<Result<void, PayloadValidationError | UnhandledException>> {
 		const { payload, type } = message.body;
 		const schema = this._schemas.get(type);
 
-		const outcome = await Result.tryPromise({
-			catch: (cause) => cause,
-			// oxlint-disable-next-line nurodev/result/prefer-tagged-errors -- TODO(@nurodev): Replace with a tagged validation error. The handler returns this error as `unknown` today.
-			try: async (): Promise<Result<void, Error>> => {
+		const outcome = await Result.tryPromise(
+			async (): Promise<Result<void, PayloadValidationError>> => {
 				const validation = await schema?.['~standard'].validate(payload);
 				if (validation?.issues) {
 					return Result.err(
-						// oxlint-disable-next-line nurodev/result/prefer-tagged-errors -- TODO(@nurodev): Replace with a tagged validation error, with the type above.
-						new Error(
-							`Invalid payload: ${validation.issues.map((issue) => issue.message).join(', ')}`,
-						),
+						new PayloadValidationError({
+							issues: validation.issues,
+							type,
+						}),
 					);
 				}
 
@@ -176,7 +189,7 @@ export class QueueController<
 
 				return Result.ok();
 			},
-		});
+		);
 
 		return outcome.andThen((result) => result);
 	}
