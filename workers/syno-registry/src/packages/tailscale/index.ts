@@ -1,7 +1,7 @@
 import { safeFetch } from '@nurodev/workers-utils/fetch';
 import { Result, TaggedError } from 'better-result';
 
-import type { RegistryPackage } from '#/lib/package.ts';
+import type { UpstreamPackage } from '#/lib/package.ts';
 import placeholderIcon from '#/packages/tailscale/icon.svg?raw';
 import { PackageIndexSchema } from '#/packages/tailscale/schemas/package-index.schema.ts';
 
@@ -22,7 +22,7 @@ class SpkFilenameError extends TaggedError('SpkFilenameError')<{
 	}
 }
 
-export const tailscale: RegistryPackage = {
+export const tailscale: UpstreamPackage = {
 	findRelease: async (device) => {
 		const index = await safeFetch(`${BASE_URL}?mode=json`, {
 			headers: {
@@ -68,4 +68,5 @@ export const tailscale: RegistryPackage = {
 		maintainer_url: 'https://github.com/tailscale/tailscale',
 		package: 'Tailscale',
 	},
+	source: 'upstream',
 };

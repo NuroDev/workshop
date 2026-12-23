@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw/http';
 import { describe, it } from 'vite-plus/test';
 
 import { buildCatalog } from '#/lib/catalog.ts';
-import type { Device, RegistryPackage } from '#/lib/package.ts';
+import type { Device, UpstreamPackage } from '#/lib/package.ts';
 import { createUncachedOrigin } from '#/tests/helpers.ts';
 import { server } from '#/tests/mocks/server.mock.ts';
 
@@ -17,8 +17,8 @@ class UpstreamError extends TaggedError('UpstreamError')<{ message: string }> {}
 
 function createPackage(
 	id: string,
-	findRelease: RegistryPackage['findRelease'],
-): RegistryPackage {
+	findRelease: UpstreamPackage['findRelease'],
+): UpstreamPackage {
 	return {
 		findRelease,
 		icon: {
@@ -36,10 +36,11 @@ function createPackage(
 			maintainer_url: 'https://example.com',
 			package: id,
 		},
+		source: 'upstream',
 	};
 }
 
-function createAvailable(id: string): RegistryPackage {
+function createAvailable(id: string): UpstreamPackage {
 	const url = `https://${id}.example.com/app.spk`;
 	server.use(http.get(url, () => HttpResponse.text(id)));
 

@@ -1,8 +1,11 @@
 # @workers/syno-registry
 
-A package source for Synology Package Center, so that DSM installs and updates third-party packages itself. It serves metadata only. DSM downloads each `.spk` straight from its publisher.
+A package source for Synology Package Center, so that DSM installs and updates third-party packages itself.
 
-It offers one package today, [Tailscale](https://pkgs.tailscale.com/stable/), which publishes current packages for Synology but no package source for them.
+It offers two packages.
+
+- [Tailscale](https://pkgs.tailscale.com/stable/) publishes `.spk` files but no package source. DSM downloads each one straight from Tailscale.
+- [Rex](https://www.superlogical.com/rex) publishes no `.spk`. The registry builds one around each Linux release and serves it. The package puts `rex` and `rex-open` on the `PATH` of a DSM 7 NAS on `x86_64` or `armv8`. It does not start a Rex server.
 
 ## Setup
 
@@ -26,7 +29,7 @@ Then ask for a catalog the way a DS920+ on DSM 7.2 does.
 curl 'http://localhost:5173/?arch=apollolake&major=7&minor=2&build=72806'
 ```
 
-The first request downloads the whole `.spk`, about 40 MB, to hash it. Later requests read the digest from the cache.
+The first request downloads each `.spk`, about 40 MB for Tailscale and 20 MB for Rex, to hash it. Later requests read the digest from the cache.
 
 ## Add it to DSM
 
@@ -43,16 +46,18 @@ Package Center sends a `GET` with a query, or a `POST` with the same parameters 
 2. Each package finds the release that fits the device, or none.
 3. The registry streams each `.spk` through MD5, because DSM verifies a download against `md5` and `size`. It caches the digest for a year in the data center that computed it.
 
+A built `.spk` lives at `/<id>/<build>/<filename>`. `<build>` names its exact bytes, so a new release or a new layout gets a new link, and an old link is a `404`. Rex's `.spk` wraps the upstream `.tar.gz` byte for byte as `package.tgz`, and fails the download when the archive misses the release's SHA-256.
+
 A device that no package fits gets `{ "packages": [] }`. If one package fails, the whole request is a `502`. DSM reads a missing entry as a package that no longer exists, so a partial catalog would hide its updates.
 
 ## Add a package
 
-A package is a folder in `src/packages`. It knows only its upstream. The registry adds the thumbnail URL, the digest, and the caching.
+A package is a folder in `src/packages`. It knows only its upstream. The registry adds the thumbnail URL, the digest, and the caching. An `UpstreamPackage` links to its publisher's `.spk`, as below. A `BuiltPackage` builds its own, as `src/packages/rex` does.
 
 1. Create `src/packages/<id>/index.ts` with a `RegistryPackage`, and put its icon beside it.
 
     ```ts
-    export const example: RegistryPackage = {
+    export const example: UpstreamPackage = {
     	findRelease: async (device) => {
     		if (device.family !== 'x86_64') return Result.ok(null);
 
@@ -66,6 +71,7 @@ A package is a folder in `src/packages`. It knows only its upstream. The registr
     	info: {
     		// The same values as the `INFO` file in the `.spk`.
     	},
+    	source: 'upstream',
     };
     ```
 
@@ -76,5 +82,6 @@ Return `Ok(null)` when the upstream has no build for the device, and an `Err` wh
 
 ## Scope
 
-- Tailscale's stable channel only.
+- The stable channels of Tailscale and Rex only.
+- Rex on DSM 7 only, which runs a package as its own user.
 - DSM only, not the SRM of Synology routers.

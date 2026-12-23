@@ -9,7 +9,7 @@ export interface Device {
 }
 
 export interface PackageIcon {
-	body: string;
+	body: string | Uint8Array<ArrayBuffer>;
 	contentType: string;
 	filename: string;
 }
@@ -30,7 +30,7 @@ export interface PackageInfo {
 	package: string;
 }
 
-export interface PackageRelease {
+export interface UpstreamRelease {
 	/**
 	 * The upstream URL of the `.spk`. Its content must never change, because the registry
 	 * caches its digest for a year.
@@ -39,15 +39,62 @@ export interface PackageRelease {
 	version: string;
 }
 
-export interface RegistryPackage {
+/**
+ * A release whose `.spk` the registry builds and serves at `/<id>/<build>/<filename>`.
+ */
+export interface BuiltRelease {
+	/**
+	 * Names the exact bytes of the `.spk`, because the registry caches its digest for a
+	 * year under its link.
+	 */
+	build: string;
+	filename: string;
+	open: () => Promise<Result<BuiltSpk, AnyTaggedError>>;
+	version: string;
+}
+
+export interface BuiltSpk {
+	body: ReadableStream<Uint8Array>;
+	size: number;
+}
+
+interface PackageBase {
+	icon: PackageIcon;
+	id: string;
+	info: PackageInfo;
+}
+
+/**
+ * A package whose publisher serves its `.spk`. DSM downloads it from there.
+ */
+export interface UpstreamPackage extends PackageBase {
 	/**
 	 * Finds the build that fits a device. `Ok(null)` means the upstream has no build for
 	 * it. An `Err` fails the whole catalog.
 	 */
 	findRelease: (
 		device: Device,
-	) => Promise<Result<PackageRelease | null, AnyTaggedError>>;
-	icon: PackageIcon;
-	id: string;
-	info: PackageInfo;
+	) => Promise<Result<UpstreamRelease | null, AnyTaggedError>>;
+	source: 'upstream';
 }
+
+/**
+ * A package whose publisher has no `.spk`. The registry builds one and serves it.
+ */
+export interface BuiltPackage extends PackageBase {
+	/**
+	 * Finds the build that fits a device. `Ok(null)` means no build fits it. An `Err`
+	 * fails the whole catalog.
+	 */
+	findRelease: (device: Device) => Promise<Result<BuiltRelease | null, AnyTaggedError>>;
+	/**
+	 * Builds the `.spk` that a release names. `Ok(null)` means the release is not the
+	 * current one, and its link no longer works.
+	 */
+	openSpk: (
+		release: Pick<BuiltRelease, 'build' | 'filename'>,
+	) => Promise<Result<BuiltSpk | null, AnyTaggedError>>;
+	source: 'registry';
+}
+
+export type RegistryPackage = BuiltPackage | UpstreamPackage;
