@@ -1,5 +1,6 @@
 import { requireWorkspaceTasks } from '#/oxlint/rules/vite-plus/require-workspace-tasks.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('vite-plus/require-workspace-tasks', requireWorkspaceTasks, {
 	invalid: [

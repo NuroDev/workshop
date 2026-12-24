@@ -1,7 +1,7 @@
 import { describe, it } from 'vite-plus/test';
 
 import { listMismatchedCatalogEntries } from '#/testing/catalogs.ts';
-import { dedent } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
 import { createMemoryRepository } from '#/tests/testing/memory-repository.ts';
 
 const VITE_PLUS = {

@@ -1,7 +1,8 @@
 import type { Options } from 'vite-plus/lint/plugins';
 
 import { requireFileSuffix } from '#/oxlint/rules/require-file-suffix.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const CODE = dedent /* javascript */ `
 	export const a = 1;

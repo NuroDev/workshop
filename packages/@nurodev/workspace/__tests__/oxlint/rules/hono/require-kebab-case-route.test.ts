@@ -1,5 +1,6 @@
 import { requireKebabCaseRoute } from '#/oxlint/rules/hono/require-kebab-case-route.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('hono/require-kebab-case-route', requireKebabCaseRoute, {
 	invalid: [

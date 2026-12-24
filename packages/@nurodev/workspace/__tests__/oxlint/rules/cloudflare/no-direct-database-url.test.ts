@@ -1,5 +1,6 @@
 import { noDirectDatabaseUrl } from '#/oxlint/rules/cloudflare/no-direct-database-url.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/no-direct-database-url', noDirectDatabaseUrl, {
 	invalid: [

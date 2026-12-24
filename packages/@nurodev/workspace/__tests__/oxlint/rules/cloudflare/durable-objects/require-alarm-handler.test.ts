@@ -1,5 +1,6 @@
 import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/require-alarm-handler.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/durable-objects/require-alarm-handler', requireAlarmHandler, {
 	invalid: [

@@ -1,5 +1,6 @@
 import { preferMultilineObjects } from '#/oxlint/rules/prefer-multiline-objects.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const COMPACT_ARGUMENT = `const calls = mockTailscale({ spks: SPKS });`;
 

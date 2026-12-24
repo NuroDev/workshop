@@ -1,5 +1,6 @@
 import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/workflows/no-long-step-timeout', noLongStepTimeout, {
 	invalid: [

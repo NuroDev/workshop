@@ -1,5 +1,6 @@
 import { preferDotNotationQueries } from '#/oxlint/rules/drizzle/prefer-dot-notation-queries.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('drizzle/prefer-dot-notation-queries', preferDotNotationQueries, {
 	invalid: [

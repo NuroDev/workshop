@@ -1,5 +1,6 @@
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('oxlint/require-group-prefix', requireGroupPrefix, {
 	invalid: [

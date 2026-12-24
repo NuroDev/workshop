@@ -1,7 +1,7 @@
 import { describe, it } from 'vite-plus/test';
 
+import { dedent } from '#/testing/dedent.ts';
 import { listClientZodImports, listUnshipped } from '#/testing/manifests.ts';
-import { dedent } from '#/tests/oxlint/rule-tester.ts';
 import { createMemoryRepository } from '#/tests/testing/memory-repository.ts';
 
 describe('listUnshipped', () => {

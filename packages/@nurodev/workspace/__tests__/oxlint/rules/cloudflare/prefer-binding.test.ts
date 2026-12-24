@@ -1,5 +1,6 @@
 import { preferBinding } from '#/oxlint/rules/cloudflare/prefer-binding.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/prefer-binding', preferBinding, {
 	invalid: [

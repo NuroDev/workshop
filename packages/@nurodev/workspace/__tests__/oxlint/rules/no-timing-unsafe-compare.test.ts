@@ -1,5 +1,6 @@
 import { noTimingUnsafeCompare } from '#/oxlint/rules/no-timing-unsafe-compare.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('no-timing-unsafe-compare', noTimingUnsafeCompare, {
 	invalid: [

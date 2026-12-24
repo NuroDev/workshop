@@ -1,5 +1,6 @@
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('require-constant-case', requireConstantCase, {
 	invalid: [

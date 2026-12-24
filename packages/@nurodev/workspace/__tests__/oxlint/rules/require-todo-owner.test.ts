@@ -1,5 +1,6 @@
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('require-todo-owner', requireTodoOwner, {
 	invalid: [

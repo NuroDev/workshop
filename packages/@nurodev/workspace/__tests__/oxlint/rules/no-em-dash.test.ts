@@ -1,5 +1,6 @@
 import { noEmDash } from '#/oxlint/rules/no-em-dash.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const EM_DASH = '\u2014';
 

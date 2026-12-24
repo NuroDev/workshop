@@ -1,5 +1,6 @@
 import { preferRpc } from '#/oxlint/rules/cloudflare/durable-objects/prefer-rpc.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/durable-objects/prefer-rpc', preferRpc, {
 	invalid: [

@@ -1,5 +1,6 @@
 import { requireSnakeCaseTable } from '#/oxlint/rules/drizzle/require-snake-case-table.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('drizzle/require-snake-case-table', requireSnakeCaseTable, {
 	invalid: [

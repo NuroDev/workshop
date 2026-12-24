@@ -1,5 +1,6 @@
 import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('hono/prefer-chained-routes', preferChainedRoutes, {
 	invalid: [

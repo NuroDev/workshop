@@ -1,5 +1,6 @@
 import { noWebsocketClassState } from '#/oxlint/rules/cloudflare/durable-objects/no-websocket-class-state.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const UPGRADE = /* typescript */ `fetch(): Response { this.ctx.acceptWebSocket(server); return new Response(null, { status: 101 }); }`;
 
