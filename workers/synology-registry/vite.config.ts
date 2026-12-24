@@ -27,6 +27,9 @@ export default defineConfig(({ mode }) => ({
 			}),
 			'task:dev': vp.task.dev(),
 			'task:preview': vp.task.preview(),
+			'task:set-watch-paths': vp.task.setWatchPaths({
+				configUrl: import.meta.url,
+			}),
 			'task:test': vp.task.test(),
 			'task:test:coverage': vp.task.test({
 				coverage: true,

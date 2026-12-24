@@ -31,8 +31,9 @@ export async function defineRepositoryTests({
 
 /**
  * Registers the tests that hold the Workers of a repository to its shape: each one has a
- * `cloudflare.config.ts` and an `.env.example` that lists exactly its secrets, and no
- * folder holds a Wrangler config. Call it from a test file and await it.
+ * `cloudflare.config.ts` that names it after its folder and an `.env.example` that lists
+ * exactly its secrets, and no folder holds a Wrangler config. Call it from a test file
+ * and await it.
  *
  * @param options.root The repository root, ending in `/`
  * @param options.workers A glob, relative to the root, of the Worker folders

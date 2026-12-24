@@ -88,6 +88,22 @@ export function lint(options: TaskOptions = {}): Task {
 }
 
 /**
+ * Runs `task:set-watch-paths` in every Worker, even when one fails.
+ *
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function setWatchPaths(options: TaskOptions = {}): Task {
+	return withDependsOn(
+		{
+			cache: false,
+			command: 'vp run -r --no-bail task:set-watch-paths',
+		},
+		options,
+	);
+}
+
+/**
  * Builds every Worker, then runs every test project with `vp test`, once unless `watch`
  * is set.
  *

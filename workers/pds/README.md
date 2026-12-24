@@ -204,10 +204,7 @@ dig TXT _atproto.alice.example.com
 
 ## Cloudflare build watch paths
 
-These are dashboard settings, so nothing in the repo checks them. Update them when the Worker's workspace dependencies change.
-
-- Include (repository-relative): `workers/pds/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `vite.config.ts`, `tsconfig.json`
-- Exclude: none
+`pnpm set-watch-paths` sets these from the Worker's workspace dependencies. At the repository root, it sets them for every Worker. Do not edit them in the dashboard, because the next run replaces them.
 
 ## Troubleshooting
 

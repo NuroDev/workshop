@@ -31,6 +31,7 @@ These depend on the author.
 - A lint rule requires a type to derive from its schema, but only when both are in one file.
 - A test asserts what a caller can observe, such as a response or a returned `Result`, not how the code produced it.
 - A new Worker needs `build:<name>`, `deploy:<name>`, and `preview:<name>` scripts in the root `package.json`, an entry in the `worker` matrix of [`ci.yml`](../.github/workflows/ci.yml), and a README that covers its setup, secrets, and operations.
+- After you connect a Worker to Workers Builds, or change the workspace dependencies of one, run `pnpm set-watch-paths` in its folder, from `main`. It sets which paths start a build, and Cloudflare keeps them outside the repository.
 - A newly published package needs a trusted publisher on npm before its first release.
 
 ## Rules for the rules

@@ -15,6 +15,7 @@
 		"dev": "vp run task:dev",
 		"pds": "pds",
 		"preview": "vp run task:preview",
+		"set-watch-paths": "vp run task:set-watch-paths",
 		"test": "vp run task:test",
 		"test:coverage": "vp run task:test:coverage",
 		"typecheck": "vp run task:typecheck"
