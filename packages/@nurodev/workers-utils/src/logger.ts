@@ -1,5 +1,5 @@
 import { configureSync, getConsoleSink, getLogger } from '@logtape/logtape';
-import type { LogLevel, Logger, Sink } from '@logtape/logtape';
+import type { Config, LogLevel, Logger, Sink } from '@logtape/logtape';
 import { Result } from 'better-result';
 
 /**
@@ -27,6 +27,14 @@ export interface CreateLoggerOptions<T extends LoggerTree> {
 	 * The root category, usually the Worker's name.
 	 */
 	category: string;
+
+	/**
+	 * Carries context set with LogTape's `withContext`, such as a request ID, into every
+	 * record logged inside it. Pass `new AsyncLocalStorage()` from `node:async_hooks`,
+	 * which needs a compatibility date of `2026-08-04` or later, or the `nodejs_als`
+	 * flag.
+	 */
+	contextLocalStorage?: Config<string, string>['contextLocalStorage'];
 
 	/**
 	 * The child loggers, nested to any depth. Use `{}` for a child without children.
@@ -165,6 +173,7 @@ export function createLogger<const T extends LoggerTree>(
 	options: CreateLoggerOptions<T>,
 ): StructuredLogger<T> {
 	configureSync({
+		contextLocalStorage: options.contextLocalStorage,
 		loggers: [
 			{
 				category: options.category,

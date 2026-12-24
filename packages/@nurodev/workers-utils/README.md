@@ -98,6 +98,8 @@ logger.catalog.digest.warn('Cache failed for {device}', { device: 'ds920' });
 
 Every node is a LogTape `Logger`, so `with` and `getChild` still work. A child named after a `Logger` member, such as `info`, is a type error. A second call throws LogTape's `ConfigError`. An `Error` property is logged with its `name`, `message`, `stack`, and `cause`. For a custom LogTape configuration, pass `getWorkersLogsSink()` to `configureSync` as a sink instead.
 
+To add a request ID or other context to every record logged during a request, pass `contextLocalStorage: new AsyncLocalStorage()` and wrap the request in LogTape's `withContext`, or use `@logtape/hono`. `AsyncLocalStorage` needs a compatibility date of `2026-08-04` or later, or the `nodejs_als` flag on older dates.
+
 The sink is synchronous, so nothing needs flushing before the request ends.
 
 ### `QueueController`
