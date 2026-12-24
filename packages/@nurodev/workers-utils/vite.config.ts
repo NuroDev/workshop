@@ -10,6 +10,7 @@ export default defineConfig({
 		},
 		entry: {
 			fetch: 'src/fetch.ts',
+			id: 'src/id.ts',
 			index: 'src/index.ts',
 			json: 'src/json.ts',
 			logger: 'src/logger.ts',

@@ -19,6 +19,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./fetch": "./src/fetch.ts",
+		"./id": "./src/id.ts",
 		"./json": "./src/json.ts",
 		"./logger": "./src/logger.ts",
 		"./queues": "./src/queues.ts",
@@ -29,6 +30,7 @@
 		"exports": {
 			".": "./dist/index.mjs",
 			"./fetch": "./dist/fetch.mjs",
+			"./id": "./dist/id.mjs",
 			"./json": "./dist/json.mjs",
 			"./logger": "./dist/logger.mjs",
 			"./queues": "./dist/queues.mjs",
@@ -44,6 +46,9 @@
 		"test:coverage": "vp run task:test:coverage",
 		"test:watch": "vp run task:test:watch",
 		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"nanoid": "catalog:utils"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "catalog:cloudflare",

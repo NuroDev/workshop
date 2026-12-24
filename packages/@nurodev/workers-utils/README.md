@@ -10,7 +10,7 @@ pnpm add @nurodev/workers-utils better-result
 
 `better-result` is a peer dependency. To use `logger`, also install `@logtape/logtape`. To work on the package inside this repository, run `pnpm install` at the repository root.
 
-Import from a subpath: `fetch`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
+Import from a subpath: `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
 
 ## `safeFetch`
 
@@ -29,6 +29,24 @@ result.value.name; // string
 ```
 
 `acceptStatus` decides which statuses succeed, `as` picks how the body is read, `schema` validates it with any [Standard Schema](https://standardschema.dev), and `timeout` aborts the request. The error union lists only the errors the options can produce.
+
+## `createIdFactory`
+
+`createIdFactory` builds a prefixed ID generator and verifier for each kind, on [nanoid](https://github.com/ai/nanoid)'s `customAlphabet`.
+
+```ts
+import { createIdFactory } from '@nurodev/workers-utils/id';
+
+const ids = createIdFactory({
+	project: { prefix: 'prj' },
+	user: { len: 16, prefix: 'usr' },
+});
+
+ids.project.generate(); // 'prj_fKusuLcXQZij5x7URG98aP2z', typed `prj_${string}`
+ids.user.verify(projectId); // false, and narrows to `usr_${string}` when true
+```
+
+`len` defaults to 24. The alphabet leaves out `0`, `O`, `I`, and `l`.
 
 ## `safeJsonParse`
 
