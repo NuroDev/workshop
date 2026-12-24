@@ -7,14 +7,17 @@ import {
 	isMaybeDurableObject,
 } from '#/oxlint/utils/durable-object.ts';
 
-function isFetchMethod(node: ESTree.MethodDefinition): boolean {
-	return (
-		node.kind === 'method' &&
-		!node.static &&
-		!node.computed &&
-		node.key.type === 'Identifier' &&
-		node.key.name === 'fetch'
-	);
+const WEBSOCKET_HANDLERS = new Set([
+	'webSocketClose',
+	'webSocketError',
+	'webSocketMessage',
+]);
+
+function getMethodName(node: ESTree.MethodDefinition): string | null {
+	if (node.kind !== 'method' || node.static || node.computed) return null;
+	if (node.key.type !== 'Identifier') return null;
+
+	return node.key.name;
 }
 
 export const preferRpc = defineRule({
@@ -26,10 +29,14 @@ export const preferRpc = defineRule({
 			if (!isMaybeDurableObject(node)) return;
 
 			for (const member of node.body.body) {
-				if (member.type !== 'MethodDefinition' || !isFetchMethod(member))
-					continue;
+				if (member.type !== 'MethodDefinition') continue;
 
-				fetchMethods.push(member);
+				const name = getMethodName(member);
+				if (name === 'fetch') fetchMethods.push(member);
+				// The runtime calls a handler only for a socket that `acceptWebSocket()` took, so the class accepts one somewhere this rule cannot see.
+				if (name !== null && WEBSOCKET_HANDLERS.has(name)) {
+					upgradingClasses.add(node);
+				}
 			}
 		}
 
@@ -55,7 +62,7 @@ export const preferRpc = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Disallow a \`fetch()\` method on a Durable Object that never calls \`acceptWebSocket()\`, so callers use typed RPC methods.`,
+			description: `Disallow a \`fetch()\` method on a Durable Object that neither calls \`acceptWebSocket()\` nor defines a WebSocket handler, such as \`webSocketMessage()\`, so callers use typed RPC methods.`,
 		},
 		messages: {
 			preferRpc: `Callers of this \`fetch()\` build a \`Request\` and parse a \`Response\`, with no types across the boundary. Expose each operation as a public method, and call it on the stub, such as \`await stub.sendMessage(text)\`. Keep \`fetch()\` only to accept a WebSocket with \`this.ctx.acceptWebSocket()\`.`,
