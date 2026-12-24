@@ -68,6 +68,22 @@ type BatchMethods<H extends Record<string, unknown>> = {
 };
 
 /**
+ * Where {@link QueueController} reports the messages it retries. `console` and a LogTape
+ * `Logger`, such as one from `createLogger` in `@nurodev/workers-utils/logger`, both
+ * fit.
+ */
+export interface QueueLogger {
+	error: (message: string, properties: { error?: unknown; type: string }) => void;
+}
+
+export interface QueueControllerOptions {
+	/**
+	 * Reports the messages that are retried. Defaults to `console`.
+	 */
+	logger?: QueueLogger;
+}
+
+/**
  * Controller for producing and consuming typed Cloudflare Queue messages.
  *
  * Handlers are registered against a message `type` string, optionally with a [Standard
@@ -117,10 +133,15 @@ export class QueueController<
 > {
 	private readonly _binding: KeysOfType<E, Queue>;
 	private readonly _handlers = new Map<string, AnyQueueHandler<E>>();
+	private readonly _logger: QueueLogger;
 	private readonly _schemas = new Map<string, StandardSchemaV1>();
 
-	constructor(binding: NoInfer<KeysOfType<E, Queue>>) {
+	constructor(
+		binding: NoInfer<KeysOfType<E, Queue>>,
+		options: QueueControllerOptions = {},
+	) {
 		this._binding = binding;
+		this._logger = options.logger ?? console;
 	}
 
 	handler<T extends string>(
@@ -201,8 +222,9 @@ export class QueueController<
 
 				const handler = this._handlers.get(type);
 				if (!handler) {
-					// oxlint-disable-next-line no-console -- An unhandled message type is a deployment fault the operator has to see.
-					console.error(`No handler found for message type: ${type}`);
+					this._logger.error('No handler found for message type', {
+						type,
+					});
 					message.retry({
 						delaySeconds: 30,
 					});
@@ -216,8 +238,10 @@ export class QueueController<
 					message,
 				});
 				if (result.isErr()) {
-					// oxlint-disable-next-line no-console -- The error is swallowed to retry the message, so the log is its only trace.
-					console.error(`Error processing message type ${type}:`, result.error);
+					this._logger.error('Failed to process message', {
+						error: result.error,
+						type,
+					});
 					message.retry({
 						delaySeconds: 30,
 					});
