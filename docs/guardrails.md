@@ -6,15 +6,15 @@ This repository enforces a convention with a check, not with a paragraph. A chec
 
 ## Where each check lives
 
-| Kind of convention                                      | Mechanism                            | Source of truth                                                                     |
-| ------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
-| Layout of code: quotes, tabs, import order              | Formatter                            | [`oxfmt.ts`](../packages/@nurodev/workspace/src/vite-plus/oxfmt.ts)                 |
-| Shape of code inside one file                           | Lint rule, built-in or from a preset | [`oxlint.ts`](../packages/@nurodev/workspace/src/vite-plus/oxlint.ts)               |
-| Types                                                   | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json)           |
-| Subject of a commit message or a pull request title     | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                           |
-| Shape of the repository: files that must exist or agree | Repository test                      | [`repository.test.ts`](../packages/@nurodev/workspace/__tests__/repository.test.ts) |
-| Test coverage of all workspaces combined                | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts)           |
-| Security of GitHub Actions workflows                    | zizmor CI job                        | [`zizmor.yml`](../.github/zizmor.yml)                                               |
+| Kind of convention                                      | Mechanism                            | Source of truth                                                           |
+| ------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
+| Layout of code: quotes, tabs, import order              | Formatter                            | [`oxfmt.ts`](../packages/@nurodev/workspace/src/vite-plus/oxfmt.ts)       |
+| Shape of code inside one file                           | Lint rule, built-in or from a preset | [`oxlint.ts`](../packages/@nurodev/workspace/src/vite-plus/oxlint.ts)     |
+| Types                                                   | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
+| Subject of a commit message or a pull request title     | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
+| Shape of the repository: files that must exist or agree | Repository test                      | [`testing/`](../packages/@nurodev/workspace/src/testing)                  |
+| Test coverage of all workspaces combined                | Vitest threshold                     | [`coverage.ts`](../packages/@nurodev/workspace/src/vite-plus/coverage.ts) |
+| Security of GitHub Actions workflows                    | zizmor CI job                        | [`zizmor.yml`](../.github/zizmor.yml)                                     |
 
 Each file in the right column is the complete list for its row. This page does not repeat the lists, because a copy goes stale.
 
@@ -27,7 +27,7 @@ When you correct the same mistake a second time, encode the correction. Pick the
 1. A type that makes the mistake fail to compile.
 2. A built-in lint rule.
 3. A custom lint rule in the `nurodev` plugin, when no built-in rule fits.
-4. A case in the repository test, when the convention spans files or lives in JSON, which a lint rule cannot see.
+4. A case in the repository test, when the convention spans files or lives in JSON, which a lint rule cannot see. The cases live in [`testing/`](../packages/@nurodev/workspace/src/testing), so every repository that calls them gets the new case.
 
 [development.md](./development.md#add-a-lint-rule) has the steps for a lint rule. Land the guardrail together with the fixes for what it finds, so the check starts green.
 
