@@ -407,25 +407,24 @@ describe('task types', () => {
 		expectTypeOf<['task:build']>().toExtend<DependsOn>();
 	});
 
-	// oxlint-disable-next-line vitest/expect-expect -- The `@ts-expect-error` directives are the assertions. The typecheck fails when one goes unused.
 	it('reject unknown or mistyped options', () => {
-		task.test({
+		expectTypeOf(task.test).toBeCallableWith({
 			// @ts-expect-error -- `coverag` is a typo of `coverage`.
 			coverag: true,
 		});
-		task.build({
+		expectTypeOf(task.build).toBeCallableWith({
 			// @ts-expect-error -- Only `deploy` uploads a preview.
 			preview: true,
 		});
-		task.deploy({
+		expectTypeOf(task.deploy).toBeCallableWith({
 			// @ts-expect-error -- `deploy` has no watch mode.
 			watch: true,
 		});
-		task.typecheck({
+		expectTypeOf(task.typecheck).toBeCallableWith({
 			// @ts-expect-error -- `projects` is a list of tsconfig paths.
 			projects: 'tsconfig.json',
 		});
-		task.workspace.test({
+		expectTypeOf(task.workspace.test).toBeCallableWith({
 			// @ts-expect-error -- `coverag` is a typo of `coverage`.
 			coverag: true,
 		});

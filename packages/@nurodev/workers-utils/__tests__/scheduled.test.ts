@@ -174,13 +174,18 @@ describe('scheduled types', () => {
 		>();
 	});
 
-	// oxlint-disable-next-line vitest/expect-expect -- The `@ts-expect-error` is the assertion. The typecheck fails when it goes unused.
 	it('reject a task that needs a binding the env lacks', () => {
 		const handler = createTask<TaskEnv>(vi.fn());
 
-		new ScheduleController<TaskEnv>().task('0 * * * *', handler);
-		// @ts-expect-error -- `Cloudflare.Env` has no `MY_KV` binding.
-		new ScheduleController().task('0 * * * *', handler);
+		expectTypeOf<ScheduleController<TaskEnv>['task']>().toBeCallableWith(
+			'0 * * * *',
+			handler,
+		);
+		expectTypeOf<ScheduleController['task']>().toBeCallableWith(
+			'0 * * * *',
+			// @ts-expect-error -- `Cloudflare.Env` has no `MY_KV` binding.
+			handler,
+		);
 	});
 
 	it('export a scheduled handler for the env', () => {
