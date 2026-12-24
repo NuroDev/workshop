@@ -58,7 +58,6 @@ catalogs:
         '@tailwindcss/vite': ^4.3.5
         '@types/node': ^26.6.12
         msw: ^3.0.11
-        nanoid: ^6.02
         tailwindcss: ^4.3.5
         # Must match the version Vite+ pins, so lint and typecheck run the same compiler
         tsrs: 7.1.0-rc.5
@@ -75,6 +74,7 @@ catalogs:
         discord-api-types: 0.38.64
         gunshi: ^0.37.3
         hono: ^5.0.2
+        nanoid: ^6.0.2
         sharp: ^0.35.6
         zod: ^4.6.7
 
