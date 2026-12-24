@@ -1,3 +1,4 @@
+import { resetSync } from '@logtape/logtape';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
 	createExecutionContext,
@@ -8,8 +9,9 @@ import { env } from 'cloudflare:workers';
 import { assert, beforeEach, describe, expectTypeOf, it, vi } from 'vite-plus/test';
 import { z } from 'zod';
 
+import { createLogger } from '#/logger.ts';
 import { QueueController } from '#/queues.ts';
-import type { QueueBody } from '#/queues.ts';
+import type { QueueBody, QueueLogger } from '#/queues.ts';
 import { CountSchema } from '#/tests/helpers.ts';
 
 interface QueueEnv {
@@ -114,8 +116,10 @@ describe('QueueController#queue', () => {
 			},
 		]);
 		expect(errorSpy).toHaveBeenCalledTimes(1);
-		expect(errorSpy.mock.calls[0]?.[1]).toMatchObject({
-			_tag: 'PayloadValidationError',
+		expect(errorSpy).toHaveBeenCalledWith('Failed to process message', {
+			error: expect.objectContaining({
+				_tag: 'PayloadValidationError',
+			}),
 			type: 'sendEmail',
 		});
 	});
@@ -140,9 +144,12 @@ describe('QueueController#queue', () => {
 				msgId: 'msg-1',
 			},
 		]);
-		expect(errorSpy.mock.calls[0]?.[1]).toMatchObject({
-			_tag: 'UnhandledException',
-			cause: new Error('boom'),
+		expect(errorSpy).toHaveBeenCalledWith('Failed to process message', {
+			error: expect.objectContaining({
+				_tag: 'UnhandledException',
+				cause: new Error('boom'),
+			}),
+			type: 'pruneCache',
 		});
 	});
 
@@ -183,7 +190,71 @@ describe('QueueController#queue', () => {
 				msgId: 'msg-1',
 			},
 		]);
-		expect(errorSpy.mock.calls[0]?.[0]).toContain('nope');
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+			'No handler found for message type',
+			{
+				type: 'nope',
+			},
+		);
+	});
+
+	it('reports retried messages to the `logger` option instead of `console`', async ({
+		expect,
+	}) => {
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const logger = {
+			error: vi.fn<QueueLogger['error']>(),
+		};
+
+		const app = new QueueController('MY_QUEUE', {
+			logger,
+		});
+		await app.queue(
+			createBatch({
+				type: 'nope',
+			}),
+			env,
+			createExecutionContext(),
+		);
+
+		expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+			'No handler found for message type',
+			{
+				type: 'nope',
+			},
+		);
+		expect(errorSpy).not.toHaveBeenCalled();
+	});
+
+	it('logs through a logger from `createLogger`', async ({
+		expect,
+		onTestFinished,
+	}) => {
+		onTestFinished(resetSync);
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const logger = createLogger({
+			category: 'app',
+			loggers: {
+				queue: {},
+			},
+		});
+
+		const app = new QueueController('MY_QUEUE', {
+			logger: logger.queue,
+		});
+		await app.queue(
+			createBatch({
+				type: 'nope',
+			}),
+			env,
+			createExecutionContext(),
+		);
+
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith({
+			category: 'app.queue',
+			message: 'No handler found for message type',
+			type: 'nope',
+		});
 	});
 
 	it('handles every message in the batch, acking & retrying independently', async ({
