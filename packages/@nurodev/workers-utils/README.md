@@ -81,7 +81,7 @@ The schema must validate synchronously. A schema that returns a `Promise` gives 
 
 ### `createLogger`
 
-`createLogger` configures [LogTape](https://logtape.org) to write to Workers Logs and returns a typed tree of loggers. Each record is logged as one object, so Workers Logs indexes its properties as fields. Call it once, at module scope.
+`createLogger` configures [LogTape](https://logtape.org) to write to Workers Logs and returns a typed tree of loggers. Each record is logged as one object, so Workers Logs indexes its properties as fields. Call it at module scope.
 
 ```ts
 import { createLogger } from '@nurodev/workers-utils/logger';
@@ -96,7 +96,7 @@ logger.catalog.digest.warn('Cache failed for {device}', { device: 'ds920' });
 // { category: 'my-worker.catalog.digest', device: 'ds920', message: 'Cache failed for ds920' }
 ```
 
-Every node is a LogTape `Logger`, so `with` and `getChild` still work. A child named after a `Logger` member, such as `info`, is a type error. A second call throws LogTape's `ConfigError`. An `Error` property is logged with its `name`, `message`, `stack`, and `cause`. For a custom LogTape configuration, pass `getWorkersLogsSink()` to `configureSync` as a sink instead.
+Every node is a LogTape `Logger`, so `with` and `getChild` still work. A child named after a `Logger` member, such as `info`, is a type error. A later call replaces the configuration, so a dev server's hot reload keeps working. An `Error` property is logged with its `name`, `message`, `stack`, and `cause`. For a custom LogTape configuration, pass `getWorkersLogsSink()` to `configureSync` as a sink instead.
 
 To add a request ID or other context to every record logged during a request, pass `contextLocalStorage: new AsyncLocalStorage()` and wrap the request in LogTape's `withContext`, or use `@logtape/hono`. `AsyncLocalStorage` needs a compatibility date of `2026-08-04` or later, or the `nodejs_als` flag on older dates.
 
