@@ -12,6 +12,7 @@ export default defineConfig({
 			fetch: 'src/fetch.ts',
 			index: 'src/index.ts',
 			json: 'src/json.ts',
+			logger: 'src/logger.ts',
 			queues: 'src/queues.ts',
 			scheduled: 'src/scheduled.ts',
 		},

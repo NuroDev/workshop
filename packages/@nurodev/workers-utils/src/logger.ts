@@ -1,0 +1,164 @@
+import { configureSync, getConsoleSink, getLogger } from '@logtape/logtape';
+import type { LogLevel, LogRecord, Logger, Sink } from '@logtape/logtape';
+
+/**
+ * The names of a logger's children, each mapping to the names of its own children.
+ */
+export interface LoggerTree {
+	readonly [name: string]: LoggerTree;
+}
+
+/**
+ * A LogTape {@link Logger} with one property per child in its {@link LoggerTree}.
+ */
+export type StructuredLogger<T extends LoggerTree> = Logger & {
+	readonly [K in keyof T]: StructuredLogger<T[K]>;
+};
+
+type NonShadowingLoggerTree<T> = {
+	readonly [K in keyof T]: K extends keyof Logger
+		? never
+		: NonShadowingLoggerTree<T[K]>;
+};
+
+export interface CreateLoggerOptions<T extends LoggerTree> {
+	/**
+	 * The root category, usually the Worker's name.
+	 */
+	category: string;
+
+	/**
+	 * The child loggers, nested to any depth. Use `{}` for a child without children.
+	 */
+	loggers: T & NonShadowingLoggerTree<T>;
+
+	/**
+	 * The lowest level logged. Defaults to LogTape's default, `trace`.
+	 */
+	lowestLevel?: LogLevel;
+}
+
+function renderMessage(record: LogRecord): string {
+	return record.message
+		.map((part) => (typeof part === 'string' ? part : JSON.stringify(part)))
+		.join('');
+}
+
+/**
+ * Creates a LogTape sink that writes each record to the console as one object, so Workers
+ * Logs indexes the record's properties as fields.
+ *
+ * The object holds the record's properties, its `category` joined with `.`, and its
+ * rendered `message`. The log level picks the console method.
+ *
+ * ```ts
+ * import { configureSync, getLogger } from '@logtape/logtape';
+ * import { getWorkersLogsSink } from '@nurodev/workers-utils/logger';
+ *
+ * configureSync({
+ * 	loggers: [{ category: 'my-worker', lowestLevel: 'info', sinks: ['workers'] }],
+ * 	sinks: { workers: getWorkersLogsSink() },
+ * });
+ *
+ * const logger = getLogger(['my-worker', 'router']);
+ * logger.info('Built catalog for {device}', { device: 'ds920' });
+ * // console.info({ category: 'my-worker.router', device: 'ds920', message: 'Built catalog for ds920' })
+ * ```
+ *
+ * @returns A synchronous sink, so nothing needs flushing before the request ends.
+ */
+export function getWorkersLogsSink(): Sink {
+	return getConsoleSink({
+		formatter: (record) => [
+			{
+				...record.properties,
+				category: record.category.join('.'),
+				message: renderMessage(record),
+			},
+		],
+	});
+}
+
+function isLoggerKey(logger: Logger, key: string | symbol): key is keyof Logger {
+	return key in logger;
+}
+
+// An overload instead of `as StructuredLogger<T>`, which hangs the type-aware linter.
+function toStructuredLogger<T extends LoggerTree>(
+	logger: Logger,
+	tree: T,
+): StructuredLogger<T>;
+
+function toStructuredLogger(logger: Logger, tree: LoggerTree): Logger {
+	const children = new Map(
+		Object.entries(tree).map(([name, subtree]) => [
+			name,
+			toStructuredLogger(logger.getChild(name), subtree),
+		]),
+	);
+
+	// LogTape's logger keeps `#private` fields, so methods must run against the real
+	// instance, not the Proxy.
+	return new Proxy(logger, {
+		get: (target, key) => {
+			const child = typeof key === 'string' ? children.get(key) : undefined;
+			if (child) return child;
+
+			const value = isLoggerKey(target, key) ? target[key] : undefined;
+			return typeof value === 'function' ? value.bind(target) : value;
+		},
+	});
+}
+
+/**
+ * Configures LogTape to write to Workers Logs and returns a typed tree of loggers.
+ *
+ * Each child is a LogTape {@link Logger} for its category, so `logger.catalog.digest`
+ * logs under `my-worker.catalog.digest`. LogTape's internal diagnostics are logged at
+ * `warning` and above to the same sink.
+ *
+ * Call it once, at module scope. LogTape's configuration is global, so a second call
+ * throws a `ConfigError`.
+ *
+ * ```ts
+ * import { createLogger } from '@nurodev/workers-utils/logger';
+ *
+ * export const logger = createLogger({
+ * 	category: 'my-worker',
+ * 	loggers: { catalog: { digest: {} }, router: {} },
+ * 	lowestLevel: 'info',
+ * });
+ *
+ * logger.catalog.digest.warn('Digest cache failed for {device}', {
+ * 	device: 'ds920',
+ * });
+ * // console.warn({ category: 'my-worker.catalog.digest', device: 'ds920', message: 'Digest cache failed for ds920' })
+ * ```
+ *
+ * @param options - The root category, the child loggers, and the lowest level logged
+ * @returns The root logger, with each child as a property
+ */
+export function createLogger<const T extends LoggerTree>(
+	options: CreateLoggerOptions<T>,
+): StructuredLogger<T> {
+	configureSync({
+		loggers: [
+			{
+				category: options.category,
+				lowestLevel: options.lowestLevel,
+				sinks: ['workers'],
+			},
+			{
+				category: ['logtape', 'meta'],
+				lowestLevel: 'warning',
+				sinks: ['workers'],
+			},
+		],
+		sinks: {
+			workers: getWorkersLogsSink(),
+		},
+	});
+
+	// An explicit `T`: inferring `T & NonShadowingLoggerTree<T>` here hangs the type-aware linter.
+	return toStructuredLogger<T>(getLogger(options.category), options.loggers);
+}
