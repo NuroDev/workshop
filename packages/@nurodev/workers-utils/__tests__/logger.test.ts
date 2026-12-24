@@ -1,4 +1,12 @@
-import { ConfigError, configureSync, getLogger, resetSync } from '@logtape/logtape';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+import {
+	ConfigError,
+	configureSync,
+	getLogger,
+	resetSync,
+	withContext,
+} from '@logtape/logtape';
 import type { Logger } from '@logtape/logtape';
 import { afterEach, beforeEach, describe, expectTypeOf, it, vi } from 'vite-plus/test';
 
@@ -229,6 +237,30 @@ describe('createLogger', () => {
 
 		expect(info).toHaveBeenCalledExactlyOnceWith({
 			category: 'app.router.match',
+			message: 'Hello',
+			requestId: 'r1',
+		});
+	});
+
+	it('adds `withContext` properties when given `contextLocalStorage`', ({ expect }) => {
+		const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+		const logger = createLogger({
+			category: 'app',
+			contextLocalStorage: new AsyncLocalStorage(),
+			loggers: {
+				router: {},
+			},
+		});
+
+		withContext(
+			{
+				requestId: 'r1',
+			},
+			() => logger.router.info('Hello'),
+		);
+
+		expect(info).toHaveBeenCalledExactlyOnceWith({
+			category: 'app.router',
 			message: 'Hello',
 			requestId: 'r1',
 		});
