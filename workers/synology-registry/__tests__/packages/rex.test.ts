@@ -64,7 +64,7 @@ async function getRexEntry(
 	origin = createUncachedOrigin(),
 ): Promise<CatalogEntry | undefined> {
 	const response = await getCatalog(registry, params, origin);
-	const catalog: Catalog = await response.json();
+	const catalog = await response.json<Catalog>();
 	return catalog.packages.find((entry) => entry.package === 'rex');
 }
 

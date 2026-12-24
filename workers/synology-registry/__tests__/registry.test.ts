@@ -38,7 +38,7 @@ describe('the catalog', () => {
 		await mockUpstreams();
 
 		const response = await getCatalog(exports.default, DSM_7_X86_64);
-		const catalog: Catalog = await response.json();
+		const catalog = await response.json<Catalog>();
 		expect(catalog.packages.map((entry) => entry.package)).toEqual([
 			'rex',
 			'Tailscale',
@@ -103,9 +103,9 @@ describe('the Worker', () => {
 	it('serves the Rex `.spk` that the catalog links', async ({ expect }) => {
 		await mockUpstreams();
 
-		const catalog: Catalog = await (
+		const catalog = await (
 			await getCatalog(exports.default, DSM_7_X86_64)
-		).json();
+		).json<Catalog>();
 		const entry = catalog.packages.find(({ package: name }) => name === 'rex');
 
 		const response = await exports.default.fetch(entry?.link ?? '');

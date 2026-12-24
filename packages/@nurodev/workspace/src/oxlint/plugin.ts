@@ -57,6 +57,7 @@ import { noAwaitInExpect } from '#/oxlint/rules/test/no-await-in-expect.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
 import { requireSharedConfig } from '#/oxlint/rules/test/require-shared-config.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
+import { preferJsonTypeArgument } from '#/oxlint/rules/typescript/prefer-json-type-argument.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/vite-plus/require-workspace-tasks.ts';
 
@@ -127,6 +128,7 @@ export default definePlugin({
 		'test/prefer-named-test-cases': preferNamedTestCases,
 		'test/require-shared-config': requireSharedConfig,
 		'typescript/no-interface-prefix': noInterfacePrefix,
+		'typescript/prefer-json-type-argument': preferJsonTypeArgument,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
 		'vite-plus/require-workspace-tasks': requireWorkspaceTasks,
 	},
