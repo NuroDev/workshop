@@ -238,6 +238,9 @@ importers:
 
   workers/cf-careers-forwarder:
     dependencies:
+      '@logtape/logtape':
+        specifier: catalog:utils
+        version: 2.4.3
       '@nurodev/workers-utils':
         specifier: 'workspace:'
         version: link:../../packages/@nurodev/workers-utils

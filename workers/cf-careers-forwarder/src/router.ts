@@ -5,6 +5,7 @@ import { Hono } from 'hono';
 
 import { buildIgnoredResponse } from '#/lib/discord.ts';
 import { verifySignature } from '#/lib/signature.ts';
+import { logger } from '#/logger.ts';
 import { InteractionSchema } from '#/schemas/interaction.schema.ts';
 
 export const app = new Hono<{ Bindings: Env }>().post('/interactions', async (c) => {
@@ -26,9 +27,8 @@ export const app = new Hono<{ Bindings: Env }>().post('/interactions', async (c)
 
 	const interaction = safeJsonParse(body, InteractionSchema);
 	if (interaction.isErr()) {
-		// oxlint-disable-next-line no-console -- Discord shows the user a generic failure, so the log is the only trace.
-		console.warn('[cf-careers-forwarder] Unsupported interaction', {
-			error: interaction.error.message,
+		logger.router.warn('Unsupported interaction', {
+			error: interaction.error,
 		});
 		return c.json(
 			{
