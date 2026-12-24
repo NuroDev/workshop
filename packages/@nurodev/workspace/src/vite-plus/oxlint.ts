@@ -182,6 +182,8 @@ export const oxlint = {
 		],
 		// The length of a function is a review call, not a count.
 		'eslint/max-statements': 'off',
+		// `eslint/no-restricted-properties` reports `console` and names the logger to use instead.
+		'eslint/no-console': 'off',
 		'eslint/no-else-return': 'error',
 		'eslint/no-eval': 'error',
 		// It flags status codes, sizes and thresholds that read clearly in place.
@@ -223,6 +225,10 @@ export const oxlint = {
 		],
 		'eslint/no-restricted-properties': [
 			'error',
+			{
+				message: `Log through \`createLogger\` from \`@nurodev/workers-utils/logger\` instead.`,
+				object: 'console',
+			},
 			{
 				message: `It fails open, so an unhandled error reaches the origin and goes unseen. Catch the error and return a 500 instead.`,
 				property: 'passThroughOnException',
