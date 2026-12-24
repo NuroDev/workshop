@@ -50,12 +50,12 @@ export const GatewayIntentBits = {
 } as const;
 
 export const GatewayOpcodes = {
-	Dispatch: 0 satisfies DiscordGatewayOpcodes.Dispatch,
-	Heartbeat: 1 satisfies DiscordGatewayOpcodes.Heartbeat,
-	HeartbeatAck: 11 satisfies DiscordGatewayOpcodes.HeartbeatAck,
-	Hello: 10 satisfies DiscordGatewayOpcodes.Hello,
-	Identify: 2 satisfies DiscordGatewayOpcodes.Identify,
-	InvalidSession: 9 satisfies DiscordGatewayOpcodes.InvalidSession,
-	Reconnect: 7 satisfies DiscordGatewayOpcodes.Reconnect,
-	Resume: 6 satisfies DiscordGatewayOpcodes.Resume,
+	Dispatch: 0 as DiscordGatewayOpcodes.Dispatch,
+	Heartbeat: 1 as DiscordGatewayOpcodes.Heartbeat,
+	HeartbeatAck: 11 as DiscordGatewayOpcodes.HeartbeatAck,
+	Hello: 10 as DiscordGatewayOpcodes.Hello,
+	Identify: 2 as DiscordGatewayOpcodes.Identify,
+	InvalidSession: 9 as DiscordGatewayOpcodes.InvalidSession,
+	Reconnect: 7 as DiscordGatewayOpcodes.Reconnect,
+	Resume: 6 as DiscordGatewayOpcodes.Resume,
 } as const;
