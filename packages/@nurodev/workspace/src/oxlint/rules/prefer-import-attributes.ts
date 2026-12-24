@@ -53,14 +53,14 @@ export const preferImportAttributes = defineRule({
 					fix: (fixer) => {
 						// Insert before the closing parenthesis, not after the specifier, which
 						// can have its own parentheses or a trailing comma.
-						const [last] = sourceCode.getLastTokens(node, 2);
-						if (!last) return null;
-
-						const separator = last.value === ',' ? ' ' : ', ';
-						return fixer.insertTextAfter(
-							last,
-							`${separator}{ with: { type: 'json' } }`,
-						);
+						const [, end] = node.range;
+						const [comma] = sourceCode.getLastTokens(node, 2);
+						return comma?.value === ','
+							? fixer.insertTextAfter(comma, ` { with: { type: 'json' } }`)
+							: fixer.insertTextBeforeRange(
+									[end - 1, end],
+									`, { with: { type: 'json' } }`,
+								);
 					},
 					messageId: 'preferImportAttributes',
 					node: node.source,
