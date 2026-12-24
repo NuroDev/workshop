@@ -277,6 +277,18 @@ describe('createLogger', () => {
 		expect(info).not.toHaveBeenCalled();
 	});
 
+	it('reads symbol keys from the underlying logger', ({ expect }) => {
+		const logger = createLogger({
+			category: 'symbol',
+			loggers: {},
+		});
+		Object.defineProperty(getLogger('symbol'), Symbol.toStringTag, {
+			value: 'SymbolLogger',
+		});
+
+		expect(Object.prototype.toString.call(logger)).toBe('[object SymbolLogger]');
+	});
+
 	it('leaves loggers from `getLogger` without children', ({ expect }) => {
 		createAppLogger();
 
