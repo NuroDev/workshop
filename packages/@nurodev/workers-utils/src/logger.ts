@@ -148,8 +148,8 @@ function toStructuredLogger(logger: Logger, tree: LoggerTree): Logger {
  * logs under `my-worker.catalog.digest`. LogTape's internal diagnostics are logged at
  * `warning` and above to the same sink.
  *
- * Call it once, at module scope. LogTape's configuration is global, so a second call
- * throws a `ConfigError`.
+ * Call it at module scope. LogTape's configuration is global, so a later call replaces
+ * it, which keeps a dev server's hot reload of the calling module working.
  *
  * ```ts
  * import { createLogger } from '@nurodev/workers-utils/logger';
@@ -186,6 +186,7 @@ export function createLogger<const T extends LoggerTree>(
 				sinks: ['workers'],
 			},
 		],
+		reset: true,
 		sinks: {
 			workers: getWorkersLogsSink(),
 		},
