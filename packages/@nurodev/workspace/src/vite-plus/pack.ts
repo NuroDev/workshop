@@ -1,7 +1,6 @@
-import type { UserConfig } from 'vite-plus';
+import type { PackUserConfig } from 'vite-plus/pack';
 
-type PackConfig = Exclude<NonNullable<UserConfig['pack']>, Array<unknown>>;
-type ExportsOptions = Extract<NonNullable<PackConfig['exports']>, object>;
+type ExportsOptions = Extract<NonNullable<PackUserConfig['exports']>, object>;
 
 /**
  * Configures the package build of a workspace: a clean ESM build with declarations, which
@@ -14,9 +13,9 @@ type ExportsOptions = Extract<NonNullable<PackConfig['exports']>, object>;
 export function pack({
 	exports,
 	...options
-}: Omit<PackConfig, 'clean' | 'dts' | 'exports' | 'format'> & {
+}: Omit<PackUserConfig, 'clean' | 'dts' | 'exports' | 'format'> & {
 	exports?: Omit<ExportsOptions, 'devExports' | 'enabled' | 'packageJson'>;
-} = {}): PackConfig {
+} = {}): PackUserConfig {
 	return {
 		...options,
 		clean: true,
