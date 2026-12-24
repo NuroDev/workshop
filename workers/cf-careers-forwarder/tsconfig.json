@@ -1,7 +1,6 @@
 {
 	"extends": "@nurodev/workspace/tsconfig.json",
 	"compilerOptions": {
-		"lib": ["ESNext"],
 		"types": ["node", "vite-plus/client"]
 	},
 	"include": [".cloudflare/types", "src", "*.config.ts"]
