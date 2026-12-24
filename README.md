@@ -33,4 +33,6 @@ Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Wo
 
 ## Releasing
 
-`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` runs [bumpp](https://github.com/antfu-collective/bumpp), which prompts for the next version, then commits, tags `v<version>`, and pushes. The tag triggers `.github/workflows/release.yml`, which publishes all four to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers).
+`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` runs [bumpp](https://github.com/antfu-collective/bumpp), which prompts for the next version, then commits, tags `v<version>`, and pushes. The tag triggers `.github/workflows/release.yml`, which stages all four on npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers).
+
+A [staged](https://docs.npmjs.com/staged-publishing) version is not public until a maintainer approves it with 2FA. When the workflow finishes, run `pnpm stage approve` and select all four, or approve them as one batch on npmjs.com.
