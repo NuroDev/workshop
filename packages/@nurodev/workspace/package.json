@@ -28,6 +28,7 @@
 		"./forge/clean": "./src/forge/clean.ts",
 		"./oxlint/plugin": "./src/oxlint/plugin.ts",
 		"./package.json": "./package.json",
+		"./testing": "./src/testing/index.ts",
 		"./tsconfig.json": "./tsconfig.base.json",
 		"./vite-plus": "./src/vite-plus/index.ts"
 	},
@@ -42,6 +43,7 @@
 			"./forge/clean": "./dist/forge/clean.mjs",
 			"./oxlint/plugin": "./dist/oxlint/plugin.mjs",
 			"./package.json": "./package.json",
+			"./testing": "./dist/testing.mjs",
 			"./tsconfig.json": "./tsconfig.base.json",
 			"./vite-plus": "./dist/vite-plus.mjs"
 		},

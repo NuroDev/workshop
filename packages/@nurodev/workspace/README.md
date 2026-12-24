@@ -19,6 +19,7 @@ pnpm add -D @nurodev/workspace vite-plus
 | `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                                    |
 | `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors                 |
 | `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                                  |
+| `@nurodev/workspace/testing`       | `defineRepositoryTests` and `defineWorkerTests`, the repository shape tests  |
 | `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded        |
 
 The root export `@nurodev/workspace` is empty. Import from a subpath.
@@ -94,6 +95,21 @@ export default defineConfig({
 ```
 
 The base config is strict, sets `noUncheckedIndexedAccess`, and does not emit. With `@total-typescript/ts-reset` loaded, `JSON.parse` returns `unknown`.
+
+### Repository tests
+
+The repository tests check what a lint rule cannot see, such as versions in each `package.json`, published exports, and the secrets each Worker lists in `.env.example`. Call them from one test file and pass the repository root.
+
+```ts
+import { defineRepositoryTests, defineWorkerTests } from '@nurodev/workspace/testing';
+
+const root = new URL('../', import.meta.url);
+
+await defineRepositoryTests({ root, workspaces: '{packages,workers}/**' });
+await defineWorkerTests({ root, workers: 'workers/*' });
+```
+
+Skip `defineWorkerTests` in a repository without Workers. The globs are relative to the root.
 
 ### Forge
 

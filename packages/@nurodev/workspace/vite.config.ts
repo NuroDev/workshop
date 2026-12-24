@@ -11,6 +11,7 @@ export default defineConfig({
 			'forge/clean': 'src/forge/clean.ts',
 			index: 'src/index.ts',
 			'oxlint/plugin': 'src/oxlint/plugin.ts',
+			testing: 'src/testing/index.ts',
 			'vite-plus': 'src/vite-plus/index.ts',
 		},
 		exports: {
