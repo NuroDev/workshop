@@ -89,3 +89,5 @@ permissions:
 patchedDependencies:
     # TODO(@nurodev): Remove when `@getcirrus/pds` uses an `@atcute/identity-resolver` that accepts `application/did+json`.
     '@atcute/identity-resolver@1.2.3': patches/@atcute__identity-resolver@1.2.3.patch
+    # TODO(@nurodev): Remove when the WebSocket close listener in `msw` stops returning a promise, which workerd warns about.
+    msw@3.0.13: patches/msw@3.0.13.patch

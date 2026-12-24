@@ -1,0 +1,16 @@
+diff --git a/lib/_chunks/ws.js b/lib/_chunks/ws.js
+index 6ca3db4d5d7dc55e8744d49554a0b21723e21aee..6efc1fcd0c4d20ca24ac106a8863a781f8061d32 100644
+--- a/lib/_chunks/ws.js
++++ b/lib/_chunks/ws.js
+@@ -176,9 +176,9 @@ var WebSocketClientManager = class {
+ 	async addConnection(client) {
+ 		this.runtimeClients.set(client.id, client);
+ 		const abortController = new AbortController();
+-		const handleClose = async () => {
++		const handleClose = () => {
+ 			abortController.abort();
+-			await this.removeClients([client.id]);
++			void this.removeClients([client.id]);
+ 		};
+ 		if (client instanceof WebSocketClientConnection) client.socket.addEventListener("close", handleClose, { once: true });
+ 		else client.addEventListener("close", handleClose, { once: true });
