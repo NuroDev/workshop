@@ -361,6 +361,9 @@ importers:
       '@hono/zod-validator':
         specifier: catalog:utils
         version: 0.9.2(hono@5.0.4)(zod@4.6.7)
+      '@logtape/logtape':
+        specifier: catalog:utils
+        version: 2.4.3
       '@nurodev/workers-utils':
         specifier: 'workspace:'
         version: link:../../packages/@nurodev/workers-utils

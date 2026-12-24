@@ -468,13 +468,14 @@ describe('the Rex `.spk`', () => {
 
 			const response = await download(entry?.link ?? '');
 			expect(response.status).toBe(502);
-			expect(logged).toHaveBeenCalledExactlyOnceWith(
-				'[syno-registry] Package build failed',
-				{
-					error: expect.stringContaining(reason),
-					package: 'rex',
-				},
-			);
+			expect(logged).toHaveBeenCalledExactlyOnceWith({
+				category: 'syno-registry.router',
+				error: expect.objectContaining({
+					message: expect.stringContaining(reason),
+				}),
+				message: 'Package build failed',
+				package: 'rex',
+			});
 		},
 	);
 });
@@ -488,14 +489,15 @@ describe('a failed Rex upstream', () => {
 
 			const response = await getCatalog(DSM_7_X86_64);
 			expect(response.status).toBe(502);
-			expect(logged).toHaveBeenCalledExactlyOnceWith(
-				'[syno-registry] Catalog build failed',
-				{
-					error: expect.stringContaining(reason),
-					package: 'rex',
-					platform: 'v1000',
-				},
-			);
+			expect(logged).toHaveBeenCalledExactlyOnceWith({
+				category: 'syno-registry.router',
+				error: expect.objectContaining({
+					message: expect.stringContaining(reason),
+				}),
+				message: 'Catalog build failed',
+				package: 'rex',
+				platform: 'v1000',
+			});
 		},
 	);
 
@@ -554,9 +556,12 @@ describe('a failed Rex upstream', () => {
 		const response = await getCatalog(DSM_7_X86_64);
 		expect(response.status).toBe(502);
 		expect(logged).toHaveBeenCalledExactlyOnceWith(
-			'[syno-registry] Catalog build failed',
 			expect.objectContaining({
-				error: expect.stringContaining('SHA-256'),
+				category: 'syno-registry.router',
+				error: expect.objectContaining({
+					message: expect.stringContaining('SHA-256'),
+				}),
+				message: 'Catalog build failed',
 				package: 'rex',
 			}),
 		);

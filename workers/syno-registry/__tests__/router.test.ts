@@ -399,14 +399,15 @@ describe('a failed upstream', () => {
 		expect(json).toEqual({
 			error: 'An upstream package source is unavailable',
 		});
-		expect(logged).toHaveBeenCalledExactlyOnceWith(
-			'[syno-registry] Catalog build failed',
-			{
-				error: expect.stringContaining(reason),
-				package: 'tailscale',
-				platform: 'apollolake',
-			},
-		);
+		expect(logged).toHaveBeenCalledExactlyOnceWith({
+			category: 'syno-registry.router',
+			error: expect.objectContaining({
+				message: expect.stringContaining(reason),
+			}),
+			message: 'Catalog build failed',
+			package: 'tailscale',
+			platform: 'apollolake',
+		});
 	});
 
 	it.for([

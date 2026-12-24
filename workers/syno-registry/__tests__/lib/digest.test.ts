@@ -99,9 +99,12 @@ describe('the digest of an `.spk`', () => {
 			const json = await response.json();
 			expect(json).toHaveProperty('packages[0].md5', HELLO_MD5);
 			expect(warned).toHaveBeenCalledExactlyOnceWith(
-				'[syno-registry] Digest cache failed',
 				expect.objectContaining({
-					error: message,
+					category: 'syno-registry.digest',
+					error: expect.objectContaining({
+						message,
+					}),
+					message: 'Digest cache failed',
 				}),
 			);
 		},
