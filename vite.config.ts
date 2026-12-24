@@ -29,6 +29,7 @@ export default defineConfig(async () => {
 				'workspace:dev': vp.task.workspace.dev(),
 				'workspace:format': vp.task.workspace.format(),
 				'workspace:lint': vp.task.workspace.lint(),
+				'workspace:set-watch-paths': vp.task.workspace.setWatchPaths(),
 				'workspace:test': vp.task.workspace.test(),
 				'workspace:test:coverage': vp.task.workspace.test({
 					coverage: true,

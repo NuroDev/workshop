@@ -1,4 +1,8 @@
+import { fileURLToPath } from 'node:url';
+
 import type { UserConfig } from 'vite-plus';
+
+import { listWatchPaths } from '#/vite-plus/watch-paths.ts';
 
 type TaskDefinition = NonNullable<NonNullable<UserConfig['run']>['tasks']>[string];
 export type Task = Exclude<TaskDefinition, string | Array<string>>;
@@ -23,6 +27,14 @@ export interface PackTaskOptions extends TaskOptions {
 	 * Rebuild on change, without cleaning the output other workspaces import.
 	 */
 	watch?: boolean;
+}
+
+export interface SetWatchPathsTaskOptions extends TaskOptions {
+	/**
+	 * The `import.meta.url` of the Worker's `vite.config.ts`. A config also loads from
+	 * the repository root, so the helper cannot tell which Worker calls it.
+	 */
+	configUrl: string;
 }
 
 export interface TestTaskOptions extends TaskOptions {
@@ -139,6 +151,37 @@ export function preview(options: TaskOptions = {}): Task {
 	const task: Task = {
 		cache: false,
 		command: 'vp preview',
+	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
+}
+
+/**
+ * Sets the Cloudflare build watch paths of a Worker, from its workspace dependencies, for
+ * production and for new Previews.
+ *
+ * @param options The URL of the config and extra dependencies
+ * @returns The task definition
+ */
+export function setWatchPaths(options: SetWatchPathsTaskOptions): Task {
+	const folder = fileURLToPath(options.configUrl).replace(/\/[^/]+$/u, '');
+
+	const settings = {
+		path_includes: listWatchPaths(folder),
+	};
+	const body = JSON.stringify({
+		previews_base_config: settings,
+		production_settings: settings,
+	});
+
+	const task: Task = {
+		cache: false,
+		// The Builds API takes the tag of a Worker, not its name. Without an argument,
+		// `cf workers get` gets the Worker that `cloudflare.config.ts` names.
+		command: `cf builds workers edit $(cf workers get | jq -er .id) --body '${body}'`,
 	};
 	if (options.dependsOn) {
 		task.dependsOn = options.dependsOn;

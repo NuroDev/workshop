@@ -2,7 +2,28 @@ import { describe, it } from 'vite-plus/test';
 
 import type { Repository } from '#/testing/repository.ts';
 
+const STRING_CONSTANT = /^const (?<name>\w+) = (?<value>'[^']+');$/gmu;
 const SECRET_BINDING = /^\s*(?<name>\w+): bindings\.secret\(/gmu;
+const WORKER_NAME = /^\t\tname: (?<value>[^,]+),$/mu;
+
+/**
+ * Reads the name that the `cloudflare.config.ts` in a folder gives its Worker, either as
+ * a string or as a constant of the same file.
+ *
+ * @param folder The folder of the Worker, ending in `/`
+ */
+export async function readWorkerName(
+	repository: Repository,
+	folder: string,
+): Promise<string | undefined> {
+	const config = await repository.read(`${folder}cloudflare.config.ts`);
+
+	const value = WORKER_NAME.exec(config)?.groups?.value;
+	const constant = config
+		.matchAll(STRING_CONSTANT)
+		.find((match) => match.groups?.name === value);
+	return (constant?.groups?.value ?? value)?.replaceAll("'", '');
+}
 
 async function readSecretLists(
 	repository: Repository,
@@ -25,8 +46,9 @@ async function readSecretLists(
 }
 
 /**
- * Registers the tests that each Worker has a `cloudflare.config.ts` and an `.env.example`
- * that lists exactly its secrets, and that no folder holds a Wrangler config.
+ * Registers the tests that each Worker has a `cloudflare.config.ts` that names it after
+ * its folder and an `.env.example` that lists exactly its secrets, and that no folder
+ * holds a Wrangler config.
  *
  * @param workers A glob of the Worker folders
  */
@@ -50,6 +72,14 @@ export async function describeWorkers(
 				const config = `${folder}cloudflare.config.ts`;
 				const configs = await repository.find(config);
 				expect(configs).toEqual([config]);
+			},
+		);
+
+		it.for(folders)(
+			'$folder has the name of its Worker',
+			async ({ folder }, { expect }) => {
+				const name = await readWorkerName(repository, folder);
+				expect(name).toBe(folder.split('/').at(-2));
 			},
 		);
 

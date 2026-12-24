@@ -69,6 +69,7 @@ export const oxlint = {
 							'task:build',
 							'task:cf-typegen',
 							'task:dev',
+							'task:set-watch-paths',
 							'task:typecheck',
 						],
 					},

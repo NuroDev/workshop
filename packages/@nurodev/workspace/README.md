@@ -51,7 +51,7 @@ export default defineConfig({
 });
 ```
 
-`vp.task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `test`, `typecheck`, and `typegen`.
+`vp.task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `setWatchPaths`, `test`, `typecheck`, and `typegen`.
 
 The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin and some rules of [`@durability/lint`](https://durability.build/lint/), turns on type-aware linting, and fails on warnings.
 
@@ -83,7 +83,19 @@ export default defineConfig({
 
 `vp.pack` builds a clean ESM bundle with declarations, and writes its `exports` to the `package.json`, pointing at `src` in development. Pass `entry`, `deps`, and other options as an argument. `exports` options, such as `bin`, merge into the shared ones.
 
-`vp.task` has `build`, `deploy`, `dev`, `pack`, `preview`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
+`vp.task` has `build`, `deploy`, `dev`, `pack`, `preview`, `setWatchPaths`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
+
+### Build watch paths
+
+No config file can hold the [build watch paths](https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/) of a Worker, so `vp.task.setWatchPaths` sets them with the [`cf` CLI](https://developers.cloudflare.com/cf/). A Worker watches its own folder, every workspace package that it depends on, directly or not, and the root config files.
+
+```ts
+'task:set-watch-paths': vp.task.setWatchPaths({ configUrl: import.meta.url }),
+```
+
+The task replaces the included paths for production and for new Previews, and changes no other build setting. An existing Preview keeps its paths. Pass `--dry-run` to print the request without sending it.
+
+It needs a pnpm workspace, `jq`, a signed-in `cf`, and a Worker that is connected to Workers Builds.
 
 ### TypeScript
 

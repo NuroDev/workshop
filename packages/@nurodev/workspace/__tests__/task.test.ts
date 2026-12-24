@@ -1,3 +1,7 @@
+import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+
 import { describe, expectTypeOf, it } from 'vite-plus/test';
 
 import { task } from '#/vite-plus/index.ts';
@@ -7,6 +11,56 @@ const WORKSPACE_BUILDS = {
 	from: ['dependencies', 'devDependencies'],
 	task: 'task:build',
 } satisfies DependsOn[number];
+
+async function createWorkspaceWithWorker(): Promise<{ configUrl: string }> {
+	const root = pathToFileURL(`${await mkdtemp(`${tmpdir()}/watch-paths-`)}/`);
+	const manifests = [
+		{
+			dependencies: ['base', 'utils'],
+			folder: 'workers/api',
+		},
+		{
+			dependencies: [],
+			folder: 'packages/base',
+		},
+		{
+			dependencies: [],
+			folder: 'packages/unused',
+		},
+		{
+			dependencies: ['base'],
+			folder: 'packages/utils',
+		},
+	];
+
+	await writeFile(new URL('pnpm-workspace.yaml', root), '');
+	await Promise.all(
+		manifests.map(async ({ dependencies, folder }) => {
+			const modules = new URL(`${folder}/node_modules/`, root);
+			await mkdir(modules, {
+				recursive: true,
+			});
+			await writeFile(
+				new URL(`${folder}/package.json`, root),
+				JSON.stringify({
+					dependencies: Object.fromEntries([
+						['zod', 'catalog:utils'],
+						...dependencies.map((name) => [name, 'workspace:']),
+					]),
+				}),
+			);
+			await Promise.all(
+				dependencies.map(async (name) =>
+					symlink(`../../../packages/${name}`, new URL(name, modules)),
+				),
+			);
+		}),
+	);
+
+	return {
+		configUrl: new URL('workers/api/vite.config.ts', root).href,
+	};
+}
 
 describe('task.build', () => {
 	it('builds with vp after workspace dependencies', ({ expect }) => {
@@ -109,6 +163,50 @@ describe('task.pack', () => {
 			command: 'vp pack --watch --no-clean',
 			dependsOn: [WORKSPACE_BUILDS],
 		});
+	});
+});
+
+describe('task.setWatchPaths', () => {
+	it('watches the Worker, its workspace dependencies and the root files, uncached', async ({
+		expect,
+	}) => {
+		const { configUrl } = await createWorkspaceWithWorker();
+
+		const settings = {
+			path_includes: [
+				'packages/base/*',
+				'packages/utils/*',
+				'workers/api/*',
+				'package.json',
+				'pnpm-lock.yaml',
+				'pnpm-workspace.yaml',
+				'tsconfig.json',
+				'vite.config.ts',
+			],
+		};
+		const body = JSON.stringify({
+			previews_base_config: settings,
+			production_settings: settings,
+		});
+		expect(
+			task.setWatchPaths({
+				configUrl,
+			}),
+		).toEqual({
+			cache: false,
+			command: `cf builds workers edit $(cf workers get | jq -er .id) --body '${body}'`,
+		});
+	});
+
+	it('passes dependencies through', async ({ expect }) => {
+		const { configUrl } = await createWorkspaceWithWorker();
+
+		expect(
+			task.setWatchPaths({
+				configUrl,
+				dependsOn: ['task:build'],
+			}).dependsOn,
+		).toEqual(['task:build']);
 	});
 });
 
@@ -238,6 +336,11 @@ describe('task.workspace', () => {
 			command: 'vp lint --fix',
 			definition: task.workspace.lint(),
 			name: 'lint',
+		},
+		{
+			command: 'vp run -r --no-bail task:set-watch-paths',
+			definition: task.workspace.setWatchPaths(),
+			name: 'setWatchPaths',
 		},
 		{
 			command: 'vp run -r task:cf-typegen',
