@@ -301,6 +301,7 @@ export const oxlint = {
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',
 		'nurodev/oxlint/require-rule-off-reason': 'error',
+		'nurodev/prefer-import-attributes': 'error',
 		'nurodev/prefer-multiline-objects': 'error',
 		'nurodev/require-constant-case': 'error',
 		'nurodev/require-export-jsdoc': 'error',

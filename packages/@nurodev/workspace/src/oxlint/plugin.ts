@@ -36,6 +36,7 @@ import { noTimingUnsafeCompare } from '#/oxlint/rules/no-timing-unsafe-compare.t
 import { requireDisableReason } from '#/oxlint/rules/oxlint/require-disable-reason.ts';
 import { requireGroupPrefix } from '#/oxlint/rules/oxlint/require-group-prefix.ts';
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
+import { preferImportAttributes } from '#/oxlint/rules/prefer-import-attributes.ts';
 import { preferMultilineObjects } from '#/oxlint/rules/prefer-multiline-objects.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
 import { requireExportJsdoc } from '#/oxlint/rules/require-export-jsdoc.ts';
@@ -105,6 +106,7 @@ export default definePlugin({
 		'oxlint/require-disable-reason': requireDisableReason,
 		'oxlint/require-group-prefix': requireGroupPrefix,
 		'oxlint/require-rule-off-reason': requireRuleOffReason,
+		'prefer-import-attributes': preferImportAttributes,
 		'prefer-multiline-objects': preferMultilineObjects,
 		'require-constant-case': requireConstantCase,
 		'require-export-jsdoc': requireExportJsdoc,
