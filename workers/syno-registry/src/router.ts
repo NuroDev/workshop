@@ -4,6 +4,7 @@ import { createFactory } from 'hono/factory';
 
 import { buildCatalog } from '#/lib/catalog.ts';
 import type { Device } from '#/lib/package.ts';
+import { logger } from '#/logger.ts';
 import { PACKAGES } from '#/packages/index.ts';
 import { CatalogRequestSchema } from '#/schemas/catalog-request.schema.ts';
 
@@ -25,9 +26,8 @@ const serveCatalog = factory.defineHandler(async (c) => {
 	});
 
 	if (catalog.isErr()) {
-		// oxlint-disable-next-line no-console -- The 502 hides the cause from DSM, so the log is its only trace.
-		console.error('[syno-registry] Catalog build failed', {
-			error: catalog.error.message,
+		logger.router.error('Catalog build failed', {
+			error: catalog.error,
 			package: catalog.error.packageId,
 			platform: device.platform,
 		});
@@ -84,9 +84,8 @@ export const app = factory
 			filename,
 		});
 		if (spk.isErr()) {
-			// oxlint-disable-next-line no-console -- The 502 hides the cause from DSM, so the log is its only trace.
-			console.error('[syno-registry] Package build failed', {
-				error: spk.error.message,
+			logger.router.error('Package build failed', {
+				error: spk.error,
 				package: id,
 			});
 			return c.json(

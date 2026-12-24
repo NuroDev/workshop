@@ -3,6 +3,7 @@ import type { HttpError, NetworkError, TimeoutError } from '@nurodev/workers-uti
 import { safeJsonParse } from '@nurodev/workers-utils/json';
 import { Result, TaggedError } from 'better-result';
 
+import { logger } from '#/logger.ts';
 import { SpkDigestSchema } from '#/schemas/spk-digest.schema.ts';
 import type { SpkDigest } from '#/schemas/spk-digest.schema.ts';
 
@@ -155,9 +156,8 @@ async function writeCache(key: string, digest: SpkDigest): Promise<void> {
 }
 
 function warnCacheFailure(error: DigestCacheError, key: string): void {
-	// oxlint-disable-next-line no-console -- The request succeeds without the cache, so the log is the only trace.
-	console.warn('[syno-registry] Digest cache failed', {
-		error: error.message,
+	logger.digest.warn('Digest cache failed', {
+		error,
 		key,
 	});
 }
