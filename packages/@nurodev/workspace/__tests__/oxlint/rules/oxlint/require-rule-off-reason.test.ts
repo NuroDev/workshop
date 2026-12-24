@@ -1,5 +1,6 @@
 import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-reason.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('oxlint/require-rule-off-reason', requireRuleOffReason, {
 	invalid: [

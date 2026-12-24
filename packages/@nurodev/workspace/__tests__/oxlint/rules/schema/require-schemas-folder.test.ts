@@ -1,5 +1,6 @@
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 const SOURCE_FILE = '/packages/example/src/utils/gateway.ts';
 

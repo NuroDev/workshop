@@ -1,5 +1,6 @@
 import { avoidReturningUndefined } from '#/oxlint/rules/avoid-returning-undefined.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('avoid-returning-undefined', avoidReturningUndefined, {
 	invalid: [

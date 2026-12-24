@@ -1,5 +1,6 @@
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/no-plain-secret-binding', noPlainSecretBinding, {
 	invalid: [

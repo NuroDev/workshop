@@ -19,7 +19,7 @@ pnpm add -D @nurodev/workspace vite-plus
 | `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                                    |
 | `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors                 |
 | `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                                  |
-| `@nurodev/workspace/testing`       | `defineRepositoryTests` and `defineWorkerTests`, the repository shape tests  |
+| `@nurodev/workspace/testing`       | `defineRepositoryTests`, `defineWorkerTests`, and the `dedent` tag           |
 | `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded        |
 
 The root export `@nurodev/workspace` is empty. Import from a subpath.
@@ -110,6 +110,8 @@ await defineWorkerTests({ root, workers: 'workers/*' });
 ```
 
 Skip `defineWorkerTests` in a repository without Workers. The globs are relative to the root.
+
+The `dedent` template tag strips the blank first and last lines of a snippet and the indentation its lines share, so a test can indent inline code to match the file around it.
 
 ### Forge
 

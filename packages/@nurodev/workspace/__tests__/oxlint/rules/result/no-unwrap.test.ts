@@ -1,5 +1,6 @@
 import { noUnwrap } from '#/oxlint/rules/result/no-unwrap.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('result/no-unwrap', noUnwrap, {
 	invalid: [

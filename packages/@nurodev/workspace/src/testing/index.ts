@@ -4,6 +4,8 @@ import { openRepository } from '#/testing/repository.ts';
 import { describeWorkers } from '#/testing/workers.ts';
 import { describeWorkspaces } from '#/testing/workspaces.ts';
 
+export { dedent } from '#/testing/dedent.ts';
+
 /**
  * Registers the tests that hold a pnpm and Vite+ repository to its shape: every
  * `package.json` takes its versions from a catalog or the workspace, and publishes what

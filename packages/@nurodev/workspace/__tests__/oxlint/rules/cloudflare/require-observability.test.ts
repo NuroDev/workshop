@@ -1,5 +1,6 @@
 import { requireObservability } from '#/oxlint/rules/cloudflare/require-observability.ts';
-import { dedent, ruleTester } from '#/tests/oxlint/rule-tester.ts';
+import { dedent } from '#/testing/dedent.ts';
+import { ruleTester } from '#/tests/oxlint/rule-tester.ts';
 
 ruleTester.run('cloudflare/require-observability', requireObservability, {
 	invalid: [
