@@ -1,6 +1,6 @@
 # @nurodev/workers-utils
 
-Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, and typed controllers for Queues and Cron Triggers.
+Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, typed controllers for Queues and Cron Triggers, and a [LogTape](https://logtape.org) sink for Workers Logs.
 
 ## Setup
 
@@ -8,20 +8,21 @@ Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return 
 pnpm add @nurodev/workers-utils better-result
 ```
 
-`better-result` is a peer dependency. To work on the package inside this repository, run `pnpm install` at the repository root.
+`better-result` is a peer dependency. To use `logger`, also install the `@logtape/logtape` peer dependency. To work on the package inside this repository, run `pnpm install` at the repository root.
 
 ## Exports
 
-| Export                             | Contents                                                         |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| `@nurodev/workers-utils/fetch`     | `safeFetch`, and the tagged errors it returns                    |
-| `@nurodev/workers-utils/json`      | `safeJsonParse`, and the tagged errors it returns                |
-| `@nurodev/workers-utils/queues`    | `QueueController`, for typed Queue producers and consumers       |
-| `@nurodev/workers-utils/scheduled` | `ScheduleController` and `createTask`, for Cron Trigger handlers |
+| Export                             | Contents                                                              |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `@nurodev/workers-utils/fetch`     | `safeFetch`, and the tagged errors it returns                         |
+| `@nurodev/workers-utils/json`      | `safeJsonParse`, and the tagged errors it returns                     |
+| `@nurodev/workers-utils/logger`    | `createLogger` and `getWorkersLogsSink`, for LogTape and Workers Logs |
+| `@nurodev/workers-utils/queues`    | `QueueController`, for typed Queue producers and consumers            |
+| `@nurodev/workers-utils/scheduled` | `ScheduleController` and `createTask`, for Cron Trigger handlers      |
 
 The root export `@nurodev/workers-utils` is empty. Import from a subpath.
 
-`queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime. `fetch`, `json`, and `scheduled` run anywhere.
+`queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime. `fetch`, `json`, `logger`, and `scheduled` run anywhere.
 
 ## Usage
 
@@ -77,6 +78,27 @@ const user = safeJsonParse(text, z.object({ id: z.string() }));
 ```
 
 The schema must validate synchronously. A schema that returns a `Promise` gives `JsonValidationError`.
+
+### `createLogger`
+
+`createLogger` configures [LogTape](https://logtape.org) to write to Workers Logs and returns a typed tree of loggers. Each record is logged as one object, so Workers Logs indexes its properties as fields. Call it once, at module scope.
+
+```ts
+import { createLogger } from '@nurodev/workers-utils/logger';
+
+export const logger = createLogger({
+	category: 'my-worker',
+	loggers: { catalog: { digest: {} }, router: {} },
+	lowestLevel: 'info',
+});
+
+logger.catalog.digest.warn('Cache failed for {device}', { device: 'ds920' });
+// { category: 'my-worker.catalog.digest', device: 'ds920', message: 'Cache failed for ds920' }
+```
+
+Every node is a LogTape `Logger`, so `with` and `getChild` still work. A child named after a `Logger` member, such as `info`, is a type error. A second call throws LogTape's `ConfigError`. For a custom LogTape configuration, pass `getWorkersLogsSink()` to `configureSync` as a sink instead.
+
+The sink is synchronous, so nothing needs flushing before the request ends.
 
 ### `QueueController`
 
