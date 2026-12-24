@@ -146,6 +146,7 @@ export const oxlint = {
 		'durability/no-nested-steps': 'error',
 		'durability/no-step-outer-mutation': 'error',
 		'durability/no-unsafe-promise-race': 'error',
+		'durability/no-wait-until-in-durable-object': 'error',
 		'durability/no-workflow-event-mutation': 'error',
 		'durability/transaction-sync-callback': 'error',
 		'eslint/arrow-body-style': [
