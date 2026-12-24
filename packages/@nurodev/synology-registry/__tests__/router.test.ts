@@ -37,7 +37,7 @@ async function md5(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 async function getBuiltEntry(): Promise<CatalogEntry> {
 	const response = await getCatalog(DSM_7_X86_64);
-	const catalog: Catalog = await response.json();
+	const catalog = await response.json<Catalog>();
 	const entry = catalog.packages.find(({ package: name }) => name === 'built');
 	if (entry === undefined) throw new Error('The catalog has no built entry');
 	return entry;
@@ -176,7 +176,7 @@ describe('a catalog request', () => {
 			major: '7',
 		});
 
-		const catalog: Catalog = await response.json();
+		const catalog = await response.json<Catalog>();
 		expect(catalog.packages.map(({ package: name }) => name)).toEqual([
 			'upstream',
 			'built',
@@ -270,7 +270,7 @@ describe('an entry with no build for the device', () => {
 		const response = await getCatalog(params);
 		expect(response.status).toBe(200);
 
-		const catalog: Catalog = await response.json();
+		const catalog = await response.json<Catalog>();
 		expect(catalog.packages.map(({ package: name }) => name)).toEqual(expected);
 	});
 });

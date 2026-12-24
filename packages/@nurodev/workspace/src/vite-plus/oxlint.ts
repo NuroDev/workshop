@@ -339,6 +339,7 @@ export const oxlint = {
 		'nurodev/test/no-await-in-expect': 'error',
 		'nurodev/test/prefer-named-test-cases': 'error',
 		'nurodev/typescript/no-interface-prefix': 'error',
+		'nurodev/typescript/prefer-json-type-argument': 'error',
 		'oxc/branches-sharing-code': 'error',
 		'promise/no-new-statics': 'error',
 		'react/no-array-index-key': 'error',
