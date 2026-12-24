@@ -97,6 +97,59 @@ describe('getWorkersLogsSink', () => {
 		});
 	});
 
+	it('serializes an `Error` logged on its own, with its cause', ({ expect }) => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const cause = new Error('root');
+		const thrown = new TypeError('boom', {
+			cause,
+		});
+
+		getLogger('app').error(thrown);
+
+		expect(error).toHaveBeenCalledExactlyOnceWith({
+			category: 'app',
+			error: {
+				cause: {
+					cause: undefined,
+					message: 'root',
+					name: 'Error',
+					stack: cause.stack,
+				},
+				message: 'boom',
+				name: 'TypeError',
+				stack: thrown.stack,
+			},
+			message: 'boom',
+		});
+	});
+
+	it('renders an `Error` in the message as its name and message', ({ expect }) => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		getLogger('app').error('Failed with {error}', {
+			error: new Error('boom'),
+		});
+
+		expect(error).toHaveBeenCalledOnce();
+		expect(error.mock.calls[0]?.[0]).toMatchObject({
+			message: 'Failed with Error: boom',
+		});
+	});
+
+	it('renders values `JSON` cannot serialize with `String`', ({ expect }) => {
+		const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+
+		getLogger('app').info('Got {count}', {
+			count: 10n,
+		});
+
+		expect(info).toHaveBeenCalledExactlyOnceWith({
+			category: 'app',
+			count: 10n,
+			message: 'Got 10',
+		});
+	});
+
 	it.for([
 		{
 			level: 'debug',
