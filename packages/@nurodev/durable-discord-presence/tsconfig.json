@@ -1,6 +1,7 @@
 {
 	"extends": "@nurodev/workspace/tsconfig.json",
 	"compilerOptions": {
+		"lib": ["DOM", "ESNext"],
 		"types": ["@cloudflare/workers-types"]
 	},
 	"include": ["src", "*.config.ts"]
