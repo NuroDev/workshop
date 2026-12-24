@@ -24,34 +24,6 @@ import { server } from '#/tests/mocks/server.mock.ts';
 
 const API_BASE_URL = 'https://api.example.com';
 
-// oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
-async function fetchBare() {
-	return safeFetch(API_BASE_URL);
-}
-
-// oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
-async function fetchFull() {
-	return safeFetch(API_BASE_URL, {
-		schema: UserSchema,
-		signal: new AbortController().signal,
-		timeout: 5_000,
-	});
-}
-
-// oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
-async function fetchText() {
-	return safeFetch(API_BASE_URL, {
-		as: 'text',
-	});
-}
-
-// oxlint-disable-next-line typescript/explicit-function-return-type -- The inferred return type is what the type test asserts.
-async function fetchCount() {
-	return safeFetch(API_BASE_URL, {
-		schema: CountSchema,
-	});
-}
-
 function delayed(body: string): () => Promise<Response> {
 	return async () => {
 		await new Promise((resolve) => {
@@ -418,22 +390,34 @@ describe('safeFetch types', () => {
 	});
 
 	it('narrow the result at the call site', () => {
-		expectTypeOf(fetchBare).returns.resolves.toEqualTypeOf<
+		expectTypeOf(async () => safeFetch(API_BASE_URL)).returns.resolves.toEqualTypeOf<
 			Result<Response, NetworkError | HttpError>
 		>();
-		expectTypeOf(fetchFull).returns.resolves.toEqualTypeOf<
-			Result<User, FetchError>
-		>();
+		expectTypeOf(async () =>
+			safeFetch(API_BASE_URL, {
+				schema: UserSchema,
+				signal: new AbortController().signal,
+				timeout: 5_000,
+			}),
+		).returns.resolves.toEqualTypeOf<Result<User, FetchError>>();
 	});
 
 	it('infer a literal `as` at the call site', () => {
-		expectTypeOf(fetchText).returns.resolves.toEqualTypeOf<
+		expectTypeOf(async () =>
+			safeFetch(API_BASE_URL, {
+				as: 'text',
+			}),
+		).returns.resolves.toEqualTypeOf<
 			Result<string, NetworkError | HttpError | ParseError>
 		>();
 	});
 
 	it('narrow the success type to the schema output', () => {
-		expectTypeOf(fetchCount).returns.resolves.toEqualTypeOf<
+		expectTypeOf(async () =>
+			safeFetch(API_BASE_URL, {
+				schema: CountSchema,
+			}),
+		).returns.resolves.toEqualTypeOf<
 			Result<
 				{ count: number },
 				NetworkError | HttpError | ParseError | ValidationError
