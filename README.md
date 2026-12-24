@@ -28,9 +28,10 @@ Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Wo
 
 ## Documentation
 
-- [Architecture](./docs/architecture.md) explains how the repository fits together.
-- [Development](./docs/development.md) has the steps for common changes.
-- [Guardrails](./docs/guardrails.md) explains what the checks enforce and how to add one.
+- [Architecture](./docs/ARCHITECTURE.md) explains how the repository fits together.
+- [Conventions](./docs/CONVENTIONS.md) explains how code is written here and what the checks enforce.
+- [Testing](./docs/TESTING.md) explains how tests are organized and run.
+- [Development](./docs/DEVELOPMENT.md) has the steps for common changes.
 
 ## Releasing
 

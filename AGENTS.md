@@ -2,7 +2,14 @@
 
 pnpm + [Vite+](https://viteplus.dev/) (`vp`) monorepo for Cloudflare Workers and shared TypeScript packages. `pnpm check` and `pnpm test` enforce this repo's conventions. Run both before finishing.
 
-[`docs/`](./docs) explains how the repository works, how to change it, and what the checks enforce. When a mistake repeats, add a check as [`docs/guardrails.md`](./docs/guardrails.md) describes, not a sentence here.
+Read the page in [`docs/`](./docs) that matches the task.
+
+- [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md): what each workspace is, and how tasks, builds, Workers, and releases fit together.
+- [`CONVENTIONS.md`](./docs/CONVENTIONS.md): how code is written here, and which check enforces each convention. Read it before you write code.
+- [`TESTING.md`](./docs/TESTING.md): how tests are organized, mocked, and run.
+- [`DEVELOPMENT.md`](./docs/DEVELOPMENT.md): the steps to add a dependency, a package, a Worker, or a lint rule.
+
+When a mistake repeats, add a check as [`CONVENTIONS.md`](./docs/CONVENTIONS.md#add-a-check-when-a-mistake-repeats) describes, not a sentence here.
 
 ## Feedback loop
 
