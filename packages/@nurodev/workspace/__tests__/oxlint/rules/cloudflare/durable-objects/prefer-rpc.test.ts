@@ -55,6 +55,24 @@ ruleTester.run('cloudflare/durable-objects/prefer-rpc', preferRpc, {
 			],
 			name: 'a class expression, next to a class that accepts a WebSocket',
 		},
+		{
+			code: dedent /* javascript */ `
+				class Chat extends DurableObject {
+					sockets = new Map();
+					fetch() {
+						return new Response('ok');
+					}
+					static webSocketMessage() {}
+					webSocketOpen() {}
+				}
+			`,
+			errors: [
+				{
+					messageId: 'preferRpc',
+				},
+			],
+			name: 'members that are not a WebSocket handler',
+		},
 	],
 	valid: [
 		{
@@ -88,6 +106,29 @@ ruleTester.run('cloudflare/durable-objects/prefer-rpc', preferRpc, {
 		{
 			code: dedent /* javascript */ `
 				class Chat extends DurableObject {
+					fetch(request) {
+						return this.socket.fetch(request);
+					}
+					webSocketMessage(ws, message) {}
+				}
+				class Feed extends DurableObject {
+					fetch(request) {
+						return this.socket.fetch(request);
+					}
+					webSocketClose(ws) {}
+				}
+				class Log extends DurableObject {
+					fetch(request) {
+						return this.socket.fetch(request);
+					}
+					webSocketError(ws, error) {}
+				}
+			`,
+			name: 'a `fetch` that hands the upgrade to a helper, next to a WebSocket handler',
+		},
+		{
+			code: dedent /* javascript */ `
+				class Chat extends DurableObject {
 					async send(text) {
 						return text;
 					}
@@ -114,6 +155,7 @@ ruleTester.run('cloudflare/durable-objects/prefer-rpc', preferRpc, {
 			code: dedent /* javascript */ `
 				class Chat extends DurableObject {
 					static fetch() {}
+					#fetch() {}
 					get fetch() {
 						return 1;
 					}

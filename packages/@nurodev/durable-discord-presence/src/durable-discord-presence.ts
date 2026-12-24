@@ -160,7 +160,6 @@ export class DurableDiscordPresence<
 	 * or `null` before the first. An untracked user is `404`, and any other method is
 	 * `405`.
 	 */
-	// oxlint-disable-next-line nurodev/cloudflare/durable-objects/prefer-rpc -- The user's `DurabilitySocket` accepts the upgrade with `acceptWebSocket()`, which the rule cannot see.
 	async fetch(request: Request): Promise<Response> {
 		const { pathname } = new URL(request.url);
 		const userId = pathname.slice(pathname.lastIndexOf('/') + 1);
