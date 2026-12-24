@@ -107,12 +107,13 @@ describe('a signed interaction', () => {
 		expect(json).toEqual({
 			error: 'Unsupported interaction',
 		});
-		expect(warned).toHaveBeenCalledExactlyOnceWith(
-			'[cf-careers-forwarder] Unsupported interaction',
-			{
-				error: expect.any(String),
-			},
-		);
+		expect(warned).toHaveBeenCalledExactlyOnceWith({
+			category: 'cf-careers-forwarder.router',
+			error: expect.objectContaining({
+				message: expect.any(String),
+			}),
+			message: 'Unsupported interaction',
+		});
 	});
 });
 

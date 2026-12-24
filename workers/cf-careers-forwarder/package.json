@@ -20,6 +20,7 @@
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
+		"@logtape/logtape": "catalog:utils",
 		"@nurodev/workers-utils": "workspace:",
 		"better-result": "catalog:utils",
 		"discord-api-types": "catalog:utils",
