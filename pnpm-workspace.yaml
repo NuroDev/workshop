@@ -41,28 +41,28 @@ catalogs:
         '@astrojs/cloudflare': 15.0.0
         astro: 7.5.1
     cloudflare:
-        '@cloudflare/test-server': ^0.3.0
-        '@cloudflare/vite-plugin': ^2.2.0
-        '@cloudflare/vitest-plugin': ^1.13.0
+        '@cloudflare/test-server': ^0.3.2
+        '@cloudflare/vite-plugin': ^2.2.3
+        '@cloudflare/vitest-plugin': ^1.13.2
         '@cloudflare/workers-types': ^5.20261217.1
         '@msw/cloudflare': ^0.2.0
-        cf: ^1.2.0
-        durability: ^5.6.1
+        cf: ^1.4.0
+        durability: ^5.7.1
     tools:
-        '@cloudflare/oxlint-config': ^0.3.0
-        '@durability/lint': ^0.6.0
+        '@cloudflare/oxlint-config': ^0.4.0
+        '@durability/lint': ^0.9.0
         '@total-typescript/ts-reset': ^0.6.1
         # Must match Vite+'s bundled Vitest version: https://viteplus.dev/guide/migrate-rules#vitest-ecosystem-packages
         '@vitest/coverage-v8': 5.1.2
         bumpp: ^12.3.0
         '@tailwindcss/vite': ^4.3.5
         '@types/node': ^26.6.12
-        msw: ^3.0.11
+        msw: ^3.0.13
         tailwindcss: ^4.3.5
         # Must match the version Vite+ pins, so lint and typecheck run the same compiler
-        tsrs: 7.1.0-rc.5
-        vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-        vite-plus: 1.11.1
+        tsrs: 7.1.0
+        vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+        vite-plus: 1.12.0
         vitest: 5.1.2
     utils:
         '@getcirrus/pds': ^0.20.2
@@ -73,7 +73,7 @@ catalogs:
         cnfast: ^0.2.0
         discord-api-types: 0.38.64
         gunshi: ^0.37.3
-        hono: ^5.0.2
+        hono: ^5.0.5
         nanoid: ^6.0.2
         sharp: ^0.35.6
         zod: ^4.6.7
