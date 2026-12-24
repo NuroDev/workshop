@@ -1,5 +1,19 @@
-import { test as testWorkspace } from '#/vite-plus/tasks.ts';
 import type { Task, TaskOptions, TestTaskOptions } from '#/vite-plus/tasks.ts';
+
+/**
+ * The test options of the whole repository. Each workspace sets its own worker count, on
+ * its `task:test`.
+ */
+export type WorkspaceTestTaskOptions = Omit<TestTaskOptions, 'maxWorkers'>;
+
+function getTestCommand(options: WorkspaceTestTaskOptions): string {
+	if (options.watch) return options.coverage ? 'vp test --coverage' : 'vp test';
+	if (options.coverage) return 'vp test run --coverage';
+
+	// The Workers are already built, and no test waits for the tests of another workspace,
+	// so the run ignores every dependency.
+	return 'vp run -r --parallel --ignore-depends-on --no-bail task:test';
+}
 
 function withDependsOn(task: Task, options: TaskOptions): Task {
 	if (options.dependsOn) {
@@ -104,21 +118,29 @@ export function setWatchPaths(options: TaskOptions = {}): Task {
 }
 
 /**
- * Builds every Worker, then runs every test project with `vp test`, once unless `watch`
- * is set.
+ * Builds every Worker, then runs `task:test` in every workspace at once, each in its own
+ * process, even when one fails.
+ *
+ * With `coverage` or `watch` set, one `vp test` process runs every test project instead,
+ * because one coverage report and one watcher each need a single process.
  *
  * @param options Coverage, watch mode and extra dependencies
  * @returns The task definition
  */
-export function test(options: TestTaskOptions = {}): Task {
-	const task = testWorkspace(options);
+export function test(options: WorkspaceTestTaskOptions = {}): Task {
+	const command = `vp run --filter './workers/*' task:build && ${getTestCommand(options)}`;
 
-	return {
-		...task,
-		command: ["vp run --filter './workers/*' task:build", task.command]
-			.flat()
-			.join(' && '),
-	};
+	return withDependsOn(
+		options.watch
+			? {
+					cache: false,
+					command,
+				}
+			: {
+					command,
+				},
+		options,
+	);
 }
 
 /**

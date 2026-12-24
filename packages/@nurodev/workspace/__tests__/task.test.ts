@@ -213,13 +213,19 @@ describe('task.setWatchPaths', () => {
 describe('task.test', () => {
 	it.for([
 		{
-			command: 'vp test run',
+			command: 'vp test run --maxWorkers=1',
 			options: {},
 		},
 		{
-			command: 'vp test run --coverage',
+			command: 'vp test run --coverage --maxWorkers=1',
 			options: {
 				coverage: true,
+			},
+		},
+		{
+			command: 'vp test run --maxWorkers=3',
+			options: {
+				maxWorkers: 3,
 			},
 		},
 	])('$options runs $command cached', ({ command, options }, { expect }) => {
@@ -230,13 +236,13 @@ describe('task.test', () => {
 
 	it.for([
 		{
-			command: 'vp test',
+			command: 'vp test --maxWorkers=1',
 			options: {
 				watch: true,
 			},
 		},
 		{
-			command: 'vp test --coverage',
+			command: 'vp test --coverage --maxWorkers=1',
 			options: {
 				coverage: true,
 				watch: true,
@@ -367,15 +373,48 @@ describe('task.workspace', () => {
 		});
 	});
 
-	it('builds every Worker before it tests', ({ expect }) => {
-		expect(
-			task.workspace.test({
+	it.for([
+		{
+			command: 'vp run -r --parallel --ignore-depends-on --no-bail task:test',
+			name: 'tests every workspace at once, each in its own process',
+			options: {},
+		},
+		{
+			command: 'vp test run --coverage',
+			name: 'collects coverage in one process, for one report',
+			options: {
 				coverage: true,
-			}),
-		).toEqual({
-			command: "vp run --filter './workers/*' task:build && vp test run --coverage",
+			},
+		},
+	])('builds every Worker, then $name, cached', ({ command, options }, { expect }) => {
+		expect(task.workspace.test(options)).toEqual({
+			command: `vp run --filter './workers/*' task:build && ${command}`,
 		});
 	});
+
+	it.for([
+		{
+			command: 'vp test',
+			options: {
+				watch: true,
+			},
+		},
+		{
+			command: 'vp test --coverage',
+			options: {
+				coverage: true,
+				watch: true,
+			},
+		},
+	])(
+		'builds every Worker, then watches with $command in one process, uncached',
+		({ command, options }, { expect }) => {
+			expect(task.workspace.test(options)).toEqual({
+				cache: false,
+				command: `vp run --filter './workers/*' task:build && ${command}`,
+			});
+		},
+	);
 
 	it('passes dependencies through', ({ expect }) => {
 		const options = {
@@ -386,6 +425,7 @@ describe('task.workspace', () => {
 		expect(task.workspace.dev(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.format(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.lint(options).dependsOn).toEqual(['workspace:build']);
+		expect(task.workspace.test(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.typecheck(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.typegen(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.check(options).dependsOn).toEqual([
@@ -427,6 +467,10 @@ describe('task types', () => {
 		expectTypeOf(task.workspace.test).toBeCallableWith({
 			// @ts-expect-error -- `coverag` is a typo of `coverage`.
 			coverag: true,
+		});
+		expectTypeOf(task.workspace.test).toBeCallableWith({
+			// @ts-expect-error -- Each workspace sets its own worker count.
+			maxWorkers: 2,
 		});
 	});
 });

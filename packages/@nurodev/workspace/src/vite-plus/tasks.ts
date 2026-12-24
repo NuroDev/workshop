@@ -43,6 +43,12 @@ export interface TestTaskOptions extends TaskOptions {
 	 */
 	coverage?: boolean;
 	/**
+	 * The most workers that run test files at once. Defaults to 1, because every worker
+	 * loads the module graph again. Raise it only where the tests take longer to run than
+	 * their modules take to load.
+	 */
+	maxWorkers?: number;
+	/**
 	 * Keep running and re-run on change.
 	 */
 	watch?: boolean;
@@ -193,13 +199,14 @@ export function setWatchPaths(options: SetWatchPathsTaskOptions): Task {
 /**
  * Runs the workspace's tests with `vp test`, once unless `watch` is set.
  *
- * @param options Coverage, watch mode and extra dependencies
+ * @param options Coverage, worker count, watch mode and extra dependencies
  * @returns The task definition
  */
 export function test(options: TestTaskOptions = {}): Task {
 	const command = [
 		options.watch ? 'vp test' : 'vp test run',
 		...(options.coverage ? ['--coverage'] : []),
+		`--maxWorkers=${options.maxWorkers ?? 1}`,
 	].join(' ');
 
 	const task: Task = options.watch
