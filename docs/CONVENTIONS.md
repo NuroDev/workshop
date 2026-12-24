@@ -38,6 +38,7 @@ These depend on the author.
 
 - A warning fails the check. `warn` and `error` differ only in the editor.
 - A disable comment names the rule that it disables, and says why after `--`.
+- A disable comment that suppresses nothing fails the check, and `vp check --fix` deletes it.
 - Turn a rule off in `oxlint.ts`, with a comment that says why. Do not turn a rule off in a workspace.
 
 ## Add a check when a mistake repeats

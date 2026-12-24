@@ -27,6 +27,7 @@ export const oxlint = {
 	],
 	options: {
 		denyWarnings: true,
+		reportUnusedDisableDirectives: 'error',
 		typeAware: true,
 		typeCheck: true,
 	},
