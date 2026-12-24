@@ -67,11 +67,15 @@ export default defineConfig({
 			'task:dev': vp.task.pack({
 				watch: true,
 			}),
-			'task:test': vp.task.test(),
+			'task:test': vp.task.test({
+				maxWorkers: 3,
+			}),
 			'task:test:coverage': vp.task.test({
 				coverage: true,
+				maxWorkers: 3,
 			}),
 			'task:test:watch': vp.task.test({
+				maxWorkers: 3,
 				watch: true,
 			}),
 			'task:typecheck': vp.task.typecheck(),

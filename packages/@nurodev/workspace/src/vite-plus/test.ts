@@ -11,6 +11,9 @@ type TestConfig = NonNullable<UserConfig['test']>;
  * every `*.test.ts` file in `__tests__` on at most 6 workers. It sets no name, so that
  * Vitest names the project after the `package.json` beside the config.
  *
+ * Every project of one `vp test` process must share its worker count, so a workspace sets
+ * its own on its `task:test`, not here.
+ *
  * @param options Vitest options that only this workspace needs
  * @returns The `test` config
  */

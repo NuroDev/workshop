@@ -85,6 +85,8 @@ export default defineConfig({
 
 `vp.task` has `build`, `deploy`, `dev`, `pack`, `preview`, `setWatchPaths`, `test`, `typecheck`, and `typegen`. Use `pack` for a library and `build` for a Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
 
+`vp.task.test` runs the test files in one worker, because every worker loads the module graph again. Pass `maxWorkers` where the tests take longer to run than their modules take to load. The root `workspace:test` runs every `task:test` at once.
+
 ### Build watch paths
 
 No config file can hold the [build watch paths](https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/) of a Worker, so `vp.task.setWatchPaths` sets them with the [`cf` CLI](https://developers.cloudflare.com/cf/). A Worker watches its own folder, every workspace package that it depends on, directly or not, and the root config files.

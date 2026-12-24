@@ -24,7 +24,7 @@
 		"preview:synology-registry": "vp run @workers/synology-registry#task:deploy:preview",
 		"release": "bumpp",
 		"set-watch-paths": "vp run workspace:set-watch-paths",
-		"test": "vp run workspace:test",
+		"test": "vp run --log grouped workspace:test",
 		"test:coverage": "vp run workspace:test:coverage",
 		"typecheck": "vp run workspace:typecheck"
 	},
