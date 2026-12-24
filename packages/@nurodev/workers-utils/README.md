@@ -96,7 +96,7 @@ logger.catalog.digest.warn('Cache failed for {device}', { device: 'ds920' });
 // { category: 'my-worker.catalog.digest', device: 'ds920', message: 'Cache failed for ds920' }
 ```
 
-Every node is a LogTape `Logger`, so `with` and `getChild` still work. A child named after a `Logger` member, such as `info`, is a type error. A second call throws LogTape's `ConfigError`. For a custom LogTape configuration, pass `getWorkersLogsSink()` to `configureSync` as a sink instead.
+Every node is a LogTape `Logger`, so `with` and `getChild` still work. A child named after a `Logger` member, such as `info`, is a type error. A second call throws LogTape's `ConfigError`. An `Error` property is logged with its `name`, `message`, `stack`, and `cause`. For a custom LogTape configuration, pass `getWorkersLogsSink()` to `configureSync` as a sink instead.
 
 The sink is synchronous, so nothing needs flushing before the request ends.
 

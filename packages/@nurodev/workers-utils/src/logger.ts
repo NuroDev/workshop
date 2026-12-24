@@ -1,5 +1,6 @@
 import { configureSync, getConsoleSink, getLogger } from '@logtape/logtape';
-import type { LogLevel, LogRecord, Logger, Sink } from '@logtape/logtape';
+import type { LogLevel, Logger, Sink } from '@logtape/logtape';
+import { Result } from 'better-result';
 
 /**
  * The names of a logger's children, each mapping to the names of its own children.
@@ -38,10 +39,26 @@ export interface CreateLoggerOptions<T extends LoggerTree> {
 	lowestLevel?: LogLevel;
 }
 
-function renderMessage(record: LogRecord): string {
-	return record.message
-		.map((part) => (typeof part === 'string' ? part : JSON.stringify(part)))
-		.join('');
+interface SerializedError {
+	cause: unknown;
+	message: string;
+	name: string;
+	stack: string | undefined;
+}
+
+function serializeError(error: Error): SerializedError {
+	return {
+		cause: error.cause instanceof Error ? serializeError(error.cause) : error.cause,
+		message: error.message,
+		name: error.name,
+		stack: error.stack,
+	};
+}
+
+function renderValue(value: unknown): string {
+	if (typeof value === 'string') return value;
+	if (value instanceof Error) return String(value);
+	return Result.try(() => JSON.stringify(value)).unwrapOr(String(value));
 }
 
 /**
@@ -49,7 +66,8 @@ function renderMessage(record: LogRecord): string {
  * Logs indexes the record's properties as fields.
  *
  * The object holds the record's properties, its `category` joined with `.`, and its
- * rendered `message`. The log level picks the console method.
+ * rendered `message`. The log level picks the console method. An `Error` property becomes
+ * its `name`, `message`, `stack`, and `cause`, which `JSON` would otherwise drop.
  *
  * ```ts
  * import { configureSync, getLogger } from '@logtape/logtape';
@@ -71,9 +89,14 @@ export function getWorkersLogsSink(): Sink {
 	return getConsoleSink({
 		formatter: (record) => [
 			{
-				...record.properties,
+				...Object.fromEntries(
+					Object.entries(record.properties).map(([key, value]) => [
+						key,
+						value instanceof Error ? serializeError(value) : value,
+					]),
+				),
 				category: record.category.join('.'),
-				message: renderMessage(record),
+				message: record.message.map(renderValue).join(''),
 			},
 		],
 	});
