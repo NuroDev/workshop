@@ -38,4 +38,4 @@ The same file turns on supply-chain hardening: pnpm refuses a release that is to
 
 ## Published packages share one version
 
-`pnpm release` bumps every package that is not `private` to the same version and pushes a tag. The tag publishes them all to npm through trusted publishing. Workers are private and are never published.
+`pnpm release` bumps every package that is not `private` to the same version and pushes a tag. The tag stages them all on npm through trusted publishing, and a maintainer approves them with 2FA. CI cannot make a version public on its own, so a tag does not mean that its version is live. Workers are private and are never published.
