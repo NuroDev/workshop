@@ -39,6 +39,7 @@ import { requireRuleOffReason } from '#/oxlint/rules/oxlint/require-rule-off-rea
 import { preferImportAttributes } from '#/oxlint/rules/prefer-import-attributes.ts';
 import { preferMultilineObjects } from '#/oxlint/rules/prefer-multiline-objects.ts';
 import { requireConstantCase } from '#/oxlint/rules/require-constant-case.ts';
+import { requireDedentLanguage } from '#/oxlint/rules/require-dedent-language.ts';
 import { requireExportJsdoc } from '#/oxlint/rules/require-export-jsdoc.ts';
 import { requireFileSuffix } from '#/oxlint/rules/require-file-suffix.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
@@ -110,6 +111,7 @@ export default definePlugin({
 		'prefer-import-attributes': preferImportAttributes,
 		'prefer-multiline-objects': preferMultilineObjects,
 		'require-constant-case': requireConstantCase,
+		'require-dedent-language': requireDedentLanguage,
 		'require-export-jsdoc': requireExportJsdoc,
 		'require-file-suffix': requireFileSuffix,
 		'require-todo-owner': requireTodoOwner,

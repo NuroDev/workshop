@@ -7,7 +7,7 @@ import { createMemoryRepository } from '#/tests/testing/memory-repository.ts';
 describe('readWorkerName', () => {
 	it.for([
 		{
-			config: dedent /* typescript */`
+			config: dedent /* typescript */ `
 				export default defineConfig({
 					worker: {
 						name: 'api',
@@ -18,7 +18,7 @@ describe('readWorkerName', () => {
 			name: 'a string',
 		},
 		{
-			config: dedent /* typescript */`
+			config: dedent /* typescript */ `
 				const DOMAIN = 'example.com';
 				const WORKER_NAME = 'api';
 
@@ -32,7 +32,7 @@ describe('readWorkerName', () => {
 			name: 'a constant',
 		},
 		{
-			config: dedent /* typescript */`
+			config: dedent /* typescript */ `
 				export default defineConfig({
 					worker: {
 						env: {

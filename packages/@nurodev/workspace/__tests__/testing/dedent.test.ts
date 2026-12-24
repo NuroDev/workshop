@@ -6,7 +6,7 @@ describe('dedent', () => {
 	it('strips the blank edge lines and the indentation the lines share', ({
 		expect,
 	}) => {
-		const code = dedent`
+		const code = dedent /* javascript */ `
 			if (ready) {
 				run();
 			}
@@ -16,7 +16,7 @@ describe('dedent', () => {
 	});
 
 	it('ignores blank lines when it measures the shared indentation', ({ expect }) => {
-		const code = dedent`
+		const code = dedent /* javascript */ `
 			first();
 
 			second();
@@ -27,7 +27,7 @@ describe('dedent', () => {
 
 	it('interpolates values before it measures the indentation', ({ expect }) => {
 		const name = 'run';
-		const code = dedent`
+		const code = dedent /* javascript */ `
 			${name}();
 		`;
 
