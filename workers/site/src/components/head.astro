@@ -1,15 +1,14 @@
 ---
 import { Font } from 'astro:assets';
 
-import { SITE_DESCRIPTION, SITE_TITLE } from '#/constants.ts';
+import site from '#/site.config.ts';
 
 export interface Props {
 	description?: string;
 	title?: string;
 }
 
-const { description = SITE_DESCRIPTION, title = `${SITE_TITLE} ─ engineer` } =
-	Astro.props;
+const { description = site.description, title } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -20,7 +19,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 		name='viewport'
 		content='width=device-width, initial-scale=1'
 	/>
-	<title>{title}</title>
+	<title>{title ? `${title} ─ ${site.title}` : `${site.title} ─ engineer`}</title>
 	<meta
 		name='description'
 		content={description}
