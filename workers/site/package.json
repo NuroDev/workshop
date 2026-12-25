@@ -3,6 +3,9 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#/*": "./src/*"
+	},
 	"scripts": {
 		"astro-check": "vp run task:astro-check",
 		"build": "vp run task:build",
@@ -18,7 +21,9 @@
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "catalog:astro",
-		"astro": "catalog:astro"
+		"@tailwindcss/vite": "catalog:tools",
+		"astro": "catalog:astro",
+		"tailwindcss": "catalog:tools"
 	},
 	"devDependencies": {
 		"@astrojs/check": "catalog:astro",

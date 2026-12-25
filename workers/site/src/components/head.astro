@@ -1,0 +1,46 @@
+---
+import { Font } from 'astro:assets';
+
+import { SITE_DESCRIPTION, SITE_TITLE } from '#/constants.ts';
+
+export interface Props {
+	description?: string;
+	title?: string;
+}
+
+const { description = SITE_DESCRIPTION, title = `${SITE_TITLE} ─ engineer` } =
+	Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+
+<head>
+	<meta charset='utf-8' />
+	<meta
+		name='viewport'
+		content='width=device-width, initial-scale=1'
+	/>
+	<title>{title}</title>
+	<meta
+		name='description'
+		content={description}
+	/>
+	<meta
+		name='theme-color'
+		content='#ffffff'
+	/>
+	<link
+		rel='canonical'
+		href={canonicalUrl}
+	/>
+	<link
+		rel='icon'
+		type='image/svg+xml'
+		href='/favicon.svg'
+	/>
+	<Font
+		cssVariable='--font-inter'
+		preload={[{ style: 'normal' }]}
+	/>
+	<slot />
+</head>
