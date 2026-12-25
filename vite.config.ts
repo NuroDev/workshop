@@ -37,6 +37,7 @@ export default defineConfig(async () => {
 				'workspace:typecheck': vp.task.workspace.typecheck(),
 			},
 		},
+		staged: vp.staged,
 		test: {
 			coverage: {
 				include: ['packages/**/src/**/*.ts', 'workers/**/src/**/*.ts'],
