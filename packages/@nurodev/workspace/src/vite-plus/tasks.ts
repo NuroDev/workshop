@@ -278,6 +278,20 @@ export function test(options: TestTaskOptions = {}): Task {
 }
 
 /**
+ * Compares screenshots of the built site with the committed ones, with `playwright test`.
+ *
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function testVisual(options: TaskOptions = {}): Task {
+	return {
+		cache: false,
+		command: 'playwright test',
+		dependsOn: ['task:build', ...(options.dependsOn ?? [])],
+	};
+}
+
+/**
  * Typechecks with `tsrs -b --noEmit --fast`.
  *
  * @param options Tsconfig projects and extra dependencies

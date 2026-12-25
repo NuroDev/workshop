@@ -326,6 +326,24 @@ describe('task.test', () => {
 	});
 });
 
+describe('task.testVisual', () => {
+	it('compares screenshots uncached, after the build', ({ expect }) => {
+		expect(task.testVisual()).toEqual({
+			cache: false,
+			command: 'playwright test',
+			dependsOn: ['task:build'],
+		});
+	});
+
+	it('appends extra dependencies after the build', ({ expect }) => {
+		expect(
+			task.testVisual({
+				dependsOn: ['task:cf-typegen'],
+			}).dependsOn,
+		).toEqual(['task:build', 'task:cf-typegen']);
+	});
+});
+
 describe('task.typecheck', () => {
 	it('checks the source and test projects without building workspace dependencies', ({
 		expect,
