@@ -21,8 +21,8 @@
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
-		"@nurodev/synology-registry": "workspace:",
-		"@nurodev/workers-utils": "workspace:",
+		"@nurodev/synology-registry": "workspace:*",
+		"@nurodev/workers-utils": "workspace:*",
 		"better-result": "catalog:utils",
 		"zod": "catalog:utils"
 	},
@@ -30,7 +30,7 @@
 		"@cloudflare/vite-plugin": "catalog:cloudflare",
 		"@cloudflare/vitest-plugin": "catalog:cloudflare",
 		"@msw/cloudflare": "catalog:cloudflare",
-		"@nurodev/workspace": "workspace:",
+		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"cf": "catalog:cloudflare",

@@ -35,6 +35,14 @@ function isPinned([, version]: [string, unknown]): boolean {
 	return typeof version !== 'string' || !SHARED_VERSION.test(version);
 }
 
+async function listDependencies(repository: Repository, path: string): Promise<Entries> {
+	const dependencies = await Promise.all(
+		DEPENDENCY_FIELDS.map(async (field) => readEntries(repository, path, [field])),
+	);
+
+	return dependencies.flat();
+}
+
 /**
  * Lists the dependencies of a `package.json` that take a version from neither a catalog
  * nor the workspace.
@@ -43,11 +51,20 @@ export async function listPinned(
 	repository: Repository,
 	path: string,
 ): Promise<Array<string>> {
-	const dependencies = await Promise.all(
-		DEPENDENCY_FIELDS.map(async (field) => readEntries(repository, path, [field])),
-	);
+	const dependencies = await listDependencies(repository, path);
+	return listNames(dependencies.filter(isPinned));
+}
 
-	return listNames(dependencies.flat().filter(isPinned));
+/**
+ * Lists the dependencies of a `package.json` that use `workspace:` without a range.
+ * Changesets does not release a package when such a dependency gets a new version.
+ */
+export async function listRangeless(
+	repository: Repository,
+	path: string,
+): Promise<Array<string>> {
+	const dependencies = await listDependencies(repository, path);
+	return listNames(dependencies.filter(([, version]) => version === 'workspace:'));
 }
 
 /**
@@ -152,9 +169,9 @@ export async function listClientZodImports(
 
 /**
  * Registers the tests of the root `package.json` and of each one in the workspaces: it
- * takes each version from a catalog or the workspace, publishes the exports it declares
- * with a `README.md`, ships every file those exports point at, and keeps zod out of its
- * `./client` export.
+ * takes each version from a catalog or the workspace, gives each workspace dependency a
+ * range, publishes the exports it declares with a `README.md`, ships every file those
+ * exports point at, and keeps zod out of its `./client` export.
  *
  * @param workspaces A glob of the workspace folders
  */
@@ -173,6 +190,14 @@ export async function describeManifests(
 			async ({ path }, { expect }) => {
 				const pinned = await listPinned(repository, path);
 				expect(pinned).toEqual([]);
+			},
+		);
+
+		it.for(manifests)(
+			'$path gives each workspace dependency a range, such as `workspace:*`',
+			async ({ path }, { expect }) => {
+				const rangeless = await listRangeless(repository, path);
+				expect(rangeless).toEqual([]);
 			},
 		);
 

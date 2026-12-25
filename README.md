@@ -33,6 +33,15 @@ Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Wo
 
 ## Releasing
 
-`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages, and they share one version. `pnpm release` runs [bumpp](https://github.com/antfu-collective/bumpp), which prompts for the next version, then commits, tags `v<version>`, and pushes. The tag triggers `.github/workflows/release.yml`, which stages all four on npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers).
+`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages. Each has its own version, and [changesets](https://changesets.dev) decides the next one.
 
-A [staged](https://docs.npmjs.com/staged-publishing) version is not public until a maintainer approves it with 2FA. When the workflow finishes, run `pnpm stage approve` and select all four, or approve them as one batch on npmjs.com.
+1. Run `pnpm changeset` with a change that affects users of a package. Commit the file that it writes to `.changeset/`.
+2. Push to `main`. CI opens or updates a release pull request with the new versions and changelogs.
+3. Merge the release pull request. CI [stages](https://docs.npmjs.com/staged-publishing) each new version on npm, then creates its tag and GitHub release.
+4. Run `pnpm stage approve` and select the staged versions, or approve them on npmjs.com. Approval needs 2FA, and no version is public before it.
+
+Approve each version before you push to `main` again. While one waits, a push with no pending changeset fails the Release workflow, because npm refuses to stage the same version twice. If only some packages were staged, approve those, then rerun the workflow for the rest.
+
+To replace a bad version, reject it and delete its tag and GitHub release. Then push the fix with a new changeset, which moves the package to the next version. Without a changeset, the next push stages the rejected version again.
+
+The release pull request needs **Allow GitHub Actions to create and approve pull requests**, under **Settings > Actions > General**. GitHub holds the CI of a pull request that a workflow opens until you approve the run.

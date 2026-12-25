@@ -12,7 +12,9 @@ export const oxfmt = {
 	ignorePatterns: [
 		'.agents/skills/**',
 		'.astro/**/*',
+		'.changeset/*.md',
 		'.cloudflare/**/*',
+		'**/CHANGELOG.md',
 		'dist/**/*',
 		'node_modules/**/*',
 		'pnpm-lock.yaml',

@@ -20,12 +20,12 @@
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
-		"@nurodev/durable-discord-presence": "workspace:"
+		"@nurodev/durable-discord-presence": "workspace:*"
 	},
 	"devDependencies": {
 		"@cloudflare/test-server": "catalog:cloudflare",
 		"@cloudflare/vite-plugin": "catalog:cloudflare",
-		"@nurodev/workspace": "workspace:",
+		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"cf": "catalog:cloudflare",

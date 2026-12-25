@@ -40,7 +40,7 @@
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
-		"@nurodev/workers-utils": "workspace:",
+		"@nurodev/workers-utils": "workspace:*",
 		"better-result": "catalog:utils",
 		"discord-api-types": "catalog:utils",
 		"durability": "catalog:cloudflare",
@@ -50,7 +50,7 @@
 		"@cloudflare/vitest-plugin": "catalog:cloudflare",
 		"@cloudflare/workers-types": "catalog:cloudflare",
 		"@msw/cloudflare": "catalog:cloudflare",
-		"@nurodev/workspace": "workspace:",
+		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"msw": "catalog:tools",

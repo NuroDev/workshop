@@ -40,7 +40,7 @@
 	"dependencies": {
 		"@hono/zod-validator": "catalog:utils",
 		"@logtape/logtape": "catalog:utils",
-		"@nurodev/workers-utils": "workspace:",
+		"@nurodev/workers-utils": "workspace:*",
 		"hono": "catalog:utils",
 		"zod": "catalog:utils"
 	},
@@ -48,7 +48,7 @@
 		"@cloudflare/vitest-plugin": "catalog:cloudflare",
 		"@cloudflare/workers-types": "catalog:cloudflare",
 		"@msw/cloudflare": "catalog:cloudflare",
-		"@nurodev/workspace": "workspace:",
+		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"better-result": "catalog:utils",

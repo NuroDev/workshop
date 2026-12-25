@@ -32,10 +32,12 @@ A Worker is tested in one of two ways. A Worker with code of its own runs its te
 
 ## Versions live in catalogs
 
-A workspace never names a version. It references a catalog in [`pnpm-workspace.yaml`](../pnpm-workspace.yaml), or `workspace:`.
+A workspace never names a version. It references a catalog in [`pnpm-workspace.yaml`](../pnpm-workspace.yaml), or `workspace:*`.
 
 The same file turns on supply-chain hardening: pnpm refuses a release that is too new, and refuses a dependency build script that is not allowed by name. An install that fails for one of those reasons shows the policy at work. Change the policy on purpose, in that file.
 
-## Published packages share one version
+## Change files drive releases
 
-`pnpm release` bumps every package that is not `private` to the same version and pushes a tag. The tag stages them all on npm through trusted publishing, and a maintainer approves them with 2FA. CI cannot make a version public on its own, so a tag does not mean that its version is live. Workers are private and are never published.
+Each published package has its own version. A change that a user of a package can notice comes with a [changeset](https://changesets.dev), a Markdown file in `.changeset/` that names the packages, the size of the bump, and the changelog entry. A package that depends on a bumped package gets a patch bump, because npm receives an exact version for each `workspace:*` dependency. Workers are private, so changesets never versions or publishes them.
+
+[`release.yml`](../.github/workflows/release.yml) runs on every push to `main`. While changesets are pending, it keeps a release pull request open. When none are left and a version is not on npm, it stages that version through trusted publishing, then creates its tag and GitHub release. A maintainer approves staged versions with 2FA. CI cannot make a version public on its own, so a tag or a GitHub release does not mean that its version is live.
