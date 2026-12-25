@@ -40,6 +40,7 @@ export default defineConfig(async () => {
 		staged: vp.staged,
 		test: {
 			coverage: {
+				exclude: vp.coverage.exclude,
 				include: ['packages/**/src/**/*.ts', 'workers/**/src/**/*.ts'],
 				provider: vp.coverage.provider,
 				thresholds: vp.coverage.thresholds,
