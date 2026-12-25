@@ -3,7 +3,6 @@ import '#/styles/markdown.css';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
 
-import { SITE_TITLE } from '#/constants.ts';
 import Document from '#/layouts/document.astro';
 
 export const prerender = true;
@@ -27,7 +26,7 @@ const { Content } = await render(post);
 ---
 
 <Document
-	title={`${post.data.title} ─ ${SITE_TITLE}`}
+	title={post.data.title}
 	description={post.data.description}>
 	<main class='mx-auto flex h-full max-w-3xl flex-col space-y-8 px-4 pt-16 pb-8 sm:px-6 lg:px-8'>
 		<article class='space-y-8'>

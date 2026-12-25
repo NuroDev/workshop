@@ -1,7 +1,7 @@
 import { createTestServer } from '@cloudflare/test-server';
 import { afterAll, beforeAll, describe, it } from 'vite-plus/test';
 
-import { SITE_TITLE, SITE_URL } from '#/constants.ts';
+import site from '#/site.config.ts';
 
 const server = createTestServer({
 	workers: [
@@ -25,8 +25,8 @@ describe('the site Worker', () => {
 		expect(response.status).toBe(200);
 
 		const html = await response.text();
-		expect(html).toContain(`<title>${SITE_TITLE} ─ engineer</title>`);
-		expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/">`);
+		expect(html).toContain(`<title>${site.title} ─ engineer</title>`);
+		expect(html).toContain(`<link rel="canonical" href="${site.url}/">`);
 	});
 
 	it('answers an unknown path with the 404 page', async ({ expect }) => {
@@ -34,7 +34,7 @@ describe('the site Worker', () => {
 		expect(response.status).toBe(404);
 
 		const html = await response.text();
-		expect(html).toContain('Page not found');
+		expect(html).toContain(`<title>Not found ─ ${site.title}</title>`);
 	});
 
 	it('renders a post with its code titles, heading links, emoji labels and external links', async ({

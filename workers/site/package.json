@@ -4,7 +4,8 @@
 	"private": true,
 	"type": "module",
 	"imports": {
-		"#/*": "./src/*"
+		"#/*": "./src/*",
+		"#/site.config.ts": "./site.config.ts"
 	},
 	"scripts": {
 		"astro-check": "vp run task:astro-check",

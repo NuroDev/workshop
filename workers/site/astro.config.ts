@@ -7,7 +7,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeExternalLinks from 'rehype-external-links';
 import { rehypePrettyCode } from 'rehype-pretty-code';
 
-import { SITE_URL } from '#/constants.ts';
+import site from '#/site.config.ts';
 
 export default defineConfig({
 	adapter: cloudflare({
@@ -67,7 +67,7 @@ export default defineConfig({
 	output: 'server',
 	// The default provisions a KV namespace, which nothing uses.
 	session: false,
-	site: SITE_URL,
+	site: site.url,
 	vite: {
 		plugins: [tailwind()],
 	},
