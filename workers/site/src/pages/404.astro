@@ -1,0 +1,40 @@
+---
+import Document from '#/layouts/document.astro';
+
+export const prerender = true;
+---
+
+<Document
+	title='Not found ─ nuro'
+	description='Whoops, it looks like the page you requested cannot be found'>
+	<main class='grid min-h-screen place-items-center px-6 py-24 sm:py-32 lg:px-8'>
+		<div class='space-y-8 text-left'>
+			<div class='max-w-xl space-y-4 text-4xl leading-9 font-semibold tracking-tighter'>
+				<h1 class='text-black dark:text-white'>Page not found</h1>
+				<p class='text-gray-300 dark:text-gray-500'>
+					Sorry, we couldn't find the page you're looking for.
+				</p>
+			</div>
+
+			<a
+				class='default-focus default-transition group inline-flex items-center justify-center space-x-2 rounded-md border border-white bg-white px-4 py-2 text-sm font-semibold text-gray-400 hover:border-gray-100 hover:bg-gray-50 hover:text-gray-500 dark:border-gray-900 dark:bg-gray-950 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-gray-400'
+				href='/'>
+				<svg
+					aria-hidden='true'
+					class='default-transition transform group-hover:-translate-x-1'
+					fill='none'
+					height='24'
+					stroke='currentColor'
+					stroke-linecap='round'
+					stroke-linejoin='round'
+					stroke-width='2'
+					viewBox='0 0 24 24'
+					width='24'>
+					<path d='m12 19-7-7 7-7'></path>
+					<path d='M19 12H5'></path>
+				</svg>
+				<span>Go back home</span>
+			</a>
+		</div>
+	</main>
+</Document>

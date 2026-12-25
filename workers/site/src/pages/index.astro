@@ -1,18 +1,13 @@
 ---
+import Document from '#/layouts/document.astro';
+
 export const prerender = true;
 ---
 
-<!doctype html>
-<html lang='en'>
-	<head>
-		<meta charset='utf-8' />
-		<meta
-			name='viewport'
-			content='width=device-width, initial-scale=1'
-		/>
-		<title>Hello World</title>
-	</head>
-	<body>
-		<h1>Hello World</h1>
-	</body>
-</html>
+<Document>
+	<main class='mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8'>
+		<h1 class='text-4xl font-semibold tracking-tighter text-black dark:text-white'>
+			Hello World
+		</h1>
+	</main>
+</Document>
