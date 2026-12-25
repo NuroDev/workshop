@@ -18,6 +18,7 @@
 		"set-watch-paths": "vp run task:set-watch-paths",
 		"test": "vp run task:test",
 		"test:coverage": "vp run task:test:coverage",
+		"test:visual": "vp run task:test:visual",
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
@@ -37,6 +38,7 @@
 		"@astrojs/check": "catalog:astro",
 		"@cloudflare/test-server": "catalog:cloudflare",
 		"@nurodev/workspace": "workspace:*",
+		"@playwright/test": "catalog:tools",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"cf": "catalog:cloudflare",
