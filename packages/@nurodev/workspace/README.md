@@ -12,15 +12,15 @@ pnpm add -D @nurodev/workspace vite-plus
 
 ## Exports
 
-| Export                             | Contents                                                                     |
-| ---------------------------------- | ---------------------------------------------------------------------------- |
-| `@nurodev/workspace/vite-plus`     | `pack`, `task` and `test` helpers, and `coverage`, `oxfmt`, `oxlint` presets |
-| `@nurodev/workspace/cloudflare`    | `compatibilityDate`, the one date that every Worker runs on                  |
-| `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                                    |
-| `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors                 |
-| `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                                  |
-| `@nurodev/workspace/testing`       | `defineRepositoryTests`, `defineWorkerTests`, and the `dedent` tag           |
-| `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded        |
+| Export                             | Contents                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| `@nurodev/workspace/vite-plus`     | `pack`, `task` and `test` helpers, and `coverage`, `oxfmt`, `oxlint`, `staged` presets |
+| `@nurodev/workspace/cloudflare`    | `compatibilityDate`, the one date that every Worker runs on                            |
+| `@nurodev/workspace/forge`         | `forge(argv)`, which runs the `forge` CLI                                              |
+| `@nurodev/workspace/forge/clean`   | `clean()`, the function behind `forge clean`, and its errors                           |
+| `@nurodev/workspace/oxlint/plugin` | The `nurodev` Oxlint plugin                                                            |
+| `@nurodev/workspace/testing`       | `defineRepositoryTests`, `defineWorkerTests`, and the `dedent` tag                     |
+| `@nurodev/workspace/tsconfig.json` | The base `tsconfig`, strict, with `@total-typescript/ts-reset` loaded                  |
 
 The root export `@nurodev/workspace` is empty. Import from a subpath.
 
@@ -48,12 +48,15 @@ export default defineConfig({
 			'workspace:test': vp.task.workspace.test(),
 		},
 	},
+	staged: vp.staged,
 });
 ```
 
 `vp.task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `setWatchPaths`, `test`, `typecheck`, and `typegen`.
 
 The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin and some rules of [`@durability/lint`](https://durability.build/lint/), turns on type-aware linting, and fails on warnings.
+
+The `staged` preset runs `vp check --fix` on the staged files. Git runs it before each commit only when `.vite-hooks/pre-commit` contains `vp staged`, and `vp config --hooks` has installed the hooks.
 
 ### Workspace config
 
