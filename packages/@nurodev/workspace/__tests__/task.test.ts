@@ -62,6 +62,68 @@ async function createWorkspaceWithWorker(): Promise<{ configUrl: string }> {
 	};
 }
 
+describe('task.astro', () => {
+	it('builds after workspace dependencies, keyed on preview builds and ignoring generated files', ({
+		expect,
+	}) => {
+		expect(task.astro('build')).toEqual({
+			cache: {
+				env: ['CLOUDFLARE_PREVIEW_BUILD'],
+				input: [
+					{
+						auto: true,
+					},
+					'!.astro/**',
+					'!.cloudflare/**',
+				],
+			},
+			command: 'astro build',
+			dependsOn: [WORKSPACE_BUILDS],
+		});
+	});
+
+	it('checks cached, ignoring generated files', ({ expect }) => {
+		expect(task.astro('check')).toEqual({
+			cache: {
+				input: [
+					{
+						auto: true,
+					},
+					'!.astro/**',
+					'!.cloudflare/**',
+				],
+			},
+			command: 'astro check',
+		});
+	});
+
+	it.for([
+		{
+			command: 'dev',
+		},
+		{
+			command: 'preview',
+		},
+	] as const)('$command runs uncached', ({ command }, { expect }) => {
+		expect(task.astro(command)).toEqual({
+			cache: false,
+			command: `astro ${command}`,
+		});
+	});
+
+	it('appends extra dependencies after the defaults', ({ expect }) => {
+		const options = {
+			dependsOn: ['task:cf-typegen'],
+		};
+
+		expect(task.astro('build', options).dependsOn).toEqual([
+			WORKSPACE_BUILDS,
+			'task:cf-typegen',
+		]);
+		expect(task.astro('check', options).dependsOn).toEqual(['task:cf-typegen']);
+	});
+});
+
 describe('task.build', () => {
 	it('builds with vp after workspace dependencies', ({ expect }) => {
 		const definition = task.build();
