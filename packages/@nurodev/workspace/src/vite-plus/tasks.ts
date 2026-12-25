@@ -15,6 +15,8 @@ export interface TaskOptions {
 	dependsOn?: DependsOn;
 }
 
+export type AstroCommand = 'build' | 'check' | 'dev' | 'preview';
+
 export interface DeployTaskOptions extends TaskOptions {
 	/**
 	 * Upload a Cloudflare preview instead of deploying to production.
@@ -69,6 +71,57 @@ function getWorkspaceBuilds(): DependsOn {
 			task: 'task:build',
 		},
 	];
+}
+
+const INPUT_WITHOUT_GENERATED_FILES = [
+	{
+		auto: true,
+	},
+	'!.astro/**',
+	'!.cloudflare/**',
+];
+
+const ASTRO_TASKS = {
+	build: {
+		cache: {
+			env: ['CLOUDFLARE_PREVIEW_BUILD'],
+			input: INPUT_WITHOUT_GENERATED_FILES,
+		},
+		command: 'astro build',
+		dependsOn: getWorkspaceBuilds(),
+	},
+	check: {
+		cache: {
+			input: INPUT_WITHOUT_GENERATED_FILES,
+		},
+		command: 'astro check',
+	},
+	dev: {
+		cache: false,
+		command: 'astro dev',
+	},
+	preview: {
+		cache: false,
+		command: 'astro preview',
+	},
+} satisfies Record<AstroCommand, Task>;
+
+/**
+ * Runs an Astro CLI command. `build` runs after the workspace dependencies are built.
+ *
+ * @param command The Astro command
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function astro(command: AstroCommand, options: TaskOptions = {}): Task {
+	const task: Task = {
+		...ASTRO_TASKS[command],
+	};
+	if (options.dependsOn) {
+		task.dependsOn = [...(task.dependsOn ?? []), ...options.dependsOn];
+	}
+
+	return task;
 }
 
 /**
