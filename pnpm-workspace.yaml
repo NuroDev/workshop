@@ -40,6 +40,8 @@ catalogs:
         '@astrojs/check': ^0.9.12
         '@astrojs/cloudflare': 15.0.0
         astro: 7.5.1
+        # Only for `astro check`, which needs TypeScript 5 or 6.
+        typescript: ^6.0.3
     cloudflare:
         '@cloudflare/test-server': ^0.3.2
         '@cloudflare/vite-plugin': ^2.2.3
