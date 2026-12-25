@@ -1,0 +1,34 @@
+{
+	"name": "@workers/site",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"astro-check": "vp run task:astro-check",
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"set-watch-paths": "vp run task:set-watch-paths",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@astrojs/cloudflare": "catalog:astro",
+		"astro": "catalog:astro"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:astro",
+		"@cloudflare/test-server": "catalog:cloudflare",
+		"@nurodev/workspace": "workspace:*",
+		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
+		"cf": "catalog:cloudflare",
+		"tsrs": "catalog:tools",
+		"typescript": "catalog:astro",
+		"vite-plus": "catalog:tools"
+	}
+}
