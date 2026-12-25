@@ -21,8 +21,15 @@
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "catalog:astro",
+		"@astrojs/markdown-remark": "catalog:astro",
+		"@tailwindcss/typography": "catalog:astro",
 		"@tailwindcss/vite": "catalog:tools",
 		"astro": "catalog:astro",
+		"rehype-accessible-emojis": "catalog:astro",
+		"rehype-autolink-headings": "catalog:astro",
+		"rehype-external-links": "catalog:astro",
+		"rehype-pretty-code": "catalog:astro",
+		"shiki": "catalog:astro",
 		"tailwindcss": "catalog:tools"
 	},
 	"devDependencies": {
