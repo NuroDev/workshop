@@ -55,7 +55,7 @@
 		"@cloudflare/workers-types": "catalog:cloudflare",
 		"@logtape/logtape": "catalog:utils",
 		"@msw/cloudflare": "catalog:cloudflare",
-		"@nurodev/workspace": "workspace:",
+		"@nurodev/workspace": "workspace:*",
 		"@standard-schema/spec": "catalog:utils",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",

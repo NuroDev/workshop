@@ -22,16 +22,16 @@
 		"preview:discord-presence": "vp run @workers/discord-presence#task:deploy:preview",
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
 		"preview:synology-registry": "vp run @workers/synology-registry#task:deploy:preview",
-		"release": "bumpp",
 		"set-watch-paths": "vp run workspace:set-watch-paths",
 		"test": "vp run --log grouped workspace:test",
 		"test:coverage": "vp run workspace:test:coverage",
 		"typecheck": "vp run workspace:typecheck"
 	},
 	"devDependencies": {
-		"@nurodev/workspace": "workspace:",
+		"@changesets/changelog-github": "catalog:tools",
+		"@changesets/cli": "catalog:tools",
+		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
-		"bumpp": "catalog:tools",
 		"cf": "catalog:cloudflare",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"

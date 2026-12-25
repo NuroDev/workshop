@@ -1,8 +1,32 @@
 import { describe, it } from 'vite-plus/test';
 
 import { dedent } from '#/testing/dedent.ts';
-import { listClientZodImports, listUnshipped } from '#/testing/manifests.ts';
+import {
+	listClientZodImports,
+	listRangeless,
+	listUnshipped,
+} from '#/testing/manifests.ts';
 import { createMemoryRepository } from '#/tests/testing/memory-repository.ts';
+
+describe('listRangeless', () => {
+	it('lists each workspace dependency that has no range', async ({ expect }) => {
+		const repository = createMemoryRepository({
+			'package.json': JSON.stringify({
+				dependencies: {
+					bare: 'workspace:',
+					ranged: 'workspace:*',
+					shared: 'catalog:utils',
+				},
+				peerDependencies: {
+					peer: 'workspace:',
+				},
+			}),
+		});
+
+		const rangeless = await listRangeless(repository, 'package.json');
+		expect(rangeless).toEqual(['bare', 'peer']);
+	});
+});
 
 describe('listUnshipped', () => {
 	it('follows conditional exports to the files they point at', async ({ expect }) => {

@@ -22,7 +22,7 @@
 	},
 	"dependencies": {
 		"@logtape/logtape": "catalog:utils",
-		"@nurodev/workers-utils": "workspace:",
+		"@nurodev/workers-utils": "workspace:*",
 		"better-result": "catalog:utils",
 		"discord-api-types": "catalog:utils",
 		"hono": "catalog:utils",
@@ -32,7 +32,7 @@
 		"@cloudflare/vite-plugin": "catalog:cloudflare",
 		"@cloudflare/vitest-plugin": "catalog:cloudflare",
 		"@msw/cloudflare": "catalog:cloudflare",
-		"@nurodev/workspace": "workspace:",
+		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"cf": "catalog:cloudflare",
