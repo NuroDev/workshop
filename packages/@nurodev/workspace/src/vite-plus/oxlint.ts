@@ -33,6 +33,20 @@ export const oxlint = {
 	},
 	overrides: [
 		{
+			env: {
+				astro: true,
+			},
+			files: ['**/*.astro'],
+			rules: {
+				'import/no-unassigned-import': [
+					'error',
+					{
+						allow: ['**/*.css'],
+					},
+				],
+			},
+		},
+		{
 			files: ['**/cloudflare.config.ts'],
 			rules: {
 				// The cf config imports its Worker entrypoint as a namespace.
