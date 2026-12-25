@@ -25,6 +25,7 @@ export default defineConfig({
 				coverage: true,
 				dependsOn: ['task:build'],
 			}),
+			'task:test:visual': vp.task.testVisual(),
 			'task:typecheck': vp.task.typecheck({
 				dependsOn: ['task:astro-check'],
 			}),

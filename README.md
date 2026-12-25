@@ -20,6 +20,7 @@ pnpm check         # typecheck, format check, lint
 pnpm dev           # every dev task
 pnpm test          # every test project
 pnpm test:coverage # every covered workspace, held to the coverage thresholds
+pnpm test:visual   # screenshots of the site, needs Docker
 ```
 
 ## Workspaces

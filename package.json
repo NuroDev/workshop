@@ -10,7 +10,7 @@
 		"build:synology-registry": "vp run --filter '@workers/synology-registry' task:build",
 		"cf-typegen": "vp run workspace:cf-typegen",
 		"check": "vp run workspace:check",
-		"clean": "forge clean '{.astro,coverage,dist,node_modules}' '**/*.tsbuildinfo' '.cloudflare/{output,types}'",
+		"clean": "forge clean '{.astro,coverage,dist,node_modules,playwright-report,test-results}' '**/*.tsbuildinfo' '.cloudflare/{output,types}'",
 		"deploy:cf-careers-forwarder": "vp run @workers/cf-careers-forwarder#task:deploy",
 		"deploy:discord-presence": "vp run @workers/discord-presence#task:deploy",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
@@ -28,6 +28,7 @@
 		"set-watch-paths": "vp run workspace:set-watch-paths",
 		"test": "vp run --log grouped workspace:test",
 		"test:coverage": "vp run workspace:test:coverage",
+		"test:visual": "vp run @workers/site#task:test:visual",
 		"typecheck": "vp run workspace:typecheck"
 	},
 	"devDependencies": {
