@@ -41,6 +41,7 @@ catalogs:
         '@astrojs/cloudflare': 15.0.0
         '@astrojs/markdown-remark': ^7.4.0
         '@astrojs/rss': ^4.0.20
+        '@cf-wasm/og': ^0.8.1
         '@tailwindcss/typography': ^0.5.20
         astro: 7.5.3
         rehype-accessible-emojis: ^0.3.2

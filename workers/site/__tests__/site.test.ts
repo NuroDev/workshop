@@ -101,6 +101,35 @@ describe('the site Worker', () => {
 		);
 	});
 
+	it.for([
+		{
+			image: '/og.png',
+			path: '/',
+		},
+		{
+			image: '/og.png',
+			path: '/posts/',
+		},
+		{
+			image: '/posts/hello_world/og.png',
+			path: '/posts/hello_world/',
+		},
+	])(
+		'gives $path a link preview image of the size that sites expect',
+		async ({ image, path }, { expect }) => {
+			const page = await server.fetch(path);
+			const html = await page.text();
+			expect(html).toContain(`property="og:image" content="${site.url}${image}"`);
+
+			const response = await server.fetch(image);
+			expect(response.headers.get('Content-Type')).toBe('image/png');
+
+			const header = new DataView(await response.arrayBuffer());
+			expect(header.getUint32(16)).toBe(1_200);
+			expect(header.getUint32(20)).toBe(630);
+		},
+	);
+
 	it('feeds every post but drafts, newest first, under links that never change', async ({
 		expect,
 	}) => {
