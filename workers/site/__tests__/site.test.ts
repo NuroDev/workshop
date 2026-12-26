@@ -19,6 +19,12 @@ afterAll(async () => {
 	await server.close();
 });
 
+function listPostSlugs(html: string): Array<string> {
+	return [...html.matchAll(/href="\/posts\/(?<slug>[^"/]+)\/"/gu)].map((match) =>
+		String(match.groups?.slug),
+	);
+}
+
 describe('the site Worker', () => {
 	it('serves the home page', async ({ expect }) => {
 		const response = await server.fetch('/');
@@ -27,6 +33,67 @@ describe('the site Worker', () => {
 		const html = await response.text();
 		expect(html).toContain(`<title>${site.title} ─ engineer</title>`);
 		expect(html).toContain(`<link rel="canonical" href="${site.url}/">`);
+	});
+
+	it('lists published posts on the home page, newest first', async ({ expect }) => {
+		const response = await server.fetch('/');
+		const slugs = listPostSlugs(await response.text());
+
+		expect(slugs[0]).toBe('typescript_codegen_101');
+		expect(slugs.at(-1)).toBe('new_year_new_home');
+		expect(slugs).not.toContain('hello_world');
+		expect(slugs).not.toContain('markdown_style_guide');
+	});
+
+	it('lists events on the home page, newest first', async ({ expect }) => {
+		const response = await server.fetch('/');
+		const html = await response.text();
+
+		const joined = html.indexOf('Joined @ Cloudflare');
+		expect(joined).toBeGreaterThan(-1);
+		expect(html.indexOf('Happy Birthday!')).toBeGreaterThan(joined);
+	});
+
+	it('lists archived posts after the others on the posts page', async ({ expect }) => {
+		const response = await server.fetch('/posts/');
+		const slugs = listPostSlugs(await response.text());
+
+		expect(slugs.slice(-4)).toEqual([
+			'new_year_new_home',
+			'using_github_as_a_cms',
+			'improving_next_config',
+			'hello_world',
+		]);
+		expect(slugs).not.toContain('markdown_style_guide');
+	});
+
+	it('serves a draft to anyone who has its link', async ({ expect }) => {
+		const response = await server.fetch('/posts/markdown_style_guide/');
+		expect(response.status).toBe(200);
+	});
+
+	it('shows the UTC day a post was published', async ({ expect }) => {
+		const response = await server.fetch('/posts/hello_world/');
+		const html = await response.text();
+		expect(html).toMatch(
+			/<time [^>]*datetime="2021-10-22T00:00:00.000Z"[^>]*>\s*22-10-2021\s*<\/time>/u,
+		);
+	});
+
+	it('draws an icon in every post, event and social link', async ({ expect }) => {
+		const response = await server.fetch('/');
+		const html = await response.text();
+
+		const items = html.match(/<li[ >]|aria-label="(?:Bluesky|GitHub|X)"/gu);
+		expect(html.match(/<svg/gu)).toHaveLength(Number(items?.length));
+	});
+
+	it('redirects a short link', async ({ expect }) => {
+		const response = await server.fetch('/github', {
+			redirect: 'manual',
+		});
+		expect(response.status).toBe(307);
+		expect(response.headers.get('Location')).toBe('https://github.com/nurodev');
 	});
 
 	it('answers an unknown path with the 404 page', async ({ expect }) => {
@@ -59,7 +126,7 @@ describe('the site Worker', () => {
 		const sources = [...html.matchAll(/<img [^>]*src="(?<src>[^"]+)"/gu)].map(
 			(match) => String(match.groups?.src),
 		);
-		expect(sources).toHaveLength(6);
+		expect(sources).toHaveLength(7);
 
 		const formats = await Promise.all(
 			sources.map(async (source) => {
@@ -74,6 +141,9 @@ describe('the site Worker', () => {
 	it.for([
 		{
 			path: '/',
+		},
+		{
+			path: '/posts/',
 		},
 		{
 			path: '/posts/hello_world/',

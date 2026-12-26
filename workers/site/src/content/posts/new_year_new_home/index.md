@@ -1,7 +1,7 @@
 ---
 title: A new year, a new home
 description: It's been a while since I gave this place a nice lick of paint so I though I'd try something new.
-icon: 'Sprout'
+icon: 'plant'
 publishedAt: 2024-05-26
 ---
 

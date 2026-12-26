@@ -1,7 +1,7 @@
 ---
 title: How to build a Discord slash command
 description: A quick guide on how to build a basic Discord bot with slash commands using Discord.js
-icon: 'Bot'
+icon: 'robot-4'
 publishedAt: 2025-03-04
 draft: false
 ---

@@ -1,0 +1,22 @@
+---
+interface Props {
+	class?: string;
+	date: Date;
+}
+
+const { class: className, date } = Astro.props;
+
+function format(dateStyle: 'long' | 'short'): string {
+	return new Intl.DateTimeFormat('en-GB', {
+		dateStyle,
+		timeZone: 'UTC',
+	}).format(date);
+}
+---
+
+<time
+	class={className}
+	datetime={date.toISOString()}
+	title={format('long')}>
+	{format('short').replaceAll('/', '-')}
+</time>
