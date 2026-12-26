@@ -88,6 +88,73 @@ describe('the site Worker', () => {
 		expect(html.match(/<svg/gu)).toHaveLength(Number(items?.length));
 	});
 
+	it('describes a post to link previews', async ({ expect }) => {
+		const response = await server.fetch('/posts/hello_world/');
+		const html = await response.text();
+
+		expect(html).toContain(
+			`property="og:title" content="Hello World ─ ${site.title}"`,
+		);
+		expect(html).toContain('property="og:type" content="article"');
+		expect(html).toContain(
+			'property="article:published_time" content="2021-10-22T00:00:00.000Z"',
+		);
+	});
+
+	it('feeds every post but drafts, newest first, under links that never change', async ({
+		expect,
+	}) => {
+		const response = await server.fetch('/rss.xml');
+		expect(response.status).toBe(200);
+
+		const xml = await response.text();
+		const links = [...xml.matchAll(/<guid[^>]*>(?<link>[^<]+)/gu)].map(
+			(match) => match.groups?.link,
+		);
+		expect(links).toHaveLength(12);
+		expect(links[0]).toBe(`${site.url}/posts/typescript_codegen_101`);
+		expect(links.at(-1)).toBe(`${site.url}/posts/hello_world`);
+		expect(xml).not.toContain('markdown_style_guide');
+	});
+
+	it('maps pages that all exist, without drafts', async ({ expect }) => {
+		const robots = await server.fetch('/robots.txt');
+		const robotsText = await robots.text();
+		expect(robotsText).toContain(`Sitemap: ${site.url}/sitemap.xml`);
+
+		const response = await server.fetch('/sitemap.xml');
+		const xml = await response.text();
+		expect(xml).not.toContain('markdown_style_guide');
+
+		const paths = [...xml.matchAll(/<loc>(?<url>[^<]+)/gu)].map(
+			(match) => new URL(String(match.groups?.url)).pathname,
+		);
+		expect(paths).toHaveLength(14);
+
+		const statuses = await Promise.all(
+			paths.map(async (path) => {
+				const page = await server.fetch(path, {
+					redirect: 'manual',
+				});
+				return page.status;
+			}),
+		);
+		expect(new Set(statuses)).toEqual(new Set([200]));
+	});
+
+	it('serves the web manifest', async ({ expect }) => {
+		const response = await server.fetch('/site.webmanifest');
+		expect(response.headers.get('Content-Type')).toContain(
+			'application/manifest+json',
+		);
+
+		const manifest = await response.json();
+		expect(manifest).toMatchObject({
+			short_name: site.title,
+			start_url: '/',
+		});
+	});
+
 	it('redirects a short link', async ({ expect }) => {
 		const response = await server.fetch('/github', {
 			redirect: 'manual',
