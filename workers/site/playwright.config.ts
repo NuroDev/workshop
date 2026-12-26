@@ -4,6 +4,8 @@ import playwright from '@playwright/test/package.json' with { type: 'json' };
 
 const BROWSER_PORT = 4_322;
 const IMAGE_DOWNLOAD_TIMEOUT = 600_000;
+// The default of 0.2 misses text that turns one shade darker.
+const SCREENSHOT_THRESHOLD = 0.02;
 const SITE_URL = 'http://localhost:4323';
 
 const DESKTOP = {
@@ -18,8 +20,10 @@ const MOBILE = {
 export default defineConfig({
 	expect: {
 		toHaveScreenshot: {
-			// The default of 0.2 misses text that turns one shade darker.
-			threshold: 0.02,
+			threshold: SCREENSHOT_THRESHOLD,
+		},
+		toMatchSnapshot: {
+			threshold: SCREENSHOT_THRESHOLD,
 		},
 	},
 	forbidOnly: Boolean(process.env.CI),
@@ -27,6 +31,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'desktop-dark',
+			testMatch: 'pages.spec.ts',
 			use: {
 				colorScheme: 'dark',
 				viewport: DESKTOP,
@@ -34,6 +39,7 @@ export default defineConfig({
 		},
 		{
 			name: 'desktop-light',
+			testMatch: 'pages.spec.ts',
 			use: {
 				colorScheme: 'light',
 				viewport: DESKTOP,
@@ -41,6 +47,7 @@ export default defineConfig({
 		},
 		{
 			name: 'mobile-dark',
+			testMatch: 'pages.spec.ts',
 			use: {
 				colorScheme: 'dark',
 				viewport: MOBILE,
@@ -48,10 +55,15 @@ export default defineConfig({
 		},
 		{
 			name: 'mobile-light',
+			testMatch: 'pages.spec.ts',
 			use: {
 				colorScheme: 'light',
 				viewport: MOBILE,
 			},
+		},
+		{
+			name: 'og-image',
+			testMatch: 'og-images.spec.ts',
 		},
 	],
 	reporter: [

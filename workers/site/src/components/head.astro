@@ -69,6 +69,14 @@ const fullTitle = title ? `${title} ─ ${site.title}` : `${site.title} ─ engi
 		property='og:url'
 		content={canonicalUrl}
 	/>
+	<meta
+		property='og:image'
+		content={new URL('og.png', publishedAt ? canonicalUrl : Astro.site)}
+	/>
+	<meta
+		name='twitter:card'
+		content='summary_large_image'
+	/>
 	{publishedAt && (
 		<meta
 			property='article:published_time'

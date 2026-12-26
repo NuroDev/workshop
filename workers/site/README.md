@@ -45,7 +45,7 @@ The tests build the Worker, start it with `@cloudflare/test-server`, and send it
 pnpm test:visual
 ```
 
-This compares each page of the built site with the screenshots in `__tests__/visual/__screenshots__`, in light and dark, on desktop and mobile. It needs Docker, because the browser runs in Playwright's Linux image so that the screenshots match on every machine and in CI. The first run downloads that image, about 2.5 GB.
+This compares each page of the built site with the screenshots in `__tests__/visual/__screenshots__`, in light and dark, on desktop and mobile. It also compares a few of the Open Graph images that link previews show. It needs Docker, because the browser runs in Playwright's Linux image so that the screenshots match on every machine and in CI. The first run downloads that image, about 2.5 GB.
 
 When a page changes on purpose, update the screenshots and commit them. The pull request then shows each image before and after.
 
