@@ -24,6 +24,7 @@
 	"dependencies": {
 		"@astrojs/cloudflare": "catalog:astro",
 		"@astrojs/markdown-remark": "catalog:astro",
+		"@astrojs/rss": "catalog:astro",
 		"@tailwindcss/typography": "catalog:astro",
 		"@tailwindcss/vite": "catalog:tools",
 		"astro": "catalog:astro",
