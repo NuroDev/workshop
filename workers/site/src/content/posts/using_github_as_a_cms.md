@@ -3,7 +3,7 @@ archived: true
 
 title: Using GitHub as a CMS
 description: Learn how to use GitHub as a CMS using server-side rendering from Next.js
-icon: 'Router'
+icon: 'split-three-ways'
 publishedAt: 2022-01-19
 ---
 

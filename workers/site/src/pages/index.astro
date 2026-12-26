@@ -1,13 +1,31 @@
 ---
+import Events from '#/components/events.astro';
+import Footer from '#/components/footer.astro';
+import Hero from '#/components/hero.astro';
+import Posts from '#/components/posts.astro';
 import Document from '#/layouts/document.astro';
 
 export const prerender = true;
 ---
 
 <Document>
-	<main class='mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8'>
-		<h1 class='text-4xl font-semibold tracking-tighter text-black dark:text-white'>
-			Hello World
-		</h1>
+	<main class='mx-auto flex h-full max-w-4xl flex-col space-y-10 px-4 pt-16 pb-8 sm:px-6 lg:px-8'>
+		<Hero />
+
+		<div class='grid grid-cols-1 gap-6 md:grid-cols-10'>
+			<Posts
+				class='md:col-span-6'
+				href='/posts/'
+				id='posts'
+				title='Posts'
+			/>
+			<Events class='md:col-span-4' />
+		</div>
 	</main>
+
+	<Footer class='max-w-4xl'>
+		<p class='mt-8 text-center text-xs leading-5 font-medium text-gray-400 md:order-1 md:mt-0'>
+			&copy; {new Date().getFullYear()}
+		</p>
+	</Footer>
 </Document>

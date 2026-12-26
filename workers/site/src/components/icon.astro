@@ -1,0 +1,23 @@
+---
+import type { SvgComponent } from 'astro/types';
+
+interface Props {
+	class?: string;
+	name: string;
+}
+
+const { class: className, name } = Astro.props;
+
+const icons = import.meta.glob<SvgComponent>('#/icons/*.svg', {
+	eager: true,
+	import: 'default',
+});
+const Svg = icons[`/src/icons/${name}.svg`];
+---
+
+{Svg && (
+	<Svg
+		aria-hidden='true'
+		class={className}
+	/>
+)}

@@ -4,17 +4,17 @@ import { EventSchema, PostSchema, SocialLinkSchema } from '#/schemas/content.sch
 
 const EVENT = {
 	date: '2024-05-26T00:00:00.000Z',
-	icon: 'Rocket',
+	icon: 'rocket',
 	title: 'Launched',
 };
 const POST = {
 	description: 'A post.',
-	icon: 'Cloud',
+	icon: 'cloud',
 	publishedAt: '2024-12-02',
 	title: 'Post',
 };
 const SOCIAL_LINK = {
-	icon: 'simple-icons:github',
+	icon: 'github',
 	name: 'GitHub',
 	url: 'https://github.com/nurodev',
 };
@@ -59,6 +59,31 @@ describe('the content schemas', () => {
 			schema.safeParse({
 				...entry,
 				titel: 'Typo',
+			}).success,
+		).toBe(false);
+	});
+
+	it.for([
+		{
+			entry: EVENT,
+			name: 'an event',
+			schema: EventSchema,
+		},
+		{
+			entry: POST,
+			name: 'a post',
+			schema: PostSchema,
+		},
+		{
+			entry: SOCIAL_LINK,
+			name: 'a social link',
+			schema: SocialLinkSchema,
+		},
+	])('reject $name with an unknown icon', ({ entry, schema }, { expect }) => {
+		expect(
+			schema.safeParse({
+				...entry,
+				icon: 'not-an-icon',
 			}).success,
 		).toBe(false);
 	});

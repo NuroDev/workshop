@@ -1,7 +1,7 @@
 ---
 title: How to build an Astro collection loader
 description: A quick guide on how to build a basic collection loader for Astro
-icon: 'Blocks'
+icon: 'grid-square-circle-plus'
 publishedAt: 2024-08-16
 draft: false
 ---

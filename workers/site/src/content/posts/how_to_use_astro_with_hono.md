@@ -1,7 +1,7 @@
 ---
 title: How to use Astro with Hono
 description: A basic break down of how to set up using Hono's RPC system with Astro.
-icon: 'Flame'
+icon: 'fire'
 publishedAt: 2024-06-10
 draft: false
 ---
