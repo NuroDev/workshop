@@ -34,7 +34,7 @@ Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Wo
 
 ## Releasing
 
-`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages. Each has its own version, and [changesets](https://changesets.dev) decides the next one.
+`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/vlr-gg`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages. Each has its own version, and [changesets](https://changesets.dev) decides the next one.
 
 1. Run `pnpm changeset` with a change that affects users of a package. Commit the file that it writes to `.changeset/`.
 2. Push to `main`. CI opens or updates a release pull request with the new versions and changelogs.
