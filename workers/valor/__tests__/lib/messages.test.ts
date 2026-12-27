@@ -2,6 +2,7 @@ import type { APIContainerComponent } from 'discord-api-types/v10';
 import { afterEach, beforeEach, describe, it, vi } from 'vite-plus/test';
 
 import {
+	buildFinalScoreboardMessage,
 	buildMapMessage,
 	buildResultMessage,
 	buildScoreboardMessage,
@@ -259,6 +260,42 @@ describe('the scoreboard', () => {
 			'-# Live | Map 2, Round 4 | Updated <t:1799661600:t>',
 		]);
 	});
+});
+
+describe('the final scoreboard', () => {
+	it.for([
+		{
+			outcome: 'cancelled',
+			text: 'Match Cancelled',
+		},
+		{
+			outcome: 'completed',
+			text: 'Match Complete',
+		},
+		{
+			outcome: 'forfeited',
+			text: 'Match Forfeited',
+		},
+		{
+			outcome: 'unresolved',
+			text: 'No Result',
+		},
+	] as const)(
+		'has the scores and says $text for a match that is $outcome',
+		({ outcome, text }, { expect }) => {
+			const message = buildFinalScoreboardMessage(
+				buildMatch({
+					maps: [buildMap(1, [13, 5]), buildMap(2, [3, 1])],
+				}),
+				outcome,
+			);
+			expect(listTexts(message)).toEqual([
+				String.raw`## Gen\.G 0 : 0 T1`,
+				'Map 1: 13-5\nMap 2: 3-1',
+				`-# ${text} | Updated <t:1799661600:t>`,
+			]);
+		},
+	);
 });
 
 describe('the message for a map', () => {

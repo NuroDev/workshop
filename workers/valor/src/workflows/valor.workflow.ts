@@ -11,6 +11,7 @@ import type { APIContainerComponent } from 'discord-api-types/v10';
 
 import { DiscordForum } from '#/lib/discord.ts';
 import {
+	buildFinalScoreboardMessage,
 	buildMapMessage,
 	buildResultMessage,
 	buildScoreboardMessage,
@@ -57,7 +58,11 @@ export class ValorWorkflow extends ValorantWorkflowEntrypoint<Env, ThreadState> 
 	}: MapContext<ThreadState>): ValorantHookResult<ThreadState> {
 		if (!state?.isFirstMessageScoreboard) return;
 
-		await this.#tryUpdateScoreboard(state.threadId, match, map);
+		await this.#tryUpdateScoreboard(
+			state.threadId,
+			match,
+			buildScoreboardMessage(match, map),
+		);
 	}
 
 	protected override async onMapComplete({
@@ -90,6 +95,14 @@ export class ValorWorkflow extends ValorantWorkflowEntrypoint<Env, ThreadState> 
 	}: TrackingEndContext<ThreadState>): ValorantHookResult<ThreadState> {
 		if (state === null) return;
 
+		if (state.isFirstMessageScoreboard) {
+			await this.#tryUpdateScoreboard(
+				state.threadId,
+				match,
+				buildFinalScoreboardMessage(match, outcome),
+			);
+		}
+
 		const archived = await this.#forum.archiveThread(
 			state.threadId,
 			listThreadTags(match, outcome === 'unresolved' ? null : outcome),
@@ -100,12 +113,9 @@ export class ValorWorkflow extends ValorantWorkflowEntrypoint<Env, ThreadState> 
 	async #tryUpdateScoreboard(
 		threadId: string,
 		match: Match,
-		map: MatchMap,
+		message: APIContainerComponent,
 	): Promise<void> {
-		const edited = await this.#forum.editFirstMessage(
-			threadId,
-			buildScoreboardMessage(match, map),
-		);
+		const edited = await this.#forum.editFirstMessage(threadId, message);
 		if (edited.isErr()) {
 			logger.workflow.warn('Could not update the scoreboard of match {matchId}', {
 				error: edited.error,

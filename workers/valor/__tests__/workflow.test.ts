@@ -103,6 +103,14 @@ describe('a match', () => {
 			},
 			{
 				body: {
+					allowed_mentions: NO_MENTIONS,
+					flags: 32_768,
+				},
+				request: `PATCH /${THREAD_ID}/messages/${THREAD_ID}`,
+				text: expect.stringMatching(/^(?!.*live).*Match Complete/iu),
+			},
+			{
+				body: {
 					applied_tags: ['tag-0', 'tag-1', 'tag-2', 'tag-4'],
 					archived: true,
 				},
@@ -133,6 +141,7 @@ describe('a match', () => {
 			`PATCH /${THREAD_ID}/messages/${THREAD_ID}`,
 			`POST /${THREAD_ID}/messages`,
 			`POST /${THREAD_ID}/messages`,
+			`PATCH /${THREAD_ID}/messages/${THREAD_ID}`,
 			`PATCH /${THREAD_ID}`,
 		]);
 	});
@@ -216,13 +225,19 @@ describe('a match', () => {
 			},
 		]);
 
-		expect(requests.at(-1)).toMatchObject({
-			body: {
-				applied_tags: ['tag-0', 'tag-1', 'tag-2'],
-				archived: true,
+		expect(requests.slice(-2)).toMatchObject([
+			{
+				request: `PATCH /${THREAD_ID}/messages/${THREAD_ID}`,
+				text: expect.stringContaining('No Result'),
 			},
-			request: `PATCH /${THREAD_ID}`,
-		});
+			{
+				body: {
+					applied_tags: ['tag-0', 'tag-1', 'tag-2'],
+					archived: true,
+				},
+				request: `PATCH /${THREAD_ID}`,
+			},
+		]);
 	});
 
 	it('gets nothing when it is cancelled before it starts', async ({ expect }) => {
@@ -319,7 +334,7 @@ describe('when Discord is down', () => {
 			},
 		]);
 
-		expect(edits).toBe(2);
+		expect(edits).toBe(3);
 		expect(requests).toMatchObject([
 			{
 				request: 'POST /123456789/threads',
@@ -327,6 +342,10 @@ describe('when Discord is down', () => {
 			{
 				request: `PATCH /${THREAD_ID}/messages/${THREAD_ID}`,
 				text: expect.stringContaining('Round 2'),
+			},
+			{
+				request: `PATCH /${THREAD_ID}/messages/${THREAD_ID}`,
+				text: expect.stringContaining('Match Cancelled'),
 			},
 			{
 				body: {
@@ -341,6 +360,33 @@ describe('when Discord is down', () => {
 				message: expect.stringContaining('Could not update the scoreboard'),
 			}),
 		);
+	});
+
+	it('the thread is archived without the last edit of its scoreboard', async ({
+		expect,
+	}) => {
+		const logged = vi.spyOn(console, 'warn').mockReturnValue();
+		const requests = mockDiscord((request) =>
+			request.startsWith(`PATCH /${THREAD_ID}/messages/`),
+		);
+
+		await trackMatch([
+			{
+				maps: [],
+				note: 'live',
+			},
+			{
+				maps: [],
+				note: 'final',
+			},
+		]);
+
+		expect(requests.map(({ request }) => request)).toEqual([
+			'POST /123456789/threads',
+			`POST /${THREAD_ID}/messages`,
+			`PATCH /${THREAD_ID}`,
+		]);
+		expect(logged).toHaveBeenCalledOnce();
 	});
 
 	it('the archive is tried again', async ({ expect }) => {

@@ -1,4 +1,5 @@
 import type { MapVeto, Match, MatchMap, MatchTeam } from '@nurodev/vlr-gg/parser';
+import type { TrackingOutcome } from '@nurodev/vlr-gg/workflows';
 import type {
 	APIButtonComponentWithURL,
 	APIComponentInContainer,
@@ -12,6 +13,13 @@ import { ButtonStyle, ComponentType, SeparatorSpacingSize } from '#/lib/discord-
 const VALORANT_RED = 0xfe5360;
 
 const ZERO_WIDTH_SPACE = '\u200B';
+
+const OUTCOME_STATUSES: Readonly<Record<TrackingOutcome, string>> = {
+	cancelled: 'Match Cancelled',
+	completed: 'Match Complete',
+	forfeited: 'Match Forfeited',
+	unresolved: 'No Result',
+};
 
 const DIVIDER: APISeparatorComponent = {
 	divider: true,
@@ -61,6 +69,22 @@ export function buildScoreboardMessage(
 	return buildMessage(match, {
 		groups: [`## ${formatMatchScore(match)}`, maps.join('\n')],
 		status: `Live | Map ${active.number}, Round ${countRounds(active)}`,
+	});
+}
+
+/**
+ * Builds the scoreboard that stays once the match is no longer followed.
+ */
+export function buildFinalScoreboardMessage(
+	match: Match,
+	outcome: TrackingOutcome,
+): APIContainerComponent {
+	return buildMessage(match, {
+		groups: [
+			`## ${formatMatchScore(match)}`,
+			listPlayedMaps(match).map(formatMapScore).join('\n'),
+		],
+		status: OUTCOME_STATUSES[outcome],
 	});
 }
 
