@@ -30,5 +30,6 @@ export default defineConfig((ctx) => ({
 				enabled: true,
 			},
 		},
+		workersDev: false,
 	},
 }));
