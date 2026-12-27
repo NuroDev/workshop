@@ -3,6 +3,7 @@
 	"private": true,
 	"scripts": {
 		"build": "vp run workspace:build",
+		"build:build-notifier": "vp run --filter '@workers/build-notifier' task:build",
 		"build:cf-careers-forwarder": "vp run --filter '@workers/cf-careers-forwarder' task:build",
 		"build:discord-presence": "vp run --filter '@workers/discord-presence' task:build",
 		"build:pds": "vp run --filter '@workers/pds' task:build",
@@ -11,6 +12,7 @@
 		"cf-typegen": "vp run workspace:cf-typegen",
 		"check": "vp run workspace:check",
 		"clean": "forge clean '{.astro,coverage,dist,node_modules,playwright-report,test-results}' '**/*.tsbuildinfo' '.cloudflare/{output,types}'",
+		"deploy:build-notifier": "vp run @workers/build-notifier#task:deploy",
 		"deploy:cf-careers-forwarder": "vp run @workers/cf-careers-forwarder#task:deploy",
 		"deploy:discord-presence": "vp run @workers/discord-presence#task:deploy",
 		"deploy:pds": "vp run @workers/pds#task:deploy",
@@ -20,6 +22,7 @@
 		"format": "vp run workspace:format",
 		"lint": "vp run workspace:lint",
 		"prepare": "vp config --hooks --no-agent",
+		"preview:build-notifier": "vp run @workers/build-notifier#task:deploy:preview",
 		"preview:cf-careers-forwarder": "vp run @workers/cf-careers-forwarder#task:deploy:preview",
 		"preview:discord-presence": "vp run @workers/discord-presence#task:deploy:preview",
 		"preview:pds": "vp run @workers/pds#task:deploy:preview",
