@@ -201,6 +201,23 @@ describe('a failed build', () => {
 		expect(result.acked).toEqual(['1']);
 	});
 
+	it('is announced with its log when the last page has no cursor', async ({
+		expect,
+	}) => {
+		mockCloudflareResponse(() =>
+			HttpResponse.json({
+				result: {
+					lines: [[1_746_067_739_132, 'Failed']],
+					truncated: false,
+				},
+			}),
+		);
+		const embeds = mockDiscord();
+
+		await deliver(failedEvent);
+		expect(embeds[0]?.description).toBe('```\nFailed\n```');
+	});
+
 	it('shows only the last 15 lines', async ({ expect }) => {
 		const lines = Array.from(
 			{
