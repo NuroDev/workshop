@@ -71,7 +71,7 @@ if (result.isOk()) render(result.value);
 
 ## Your own Worker
 
-The object serves the user named by the last path segment of the URL, so any route can forward to it. A WebSocket upgrade subscribes, and a plain `GET` returns the presence as JSON.
+The object serves the user named by the last path segment of the URL, so any route can forward to it. A WebSocket upgrade subscribes, and a plain `GET` returns the presence as JSON. Validate that JSON with `PresenceSchema`, a Zod schema from `@nurodev/durable-discord-presence/schemas`.
 
 ```ts
 export { DurableDiscordPresence } from '@nurodev/durable-discord-presence';
