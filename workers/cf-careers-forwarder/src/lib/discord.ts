@@ -1,22 +1,22 @@
 import { safeFetch } from '@nurodev/workers-utils/fetch';
 import type { HttpError, NetworkError, TimeoutError } from '@nurodev/workers-utils/fetch';
 import type { Result } from 'better-result';
+import type {
+	APIInteractionResponseUpdateMessage,
+	RESTPostAPIChannelMessageJSONBody,
+	RouteBases,
+} from 'discord-api-types/v10';
+
 import {
 	ButtonStyle,
 	ComponentType,
 	InteractionResponseType,
-	RouteBases,
-	Routes,
-} from 'discord-api-types/v10';
-import type {
-	APIInteractionResponseUpdateMessage,
-	RESTPostAPIChannelMessageJSONBody,
-} from 'discord-api-types/v10';
-
+} from '#/lib/discord-enums.ts';
 import type { Role } from '#/lib/roles.ts';
 import { IGNORE_ID_PREFIX } from '#/schemas/interaction.schema.ts';
 import type { RoleEmbed } from '#/schemas/interaction.schema.ts';
 
+const API_URL = 'https://discord.com/api/v10' satisfies typeof RouteBases.api;
 const CLOUDFLARE_ORANGE = 0xf6821f;
 const IGNORED_GREY = 0x4f545c;
 const POST_TIMEOUT_MS = 10_000;
@@ -31,7 +31,7 @@ export async function postRole(options: {
 }): Promise<Result<Response, HttpError | NetworkError | TimeoutError>> {
 	const { botToken, channelId, role } = options;
 
-	return safeFetch(`${RouteBases.api}${Routes.channelMessages(channelId)}`, {
+	return safeFetch(`${API_URL}/channels/${channelId}/messages`, {
 		body: JSON.stringify(buildMessage(role)),
 		headers: {
 			Authorization: `Bot ${botToken}`,

@@ -1,5 +1,6 @@
-import { InteractionType } from 'discord-api-types/v10';
 import { z } from 'zod';
+
+import { InteractionType } from '#/lib/discord-enums.ts';
 
 export const IGNORE_ID_PREFIX = 'ignore:';
 
