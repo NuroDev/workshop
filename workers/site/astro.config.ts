@@ -14,6 +14,9 @@ export default defineConfig({
 	adapter: cloudflare({
 		imageService: 'compile',
 	}),
+	build: {
+		inlineStylesheets: 'always',
+	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',
