@@ -1,8 +1,8 @@
 import { safeJsonParse } from '@nurodev/workers-utils/json';
 import type { APIInteractionResponsePong } from 'discord-api-types/v10';
-import { InteractionResponseType, InteractionType } from 'discord-api-types/v10';
 import { Hono } from 'hono';
 
+import { InteractionResponseType, InteractionType } from '#/lib/discord-enums.ts';
 import { buildIgnoredResponse } from '#/lib/discord.ts';
 import { verifySignature } from '#/lib/signature.ts';
 import { logger } from '#/logger.ts';
