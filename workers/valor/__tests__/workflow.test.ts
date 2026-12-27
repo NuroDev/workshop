@@ -1,7 +1,7 @@
 import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import { http, HttpResponse } from 'msw/http';
-import { describe, it, vi } from 'vite-plus/test';
+import { afterEach, describe, it, vi } from 'vite-plus/test';
 
 import { trackMatch } from '#/tests/helpers/workflow.ts';
 import { mockDiscord, THREAD_ID } from '#/tests/mocks/discord.mock.ts';
@@ -10,6 +10,10 @@ import { server } from '#/tests/mocks/server.mock.ts';
 const NO_MENTIONS = {
 	parse: [],
 };
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
 
 describe('a match', () => {
 	it('gets a thread that pings once, a live scoreboard, and its result', async ({
@@ -237,6 +241,7 @@ describe('a match', () => {
 
 describe('when Discord is down', () => {
 	it('the thread starts with the next message that works', async ({ expect }) => {
+		const logged = vi.spyOn(console, 'error').mockReturnValue();
 		let polls = 0;
 		const requests = mockDiscord(
 			(request) => request.startsWith('GET') && polls++ < 6,
@@ -284,9 +289,16 @@ describe('when Discord is down', () => {
 				request: `PATCH /${THREAD_ID}`,
 			},
 		]);
+		expect(logged).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				hook: 'onMatchStart',
+				message: 'A hook failed after its retries',
+			}),
+		);
 	});
 
 	it('the scoreboard waits for the next round', async ({ expect }) => {
+		const logged = vi.spyOn(console, 'warn').mockReturnValue();
 		let edits = 0;
 		const requests = mockDiscord(
 			(request) => request.includes(`/messages/`) && edits++ === 0,
@@ -324,6 +336,11 @@ describe('when Discord is down', () => {
 				request: `PATCH /${THREAD_ID}`,
 			},
 		]);
+		expect(logged).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				message: expect.stringContaining('Could not update the scoreboard'),
+			}),
+		);
 	});
 
 	it('the archive is tried again', async ({ expect }) => {
