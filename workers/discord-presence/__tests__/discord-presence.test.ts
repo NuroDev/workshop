@@ -37,6 +37,7 @@ describe('the discord-presence Worker', () => {
 			connected: false,
 			lastClose: null,
 			lastSequence: null,
+			retryAt: null,
 			status: 'disconnected',
 		});
 	});

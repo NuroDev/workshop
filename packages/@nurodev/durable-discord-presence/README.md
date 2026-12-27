@@ -146,5 +146,5 @@ The object must be SQLite-backed, and its `alarm` must call `gateway.alarm`. The
 
 - One bot token holds one gateway session. A deployment that shares a token with another, such as a preview, must turn the gateway off. Set the `DISCORD_GATEWAY_ENABLED` variable to `false`, or return `gatewayEnabled: false` from `configure`. It then serves stored presences without connecting.
 - Each time the gateway connects afresh, rather than resuming, the object reads each tracked user's presence and profile from the server. A large server omits its offline members, so there a tracked user who went offline while the gateway was down keeps their last stored presence until their next update.
-- The package writes no logs. `getHealth()`, over RPC, reports the connection status and the code of the last close from Discord. The provided Worker serves the same at `/health`, without the session ID.
+- The package writes no logs. `getHealth()`, over RPC, reports the connection status, the code of the last close from Discord, and when the next retry is due. The provided Worker serves the same at `/health`, without the session ID.
 - After close code `4004` (wrong token) or `4014` (missing intent), the gateway waits one hour before it tries again. Once the cause is fixed, `reconnect()`, over RPC, tries again at once.

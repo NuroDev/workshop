@@ -29,6 +29,7 @@ import {
 	HEARTBEAT_INTERVAL_MS,
 	HELLO,
 	MockGateway,
+	READY,
 	RESUME_URL,
 	SESSION_ID,
 } from '#/tests/mocks/gateway.mock.ts';
@@ -205,7 +206,7 @@ describe('Gateway heartbeating', () => {
 		const first = await gateway.connection(0);
 		await first.received(GatewayOpcodes.Identify);
 
-		await elapse(stub, HEARTBEAT_INTERVAL_MS);
+		await first.send(HEARTBEAT_REQUEST);
 
 		const [heartbeat] = await first.received(GatewayOpcodes.Heartbeat);
 		expect(heartbeat?.d).toBeNull();
@@ -264,6 +265,34 @@ describe('Gateway frames', () => {
 		await expect
 			.poll(async () => stub.dispatches())
 			.toEqual([presenceUpdate('1', 2), guildCreate(3), memberUpdate('1', 4)]);
+	});
+
+	it('passes on the events that Discord replays before `RESUMED`', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.GATEWAY_HOST);
+		const gateway = new MockGateway(stub, {
+			ready: false,
+		});
+		await stub.start();
+		const first = await gateway.connection(0);
+		await first.received(GatewayOpcodes.Identify);
+		await first.send(READY);
+		await first.close(GatewayCloseCodes.UnknownError);
+		await elapse(stub, 1_000);
+		const second = await gateway.connection(1);
+		await second.received(GatewayOpcodes.Resume);
+
+		await second.send(presenceUpdate('1', 2));
+
+		await expect
+			.poll(async () => stub.dispatches())
+			.toEqual([presenceUpdate('1', 2)]);
+		const health = await stub.health();
+		expect(health).toMatchObject({
+			lastSequence: 2,
+			status: 'handshaking',
+		});
 	});
 
 	it('tracks the sequence of frames it does not model, and ignores malformed ones', async ({
@@ -465,6 +494,23 @@ describe('Gateway reconnect', () => {
 				connected: true,
 				lastSequence: 3,
 			});
+	});
+
+	it('leaves a connection alone that waits for Discord to accept it', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.GATEWAY_HOST);
+		const gateway = new MockGateway(stub, {
+			ready: false,
+		});
+		await stub.start();
+		const first = await gateway.connection(0);
+		await first.received(GatewayOpcodes.Identify);
+
+		await stub.reconnect();
+
+		expect(first.closeCode).toBeNull();
+		expect(gateway.connections).toHaveLength(1);
 	});
 
 	it('opens no second connection while a connect is in flight', async ({ expect }) => {
@@ -698,6 +744,38 @@ describe('Gateway connect watchdog', () => {
 		await gateway.connection(1);
 	});
 
+	it('fails a connect that Discord never accepts within 30 seconds, though it heartbeats', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.GATEWAY_HOST);
+		const gateway = new MockGateway(stub, {
+			ready: false,
+		});
+		await stub.start();
+		const first = await gateway.connection(0);
+		await first.received(GatewayOpcodes.Identify);
+
+		await elapse(stub, CONNECT_TIMEOUT_MS - 1);
+		expect(first.closeCode).toBeNull();
+		await elapse(stub, 1);
+
+		const closeCode = await first.closed();
+		expect(closeCode).toBe(RESUMABLE_CLOSE_CODE);
+		await elapse(stub, 1_000);
+		const second = await gateway.connection(1);
+		await second.received(GatewayOpcodes.Identify);
+	});
+
+	it('leaves a connection alone once Discord accepted it', async ({ expect }) => {
+		const { first, gateway, stub } = await connect();
+
+		await elapse(stub, CONNECT_TIMEOUT_MS);
+		await stub.health();
+
+		expect(first.closeCode).toBeNull();
+		expect(gateway.connections).toHaveLength(1);
+	});
+
 	it('abandons a connect whose gateway URL lookup outlives the watchdog', async ({
 		expect,
 	}) => {
@@ -842,6 +920,39 @@ describe('Gateway eviction', () => {
 });
 
 describe('Gateway health', () => {
+	it('is not connected until Discord accepts the session', async ({ expect }) => {
+		const stub = createStub(env.GATEWAY_HOST);
+		const gateway = new MockGateway(stub, {
+			ready: false,
+		});
+		await stub.start();
+		const first = await gateway.connection(0);
+		await first.received(GatewayOpcodes.Identify);
+
+		const health = await stub.health();
+		expect(health).toEqual({
+			connected: false,
+			lastClose: null,
+			lastSequence: null,
+			retryAt: null,
+			sessionId: null,
+			status: 'handshaking',
+		});
+	});
+
+	it('reports when it tries again after a fatal close', async ({ expect }) => {
+		const { first, stub } = await connect();
+
+		await first.close(GatewayCloseCodes.AuthenticationFailed);
+
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({
+				retryAt: Date.now() + FATAL_RETRY_DELAY_MS,
+				status: 'disconnected',
+			});
+	});
+
 	it('reports the connection, the session it resumes, and the last close Discord sent', async ({
 		expect,
 	}) => {
@@ -856,6 +967,7 @@ describe('Gateway health', () => {
 			connected: false,
 			lastClose: null,
 			lastSequence: null,
+			retryAt: null,
 			sessionId: null,
 			status: 'connecting',
 		});
@@ -867,6 +979,7 @@ describe('Gateway health', () => {
 				connected: true,
 				lastClose: null,
 				lastSequence: 1,
+				retryAt: null,
 				sessionId: SESSION_ID,
 				status: 'connected',
 			});
@@ -882,6 +995,7 @@ describe('Gateway health', () => {
 					code: GatewayCloseCodes.UnknownError,
 				},
 				lastSequence: 2,
+				retryAt: expect.any(Number),
 				sessionId: SESSION_ID,
 				status: 'disconnected',
 			});

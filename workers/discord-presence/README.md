@@ -32,9 +32,9 @@ curl http://localhost:5173/health
 curl http://localhost:5173/84300695947218944
 ```
 
-Discord accepted the token once `/health` reports `"connected": true` with a number in `lastSequence`. A rejected token leaves `"status": "disconnected"` with `lastClose.code` of `4004`, and a missing intent `4014`.
+Discord accepted the token once `/health` reports `"connected": true`. A rejected token leaves `"status": "disconnected"` with `lastClose.code` of `4004`, and a missing intent `4014`.
 
-After either code the gateway waits an hour before it tries again, and it stores the wait. To retry at once, stop the dev server and delete `.cloudflare/state`.
+After either code the gateway waits an hour before it tries again, until the `retryAt` of `/health`, and it stores the wait. To retry at once, stop the dev server and delete `.cloudflare/state`.
 
 ## Operations
 

@@ -32,6 +32,7 @@ const DISABLED_HEALTH = {
 	connected: false,
 	lastClose: null,
 	lastSequence: null,
+	retryAt: null,
 	sessionId: null,
 	status: 'disconnected',
 } as const satisfies GatewayHealth;

@@ -98,7 +98,7 @@ export interface GatewayOptions {
  */
 export interface GatewayHealth {
 	/**
-	 * Whether the socket has received `HELLO` and is heartbeating.
+	 * Whether Discord has accepted the session, so that updates arrive.
 	 */
 	connected: boolean;
 	/**
@@ -111,13 +111,18 @@ export interface GatewayHealth {
 	 */
 	lastSequence: number | null;
 	/**
+	 * When the gateway connects again, or null unless it waits to retry.
+	 */
+	retryAt: GatewayRecord['retryAt'];
+	/**
 	 * The ID of the session the next connection resumes, or null.
 	 */
 	sessionId: string | null;
 	/**
-	 * Where the connection is in its lifecycle.
+	 * Where the connection is in its lifecycle. It is `handshaking` from `HELLO` until
+	 * Discord accepts the session.
 	 */
-	status: 'connected' | 'connecting' | 'disconnected';
+	status: Connection['status'];
 }
 
 interface Disconnected {
@@ -130,15 +135,23 @@ interface Connecting {
 	readonly watchdogAt: number;
 }
 
-interface Connected {
+interface Heartbeating {
 	acknowledged: boolean;
 	readonly heartbeatIntervalMs: number;
 	sequence: number | null;
 	readonly socket: WebSocket;
+}
+
+interface Handshaking extends Heartbeating {
+	readonly status: 'handshaking';
+	readonly watchdogAt: number;
+}
+
+interface Connected extends Heartbeating {
 	readonly status: 'connected';
 }
 
-type Connection = Disconnected | Connecting | Connected;
+type Connection = Disconnected | Connecting | Handshaking | Connected;
 
 interface Reconnect {
 	closeReason?: string;
@@ -155,10 +168,11 @@ const RECONNECT_NOW = {
 /**
  * A Discord Gateway connection, owned and hosted by a SQLite-backed Durable Object.
  *
- * The gateway keeps one invariant once started: a connect is in flight with a watchdog
- * alarm pending, or the socket is connected and heartbeating on an alarm, or a retry is
- * stored with an alarm pending at its time. An evicted object is therefore always woken
- * again, and {@link Gateway.start} converges back to the invariant.
+ * The gateway keeps one invariant once started: a connect is in flight, until Discord
+ * accepts the session, with a watchdog alarm pending, or the socket is connected and
+ * heartbeating on an alarm, or a retry is stored with an alarm pending at its time. An
+ * evicted object is therefore always woken again, and {@link Gateway.start} converges
+ * back to the invariant.
  *
  * ```ts
  * export class Presence extends DurableObject<Env> {
@@ -219,7 +233,9 @@ export class Gateway {
 	 */
 	async reconnect(): Promise<void> {
 		const connection = this.#connection;
-		if (connection.status === 'connecting') return;
+		if (connection.status === 'connecting' || connection.status === 'handshaking') {
+			return;
+		}
 
 		if (connection.status === 'connected') {
 			await this.#reconnect(RECONNECT_NOW);
@@ -246,17 +262,18 @@ export class Gateway {
 	 */
 	get health(): GatewayHealth {
 		const connection = this.#connection;
-		const { lastClose, session } = this.#readRecord();
+		const { lastClose, retryAt, session } = this.#readRecord();
+		const heartbeating = this.#heartbeating;
 
-		const lastSequence =
-			connection.status === 'connected'
-				? connection.sequence
-				: (session?.sequence ?? null);
+		const lastSequence = heartbeating
+			? heartbeating.sequence
+			: (session?.sequence ?? null);
 
 		return {
 			connected: connection.status === 'connected',
 			lastClose,
 			lastSequence,
+			retryAt: connection.status === 'disconnected' ? retryAt : null,
 			sessionId: session?.id ?? null,
 			status: connection.status,
 		};
@@ -320,7 +337,7 @@ export class Gateway {
 			return;
 		}
 
-		const connection = this.#connectedOn(socket);
+		const connection = this.#heartbeatingOn(socket);
 		if (connection === null) return;
 
 		if (typeof payload.s === 'number') {
@@ -331,24 +348,15 @@ export class Gateway {
 			case GatewayOpcodes.Dispatch: {
 				switch (payload.t) {
 					case GatewayDispatchEvents.Ready: {
-						this.#writeRecord({
-							...this.#readRecord(),
-							failures: 0,
-							retryAt: null,
-							session: {
-								id: payload.d.session_id,
-								resumeUrl: payload.d.resume_gateway_url,
-								sequence: payload.s,
-							},
+						this.#onAccepted(connection, {
+							id: payload.d.session_id,
+							resumeUrl: payload.d.resume_gateway_url,
+							sequence: payload.s,
 						});
 						return;
 					}
 					case GatewayDispatchEvents.Resumed: {
-						this.#writeRecord({
-							...this.#readRecord(),
-							failures: 0,
-							retryAt: null,
-						});
+						this.#onAccepted(connection, this.#readRecord().session);
 						return;
 					}
 					default: {
@@ -380,7 +388,7 @@ export class Gateway {
 	}
 
 	#onUnmodelledFrame(socket: WebSocket, data: unknown): void {
-		const connection = this.#connectedOn(socket);
+		const connection = this.#heartbeatingOn(socket);
 		const envelope = readGatewayEnvelope(data);
 		if (connection !== null && typeof envelope?.s === 'number') {
 			connection.sequence = envelope.s;
@@ -397,7 +405,8 @@ export class Gateway {
 			heartbeatIntervalMs,
 			sequence: session?.sequence ?? null,
 			socket,
-			status: 'connected',
+			status: 'handshaking',
+			watchdogAt: connection.watchdogAt,
 		};
 
 		const token = this.#options.token();
@@ -425,6 +434,25 @@ export class Gateway {
 		);
 	}
 
+	#onAccepted(
+		{ acknowledged, heartbeatIntervalMs, sequence, socket }: Heartbeating,
+		session: GatewayRecord['session'],
+	): void {
+		this.#connection = {
+			acknowledged,
+			heartbeatIntervalMs,
+			sequence,
+			socket,
+			status: 'connected',
+		};
+		this.#writeRecord({
+			...this.#readRecord(),
+			failures: 0,
+			retryAt: null,
+			session,
+		});
+	}
+
 	async #onClose(socket: WebSocket, code: number): Promise<void> {
 		const connection = this.#connection;
 		if (connection.status === 'disconnected' || connection.socket !== socket) return;
@@ -445,8 +473,8 @@ export class Gateway {
 	}
 
 	async #onHeartbeatAlarm(): Promise<void> {
-		const connection = this.#connection;
-		if (connection.status !== 'connected') return;
+		const connection = this.#heartbeating;
+		if (connection === null) return;
 
 		if (connection.acknowledged) {
 			await this.#beat(connection);
@@ -463,27 +491,32 @@ export class Gateway {
 	async #onReconnectAlarm({ scheduledTime }: DurableAlarmInfo): Promise<void> {
 		const connection = this.#connection;
 		const isWatchdog =
-			connection.status === 'connecting' && scheduledTime === connection.watchdogAt;
+			'watchdogAt' in connection && scheduledTime === connection.watchdogAt;
 		if (!isWatchdog) {
 			await this.start();
 			return;
 		}
 
 		await this.#reconnect({
-			closeReason: 'No HELLO received',
+			closeReason: 'Connect timed out',
 			delay: getBackoffDelay,
 			resume: true,
 		});
 	}
 
-	#connectedOn(socket: WebSocket): Connected | null {
+	get #heartbeating(): Handshaking | Connected | null {
 		const connection = this.#connection;
-		return connection.status === 'connected' && connection.socket === socket
+		return connection.status === 'handshaking' || connection.status === 'connected'
 			? connection
 			: null;
 	}
 
-	async #beat(connection: Connected): Promise<void> {
+	#heartbeatingOn(socket: WebSocket): Handshaking | Connected | null {
+		const connection = this.#heartbeating;
+		return connection?.socket === socket ? connection : null;
+	}
+
+	async #beat(connection: Heartbeating): Promise<void> {
 		connection.socket.send(
 			JSON.stringify({
 				d: connection.sequence,
@@ -496,7 +529,7 @@ export class Gateway {
 		await this.#alarms.heartbeat(Date.now() + connection.heartbeatIntervalMs);
 	}
 
-	#saveSequence({ sequence }: Connected): void {
+	#saveSequence({ sequence }: Heartbeating): void {
 		const record = this.#readRecord();
 		if (record.session === null || sequence === null) return;
 
@@ -514,7 +547,7 @@ export class Gateway {
 		if (closeReason !== undefined && connection.status !== 'disconnected') {
 			connection.socket?.close(RESUMABLE_CLOSE_CODE, closeReason);
 		}
-		if (connection.status === 'connected') this.#saveSequence(connection);
+		if (this.#heartbeating) this.#saveSequence(this.#heartbeating);
 		this.#connection = {
 			status: 'disconnected',
 		};

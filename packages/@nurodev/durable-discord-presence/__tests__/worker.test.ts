@@ -100,6 +100,7 @@ describe('the default Worker', () => {
 				connected: true,
 				lastClose: null,
 				lastSequence: 1,
+				retryAt: null,
 				status: 'connected',
 			});
 	});
@@ -126,6 +127,7 @@ describe('the default Worker', () => {
 			connected: false,
 			lastClose: null,
 			lastSequence: null,
+			retryAt: null,
 			status: 'disconnected',
 		});
 	});
