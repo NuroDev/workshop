@@ -19,11 +19,11 @@ export default defineConfig({
 				configUrl: import.meta.url,
 			}),
 			'task:test': vp.task.test({
-				dependsOn: ['task:build'],
+				dependsOn: ['task:build', '@workers/discord-presence#task:build'],
 			}),
 			'task:test:coverage': vp.task.test({
 				coverage: true,
-				dependsOn: ['task:build'],
+				dependsOn: ['task:build', '@workers/discord-presence#task:build'],
 			}),
 			'task:test:visual': vp.task.testVisual(),
 			'task:typecheck': vp.task.typecheck({

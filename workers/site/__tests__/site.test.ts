@@ -1,12 +1,26 @@
+import { createHash } from 'node:crypto';
+
 import { createTestServer } from '@cloudflare/test-server';
+import { subscribeToPresence } from '@nurodev/durable-discord-presence/client';
+import type { Presence } from '@nurodev/durable-discord-presence/client';
+import { bindings } from 'cf/config';
 import { afterAll, beforeAll, describe, it } from 'vite-plus/test';
 
 import site from '#/site.config.ts';
+import { listSources, readPolicy } from '#/tests/helpers/policy.ts';
+import { SECURITY_HEADERS } from '#/utils/security-headers.ts';
 
 const server = createTestServer({
 	workers: [
 		{
 			projectDir: new URL('../', import.meta.url),
+		},
+		{
+			envOverrides: {
+				DISCORD_BOT_TOKEN: bindings.text('placeholder-token'),
+				DISCORD_GATEWAY_ENABLED: bindings.text('false'),
+			},
+			projectDir: new URL('../../discord-presence/', import.meta.url),
 		},
 	],
 });
@@ -80,11 +94,15 @@ describe('the site Worker', () => {
 		);
 	});
 
-	it('draws an icon in every post, event and social link', async ({ expect }) => {
+	it('draws an icon in every post, event, idle widget and social link', async ({
+		expect,
+	}) => {
 		const response = await server.fetch('/');
 		const html = await response.text();
 
-		const items = html.match(/<li[ >]|aria-label="(?:Bluesky|GitHub|X)"/gu);
+		const items = html.match(
+			/<li[ >]|aria-label="(?:Bluesky|GitHub|X)"|id="(?:building|music)"/gu,
+		);
 		expect(html.match(/<svg/gu)).toHaveLength(Number(items?.length));
 	});
 
@@ -251,13 +269,59 @@ describe('the site Worker', () => {
 		'serves $path under a policy that its scripts obey',
 		async ({ path }, { expect }) => {
 			const response = await server.fetch(path);
-			expect(response.headers.get('Content-Security-Policy')).toContain(
-				"script-src 'self'",
-			);
-
 			const html = await response.text();
+			const sources = listSources(readPolicy(response.headers, html), 'script-src');
+			expect(sources).toContain("'self'");
+			expect(sources).not.toContain("'unsafe-inline'");
+
 			expect(html).toContain('<script');
-			expect(html).not.toMatch(/<script(?![^>]*\ssrc=)/u);
+			const inlineScripts = [
+				...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(?<code>.*?)<\/script>/gsu),
+			].map((match) => String(match.groups?.code));
+			const hashes = inlineScripts.map(
+				(code) =>
+					`'sha256-${createHash('sha256').update(code).digest('base64')}'`,
+			);
+			expect(sources).toEqual(expect.arrayContaining(hashes));
 		},
 	);
+
+	it.for([
+		{
+			kind: 'a rendered page',
+			path: '/',
+		},
+		{
+			kind: 'a static page',
+			path: '/posts/',
+		},
+	])('sends the same security headers with $kind', async ({ path }, { expect }) => {
+		const response = await server.fetch(path);
+
+		const sent = Object.keys(SECURITY_HEADERS).map((name) => [
+			name,
+			response.headers.get(name),
+		]);
+		expect(Object.fromEntries(sent)).toEqual(SECURITY_HEADERS);
+	});
+
+	it('connects a browser to the presence of its owner', async ({ expect }) => {
+		const { url } = await server.listen();
+
+		const { promise, resolve } = Promise.withResolvers<Presence | null>();
+		const subscription = subscribeToPresence({
+			onPresence: resolve,
+			url: new URL('/presence', url),
+			userId: site.discordUserId,
+		});
+		const presence = await promise;
+		subscription.unsubscribe();
+
+		expect(presence).toBeNull();
+	});
+
+	it('has no presence of anyone else', async ({ expect }) => {
+		const response = await server.fetch('/presence/1');
+		expect(response.status).toBe(404);
+	});
 });
