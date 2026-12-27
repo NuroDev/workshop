@@ -86,6 +86,11 @@ export default defineConfig({
 	session: false,
 	site: site.url,
 	vite: {
+		optimizeDeps: {
+			// Vite's scan misses both, because Astro and Preact add the imports while they transform
+			// a file. Without them, the first page load on an empty cache bundles again and reloads.
+			include: ['astro/virtual-modules/transitions-*.js', 'preact/devtools'],
+		},
 		plugins: [tailwind()],
 	},
 });
