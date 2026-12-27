@@ -4,6 +4,9 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 const RFC_8032_TEST_PUBLIC_KEY = `d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a`;
 
 export default defineConfig(({ mode }) => ({
+	build: {
+		minify: true,
+	},
 	plugins: lazyPlugins(async () => {
 		if (mode === 'test') {
 			const { cloudflareTest } = await import('@cloudflare/vitest-plugin');

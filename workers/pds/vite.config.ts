@@ -2,6 +2,15 @@ import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig(({ mode }) => ({
+	build: {
+		minify: true,
+		rolldownOptions: {
+			output: {
+				// `jose` and `pino` read the names of errors from their classes.
+				keepNames: true,
+			},
+		},
+	},
 	plugins: lazyPlugins(async () => {
 		if (mode === 'test') return [];
 
