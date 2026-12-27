@@ -28,7 +28,7 @@ Run the commands from this folder.
     ```bash
     QUEUE_ID=$(pnpm exec cf queues list | jq -er '.[] | select(.queue_name == "build-events") | .queue_id')
 
-    for WORKER in build-notifier cf-careers-forwarder discord-presence pds site synology-registry; do
+    for WORKER in build-notifier cf-careers-forwarder discord-presence pds site synology-registry valor; do
     	pnpm exec cf queues subscriptions create \
     		--name "builds-$WORKER" \
     		--source-type workersBuilds.worker \
