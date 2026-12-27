@@ -12,6 +12,7 @@ export default defineConfig({
 			client: 'src/client.ts',
 			gateway: 'src/gateway.ts',
 			index: 'src/index.ts',
+			schemas: 'src/schemas.ts',
 		},
 	}),
 	plugins: lazyPlugins(async () => {
