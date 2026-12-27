@@ -103,6 +103,8 @@ await queue.send.sendEmail({ to: 'a@example.com' }, { delaySeconds: 60 });
 
 A message is acked once its handler resolves, and retried after 30 seconds when the handler throws, the payload fails validation, or no handler matches its type. Retries are reported to `logger`, which defaults to `console`. `send` and `batch` produce messages, with one typed method per registered type.
 
+In a Worker that only consumes its queue, pass `null` instead of a binding.
+
 ## `ScheduleController`
 
 `ScheduleController` routes each Cron Trigger to the handlers registered for its exact cron expression. Handlers for the same expression run in parallel.
