@@ -44,11 +44,19 @@ export default {
 			request.method === 'GET' &&
 			url.pathname.slice(url.pathname.lastIndexOf('/') + 1) === 'health'
 		) {
-			const { connected, lastClose, lastSequence, status } = await stub.getHealth();
+			const {
+				//
+				connected,
+				lastClose,
+				lastSequence,
+				retryAt,
+				status,
+			} = await stub.getHealth();
 			return Response.json({
 				connected,
 				lastClose,
 				lastSequence,
+				retryAt,
 				status,
 			});
 		}

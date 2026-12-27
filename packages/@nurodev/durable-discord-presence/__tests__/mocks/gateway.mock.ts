@@ -26,6 +26,17 @@ export const HELLO = {
 	t: null,
 };
 
+export const READY = {
+	d: {
+		_trace: [],
+		resume_gateway_url: RESUME_URL,
+		session_id: SESSION_ID,
+	},
+	op: GatewayOpcodes.Dispatch,
+	s: 1,
+	t: GatewayDispatchEvents.Ready,
+};
+
 const SentFrameSchema = z.object({
 	d: z.unknown(),
 	op: z.enum(GatewayOpcodes),
@@ -191,16 +202,7 @@ export class MockGateway {
 		if (!this.#options.ready) return;
 
 		if (frame.op === GatewayOpcodes.Identify) {
-			connection.sendFromHandler({
-				d: {
-					_trace: [],
-					resume_gateway_url: RESUME_URL,
-					session_id: SESSION_ID,
-				},
-				op: GatewayOpcodes.Dispatch,
-				s: 1,
-				t: GatewayDispatchEvents.Ready,
-			});
+			connection.sendFromHandler(READY);
 			return;
 		}
 

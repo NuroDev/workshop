@@ -985,6 +985,7 @@ describe('DurableDiscordPresence configuration', () => {
 			connected: false,
 			lastClose: null,
 			lastSequence: null,
+			retryAt: null,
 			sessionId: null,
 			status: 'disconnected',
 		});
@@ -1024,6 +1025,7 @@ describe('DurableDiscordPresence configuration', () => {
 			connected: false,
 			lastClose: null,
 			lastSequence: null,
+			retryAt: null,
 			sessionId: null,
 			status: 'disconnected',
 		});
