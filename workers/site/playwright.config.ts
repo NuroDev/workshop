@@ -62,6 +62,17 @@ export default defineConfig({
 			},
 		},
 		{
+			name: 'effects',
+			testMatch: 'effects.spec.ts',
+			use: {
+				colorScheme: 'dark',
+				contextOptions: {
+					reducedMotion: 'no-preference',
+				},
+				viewport: DESKTOP,
+			},
+		},
+		{
 			name: 'og-image',
 			testMatch: 'og-images.spec.ts',
 		},
@@ -87,6 +98,10 @@ export default defineConfig({
 			// The browser runs in a container, and reaches the site through this process.
 			exposeNetwork: '<loopback>',
 			wsEndpoint: `ws://127.0.0.1:${BROWSER_PORT}/`,
+		},
+		contextOptions: {
+			// Hides the meteors, which change how the text above them is smoothed.
+			reducedMotion: 'reduce',
 		},
 	},
 	webServer: [
