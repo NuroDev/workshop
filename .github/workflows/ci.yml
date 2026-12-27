@@ -89,7 +89,12 @@ jobs:
             fail-fast: false
             matrix:
                 worker:
-                    [cf-careers-forwarder, discord-presence, pds, site, synology-registry]
+                    - build-notifier
+                    - cf-careers-forwarder
+                    - discord-presence
+                    - pds
+                    - site
+                    - synology-registry
         steps:
             - name: Check out
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
