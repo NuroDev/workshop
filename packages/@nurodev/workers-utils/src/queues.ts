@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { Result, TaggedError } from 'better-result';
-import type { UnhandledException } from 'better-result';
+import type { AnyTaggedError } from 'better-result';
 import { env as workerEnv } from 'cloudflare:workers';
 
 export interface QueueBody {
@@ -38,13 +38,22 @@ type QueueContext<E, P = never> = [P] extends [never]
 		? BaseQueueContext<E>
 		: BaseQueueContext<E> & { payload: P };
 
-type EmptyQueueHandler<E> = (context: QueueContext<E>) => void | Promise<void>;
+/**
+ * What a queue handler returns. An `Err` retries the message, and anything else acks it.
+ */
+export type QueueHandlerResult = Result<unknown, AnyTaggedError> | void;
+
+type EmptyQueueHandler<E> = (
+	context: QueueContext<E>,
+) => QueueHandlerResult | Promise<QueueHandlerResult>;
 
 type SchemaQueueHandler<E, S extends StandardSchemaV1> = (
 	context: QueueContext<E, StandardSchemaV1.InferOutput<S>>,
-) => void | Promise<void>;
+) => QueueHandlerResult | Promise<QueueHandlerResult>;
 
-type PayloadQueueHandler<E, P> = (context: QueueContext<E, P>) => void | Promise<void>;
+type PayloadQueueHandler<E, P> = (
+	context: QueueContext<E, P>,
+) => QueueHandlerResult | Promise<QueueHandlerResult>;
 
 type AnyQueueHandler<E> =
 	| EmptyQueueHandler<E>
@@ -92,8 +101,8 @@ export interface QueueControllerOptions {
  * registered message type.
  *
  * Messages are acked once their handler resolves, and retried after 30 seconds if the
- * handler throws, the payload fails validation, or no handler is registered for the
- * message type.
+ * handler returns an `Err` or throws, the payload fails validation, or no handler is
+ * registered for the message type.
  *
  * Pass `null` as the binding in a Worker that only consumes its queue. `send` and `batch`
  * then throw, because there is no queue to send to.
@@ -193,12 +202,12 @@ export class QueueController<
 	private async _handleMessage(
 		handler: AnyQueueHandler<E>,
 		{ env, executionCtx, message }: BaseQueueContext<E>,
-	): Promise<Result<void, PayloadValidationError | UnhandledException>> {
+	): Promise<Result<unknown, AnyTaggedError>> {
 		const { payload, type } = message.body;
 		const schema = this._schemas.get(type);
 
 		const outcome = await Result.tryPromise(
-			async (): Promise<Result<void, PayloadValidationError>> => {
+			async (): Promise<Result<unknown, AnyTaggedError>> => {
 				const validation = await schema?.['~standard'].validate(payload);
 				if (validation?.issues) {
 					return Result.err(
@@ -209,14 +218,14 @@ export class QueueController<
 					);
 				}
 
-				await handler({
+				const handled = await handler({
 					env,
 					executionCtx,
 					message,
 					payload: validation ? validation.value : payload,
 				});
 
-				return Result.ok();
+				return handled ?? Result.ok();
 			},
 		);
 

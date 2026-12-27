@@ -1,5 +1,6 @@
 import { resetSync } from '@logtape/logtape';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
+import { Result, TaggedError } from 'better-result';
 import {
 	createExecutionContext,
 	createMessageBatch,
@@ -30,6 +31,8 @@ function createBatch(...bodies: Array<QueueBody>): MessageBatch<QueueBody> {
 		})),
 	);
 }
+
+class BoomError extends TaggedError('BoomError')<{ message: string }> {}
 
 const IdSchema = z.object({
 	id: z.string(),
@@ -170,6 +173,45 @@ describe('QueueController#queue', () => {
 
 		expect(retry).toHaveBeenCalledWith({
 			delaySeconds: 30,
+		});
+	});
+
+	it('retries when the handler returns an `Err`', async ({ expect }) => {
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		const app = new QueueController('MY_QUEUE')
+			.handler('pruneCache', () =>
+				Result.err(
+					new BoomError({
+						message: 'boom',
+					}),
+				),
+			)
+			.handler('sendEmail', async () => Result.ok());
+		const batch = createBatch(
+			{
+				type: 'pruneCache',
+			},
+			{
+				type: 'sendEmail',
+			},
+		);
+		const ctx = createExecutionContext();
+
+		await app.queue(batch, env, ctx);
+		const result = await getQueueResult(batch, ctx);
+
+		expect(result.explicitAcks).toEqual(['msg-2']);
+		expect(result.retryMessages).toEqual([
+			{
+				msgId: 'msg-1',
+			},
+		]);
+		expect(errorSpy).toHaveBeenCalledExactlyOnceWith('Failed to process message', {
+			error: expect.objectContaining({
+				_tag: 'BoomError',
+			}),
+			type: 'pruneCache',
 		});
 	});
 
