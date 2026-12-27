@@ -144,7 +144,14 @@ test('change only when the live presence differs from the page', async ({ page }
 			if (!island) return;
 
 			let changes = 0;
-			new MutationObserver(() => {
+			new MutationObserver((records) => {
+				// Astro removes this comment before the island hydrates, which on a slow machine
+				// is after this starts to count.
+				const isMarkerRemoval =
+					records.length === 1 &&
+					records[0]?.removedNodes[0]?.nodeValue === 'astro:end';
+				if (isMarkerRemoval) return;
+
 				changes += 1;
 				document.documentElement.setAttribute(attribute, String(changes));
 			}).observe(island, {
