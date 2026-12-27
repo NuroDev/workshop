@@ -24,6 +24,10 @@ export default defineConfig(() => ({
 				schedules: '0 * * * *',
 			}),
 		},
+		limits: {
+			// A run polls a match for hours, and one invocation can serve many of its polls.
+			cpuMs: 300_000,
+		},
 		name: WORKER_NAME,
 		observability: {
 			issues: {
