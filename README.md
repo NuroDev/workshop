@@ -16,7 +16,7 @@ The root `package.json` scripts are the entry points. Each one runs a Vite+ task
 
 ```bash
 pnpm build         # every workspace
-pnpm check         # typecheck, format check, lint
+pnpm check         # typecheck, unused code, format check, lint
 pnpm dev           # every dev task
 pnpm test          # every test project
 pnpm test:coverage # every covered workspace, held to the coverage thresholds

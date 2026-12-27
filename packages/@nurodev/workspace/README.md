@@ -52,7 +52,7 @@ export default defineConfig({
 });
 ```
 
-`vp.task.workspace` has `build`, `check`, `dev`, `format`, `lint`, `setWatchPaths`, `test`, `typecheck`, and `typegen`.
+`vp.task.workspace` has `build`, `check`, `dev`, `format`, `knip`, `lint`, `setWatchPaths`, `test`, `typecheck`, and `typegen`. The `knip` task needs `knip` installed in the root.
 
 The `oxlint` preset extends [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config), loads the `nurodev` plugin and some rules of [`@durability/lint`](https://durability.build/lint/), turns on type-aware linting, and fails on warnings.
 

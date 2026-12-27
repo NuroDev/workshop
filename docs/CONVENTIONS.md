@@ -8,6 +8,7 @@ This repository enforces a convention with a check, not with a paragraph. Write 
 | ------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
 | Layout of code: quotes, tabs, import order              | Formatter                            | [`oxfmt.ts`](../packages/@nurodev/workspace/src/vite-plus/oxfmt.ts)       |
 | Shape of code inside one file                           | Lint rule, built-in or from a plugin | [`oxlint.ts`](../packages/@nurodev/workspace/src/vite-plus/oxlint.ts)     |
+| Files, exports, and dependencies that nothing uses      | knip                                 | [`knip.config.ts`](../knip.config.ts)                                     |
 | Types                                                   | `tsrs`, strict mode                  | [`tsconfig.base.json`](../packages/@nurodev/workspace/tsconfig.base.json) |
 | Subject of a commit message or a pull request title     | Git hook and CI job                  | [`commit-msg`](../.vite-hooks/commit-msg)                                 |
 | Shape of the repository: files that must exist or agree | Repository test                      | [`testing/`](../packages/@nurodev/workspace/src/testing)                  |

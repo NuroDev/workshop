@@ -86,6 +86,22 @@ export function format(options: TaskOptions = {}): Task {
 }
 
 /**
+ * Reports unused files, exports and dependencies across the workspaces with `knip`, which
+ * the repository installs and configures.
+ *
+ * @param options Extra dependencies
+ * @returns The task definition
+ */
+export function knip(options: TaskOptions = {}): Task {
+	return withDependsOn(
+		{
+			command: 'knip',
+		},
+		options,
+	);
+}
+
+/**
  * Lints and fixes what it can with `vp lint --fix`.
  *
  * @param options Extra dependencies

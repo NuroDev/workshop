@@ -25,9 +25,12 @@ export default defineConfig(async () => {
 			tasks: {
 				'workspace:build': vp.task.workspace.build(),
 				'workspace:cf-typegen': vp.task.workspace.typegen(),
-				'workspace:check': vp.task.workspace.check(),
+				'workspace:check': vp.task.workspace.check({
+					dependsOn: ['workspace:knip'],
+				}),
 				'workspace:dev': vp.task.workspace.dev(),
 				'workspace:format': vp.task.workspace.format(),
+				'workspace:knip': vp.task.workspace.knip(),
 				'workspace:lint': vp.task.workspace.lint(),
 				'workspace:set-watch-paths': vp.task.workspace.setWatchPaths(),
 				'workspace:test': vp.task.workspace.test(),
