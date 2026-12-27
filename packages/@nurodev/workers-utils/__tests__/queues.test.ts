@@ -173,6 +173,22 @@ describe('QueueController#queue', () => {
 		});
 	});
 
+	it('handles messages without a binding', async ({ expect }) => {
+		const handler = vi.fn<() => void>();
+
+		const app = new QueueController(null).handler('pruneCache', handler);
+		const batch = createBatch({
+			type: 'pruneCache',
+		});
+		const ctx = createExecutionContext();
+
+		await app.queue(batch, env, ctx);
+		const result = await getQueueResult(batch, ctx);
+
+		expect(handler).toHaveBeenCalledTimes(1);
+		expect(result.explicitAcks).toEqual(['msg-1']);
+	});
+
 	it('retries unknown message types', async ({ expect }) => {
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -334,6 +350,12 @@ describe('QueueController#queue', () => {
 });
 
 describe('QueueController#send', () => {
+	it('rejects without a binding', async ({ expect }) => {
+		const app = new QueueController(null).handler('pruneCache', vi.fn());
+
+		await expect(app.send.pruneCache()).rejects.toThrow('no queue binding');
+	});
+
 	it('sends an undefined payload for a handler registered without a schema', async ({
 		expect,
 	}) => {

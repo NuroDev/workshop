@@ -95,6 +95,9 @@ export interface QueueControllerOptions {
  * handler throws, the payload fails validation, or no handler is registered for the
  * message type.
  *
+ * Pass `null` as the binding in a Worker that only consumes its queue. `send` and `batch`
+ * then throw, because there is no queue to send to.
+ *
  * ```ts
  * import { z } from 'zod';
  *
@@ -131,13 +134,13 @@ export class QueueController<
 	// oxlint-disable-next-line typescript/no-empty-object-type -- A new controller has no handlers.
 	H extends Record<string, unknown> = {},
 > {
-	private readonly _binding: KeysOfType<E, Queue>;
+	private readonly _binding: KeysOfType<E, Queue> | null;
 	private readonly _handlers = new Map<string, AnyQueueHandler<E>>();
 	private readonly _logger: QueueLogger;
 	private readonly _schemas = new Map<string, StandardSchemaV1>();
 
 	constructor(
-		binding: NoInfer<KeysOfType<E, Queue>>,
+		binding: NoInfer<KeysOfType<E, Queue>> | null,
 		options: QueueControllerOptions = {},
 	) {
 		this._binding = binding;
@@ -177,6 +180,11 @@ export class QueueController<
 	}
 
 	private get _queue(): Queue {
+		if (this._binding === null) {
+			// oxlint-disable-next-line nurodev/result/no-throw -- Sending without a queue is a mistake in the code, not a failure to handle.
+			throw new Error('This QueueController has no queue binding to send to');
+		}
+
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `E` is a type parameter, so the type of the runtime `env` cannot prove the binding is a queue.
 		const queues = workerEnv as Record<KeysOfType<E, Queue>, Queue>;
 		return queues[this._binding];
