@@ -5,7 +5,8 @@
 	"type": "module",
 	"imports": {
 		"#/*": "./src/*",
-		"#/site.config.ts": "./site.config.ts"
+		"#/site.config.ts": "./site.config.ts",
+		"#/tests/*": "./__tests__/*"
 	},
 	"scripts": {
 		"astro-check": "vp run task:astro-check",
@@ -24,13 +25,16 @@
 	"dependencies": {
 		"@astrojs/cloudflare": "catalog:astro",
 		"@astrojs/markdown-remark": "catalog:astro",
+		"@astrojs/preact": "catalog:astro",
 		"@astrojs/rss": "catalog:astro",
 		"@cf-wasm/og": "catalog:astro",
+		"@nurodev/durable-discord-presence": "workspace:*",
 		"@nurodev/workers-utils": "workspace:*",
 		"@tailwindcss/typography": "catalog:astro",
 		"@tailwindcss/vite": "catalog:tools",
 		"astro": "catalog:astro",
 		"better-result": "catalog:utils",
+		"preact": "catalog:astro",
 		"rehype-accessible-emojis": "catalog:astro",
 		"rehype-autolink-headings": "catalog:astro",
 		"rehype-external-links": "catalog:astro",

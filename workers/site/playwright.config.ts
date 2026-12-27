@@ -65,6 +65,10 @@ export default defineConfig({
 			name: 'og-image',
 			testMatch: 'og-images.spec.ts',
 		},
+		{
+			name: 'widgets',
+			testMatch: 'widgets.spec.ts',
+		},
 	],
 	reporter: [
 		['list'],

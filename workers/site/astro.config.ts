@@ -1,5 +1,6 @@
 import cloudflare from '@astrojs/cloudflare';
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
+import preact from '@astrojs/preact';
 import tailwind from '@tailwindcss/vite';
 import { defineConfig, fontProviders, sharpImageService } from 'astro/config';
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
@@ -30,6 +31,7 @@ export default defineConfig({
 			limitInputPixels: false,
 		}),
 	},
+	integrations: [preact()],
 	markdown: {
 		processor: unified({
 			rehypePlugins: [
@@ -65,6 +67,21 @@ export default defineConfig({
 	},
 	// A static build has no Worker, only assets.
 	output: 'server',
+	security: {
+		csp: {
+			directives: [
+				"default-src 'self'",
+				"connect-src 'self' cloudflareinsights.com",
+				"img-src 'self' cdn.discordapp.com i.scdn.co",
+			],
+			scriptDirective: {
+				resources: ["'self'", 'static.cloudflareinsights.com'],
+			},
+			styleDirective: {
+				resources: ["'self'", "'unsafe-inline'"],
+			},
+		},
+	},
 	// The default provisions a KV namespace, which nothing uses.
 	session: false,
 	site: site.url,
