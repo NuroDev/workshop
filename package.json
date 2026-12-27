@@ -36,7 +36,8 @@
 		"@changesets/cli": "catalog:tools",
 		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
-		"cf": "catalog:cloudflare",
+		"@vitest/coverage-v8": "catalog:tools",
+		"knip": "catalog:tools",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	},

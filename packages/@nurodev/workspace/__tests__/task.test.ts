@@ -447,6 +447,12 @@ describe('task.workspace', () => {
 		});
 	});
 
+	it('reports unused code with knip', ({ expect }) => {
+		expect(task.workspace.knip()).toEqual({
+			command: 'knip',
+		});
+	});
+
 	it('typechecks every workspace, then the root config files', ({ expect }) => {
 		expect(task.workspace.typecheck()).toEqual({
 			command: 'vp run -r task:typecheck && tsrs -b tsconfig.json --noEmit --fast',
@@ -504,6 +510,7 @@ describe('task.workspace', () => {
 		expect(task.workspace.build(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.dev(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.format(options).dependsOn).toEqual(['workspace:build']);
+		expect(task.workspace.knip(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.lint(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.test(options).dependsOn).toEqual(['workspace:build']);
 		expect(task.workspace.typecheck(options).dependsOn).toEqual(['workspace:build']);
