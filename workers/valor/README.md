@@ -53,7 +53,8 @@ The tests cannot show how Discord renders a message. After a change to one, depl
 
 - The state that the hooks pass on is the id of the thread. The first message of a forum thread has the same id.
 - When the first post fails, the next message starts the thread instead, without a ping or a scoreboard.
-- A failed scoreboard edit is logged and not retried, because the next round replaces it.
+- When the tracking ends, the scoreboard gets its last edit, which says how the match ended.
+- A failed scoreboard edit is logged and not retried. The next round replaces it, and a failed last edit does not stop the archive.
 - The last map gets no message of its own, because the result has its score.
 - An archived thread is not locked, so a reply opens it again.
 
