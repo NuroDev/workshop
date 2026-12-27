@@ -1,7 +1,7 @@
 import { subscribeToPresence } from '@nurodev/durable-discord-presence/client';
 import type { Presence } from '@nurodev/durable-discord-presence/client';
-import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren, JSX, TargetedEvent } from 'preact';
+import { useCallback, useEffect, useReducer, useState } from 'preact/hooks';
 
 import { CraneIcon, HeadphonesIcon } from '#/components/widget-icons.tsx';
 
@@ -26,25 +26,89 @@ function Card({ children, id, title }: CardProps): JSX.Element {
 	);
 }
 
-interface IdleProps {
+interface WidgetIconProps {
 	children: ComponentChildren;
+	className: string;
+	source: string | null;
+}
+
+interface WidgetImages {
+	leavingImage: string | null;
+	shownImage: string | null;
+}
+
+function showNext({ shownImage }: WidgetImages, next: string | null): WidgetImages {
+	return {
+		leavingImage: shownImage,
+		shownImage: next,
+	};
+}
+
+function WidgetIcon({
+	children: idleIcon,
+	className,
+	source,
+}: WidgetIconProps): JSX.Element {
+	const [{ leavingImage, shownImage }, show] = useReducer(showNext, {
+		leavingImage: null,
+		shownImage: source,
+	});
+
+	const needsNoLoad = source === null || source === leavingImage;
+	if (source !== shownImage && needsNoLoad) show(source);
+
+	const showLoaded = useCallback(
+		({ currentTarget }: TargetedEvent<HTMLImageElement>) => {
+			if (source === shownImage || currentTarget.getAttribute('src') !== source)
+				return;
+
+			// A cached image can load before the browser first draws it hidden, and then it
+			// would not fade in. Reading its size applies the hidden style first.
+			currentTarget.getBoundingClientRect();
+			show(source);
+		},
+		[show, shownImage, source],
+	);
+
+	// Sorted, because an image that moves in the page loses its transition in browsers
+	// without `moveBefore`.
+	const images = [...new Set([leavingImage, shownImage, source])]
+		.filter((image) => image !== null)
+		.toSorted();
+
+	return (
+		<div className='relative flex h-16 w-16 items-center justify-center'>
+			<span
+				className='h-6 w-6 scale-85 text-gray-400 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none dark:text-gray-200'
+				data-shown={shownImage === null}>
+				{idleIcon}
+			</span>
+			{images.map((image) => (
+				<img
+					alt=''
+					className={`absolute left-0 h-16 w-16 max-w-none scale-85 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none ${className}`}
+					data-shown={image === shownImage}
+					key={image}
+					onError={showLoaded}
+					onLoad={showLoaded}
+					src={image}
+				/>
+			))}
+		</div>
+	);
+}
+
+interface IdleProps {
 	reason: string;
 }
 
-function Idle({ children, reason }: IdleProps): JSX.Element {
+function Idle({ reason }: IdleProps): JSX.Element {
 	return (
-		<div className='flex w-full items-center space-x-3'>
-			<div className='flex h-16 w-16 items-center justify-center'>
-				<span className='h-6 w-6 text-gray-400 dark:text-gray-200'>
-					{children}
-				</span>
-			</div>
-			<div className='flex grow flex-col'>
-				<p className='font-semibold text-gray-400 dark:text-gray-200'>
-					Nothing right now
-				</p>
-				<p className='text-sm text-gray-400 dark:text-gray-600'>{reason}</p>
-			</div>
+		<div className='flex grow flex-col'>
+			<p className='font-semibold text-gray-400 dark:text-gray-200'>
+				Nothing right now
+			</p>
+			<p className='text-sm text-gray-400 dark:text-gray-600'>{reason}</p>
 		</div>
 	);
 }
@@ -58,16 +122,14 @@ function Building({ vscode }: BuildingProps): JSX.Element {
 		<Card
 			id='building'
 			title='Building'>
-			{vscode ? (
-				<div className='flex w-full items-center space-x-3'>
-					{vscode.logo && (
-						<img
-							alt=''
-							className='h-16 w-16 rounded-md border-2 border-gray-100 dark:border-gray-900'
-							src={vscode.logo.url}
-						/>
-					)}
-					<div className='flex grow flex-col truncate'>
+			<div className='flex w-full items-center space-x-3'>
+				<WidgetIcon
+					className='rounded-md border-2 border-gray-100 dark:border-gray-900'
+					source={vscode?.logo?.url ?? null}>
+					<CraneIcon />
+				</WidgetIcon>
+				{vscode ? (
+					<div className='flex flex-1 flex-col truncate'>
 						<p className='truncate font-bold text-gray-600 dark:text-white'>
 							{vscode.file
 								? `Editing ${vscode.file}`
@@ -79,12 +141,10 @@ function Building({ vscode }: BuildingProps): JSX.Element {
 							</p>
 						)}
 					</div>
-				</div>
-			) : (
-				<Idle reason="I'm not working on anything right now">
-					<CraneIcon />
-				</Idle>
-			)}
+				) : (
+					<Idle reason="I'm not working on anything right now" />
+				)}
+			</div>
 		</Card>
 	);
 }
@@ -94,23 +154,28 @@ interface MusicProps {
 }
 
 function Music({ spotify }: MusicProps): JSX.Element {
+	// The row is the same element in both states, because a new one would not animate.
+	const link = spotify && {
+		href: `https://open.spotify.com/track/${spotify.trackId}`,
+		rel: 'noopener noreferrer',
+		target: '_blank',
+		title: `${spotify.song} - ${spotify.artist}`,
+	};
+
 	return (
 		<Card
 			id='music'
 			title='Music'>
-			{spotify ? (
-				<a
-					className='default-transition default-focus flex w-full items-center space-x-3 rounded-md'
-					href={`https://open.spotify.com/track/${spotify.trackId}`}
-					rel='noopener noreferrer'
-					target='_blank'
-					title={`${spotify.song} - ${spotify.artist}`}>
-					<img
-						alt=''
-						className='h-16 w-16 rounded-md'
-						src={spotify.artwork.url}
-					/>
-					<div className='flex grow flex-col truncate'>
+			<a
+				className='default-transition default-focus flex w-full items-center space-x-3 rounded-md'
+				{...link}>
+				<WidgetIcon
+					className='rounded-md'
+					source={spotify?.artwork.url ?? null}>
+					<HeadphonesIcon />
+				</WidgetIcon>
+				{spotify ? (
+					<div className='flex flex-1 flex-col truncate'>
 						<p className='truncate text-lg font-bold text-gray-600 dark:text-white'>
 							{spotify.song}
 						</p>
@@ -118,12 +183,10 @@ function Music({ spotify }: MusicProps): JSX.Element {
 							{spotify.artist}
 						</p>
 					</div>
-				</a>
-			) : (
-				<Idle reason="I'm not currently listening to any music">
-					<HeadphonesIcon />
-				</Idle>
-			)}
+				) : (
+					<Idle reason="I'm not currently listening to any music" />
+				)}
+			</a>
 		</Card>
 	);
 }
