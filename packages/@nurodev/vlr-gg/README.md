@@ -123,7 +123,7 @@ One class does two jobs. A scheduled run finds the matches of the tier and start
 | :---------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
 | `onMatchDelayed`  | The match has not started 30 minutes after its scheduled time. Once for each scheduled time.                                               |
 | `onMatchStart`    | The match goes live.                                                                                                                       |
-| `onRoundComplete` | The live match has more rounds than in the poll before. Rounds between two polls count as one.                                             |
+| `onRoundComplete` | The live match has more rounds than in any poll before. Rounds between two polls count as one.                                             |
 | `onMapComplete`   | A map ended, the last one too. Once for each map.                                                                                          |
 | `onMatchComplete` | The match has a result. `match.status` is `completed` or `forfeited`.                                                                      |
 | `onTrackingEnd`   | Last, unless the page of the match could never be read. `outcome` is `cancelled`, `completed`, `forfeited`, or `unresolved` for no result. |

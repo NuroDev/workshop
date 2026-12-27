@@ -192,7 +192,7 @@ export abstract class ValorantWorkflowEntrypoint<
 	): ValorantHookResult<State> {}
 
 	/**
-	 * Runs when the live match has more rounds than in the poll before, with the map
+	 * Runs when the live match has more rounds than in any poll before, with the map
 	 * being played. Rounds that ended between two polls count as one.
 	 */
 	protected async onRoundComplete(

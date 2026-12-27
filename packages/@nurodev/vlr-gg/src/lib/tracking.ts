@@ -38,15 +38,26 @@ export type Occurrence =
 			outcome: TrackingOutcome;
 	  };
 
-export interface Tracking {
-	completedMaps: Array<number>;
+interface WaitingPhase {
 	reportedDelayOf: string | null;
-	consecutiveFailures: number;
-	lastFailure: string | null;
-	giveUpAt: number;
-	match: Match | null;
+	type: 'waiting';
+}
+
+interface LivePhase {
+	completedMaps: Array<number>;
 	totalRounds: number;
-	started: boolean;
+	type: 'live';
+}
+
+export interface Tracking {
+	consecutiveFailures: number;
+	giveUpAt: number;
+	lastFailure: string | null;
+	match: Match | null;
+	/**
+	 * A match goes from `waiting` to `live` once, and never back, whatever its page says.
+	 */
+	phase: LivePhase | WaitingPhase;
 }
 
 export interface Poll {
@@ -68,14 +79,14 @@ export interface Poll {
  */
 export function createTracking(now: number): Tracking {
 	return {
-		completedMaps: [],
 		consecutiveFailures: 0,
 		giveUpAt: now + GIVE_UP_AFTER,
 		lastFailure: null,
 		match: null,
-		reportedDelayOf: null,
-		started: false,
-		totalRounds: 0,
+		phase: {
+			reportedDelayOf: null,
+			type: 'waiting',
+		},
 	};
 }
 
@@ -96,11 +107,25 @@ export function trackMatch(previous: Tracking, match: Match, now: number): Poll 
 		return endTracking(tracking, match.status);
 	}
 
+	const { phase } = previous;
+	const isStale = start !== null && now - start > STALE_AFTER;
+	const liveWait = isStale ? RECHECK_INTERVAL : LIVE_INTERVAL;
+
 	if (match.status === 'upcoming') {
+		if (phase.type === 'live') {
+			const isPostponed = start !== null && start > now;
+			return waitOrGiveUp({
+				now,
+				occurrences: [],
+				tracking,
+				wait: isPostponed ? planWait(start - now) : liveWait,
+			});
+		}
+
 		const isDelayed =
 			start !== null &&
 			now - start > DELAYED_AFTER &&
-			previous.reportedDelayOf !== match.scheduledAt;
+			phase.reportedDelayOf !== match.scheduledAt;
 		return waitOrGiveUp({
 			now,
 			occurrences: isDelayed
@@ -110,17 +135,26 @@ export function trackMatch(previous: Tracking, match: Match, now: number): Poll 
 						},
 					]
 				: [],
-			tracking: {
-				...tracking,
-				reportedDelayOf: isDelayed ? match.scheduledAt : previous.reportedDelayOf,
-			},
+			tracking: isDelayed
+				? {
+						...tracking,
+						phase: {
+							reportedDelayOf: match.scheduledAt,
+							type: 'waiting',
+						},
+					}
+				: tracking,
 			wait: start === null ? RECHECK_INTERVAL : planWait(start - now),
 		});
 	}
 
-	const maps = trackMaps(tracking, match);
+	const maps = trackMaps(phase, match);
+	const tracked: Tracking = {
+		...tracking,
+		phase: maps.phase,
+	};
 	if (match.status !== 'live') {
-		return endTracking(maps.tracking, match.status, [
+		return endTracking(tracked, match.status, [
 			...maps.occurrences,
 			{
 				hook: 'onMatchComplete',
@@ -128,25 +162,22 @@ export function trackMatch(previous: Tracking, match: Match, now: number): Poll 
 		]);
 	}
 
-	const isStale = start !== null && now - start > STALE_AFTER;
-	const wasAbandonedBeforeTracking = isStale && !previous.started;
+	const wasAbandonedBeforeTracking = isStale && phase.type === 'waiting';
 	if (wasAbandonedBeforeTracking) return endTracking(tracking, 'unresolved');
 
 	return waitOrGiveUp({
 		now,
-		occurrences: previous.started
-			? maps.occurrences
-			: [
-					{
-						hook: 'onMatchStart',
-					},
-					...maps.occurrences,
-				],
-		tracking: {
-			...maps.tracking,
-			started: true,
-		},
-		wait: isStale ? RECHECK_INTERVAL : LIVE_INTERVAL,
+		occurrences:
+			phase.type === 'live'
+				? maps.occurrences
+				: [
+						{
+							hook: 'onMatchStart',
+						},
+						...maps.occurrences,
+					],
+		tracking: tracked,
+		wait: liveWait,
 	});
 }
 
@@ -174,9 +205,16 @@ export function trackFailure(
 }
 
 function trackMaps(
-	previous: Tracking,
+	phase: Tracking['phase'],
 	match: Match,
-): Pick<Poll, 'occurrences' | 'tracking'> {
+): { occurrences: Array<Occurrence>; phase: LivePhase } {
+	const previous: Omit<LivePhase, 'type'> =
+		phase.type === 'live'
+			? phase
+			: {
+					completedMaps: [],
+					totalRounds: 0,
+				};
 	const isLive = match.status === 'live';
 	const played = match.maps.filter((map) => countRounds(map) > 0);
 	const active = played.at(-1);
@@ -202,13 +240,14 @@ function trackMaps(
 				map,
 			})),
 		],
-		tracking: {
-			...previous,
+		phase: {
 			completedMaps: [
 				...previous.completedMaps,
 				...completed.map((map) => map.number),
 			],
-			totalRounds,
+			// The page can lose a score for a poll, and those rounds are not new when it is back.
+			totalRounds: Math.max(previous.totalRounds, totalRounds),
+			type: 'live',
 		},
 	};
 }

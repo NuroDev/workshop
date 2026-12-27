@@ -1,7 +1,7 @@
 import { describe, it } from 'vite-plus/test';
 
 import { createTracking, trackFailure, trackMatch } from '#/lib/tracking.ts';
-import type { Poll, Tracking } from '#/lib/tracking.ts';
+import type { Poll } from '#/lib/tracking.ts';
 import { parseMatch } from '#/parser.ts';
 import { buildMatchPage } from '#/tests/helpers/pages.ts';
 import type { Match } from '#/types.ts';
@@ -9,8 +9,13 @@ import type { Match } from '#/types.ts';
 const NOW = Date.parse('2027-01-11T10:00:00Z');
 const MINUTE = 60_000;
 
-function buildMatch(note: string, minutes: number | null): Match {
+function buildMatch(
+	note: string,
+	minutes: number | null,
+	maps?: Array<[team1: number, team2: number] | null>,
+): Match {
 	const page = buildMatchPage({
+		maps,
 		note,
 		time: minutes === null ? undefined : new Date(NOW + minutes * MINUTE),
 	});
@@ -19,6 +24,15 @@ function buildMatch(note: string, minutes: number | null): Match {
 
 function readNext({ next }: Poll): number | string {
 	return next.type === 'wait' ? next.milliseconds / MINUTE : next.outcome;
+}
+
+function listHooks(matches: Array<Match>): Array<string> {
+	let tracking = createTracking(NOW);
+	return matches.flatMap((match) => {
+		const poll = trackMatch(tracking, match, NOW);
+		({ tracking } = poll);
+		return poll.occurrences.map(({ hook }) => hook);
+	});
 }
 
 function failPolls(count: number, retryAfter = 0): Array<number | string> {
@@ -99,10 +113,11 @@ describe('the wait after a poll of an upcoming match', () => {
 });
 
 describe('the wait after a poll of a live match', () => {
-	const started: Tracking = {
-		...createTracking(NOW),
-		started: true,
-	};
+	const { tracking: started } = trackMatch(
+		createTracking(NOW),
+		buildMatch('live', 0),
+		NOW,
+	);
 
 	it.for([
 		{
@@ -128,6 +143,56 @@ describe('the wait after a poll of a live match', () => {
 	])('due $minutes minutes ahead is $why', ({ minutes, wait }, { expect }) => {
 		const poll = trackMatch(started, buildMatch('live', minutes), NOW);
 		expect(readNext(poll)).toBe(wait);
+	});
+});
+
+describe('a live match whose page says that it is upcoming', () => {
+	it('is not reported as delayed, and does not start again', ({ expect }) => {
+		const hooks = listHooks([
+			buildMatch('live', -40),
+			buildMatch('-', -40),
+			buildMatch('live', -40),
+		]);
+		expect(hooks).toEqual(['onMatchStart']);
+	});
+
+	it.for([
+		{
+			minutes: -40,
+			wait: 0.5,
+			why: 'the interval of a live match',
+		},
+		{
+			minutes: null,
+			wait: 0.5,
+			why: 'the interval of a live match without a time',
+		},
+		{
+			minutes: 600,
+			wait: 570,
+			why: 'until half an hour before its new time, when it was postponed',
+		},
+		{
+			minutes: -1_500,
+			wait: 30,
+			why: 'long when the match should be over',
+		},
+	])('due $minutes minutes ahead waits $why', ({ minutes, wait }, { expect }) => {
+		const live = trackMatch(createTracking(NOW), buildMatch('live', 0), NOW);
+		const poll = trackMatch(live.tracking, buildMatch('-', minutes), NOW);
+		expect(readNext(poll)).toBe(wait);
+	});
+});
+
+describe('the rounds of a live match', () => {
+	it('are reported once when the page loses the score for a poll', ({ expect }) => {
+		const hooks = listHooks([
+			buildMatch('live', 0, [[3, 2]]),
+			buildMatch('live', 0, [null]),
+			buildMatch('live', 0, [[3, 2]]),
+			buildMatch('live', 0, [[4, 2]]),
+		]);
+		expect(hooks).toEqual(['onMatchStart', 'onRoundComplete', 'onRoundComplete']);
 	});
 });
 
