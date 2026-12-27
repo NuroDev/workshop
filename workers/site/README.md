@@ -37,6 +37,12 @@ Cloudflare applies `public/_headers` to static files only. The home page sends t
 
 The Content-Security-Policy is in `astro.config.ts` instead, because Astro adds a hash for each inline script that hydrates the widgets. The dev server sends no policy, so check a change to it with `pnpm test:visual`. Astro does not officially support a policy together with `<ClientRouter />`, so one of those tests moves between pages.
 
+## Meteors and confetti
+
+Every visitor sees the same meteors at the same moment, without a server. A new wave starts every 8 seconds, and its number since the Unix epoch seeds the random positions, so all browsers with a correct clock agree. A page that opens during a wave joins it partway.
+
+Confetti falls when a page opens on the site owner's birthday, which `site.config.ts` sets. Neither effect shows when the visitor prefers reduced motion.
+
 ## Icons
 
 A post, event or social link names its icon after a file in `src/icons`, such as `rocket` for `rocket.svg`. An unknown name fails the build. A new icon needs `currentColor` instead of a fixed colour, so that it shows in light and dark.

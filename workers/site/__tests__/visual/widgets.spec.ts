@@ -72,7 +72,7 @@ test('change only when the live presence differs from the page', async ({ page }
 		document.addEventListener('readystatechange', () => {
 			if (document.readyState !== 'interactive') return;
 
-			const island = document.querySelector('astro-island');
+			const island = document.querySelector('astro-island:has(#building)');
 			if (!island) return;
 
 			let changes = 0;
