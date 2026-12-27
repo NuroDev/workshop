@@ -57,11 +57,11 @@ export async function fetchLog(
 		});
 		if (page.isErr()) return Result.err(page.error);
 
-		const { cursor, lines, truncated } = page.value.result;
-		log.push(...lines.map(([, text]) => text));
-		if (!truncated) return Result.ok(log);
+		const { result } = page.value;
+		log.push(...result.lines.map(([, text]) => text));
+		if (!result.truncated) return Result.ok(log);
 
-		pageUrl = `${logUrl}?cursor=${encodeURIComponent(cursor)}`;
+		pageUrl = `${logUrl}?cursor=${encodeURIComponent(result.cursor)}`;
 	}
 
 	return Result.err(new LogTooLongError());

@@ -1,11 +1,19 @@
 import { z } from 'zod';
 
+const LogLinesSchema = z.array(z.tuple([z.unknown(), z.string()]));
+
 export const LogPageSchema = z.object({
-	result: z.object({
-		cursor: z.string(),
-		lines: z.array(z.tuple([z.unknown(), z.string()])),
-		truncated: z.boolean(),
-	}),
+	result: z.discriminatedUnion('truncated', [
+		z.object({
+			cursor: z.string(),
+			lines: LogLinesSchema,
+			truncated: z.literal(true),
+		}),
+		z.object({
+			lines: LogLinesSchema,
+			truncated: z.literal(false),
+		}),
+	]),
 });
 
 export const PreviewSchema = z.object({
