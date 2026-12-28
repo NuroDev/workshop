@@ -1,5 +1,19 @@
 # @nurodev/vlr-gg
 
+## 0.2.0
+
+### Minor Changes
+
+- [`c73453f`](https://github.com/NuroDev/workshop/commit/c73453f5b459f5edaa4edb070f509a2d73f5beb5) - Stop retrying a request that can never succeed.
+  
+  - `@nurodev/workers-utils/fetch` exports `isPermanentHttpError`. It returns `true` for an `HttpError` with a `4xx` status other than `408` or `429`.
+  - A hook of `ValorantWorkflowEntrypoint` that returns such an error as its `Err` no longer runs again. The failure goes to `logger` at once, and the tracking goes on. Before, the hook ran five more times, and the match was not polled meanwhile.
+
+### Patch Changes
+
+- Updated dependencies [[`c73453f`](https://github.com/NuroDev/workshop/commit/c73453f5b459f5edaa4edb070f509a2d73f5beb5), [`66ff5c7`](https://github.com/NuroDev/workshop/commit/66ff5c76b7dabebe822c4dd263202409befd557a)]:
+  - @nurodev/workers-utils@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes

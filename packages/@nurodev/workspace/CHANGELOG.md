@@ -1,5 +1,11 @@
 # @nurodev/workspace
 
+## 0.3.1
+
+### Patch Changes
+
+- [`4db9599`](https://github.com/NuroDev/workshop/commit/4db95998ea056572c943e9bb10f4c2b50e71c330) - Stop the `astro`, `build`, `pack`, `typecheck`, `typegen` and `workspace.knip` tasks from missing their cache on a fresh checkout. They no longer track the caches that tools keep for themselves, such as `tsconfig.tsbuildinfo`, `node_modules/.astro`, `node_modules/.mf` and the root `node_modules/.cache`. `astro` and `typecheck` also ignore `dist`, `typecheck` ignores `.cloudflare/output` and `.cloudflare/state`, and `workspace.knip` ignores `.astro` and `.cloudflare`.
+
 ## 0.3.0
 
 ### Minor Changes
