@@ -29,9 +29,9 @@ pnpm preview
 
 ## Presence
 
-The Building and Music widgets show the Discord presence that the [`discord-presence`](../discord-presence) Worker keeps. The Worker renders the home page on each request, so the first paint already shows the current presence. The browser then follows changes over a WebSocket at `/presence/<userId>`.
+The Music widget shows the track from the Discord presence that the [`discord-presence`](../discord-presence) Worker keeps. The Worker renders the home page on each request, so the first paint already shows the current presence. The browser then follows changes over a WebSocket at `/presence/<userId>`.
 
-`site` reaches `discord-presence` through a service binding, so deploy that Worker first. When the presence cannot be read within a second, or that Worker is not running locally, the widgets are idle.
+`site` reaches `discord-presence` through a service binding, so deploy that Worker first. When the presence cannot be read within a second, or that Worker is not running locally, the widget is idle.
 
 Cloudflare applies `public/_headers` to static files only. The home page sends the same headers from `src/utils/security-headers.ts`, and a test keeps the two equal.
 
@@ -46,6 +46,41 @@ Confetti falls when a page opens on the site owner's birthday, which `site.confi
 ## Icons
 
 A post, event or social link names its icon after a file in `src/icons`, such as `rocket` for `rocket.svg`. An unknown name fails the build. A new icon needs `currentColor` instead of a fixed colour, so that it shows in light and dark.
+
+The icons are drawn on a grid of 18 px. `icon.astro` draws one 18 px wide, or 36 px wide with `size={36}`. Any size between those blurs its edges.
+
+## Design system
+
+The tokens and the shared styles are in `src/styles/global.css`. Each token changes with the colour scheme, so a component needs no `dark:` variant. A test fails when a component names a palette colour, such as `gray-400`, or a `dark:` variant.
+
+| Token            | Use it for                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `surface`        | The page, a card, and a control.                                                      |
+| `surface-muted`  | A hovered control, a code block, and a key.                                           |
+| `line`           | A border or a rule.                                                                   |
+| `line-strong`    | The border of a hovered control, and of anything on `surface-muted`.                  |
+| `ink-strong`     | A page heading.                                                                       |
+| `ink`            | Text that leads, such as a card title, and the text of a hovered link.                |
+| `ink-muted`      | All other text. It passes WCAG AA on `surface`.                                       |
+| `accent`         | A link in a post, the focus outline, and selected text.                               |
+| `accent-strong`  | A hovered link in a post.                                                             |
+| `text-2xs`       | The idle note of the Music widget, at 11 px. No other text is this small.             |
+| `spacing-gutter` | The space beside a page, as `px-gutter`: 16 px, 24 px from `sm`, and 32 px from `lg`. |
+
+The shared styles are five utilities.
+
+- `card` draws a bordered box. It pads its content by 8 px, and by 20 px at the top to clear its `card-title`. A card that holds one row, such as Music, adds `pb-5`, so that the row sits in the middle.
+- `card-title` is the label on the top border of a card.
+- `card-capped` makes a card as tall as its row from `md`, and scrolls what does not fit. The other cards in the row set that height. Below `md` the card grows, so that a phone scrolls the page only.
+- `heading` is the heading of a page: 36 px, semibold, and tightly tracked. A post makes it 48 px from `sm`.
+- `control` is a link with a border in both colour schemes. One that stands alone, such as the back link, is 40 px tall.
+
+No check enforces these rules.
+
+- Draw the border of a box, and a rule, 2 px wide. Only a key is thinner.
+- Round a container, such as a card, a code block or an image, with `rounded-xl`. Round a control with `rounded-md`. Round a label or an avatar with `rounded-full`.
+- Give a hover style to a link only. An element that does not respond to a click must not change under the pointer.
+- Do not style the focus outline. Every element gets the same one from `global.css`.
 
 ## Tests
 

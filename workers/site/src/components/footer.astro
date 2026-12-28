@@ -13,25 +13,24 @@ const socialLinks = await getCollection('socialLinks');
 const byName = socialLinks.toSorted((a, b) => a.data.name.localeCompare(b.data.name));
 ---
 
-<footer class:list={['mx-auto h-full', className]}>
-	<div class='mx-auto max-w-7xl px-6 pb-16 md:flex md:items-center md:justify-between lg:px-8'>
-		<div class='flex justify-center space-x-2 md:order-2'>
-			{byName.map(({ data: { icon, name, url } }) => (
-				<a
-					aria-label={name}
-					class='default-transition default-focus rounded-md border-2 border-white bg-white p-2 text-gray-400 hover:border-gray-100 hover:bg-gray-50 hover:text-gray-500 dark:border-gray-900 dark:bg-gray-950 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-gray-100'
-					href={url}
-					rel='noopener noreferrer'
-					target='_blank'
-					title={name}>
-					<Icon
-						class='h-5 w-5'
-						name={icon}
-					/>
-				</a>
-			))}
-		</div>
-
-		<slot />
+<footer
+	class:list={[
+		'px-gutter mx-auto flex flex-col items-center gap-4 pb-16 md:flex-row-reverse md:justify-between',
+		className,
+	]}>
+	<div class='flex gap-2'>
+		{byName.map(({ data: { icon, name, url } }) => (
+			<a
+				aria-label={name}
+				class='control p-2.25'
+				href={url}
+				rel='noopener noreferrer'
+				target='_blank'
+				title={name}>
+				<Icon name={icon} />
+			</a>
+		))}
 	</div>
+
+	<slot />
 </footer>

@@ -12,12 +12,12 @@ type Props = HeadProps;
 
 <!doctype html>
 <html
-	class='selection:bg-primary-500 scroll-smooth antialiased selection:text-white'
+	class='selection:bg-accent selection:text-surface scroll-smooth antialiased scheme-light-dark'
 	lang='en'>
 	<Head {...Astro.props}>
 		<ClientRouter />
 	</Head>
-	<body class='bg-white font-sans text-gray-800 dark:bg-gray-950 dark:text-gray-100'>
+	<body class='bg-surface text-ink font-sans'>
 		<Meteors client:only='preact' />
 		<Confetti client:only='preact' />
 		<slot />

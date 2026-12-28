@@ -22,46 +22,41 @@ const newestFirst = events.toSorted(
 	id='events'
 	title='Events'>
 	<ul
-		class='mt-6 flow-root'
+		class='flex flex-col'
 		role='list'>
 		{newestFirst.map(({ data: { date, icon, title, url } }) => {
 			const Item = url ? 'a' : 'div';
 
 			return (
-				<li class='group relative pb-3 last:*:data-connector:hidden'>
+				<li class='relative last:*:data-connector:hidden'>
 					<span
-						class='absolute top-4 left-6 z-0 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-900'
+						class='bg-line absolute top-5 left-6 z-0 -ml-px h-full w-0.5'
 						data-connector
 					/>
 					<Item
-						class='default-transition default-focus relative flex space-x-3 rounded-md px-2'
+						class:list={[
+							'text-ink-muted relative flex items-center gap-3 rounded-md px-2 py-1',
+							url && 'default-transition group hover:text-ink',
+						]}
 						href={url}
 						rel={url && 'noopener noreferrer'}
 						target={url && '_blank'}>
 						<div
 							class:list={[
-								'default-transition z-20 flex h-8 w-8 items-center justify-center rounded-md border-2 border-gray-100 bg-white text-gray-400 ring-2 ring-white group-hover:text-gray-500 dark:border-gray-900 dark:bg-gray-950 dark:text-gray-300 dark:ring-gray-950 dark:group-hover:text-white',
+								'border-line bg-surface ring-surface z-20 flex h-8 w-8 items-center justify-center rounded-md border-2 ring-2',
 								url &&
-									'group-hover:border-gray-200 dark:group-hover:border-gray-800',
+									'default-transition group-hover:border-line-strong',
 							]}>
-							<Icon
-								class='h-4.5 w-4.5'
-								name={icon}
-							/>
+							<Icon name={icon} />
 						</div>
-						<div
-							class:list={[
-								'default-transition flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 text-gray-400 dark:text-gray-300',
-								url &&
-									'group-hover:text-gray-500 dark:group-hover:text-white',
-							]}>
+						<div class='flex min-w-0 flex-1 items-baseline justify-between gap-4 text-xs'>
 							<p
-								class='line-clamp-1 text-xs font-semibold'
+								class='truncate font-semibold'
 								title={title}>
 								{title}
 							</p>
 							<FormattedDate
-								class='text-right text-sm font-normal whitespace-nowrap'
+								class='whitespace-nowrap'
 								date={date}
 							/>
 						</div>

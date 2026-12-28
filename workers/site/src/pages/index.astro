@@ -31,12 +31,12 @@ for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
 ---
 
 <Document>
-	<main class='mx-auto flex h-full max-w-4xl flex-col space-y-10 px-4 pt-16 pb-8 sm:px-6 lg:px-8'>
+	<main class='px-gutter mx-auto flex h-full max-w-4xl flex-col space-y-10 pt-16 pb-8'>
 		<Hero />
 
 		<div class='grid grid-cols-1 gap-6 md:grid-cols-10'>
 			<Posts
-				class='md:col-span-6'
+				class='card-capped md:col-span-6 md:row-span-2'
 				href='/posts/'
 				id='posts'
 				title='Posts'
@@ -51,7 +51,7 @@ for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
 	</main>
 
 	<Footer class='max-w-4xl'>
-		<p class='mt-8 text-center text-xs leading-5 font-medium text-gray-400 md:order-1 md:mt-0'>
+		<p class='text-ink-muted text-xs font-medium'>
 			&copy; {new Date().getFullYear()}
 		</p>
 	</Footer>

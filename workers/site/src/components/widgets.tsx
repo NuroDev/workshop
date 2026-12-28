@@ -3,32 +3,10 @@ import type { Presence } from '@nurodev/durable-discord-presence/client';
 import type { ComponentChildren, JSX, TargetedEvent } from 'preact';
 import { useCallback, useEffect, useReducer, useState } from 'preact/hooks';
 
-import { CraneIcon, HeadphonesIcon } from '#/components/widget-icons.tsx';
-
-interface CardProps {
-	children: ComponentChildren;
-	id: string;
-	title: string;
-}
-
-function Card({ children, id, title }: CardProps): JSX.Element {
-	return (
-		<section
-			className='max-h-24 min-h-24 overflow-hidden rounded-xl border-2 border-gray-100 bg-white px-2 pb-2 md:col-span-5 dark:border-gray-900 dark:bg-gray-950'
-			id={id}>
-			<h3 className='absolute mx-4 inline-flex -translate-y-3 transform-gpu items-center rounded-full border-2 border-gray-100 bg-white px-4 text-sm font-bold text-gray-600 dark:border-gray-900 dark:bg-gray-950 dark:text-white'>
-				{title}
-			</h3>
-			<div className='flex h-full w-full items-center px-2 pt-6 pb-2'>
-				{children}
-			</div>
-		</section>
-	);
-}
+import { HeadphonesIcon } from '#/components/widget-icons.tsx';
 
 interface WidgetIconProps {
 	children: ComponentChildren;
-	className: string;
 	source: string | null;
 }
 
@@ -44,11 +22,7 @@ function showNext({ shownImage }: WidgetImages, next: string | null): WidgetImag
 	};
 }
 
-function WidgetIcon({
-	children: idleIcon,
-	className,
-	source,
-}: WidgetIconProps): JSX.Element {
+function WidgetIcon({ children: idleIcon, source }: WidgetIconProps): JSX.Element {
 	const [{ leavingImage, shownImage }, show] = useReducer(showNext, {
 		leavingImage: null,
 		shownImage: source,
@@ -77,16 +51,16 @@ function WidgetIcon({
 		.toSorted();
 
 	return (
-		<div className='relative flex h-16 w-16 items-center justify-center'>
+		<div className='relative flex h-16 w-16 shrink-0 items-center justify-center'>
 			<span
-				className='h-6 w-6 scale-85 text-gray-400 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none dark:text-gray-200'
+				className='text-ink-muted h-6 w-6 scale-85 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none'
 				data-shown={shownImage === null}>
 				{idleIcon}
 			</span>
 			{images.map((image) => (
 				<img
 					alt=''
-					className={`absolute left-0 h-16 w-16 max-w-none scale-85 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none ${className}`}
+					className='border-line absolute left-0 h-16 w-16 max-w-none scale-85 rounded-md border-2 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none'
 					data-shown={image === shownImage}
 					key={image}
 					onError={showLoaded}
@@ -95,57 +69,6 @@ function WidgetIcon({
 				/>
 			))}
 		</div>
-	);
-}
-
-interface IdleProps {
-	reason: string;
-}
-
-function Idle({ reason }: IdleProps): JSX.Element {
-	return (
-		<div className='flex grow flex-col'>
-			<p className='font-semibold text-gray-400 dark:text-gray-200'>
-				Nothing right now
-			</p>
-			<p className='text-sm text-gray-400 dark:text-gray-600'>{reason}</p>
-		</div>
-	);
-}
-
-interface BuildingProps {
-	vscode: Presence['vscode'];
-}
-
-function Building({ vscode }: BuildingProps): JSX.Element {
-	return (
-		<Card
-			id='building'
-			title='Building'>
-			<div className='flex w-full items-center space-x-3'>
-				<WidgetIcon
-					className='rounded-md border-2 border-gray-100 dark:border-gray-900'
-					source={vscode?.logo?.url ?? null}>
-					<CraneIcon />
-				</WidgetIcon>
-				{vscode ? (
-					<div className='flex flex-1 flex-col truncate'>
-						<p className='truncate font-bold text-gray-600 dark:text-white'>
-							{vscode.file
-								? `Editing ${vscode.file}`
-								: 'Visual Studio Code'}
-						</p>
-						{vscode.workspace && (
-							<p className='truncate text-sm text-gray-400 dark:text-gray-600'>
-								{`in ${vscode.workspace}`}
-							</p>
-						)}
-					</div>
-				) : (
-					<Idle reason="I'm not working on anything right now" />
-				)}
-			</div>
-		</Card>
 	);
 }
 
@@ -163,31 +86,33 @@ function Music({ spotify }: MusicProps): JSX.Element {
 	};
 
 	return (
-		<Card
-			id='music'
-			title='Music'>
+		<section
+			className='card pb-5 md:col-span-4'
+			id='music'>
+			<h2 className='card-title'>Music</h2>
 			<a
-				className='default-transition default-focus flex w-full items-center space-x-3 rounded-md'
+				className='group flex items-center gap-3 rounded-md px-2'
 				{...link}>
-				<WidgetIcon
-					className='rounded-md'
-					source={spotify?.artwork.url ?? null}>
+				<WidgetIcon source={spotify?.artwork.url ?? null}>
 					<HeadphonesIcon />
 				</WidgetIcon>
 				{spotify ? (
 					<div className='flex flex-1 flex-col truncate'>
-						<p className='truncate text-lg font-bold text-gray-600 dark:text-white'>
+						<p className='text-ink truncate font-bold group-hover:underline'>
 							{spotify.song}
 						</p>
-						<p className='truncate text-sm text-gray-400 dark:text-gray-600'>
+						<p className='text-ink-muted truncate text-sm'>
 							{spotify.artist}
 						</p>
 					</div>
 				) : (
-					<Idle reason="I'm not currently listening to any music" />
+					<div className='text-ink-muted flex grow flex-col'>
+						<p className='font-semibold'>Headphones off</p>
+						<p className='text-2xs'>Nothing playing right now</p>
+					</div>
 				)}
 			</a>
-		</Card>
+		</section>
 	);
 }
 
@@ -200,7 +125,7 @@ interface WidgetsProps {
 }
 
 /**
- * Shows what Discord says its user is doing, and follows changes in the browser.
+ * Shows the music that Discord says its user plays, and follows changes in the browser.
  */
 export function Widgets({ initialPresence, userId }: WidgetsProps): JSX.Element {
 	const [presence, setPresence] = useState(initialPresence);
@@ -218,10 +143,5 @@ export function Widgets({ initialPresence, userId }: WidgetsProps): JSX.Element 
 
 	const active = presence?.status.code === 'offline' ? null : presence;
 
-	return (
-		<>
-			<Building vscode={active?.vscode ?? null} />
-			<Music spotify={active?.spotify ?? null} />
-		</>
-	);
+	return <Music spotify={active?.spotify ?? null} />;
 }

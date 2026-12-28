@@ -10,7 +10,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<div class:list={['relative inline-flex', className]}>
+<div class:list={['relative flex', className]}>
 	<Image
 		alt='Ben sat on the green cliffs of Cornwall in the UK, with the ocean and sky in the background'
 		class='z-10 h-full w-full rounded-full'
@@ -19,5 +19,5 @@ const { class: className } = Astro.props;
 		src={avatar}
 		width={256}
 	/>
-	<div class='absolute h-full w-full rounded-full bg-gray-100 motion-safe:animate-pulse dark:bg-gray-900'></div>
+	<div class='bg-surface-muted absolute h-full w-full rounded-full motion-safe:animate-pulse'></div>
 </div>
