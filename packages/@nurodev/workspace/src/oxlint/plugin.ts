@@ -65,6 +65,7 @@ import { requireThrowMessage } from '#/oxlint/rules/test/require-throw-message.t
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
 import { preferJsonTypeArgument } from '#/oxlint/rules/typescript/prefer-json-type-argument.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
+import { requireBuildBeforeTest } from '#/oxlint/rules/vite-plus/require-build-before-test.ts';
 import { requireWorkspaceTasks } from '#/oxlint/rules/vite-plus/require-workspace-tasks.ts';
 
 export default definePlugin({
@@ -142,6 +143,7 @@ export default definePlugin({
 		'typescript/no-interface-prefix': noInterfacePrefix,
 		'typescript/prefer-json-type-argument': preferJsonTypeArgument,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,
+		'vite-plus/require-build-before-test': requireBuildBeforeTest,
 		'vite-plus/require-workspace-tasks': requireWorkspaceTasks,
 	},
 });
