@@ -1,3 +1,4 @@
+import { parseSync } from 'vite-plus';
 import { describe, it } from 'vite-plus/test';
 
 import { listEntries, readEntries } from '#/testing/repository.ts';
@@ -10,8 +11,7 @@ const DEPENDENCY_FIELDS = [
 	'peerDependencies',
 ];
 const SHARED_VERSION = /^(?:catalog|workspace):/u;
-const VALUE_IMPORT =
-	/^(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?'(?<specifier>[^']+)'/gmsu;
+const QUOTES = /['"`]/gu;
 const ZOD = /^zod(?:\/|$)/u;
 
 function listNames(entries: Entries): Array<string> {
@@ -106,6 +106,30 @@ function resolveImport(imports: Entries, specifier: string): string | undefined 
 	return typeof target === 'string' ? target.replace('*', match) : undefined;
 }
 
+function listValueImports(file: string, source: string): Array<string> {
+	const { dynamicImports, staticExports, staticImports } = parseSync(
+		file,
+		source,
+	).module;
+
+	return [
+		...staticImports
+			.filter(
+				({ entries }) =>
+					entries.length === 0 || entries.some(({ isType }) => !isType),
+			)
+			.map(({ moduleRequest }) => moduleRequest.value),
+		...staticExports
+			.flatMap(({ entries }) => entries)
+			.flatMap(({ isType, moduleRequest }) =>
+				isType || moduleRequest === null ? [] : [moduleRequest.value],
+			),
+		...dynamicImports.map(({ moduleRequest }) =>
+			source.slice(moduleRequest.start, moduleRequest.end).replaceAll(QUOTES, ''),
+		),
+	];
+}
+
 async function listLoaded(
 	repository: Repository,
 	entry: string,
@@ -118,11 +142,8 @@ async function listLoaded(
 		seen.add(file);
 
 		const source = await repository.read(file);
-		const specifiers = source
-			.matchAll(VALUE_IMPORT)
-			.map((match) => String(match.groups?.specifier));
 		await Promise.all(
-			specifiers.map(async (specifier) => {
+			listValueImports(file, source).map(async (specifier) => {
 				const resolved = resolve(specifier);
 				if (resolved === undefined) {
 					seen.add(specifier);
