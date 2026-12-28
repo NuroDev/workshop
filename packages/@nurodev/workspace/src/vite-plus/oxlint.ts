@@ -112,6 +112,7 @@ export const oxlint = {
 			rules: {
 				'nurodev/test/require-shared-config': 'error',
 				'nurodev/vite-plus/no-workspace-tool-config': 'error',
+				'nurodev/vite-plus/require-build-before-test': 'error',
 				'nurodev/vite-plus/require-workspace-tasks': 'error',
 			},
 		},
