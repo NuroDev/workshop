@@ -9,7 +9,7 @@ export const prerender = true;
 ---
 
 <Document title='Posts'>
-	<main class='mx-auto flex h-full max-w-4xl flex-col space-y-10 px-4 pt-16 pb-8 sm:px-6 lg:px-8'>
+	<main class='px-gutter mx-auto flex h-full max-w-4xl flex-col space-y-10 pt-16 pb-8'>
 		<Hero />
 
 		<div class='grid grid-cols-1 gap-6'>
@@ -26,8 +26,6 @@ export const prerender = true;
 	</main>
 
 	<Footer class='max-w-4xl'>
-		<div class='mt-4 flex items-center justify-center md:order-1 md:mt-0 md:block'>
-			<BackLink />
-		</div>
+		<BackLink />
 	</Footer>
 </Document>

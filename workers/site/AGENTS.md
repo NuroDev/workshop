@@ -1,6 +1,6 @@
 # @workers/site
 
-Read [`README.md`](./README.md) before you change the presence widgets, the security headers, the effects, or the icons.
+Read [`README.md`](./README.md) before you change the presence widgets, the security headers, the effects, the icons, or the styles.
 
 - After a change to how a page looks, run `pnpm test:visual`, which needs Docker. When the difference is intended, add `--update-snapshots` and look at each changed image.
 - After a change to the Content-Security-Policy or an inline script, also run `pnpm test:visual`. The dev server sends no policy.
