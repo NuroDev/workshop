@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"types": ["node", "vite-plus/client"]
 	},
-	"include": [".cloudflare/types", "src", "*.config.ts"]
+	"include": [".cloudflare/types", "scripts", "src", "*.config.ts"]
 }

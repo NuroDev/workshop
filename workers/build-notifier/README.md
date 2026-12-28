@@ -23,24 +23,13 @@ Run the commands from this folder.
     pnpm run deploy --secrets-file ~/build-notifier.env
     ```
 
-5. Subscribe the queue to the builds of each Worker.
+5. Subscribe the queue to the builds of every Worker in this repository.
 
     ```bash
-    QUEUE_ID=$(pnpm exec cf queues list | jq -er '.[] | select(.queue_name == "build-events") | .queue_id')
-
-    for WORKER in build-notifier cf-careers-forwarder discord-presence pds site synology-registry valor; do
-    	pnpm exec cf queues subscriptions create \
-    		--name "builds-$WORKER" \
-    		--source-type workersBuilds.worker \
-    		--source-worker-name "$WORKER" \
-    		--destination-type queues.queue \
-    		--destination-queue-id "$QUEUE_ID" \
-    		--events build.succeeded build.failed build.canceled \
-    		--enabled
-    done
+    pnpm run subscribe
     ```
 
-A subscription covers one Worker, so a new Worker needs its own. Run the loop again with only its name.
+A subscription covers one Worker, so run the command again after you add a Worker. It subscribes only the Workers that have no subscription, and leaves the existing subscriptions as they are.
 
 ## Secrets
 
