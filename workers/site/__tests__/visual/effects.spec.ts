@@ -34,7 +34,7 @@ test('meteors are the same in every browser, on every page', async ({
 	expect(otherMeteors).toEqual(meteors);
 
 	await other.locator('a[href="/"]').first().click();
-	await expect(other.locator('#building')).toBeVisible();
+	await expect(other.locator('#music')).toBeVisible();
 	const nextPageMeteors = await listMeteors(other);
 	expect(nextPageMeteors).toEqual(meteors);
 	await other.close();
