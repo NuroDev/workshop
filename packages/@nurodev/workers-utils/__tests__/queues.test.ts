@@ -156,25 +156,56 @@ describe('QueueController#queue', () => {
 		});
 	});
 
-	it('retries with a 30 second delay', async ({ expect }) => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-
-		const app = new QueueController('MY_QUEUE');
-		const batch = createBatch({
-			type: 'nope',
-		});
-		const [message] = batch.messages;
-		assert(message, 'The batch holds one message');
-
-		// `getQueueResult` reports retried ids without their retry options.
-		const retry = vi.spyOn(message, 'retry');
-
-		await app.queue(batch, env, createExecutionContext());
-
-		expect(retry).toHaveBeenCalledWith({
+	it.for([
+		{
+			attempts: 1,
 			delaySeconds: 30,
-		});
-	});
+		},
+		{
+			attempts: 2,
+			delaySeconds: 60,
+		},
+		{
+			attempts: 5,
+			delaySeconds: 480,
+		},
+		{
+			attempts: 6,
+			delaySeconds: 900,
+		},
+		{
+			attempts: 20,
+			delaySeconds: 900,
+		},
+	])(
+		'retries attempt $attempts after $delaySeconds seconds',
+		async ({ attempts, delaySeconds }, { expect }) => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+
+			const app = new QueueController('MY_QUEUE');
+			const batch = createMessageBatch<QueueBody>('my-queue', [
+				{
+					attempts,
+					body: {
+						type: 'nope',
+					},
+					id: 'msg-1',
+					timestamp: new Date(),
+				},
+			]);
+			const [message] = batch.messages;
+			assert(message, 'The batch holds one message');
+
+			// `getQueueResult` reports retried ids without their retry options.
+			const retry = vi.spyOn(message, 'retry');
+
+			await app.queue(batch, env, createExecutionContext());
+
+			expect(retry).toHaveBeenCalledWith({
+				delaySeconds,
+			});
+		},
+	);
 
 	it('retries when the handler returns an `Err`', async ({ expect }) => {
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});

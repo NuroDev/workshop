@@ -29,6 +29,7 @@ export default defineConfig((ctx) => ({
 			? []
 			: [
 					triggers.queue({
+						maxRetries: 8,
 						name: 'build-events',
 						retryDelay: 30,
 					}),

@@ -57,7 +57,7 @@ pnpm test:watch
 3. For a failed build it reads the log, up to 20 pages, and keeps the last 15 lines that are not blank.
 4. It posts the embed to the webhook.
 
-When a read in step 2 or 3 fails, the Worker logs a warning and posts without the URL or the log. When Discord refuses the post, the queue delivers the message again after 30 seconds. After three retries it drops the message.
+When a read in step 2 or 3 fails, the Worker logs a warning and posts without the URL or the log. When Discord refuses the post, the queue delivers the message again after 30 seconds. Each later retry waits twice as long as the one before, up to 15 minutes. After eight retries, which take about an hour, it drops the message.
 
 The production branch is the `PRODUCTION_BRANCH` binding in `cloudflare.config.ts`, which is `main`. Every other branch counts as a preview, and every commit links to GitHub.
 

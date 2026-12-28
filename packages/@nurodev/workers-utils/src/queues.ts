@@ -3,6 +3,9 @@ import { Result, TaggedError } from 'better-result';
 import type { AnyTaggedError } from 'better-result';
 import { env as workerEnv } from 'cloudflare:workers';
 
+const RETRY_DELAY_SECONDS = 30;
+const MAX_RETRY_DELAY_SECONDS = 15 * 60;
+
 export interface QueueBody {
 	payload?: unknown;
 	type: string;
@@ -100,9 +103,10 @@ export interface QueueControllerOptions {
  * tracked in the instance type, so `send` and `batch` expose one type-safe method per
  * registered message type.
  *
- * Messages are acked once their handler resolves, and retried after 30 seconds if the
- * handler returns an `Err` or throws, the payload fails validation, or no handler is
- * registered for the message type.
+ * Messages are acked once their handler resolves, and retried if the handler returns an
+ * `Err` or throws, the payload fails validation, or no handler is registered for the
+ * message type. The first retry comes after 30 seconds. Each later one waits twice as
+ * long as the one before, up to 15 minutes.
  *
  * Pass `null` as the binding in a Worker that only consumes its queue. `send` and `batch`
  * then throw, because there is no queue to send to.
@@ -243,7 +247,7 @@ export class QueueController<
 						type,
 					});
 					message.retry({
-						delaySeconds: 30,
+						delaySeconds: planRetryDelay(message.attempts),
 					});
 					continue;
 				}
@@ -260,7 +264,7 @@ export class QueueController<
 						type,
 					});
 					message.retry({
-						delaySeconds: 30,
+						delaySeconds: planRetryDelay(message.attempts),
 					});
 					continue;
 				}
@@ -302,4 +306,11 @@ export class QueueController<
 			},
 		});
 	}
+}
+
+/**
+ * `attempts` counts the deliveries of the message so far, the current one included.
+ */
+function planRetryDelay(attempts: number): number {
+	return Math.min(RETRY_DELAY_SECONDS * 2 ** (attempts - 1), MAX_RETRY_DELAY_SECONDS);
 }
