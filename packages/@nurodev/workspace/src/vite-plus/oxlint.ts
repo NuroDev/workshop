@@ -110,6 +110,8 @@ export const oxlint = {
 		{
 			files: ['*/**/vite.config.ts'],
 			rules: {
+				'nurodev/test/require-binding-types': 'error',
+				'nurodev/test/require-exported-test-class': 'error',
 				'nurodev/test/require-shared-config': 'error',
 				'nurodev/vite-plus/no-workspace-tool-config': 'error',
 				'nurodev/vite-plus/require-build-before-test': 'error',

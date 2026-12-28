@@ -59,7 +59,9 @@ import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
 import { noAwaitInExpect } from '#/oxlint/rules/test/no-await-in-expect.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
+import { requireBindingTypes } from '#/oxlint/rules/test/require-binding-types.ts';
 import { requireExpectMatcher } from '#/oxlint/rules/test/require-expect-matcher.ts';
+import { requireExportedTestClass } from '#/oxlint/rules/test/require-exported-test-class.ts';
 import { requireSharedConfig } from '#/oxlint/rules/test/require-shared-config.ts';
 import { requireThrowMessage } from '#/oxlint/rules/test/require-throw-message.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
@@ -137,7 +139,9 @@ export default definePlugin({
 		'schema/require-schemas-folder': requireSchemasFolder,
 		'test/no-await-in-expect': noAwaitInExpect,
 		'test/prefer-named-test-cases': preferNamedTestCases,
+		'test/require-binding-types': requireBindingTypes,
 		'test/require-expect-matcher': requireExpectMatcher,
+		'test/require-exported-test-class': requireExportedTestClass,
 		'test/require-shared-config': requireSharedConfig,
 		'test/require-throw-message': requireThrowMessage,
 		'typescript/no-interface-prefix': noInterfacePrefix,
