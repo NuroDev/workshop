@@ -1,0 +1,20 @@
+{
+	"compilerOptions": {
+		// Imports name the `.ts` file, as in `#/vite-plus/task.ts`, so Node and Vite resolve them without a build.
+		"allowImportingTsExtensions": true,
+		// Node runs `.ts` and `.mts` files by stripping types, which fails on syntax that emits code, such as `enum`.
+		"erasableSyntaxOnly": true,
+		"forceConsistentCasingInFileNames": true,
+		"isolatedModules": true,
+		"lib": ["ESNext"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"noUncheckedIndexedAccess": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"target": "ESNext",
+		"types": ["node"]
+	},
+	"files": ["./ts-reset.d.ts"]
+}

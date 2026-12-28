@@ -1,7 +1,7 @@
 ---
 title: How to use Astro with Hono
 description: A basic break down of how to set up using Hono's RPC system with Astro.
-icon: 'Flame'
+icon: 'fire'
 publishedAt: 2024-06-10
 draft: false
 ---
@@ -122,17 +122,17 @@ Now, to actually use this type we can create a basic Astro page with a client-si
 
 ```astro title="src/pages/index.astro"
 <script>
-import { hc } from 'hono/client';
+	import { hc } from 'hono/client';
 
-import type { App } from './api/[...path].ts';
+	import type { App } from './api/[...path].ts';
 
-const client = hc<App>(window.location.href);
+	const client = hc<App>(window.location.href);
 
-const response = await client.posts.$get();
-const json = await response.json();
+	const response = await client.posts.$get();
+	const json = await response.json();
 
-console.log(json);
-// { posts: [...] }
+	console.log(json);
+	// { posts: [...] }
 </script>
 ```
 

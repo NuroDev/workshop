@@ -1,0 +1,36 @@
+{
+	"name": "@workers/discord-presence",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*",
+		"#/cloudflare.config.ts": "./cloudflare.config.ts"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"cf-typegen": "vp run task:cf-typegen",
+		"deploy": "vp run task:deploy",
+		"deploy:preview": "vp run task:deploy:preview",
+		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
+		"set-watch-paths": "vp run task:set-watch-paths",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@nurodev/durable-discord-presence": "workspace:*"
+	},
+	"devDependencies": {
+		"@cloudflare/test-server": "catalog:cloudflare",
+		"@cloudflare/vite-plugin": "catalog:cloudflare",
+		"@nurodev/workspace": "workspace:*",
+		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
+		"cf": "catalog:cloudflare",
+		"tsrs": "catalog:tools",
+		"vite": "catalog:tools",
+		"vite-plus": "catalog:tools"
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"compilerOptions": {
+		"types": ["node", "vite-plus/client"]
+	},
+	"include": [".cloudflare/types", "src", "*.config.ts"]
+}

@@ -1,16 +1,4 @@
 {
-	"compilerOptions": {
-		"allowImportingTsExtensions": true,
-		"forceConsistentCasingInFileNames": true,
-		"isolatedModules": true,
-		"module": "ESNext",
-		"moduleResolution": "bundler",
-		"noEmit": true,
-		"noUncheckedIndexedAccess": true,
-		"resolveJsonModule": true,
-		"skipLibCheck": true,
-		"strict": true,
-		"target": "ESNext",
-		"types": ["@total-typescript/ts-reset"]
-	}
+	"extends": ["@nurodev/workspace/tsconfig.json"],
+	"include": ["*.config.ts"]
 }

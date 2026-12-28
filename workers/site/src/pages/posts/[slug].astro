@@ -1,0 +1,92 @@
+---
+import '#/styles/markdown.css';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, render } from 'astro:content';
+
+import Avatar from '#/components/avatar.astro';
+import BackLink from '#/components/back-link.astro';
+import FormattedDate from '#/components/date.astro';
+import Footer from '#/components/footer.astro';
+import Icon from '#/components/icon.astro';
+import Document from '#/layouts/document.astro';
+
+export const prerender = true;
+
+export const getStaticPaths = (async () => {
+	const posts = await getCollection('posts');
+	return posts.map((post) => ({
+		params: {
+			slug: post.id,
+		},
+		props: {
+			post,
+		},
+	}));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Document
+	title={post.data.title}
+	description={post.data.description}
+	publishedAt={post.data.publishedAt}>
+	<main class='mx-auto flex h-full max-w-3xl flex-col space-y-8 px-4 pt-16 pb-8 sm:px-6 lg:px-8'>
+		<article class='space-y-8'>
+			<header class='space-y-8'>
+				<Icon
+					class='h-10 w-10'
+					name={post.data.icon}
+				/>
+
+				<h1 class='text-5xl font-extrabold text-black dark:text-white'>
+					{post.data.title}
+				</h1>
+
+				<div class='inline-flex w-full items-center gap-8'>
+					<FormattedDate
+						class='text-gray-400 dark:text-gray-300'
+						date={post.data.publishedAt}
+					/>
+					<hr class='grow rounded-full border-2 border-gray-100 dark:border-gray-900' />
+					<a
+						aria-label='Home'
+						class='default-transition default-focus h-12 w-12 rounded-full'
+						href='/'
+						transition:name='avatar'>
+						<Avatar class='h-12 w-12' />
+					</a>
+				</div>
+			</header>
+
+			<section
+				class:list={[
+					'prose mx-auto max-w-4xl',
+					'prose-a:text-primary-500 prose-a:hover:text-primary-600 dark:prose-a:text-primary-600 dark:prose-a:hover:text-primary-500 prose-a:rounded-xs',
+					'prose-code:text-gray-600 dark:prose-code:text-gray-200',
+					'prose-h1:font-bold',
+					'prose-headings:text-black dark:prose-headings:text-white',
+					'prose-hr:mb-8 prose-hr:border-2 prose-hr:border-gray-100 dark:prose-hr:border-gray-900 prose-hr:rounded-full',
+					'prose-img:rounded-xl',
+					'prose-kbd:uppercase prose-kbd:text-xs prose-kbd:text-gray-400 dark:prose-kbd:text-gray-200 prose-kbd:bg-gray-50 dark:prose-kbd:bg-gray-900 prose-kbd:rounded-md prose-kbd:border prose-kbd:border-gray-200 dark:prose-kbd:border-gray-800',
+					'prose-li:text-gray-500 dark:prose-li:text-gray-400',
+					'prose-p:text-gray-500 dark:prose-p:text-gray-400 prose-p:text-justify',
+					'prose-pre:rounded-lg',
+					'prose-strong:text-gray-800 dark:prose-strong:text-gray-100',
+					'prose-td:text-gray-600 dark:prose-td:text-gray-300',
+					'prose-thead:border-gray-200 dark:prose-thead:border-gray-800',
+				]}>
+				<Content />
+			</section>
+		</article>
+	</main>
+
+	<Footer class='max-w-3xl'>
+		<div class='mt-4 flex items-center justify-center md:order-1 md:mt-0 md:block'>
+			<BackLink />
+		</div>
+	</Footer>
+</Document>

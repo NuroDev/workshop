@@ -1,74 +1,71 @@
-# cf-careers-forwarder
+# @workers/cf-careers-forwarder
 
-A Cloudflare Worker with a scheduled job:
-
-- A daily Cloudflare careers forwarder for new Trust & Safety roles based in London. Career notifications include **Open listing** and **Ignore** buttons.
-
-Career data comes from Cloudflare's public Greenhouse board API.
+A Worker that posts new Cloudflare roles to Discord. Every day at 09:00 UTC a Workflow reads Cloudflare's public [Greenhouse](https://boards.greenhouse.io/cloudflare) board and finds the Trust & Safety roles with a London office. It posts each one that it has not posted before, with an **Open listing** and an **Ignore** button.
 
 ## Setup
 
-### 1. Configure Discord
-
-1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications).
-2. Copy its **Public Key** into `DISCORD_PUBLIC_KEY` in `cloudflare.config.ts`.
-3. Create a bot and save its token as the `DISCORD_BOT_TOKEN` Worker secret.
-4. Invite the bot with the **Send Messages** permission.
-5. Copy the careers channel id into `DISCORD_CAREERS_CHANNEL_ID`.
-
-Set the bot token:
-
-```sh
-pnpm cf workers secrets update DISCORD_BOT_TOKEN --cwd workers/cf-careers-forwarder
+```bash
+pnpm install
+cp .env.example .env
 ```
 
-For local development, copy `.env.example` to `.env` and fill in the token.
+1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications), and copy its **Public Key** into `DISCORD_PUBLIC_KEY` in `cloudflare.config.ts`.
+2. Add a bot to the application, and invite it to the server with the **Send Messages** permission.
+3. Copy the id of the channel to post in into `DISCORD_CAREERS_CHANNEL_ID` in `cloudflare.config.ts`.
+4. Set the bot token, which the command prompts for.
 
-### 2. Configure storage
+    ```bash
+    pnpm exec cf workers secrets update DISCORD_BOT_TOKEN --worker cf-careers-forwarder --type secret_text
+    ```
 
-`CAREERS_STATE` keeps the existing KV namespace id so career seen/ignored state survives the rename.
+5. Deploy the Worker, then set the application's **Interactions Endpoint URL** to `https://cf-careers-forwarder.<subdomain>.workers.dev/interactions`. Discord sends a signed PING to the URL before it saves it, so the public key must be right first.
 
-### 3. Deploy and register interactions
+## Secrets
 
-```sh
-pnpm deploy:cf-careers-forwarder
+- `DISCORD_BOT_TOKEN`: the token of the bot that posts the roles. Put it in `.env` for local development.
+
+## Local development
+
+Start the dev server from this folder. It listens on http://localhost:5173.
+
+```bash
+pnpm dev
 ```
 
-Set the Discord application's **Interactions Endpoint URL** to:
+Start a run without waiting for the schedule, then read its status and steps.
 
-```text
-https://cf-careers-forwarder.<your-subdomain>.workers.dev/interactions
+```bash
+curl -X POST http://localhost:5173/cdn-cgi/local/explorer/api/workflows/cf-careers-forwarder/instances -H 'Content-Type: application/json' -d '{}'
+curl http://localhost:5173/cdn-cgi/local/explorer/api/workflows/cf-careers-forwarder/instances/<id>
 ```
 
-Discord sends a validation PING when the endpoint is saved.
+A run with a real token posts to the real channel, because `DISCORD_CAREERS_CHANNEL_ID` is the same everywhere. The local seen list starts empty, so the first run announces every open role that matches. To test without posting, put the ids of those roles in the local list first.
 
-## Deployment cutover
-
-This configuration targets the `cf-careers-forwarder` Worker and Workflow. Deploying it does not rename or retire the previous `secretary` Worker or `secretary-careers-watch` Workflow.
-
-1. Configure the new Worker's `DISCORD_BOT_TOKEN` secret and deploy it.
-2. Update the Discord interactions endpoint to the URL above and verify its validation PING succeeds.
-3. Update Cloudflare Workers Builds commands to `build:cf-careers-forwarder`, `deploy:cf-careers-forwarder`, and `preview:cf-careers-forwarder`, and build watch paths to those in [AGENTS.md](./AGENTS.md).
-4. Disable the previous Workflow's daily schedule during cutover so only one Workflow sends notifications. After verifying the new Workflow, retire the previous Worker and Workflow.
-
-The new Workflow keeps the 09:00 UTC daily schedule and reuses the existing production and preview KV namespaces. Seen and ignored job IDs remain available, while Workflow instance history stays with the previous Workflow.
-
-## Development
-
-```sh
-pnpm --filter @workers/cf-careers-forwarder dev
-pnpm build:cf-careers-forwarder
-pnpm --filter @workers/cf-careers-forwarder preview
-pnpm --filter @workers/cf-careers-forwarder test
-pnpm --filter @workers/cf-careers-forwarder typecheck
+```bash
+pnpm exec cf kv keys put seen-job-ids --namespace-id ec2b805821954b09b72fdab5fd7aa93f --local --body '["8153015"]'
 ```
 
-Development and builds use Vite with the Cloudflare plugin. Deployment continues through `cf deploy`, which builds with Vite.
+## How it works
 
-Trigger the Workflow with `pnpm dev` running:
+1. The Workflow reads the board's offices. Greenhouse lists a job under each office it has, so the Workflow collects those into one role with all its offices.
+2. It drops the roles in the seen list, a JSON array of job ids under `seen-job-ids` in the `CAREERS_STATE` KV namespace.
+3. It posts each new role in a step of its own, so a failed post retries alone. The job id is the message's nonce, so Discord does not post a role twice when a retry follows a lost response.
+4. It adds the roles that it posted to the seen list.
 
-```sh
-cf workflows trigger cf-careers-forwarder
-```
+A role that Discord still refuses after the retries stays off the seen list, and the run ends as `errored` with the role's id in the error. The next run tries that role again. A seen list that is not a JSON array of strings also fails the run, because reading it as empty would announce every role again.
 
-See the repository [architecture](../../ARCHITECTURE.md), [toolchain](../../TOOLCHAIN.md), and [style guide](../../STYLE_GUIDE.md).
+Discord sends button clicks to `POST /interactions`, which checks their Ed25519 signature. **Ignore** greys the message out and removes its buttons. It stores nothing, because a posted role is already in the seen list.
+
+## Operations
+
+- To see the latest runs, and the steps and errors of one, run these commands.
+
+    ```bash
+    pnpm exec cf workflows instances list --workflow-name cf-careers-forwarder
+    pnpm exec cf workflows instances get <id> --workflow-name cf-careers-forwarder
+    ```
+
+- To start a run now, run `pnpm exec cf workflows instances create cf-careers-forwarder`.
+- To announce a role again, remove its id from `seen-job-ids`.
+- One instance runs at a time, so that two cannot overwrite each other's additions to the seen list.
+- A preview deploy binds a seen list of its own but the same channel, so a run there can post a role that production already posted.

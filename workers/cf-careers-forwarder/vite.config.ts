@@ -1,118 +1,78 @@
-import { cloudflare } from '@cloudflare/vite-plugin';
-import { cloudflareTest } from '@cloudflare/vitest-plugin';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-export default defineConfig({
-	plugins: lazyPlugins(() => {
-		if (process.env.VITEST) {
-			// Satisfy the config loader's required-secret check during tests.
-			process.env.DISCORD_BOT_TOKEN ??= 'test-bot-token';
+const RFC_8032_TEST_PUBLIC_KEY = `d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a`;
 
+export default defineConfig(({ mode }) => ({
+	build: {
+		minify: true,
+	},
+	plugins: lazyPlugins(async () => {
+		if (mode === 'test') {
+			const { cloudflareTest } = await import('@cloudflare/vitest-plugin');
 			return [
 				cloudflareTest({
 					config: true,
+					// The plugin cannot resolve the `#/` alias that the config names its entrypoint by.
 					main: './src/index.ts',
 					miniflare: {
 						bindings: {
-							DISCORD_BOT_TOKEN: 'test-bot-token',
+							DISCORD_BOT_TOKEN: 'test-token',
 							DISCORD_CAREERS_CHANNEL_ID: '123456789',
-							DISCORD_PUBLIC_KEY: '00',
+							DISCORD_PUBLIC_KEY: RFC_8032_TEST_PUBLIC_KEY,
 						},
-						compatibilityFlags: [
-							'enable_nodejs_fs_module',
-							'enable_nodejs_http_modules',
-							'enable_nodejs_perf_hooks_module',
-							'enable_nodejs_process_v2',
-							'enable_nodejs_tty_module',
-							'enable_nodejs_v8_module',
-						],
-						kvNamespaces: ['CAREERS_STATE'],
+						workflows: {
+							TEST_CAREERS_FORWARDER: {
+								className: 'CareersForwarderWorkflow',
+								name: 'cf-careers-forwarder',
+							},
+						},
 					},
-					remoteBindings: false,
+					// A failed step is logged as an uncaught exception, and the tests fail steps on purpose.
 					verbose: false,
 				}),
 			];
 		}
 
+		const { cloudflare } = await import('@cloudflare/vite-plugin');
 		return [cloudflare()];
 	}),
 	run: {
 		tasks: {
-			'task:build': {
-				cache: {
-					env: ['CLOUDFLARE_PREVIEW_BUILD'],
-					input: [
-						{
-							auto: true,
-						},
-						'!.cloudflare/**',
-					],
-				},
-				command: 'vp build',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:cf-typegen': {
-				cache: false,
-				command: 'cf workers types',
-			},
-			'task:deploy': {
-				cache: false,
-				command: 'cf deploy',
-				dependsOn: ['task:build', 'task:typecheck'],
-			},
-			'task:deploy:preview': {
-				cache: false,
-				command: 'cf previews deploy',
-				dependsOn: ['task:build', 'task:typecheck'],
-			},
-			'task:dev': {
-				cache: false,
-				command: 'vp dev',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:preview': {
-				cache: false,
-				command: 'vp preview',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:test': {
-				cache: false,
-				command: 'vp test run',
-			},
-			'task:test:watch': {
-				cache: false,
-				command: 'vp test',
-			},
-			'task:typecheck': {
-				command: 'tsc --noEmit -p tsconfig.json -p __tests__/tsconfig.json',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-					'task:cf-typegen',
-				],
-			},
+			'task:build': vp.task.build(),
+			'task:cf-typegen': vp.task.typegen(),
+			'task:deploy': vp.task.deploy(),
+			'task:deploy:preview': vp.task.deploy({
+				preview: true,
+			}),
+			'task:dev': vp.task.dev(),
+			'task:preview': vp.task.preview(),
+			'task:set-watch-paths': vp.task.setWatchPaths({
+				configUrl: import.meta.url,
+			}),
+			'task:test': vp.task.test(),
+			'task:test:coverage': vp.task.test({
+				coverage: true,
+			}),
+			'task:test:watch': vp.task.test({
+				watch: true,
+			}),
+			'task:typecheck': vp.task.typecheck({
+				dependsOn: ['task:cf-typegen'],
+			}),
 		},
 	},
-	test: {
-		include: ['__tests__/**/*.test.ts'],
-		name: '@workers/cf-careers-forwarder',
+	test: vp.test({
+		deps: {
+			optimizer: {
+				ssr: {
+					enabled: true,
+					// Bundle the ESM wrapper and CommonJS enum re-exports together.
+					include: ['discord-api-types/v10'],
+				},
+			},
+		},
+		isolate: false,
 		setupFiles: ['__tests__/setup.ts'],
-	},
-});
+	}),
+}));

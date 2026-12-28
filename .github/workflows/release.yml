@@ -1,0 +1,122 @@
+name: Release
+
+on:
+    push:
+        branches: [main]
+
+permissions: {}
+
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+    queue: max # a newer push must not cancel a queued release
+
+jobs:
+    select-mode:
+        name: Select mode
+        if: github.repository == 'NuroDev/workshop'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        outputs:
+            mode: ${{ steps.select-mode.outputs.mode }}
+            publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Set up Vite+ and install dependencies
+              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              with:
+                  node-version-file: package.json
+                  run-install: |
+                      args: ['--frozen-lockfile']
+            - name: Select mode
+              id: select-mode
+              uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+
+    version:
+        name: Version
+        needs: select-mode
+        if: needs.select-mode.outputs.mode == 'version'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write
+            pull-requests: write
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0 # changesets looks up the commit that added each changeset
+                  persist-credentials: false
+            - name: Set up Vite+ and install dependencies
+              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              with:
+                  node-version-file: package.json
+                  run-install: |
+                      args: ['--frozen-lockfile']
+            - name: Open or update the release pull request
+              uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+              with:
+                  commit-message: 'chore: release packages'
+                  pr-title: 'chore: release packages'
+
+    pack:
+        name: Pack
+        needs: select-mode
+        if: needs.select-mode.outputs.mode == 'publish'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        outputs:
+            pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Set up Vite+ and install dependencies
+              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              with:
+                  node-version-file: package.json
+                  run-install: |
+                      args: ['--frozen-lockfile']
+            - name: Typecheck, check formatting and lint
+              run: pnpm check
+            - name: Build
+              run: pnpm build
+            - name: Test
+              run: pnpm test
+            - name: Pack
+              id: pack
+              uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+              with:
+                  publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+    stage-tarballs:
+        name: Stage for approval
+        needs: pack
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write # push tags and create GitHub releases
+            id-token: write # npm trusted publishing
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Set up Vite+ and install dependencies
+              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              with:
+                  node-version-file: package.json
+                  run-install: |
+                      args: ['--frozen-lockfile']
+            - name: Stage for approval
+              uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+              with:
+                  pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}

@@ -1,6 +1,6 @@
 import { app } from '#/router.ts';
 
-export { CareersForwarderWorkflow } from './workflows/careers-forwarder.workflow';
+export { CareersForwarderWorkflow } from '#/workflow.ts';
 
 export default {
 	fetch: app.fetch,

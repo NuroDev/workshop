@@ -1,44 +1,33 @@
+import { compatibilityDate } from '@nurodev/workspace/cloudflare';
 import { bindings, defineConfig, exports } from 'cf/config';
-
-import * as entrypoint from './src/worker' with { type: 'cf-worker' };
-
-const WORKER_NAME = 'site';
 
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-10-01',
+		compatibilityDate,
 		domains: ctx.isPreview ? [] : ['nuro.dev'],
-		entrypoint,
 		env: {
-			DISCORD_USER_ID: bindings.text('84300695947218944'),
-			DORA: bindings.durableObject({
-				exportName: 'Dora',
-				worker: WORKER_NAME,
-			}),
-			DORA_DISCORD_BOT_TOKEN: bindings.secret(),
-			ENVIRONMENT: bindings.text(
-				ctx.isPreview ? 'preview' : (ctx.mode ?? 'production'),
-			),
-			UNIVERSE: bindings.durableObject({
-				exportName: 'Universe',
-				worker: WORKER_NAME,
+			PRESENCE: bindings.worker({
+				worker: 'discord-presence',
 			}),
 		},
+		// TODO(@nurodev): Remove both after the first production deploy, which deletes their data.
 		exports: {
 			Dora: exports.durableObject({
-				storage: 'sqlite',
+				state: 'deleted',
 			}),
 			Universe: exports.durableObject({
-				storage: 'sqlite',
+				state: 'deleted',
 			}),
 		},
-		name: WORKER_NAME,
+		name: 'site',
 		observability: {
-			enabled: true,
 			issues: {
 				enabled: true,
 			},
 			logs: {
+				enabled: true,
+			},
+			traces: {
 				enabled: true,
 			},
 		},

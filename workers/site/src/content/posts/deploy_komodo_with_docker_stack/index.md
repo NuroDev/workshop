@@ -1,7 +1,7 @@
 ---
 title: Deploy Komodo with Docker Stack
 description: Learn how to set up & run Komodo using Docker Stack.
-icon: 'Server'
+icon: 'server'
 publishedAt: 2025-03-30
 draft: false
 ---

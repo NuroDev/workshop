@@ -1,0 +1,10 @@
+{
+	"version": 1,
+	"suppressions": {
+		"pnpm-workspace.yaml": {
+			"catalog": {
+				"utils.cnfast": {}
+			}
+		}
+	}
+}

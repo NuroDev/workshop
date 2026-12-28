@@ -1,0 +1,41 @@
+name: Semantic prefix
+
+on:
+    pull_request:
+        types: [edited, opened, reopened, synchronize]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+    cancel-in-progress: true
+
+jobs:
+    verify:
+        name: Verify
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Check the pull request title
+              env:
+                  PR_TITLE: ${{ github.event.pull_request.title }}
+              run: |
+                  printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/subject"
+                  sh .vite-hooks/commit-msg "$RUNNER_TEMP/subject"
+            - name: Check each commit message
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  status=0
+                  for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+                      git log -1 --format=%s "$sha" > "$RUNNER_TEMP/subject"
+                      sh .vite-hooks/commit-msg "$RUNNER_TEMP/subject" || status=1
+                  done
+                  exit "$status"
