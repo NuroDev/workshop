@@ -9,6 +9,16 @@ The code is the source of truth. [`docs/`](./docs) holds only what the code cann
 
 When a mistake repeats, add a check as [`CONVENTIONS.md`](./docs/CONVENTIONS.md#add-a-check-when-a-mistake-repeats) describes, not a sentence here.
 
+## Tasks
+
+GitHub issues hold every task that outlives the session. Use `gh issue` to read and write them.
+
+- To find work, run `gh issue list`.
+- To record a task, first search for an existing issue. If none exists, run `gh issue create`.
+- Title an issue as a semantic commit message, such as `feat(site): add Workers cache`. Start the body with a `## Summary` section.
+- The repo is public. Keep secrets and private details out of issues.
+- When a change finishes an issue, end its suggested commit message with `Closes #<number>`.
+
 ## Feedback loop
 
 - `vp install` installs dependencies. `vpr <script>` runs a root script, such as `vpr typecheck`.
