@@ -63,15 +63,6 @@ export default defineConfig(({ mode }) => ({
 		},
 	},
 	test: vp.test({
-		deps: {
-			optimizer: {
-				ssr: {
-					enabled: true,
-					// Bundle the ESM wrapper and CommonJS enum re-exports together.
-					include: ['discord-api-types/v10'],
-				},
-			},
-		},
 		isolate: false,
 		setupFiles: ['__tests__/setup.ts'],
 	}),
