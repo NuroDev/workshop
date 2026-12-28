@@ -376,6 +376,18 @@ export const oxlint = {
 		'nurodev/no-em-dash': 'error',
 		'nurodev/no-interpolated-sql': 'error',
 		'nurodev/no-random-token': 'error',
+		'nurodev/no-restricted-export-imports': [
+			'error',
+			{
+				restrictions: [
+					{
+						export: './client',
+						message: `A client runs in a browser, where zod is most of the bundle. Validate with a hand-written check instead.`,
+						pattern: '^zod(/|$)',
+					},
+				],
+			},
+		],
 		'nurodev/no-timing-unsafe-compare': 'error',
 		'nurodev/oxlint/require-disable-reason': 'error',
 		'nurodev/oxlint/require-group-prefix': 'error',

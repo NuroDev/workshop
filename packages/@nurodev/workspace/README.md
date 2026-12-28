@@ -166,4 +166,4 @@ const result = await clean(pathToFileURL(`${process.cwd()}/`), ['dist'], {
 
 ### Lint rules
 
-The `nurodev` plugin's rules live in [`src/oxlint/rules`](./src/oxlint/rules), and [`src/oxlint/plugin.ts`](./src/oxlint/plugin.ts) lists them. They cover `better-result` usage, schema conventions, Durable Object pitfalls, Cloudflare config, disable comments, and test config. The `oxlint` preset turns them on, some only for the files they apply to.
+The `nurodev` plugin's rules live in [`src/oxlint/rules`](./src/oxlint/rules), and [`src/oxlint/plugin.ts`](./src/oxlint/plugin.ts) lists them. They cover `better-result` usage, schema conventions, Durable Object pitfalls, Cloudflare config, the secrets of a Worker, what a package export loads, disable comments, assertions, and test config. The `oxlint` preset turns them on, some only for the files they apply to.

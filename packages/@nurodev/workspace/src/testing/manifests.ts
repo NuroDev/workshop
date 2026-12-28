@@ -1,4 +1,3 @@
-import { parseSync } from 'vite-plus';
 import { describe, it } from 'vite-plus/test';
 
 import { listEntries, readEntries } from '#/testing/repository.ts';
@@ -11,8 +10,6 @@ const DEPENDENCY_FIELDS = [
 	'peerDependencies',
 ];
 const SHARED_VERSION = /^(?:catalog|workspace):/u;
-const QUOTES = /['"`]/gu;
-const ZOD = /^zod(?:\/|$)/u;
 
 function listNames(entries: Entries): Array<string> {
 	return entries.map(([name]) => name);
@@ -85,114 +82,11 @@ export async function listUnshipped(
 		.filter((target) => !isShipped(target, shipped));
 }
 
-function resolveImport(imports: Entries, specifier: string): string | undefined {
-	const exact = imports.find(([key]) => key === specifier)?.[1];
-	if (typeof exact === 'string') return exact;
-
-	const [pattern, target] =
-		imports
-			.filter(([key]) => {
-				const [prefix = '', suffix = ''] = key.split('*');
-				return (
-					key.includes('*') &&
-					specifier.startsWith(prefix) &&
-					specifier.endsWith(suffix)
-				);
-			})
-			.toSorted(([a], [b]) => b.indexOf('*') - a.indexOf('*'))
-			.at(0) ?? [];
-	const [prefix = '', suffix = ''] = pattern?.split('*') ?? [];
-	const match = specifier.slice(prefix.length, specifier.length - suffix.length);
-	return typeof target === 'string' ? target.replace('*', match) : undefined;
-}
-
-function listValueImports(file: string, source: string): Array<string> {
-	const { dynamicImports, staticExports, staticImports } = parseSync(
-		file,
-		source,
-	).module;
-
-	return [
-		...staticImports
-			.filter(
-				({ entries }) =>
-					entries.length === 0 || entries.some(({ isType }) => !isType),
-			)
-			.map(({ moduleRequest }) => moduleRequest.value),
-		...staticExports
-			.flatMap(({ entries }) => entries)
-			.flatMap(({ isType, moduleRequest }) =>
-				isType || moduleRequest === null ? [] : [moduleRequest.value],
-			),
-		...dynamicImports.map(({ moduleRequest }) =>
-			source.slice(moduleRequest.start, moduleRequest.end).replaceAll(QUOTES, ''),
-		),
-	];
-}
-
-async function listLoaded(
-	repository: Repository,
-	entry: string,
-	resolve: (specifier: string) => string | undefined,
-): Promise<Set<string>> {
-	const seen = new Set<string>();
-
-	async function collect(file: string): Promise<void> {
-		if (seen.has(file)) return;
-		seen.add(file);
-
-		const source = await repository.read(file);
-		await Promise.all(
-			listValueImports(file, source).map(async (specifier) => {
-				const resolved = resolve(specifier);
-				if (resolved === undefined) {
-					seen.add(specifier);
-					return;
-				}
-
-				await collect(resolved);
-			}),
-		);
-	}
-
-	await collect(entry);
-	return seen;
-}
-
-/**
- * Lists the zod modules that the `./client` export of a `package.json` loads, following
- * its `imports`.
- */
-export async function listClientZodImports(
-	repository: Repository,
-	path: string,
-): Promise<Array<string>> {
-	const exported = await readEntries(repository, path, ['exports']);
-
-	const client = exported.find(([name]) => name === './client')?.[1];
-	if (typeof client !== 'string') return [];
-
-	const folder = path.replace(/package\.json$/u, '');
-	const imports = await readEntries(repository, path, ['imports']);
-	const loaded = await listLoaded(
-		repository,
-		`${folder}${client.replace(/^\.\//u, '')}`,
-		(specifier) => {
-			const target = resolveImport(imports, specifier);
-			return target === undefined
-				? undefined
-				: `${folder}${target.replace(/^\.\//u, '')}`;
-		},
-	);
-
-	return [...loaded].filter((module) => ZOD.test(module));
-}
-
 /**
  * Registers the tests of the root `package.json` and of each one in the workspaces: it
  * takes each version from a catalog or the workspace, gives each workspace dependency a
- * range, publishes the exports it declares with a `README.md`, ships every file those
- * exports point at, and keeps zod out of its `./client` export.
+ * range, publishes the exports it declares with a `README.md`, and ships every file those
+ * exports point at.
  *
  * @param workspaces A glob of the workspace folders
  */
@@ -253,14 +147,6 @@ export async function describeManifests(
 			async ({ path }, { expect }) => {
 				const missing = await listUnshipped(repository, path);
 				expect(missing).toEqual([]);
-			},
-		);
-
-		it.for(manifests)(
-			'$path keeps zod out of the client that it exports',
-			async ({ path }, { expect }) => {
-				const zodImports = await listClientZodImports(repository, path);
-				expect(zodImports).toEqual([]);
 			},
 		);
 	});
