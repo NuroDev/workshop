@@ -33,6 +33,7 @@ These depend on the author.
 - A test asserts what a caller can observe, such as a response or a returned `Result`, not how the code produced it.
 - A new Worker needs `build:<name>`, `deploy:<name>`, and `preview:<name>` scripts in the root `package.json`, an entry in the `worker` matrix of [`ci.yml`](../.github/workflows/ci.yml), and a README that covers its setup, secrets, and operations.
 - After you connect a Worker to Workers Builds, or change the workspace dependencies of one, run `pnpm set-watch-paths` in its folder, from `main`. It sets which paths start a build, and Cloudflare keeps them outside the repository.
+- After you connect a new Worker to Workers Builds, also run `pnpm subscribe` in `workers/build-notifier`. Until you do, its builds are not posted to Discord, and nothing reports the gap.
 - A newly published package needs a trusted publisher on npm before its first release. Allow it to stage only, not to publish directly.
 
 ## Rules for the rules
