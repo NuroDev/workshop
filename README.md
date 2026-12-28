@@ -9,7 +9,7 @@
 [![Runs on Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![Built with Vite+](https://img.shields.io/badge/built%20with-Vite%2B-646cff)](https://viteplus.dev/)
 
-[Packages](#packages) · [Workers](#workers) · [Setup](#setup) · [Commands](#commands) · [Documentation](#documentation) · [Releasing](#releasing) · [License](#license)
+[Packages](#packages) · [Workers](#workers) · [Setup](#setup) · [Commands](#commands) · [Documentation](#documentation) · [Releasing](#releasing) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
@@ -82,6 +82,10 @@ Approve each version before you push to `main` again. While one waits, a push wi
 To replace a bad version, reject it and delete its tag and GitHub release. Then push the fix with a new changeset, which moves the package to the next version. Without a changeset, the next push stages the rejected version again.
 
 The release pull request needs **Allow GitHub Actions to create and approve pull requests**, under **Settings > Actions > General**. GitHub holds the CI of a pull request that a workflow opens until you approve the run.
+
+## Contributing
+
+Issues are welcome. Pull requests are open to collaborators only, so open an issue to suggest a change.
 
 ## License
 
