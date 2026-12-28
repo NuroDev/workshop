@@ -9,7 +9,6 @@ import { noIoBetweenReadAndWrite } from '#/oxlint/rules/cloudflare/durable-objec
 import { noIoInBlockConcurrency } from '#/oxlint/rules/cloudflare/durable-objects/no-io-in-block-concurrency.ts';
 import { noPragmaUserVersion } from '#/oxlint/rules/cloudflare/durable-objects/no-pragma-user-version.ts';
 import { noSchemaOutsideConstructor } from '#/oxlint/rules/cloudflare/durable-objects/no-schema-outside-constructor.ts';
-import { noUnguardedConstructorAlarm } from '#/oxlint/rules/cloudflare/durable-objects/no-unguarded-constructor-alarm.ts';
 import { noWebsocketClassState } from '#/oxlint/rules/cloudflare/durable-objects/no-websocket-class-state.ts';
 import { preferGetByName } from '#/oxlint/rules/cloudflare/durable-objects/prefer-get-by-name.ts';
 import { preferHibernatableWebsocket } from '#/oxlint/rules/cloudflare/durable-objects/prefer-hibernatable-websocket.ts';
@@ -26,8 +25,8 @@ import { requireSharedCompatibilityDate } from '#/oxlint/rules/cloudflare/requir
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
 import { requireTestSecrets } from '#/oxlint/rules/cloudflare/require-test-secrets.ts';
 import { requireWorkerName } from '#/oxlint/rules/cloudflare/require-worker-name.ts';
+import { noIoOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-io-outside-step.ts';
 import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
-import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
 import { preferDotNotationQueries } from '#/oxlint/rules/drizzle/prefer-dot-notation-queries.ts';
 import { requireSnakeCaseTable } from '#/oxlint/rules/drizzle/require-snake-case-table.ts';
 import { preferChainedRoutes } from '#/oxlint/rules/hono/prefer-chained-routes.ts';
@@ -90,8 +89,6 @@ export default definePlugin({
 		'cloudflare/durable-objects/no-pragma-user-version': noPragmaUserVersion,
 		'cloudflare/durable-objects/no-schema-outside-constructor':
 			noSchemaOutsideConstructor,
-		'cloudflare/durable-objects/no-unguarded-constructor-alarm':
-			noUnguardedConstructorAlarm,
 		'cloudflare/durable-objects/no-websocket-class-state': noWebsocketClassState,
 		'cloudflare/durable-objects/prefer-get-by-name': preferGetByName,
 		'cloudflare/durable-objects/prefer-hibernatable-websocket':
@@ -109,8 +106,8 @@ export default definePlugin({
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
 		'cloudflare/require-test-secrets': requireTestSecrets,
 		'cloudflare/require-worker-name': requireWorkerName,
+		'cloudflare/workflows/no-io-outside-step': noIoOutsideStep,
 		'cloudflare/workflows/no-long-step-timeout': noLongStepTimeout,
-		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
 		'drizzle/prefer-dot-notation-queries': preferDotNotationQueries,
 		'drizzle/require-snake-case-table': requireSnakeCaseTable,
 		'hono/prefer-chained-routes': preferChainedRoutes,
