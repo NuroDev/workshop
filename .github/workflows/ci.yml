@@ -17,6 +17,14 @@ jobs:
         name: Verify
         runs-on: ubuntu-latest
         timeout-minutes: 15
+        permissions:
+            contents: read
+            id-token: write # uploads to the remote cache
+        env:
+            # A task still runs when the remote cache fails.
+            VP_REMOTE_CACHE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'read-write' || 'read' }}
+            VP_REMOTE_CACHE_HEADER_X_REMOTE_CACHE_TOKEN: ${{ secrets.VP_REMOTE_CACHE_TOKEN }}
+            VP_REMOTE_CACHE_URL: https://vp-remote-cache.nuro.workers.dev/projects/workshop
         steps:
             - name: Check out
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
