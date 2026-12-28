@@ -5,7 +5,7 @@ import {
 	encodeTarHeader,
 	getTarPadding,
 } from '@nurodev/synology-registry/tar';
-import { TaggedError } from 'better-result';
+import { Result, TaggedError } from 'better-result';
 
 import type { Artifact } from '#/packages/rex/schemas/release.schema.ts';
 
@@ -225,7 +225,8 @@ export function streamSpk(
 		await tailWriter.close();
 	};
 
-	write().catch(() => undefined);
+	// A failed write also errors `readable`, so its reader reports the failure.
+	void Result.tryPromise(write);
 
 	return readable;
 }

@@ -117,6 +117,7 @@ export const GET: APIRoute<Props> = async ({ props, url }) => {
 				},
 			);
 			return {
+				// oxlint-disable-next-line nurodev/result/no-unwrap -- This route is prerendered, so a missing font fails the build instead of shipping an image without it.
 				data: file.unwrap(),
 				name: 'Inter',
 				style: 'normal' as const,

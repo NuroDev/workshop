@@ -400,6 +400,7 @@ export const oxlint = {
 			},
 		],
 		'nurodev/require-todo-owner': 'error',
+		'nurodev/result/no-promise-catch': 'error',
 		'nurodev/result/no-throw': 'error',
 		'nurodev/result/no-try-catch': 'error',
 		'nurodev/result/no-unsafe-fetch': 'error',

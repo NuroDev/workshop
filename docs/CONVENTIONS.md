@@ -28,7 +28,7 @@ Lint rules enforce both, but learn them before you design a module. A late fix m
 
 These depend on the author.
 
-- A lint rule forbids `throw` and `try` with a `catch`, but no check sees a call that throws or rejects on its own. Wrap such a call so that it returns a `Result`.
+- Lint rules forbid `throw`, `try` with a `catch`, and a promise `.catch()`, but no check sees a call that throws or rejects on its own. Wrap such a call so that it returns a `Result`.
 - A lint rule requires a type to derive from its schema, but only when both are in one file.
 - A test asserts what a caller can observe, such as a response or a returned `Result`, not how the code produced it.
 - The README of a Worker covers its setup, secrets, and operations. A test checks only that the file exists.

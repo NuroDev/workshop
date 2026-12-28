@@ -45,6 +45,7 @@ import { requireDedentLanguage } from '#/oxlint/rules/require-dedent-language.ts
 import { requireExportJsdoc } from '#/oxlint/rules/require-export-jsdoc.ts';
 import { requireFileSuffix } from '#/oxlint/rules/require-file-suffix.ts';
 import { requireTodoOwner } from '#/oxlint/rules/require-todo-owner.ts';
+import { noPromiseCatch } from '#/oxlint/rules/result/no-promise-catch.ts';
 import { noThrow } from '#/oxlint/rules/result/no-throw.ts';
 import { noTryCatch } from '#/oxlint/rules/result/no-try-catch.ts';
 import { noUnsafeFetch } from '#/oxlint/rules/result/no-unsafe-fetch.ts';
@@ -121,6 +122,7 @@ export default definePlugin({
 		'require-export-jsdoc': requireExportJsdoc,
 		'require-file-suffix': requireFileSuffix,
 		'require-todo-owner': requireTodoOwner,
+		'result/no-promise-catch': noPromiseCatch,
 		'result/no-throw': noThrow,
 		'result/no-try-catch': noTryCatch,
 		'result/no-unsafe-fetch': noUnsafeFetch,
