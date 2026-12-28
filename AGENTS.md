@@ -17,3 +17,11 @@ When a mistake repeats, add a check as [`CONVENTIONS.md`](./docs/CONVENTIONS.md#
 - Use `vp test run --lastFailed` only to retry known failures, never to pick tests after a new edit.
 - Before finishing, run `pnpm check` and `pnpm test`. `pnpm test` builds the Workers, then runs every test.
 - To find why a cached task missed, run `vp run --dry-run --json <task>`, such as `workspace:test`.
+
+## Handing off for review
+
+Leave finished work uncommitted and ask for a human review. Commit only after the human approves. List each change separately, in this form:
+
+- **Summary**: what changed, in one or two lines.
+- **Commit message**: a suggested semantic commit message.
+- **Files**: every file the change touches.
