@@ -36,14 +36,5 @@ export const ACTIVE_PRESENCE = {
 		name: null,
 		username: null,
 	},
-	vscode: {
-		file: 'index.astro',
-		logo: {
-			height: 128,
-			mimeType: 'image/webp',
-			url: 'https://cdn.discordapp.com/app-assets/1/2.webp',
-			width: 128,
-		},
-		workspace: 'workshop',
-	},
+	vscode: null,
 } as const satisfies Presence;

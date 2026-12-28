@@ -75,7 +75,7 @@ export default defineConfig({
 			directives: [
 				"default-src 'self'",
 				"connect-src 'self' cloudflareinsights.com",
-				"img-src 'self' cdn.discordapp.com i.scdn.co",
+				"img-src 'self' i.scdn.co",
 			],
 			scriptDirective: {
 				resources: ["'self'", 'static.cloudflareinsights.com'],

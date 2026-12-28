@@ -8,7 +8,6 @@ const CHANGES_ATTRIBUTE = 'data-changes';
 const IDLE_PRESENCE = {
 	...ACTIVE_PRESENCE,
 	spotify: null,
-	vscode: null,
 } satisfies Presence;
 const NEXT_PRESENCE = {
 	...ACTIVE_PRESENCE,
@@ -19,14 +18,6 @@ const NEXT_PRESENCE = {
 			url: 'https://i.scdn.co/image/next-artwork',
 		},
 		song: 'Something About Us',
-	},
-	vscode: {
-		...ACTIVE_PRESENCE.vscode,
-		file: 'global.css',
-		logo: {
-			...ACTIVE_PRESENCE.vscode.logo,
-			url: 'https://cdn.discordapp.com/app-assets/1/3.webp',
-		},
 	},
 } satisfies Presence;
 
@@ -99,7 +90,7 @@ async function recordTransitions(
 			// stays the same.
 			if (propertyName === 'color') return;
 
-			const element = [...document.querySelectorAll('#building *, #music *')].find(
+			const element = [...document.querySelectorAll('#music *')].find(
 				(candidate) => candidate === target,
 			);
 			if (!element) return;
@@ -120,13 +111,11 @@ async function recordTransitions(
 }
 
 test.beforeEach(async ({ page }) => {
-	await page.route(
-		/^https:\/\/(?:cdn\.discordapp\.com|i\.scdn\.co)\//u,
-		async (route) =>
-			route.fulfill({
-				body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="#888"/></svg>',
-				contentType: 'image/svg+xml',
-			}),
+	await page.route(/^https:\/\/i\.scdn\.co\//u, async (route) =>
+		route.fulfill({
+			body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="#888"/></svg>',
+			contentType: 'image/svg+xml',
+		}),
 	);
 });
 
@@ -140,7 +129,7 @@ test('change only when the live presence differs from the page', async ({ page }
 		document.addEventListener('readystatechange', () => {
 			if (document.readyState !== 'interactive') return;
 
-			const island = document.querySelector('astro-island:has(#building)');
+			const island = document.querySelector('astro-island:has(#music)');
 			if (!island) return;
 
 			let changes = 0;
@@ -165,9 +154,8 @@ test('change only when the live presence differs from the page', async ({ page }
 	}, CHANGES_ATTRIBUTE);
 	await page.goto('/');
 
-	await expect(page.locator('#building')).toContainText('Editing index.astro');
+	await expect(page.locator('#music')).toContainText(ACTIVE_PRESENCE.spotify.song);
 	await expect(page.locator('html')).toHaveAttribute(CHANGES_ATTRIBUTE, '1');
-	await expect(page.locator('#building')).toHaveScreenshot('widget-building.png');
 	await expect(page.locator('#music')).toHaveScreenshot('widget-music.png');
 });
 
@@ -189,7 +177,7 @@ test('come alive after a move from a static page', async ({ page }) => {
 	});
 	await page.locator('a[href="/"]').first().click();
 
-	await expect(page.locator('#building')).toContainText('Editing index.astro');
+	await expect(page.locator('#music')).toContainText(ACTIVE_PRESENCE.spotify.song);
 	await expect(page.locator('html')).toHaveAttribute('data-moved', 'true');
 	expect(errors).toEqual([]);
 });
@@ -206,7 +194,6 @@ test('fade between the icon and the image', async ({ page }) => {
 	const artwork = page.locator('#music img');
 	await expect(artwork).toHaveAttribute('src', ACTIVE_PRESENCE.spotify.artwork.url);
 	await expect(artwork).toHaveCSS('opacity', '1');
-	await expect(page.locator('#building img')).toHaveCSS('opacity', '1');
 	await expect(page.locator('#music').getByRole('link')).toHaveCount(1);
 
 	const listToIdle = await recordTransitions(page, 'transitionend');
@@ -214,10 +201,6 @@ test('fade between the icon and the image', async ({ page }) => {
 	await expect
 		.poll(listToIdle)
 		.toEqual([
-			`building ${ACTIVE_PRESENCE.vscode.logo.url} hidden by opacity`,
-			`building ${ACTIVE_PRESENCE.vscode.logo.url} hidden by scale`,
-			'building icon shown by opacity',
-			'building icon shown by scale',
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} hidden by opacity`,
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} hidden by scale`,
 			'music icon shown by opacity',
@@ -230,10 +213,6 @@ test('fade between the icon and the image', async ({ page }) => {
 	await expect
 		.poll(listToActive)
 		.toEqual([
-			`building ${ACTIVE_PRESENCE.vscode.logo.url} shown by opacity`,
-			`building ${ACTIVE_PRESENCE.vscode.logo.url} shown by scale`,
-			'building icon hidden by opacity',
-			'building icon hidden by scale',
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} shown by opacity`,
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} shown by scale`,
 			'music icon hidden by opacity',
@@ -259,25 +238,18 @@ test('fade between two images once the next one loads', async ({ page }) => {
 		`#music img[src="${ACTIVE_PRESENCE.spotify.artwork.url}"]`,
 	);
 	await expect(artwork).toHaveCSS('opacity', '1');
-	await expect(page.locator('#building img')).toHaveCSS('opacity', '1');
 
 	const listToNext = await recordTransitions(page, 'transitionend');
-	const buildingTransitions = [
-		`building ${ACTIVE_PRESENCE.vscode.logo.url} hidden by opacity`,
-		`building ${ACTIVE_PRESENCE.vscode.logo.url} hidden by scale`,
-		`building ${NEXT_PRESENCE.vscode.logo.url} shown by opacity`,
-		`building ${NEXT_PRESENCE.vscode.logo.url} shown by scale`,
-	];
 	sendUpdate(NEXT_PRESENCE);
 	await expect(page.locator('#music')).toContainText(NEXT_PRESENCE.spotify.song);
-	await expect.poll(listToNext).toEqual(buildingTransitions);
 	await expect(artwork).toHaveCSS('opacity', '1');
+	const transitionsBeforeLoad = await listToNext();
+	expect(transitionsBeforeLoad).toEqual([]);
 
 	nextArtwork.resolve(null);
 	await expect
 		.poll(listToNext)
 		.toEqual([
-			...buildingTransitions,
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} hidden by opacity`,
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} hidden by scale`,
 			`music ${NEXT_PRESENCE.spotify.artwork.url} shown by opacity`,
@@ -289,10 +261,6 @@ test('fade between two images once the next one loads', async ({ page }) => {
 	await expect
 		.poll(listToPrevious)
 		.toEqual([
-			`building ${ACTIVE_PRESENCE.vscode.logo.url} shown by opacity`,
-			`building ${ACTIVE_PRESENCE.vscode.logo.url} shown by scale`,
-			`building ${NEXT_PRESENCE.vscode.logo.url} hidden by opacity`,
-			`building ${NEXT_PRESENCE.vscode.logo.url} hidden by scale`,
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} shown by opacity`,
 			`music ${ACTIVE_PRESENCE.spotify.artwork.url} shown by scale`,
 			`music ${NEXT_PRESENCE.spotify.artwork.url} hidden by opacity`,
@@ -318,11 +286,7 @@ test('fade back to the last image in a browser without `moveBefore`', async ({
 		`#music img[src="${ACTIVE_PRESENCE.spotify.artwork.url}"]`,
 	);
 	await expect(artwork).toHaveCSS('opacity', '1');
-	await expect(page.locator('#building img')).toHaveCSS('opacity', '1');
-	sendUpdate({
-		...ACTIVE_PRESENCE,
-		spotify: NEXT_PRESENCE.spotify,
-	});
+	sendUpdate(NEXT_PRESENCE);
 	await expect(artwork).toHaveCSS('opacity', '0');
 	await expect(
 		page.locator(`#music img[src="${NEXT_PRESENCE.spotify.artwork.url}"]`),
@@ -350,7 +314,7 @@ test('swap the icon and the image at once with reduced motion', async ({ page })
 	const listToIdle = await recordTransitions(page, 'transitionrun');
 
 	sendUpdate(IDLE_PRESENCE);
-	await expect(page.locator('#music')).toContainText('Nothing right now');
+	await expect(page.locator('#music')).toContainText('Headphones off');
 	// The browser reports a new transition in the frame after the one that starts it.
 	await page.evaluate(
 		async () =>
