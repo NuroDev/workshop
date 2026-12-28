@@ -39,6 +39,9 @@ export default defineConfig(({ mode }) => ({
 			'task:set-watch-paths': vp.task.setWatchPaths({
 				configUrl: import.meta.url,
 			}),
+			'task:subscribe': vp.task.script({
+				file: 'scripts/subscribe.ts',
+			}),
 			'task:test': vp.task.test(),
 			'task:test:coverage': vp.task.test({
 				coverage: true,

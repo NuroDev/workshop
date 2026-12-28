@@ -5,6 +5,7 @@
 	"type": "module",
 	"imports": {
 		"#/*": "./src/*",
+		"#/scripts/*": "./scripts/*",
 		"#/tests/*": "./__tests__/*"
 	},
 	"scripts": {
@@ -15,6 +16,7 @@
 		"dev": "vp run task:dev",
 		"preview": "vp run task:preview",
 		"set-watch-paths": "vp run task:set-watch-paths",
+		"subscribe": "vp run task:subscribe",
 		"test": "vp run task:test",
 		"test:coverage": "vp run task:test:coverage",
 		"test:watch": "vp run task:test:watch",
