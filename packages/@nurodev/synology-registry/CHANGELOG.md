@@ -1,5 +1,12 @@
 # @nurodev/synology-registry
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`c73453f`](https://github.com/NuroDev/workshop/commit/c73453f5b459f5edaa4edb070f509a2d73f5beb5), [`66ff5c7`](https://github.com/NuroDev/workshop/commit/66ff5c76b7dabebe822c4dd263202409befd557a)]:
+  - @nurodev/workers-utils@0.2.0
+
 ## 0.2.1
 
 ### Patch Changes
