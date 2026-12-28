@@ -1,6 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
+import { renameDeclaration } from '#/oxlint/utils/rename.ts';
+
 const INTERFACE_PREFIX = /^I(?<name>[A-Z][a-z].*)$/u;
 
 export const noInterfacePrefix = defineRule({
@@ -16,6 +18,7 @@ export const noInterfacePrefix = defineRule({
 					name,
 					prefixed: id.name,
 				},
+				fix: renameDeclaration(context, id, name),
 				messageId: 'noInterfacePrefix',
 				node: id,
 			});
@@ -30,6 +33,7 @@ export const noInterfacePrefix = defineRule({
 		docs: {
 			description: `Disallow an \`I\` prefix on the name of an interface or a type.`,
 		},
+		fixable: 'code',
 		messages: {
 			noInterfacePrefix: `Name the type \`{{name}}\`, not \`{{prefixed}}\`. A type needs no \`I\` prefix.`,
 		},
