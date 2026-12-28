@@ -31,6 +31,13 @@ export interface PackTaskOptions extends TaskOptions {
 	watch?: boolean;
 }
 
+export interface ScriptTaskOptions extends TaskOptions {
+	/**
+	 * The path of the script, relative to the workspace.
+	 */
+	file: string;
+}
+
 export interface SetWatchPathsTaskOptions extends TaskOptions {
 	/**
 	 * The `import.meta.url` of the Worker's `vite.config.ts`. A config also loads from
@@ -210,6 +217,24 @@ export function preview(options: TaskOptions = {}): Task {
 	const task: Task = {
 		cache: false,
 		command: 'vp preview',
+	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
+}
+
+/**
+ * Runs a script of the workspace with `node`.
+ *
+ * @param options The path of the script and extra dependencies
+ * @returns The task definition
+ */
+export function script(options: ScriptTaskOptions): Task {
+	const task: Task = {
+		cache: false,
+		command: `node ${options.file}`,
 	};
 	if (options.dependsOn) {
 		task.dependsOn = options.dependsOn;
