@@ -281,6 +281,13 @@ export const oxlint = {
 		'import/no-mutable-exports': 'error',
 		// Named exports are the house style.
 		'import/no-named-export': 'off',
+		// esbuild keeps all of zod, with every locale, when it is imported as `{ z }`.
+		'import/no-namespace': [
+			'error',
+			{
+				ignore: ['zod'],
+			},
+		],
 		'import/no-unassigned-import': 'error',
 		// It cannot see a label that a composed component provides.
 		'jsx-a11y/control-has-associated-label': 'off',
