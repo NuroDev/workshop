@@ -82,8 +82,8 @@ export class HttpError extends TaggedError('HttpError')<{
 }
 
 /**
- * The body reader, such as `response.json()`, threw. The most common cause is a malformed
- * JSON payload.
+ * The body reader, such as `response.json()`, or the `schema` threw. The most common
+ * cause is a malformed JSON payload.
  */
 export class ParseError extends TaggedError('ParseError')<{
 	as: BodyFormat;
@@ -307,17 +307,27 @@ export async function safeFetch(
 	if (read.isErr()) return Result.err(read.error);
 	if (!schema) return Result.ok(read.value);
 
-	const validation = await schema['~standard'].validate(read.value);
-	if (validation.issues) {
+	const validation = await Result.tryPromise({
+		catch: (cause) =>
+			new ParseError({
+				as: format,
+				cause,
+				url,
+			}),
+		try: async () => schema['~standard'].validate(read.value),
+	});
+	if (validation.isErr()) return Result.err(validation.error);
+
+	if (validation.value.issues) {
 		return Result.err(
 			new ValidationError({
-				issues: validation.issues,
+				issues: validation.value.issues,
 				url,
 			}),
 		);
 	}
 
-	return Result.ok(validation.value);
+	return Result.ok(validation.value.value);
 }
 
 function toRequestError(args: {

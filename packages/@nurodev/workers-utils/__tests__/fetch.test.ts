@@ -174,6 +174,42 @@ describe('safeFetch', () => {
 		expect(error.as).toBe('json');
 	});
 
+	it.for([
+		{
+			name: 'throws',
+			validate: () => {
+				throw new Error('no validator');
+			},
+		},
+		{
+			name: 'rejects',
+			validate: async () => {
+				throw new Error('no validator');
+			},
+		},
+	])('returns `ParseError` when the schema $name', async ({ validate }, { expect }) => {
+		server.use(http.get(`${API_BASE_URL}/me`, () => HttpResponse.json({})));
+
+		const result = await safeFetch(`${API_BASE_URL}/me`, {
+			schema: {
+				'~standard': {
+					validate,
+					vendor: 'test',
+					version: 1,
+				},
+			},
+		});
+
+		const error = getError(result);
+		expect(ParseError.is(error)).toBe(true);
+
+		if (!ParseError.is(error)) return;
+
+		expect(error.message).toBe(
+			`Failed to parse ${API_BASE_URL}/me as json: no validator`,
+		);
+	});
+
 	it('returns `ValidationError` with the issues when the schema rejects the body', async ({
 		expect,
 	}) => {
