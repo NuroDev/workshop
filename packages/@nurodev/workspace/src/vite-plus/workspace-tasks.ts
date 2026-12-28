@@ -1,3 +1,4 @@
+import { INPUT_WITHOUT_TOOL_CACHES } from '#/vite-plus/cache-input.ts';
 import type { Task, TaskOptions, TestTaskOptions } from '#/vite-plus/tasks.ts';
 
 /**
@@ -95,6 +96,15 @@ export function format(options: TaskOptions = {}): Task {
 export function knip(options: TaskOptions = {}): Task {
 	return withDependsOn(
 		{
+			cache: {
+				// Knip skips the files that Git ignores, and other tasks write these folders
+				// while it runs.
+				input: [
+					...INPUT_WITHOUT_TOOL_CACHES,
+					'!**/.astro/**',
+					'!**/.cloudflare/**',
+				],
+			},
 			command: 'knip',
 		},
 		options,

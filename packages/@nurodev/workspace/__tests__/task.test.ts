@@ -7,6 +7,19 @@ import { describe, expectTypeOf, it } from 'vite-plus/test';
 import { task } from '#/vite-plus/index.ts';
 import type { DependsOn, Task } from '#/vite-plus/tasks.ts';
 
+const INPUT_WITHOUT_TOOL_CACHES = [
+	{
+		auto: true,
+	},
+	'!**/*.tsbuildinfo',
+	'!node_modules/.astro/**',
+	'!node_modules/.mf/**',
+	{
+		base: 'workspace',
+		pattern: '!node_modules/.cache/**',
+	},
+];
+
 const WORKSPACE_BUILDS = {
 	from: ['dependencies', 'devDependencies'],
 	task: 'task:build',
@@ -70,11 +83,10 @@ describe('task.astro', () => {
 			cache: {
 				env: ['CLOUDFLARE_PREVIEW_BUILD'],
 				input: [
-					{
-						auto: true,
-					},
+					...INPUT_WITHOUT_TOOL_CACHES,
 					'!.astro/**',
 					'!.cloudflare/**',
+					'!dist/**',
 				],
 			},
 			command: 'astro build',
@@ -86,11 +98,10 @@ describe('task.astro', () => {
 		expect(task.astro('check')).toEqual({
 			cache: {
 				input: [
-					{
-						auto: true,
-					},
+					...INPUT_WITHOUT_TOOL_CACHES,
 					'!.astro/**',
 					'!.cloudflare/**',
+					'!dist/**',
 				],
 			},
 			command: 'astro check',
@@ -137,12 +148,7 @@ describe('task.build', () => {
 	}) => {
 		expect(task.build().cache).toEqual({
 			env: ['CLOUDFLARE_PREVIEW_BUILD'],
-			input: [
-				{
-					auto: true,
-				},
-				'!.cloudflare/**',
-			],
+			input: [...INPUT_WITHOUT_TOOL_CACHES, '!.cloudflare/**'],
 		});
 	});
 
@@ -208,8 +214,13 @@ describe('task.dev and task.preview', () => {
 });
 
 describe('task.pack', () => {
-	it('packs with the default cache after workspace dependencies', ({ expect }) => {
+	it('packs cached after workspace dependencies, ignoring tool caches', ({
+		expect,
+	}) => {
 		expect(task.pack()).toEqual({
+			cache: {
+				input: INPUT_WITHOUT_TOOL_CACHES,
+			},
 			command: 'vp pack',
 			dependsOn: [WORKSPACE_BUILDS],
 		});
@@ -371,6 +382,14 @@ describe('task.typecheck', () => {
 		expect,
 	}) => {
 		expect(task.typecheck()).toEqual({
+			cache: {
+				input: [
+					...INPUT_WITHOUT_TOOL_CACHES,
+					'!.cloudflare/output/**',
+					'!.cloudflare/state/**',
+					'!dist/**',
+				],
+			},
 			command: 'tsrs -b tsconfig.json __tests__/tsconfig.json --noEmit --fast',
 		});
 	});
@@ -399,9 +418,7 @@ describe('task.typegen', () => {
 		expect(task.typegen()).toEqual({
 			cache: {
 				input: [
-					{
-						auto: true,
-					},
+					...INPUT_WITHOUT_TOOL_CACHES,
 					'!.cloudflare/**',
 					{
 						base: 'workspace',
@@ -469,8 +486,17 @@ describe('task.workspace', () => {
 		});
 	});
 
-	it('reports unused code with knip', ({ expect }) => {
+	it('reports unused code with knip, cached, ignoring generated files', ({
+		expect,
+	}) => {
 		expect(task.workspace.knip()).toEqual({
+			cache: {
+				input: [
+					...INPUT_WITHOUT_TOOL_CACHES,
+					'!**/.astro/**',
+					'!**/.cloudflare/**',
+				],
+			},
 			command: 'knip',
 		});
 	});

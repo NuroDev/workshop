@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { UserConfig } from 'vite-plus';
 
+import { INPUT_WITHOUT_TOOL_CACHES } from '#/vite-plus/cache-input.ts';
+import type { TaskInput } from '#/vite-plus/cache-input.ts';
 import { listWatchPaths } from '#/vite-plus/watch-paths.ts';
 
 type TaskDefinition = NonNullable<NonNullable<UserConfig['run']>['tasks']>[string];
@@ -81,12 +83,18 @@ function getWorkspaceBuilds(): DependsOn {
 }
 
 const INPUT_WITHOUT_GENERATED_FILES = [
-	{
-		auto: true,
-	},
+	...INPUT_WITHOUT_TOOL_CACHES,
 	'!.astro/**',
 	'!.cloudflare/**',
-];
+	'!dist/**',
+] satisfies TaskInput;
+
+const INPUT_WITH_GENERATED_TYPES = [
+	...INPUT_WITHOUT_TOOL_CACHES,
+	'!.cloudflare/output/**',
+	'!.cloudflare/state/**',
+	'!dist/**',
+] satisfies TaskInput;
 
 const ASTRO_TASKS = {
 	build: {
@@ -141,12 +149,7 @@ export function build(options: TaskOptions = {}): Task {
 	return {
 		cache: {
 			env: ['CLOUDFLARE_PREVIEW_BUILD'],
-			input: [
-				{
-					auto: true,
-				},
-				'!.cloudflare/**',
-			],
+			input: [...INPUT_WITHOUT_TOOL_CACHES, '!.cloudflare/**'],
 		},
 		command: 'vp build',
 		dependsOn: [...getWorkspaceBuilds(), ...(options.dependsOn ?? [])],
@@ -202,6 +205,9 @@ export function pack(options: PackTaskOptions = {}): Task {
 	}
 
 	return {
+		cache: {
+			input: INPUT_WITHOUT_TOOL_CACHES,
+		},
 		command: 'vp pack',
 		dependsOn,
 	};
@@ -326,6 +332,9 @@ export function typecheck(options: TypecheckTaskOptions = {}): Task {
 	const projects = options.projects ?? ['tsconfig.json', '__tests__/tsconfig.json'];
 
 	const task: Task = {
+		cache: {
+			input: INPUT_WITH_GENERATED_TYPES,
+		},
 		command: ['tsrs -b', ...projects, '--noEmit --fast'].join(' '),
 	};
 	if (options.dependsOn) {
@@ -349,9 +358,7 @@ export function typegen(options: TaskOptions = {}): Task {
 	const task: Task = {
 		cache: {
 			input: [
-				{
-					auto: true,
-				},
+				...INPUT_WITHOUT_TOOL_CACHES,
 				'!.cloudflare/**',
 				{
 					base: 'workspace',
