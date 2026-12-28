@@ -1,5 +1,13 @@
 # @nurodev/durable-discord-presence
 
+## 0.1.1
+
+### Patch Changes
+
+- [`bf1ca32`](https://github.com/NuroDev/workshop/commit/bf1ca323ed44af15a6f7e1cf7f0b24fef4801c11) - Import zod in a form that esbuild can tree-shake. A Worker that Wrangler bundles no longer carries every zod locale, unless its own code imports `{ z }` from `zod`.
+- Updated dependencies []:
+  - @nurodev/workers-utils@0.1.0
+
 ## 0.1.0
 
 ### Minor Changes

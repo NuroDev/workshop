@@ -1,5 +1,13 @@
 # @nurodev/vlr-gg
 
+## 0.1.1
+
+### Patch Changes
+
+- [`12052f4`](https://github.com/NuroDev/workshop/commit/12052f4f9a6ce8a5a0a27fc01615b599519d5d2a) - Import the DOM helpers from `domutils`, so a Worker that Wrangler bundles no longer carries an HTML serializer that nothing uses.
+- Updated dependencies []:
+  - @nurodev/workers-utils@0.1.0
+
 ## 0.1.0
 
 ### Minor Changes
