@@ -1,0 +1,76 @@
+{
+	"name": "@nurodev/workspace",
+	"version": "0.0.0",
+	"private": false,
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/NuroDev/workshop.git",
+		"directory": "packages/@nurodev/workspace"
+	},
+	"bin": {
+		"forge": "./src/bin/forge.ts"
+	},
+	"files": [
+		"dist",
+		"ts-reset.d.ts",
+		"tsconfig.base.json"
+	],
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./cloudflare": "./src/cloudflare.ts",
+		"./forge": "./src/forge/index.ts",
+		"./forge/clean": "./src/forge/clean.ts",
+		"./oxlint/plugin": "./src/oxlint/plugin.ts",
+		"./package.json": "./package.json",
+		"./testing": "./src/testing/index.ts",
+		"./tsconfig.json": "./tsconfig.base.json",
+		"./vite-plus": "./src/vite-plus/index.ts"
+	},
+	"publishConfig": {
+		"bin": {
+			"forge": "./dist/bin/forge.mjs"
+		},
+		"exports": {
+			".": "./dist/index.mjs",
+			"./cloudflare": "./dist/cloudflare.mjs",
+			"./forge": "./dist/forge.mjs",
+			"./forge/clean": "./dist/forge/clean.mjs",
+			"./oxlint/plugin": "./dist/oxlint/plugin.mjs",
+			"./package.json": "./package.json",
+			"./testing": "./dist/testing.mjs",
+			"./tsconfig.json": "./tsconfig.base.json",
+			"./vite-plus": "./dist/vite-plus.mjs"
+		},
+		"access": "public"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"dev": "vp run task:dev",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@cloudflare/oxlint-config": "catalog:tools",
+		"@durability/lint": "catalog:tools",
+		"@total-typescript/ts-reset": "catalog:tools",
+		"better-result": "catalog:utils",
+		"gunshi": "catalog:utils"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
+		"tsrs": "catalog:tools",
+		"vite-plus": "catalog:tools"
+	},
+	"peerDependencies": {
+		"vite-plus": "catalog:tools"
+	}
+}

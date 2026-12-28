@@ -1,8 +1,6 @@
-<img width="1276" alt="Screenshot" src="https://github.com/user-attachments/assets/e12d9be7-36f3-4cc3-85e5-73910bc5449e">
+# @workers/site
 
-# nuro.dev
-
-Personal portfolio and blog built with [Astro](https://astro.build), [Preact](https://preactjs.com), and [TailwindCSS v4](https://tailwindcss.com), deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
+The personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build) and served by a Worker. The [Cloudflare adapter](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) supplies the Worker's entrypoint and its assets binding, so `cloudflare.config.ts` names neither.
 
 ## Setup
 
@@ -10,83 +8,69 @@ Personal portfolio and blog built with [Astro](https://astro.build), [Preact](ht
 pnpm install
 ```
 
-The `Dora` Durable Object needs a Discord bot token. Put `DORA_DISCORD_BOT_TOKEN` in a local `.dev.vars` or `.env` for development, and set it with `cf workers secrets update DORA_DISCORD_BOT_TOKEN` for production.
+The Worker has no secrets.
 
-## Commands
+## Local development
 
-| Command           | Action                                                   |
-| :---------------- | :------------------------------------------------------- |
-| `pnpm dev`        | Start Astro dev server at `localhost:4321`               |
-| `pnpm build`      | Build the production site into `.cloudflare/output/`     |
-| `pnpm preview`    | Preview the production build locally                     |
-| `pnpm deploy`     | Deploy to Cloudflare Workers via cf CLI                  |
-| `pnpm test`       | Run the Node unit tests                                  |
-| `pnpm typecheck`  | Type-check Astro files                                   |
-| `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from cf config |
+Start the dev server from this folder. It listens on http://localhost:4321.
 
-## Project structure
-
-```text
-src/
-├── assets/              # Static assets (avatar, etc.)
-├── components/
-│   ├── Item/            # List & timeline item components
-│   ├── OpenGraph/       # OG image templates (Preact JSX)
-│   └── Widgets/         # Dashboard-style widget components
-├── content/
-│   ├── events/          # Timeline events (JSON)
-│   ├── posts/           # Blog posts (MDX/MD)
-│   └── social-links/    # Social link entries (JSON)
-├── durable-objects/
-│   ├── dora.do.ts       # Discord presence Durable Object
-│   └── universe.do.ts   # WebSocket Durable Object for meteor animations
-├── hooks/               # Preact hooks (Dora presence, universe)
-├── layouts/
-├── pages/
-│   ├── posts/           # Blog post pages + OG images
-│   ├── index.astro      # Homepage
-│   ├── 404.astro        # Not found page
-│   ├── og.png.ts        # Homepage OG image endpoint
-│   ├── presence.ts      # WebSocket proxy to Dora DO
-│   ├── rss.xml.ts       # RSS feed
-│   ├── site.webmanifest.ts # Web app manifest
-│   └── universe.ts      # WebSocket proxy to Universe DO
-├── styles/
-├── types/
-├── utils/
-│   └── markdown.ts      # Custom rehype/remark plugins
-└── worker.ts            # Worker entrypoint
+```bash
+pnpm dev
 ```
 
-## Architecture
+Build the Worker, then serve the build.
 
-The site is statically prerendered by default. Server-rendered endpoints (like the `/presence` and `/universe` WebSocket proxies) opt out with `export const prerender = false`.
+```bash
+pnpm build
+pnpm preview
+```
 
-### Dora Durable Object
+`astro dev` and `astro preview` run in the background when they detect an AI agent. Set `ASTRO_DEV_BACKGROUND` or `ASTRO_PREVIEW_BACKGROUND` to any value to turn that detection off and keep the server in the foreground.
 
-`Dora` extends `DoraListener` from [`@discord/listener`](../../packages/@discord/listener/README.md). It holds a Discord Gateway connection with the bot token and streams presence updates to clients that connect to `/presence` through the `useDora` hook.
+## Presence
 
-### Universe Durable Object
+The Building and Music widgets show the Discord presence that the [`discord-presence`](../discord-presence) Worker keeps. The Worker renders the home page on each request, so the first paint already shows the current presence. The browser then follows changes over a WebSocket at `/presence/<userId>`.
 
-A WebSocket-based [Durable Object](https://developers.cloudflare.com/durable-objects/) that broadcasts synchronized "meteor wave" animations to all connected clients:
+`site` reaches `discord-presence` through a service binding, so deploy that Worker first. When the presence cannot be read within a second, or that Worker is not running locally, the widgets are idle.
 
-1. Client connects via the `useUniverse` hook, which hits the `/universe` API route
-2. The route proxies the WebSocket connection to the `Universe` Durable Object
-3. The Durable Object sends an initial `Hello` message with wave data and heartbeat interval
-4. An alarm fires every 8 seconds to broadcast new meteor waves to all connections
+Cloudflare applies `public/_headers` to static files only. The home page sends the same headers from `src/utils/security-headers.ts`, and a test keeps the two equal.
 
-### OG image generation
+The Content-Security-Policy is in `astro.config.ts` instead, because Astro adds a hash for each inline script that hydrates the widgets. The dev server sends no policy, so check a change to it with `pnpm test:visual`. Astro does not officially support a policy together with `<ClientRouter />`, so one of those tests moves between pages.
 
-Dynamic Open Graph images are generated at build time using [@cf-wasm/og](https://github.com/fineshopdesign/cf-wasm/tree/main/packages/og) (JSX to PNG, powered by satori and resvg WASM). Templates are Preact components in `src/components/OpenGraph/`.
+## Meteors and confetti
 
-### Content collections
+Every visitor sees the same meteors at the same moment, without a server. A new wave starts every 8 seconds, and its number since the Unix epoch seeds the random positions, so all browsers with a correct clock agree. A page that opens during a wave joins it partway.
 
-Astro [content collections](https://docs.astro.build/en/guides/content-collections/) with glob loaders, defined in `src/content.config.ts`:
+Confetti falls when a page opens on the site owner's birthday, which `site.config.ts` sets. Neither effect shows when the visitor prefers reduced motion.
 
-- **events**: life/career timeline entries
-- **posts**: blog posts with frontmatter (publishedAt, description, icon, draft, archived)
-- **socialLinks**: external profile links
+## Icons
 
-## License
+A post, event or social link names its icon after a file in `src/icons`, such as `rocket` for `rocket.svg`. An unknown name fails the build. A new icon needs `currentColor` instead of a fixed colour, so that it shows in light and dark.
 
-[MIT](LICENSE)
+## Tests
+
+```bash
+pnpm test
+```
+
+The tests build the Worker, start it with `@cloudflare/test-server`, and send it requests.
+
+### Screenshots
+
+```bash
+pnpm test:visual
+```
+
+This compares each page of the built site with the screenshots in `__tests__/visual/__screenshots__`, in light and dark, on desktop and mobile. It also compares a few of the Open Graph images that link previews show. It also checks that the widgets do not flicker when the live presence arrives. It needs Docker, because the browser runs in Playwright's Linux image so that the screenshots match on every machine and in CI. The first run downloads that image, about 2.5 GB.
+
+When a page changes on purpose, update the screenshots and commit them. The pull request then shows each image before and after.
+
+```bash
+pnpm test:visual --update-snapshots
+```
+
+After a failure, `pnpm exec playwright show-report` shows what differs. CI uploads the same report as an artifact.
+
+### Types
+
+`pnpm typecheck` checks the `.astro` files with `astro check`, then the TypeScript files with `tsrs`. `astro check` is the only user of the `typescript` package.

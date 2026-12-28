@@ -1,279 +1,116 @@
-import { safeFetch } from '@result/fetch';
-import { matchError } from 'better-result';
-import { z } from 'zod';
+import { safeFetch } from '@nurodev/workers-utils/fetch';
+import type { HttpError, NetworkError, TimeoutError } from '@nurodev/workers-utils/fetch';
+import type { Result } from 'better-result';
+import type {
+	APIInteractionResponseUpdateMessage,
+	RESTPostAPIChannelMessageJSONBody,
+	RouteBases,
+} from 'discord-api-types/v10';
 
-import type { GreenhouseJob } from '#/lib/greenhouse.ts';
+import {
+	ButtonStyle,
+	ComponentType,
+	InteractionResponseType,
+} from '#/lib/discord-enums.ts';
+import type { Role } from '#/lib/roles.ts';
+import { IGNORE_ID_PREFIX } from '#/schemas/interaction.schema.ts';
+import type { RoleEmbed } from '#/schemas/interaction.schema.ts';
 
-const DISCORD_API = 'https://discord.com/api/v10';
-
-/**
- * Cloudflare brand orange, used for the embed accent
- */
+const API_URL = 'https://discord.com/api/v10' satisfies typeof RouteBases.api;
 const CLOUDFLARE_ORANGE = 0xf6821f;
-
-/**
- * Muted grey applied to an embed once its role has been ignored
- */
 const IGNORED_GREY = 0x4f545c;
+const POST_TIMEOUT_MS = 10_000;
 
 /**
- * Discord interaction request types (`InteractionType`)
+ * Posts a role to a channel.
  */
-export const INTERACTION_TYPE = {
-	MESSAGE_COMPONENT: 3,
-	PING: 1,
-} as const;
-
-/**
- * Discord interaction response types (`InteractionResponseType`)
- */
-export const INTERACTION_RESPONSE_TYPE = {
-	PONG: 1,
-	UPDATE_MESSAGE: 7,
-} as const;
-
-const COMPONENT_TYPE = {
-	ACTION_ROW: 1,
-	BUTTON: 2,
-} as const;
-
-const BUTTON_STYLE = {
-	DANGER: 4,
-	LINK: 5,
-} as const;
-
-/**
- * Prefix used to namespace the Ignore button's `custom_id` (`ignore:<jobId>`)
- */
-export const IGNORE_CUSTOM_ID_PREFIX = 'ignore:';
-
-interface DiscordEmbedField {
-	inline?: boolean;
-	name: string;
-	value: string;
-}
-
-interface DiscordEmbed {
-	color?: number;
-	description?: string;
-	fields?: Array<DiscordEmbedField>;
-	footer?: { text: string };
-	timestamp?: string;
-	title?: string;
-	url?: string;
-}
-
-interface DiscordButton {
-	custom_id?: string;
-	label: string;
-	style: number;
-	type: typeof COMPONENT_TYPE.BUTTON;
-	url?: string;
-}
-
-interface DiscordActionRow {
-	components: Array<DiscordButton>;
-	type: typeof COMPONENT_TYPE.ACTION_ROW;
-}
-
-const DiscordEmbedFieldSchema = z.object({
-	inline: z.boolean().optional(),
-	name: z.string(),
-	value: z.string(),
-});
-
-const DiscordEmbedSchema = z.object({
-	color: z.number().optional(),
-	description: z.string().optional(),
-	fields: z.array(DiscordEmbedFieldSchema).optional(),
-	footer: z.object({ text: z.string() }).optional(),
-	timestamp: z.string().optional(),
-	title: z.string().optional(),
-	url: z.string().optional(),
-});
-
-/**
- * The interaction payload Discord POSTs to `/interactions`.
- * Only the fields we read are modelled. `type` is left as a plain number
- * (not narrowed to {@link INTERACTION_TYPE}) so interaction types this worker
- * doesn't handle still parse and fall through to the "unhandled interaction"
- * response instead of failing schema validation.
- */
-export const DiscordInteractionSchema = z.object({
-	data: z
-		.object({
-			custom_id: z.string().optional(),
-		})
-		.optional(),
-	message: z
-		.object({
-			embeds: z.array(DiscordEmbedSchema).optional(),
-		})
-		.optional(),
-	type: z.number(),
-});
-
-export type DiscordInteraction = z.infer<typeof DiscordInteractionSchema>;
-
-/**
- * The minimal, serializable view of a role needed to render a notification
- */
-interface JobNotification {
-	department: string;
-	id: string;
-	office: string;
-	title: string;
-	url: string;
-}
-
-/**
- * Projects a validated Greenhouse job onto the fields a Discord notification
- * needs. Safe to return from a workflow `step.do()` (plain JSON).
- *
- * @param job - A validated Greenhouse job.
- *
- * @returns The serializable notification shape.
- */
-export function toJobNotification(job: GreenhouseJob): JobNotification {
-	return {
-		department: job.departments.map((department) => department.name).join(', '),
-		id: String(job.id),
-		office: job.offices.map((office) => office.name).join(', '),
-		title: job.title,
-		url: job.absolute_url,
-	};
-}
-
-function buildJobEmbed(job: JobNotification): DiscordEmbed {
-	return {
-		color: CLOUDFLARE_ORANGE,
-		fields: [
-			{
-				inline: true,
-				name: 'Department',
-				value: job.department || 'Unknown',
-			},
-			{
-				inline: true,
-				name: 'Office',
-				value: job.office || 'Unknown',
-			},
-		],
-		footer: { text: 'Cloudflare Careers · Trust & Safety · London' },
-		title: job.title,
-		url: job.url,
-	};
-}
-
-function buildJobComponents(job: JobNotification): Array<DiscordActionRow> {
-	return [
-		{
-			components: [
-				{
-					label: 'Open listing',
-					style: BUTTON_STYLE.LINK,
-					type: COMPONENT_TYPE.BUTTON,
-					url: job.url,
-				},
-				{
-					custom_id: `${IGNORE_CUSTOM_ID_PREFIX}${job.id}`,
-					label: 'Ignore',
-					style: BUTTON_STYLE.DANGER,
-					type: COMPONENT_TYPE.BUTTON,
-				},
-			],
-			type: COMPONENT_TYPE.ACTION_ROW,
-		},
-	];
-}
-
-interface DiscordMessageTarget {
+export async function postRole(options: {
+	botToken: string;
 	channelId: string;
-	jobId: string;
-}
+	role: Role;
+}): Promise<Result<Response, HttpError | NetworkError | TimeoutError>> {
+	const { botToken, channelId, role } = options;
 
-async function sendDiscordMessage(
-	env: Env,
-	target: DiscordMessageTarget,
-	body: Record<string, unknown>,
-): Promise<void> {
-	const result = await safeFetch(
-		`${DISCORD_API}/channels/${target.channelId}/messages`,
-		{
-			body: JSON.stringify(body),
-			headers: {
-				Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
-				'Content-Type': 'application/json',
-			},
-			method: 'POST',
+	return safeFetch(`${API_URL}/channels/${channelId}/messages`, {
+		body: JSON.stringify(buildMessage(role)),
+		headers: {
+			Authorization: `Bot ${botToken}`,
+			'Content-Type': 'application/json',
 		},
-	);
-
-	if (result.isErr()) {
-		const message = matchError(result.error, {
-			HttpError: (e) => `Discord message failed: ${e.status} ${e.statusText}`,
-			NetworkError: (e) => `Discord request failed: ${e.message}`,
-		});
-		console.error('[cf-careers-forwarder] Discord message failed', {
-			channelId: target.channelId,
-			jobId: target.jobId,
-			message,
-		});
-	}
+		method: 'POST',
+		timeout: POST_TIMEOUT_MS,
+	});
 }
 
 /**
- * Posts a new-role notification to the configured channel as the bot, with an
- * `Open listing` link button and an `Ignore` button.
- *
- * Failures are logged, not thrown. A single failed Discord request should not
- * fail the whole workflow step, and re-running it would double-post the other roles.
- *
- * @param env - Worker bindings (`DISCORD_BOT_TOKEN`, `DISCORD_CAREERS_CHANNEL_ID`).
- * @param job - The role to announce.
+ * Builds the response to an Ignore click.
  */
-export async function postJobMessage(env: Env, job: JobNotification): Promise<void> {
-	await sendDiscordMessage(
-		env,
-		{ channelId: env.DISCORD_CAREERS_CHANNEL_ID, jobId: job.id },
-		{
-			components: buildJobComponents(job),
-			embeds: [buildJobEmbed(job)],
-		},
-	);
-}
-
-/**
- * Builds the `UPDATE_MESSAGE` response for an ignored role. The original embed
- * is greyed and marked, and the buttons are removed so it cannot be re-clicked.
- *
- * @param interaction - The component interaction Discord sent.
- *
- * @returns The interaction response body to return to Discord.
- */
-export function buildIgnoredResponse(interaction: DiscordInteraction): {
-	data: {
-		components: Array<DiscordActionRow>;
-		embeds: Array<DiscordEmbed>;
-	};
-	type: typeof INTERACTION_RESPONSE_TYPE.UPDATE_MESSAGE;
-} {
-	const original = interaction.message?.embeds?.[0];
-
+export function buildIgnoredResponse(
+	embed: RoleEmbed,
+): APIInteractionResponseUpdateMessage {
 	return {
 		data: {
 			components: [],
 			embeds: [
 				{
-					...original,
+					...embed,
 					color: IGNORED_GREY,
 					footer: {
-						text: 'Ignored — will not be shown again',
+						text: 'Ignored',
 					},
-					title: `🚫 ${original?.title ?? 'Role'}`,
+					title: `🚫 ${embed.title}`,
 				},
 			],
 		},
-		type: INTERACTION_RESPONSE_TYPE.UPDATE_MESSAGE,
+		type: InteractionResponseType.UpdateMessage,
+	};
+}
+
+function buildMessage(role: Role): RESTPostAPIChannelMessageJSONBody {
+	return {
+		components: [
+			{
+				components: [
+					{
+						label: 'Open listing',
+						style: ButtonStyle.Link,
+						type: ComponentType.Button,
+						url: role.url,
+					},
+					{
+						custom_id: `${IGNORE_ID_PREFIX}${role.id}`,
+						label: 'Ignore',
+						style: ButtonStyle.Danger,
+						type: ComponentType.Button,
+					},
+				],
+				type: ComponentType.ActionRow,
+			},
+		],
+		embeds: [
+			{
+				color: CLOUDFLARE_ORANGE,
+				fields: [
+					{
+						inline: true,
+						name: 'Department',
+						value: role.department,
+					},
+					{
+						inline: true,
+						name: 'Office',
+						value: role.offices.join(', '),
+					},
+				],
+				footer: {
+					text: 'Cloudflare Careers · Trust & Safety · London',
+				},
+				title: role.title,
+				url: role.url,
+			},
+		],
+		// A retry after a lost response returns the first message instead of posting a second.
+		enforce_nonce: true,
+		nonce: role.id,
 	};
 }

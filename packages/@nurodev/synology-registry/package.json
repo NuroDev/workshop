@@ -1,0 +1,62 @@
+{
+	"name": "@nurodev/synology-registry",
+	"version": "0.0.0",
+	"private": false,
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/NuroDev/workshop.git",
+		"directory": "packages/@nurodev/synology-registry"
+	},
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./tar": "./src/lib/tar.ts",
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"exports": {
+			".": "./dist/index.mjs",
+			"./tar": "./dist/tar.mjs",
+			"./package.json": "./package.json"
+		},
+		"access": "public"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"dev": "vp run task:dev",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@hono/zod-validator": "catalog:utils",
+		"@logtape/logtape": "catalog:utils",
+		"@nurodev/workers-utils": "workspace:*",
+		"hono": "catalog:utils",
+		"zod": "catalog:utils"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "catalog:cloudflare",
+		"@cloudflare/workers-types": "catalog:cloudflare",
+		"@msw/cloudflare": "catalog:cloudflare",
+		"@nurodev/workspace": "workspace:*",
+		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
+		"better-result": "catalog:utils",
+		"msw": "catalog:tools",
+		"tsrs": "catalog:tools",
+		"vite-plus": "catalog:tools"
+	},
+	"peerDependencies": {
+		"better-result": "catalog:utils"
+	}
+}

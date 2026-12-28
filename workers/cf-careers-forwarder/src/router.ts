@@ -1,99 +1,48 @@
-import { zValidator } from '@hono/zod-validator';
+import { safeJsonParse } from '@nurodev/workers-utils/json';
+import type { APIInteractionResponsePong } from 'discord-api-types/v10';
 import { Hono } from 'hono';
-import { z } from 'zod';
 
-import {
-	buildIgnoredResponse,
-	DiscordInteractionSchema,
-	IGNORE_CUSTOM_ID_PREFIX,
-	INTERACTION_RESPONSE_TYPE,
-	INTERACTION_TYPE,
-} from '#/lib/discord.ts';
-import { IGNORED_KEY, loadIds, saveIds } from '#/lib/state.ts';
-import { verifyDiscordSignature } from '#/lib/verify.ts';
+import { InteractionResponseType, InteractionType } from '#/lib/discord-enums.ts';
+import { buildIgnoredResponse } from '#/lib/discord.ts';
+import { verifySignature } from '#/lib/signature.ts';
+import { logger } from '#/logger.ts';
+import { InteractionSchema } from '#/schemas/interaction.schema.ts';
 
-export const app = new Hono<{ Bindings: Env }>()
-	//
-	.post(
-		'/interactions',
-		zValidator(
-			'header',
-			z.object({
-				'x-signature-ed25519': z.string().min(1),
-				'x-signature-timestamp': z.string().min(1),
-			}),
-			(result, c) => {
-				if (!result.success) {
-					console.warn(
-						'[cf-careers-forwarder] Rejected interaction: missing or malformed signature headers',
-					);
-					return c.json(
-						{ error: 'missing or malformed signature headers' },
-						401,
-					);
-				}
-				return undefined;
+export const app = new Hono<{ Bindings: Env }>().post('/interactions', async (c) => {
+	const body = await c.req.text();
+	const isFromDiscord = await verifySignature({
+		body,
+		publicKey: c.env.DISCORD_PUBLIC_KEY,
+		signature: c.req.header('X-Signature-Ed25519') ?? '',
+		timestamp: c.req.header('X-Signature-Timestamp') ?? '',
+	});
+	if (!isFromDiscord) {
+		return c.json(
+			{
+				error: 'Invalid request signature',
 			},
-		),
-		async (c) => {
-			const {
-				'x-signature-ed25519': signature,
-				'x-signature-timestamp': timestamp,
-			} = c.req.valid('header');
-			const body = await c.req.text();
+			401,
+		);
+	}
 
-			const verified = await verifyDiscordSignature({
-				body,
-				publicKey: c.env.DISCORD_PUBLIC_KEY,
-				signature,
-				timestamp,
-			});
-			if (!verified) {
-				console.warn(
-					'[cf-careers-forwarder] Rejected interaction: signature verification failed',
-					{ timestamp },
-				);
-				return c.json(
-					{
-						error: 'invalid request signature',
-					},
-					401,
-				);
-			}
+	const interaction = safeJsonParse(body, InteractionSchema);
+	if (interaction.isErr()) {
+		logger.router.warn('Unsupported interaction', {
+			error: interaction.error,
+		});
+		return c.json(
+			{
+				error: 'Unsupported interaction',
+			},
+			400,
+		);
+	}
 
-			// Discord validates the endpoint by sending a PING it expects a PONG to.
-			const interaction = DiscordInteractionSchema.parse(JSON.parse(body));
-			if (interaction.type === INTERACTION_TYPE.PING)
-				return c.json({
-					type: INTERACTION_RESPONSE_TYPE.PONG,
-				});
+	if (interaction.value.type === InteractionType.Ping) {
+		return c.json<APIInteractionResponsePong>({
+			type: InteractionResponseType.Pong,
+		});
+	}
 
-			if (interaction.type === INTERACTION_TYPE.MESSAGE_COMPONENT) {
-				const customId = interaction.data?.custom_id ?? '';
-				if (customId.startsWith(IGNORE_CUSTOM_ID_PREFIX)) {
-					const jobId = customId.slice(IGNORE_CUSTOM_ID_PREFIX.length);
-
-					const ignored = await loadIds(c.env.CAREERS_STATE, IGNORED_KEY);
-					ignored.add(jobId);
-
-					await saveIds(c.env.CAREERS_STATE, IGNORED_KEY, ignored);
-
-					console.info('[cf-careers-forwarder] Job ignored by user', { jobId });
-
-					return c.json(buildIgnoredResponse(interaction));
-				}
-			}
-
-			console.warn('[cf-careers-forwarder] Unhandled interaction', {
-				customId: interaction.data?.custom_id,
-				type: interaction.type,
-			});
-
-			return c.json(
-				{
-					error: 'unhandled interaction',
-				},
-				400,
-			);
-		},
-	);
+	return c.json(buildIgnoredResponse(interaction.value.message.embeds[0]));
+});

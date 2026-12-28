@@ -1,7 +1,8 @@
-export { MatchDiscoveryWorkflow } from './workflows/match-discovery.workflow';
-export { MatchTrackerWorkflow } from './workflows/match-tracker.workflow';
+export { ValorWorkflow } from '#/workflows/valor.workflow.ts';
 
-// Discovery runs from the `MATCH_DISCOVERY` Workflow schedule.
 export default {
-	fetch: () => new Response('Not Found', { status: 404 }),
+	fetch: () =>
+		new Response(null, {
+			status: 404,
+		}),
 } satisfies ExportedHandler<Env>;

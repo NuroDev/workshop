@@ -3,7 +3,7 @@ archived: true
 
 title: Improving the Next.js config
 description: The Next.js config file feels underutilized. Here's how it could be better
-icon: 'Wrench'
+icon: 'sliders-4'
 publishedAt: 2021-12-03
 ---
 

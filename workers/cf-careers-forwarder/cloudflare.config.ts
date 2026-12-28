@@ -1,19 +1,15 @@
+import { compatibilityDate } from '@nurodev/workspace/cloudflare';
 import { bindings, defineConfig, exports } from 'cf/config';
 
-import * as entrypoint from './src/index' with { type: 'cf-worker' };
+import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
 
 const WORKER_NAME = 'cf-careers-forwarder';
 
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-10-01',
+		compatibilityDate,
 		entrypoint,
 		env: {
-			CAREERS_FORWARDER: bindings.workflow({
-				exportName: 'CareersForwarderWorkflow',
-				name: WORKER_NAME,
-				worker: WORKER_NAME,
-			}),
 			CAREERS_STATE: bindings.kv({
 				id: ctx.isPreview
 					? '5c3e20598d0c443e80b5525abfb6a489'
@@ -27,23 +23,25 @@ export default defineConfig((ctx) => ({
 		},
 		exports: {
 			CareersForwarderWorkflow: exports.workflow({
+				concurrency: {
+					limit: 1,
+				},
 				name: WORKER_NAME,
-				schedules: ['0 9 * * *'], // Daily at 09:00 UTC
+				schedules: '0 9 * * *',
 			}),
 		},
 		name: WORKER_NAME,
 		observability: {
-			enabled: true,
 			issues: {
 				enabled: true,
 			},
 			logs: {
 				enabled: true,
 			},
+			traces: {
+				enabled: true,
+			},
 		},
-		// `workers.dev` route must stay enabled.
-		// Discord posts button clicks to the `/interactions`
-		// endpoint at `https://cf-careers-forwarder.<subdomain>.workers.dev`.
 		workersDev: true,
 	},
 }));

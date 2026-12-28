@@ -1,0 +1,62 @@
+{
+	"name": "@nurodev/durable-discord-presence",
+	"version": "0.0.0",
+	"private": false,
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/NuroDev/workshop.git",
+		"directory": "packages/@nurodev/durable-discord-presence"
+	},
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./client": "./src/client.ts",
+		"./gateway": "./src/gateway.ts",
+		"./schemas": "./src/schemas.ts",
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"exports": {
+			".": "./dist/index.mjs",
+			"./client": "./dist/client.mjs",
+			"./gateway": "./dist/gateway.mjs",
+			"./schemas": "./dist/schemas.mjs",
+			"./package.json": "./package.json"
+		},
+		"access": "public"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"dev": "vp run task:dev",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@nurodev/workers-utils": "workspace:*",
+		"better-result": "catalog:utils",
+		"discord-api-types": "catalog:utils",
+		"durability": "catalog:cloudflare",
+		"zod": "catalog:utils"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "catalog:cloudflare",
+		"@cloudflare/workers-types": "catalog:cloudflare",
+		"@msw/cloudflare": "catalog:cloudflare",
+		"@nurodev/workspace": "workspace:*",
+		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
+		"msw": "catalog:tools",
+		"tsrs": "catalog:tools",
+		"vite-plus": "catalog:tools"
+	}
+}

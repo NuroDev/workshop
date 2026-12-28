@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+
+import Card from '#/components/card.astro';
+import FormattedDate from '#/components/date.astro';
+import Icon from '#/components/icon.astro';
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const events = await getCollection('events', ({ data }) => !data.hidden);
+const newestFirst = events.toSorted(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<Card
+	class={className}
+	id='events'
+	title='Events'>
+	<ul
+		class='mt-6 flow-root'
+		role='list'>
+		{newestFirst.map(({ data: { date, icon, title, url } }) => {
+			const Item = url ? 'a' : 'div';
+
+			return (
+				<li class='group relative pb-3 last:*:data-connector:hidden'>
+					<span
+						class='absolute top-4 left-6 z-0 -ml-px h-full w-0.5 bg-gray-100 dark:bg-gray-900'
+						data-connector
+					/>
+					<Item
+						class='default-transition default-focus relative flex space-x-3 rounded-md px-2'
+						href={url}
+						rel={url && 'noopener noreferrer'}
+						target={url && '_blank'}>
+						<div
+							class:list={[
+								'default-transition z-20 flex h-8 w-8 items-center justify-center rounded-md border-2 border-gray-100 bg-white text-gray-400 ring-2 ring-white group-hover:text-gray-500 dark:border-gray-900 dark:bg-gray-950 dark:text-gray-300 dark:ring-gray-950 dark:group-hover:text-white',
+								url &&
+									'group-hover:border-gray-200 dark:group-hover:border-gray-800',
+							]}>
+							<Icon
+								class='h-4.5 w-4.5'
+								name={icon}
+							/>
+						</div>
+						<div
+							class:list={[
+								'default-transition flex min-w-0 flex-1 justify-between space-x-4 pt-1.5 text-gray-400 dark:text-gray-300',
+								url &&
+									'group-hover:text-gray-500 dark:group-hover:text-white',
+							]}>
+							<p
+								class='line-clamp-1 text-xs font-semibold'
+								title={title}>
+								{title}
+							</p>
+							<FormattedDate
+								class='text-right text-sm font-normal whitespace-nowrap'
+								date={date}
+							/>
+						</div>
+					</Item>
+				</li>
+			);
+		})}
+	</ul>
+</Card>

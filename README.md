@@ -1,6 +1,6 @@
 # Workshop
 
-pnpm + Vite+ monorepo for Cloudflare Workers and shared TypeScript packages.
+pnpm + [Vite+](https://viteplus.dev/) monorepo for Cloudflare Workers and shared TypeScript packages.
 
 ## Setup
 
@@ -10,59 +10,39 @@ Use the Node.js version in `engines` and the [pnpm](https://pnpm.io/) version in
 pnpm install
 ```
 
-## Project structure
-
-```
-workshop/
-├── packages/
-│   ├── @discord/                # Discord integrations
-│   │   └── listener/
-│   ├── @result/                 # better-result helpers
-│   │   └── fetch/
-│   ├── @vlr-gg/                 # VALORANT esports libraries
-│   │   ├── parser/
-│   │   └── vlr-client/
-│   └── @workers/                # Worker utilities
-│       └── utils/
-└── workers/
-    ├── cf-careers-forwarder/    # Cloudflare careers forwarder
-    ├── pds/                     # AT Protocol PDS
-    ├── site/                    # nuro.dev
-    ├── syno-registry/           # Synology package source for Tailscale
-    └── valor/                   # VCT match tracker
-```
-
-See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for what each workspace does.
-
 ## Commands
 
-| Command                 | Description                                            |
-| ----------------------- | ------------------------------------------------------ |
-| `pnpm build`            | Build all packages via Vite+ tasks                     |
-| `pnpm build:<worker>`   | Build one Worker (any directory name under `workers/`) |
-| `pnpm cf-typegen`       | Generate Cloudflare Worker type definitions            |
-| `pnpm check`            | Vite+ format check and lint                            |
-| `pnpm deploy:<worker>`  | Deploy one Worker with the cf CLI                      |
-| `pnpm dev`              | Build shared packages, then run every dev task         |
-| `pnpm format`           | Auto-format with Vite+                                 |
-| `pnpm lint`             | Auto-fix lint issues with Vite+                        |
-| `pnpm preview:<worker>` | Upload one Worker as a Cloudflare preview with cf      |
-| `pnpm test`             | Run all JavaScript tests with Vite+                    |
-| `pnpm typecheck`        | TypeScript type checking across all packages           |
+The root `package.json` scripts are the entry points. Each one runs a Vite+ task defined under `run.tasks` in a workspace's `vite.config.ts`.
 
-Tasks live in each workspace's `vite.config.ts` under `run.tasks`. Existing pnpm scripts delegate to these tasks. Run them directly with `pnpm exec vp run @workers/valor#task:build` or `pnpm exec vp run -r task:build`. Builds run up to ten tasks concurrently, respect dependency order, and cache their outputs. Run `pnpm build` before tests so workspace dependency bundles are available; test tasks remain decoupled from builds. Mocked library test tasks cache their results; the full suite, development, deployment, and type generation remain uncached. Astro tasks keep the Astro CLI.
+```bash
+pnpm build         # every workspace
+pnpm check         # typecheck, unused code, format check, lint
+pnpm dev           # every dev task
+pnpm test          # every test project
+pnpm test:coverage # every covered workspace, held to the coverage thresholds
+pnpm test:visual   # screenshots of the site, needs Docker
+```
 
-## Toolchain
+## Workspaces
 
-- **Package manager**: [pnpm](https://pnpm.io/)
-- **Toolchain and tasks**: [Vite+](https://viteplus.dev/) (version in the root catalog in `pnpm-workspace.yaml`)
-- **Languages**: [TypeScript](https://www.typescriptlang.org/) (strict mode)
-- **Formatter**: Vite+ Format (Oxfmt)
-- **Linter**: Vite+ Lint (Oxlint)
-- **Build (libraries)**: Vite+ Pack (tsdown)
-- **Test runner**: Vite+ Test (Vitest), with Worker tests in Miniflare via `@cloudflare/vitest-plugin`
-- **Workers**: [Cloudflare CLI](https://developers.cloudflare.com/cf/) for deployment, [Vite+ with the Cloudflare plugin](https://developers.cloudflare.com/workers/vite-plugin/) for bundling
+Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`. Each Worker documents its own setup and secrets in its README.
 
-## Environment
+## Documentation
 
-Each Worker reads local secrets from its own `.dev.vars` or `.env` file, both gitignored. Workers that ship a `.env.example` (`cf-careers-forwarder`, `pds`) list the names to fill in; the other Workers document theirs in their README. See [`TOOLCHAIN.md`](./TOOLCHAIN.md#cloudflare-cli-cf).
+- [Architecture](./docs/ARCHITECTURE.md) explains the ideas behind the repository that no single file states.
+- [Conventions](./docs/CONVENTIONS.md) explains where each check lives, and what no check enforces.
+
+## Releasing
+
+`@nurodev/durable-discord-presence`, `@nurodev/synology-registry`, `@nurodev/vlr-gg`, `@nurodev/workers-utils`, and `@nurodev/workspace` are the published packages. Each has its own version, and [changesets](https://changesets.dev) decides the next one.
+
+1. Run `pnpm changeset` with a change that affects users of a package. Commit the file that it writes to `.changeset/`.
+2. Push to `main`. CI opens or updates a release pull request with the new versions and changelogs.
+3. Merge the release pull request. CI [stages](https://docs.npmjs.com/staged-publishing) each new version on npm, then creates its tag and GitHub release.
+4. Run `pnpm stage approve` and select the staged versions, or approve them on npmjs.com. Approval needs 2FA, and no version is public before it.
+
+Approve each version before you push to `main` again. While one waits, a push with no pending changeset fails the Release workflow, because npm refuses to stage the same version twice. If only some packages were staged, approve those, then rerun the workflow for the rest.
+
+To replace a bad version, reject it and delete its tag and GitHub release. Then push the fix with a new changeset, which moves the package to the next version. Without a changeset, the next push stages the rejected version again.
+
+The release pull request needs **Allow GitHub Actions to create and approve pull requests**, under **Settings > Actions > General**. GitHub holds the CI of a pull request that a workflow opens until you approve the run.

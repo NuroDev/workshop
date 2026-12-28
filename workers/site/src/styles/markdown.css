@@ -2,11 +2,7 @@
 
 code[data-theme*=' '],
 code[data-theme*=' '] span {
-	/* Note: We don't apply the background color CSS var here as we are using our own custom color palette */
-	/* https://rehype-pretty.pages.dev/#multiple-themes-dark-and-light-mode */
-	@apply !bg-transparent;
 	color: var(--shiki-light);
-	/* background-color: var(--shiki-light-bg); */
 }
 
 figcaption + pre {
@@ -42,17 +38,13 @@ figcaption + pre {
 }
 
 .prose a {
-	/* default-transition */
-	@apply transition duration-300 ease-in-out;
-	/* default-focus */
-	@apply focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-900;
+	@apply default-focus default-transition;
 }
 
 @media (prefers-color-scheme: dark) {
 	code[data-theme*=' '],
 	code[data-theme*=' '] span {
 		color: var(--shiki-dark);
-		/* background-color: var(--shiki-dark-bg); */
 	}
 
 	.prose pre,
@@ -94,8 +86,6 @@ figcaption + pre {
 		}
 	}
 }
-
-/** ------------------------------------------------------------------------------ */
 
 figcaption[data-language='js'],
 figcaption[data-language='javascript'] {

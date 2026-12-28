@@ -1,7 +1,7 @@
 ---
 title: Embed a Vite SPA in a binary with Deno
 description: Learn how to compile a single executable binary with a Vite SPA embedded in it using Deno.
-icon: 'Package'
+icon: 'box'
 publishedAt: 2025-03-18
 draft: false
 ---
