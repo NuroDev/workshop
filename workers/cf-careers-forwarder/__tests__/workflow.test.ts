@@ -267,6 +267,28 @@ describe('a role that Discord fails to accept', () => {
 		expect(output).toEqual(['2']);
 		expect(recovered.acceptedRoleIds).toEqual(['2']);
 	});
+
+	it('is not retried when Discord refuses it for good', async ({ expect }) => {
+		mockGreenhouse([
+			{
+				id: 1,
+			},
+			{
+				id: 2,
+			},
+		]);
+
+		const refusing = mockDiscord(({ roleId }) => roleId === '2', 403);
+		const error = await runToError();
+		expect(error).toContain('NonRetryableError');
+		expect(refusing.requests.map(({ body }) => body.nonce).toSorted()).toEqual([
+			'1',
+			'2',
+		]);
+
+		const seenIds = await readSeenIds();
+		expect(seenIds).toBe('["1"]');
+	});
 });
 
 describe('a run that cannot tell which roles are new', () => {

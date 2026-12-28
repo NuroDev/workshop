@@ -130,7 +130,7 @@ One class does two jobs. A scheduled run finds the matches of the tier and start
 
 A match that is over when its run begins skips `onMatchStart`. Override `shouldTrack` to leave out matches that the tier includes.
 
-- **Failures:** each hook is a Workflow step. When it throws or returns an `Err`, it runs again, up to five times. Then the failure goes to `logger` and the run goes on with the next event.
+- **Failures:** each hook is a Workflow step. When it throws or returns an `Err`, it runs again, up to five times. Then the failure goes to `logger` and the run goes on with the next event. It does not run again when the `Err` is an `HttpError` of `@nurodev/workers-utils/fetch` with a `4xx` status other than `408` or `429`, because the same request fails again.
 - **Repeats:** a hook can run again after it worked, if the Worker stops before the step is saved. Make its effect safe to repeat.
 - **State:** class fields do not last between hooks. Return what the next hook needs, and it arrives as `state`. A hook that returns nothing keeps the state as it was. The state must be serializable.
 

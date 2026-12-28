@@ -1,8 +1,9 @@
-import { HttpError } from '@nurodev/workers-utils/fetch';
+import { HttpError, isPermanentHttpError } from '@nurodev/workers-utils/fetch';
 import { Result } from 'better-result';
 import type { AnyTaggedError } from 'better-result';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep, WorkflowStepConfig } from 'cloudflare:workers';
+import { NonRetryableError } from 'cloudflare:workflows';
 
 import { VlrClient } from '#/client.ts';
 import type { EventTier } from '#/client.ts';
@@ -148,8 +149,10 @@ export type ValorantWorkflowResult =
  *
  * Each hook runs in a Workflow step of its own. A hook that throws or returns an `Err`
  * runs again, up to five times. After that the failure is logged and the tracking goes
- * on. A hook can also run again after it worked, when the Worker stops before the step is
- * saved, so make its effect safe to repeat.
+ * on. A hook does not run again when its `Err` is an `HttpError` of
+ * `@nurodev/workers-utils/fetch` with a `4xx` status other than `408` or `429`, because
+ * the same request fails again. A hook can also run again after it worked, when the
+ * Worker stops before the step is saved, so make its effect safe to repeat.
  *
  * A run is spread over many invocations, so class fields do not last between hooks.
  * Return what the next hook needs, such as the id of a message, as the state.
@@ -288,7 +291,11 @@ export abstract class ValorantWorkflowEntrypoint<
 					step.do(name, RETRIES, async () => {
 						const returned =
 							(await this.#callHook(occurrence, context)) ?? Result.ok();
-						if (returned.isErr()) throw returned.error;
+						if (returned.isErr()) {
+							throw isPermanentHttpError(returned.error)
+								? new NonRetryableError(returned.error.message)
+								: returned.error;
+						}
 
 						return {
 							state: returned.value ?? context.state,

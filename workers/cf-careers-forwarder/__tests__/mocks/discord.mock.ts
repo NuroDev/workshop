@@ -16,10 +16,11 @@ interface DiscordMock {
 }
 
 /**
- * Accepts every message, except that it answers 500 while `isDown` says so.
+ * Accepts every message, except that it answers `status` while `shouldFail` says so.
  */
 export function mockDiscord(
-	isDown: (attempt: { count: number; roleId: string }) => boolean = () => false,
+	shouldFail: (attempt: { count: number; roleId: string }) => boolean = () => false,
+	status = 500,
 ): DiscordMock {
 	const mock: DiscordMock = {
 		acceptedRoleIds: [],
@@ -42,13 +43,13 @@ export function mockDiscord(
 					(sent) => sent.body.nonce === roleId,
 				).length;
 				if (
-					isDown({
+					shouldFail({
 						count,
 						roleId,
 					})
 				) {
 					return new HttpResponse(null, {
-						status: 500,
+						status,
 					});
 				}
 

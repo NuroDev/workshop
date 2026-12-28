@@ -30,6 +30,8 @@ result.value.name; // string
 
 `acceptStatus` decides which statuses succeed, `as` picks how the body is read, `schema` validates it with any [Standard Schema](https://standardschema.dev), and `timeout` aborts the request. The error union lists only the errors the options can produce.
 
+Before you retry a failure, pass it to `isPermanentHttpError`. It returns `true` for an `HttpError` with a `4xx` status other than `408` or `429`, which the same request can never get past.
+
 ## `createIdFactory`
 
 `createIdFactory` builds a prefixed ID generator and verifier for each kind, on [nanoid](https://github.com/ai/nanoid)'s `customAlphabet`.

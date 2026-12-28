@@ -1,3 +1,4 @@
+import { isPermanentHttpError } from '@nurodev/workers-utils/fetch';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
@@ -32,7 +33,11 @@ export class CareersForwarderWorkflow extends WorkflowEntrypoint<Env> {
 						channelId: this.env.DISCORD_CAREERS_CHANNEL_ID,
 						role,
 					});
-					if (posted.isErr()) throw posted.error;
+					if (posted.isErr()) {
+						throw isPermanentHttpError(posted.error)
+							? new NonRetryableError(posted.error.message)
+							: posted.error;
+					}
 
 					return role.id;
 				}),

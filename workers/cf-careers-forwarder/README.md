@@ -52,7 +52,7 @@ pnpm exec cf kv keys put seen-job-ids --namespace-id ec2b805821954b09b72fdab5fd7
 3. It posts each new role in a step of its own, so a failed post retries alone. The job id is the message's nonce, so Discord does not post a role twice when a retry follows a lost response.
 4. It adds the roles that it posted to the seen list.
 
-A role that Discord still refuses after the retries stays off the seen list, and the run ends as `errored` with the role's id in the error. The next run tries that role again. A seen list that is not a JSON array of strings also fails the run, because reading it as empty would announce every role again.
+A post that Discord refuses with a `4xx` status other than `408` or `429` is not retried, because the same post fails again. A role that Discord still refuses after the retries stays off the seen list, and the run ends as `errored` with the role's id in the error. The next run tries that role again. A seen list that is not a JSON array of strings also fails the run, because reading it as empty would announce every role again.
 
 Discord sends button clicks to `POST /interactions`, which checks their Ed25519 signature. **Ignore** greys the message out and removes its buttons. It stores nothing, because a posted role is already in the seen list.
 

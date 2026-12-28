@@ -21,6 +21,7 @@ beforeEach(() => {
 	recorder.calls.length = 0;
 	recorder.failures.clear();
 	recorder.logs.length = 0;
+	recorder.refusals.clear();
 	recorder.workflow = null;
 });
 
@@ -427,6 +428,33 @@ describe('a hook that fails', () => {
 			{
 				hook: 'onMatchStart',
 				message: 'A hook failed after its retries',
+			},
+		]);
+	});
+
+	it('is logged without a retry when its request was refused for good', async ({
+		expect,
+	}) => {
+		recorder.refusals.add('start');
+
+		const output = await trackMatch([
+			buildMatchPage({
+				note: 'live',
+				time: hoursAgo(1),
+			}),
+			buildMatchPage({
+				note: 'final',
+				time: hoursAgo(1),
+			}),
+		]);
+
+		expect(output).toMatchObject({
+			outcome: 'completed',
+		});
+		expect(listCalls()).toEqual(['start', 'complete completed', 'end completed']);
+		expect(recorder.logs).toMatchObject([
+			{
+				hook: 'onMatchStart',
 			},
 		]);
 	});

@@ -1,3 +1,4 @@
+import { HttpError } from '@nurodev/workers-utils/fetch';
 import { Result, TaggedError } from 'better-result';
 
 import type { MatchListItem } from '#/types.ts';
@@ -16,6 +17,7 @@ export const recorder = {
 	calls: new Array<{ state: unknown; text: string }>(),
 	failures: new Map<string, number>(),
 	logs: new Array<unknown>(),
+	refusals: new Set<string>(),
 	workflow: null as Workflow | null,
 };
 
@@ -101,11 +103,22 @@ export class QuietTracker extends ValorantWorkflowEntrypoint {
 function record(
 	text: string,
 	{ state }: MatchContext<number>,
-): Result<number, HookError> {
+): Result<number, HookError | HttpError> {
 	recorder.calls.push({
 		state,
 		text,
 	});
+
+	if (recorder.refusals.has(text)) {
+		return Result.err(
+			new HttpError({
+				response: new Response(null, {
+					status: 403,
+				}),
+				url: 'https://example.com',
+			}),
+		);
+	}
 
 	const failures = recorder.failures.get(text) ?? 0;
 	if (failures > 0) {

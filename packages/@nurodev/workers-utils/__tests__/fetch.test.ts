@@ -10,6 +10,7 @@ import {
 	ParseError,
 	TimeoutError,
 	ValidationError,
+	isPermanentHttpError,
 	safeFetch,
 } from '#/fetch.ts';
 import type {
@@ -387,6 +388,53 @@ describe('fetch errors', () => {
 			'timeout',
 			'validation',
 		]);
+	});
+});
+
+describe('isPermanentHttpError', () => {
+	it.for([
+		{
+			isPermanent: true,
+			status: 400,
+		},
+		{
+			isPermanent: true,
+			status: 404,
+		},
+		{
+			isPermanent: false,
+			status: 408,
+		},
+		{
+			isPermanent: false,
+			status: 429,
+		},
+		{
+			isPermanent: false,
+			status: 500,
+		},
+		{
+			isPermanent: false,
+			status: 503,
+		},
+	])('is $isPermanent for a $status', ({ isPermanent, status }, { expect }) => {
+		const error = new HttpError({
+			response: new Response(null, {
+				status,
+			}),
+			url: API_BASE_URL,
+		});
+
+		expect(isPermanentHttpError(error)).toBe(isPermanent);
+	});
+
+	it('is false for an error that is not an `HttpError`', ({ expect }) => {
+		const error = new TimeoutError({
+			timeoutMs: 1,
+			url: API_BASE_URL,
+		});
+
+		expect(isPermanentHttpError(error)).toBe(false);
 	});
 });
 

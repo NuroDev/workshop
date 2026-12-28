@@ -81,6 +81,22 @@ export class HttpError extends TaggedError('HttpError')<{
 	}
 }
 
+const RETRYABLE_CLIENT_STATUSES: ReadonlySet<number> = new Set([408, 429]);
+
+/**
+ * Tells whether the same request can never succeed. A `4xx` status refuses the request as
+ * it was sent, so a retry gets the same answer. `408` and `429` are the exceptions,
+ * because both ask the caller to try again later.
+ */
+export function isPermanentHttpError(error: unknown): boolean {
+	return (
+		HttpError.is(error) &&
+		error.status >= 400 &&
+		error.status < 500 &&
+		!RETRYABLE_CLIENT_STATUSES.has(error.status)
+	);
+}
+
 /**
  * The body reader, such as `response.json()`, or the `schema` threw. The most common
  * cause is a malformed JSON payload.
