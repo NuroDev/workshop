@@ -44,6 +44,31 @@ ruleTester.run('result/no-unwrap', noUnwrap, {
 			filename: 'read.ts',
 			name: 'a file that imports only the type',
 		},
+		{
+			code: dedent /* javascript */ `
+				import { safeFetch } from '@nurodev/workers-utils/fetch';
+				const file = await safeFetch(url);
+				save(file.unwrap());
+			`,
+			errors: [
+				{
+					messageId: 'noUnwrap',
+				},
+			],
+			name: 'a `Result` from `safeFetch`',
+		},
+		{
+			code: dedent /* javascript */ `
+				import { safeJsonParse } from '@nurodev/workers-utils/json';
+				const user = safeJsonParse(text).unwrap();
+			`,
+			errors: [
+				{
+					messageId: 'noUnwrap',
+				},
+			],
+			name: 'a `Result` from `safeJsonParse`',
+		},
 	],
 	valid: [
 		{
@@ -68,7 +93,14 @@ ruleTester.run('result/no-unwrap', noUnwrap, {
 				import { parse } from 'some-parser';
 				const node = parse(source).unwrap();
 			`,
-			name: 'an `unwrap` method in a file without `better-result`',
+			name: 'an `unwrap` method in a file with no source of a `Result`',
+		},
+		{
+			code: dedent /* javascript */ `
+				import { createLogger } from '@nurodev/workers-utils/logger';
+				const node = parse(source).unwrap();
+			`,
+			name: 'an `unwrap` method in a file that imports another export of `@nurodev/workers-utils`',
 		},
 		{
 			code: dedent /* javascript */ `
