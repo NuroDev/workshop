@@ -109,6 +109,9 @@ overrides:
     'postcss-selector-parser@<6.1.6': ^6.1.6
     vite@*: 'catalog:tools'
     vitest@*: 'catalog:tools'
+    # TODO(@nurodev): Remove when the @atproto packages that @getcirrus/pds uses accept zod 4.
+    # zod <4.6.6 is affected by GHSA-mrhx-c7xc-m3w5.
+    'zod@<4.6.6': 'catalog:utils'
 
 permissions:
     '@cloudflare/oxlint-config':
