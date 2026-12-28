@@ -1,5 +1,11 @@
 # @nurodev/workers-utils
 
+## 0.1.1
+
+### Patch Changes
+
+- [`38628c9`](https://github.com/NuroDev/workshop/commit/38628c97ddebc38ce44561c412020a759b574ed4) - Return a `ParseError` from `safeFetch` when the `schema` throws or rejects. Before, `safeFetch` rejected, although it promises to always return a `Result`.
+
 ## 0.1.0
 
 ### Minor Changes
