@@ -228,6 +228,28 @@ describe('task.pack', () => {
 	});
 });
 
+describe('task.script', () => {
+	it('runs the file with node, uncached', ({ expect }) => {
+		expect(
+			task.script({
+				file: 'scripts/seed.ts',
+			}),
+		).toEqual({
+			cache: false,
+			command: 'node scripts/seed.ts',
+		});
+	});
+
+	it('passes dependencies through', ({ expect }) => {
+		expect(
+			task.script({
+				dependsOn: ['task:build'],
+				file: 'scripts/seed.ts',
+			}).dependsOn,
+		).toEqual(['task:build']);
+	});
+});
+
 describe('task.setWatchPaths', () => {
 	it('watches the Worker, its workspace dependencies and the root files, uncached', async ({
 		expect,

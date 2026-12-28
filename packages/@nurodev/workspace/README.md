@@ -86,7 +86,7 @@ export default defineConfig({
 
 `vp.pack` builds a clean ESM bundle with declarations, and writes its `exports` to the `package.json`, pointing at `src` in development. Pass `entry`, `deps`, and other options as an argument. `exports` options, such as `bin`, merge into the shared ones.
 
-`vp.task` has `astro`, `build`, `deploy`, `dev`, `pack`, `preview`, `setWatchPaths`, `test`, `testVisual`, `typecheck`, and `typegen`. Use `pack` for a library, `astro` for an Astro app, and `build` for any other Worker or app. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
+`vp.task` has `astro`, `build`, `deploy`, `dev`, `pack`, `preview`, `script`, `setWatchPaths`, `test`, `testVisual`, `typecheck`, and `typegen`. Use `pack` for a library, `astro` for an Astro app, and `build` for any other Worker or app. `script` runs a file of the workspace with `node`, such as `vp.task.script({ file: 'scripts/seed.ts' })`. Every helper accepts `dependsOn`, appended to its own dependencies. The build helpers already depend on `task:build` of the workspace's own workspace dependencies.
 
 `vp.task.test` runs the test files in one worker, because every worker loads the module graph again. Pass `maxWorkers` where the tests take longer to run than their modules take to load. The root `workspace:test` runs every `task:test` at once.
 
