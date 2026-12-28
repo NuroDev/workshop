@@ -18,6 +18,17 @@ When a mistake repeats, add a check as [`CONVENTIONS.md`](./docs/CONVENTIONS.md#
 - Before finishing, run `pnpm check` and `pnpm test`. `pnpm test` builds the Workers, then runs every test.
 - To find why a cached task missed, run `vp run --dry-run --json <task>`, such as `workspace:test`.
 
+## Writing
+
+Write docs, READMEs, changesets, code comments, and PR descriptions in plain language, following the principles of ISO 24495-1:2023:
+
+- **Relevant**: include only what the reader needs to act or decide.
+- **Findable**: lead with the main point. Use headings that say what the section covers.
+- **Understandable**: use short sentences, active voice, and common words. Use one term per concept.
+- **Usable**: give exact commands, paths, and next steps. In procedures, write one instruction per sentence, and put any condition before the instruction.
+
+Keep the author's voice in blog posts (`workers/site/src/content/posts`).
+
 ## Handing off for review
 
 Leave finished work uncommitted and ask for a human review. Commit only after the human approves. List each change separately, in this form:
