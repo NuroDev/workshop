@@ -23,6 +23,7 @@ export const ButtonStyle = {
 export const ComponentType = {
 	ActionRow: 1 as DiscordComponentType.ActionRow,
 	Button: 2 as DiscordComponentType.Button,
+	Collapsible: 24 as DiscordComponentType.Collapsible,
 	Container: 17 as DiscordComponentType.Container,
 	Section: 9 as DiscordComponentType.Section,
 	Separator: 14 as DiscordComponentType.Separator,

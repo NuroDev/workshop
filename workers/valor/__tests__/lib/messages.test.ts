@@ -1,6 +1,7 @@
-import type { APIContainerComponent } from 'discord-api-types/v10';
+import type { APICollapsibleItem, APIContainerComponent } from 'discord-api-types/v10';
 import { afterEach, beforeEach, describe, it, vi } from 'vite-plus/test';
 
+import { ComponentType } from '#/lib/discord-enums.ts';
 import {
 	buildFinalScoreboardMessage,
 	buildMapMessage,
@@ -25,6 +26,12 @@ function listTexts(message: APIContainerComponent): Array<string> {
 	return message.components
 		.slice(1)
 		.flatMap((component) => ('content' in component ? component.content : []));
+}
+
+function findStatsItems(message: APIContainerComponent): Array<APICollapsibleItem> {
+	return message.components.flatMap((component) =>
+		component.type === ComponentType.Collapsible ? component.items : [],
+	);
 }
 
 describe('every message', () => {
@@ -356,6 +363,149 @@ describe('the message for a map', () => {
 		const texts = listTexts(buildMapMessage(buildMatch(), map));
 		expect(texts).toHaveLength(2);
 	});
+
+	it('has the stats of the players in a closed collapsible', ({ expect }) => {
+		const match = buildMatch();
+		const map = buildMap(1, [13, 5], {
+			players: [
+				buildPlayer({
+					acs: 98,
+					adr: 71,
+					agent: 'Omen',
+					assists: 11,
+					deaths: 14,
+					kills: 7,
+					name: 'Karon',
+				}),
+				buildPlayer({
+					acs: 187,
+					adr: 120,
+					agent: 'Killjoy',
+					assists: 3,
+					deaths: 12,
+					kills: 15,
+					name: 'Meteor',
+					team: 'team2',
+				}),
+				buildPlayer({
+					acs: 310,
+					adr: 201,
+					agent: 'Jett',
+					assists: 4,
+					deaths: 9,
+					kills: 25,
+					name: 't3xture',
+				}),
+				buildPlayer({
+					deaths: 13,
+					name: 'BuZz',
+					team: 'team2',
+				}),
+			],
+		});
+
+		const message = buildMapMessage(
+			{
+				...match,
+				team1: {
+					...match.team1,
+					tag: 'GEN',
+				},
+			},
+			map,
+		);
+		expect(message.components.slice(-5)).toEqual([
+			{
+				divider: true,
+				spacing: 1,
+				type: 14,
+			},
+			{
+				items: [
+					{
+						components: [
+							{
+								content: [
+									'```',
+									'GEN      Agent    K/D/A    ACS  ADR',
+									't3xture  Jett     25/9/4   310  201',
+									'Karon    Omen     7/14/11   98   71',
+									'',
+									'T1       Agent    K/D/A    ACS  ADR',
+									'Meteor   Killjoy  15/12/3  187  120',
+									'BuZz     -        -/13/-     -    -',
+									'```',
+								].join('\n'),
+								type: 10,
+							},
+						],
+						label: 'Player stats',
+					},
+				],
+				type: 24,
+			},
+			{
+				divider: true,
+				spacing: 1,
+				type: 14,
+			},
+			expect.objectContaining({
+				type: 1,
+			}),
+			expect.objectContaining({
+				type: 10,
+			}),
+		]);
+	});
+
+	it('has no collapsible when no stats are known', ({ expect }) => {
+		const map = buildMap(1, [13, 5], {
+			players: [
+				buildPlayer({
+					agent: 'Jett',
+				}),
+			],
+		});
+
+		const { components } = buildMapMessage(buildMatch(), map);
+		expect(components.map(({ type }) => type)).toEqual([10, 14, 10, 14, 1, 10]);
+	});
+
+	it('leaves out a team without players, and backticks from the site', ({ expect }) => {
+		const match = buildMatch();
+		const map = buildMap(1, [13, 5], {
+			players: [
+				buildPlayer({
+					acs: 200,
+					agent: '`Jett`',
+					name: '```one',
+				}),
+			],
+		});
+
+		const message = buildMapMessage(
+			{
+				...match,
+				team1: {
+					...match.team1,
+					tag: 'G`EN',
+				},
+			},
+			map,
+		);
+		expect(findStatsItems(message)).toEqual([
+			{
+				components: [
+					{
+						content:
+							'```\nGEN  Agent  K/D/A  ACS  ADR\none  Jett   -/-/-  200    -\n```',
+						type: 10,
+					},
+				],
+				label: 'Player stats',
+			},
+		]);
+	});
 });
 
 describe('the result', () => {
@@ -384,4 +534,135 @@ describe('the result', () => {
 			]);
 		},
 	);
+
+	it('has the player stats of each map that was played', ({ expect }) => {
+		const players = [
+			buildPlayer({
+				acs: 200,
+				name: 'one',
+			}),
+		];
+
+		const message = buildResultMessage(
+			buildMatch({
+				maps: [
+					buildMap(1, [13, 5], {
+						name: 'Haven',
+						players,
+					}),
+					buildMap(2, [13, 5], {
+						players,
+					}),
+					buildMap(3, [13, 5], {
+						name: 'Bind',
+						players: [buildPlayer({})],
+					}),
+					buildMap(4, [null, null], {
+						name: 'Split',
+						players,
+					}),
+				],
+				status: 'completed',
+			}),
+		);
+		const components = [
+			{
+				content:
+					'```\nGen.G  Agent  K/D/A  ACS  ADR\none    -      -/-/-  200    -\n```',
+				type: 10,
+			},
+		];
+		expect(findStatsItems(message)).toEqual([
+			{
+				components,
+				label: 'Haven',
+			},
+			{
+				components,
+				label: 'Map 2',
+			},
+		]);
+	});
+
+	it('has no collapsible when no stats are known', ({ expect }) => {
+		const { components } = buildResultMessage(
+			buildMatch({
+				maps: [
+					buildMap(1, [13, 5], {
+						players: [buildPlayer({})],
+					}),
+				],
+				status: 'completed',
+			}),
+		);
+		expect(components.map(({ type }) => type)).toEqual([
+			10, 14, 10, 14, 10, 14, 1, 10,
+		]);
+	});
+
+	it('fits the limits of Discord for a full best of 5', ({ expect }) => {
+		const match = buildMatch();
+		const players = Array.from(
+			{
+				length: 10,
+			},
+			(_, index) =>
+				buildPlayer({
+					acs: 300,
+					adr: 200,
+					agent: 'Brimstone',
+					assists: 20,
+					deaths: 25,
+					kills: 30,
+					name: `johnqtcoach${index}`,
+					team: index < 5 ? 'team1' : 'team2',
+				}),
+		);
+
+		const message = buildResultMessage(
+			buildMatch({
+				event: {
+					id: 1,
+					logo: 'https://owcdn.net/logo.png',
+					name: 'VCT 2027: China Evolution Series Act 3',
+					series: null,
+				},
+				maps: [1, 2, 3, 4, 5].map((number) =>
+					buildMap(number, [15, 13], {
+						name: 'Icebox',
+						players,
+					}),
+				),
+				status: 'completed',
+				streams: [
+					{
+						name: 'Twitch',
+						url: 'https://www.twitch.tv/valorant',
+					},
+				],
+				team1: {
+					...match.team1,
+					name: 'Guangzhou Huadu Bilibili Gaming',
+					tag: 'BLG',
+				},
+				team2: {
+					...match.team2,
+					name: 'Wolves Esports Chongqing',
+					tag: 'WOL',
+				},
+			}),
+		);
+
+		// Every component has a type, and every text display has its text in `content`.
+		const contents: Array<string> = [];
+		let componentCount = 0;
+		JSON.stringify(message, (key, value: unknown) => {
+			if (key === 'type') componentCount += 1;
+			if (key === 'content' && typeof value === 'string') contents.push(value);
+			return value;
+		});
+		expect(findStatsItems(message)).toHaveLength(5);
+		expect(contents.join('').length).toBeLessThanOrEqual(4_000);
+		expect(componentCount).toBeLessThanOrEqual(40);
+	});
 });

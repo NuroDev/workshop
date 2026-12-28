@@ -1,7 +1,14 @@
-import type { MapVeto, Match, MatchMap, MatchTeam } from '@nurodev/vlr-gg/parser';
+import type {
+	MapVeto,
+	Match,
+	MatchMap,
+	MatchTeam,
+	PlayerStats,
+} from '@nurodev/vlr-gg/parser';
 import type { TrackingOutcome } from '@nurodev/vlr-gg/workflows';
 import type {
 	APIButtonComponentWithURL,
+	APICollapsibleItem,
 	APIComponentInContainer,
 	APIContainerComponent,
 	APISeparatorComponent,
@@ -92,7 +99,7 @@ export function buildFinalScoreboardMessage(
  * Builds the message for a map that ended.
  */
 export function buildMapMessage(match: Match, map: MatchMap): APIContainerComponent {
-	const [best] = map.players.toSorted((a, b) => (b.acs ?? 0) - (a.acs ?? 0));
+	const [best] = sortByAcs(map.players);
 
 	return buildMessage(match, {
 		groups: [
@@ -101,6 +108,7 @@ export function buildMapMessage(match: Match, map: MatchMap): APIContainerCompon
 				? `**Top Performer**\n${toPlainText(best.name)} | ${best.kills ?? 0}/${best.deaths ?? 0}/${best.assists ?? 0} K/D/A (${best.acs} ACS)`
 				: '',
 		],
+		stats: buildStatsItems(match, map, 'Player stats'),
 		status: `Map ${map.number} Complete`,
 	});
 }
@@ -109,20 +117,26 @@ export function buildMapMessage(match: Match, map: MatchMap): APIContainerCompon
  * Builds the message for the result of a match.
  */
 export function buildResultMessage(match: Match): APIContainerComponent {
+	const maps = listPlayedMaps(match);
 	const status = match.status === 'forfeited' ? 'Match Forfeited' : 'Match Complete';
 
 	return buildMessage(match, {
 		groups: [
 			`## ${formatMatchScore(match)}\n**${status}**`,
-			listPlayedMaps(match).map(formatMapScore).join('\n'),
+			maps.map(formatMapScore).join('\n'),
 		],
+		stats: maps.flatMap((map) => buildStatsItems(match, map, getMapName(map))),
 		status,
 	});
 }
 
 function buildMessage(
 	match: Match,
-	{ groups, status }: { groups: Array<string>; status: string },
+	{
+		groups,
+		stats = [],
+		status,
+	}: { groups: Array<string>; stats?: Array<APICollapsibleItem>; status: string },
 ): APIContainerComponent {
 	const buttons = [buildLink('View Match', match.url)];
 	const stream = match.streams.find(({ url }) => isTwitchUrl(url));
@@ -135,6 +149,15 @@ function buildMessage(
 			...groups.flatMap((group) =>
 				group === '' ? [] : [DIVIDER, buildText(group)],
 			),
+			...(stats.length === 0
+				? []
+				: [
+						DIVIDER,
+						{
+							items: stats,
+							type: ComponentType.Collapsible,
+						},
+					]),
 			DIVIDER,
 			{
 				components: buttons,
@@ -180,12 +203,31 @@ function buildLink(label: string, url: string): APIButtonComponentWithURL {
 	};
 }
 
+function buildStatsItems(
+	match: Match,
+	{ players }: MatchMap,
+	label: string,
+): Array<APICollapsibleItem> {
+	if (players.every(({ acs }) => acs === null)) return [];
+
+	return [
+		{
+			components: [buildText(formatStats(match, players))],
+			label,
+		},
+	];
+}
+
 function isTwitchUrl(url: string): boolean {
 	return /^https:\/\/(?:\w+\.)?twitch\.tv\//u.test(url);
 }
 
 function listPlayedMaps(match: Match): Array<MatchMap> {
 	return match.maps.filter((map) => countRounds(map) > 0);
+}
+
+function sortByAcs(players: Array<PlayerStats>): Array<PlayerStats> {
+	return players.toSorted((a, b) => (b.acs ?? 0) - (a.acs ?? 0));
 }
 
 function countRounds(map: MatchMap): number {
@@ -202,9 +244,12 @@ function formatVeto(veto: MapVeto): string {
 		: `${toPlainText(veto.team)} ${veto.action} ${toPlainText(veto.map)}`;
 }
 
+function getMapName(map: MatchMap): string {
+	return map.name ?? `Map ${map.number}`;
+}
+
 function formatMapScore(map: MatchMap): string {
-	const name = toPlainText(map.name ?? `Map ${map.number}`);
-	return `${name}: ${map.team1Score.total ?? 0}-${map.team2Score.total ?? 0}`;
+	return `${toPlainText(getMapName(map))}: ${map.team1Score.total ?? 0}-${map.team2Score.total ?? 0}`;
 }
 
 function formatMatchScore({ team1, team2 }: Match): string {
@@ -213,6 +258,58 @@ function formatMatchScore({ team1, team2 }: Match): string {
 
 function formatTeam(team: MatchTeam): string {
 	return toPlainText(team.tag ?? team.name);
+}
+
+function formatStats({ team1, team2 }: Match, players: Array<PlayerStats>): string {
+	const teams = [
+		listStatsRows(
+			team1,
+			players.filter(({ team }) => team === 'team1'),
+		),
+		listStatsRows(
+			team2,
+			players.filter(({ team }) => team === 'team2'),
+		),
+	].filter((rows) => rows.length > 0);
+	const allRows = teams.flat();
+	const tables = teams.map((rows) =>
+		rows.map((row) => formatStatsRow(row, allRows)).join('\n'),
+	);
+
+	return `\`\`\`\n${tables.join('\n\n')}\n\`\`\``;
+}
+
+function listStatsRows(
+	team: MatchTeam,
+	players: Array<PlayerStats>,
+): Array<Array<string>> {
+	if (players.length === 0) return [];
+
+	return [
+		[toCodeText(team.tag ?? team.name), 'Agent', 'K/D/A', 'ACS', 'ADR'],
+		...sortByAcs(players).map((player) => [
+			toCodeText(player.name),
+			toCodeText(player.agent ?? '-'),
+			`${player.kills ?? '-'}/${player.deaths ?? '-'}/${player.assists ?? '-'}`,
+			`${player.acs ?? '-'}`,
+			`${player.adr ?? '-'}`,
+		]),
+	];
+}
+
+function formatStatsRow(row: Array<string>, allRows: Array<Array<string>>): string {
+	return row
+		.map((cell, column) => {
+			const width = Math.max(...allRows.map((other) => other[column]?.length ?? 0));
+			const isNumber = column > 2;
+			return isNumber ? cell.padStart(width) : cell.padEnd(width);
+		})
+		.join('  ');
+}
+
+function toCodeText(text: string): string {
+	// Markdown escapes show literally in a code block, so a backtick can only be removed.
+	return text.replaceAll('`', '');
 }
 
 function toPlainText(text: string): string {
