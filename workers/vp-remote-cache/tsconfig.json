@@ -1,0 +1,4 @@
+{
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"include": [".cloudflare/types", "src", "*.config.ts"]
+}

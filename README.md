@@ -31,13 +31,14 @@ Each Worker documents its own setup and secrets in its README.
 
 | Worker                                                   | What it does                                                                                         |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [`site`](./workers/site)                                 | The personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build).       |
-| [`pds`](./workers/pds)                                   | A single-user [AT Protocol](https://atproto.com) Personal Data Server.                               |
-| [`discord-presence`](./workers/discord-presence)         | Serves live Discord presence. It hosts `@nurodev/durable-discord-presence`.                          |
-| [`valor`](./workers/valor)                               | Follows the matches of the Valorant Champions Tour in a Discord forum.                               |
-| [`synology-registry`](./workers/synology-registry)       | A package source for Synology Package Center. It hosts `@nurodev/synology-registry`.                 |
 | [`build-notifier`](./workers/build-notifier)             | Posts finished [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to Discord. |
 | [`cf-careers-forwarder`](./workers/cf-careers-forwarder) | Posts new Cloudflare roles to Discord.                                                               |
+| [`discord-presence`](./workers/discord-presence)         | Serves live Discord presence. It hosts `@nurodev/durable-discord-presence`.                          |
+| [`pds`](./workers/pds)                                   | A single-user [AT Protocol](https://atproto.com) Personal Data Server.                               |
+| [`site`](./workers/site)                                 | The personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build).       |
+| [`synology-registry`](./workers/synology-registry)       | A package source for Synology Package Center. It hosts `@nurodev/synology-registry`.                 |
+| [`valor`](./workers/valor)                               | Follows the matches of the Valorant Champions Tour in a Discord forum.                               |
+| [`vp-remote-cache`](./workers/vp-remote-cache)           | A private remote cache for the Vite+ tasks of this repository. It hosts `@nurodev/vp-remote-cache`.  |
 
 ## Setup
 
