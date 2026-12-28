@@ -2,10 +2,10 @@
  * The `discord-api-types/v10` enum members this package reads at runtime.
  *
  * `discord-api-types` ships CommonJS, so importing any value from it bundles the whole
- * package into consumers. Mirroring the few members used keeps it a type-only dependency.
- * Each value is typed as the real enum member, and a test checks it against the enum.
+ * package into consumers. Mirroring the few members used keeps it a type-only
+ * dependency.
  */
-/* oxlint-disable typescript/no-unsafe-enum-assignment, typescript/no-unsafe-type-assertion -- Mirrors enum members by value; `__tests__/utils/discord-enums.test.ts` checks them. */
+/* oxlint-disable typescript/no-unsafe-enum-assignment, typescript/no-unsafe-type-assertion -- Mirrors enum members by value; `satisfies` checks each one. */
 import type {
 	ActivityType as DiscordActivityType,
 	GatewayCloseCodes as DiscordGatewayCloseCodes,
@@ -35,12 +35,15 @@ export const GatewayCloseCodes = {
 } as const;
 
 export const GatewayDispatchEvents = {
-	GuildCreate: `GUILD_CREATE` as DiscordGatewayDispatchEvents.GuildCreate,
+	GuildCreate:
+		'GUILD_CREATE' satisfies `${DiscordGatewayDispatchEvents.GuildCreate}` as DiscordGatewayDispatchEvents.GuildCreate,
 	GuildMemberUpdate:
-		`GUILD_MEMBER_UPDATE` as DiscordGatewayDispatchEvents.GuildMemberUpdate,
-	PresenceUpdate: `PRESENCE_UPDATE` as DiscordGatewayDispatchEvents.PresenceUpdate,
-	Ready: `READY` as DiscordGatewayDispatchEvents.Ready,
-	Resumed: `RESUMED` as DiscordGatewayDispatchEvents.Resumed,
+		'GUILD_MEMBER_UPDATE' satisfies `${DiscordGatewayDispatchEvents.GuildMemberUpdate}` as DiscordGatewayDispatchEvents.GuildMemberUpdate,
+	PresenceUpdate:
+		'PRESENCE_UPDATE' satisfies `${DiscordGatewayDispatchEvents.PresenceUpdate}` as DiscordGatewayDispatchEvents.PresenceUpdate,
+	Ready: 'READY' satisfies `${DiscordGatewayDispatchEvents.Ready}` as DiscordGatewayDispatchEvents.Ready,
+	Resumed:
+		'RESUMED' satisfies `${DiscordGatewayDispatchEvents.Resumed}` as DiscordGatewayDispatchEvents.Resumed,
 } as const;
 
 export const GatewayIntentBits = {
@@ -50,12 +53,18 @@ export const GatewayIntentBits = {
 } as const;
 
 export const GatewayOpcodes = {
-	Dispatch: 0 as DiscordGatewayOpcodes.Dispatch,
-	Heartbeat: 1 as DiscordGatewayOpcodes.Heartbeat,
-	HeartbeatAck: 11 as DiscordGatewayOpcodes.HeartbeatAck,
-	Hello: 10 as DiscordGatewayOpcodes.Hello,
-	Identify: 2 as DiscordGatewayOpcodes.Identify,
-	InvalidSession: 9 as DiscordGatewayOpcodes.InvalidSession,
-	Reconnect: 7 as DiscordGatewayOpcodes.Reconnect,
-	Resume: 6 as DiscordGatewayOpcodes.Resume,
+	Dispatch:
+		0 satisfies DiscordGatewayOpcodes.Dispatch as DiscordGatewayOpcodes.Dispatch,
+	Heartbeat:
+		1 satisfies DiscordGatewayOpcodes.Heartbeat as DiscordGatewayOpcodes.Heartbeat,
+	HeartbeatAck:
+		11 satisfies DiscordGatewayOpcodes.HeartbeatAck as DiscordGatewayOpcodes.HeartbeatAck,
+	Hello: 10 satisfies DiscordGatewayOpcodes.Hello as DiscordGatewayOpcodes.Hello,
+	Identify:
+		2 satisfies DiscordGatewayOpcodes.Identify as DiscordGatewayOpcodes.Identify,
+	InvalidSession:
+		9 satisfies DiscordGatewayOpcodes.InvalidSession as DiscordGatewayOpcodes.InvalidSession,
+	Reconnect:
+		7 satisfies DiscordGatewayOpcodes.Reconnect as DiscordGatewayOpcodes.Reconnect,
+	Resume: 6 satisfies DiscordGatewayOpcodes.Resume as DiscordGatewayOpcodes.Resume,
 } as const;
