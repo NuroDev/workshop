@@ -2,37 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import { defineRule } from 'vite-plus/lint/plugins';
-import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { findProperty } from '#/oxlint/utils/vite-config.ts';
-
-function isSecretBinding(value: ESTree.Node): boolean {
-	return (
-		value.type === 'CallExpression' &&
-		value.callee.type === 'MemberExpression' &&
-		value.callee.object.type === 'Identifier' &&
-		value.callee.object.name === 'bindings' &&
-		value.callee.property.type === 'Identifier' &&
-		value.callee.property.name === 'secret'
-	);
-}
-
-function listSecrets(env: ESTree.Node | undefined): Map<string, ESTree.Node> {
-	const secrets = new Map<string, ESTree.Node>();
-	if (env?.type !== 'ObjectExpression') return secrets;
-
-	for (const property of env.properties) {
-		if (
-			property.type === 'Property' &&
-			property.key.type === 'Identifier' &&
-			isSecretBinding(property.value)
-		) {
-			secrets.set(`${property.key.name}="000"`, property);
-		}
-	}
-
-	return secrets;
-}
+import { listSecrets } from '#/oxlint/utils/worker-secrets.ts';
 
 export const requireEnvExample = defineRule({
 	create: (context) => ({
@@ -54,7 +26,12 @@ export const requireEnvExample = defineRule({
 					.split('\n')
 					.filter((line) => line !== '' && !line.startsWith('#')),
 			);
-			const secrets = listSecrets(findProperty(worker.value, 'env')?.value);
+			const secrets = new Map(
+				[...listSecrets(node)].map(([name, property]) => [
+					`${name}="000"`,
+					property,
+				]),
+			);
 
 			for (const [line, property] of secrets) {
 				if (listed.has(line)) continue;
