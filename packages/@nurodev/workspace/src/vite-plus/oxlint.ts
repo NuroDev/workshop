@@ -1,6 +1,45 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 
+// An override replaces the options of a rule, so each one spreads these to keep them.
+const RESTRICTED_IMPORTS = {
+	paths: [
+		{
+			message: `Use File URLs (\`new URL()\`) instead. Only use \`fileURLToPath()\` at third-party module boundaries.`,
+			name: 'node:path',
+		},
+		{
+			message: `Use File URLs (\`new URL()\`) instead. Only use \`fileURLToPath()\` at third-party module boundaries.`,
+			name: 'path',
+		},
+		{
+			message: `Use File URLs (\`new URL()\`) instead.`,
+			name: 'node:path/posix',
+		},
+		{
+			message: `Use File URLs (\`new URL()\`) instead.`,
+			name: 'node:path/win32',
+		},
+		{
+			importNames: ['expect'],
+			message: `Destructure \`expect\` from the test context instead, like \`it('...', ({ expect }) => {})\`.`,
+			name: 'vite-plus/test',
+		},
+	],
+	patterns: [
+		{
+			message: `Use a \`#/\` import alias instead of a relative import.`,
+			regex: String.raw`^\.{1,2}(/|$)`,
+		},
+	],
+};
+
+const VALUE_IMPORT_OF_DISCORD_API_TYPES = {
+	allowTypeImports: true,
+	message: `Use \`import type\`. The package is CommonJS, so a value import bundles all of it. Mirror an enum member that the code needs at runtime in \`discord-enums.ts\`.`,
+	regex: '^discord-api-types(/|$)',
+};
+
 export const oxlint = {
 	categories: {
 		correctness: 'error',
@@ -86,6 +125,42 @@ export const oxlint = {
 							'task:dev',
 							'task:set-watch-paths',
 							'task:typecheck',
+						],
+					},
+				],
+			},
+		},
+		{
+			files: ['**/src/**'],
+			rules: {
+				'eslint/no-restricted-imports': [
+					'error',
+					{
+						...RESTRICTED_IMPORTS,
+						patterns: [
+							...RESTRICTED_IMPORTS.patterns,
+							VALUE_IMPORT_OF_DISCORD_API_TYPES,
+						],
+					},
+				],
+			},
+		},
+		{
+			excludeFiles: ['**/queues.ts'],
+			files: ['packages/@nurodev/workers-utils/src/**'],
+			rules: {
+				'eslint/no-restricted-imports': [
+					'error',
+					{
+						...RESTRICTED_IMPORTS,
+						patterns: [
+							...RESTRICTED_IMPORTS.patterns,
+							VALUE_IMPORT_OF_DISCORD_API_TYPES,
+							{
+								allowTypeImports: true,
+								message: `Only \`queues\` may import a \`cloudflare:\` module. The other exports also run outside the Workers runtime.`,
+								regex: '^cloudflare:',
+							},
 						],
 					},
 				],
@@ -206,40 +281,7 @@ export const oxlint = {
 		// It flags status codes, sizes and thresholds that read clearly in place.
 		'eslint/no-magic-numbers': 'off',
 		'eslint/no-param-reassign': 'error',
-		'eslint/no-restricted-imports': [
-			'error',
-			{
-				paths: [
-					{
-						message: `Use File URLs (\`new URL()\`) instead. Only use \`fileURLToPath()\` at third-party module boundaries.`,
-						name: 'node:path',
-					},
-					{
-						message: `Use File URLs (\`new URL()\`) instead. Only use \`fileURLToPath()\` at third-party module boundaries.`,
-						name: 'path',
-					},
-					{
-						message: `Use File URLs (\`new URL()\`) instead.`,
-						name: 'node:path/posix',
-					},
-					{
-						message: `Use File URLs (\`new URL()\`) instead.`,
-						name: 'node:path/win32',
-					},
-					{
-						importNames: ['expect'],
-						message: `Destructure \`expect\` from the test context instead, like \`it('...', ({ expect }) => {})\`.`,
-						name: 'vite-plus/test',
-					},
-				],
-				patterns: [
-					{
-						message: `Use a \`#/\` import alias instead of a relative import.`,
-						regex: String.raw`^\.{1,2}(/|$)`,
-					},
-				],
-			},
-		],
+		'eslint/no-restricted-imports': ['error', RESTRICTED_IMPORTS],
 		'eslint/no-restricted-properties': [
 			'error',
 			{
