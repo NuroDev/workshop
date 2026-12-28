@@ -300,7 +300,8 @@ function listStatsRows(
 function formatStatsRow(row: Array<string>, allRows: Array<Array<string>>): string {
 	return row
 		.map((cell, column) => {
-			const width = Math.max(...allRows.map((other) => other[column]?.length ?? 0));
+			const cells = allRows.flatMap((other) => other.slice(column, column + 1));
+			const width = Math.max(...cells.map(({ length }) => length));
 			const isNumber = column > 2;
 			return isNumber ? cell.padStart(width) : cell.padEnd(width);
 		})
