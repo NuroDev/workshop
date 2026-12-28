@@ -51,7 +51,7 @@ When you correct the same mistake a second time, encode the correction. Pick the
 
 1. A type that makes the mistake fail to compile.
 2. A built-in lint rule.
-3. A custom lint rule in the `nurodev` plugin, when no built-in rule fits.
-4. A case in the repository tests, when the convention spans files or lives in JSON, which a lint rule cannot see.
+3. A custom lint rule in the `nurodev` plugin, when no built-in rule fits. It can also read a file beside the one that it checks, as `cloudflare/require-env-example` does.
+4. A case in the repository tests, when the convention spans folders or lives in JSON, which a lint rule cannot see.
 
 Land the check together with the fixes for what it finds, so the check starts green. Then delete the sentence that the check replaces, from this page and from `AGENTS.md`.

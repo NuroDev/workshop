@@ -115,7 +115,7 @@ The base config is strict, sets `noUncheckedIndexedAccess`, and does not emit. W
 
 ### Repository tests
 
-The repository tests check what a lint rule cannot see, such as versions in each `package.json`, published exports, and the secrets each Worker lists in `.env.example`. Call them from one test file and pass the repository root.
+The repository tests check what a lint rule cannot see, such as versions in each `package.json`, published exports, and a Worker that has no `cloudflare.config.ts`. Call them from one test file and pass the repository root.
 
 ```ts
 import { defineRepositoryTests, defineWorkerTests } from '@nurodev/workspace/testing';
