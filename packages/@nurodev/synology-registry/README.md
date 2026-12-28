@@ -40,6 +40,20 @@ export default defineConfig({
 
 The registry needs no bindings and no secrets. The catalog lists the packages in the order of the array. In Package Center, add the Worker's URL under **Settings**, then **Package Sources**.
 
+## Logs
+
+The registry logs a failed package at `error` and a failed digest cache at `warning`. It logs through [LogTape](https://logtape.org) under the `synology-registry` category, and writes nothing until your Worker configures LogTape. To send the logs to Workers Logs, run `pnpm add @nurodev/workers-utils @logtape/logtape`, then call `createLogger` in `src/index.ts`.
+
+```ts
+import { createLogger } from '@nurodev/workers-utils/logger';
+
+createLogger({
+	category: 'synology-registry',
+	loggers: {},
+	lowestLevel: 'info',
+});
+```
+
 ## Link to an upstream `.spk`
 
 An `UpstreamPackage` finds the `.spk` that its publisher serves for a device. DSM downloads it from there.

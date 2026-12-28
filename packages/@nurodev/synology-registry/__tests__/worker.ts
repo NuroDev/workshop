@@ -1,4 +1,5 @@
 import { safeFetch } from '@nurodev/workers-utils/fetch';
+import { createLogger } from '@nurodev/workers-utils/logger';
 import { Result } from 'better-result';
 import { z } from 'zod';
 
@@ -106,6 +107,12 @@ const built: BuiltPackage = {
 	},
 	source: 'registry',
 };
+
+createLogger({
+	category: 'synology-registry',
+	loggers: {},
+	lowestLevel: 'info',
+});
 
 export default createRegistry({
 	packages: [upstream, built],

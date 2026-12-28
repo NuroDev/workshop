@@ -1,10 +1,6 @@
-import { createLogger } from '@nurodev/workers-utils/logger';
+import { getLogger } from '@logtape/logtape';
 
-export const logger = createLogger({
-	category: 'synology-registry',
-	loggers: {
-		digest: {},
-		router: {},
-	},
-	lowestLevel: 'info',
-});
+export const logger = {
+	digest: getLogger(['synology-registry', 'digest']),
+	router: getLogger(['synology-registry', 'router']),
+};
