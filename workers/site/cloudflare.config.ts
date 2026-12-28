@@ -1,5 +1,5 @@
 import { compatibilityDate } from '@nurodev/workspace/cloudflare';
-import { bindings, defineConfig, exports } from 'cf/config';
+import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => ({
 	worker: {
@@ -8,15 +8,6 @@ export default defineConfig((ctx) => ({
 		env: {
 			PRESENCE: bindings.worker({
 				worker: 'discord-presence',
-			}),
-		},
-		// TODO(@nurodev): Remove both after the first production deploy, which deletes their data.
-		exports: {
-			Dora: exports.durableObject({
-				state: 'deleted',
-			}),
-			Universe: exports.durableObject({
-				state: 'deleted',
 			}),
 		},
 		name: 'site',
