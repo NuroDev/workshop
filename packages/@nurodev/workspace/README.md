@@ -128,6 +128,8 @@ await defineWorkerTests({ root, workers: 'workers/*' });
 
 Skip `defineWorkerTests` in a repository without Workers. The globs are relative to the root.
 
+`defineWorkerTests` requires each Worker to have a `README.md`, a `build:<name>`, `deploy:<name>`, and `preview:<name>` script in the root `package.json`, and an entry in the `worker` matrix of `.github/workflows/ci.yml`. A script or an entry that names no Worker fails too.
+
 The `dedent` template tag strips the blank first and last lines of a snippet and the indentation its lines share, so a test can indent inline code to match the file around it.
 
 ### Forge

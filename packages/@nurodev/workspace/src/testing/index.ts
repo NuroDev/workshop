@@ -31,7 +31,9 @@ export async function defineRepositoryTests({
 
 /**
  * Registers the tests that hold the Workers of a repository to its shape: each one has a
- * `cloudflare.config.ts`, and no folder holds a Wrangler config. Call it from a test file
+ * `cloudflare.config.ts` and a `README.md`, the root `build:<name>`, `deploy:<name>`, and
+ * `preview:<name>` scripts and the `worker` matrix of `.github/workflows/ci.yml` name
+ * exactly the Workers, and no folder holds a Wrangler config. Call it from a test file
  * and await it.
  *
  * @param options.root The repository root, ending in `/`
