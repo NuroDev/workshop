@@ -2,10 +2,12 @@ import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
 import { getChainRoot } from '#/oxlint/utils/chain.ts';
+import { renameDeclaration } from '#/oxlint/utils/rename.ts';
 
 const SCHEMA_CONSUMER_CALL =
 	/^(?:(?:safe)?(?:parse|decode|encode)(?:Async)?|assert|flatten|getDefaults?|getFallbacks?|is|spa|summarize|\w+Error|\w*JSONSchema)$/iu;
 const SCHEMA_MODULE = /^(?:valibot|zod)(?:\/|$)/u;
+const SCHEMA_SUFFIX = /schema$/iu;
 
 function isSchemaConsumerCall({ callee }: ESTree.CallExpression): boolean {
 	const name = callee.type === 'MemberExpression' ? callee.property : callee;
@@ -40,6 +42,11 @@ export const requireSchemaSuffix = defineRule({
 					data: {
 						name: id.name,
 					},
+					fix: renameDeclaration(
+						context,
+						id,
+						SCHEMA_SUFFIX.test(id.name) ? null : `${id.name}Schema`,
+					),
 					messageId: 'requireSchemaSuffix',
 					node: id,
 				});
@@ -50,6 +57,7 @@ export const requireSchemaSuffix = defineRule({
 		docs: {
 			description: `Require a \`Schema\` suffix on the name of a schema, so the schema and the type derived from it have distinct names.`,
 		},
+		fixable: 'code',
 		messages: {
 			requireSchemaSuffix: `Add a \`Schema\` suffix to \`{{name}}\`. A schema is named after the type derived from it, plus \`Schema\`.`,
 		},
