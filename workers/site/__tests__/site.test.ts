@@ -90,7 +90,7 @@ describe('the site Worker', () => {
 		const response = await server.fetch('/posts/hello_world/');
 		const html = await response.text();
 		expect(html).toMatch(
-			/<time [^>]*datetime="2021-10-22T00:00:00.000Z"[^>]*>\s*22-10-2021\s*<\/time>/u,
+			/<time [^>]*datetime="2021-10-22T00:00:00.000Z"[^>]*>\s*22 Oct 2021\s*<\/time>/u,
 		);
 	});
 
@@ -101,7 +101,7 @@ describe('the site Worker', () => {
 		const html = await response.text();
 
 		const items = html.match(
-			/<li[ >]|aria-label="(?:Bluesky|GitHub|X)"|id="(?:building|music)"/gu,
+			/<li[ >]|aria-label="(?:Bluesky|GitHub|X)"|id="music"/gu,
 		);
 		expect(html.match(/<svg/gu)).toHaveLength(Number(items?.length));
 	});
