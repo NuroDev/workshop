@@ -58,7 +58,9 @@ import { requireSchemaSuffix } from '#/oxlint/rules/schema/require-schema-suffix
 import { requireSchemasFolder } from '#/oxlint/rules/schema/require-schemas-folder.ts';
 import { noAwaitInExpect } from '#/oxlint/rules/test/no-await-in-expect.ts';
 import { preferNamedTestCases } from '#/oxlint/rules/test/prefer-named-test-cases.ts';
+import { requireExpectMatcher } from '#/oxlint/rules/test/require-expect-matcher.ts';
 import { requireSharedConfig } from '#/oxlint/rules/test/require-shared-config.ts';
+import { requireThrowMessage } from '#/oxlint/rules/test/require-throw-message.ts';
 import { noInterfacePrefix } from '#/oxlint/rules/typescript/no-interface-prefix.ts';
 import { preferJsonTypeArgument } from '#/oxlint/rules/typescript/prefer-json-type-argument.ts';
 import { noWorkspaceToolConfig } from '#/oxlint/rules/vite-plus/no-workspace-tool-config.ts';
@@ -132,7 +134,9 @@ export default definePlugin({
 		'schema/require-schemas-folder': requireSchemasFolder,
 		'test/no-await-in-expect': noAwaitInExpect,
 		'test/prefer-named-test-cases': preferNamedTestCases,
+		'test/require-expect-matcher': requireExpectMatcher,
 		'test/require-shared-config': requireSharedConfig,
+		'test/require-throw-message': requireThrowMessage,
 		'typescript/no-interface-prefix': noInterfacePrefix,
 		'typescript/prefer-json-type-argument': preferJsonTypeArgument,
 		'vite-plus/no-workspace-tool-config': noWorkspaceToolConfig,

@@ -1,11 +1,7 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 import type { ESTree } from 'vite-plus/lint/plugins';
 
-function isExpect(callee: ESTree.Node): boolean {
-	const root = callee.type === 'MemberExpression' ? callee.object : callee;
-
-	return root.type === 'Identifier' && root.name === 'expect';
-}
+import { isExpectCall } from '#/oxlint/utils/expect.ts';
 
 function isFunction(node: ESTree.Node): boolean {
 	return (
@@ -19,13 +15,7 @@ function isInExpectArgument(node: ESTree.Node): boolean {
 	let child = node;
 	let current = node.parent;
 	while (current && !isFunction(current)) {
-		if (
-			current.type === 'CallExpression' &&
-			current.callee !== child &&
-			isExpect(current.callee)
-		) {
-			return true;
-		}
+		if (isExpectCall(current) && current.callee !== child) return true;
 
 		child = current;
 		current = current.parent;
