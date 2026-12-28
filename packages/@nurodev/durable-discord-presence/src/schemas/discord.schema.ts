@@ -1,5 +1,5 @@
 import { safeJsonParse } from '@nurodev/workers-utils/json';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { StatusSchema, UnixMillisecondsSchema } from '#/schemas/utils.schema.ts';
 import {
