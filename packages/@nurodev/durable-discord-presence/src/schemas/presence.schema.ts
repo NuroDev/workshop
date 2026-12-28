@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { ActivitySchema } from '#/schemas/discord.schema.ts';
 import { ReadableStatusEnum, StatusSchema } from '#/schemas/utils.schema.ts';
