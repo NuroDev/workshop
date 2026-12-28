@@ -1,6 +1,6 @@
 # @workers/valor
 
-A Worker that follows the matches of the Valorant Champions Tour in a Discord forum. Each match gets a thread, which pings `@here` once when the match starts. The first message is a live scoreboard. The score of each map and the result follow as messages, and then the thread is archived.
+A Worker that follows the matches of the Valorant Champions Tour in a Discord forum. Each match gets a thread, which pings `@here` once when the match starts. The first message is a live scoreboard. The score of each map and the result follow as messages, each with the player stats in a section that starts closed, and then the thread is archived.
 
 It has no public URL. It runs only as a [Workflow](https://developers.cloudflare.com/workflows/), every hour.
 
