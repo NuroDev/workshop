@@ -21,8 +21,10 @@ import { preferBinding } from '#/oxlint/rules/cloudflare/prefer-binding.ts';
 import { requireEnvExample } from '#/oxlint/rules/cloudflare/require-env-example.ts';
 import { requireObservability } from '#/oxlint/rules/cloudflare/require-observability.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
+import { requireReadmeSecrets } from '#/oxlint/rules/cloudflare/require-readme-secrets.ts';
 import { requireSharedCompatibilityDate } from '#/oxlint/rules/cloudflare/require-shared-compatibility-date.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
+import { requireTestSecrets } from '#/oxlint/rules/cloudflare/require-test-secrets.ts';
 import { requireWorkerName } from '#/oxlint/rules/cloudflare/require-worker-name.ts';
 import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
@@ -101,8 +103,10 @@ export default definePlugin({
 		'cloudflare/require-env-example': requireEnvExample,
 		'cloudflare/require-observability': requireObservability,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
+		'cloudflare/require-readme-secrets': requireReadmeSecrets,
 		'cloudflare/require-shared-compatibility-date': requireSharedCompatibilityDate,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
+		'cloudflare/require-test-secrets': requireTestSecrets,
 		'cloudflare/require-worker-name': requireWorkerName,
 		'cloudflare/workflows/no-long-step-timeout': noLongStepTimeout,
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,

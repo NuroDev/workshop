@@ -31,7 +31,7 @@ These depend on the author.
 - Lint rules forbid `throw`, `try` with a `catch`, and a promise `.catch()`, but no check sees a call that throws or rejects on its own. Wrap such a call so that it returns a `Result`.
 - A lint rule requires a type to derive from its schema, but only when both are in one file.
 - A test asserts what a caller can observe, such as a response or a returned `Result`, not how the code produced it.
-- The README of a Worker covers its setup, secrets, and operations. A test checks only that the file exists.
+- The README of a Worker covers its setup, secrets, and operations. A lint rule checks only that it names each secret, and a test checks only that the file exists.
 - After you connect a Worker to Workers Builds, or change the workspace dependencies of one, run `pnpm set-watch-paths` in its folder, from `main`. It sets which paths start a build, and Cloudflare keeps them outside the repository.
 - After you connect a new Worker to Workers Builds, also run `pnpm subscribe` in `workers/build-notifier`. Until you do, its builds are not posted to Discord, and nothing reports the gap.
 - A newly published package needs a trusted publisher on npm before its first release. Allow it to stage only, not to publish directly.
