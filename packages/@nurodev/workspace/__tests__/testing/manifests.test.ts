@@ -85,12 +85,15 @@ describe('listClientZodImports', () => {
 			}),
 			'pkg/src/client.ts': dedent /* typescript */ `
 				import type { Schema } from 'zod/v4';
+				import { type Locale } from 'zod/locales';
+				export type { Core } from 'zod/v4/core';
 				import { format } from '#/format.ts';
 				import { parse } from '#/utils/parse.ts';
 			`,
 			'pkg/src/format.ts': dedent /* typescript */ `
 				import { parse } from '#/utils/parse.ts';
 				export { config } from '#/config.ts';
+				export const load = async () => import('zod/v3');
 			`,
 			'pkg/src/helpers/parse.ts': dedent /* typescript */ `
 				import { z } from 'zod';
@@ -99,6 +102,6 @@ describe('listClientZodImports', () => {
 		});
 
 		const zodImports = await listClientZodImports(repository, 'pkg/package.json');
-		expect(zodImports.toSorted()).toEqual(['zod', 'zod/mini']);
+		expect(zodImports.toSorted()).toEqual(['zod', 'zod/mini', 'zod/v3']);
 	});
 });
