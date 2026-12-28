@@ -6,17 +6,20 @@ interface Props {
 
 const { class: className, date } = Astro.props;
 
-function format(dateStyle: 'long' | 'short'): string {
-	return new Intl.DateTimeFormat('en-GB', {
-		dateStyle,
-		timeZone: 'UTC',
-	}).format(date);
-}
+const long = new Intl.DateTimeFormat('en-GB', {
+	dateStyle: 'long',
+	timeZone: 'UTC',
+}).format(date);
+// `en-GB` shortens September to four letters, and every other month to three.
+const month = new Intl.DateTimeFormat('en-US', {
+	month: 'short',
+	timeZone: 'UTC',
+}).format(date);
 ---
 
 <time
-	class={className}
+	class:list={['tabular-nums', className]}
 	datetime={date.toISOString()}
-	title={format('long')}>
-	{format('short').replaceAll('/', '-')}
+	title={long}>
+	{`${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`}
 </time>
