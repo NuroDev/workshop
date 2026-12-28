@@ -72,7 +72,7 @@ catalogs:
         '@vitest/coverage-v8': 5.1.2
         '@tailwindcss/vite': ^4.3.5
         '@types/node': ^26.6.12
-        knip: ^6.58.0
+        knip: ^6.59.0
         msw: ^3.0.13
         tailwindcss: ^4.3.5
         # Must match the version Vite+ pins, so lint and typecheck run the same compiler
@@ -82,7 +82,7 @@ catalogs:
         vitest: 5.1.2
     utils:
         '@getcirrus/pds': ^0.20.2
-        '@hono/zod-validator': ^0.9.2
+        '@hono/zod-validator': ^0.9.3
         '@logtape/logtape': ^2.4.3
         '@standard-schema/spec': ^1.1.0
         better-result: ^3.0.1
