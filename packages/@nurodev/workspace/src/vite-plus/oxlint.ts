@@ -91,10 +91,12 @@ export const oxlint = {
 				// The cf config imports its Worker entrypoint as a namespace.
 				'import/no-namespace': 'off',
 				'nurodev/cloudflare/no-plain-secret-binding': 'error',
+				'nurodev/cloudflare/require-env-example': 'error',
 				'nurodev/cloudflare/require-observability': 'error',
 				'nurodev/cloudflare/require-preview-isolation': 'error',
 				'nurodev/cloudflare/require-shared-compatibility-date': 'error',
 				'nurodev/cloudflare/require-sqlite-storage': 'error',
+				'nurodev/cloudflare/require-worker-name': 'error',
 			},
 		},
 		{

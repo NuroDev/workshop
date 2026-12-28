@@ -18,10 +18,12 @@ import { requireAlarmHandler } from '#/oxlint/rules/cloudflare/durable-objects/r
 import { noDirectDatabaseUrl } from '#/oxlint/rules/cloudflare/no-direct-database-url.ts';
 import { noPlainSecretBinding } from '#/oxlint/rules/cloudflare/no-plain-secret-binding.ts';
 import { preferBinding } from '#/oxlint/rules/cloudflare/prefer-binding.ts';
+import { requireEnvExample } from '#/oxlint/rules/cloudflare/require-env-example.ts';
 import { requireObservability } from '#/oxlint/rules/cloudflare/require-observability.ts';
 import { requirePreviewIsolation } from '#/oxlint/rules/cloudflare/require-preview-isolation.ts';
 import { requireSharedCompatibilityDate } from '#/oxlint/rules/cloudflare/require-shared-compatibility-date.ts';
 import { requireSqliteStorage } from '#/oxlint/rules/cloudflare/require-sqlite-storage.ts';
+import { requireWorkerName } from '#/oxlint/rules/cloudflare/require-worker-name.ts';
 import { noLongStepTimeout } from '#/oxlint/rules/cloudflare/workflows/no-long-step-timeout.ts';
 import { noSideEffectOutsideStep } from '#/oxlint/rules/cloudflare/workflows/no-side-effect-outside-step.ts';
 import { preferDotNotationQueries } from '#/oxlint/rules/drizzle/prefer-dot-notation-queries.ts';
@@ -90,10 +92,12 @@ export default definePlugin({
 		'cloudflare/no-direct-database-url': noDirectDatabaseUrl,
 		'cloudflare/no-plain-secret-binding': noPlainSecretBinding,
 		'cloudflare/prefer-binding': preferBinding,
+		'cloudflare/require-env-example': requireEnvExample,
 		'cloudflare/require-observability': requireObservability,
 		'cloudflare/require-preview-isolation': requirePreviewIsolation,
 		'cloudflare/require-shared-compatibility-date': requireSharedCompatibilityDate,
 		'cloudflare/require-sqlite-storage': requireSqliteStorage,
+		'cloudflare/require-worker-name': requireWorkerName,
 		'cloudflare/workflows/no-long-step-timeout': noLongStepTimeout,
 		'cloudflare/workflows/no-side-effect-outside-step': noSideEffectOutsideStep,
 		'drizzle/prefer-dot-notation-queries': preferDotNotationQueries,
