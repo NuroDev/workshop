@@ -1,12 +1,19 @@
 ---
 import type { SvgComponent } from 'astro/types';
 
+// Whole steps of the 18 px grid that the icons are drawn on, so that their edges stay sharp.
+const SIZE_CLASSES = {
+	18: 'h-4.5 w-4.5',
+	36: 'h-9 w-9',
+};
+
 interface Props {
 	class?: string;
 	name: string;
+	size?: keyof typeof SIZE_CLASSES;
 }
 
-const { class: className, name } = Astro.props;
+const { class: className, name, size = 18 } = Astro.props;
 
 const icons = import.meta.glob<SvgComponent>('#/icons/*.svg', {
 	eager: true,
@@ -18,6 +25,6 @@ const Svg = icons[`/src/icons/${name}.svg`];
 {Svg && (
 	<Svg
 		aria-hidden='true'
-		class={className}
+		class:list={[SIZE_CLASSES[size], className]}
 	/>
 )}
