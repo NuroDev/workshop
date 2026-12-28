@@ -44,6 +44,7 @@
 	"dependencies": {
 		"@nurodev/workers-utils": "workspace:*",
 		"better-result": "catalog:utils",
+		"domutils": "catalog:utils",
 		"htmlparser2": "catalog:utils"
 	},
 	"devDependencies": {

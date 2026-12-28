@@ -1,5 +1,6 @@
 import type { Document, Element, ParentNode } from 'domhandler';
-import { DomUtils, parseDocument } from 'htmlparser2';
+import { findAll as findAllElements, textContent } from 'domutils';
+import { parseDocument } from 'htmlparser2';
 
 import { BASE_URL } from '#/constants.ts';
 
@@ -30,7 +31,7 @@ function createMatcher(selector: string): (element: Element) => boolean {
  * Finds every element inside a node, in the order of the page.
  */
 export function findAll(root: ParentNode | undefined, selector: string): Array<Element> {
-	return root ? DomUtils.findAll(createMatcher(selector), root.children) : [];
+	return root ? findAllElements(createMatcher(selector), root.children) : [];
 }
 
 /**
@@ -47,7 +48,7 @@ export function find(
  * Reads the text of a node, with each run of whitespace as one space.
  */
 export function readText(node: ParentNode | undefined): string | null {
-	const text = node ? DomUtils.textContent(node).replaceAll(/\s+/gu, ' ').trim() : '';
+	const text = node ? textContent(node).replaceAll(/\s+/gu, ' ').trim() : '';
 	return text === '' ? null : text;
 }
 
