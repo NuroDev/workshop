@@ -2,24 +2,72 @@
 import '#/styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 
+import Avatar from '#/components/avatar.astro';
 import { Confetti } from '#/components/confetti.tsx';
 import Head from '#/components/head.astro';
 import type { Props as HeadProps } from '#/components/head.astro';
-import { Meteors } from '#/components/meteors.tsx';
+import Icon from '#/components/icon.astro';
+import themeScript from '#/scripts/theme.js?raw';
 
 type Props = HeadProps;
 ---
 
 <!doctype html>
 <html
-	class='selection:bg-accent selection:text-surface scroll-smooth antialiased scheme-light-dark'
+	class='selection:bg-accent selection:text-surface [scrollbar-gutter:stable] scroll-smooth antialiased'
 	lang='en'>
 	<Head {...Astro.props}>
+		<script
+			is:inline
+			set:html={themeScript} />
 		<ClientRouter />
 	</Head>
-	<body class='bg-surface text-ink font-sans'>
-		<Meteors client:only='preact' />
+	<body class='bg-surface text-ink font-sans sm:py-8'>
 		<Confetti client:only='preact' />
-		<slot />
+		<div class='border-line mx-auto grid min-h-screen max-w-3xl grid-cols-1 grid-rows-[auto_1fr_auto] border-x sm:min-h-[calc(100vh-4rem)]'>
+			<header class='border-line flex justify-between border-y'>
+				<a
+					aria-label='Home'
+					class='cell control border-line border-r'
+					href='/'>
+					<Avatar class='h-9 w-9' />
+				</a>
+				<div class='flex'>
+					<button
+						aria-label='Sound effects'
+						aria-pressed='false'
+						class='cell control border-line group cursor-pointer border-l'
+						data-sound-toggle
+						type='button'>
+						<Icon
+							class='group-aria-pressed:hidden'
+							name='volume-xmark'
+						/>
+						<Icon
+							class='hidden group-aria-pressed:block'
+							name='volume-up'
+						/>
+					</button>
+					<button
+						aria-label='Toggle dark mode'
+						class='cell control border-line cursor-pointer border-l'
+						data-theme-toggle
+						type='button'>
+						<span class='relative h-4.5 w-4.5'>
+							<Icon
+								class='theme-icon-moon'
+								name='moon-stars'
+							/>
+							<Icon
+								class='theme-icon-sun'
+								name='sun'
+							/>
+						</span>
+					</button>
+				</div>
+			</header>
+			<slot />
+		</div>
+		<script src='../scripts/sound.ts'></script>
 	</body>
 </html>

@@ -49,13 +49,14 @@ describe('the site Worker', () => {
 		expect(html).toContain(`<link rel="canonical" href="${site.url}/">`);
 	});
 
-	it('lists published posts on the home page, newest first', async ({ expect }) => {
+	it('lists every post but drafts on the home page, newest first', async ({
+		expect,
+	}) => {
 		const response = await server.fetch('/');
 		const slugs = listPostSlugs(await response.text());
 
 		expect(slugs[0]).toBe('typescript_codegen_101');
-		expect(slugs.at(-1)).toBe('new_year_new_home');
-		expect(slugs).not.toContain('hello_world');
+		expect(slugs.at(-1)).toBe('hello_world');
 		expect(slugs).not.toContain('markdown_style_guide');
 	});
 
@@ -63,22 +64,9 @@ describe('the site Worker', () => {
 		const response = await server.fetch('/');
 		const html = await response.text();
 
-		const joined = html.indexOf('Joined @ Cloudflare');
+		const joined = html.indexOf('Joined Cloudflare');
 		expect(joined).toBeGreaterThan(-1);
 		expect(html.indexOf('Happy Birthday!')).toBeGreaterThan(joined);
-	});
-
-	it('lists archived posts after the others on the posts page', async ({ expect }) => {
-		const response = await server.fetch('/posts/');
-		const slugs = listPostSlugs(await response.text());
-
-		expect(slugs.slice(-4)).toEqual([
-			'new_year_new_home',
-			'using_github_as_a_cms',
-			'improving_next_config',
-			'hello_world',
-		]);
-		expect(slugs).not.toContain('markdown_style_guide');
 	});
 
 	it('serves a draft to anyone who has its link', async ({ expect }) => {
@@ -103,7 +91,9 @@ describe('the site Worker', () => {
 		const items = html.match(
 			/<li[ >]|aria-label="(?:Bluesky|GitHub|X)"|id="music"/gu,
 		);
-		expect(html.match(/<svg/gu)).toHaveLength(Number(items?.length));
+		// The wave of the hero, and the two icons of each toggle in the header.
+		const decorations = 5;
+		expect(html.match(/<svg/gu)).toHaveLength(Number(items?.length) + decorations);
 	});
 
 	it('describes a post to link previews', async ({ expect }) => {
@@ -123,10 +113,6 @@ describe('the site Worker', () => {
 		{
 			image: '/og.png',
 			path: '/',
-		},
-		{
-			image: '/og.png',
-			path: '/posts/',
 		},
 		{
 			image: '/posts/hello_world/og.png',
@@ -176,7 +162,7 @@ describe('the site Worker', () => {
 		const paths = [...xml.matchAll(/<loc>(?<url>[^<]+)/gu)].map(
 			(match) => new URL(String(match.groups?.url)).pathname,
 		);
-		expect(paths).toHaveLength(14);
+		expect(paths).toHaveLength(13);
 
 		const statuses = await Promise.all(
 			paths.map(async (path) => {
@@ -209,6 +195,24 @@ describe('the site Worker', () => {
 		expect(response.status).toBe(307);
 		expect(response.headers.get('Location')).toBe('https://github.com/nurodev');
 	});
+
+	it.for([
+		{
+			path: '/posts',
+		},
+		{
+			path: '/posts/',
+		},
+	])(
+		'redirects $path, the old posts page, to the posts of the home page',
+		async ({ path }, { expect }) => {
+			const response = await server.fetch(path, {
+				redirect: 'manual',
+			});
+			expect(response.status).toBe(307);
+			expect(response.headers.get('Location')).toBe('/#posts');
+		},
+	);
 
 	it('answers an unknown path with the 404 page', async ({ expect }) => {
 		const response = await server.fetch('/missing');
@@ -257,9 +261,6 @@ describe('the site Worker', () => {
 			path: '/',
 		},
 		{
-			path: '/posts/',
-		},
-		{
 			path: '/posts/hello_world/',
 		},
 		{
@@ -293,7 +294,7 @@ describe('the site Worker', () => {
 		},
 		{
 			kind: 'a static page',
-			path: '/posts/',
+			path: '/posts/hello_world/',
 		},
 	])('sends the same security headers with $kind', async ({ path }, { expect }) => {
 		const response = await server.fetch(path);

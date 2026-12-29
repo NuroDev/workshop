@@ -1,7 +1,10 @@
-/blog  /posts/  307
+/blog  /#posts  307
 /contact  https://twitter.com/direct_messages/create/nurodev  307
+/events  /#events  307
 /github  https://github.com/nurodev  307
 /linkedin  https://www.linkedin.com/in/nurodev/  307
+/posts  /#posts  307
+/posts/  /#posts  307
 /projects  /  307
 /referrals  /  307
 /sitemap-index.xml  /sitemap.xml  301

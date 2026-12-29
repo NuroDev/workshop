@@ -1,19 +1,24 @@
 ---
-import Avatar from '#/components/avatar.astro';
+import Wave from '#/components/wave.astro';
 import site from '#/site.config.ts';
+
+interface Props {
+	description?: string;
+	title?: string;
+}
+
+const { description = site.slogan, title = "Hey, I'm Ben, an engineer." } = Astro.props;
 ---
 
 <section
-	class='gap-8 space-y-4 sm:flex sm:space-y-0'
+	class='border-line px-gutter relative flex min-h-72 flex-col justify-center overflow-hidden border-b py-12'
 	id='hero'>
-	<div class='max-w-3xl grow space-y-4 leading-9 font-semibold tracking-tighter'>
-		<h1 class='heading'>{site.description}</h1>
-		<p class='text-ink-muted text-2xl md:max-w-md'>{site.slogan}</p>
+	<div class='flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center'>
+		<div class='min-w-0 flex-1 space-y-2'>
+			<h1 class='heading'>{title}</h1>
+			<p class='text-ink-muted max-w-lg leading-relaxed'>{description}</p>
+		</div>
+		<slot />
 	</div>
-
-	<div
-		class='hidden sm:block'
-		transition:name='avatar'>
-		<Avatar class='h-24 w-24 lg:h-32 lg:w-32' />
-	</div>
+	<Wave />
 </section>

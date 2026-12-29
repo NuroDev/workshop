@@ -31,28 +31,16 @@ for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
 ---
 
 <Document>
-	<main class='px-gutter mx-auto flex h-full max-w-4xl flex-col space-y-10 pt-16 pb-8'>
+	<main>
 		<Hero />
-
-		<div class='grid grid-cols-1 gap-6 md:grid-cols-10'>
-			<Posts
-				class='card-capped md:col-span-6 md:row-span-2'
-				href='/posts/'
-				id='posts'
-				title='Posts'
-			/>
-			<Events class='md:col-span-4' />
-			<Widgets
-				client:load
-				initialPresence={presence.unwrapOr(null)}
-				userId={site.discordUserId}
-			/>
-		</div>
+		<Widgets
+			client:load
+			initialPresence={presence.unwrapOr(null)}
+			userId={site.discordUserId}
+		/>
+		<Posts />
+		<Events />
 	</main>
 
-	<Footer class='max-w-4xl'>
-		<p class='text-ink-muted text-xs font-medium'>
-			&copy; {new Date().getFullYear()}
-		</p>
-	</Footer>
+	<Footer />
 </Document>

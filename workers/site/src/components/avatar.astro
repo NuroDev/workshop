@@ -13,11 +13,11 @@ const { class: className } = Astro.props;
 <div class:list={['relative flex', className]}>
 	<Image
 		alt='Ben sat on the green cliffs of Cornwall in the UK, with the ocean and sky in the background'
-		class='z-10 h-full w-full rounded-full'
+		class='z-10 h-full w-full'
 		height={256}
 		loading='eager'
 		src={avatar}
 		width={256}
 	/>
-	<div class='bg-surface-muted absolute h-full w-full rounded-full motion-safe:animate-pulse'></div>
+	<div class='bg-surface-muted absolute h-full w-full motion-safe:animate-pulse'></div>
 </div>

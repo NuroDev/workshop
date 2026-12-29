@@ -51,7 +51,7 @@ function WidgetIcon({ children: idleIcon, source }: WidgetIconProps): JSX.Elemen
 		.toSorted();
 
 	return (
-		<div className='relative flex h-16 w-16 shrink-0 items-center justify-center'>
+		<div className='cell border-line relative border-r'>
 			<span
 				className='text-ink-muted h-6 w-6 scale-85 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none'
 				data-shown={shownImage === null}>
@@ -60,7 +60,7 @@ function WidgetIcon({ children: idleIcon, source }: WidgetIconProps): JSX.Elemen
 			{images.map((image) => (
 				<img
 					alt=''
-					className='border-line absolute left-0 h-16 w-16 max-w-none scale-85 rounded-md border-2 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none'
+					className='absolute h-10 w-10 max-w-none scale-85 opacity-0 transition-[opacity,scale] duration-500 ease-out data-[shown=true]:scale-100 data-[shown=true]:opacity-100 motion-reduce:transition-none'
 					data-shown={image === shownImage}
 					key={image}
 					onError={showLoaded}
@@ -87,28 +87,28 @@ function Music({ spotify }: MusicProps): JSX.Element {
 
 	return (
 		<section
-			className='card pb-5 md:col-span-4'
+			aria-label='Music'
+			className='border-line border-b'
 			id='music'>
-			<h2 className='card-title'>Music</h2>
 			<a
-				className='group flex items-center gap-3 rounded-md px-2'
+				className='group flex items-center'
 				{...link}>
 				<WidgetIcon source={spotify?.artwork.url ?? null}>
 					<HeadphonesIcon />
 				</WidgetIcon>
 				{spotify ? (
-					<div className='flex flex-1 flex-col truncate'>
-						<p className='text-ink truncate font-bold group-hover:underline'>
+					<div className='flex min-w-0 flex-1 flex-col px-4'>
+						<p className='truncate text-sm font-semibold group-hover:underline'>
 							{spotify.song}
 						</p>
-						<p className='text-ink-muted truncate text-sm'>
+						<p className='text-ink-muted truncate text-xs'>
 							{spotify.artist}
 						</p>
 					</div>
 				) : (
-					<div className='text-ink-muted flex grow flex-col'>
-						<p className='font-semibold'>Headphones off</p>
-						<p className='text-2xs'>Nothing playing right now</p>
+					<div className='text-ink-muted flex flex-col px-4'>
+						<p className='text-sm font-semibold'>Headphones off</p>
+						<p className='text-xs'>Nothing playing right now</p>
 					</div>
 				)}
 			</a>

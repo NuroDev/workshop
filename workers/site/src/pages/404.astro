@@ -1,23 +1,24 @@
 ---
-import BackLink from '#/components/back-link.astro';
+import BackBar from '#/components/back-bar.astro';
+import Footer from '#/components/footer.astro';
+import Hero from '#/components/hero.astro';
 import Document from '#/layouts/document.astro';
 
 export const prerender = true;
+
+const DESCRIPTION = "Sorry, we couldn't find the page you're looking for.";
 ---
 
 <Document
 	title='Not found'
 	description='Whoops, it looks like the page you requested cannot be found'>
-	<main class='px-gutter grid min-h-screen place-items-center py-24 sm:py-32'>
-		<div class='space-y-8 text-left'>
-			<div class='max-w-xl space-y-4'>
-				<h1 class='heading'>Page not found</h1>
-				<p class='text-ink-muted text-4xl font-semibold tracking-tight'>
-					Sorry, we couldn't find the page you're looking for.
-				</p>
-			</div>
-
-			<BackLink />
-		</div>
+	<main>
+		<Hero
+			description={DESCRIPTION}
+			title='Page not found'
+		/>
+		<BackBar />
 	</main>
+
+	<Footer />
 </Document>

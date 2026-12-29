@@ -1,0 +1,13 @@
+---
+import Icon from '#/components/icon.astro';
+---
+
+<section class='border-line flex items-center justify-between border-b'>
+	<a
+		aria-label='Back home'
+		class='cell control border-line border-r'
+		href='/'>
+		<Icon name='arrow-left' />
+	</a>
+	<slot />
+</section>

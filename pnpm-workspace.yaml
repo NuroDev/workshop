@@ -85,6 +85,7 @@ catalogs:
         '@hono/zod-validator': ^0.9.3
         '@logtape/logtape': ^2.4.3
         '@standard-schema/spec': ^1.1.0
+        '@web-kits/audio': ^0.2.0
         better-result: ^3.0.1
         # TODO(@nurodev): Delete `.knip-suppressions.json` when a workspace uses this.
         cnfast: ^0.2.0

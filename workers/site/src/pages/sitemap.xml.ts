@@ -7,7 +7,7 @@ export const prerender = true;
 
 export const GET: APIRoute = async () => {
 	const posts = await getCollection('posts', ({ data }) => !data.draft);
-	const paths = ['/', '/posts/', ...posts.map(({ id }) => `/posts/${id}/`)];
+	const paths = ['/', ...posts.map(({ id }) => `/posts/${id}/`)];
 	const urls = paths.map((path) => `<url><loc>${site.url}${path}</loc></url>`);
 
 	return new Response(

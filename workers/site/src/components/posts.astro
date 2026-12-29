@@ -1,62 +1,61 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 
-import Card from '#/components/card.astro';
-import FormattedDate from '#/components/date.astro';
-import Icon from '#/components/icon.astro';
+import Item from '#/components/item.astro';
+import Section from '#/components/section.astro';
 
-interface Props {
-	archived?: boolean;
-	class?: string;
-	href?: string;
-	id: string;
-	title: string;
+const SHOWN_COUNT = 4;
+
+function toItem({
+	data: { icon, publishedAt, title },
+	id,
+}: CollectionEntry<'posts'>): ComponentProps<typeof Item> {
+	return {
+		date: publishedAt,
+		href: `/posts/${id}/`,
+		icon,
+		title,
+	};
 }
-
-const { archived = false, ...card } = Astro.props;
 
 const posts = await getCollection(
 	'posts',
-	({ data }) => data.archived === archived && (import.meta.env.DEV || !data.draft),
+	({ data }) => import.meta.env.DEV || !data.draft,
 );
 const newestFirst = posts.toSorted(
 	(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
+const shown = newestFirst.slice(0, SHOWN_COUNT);
+const more = newestFirst.slice(SHOWN_COUNT);
 ---
 
-<Card {...card}>
-	<ul
-		class='flex flex-col gap-2'
-		role='list'>
-		{newestFirst.map(({ data: { icon, publishedAt, title }, id }) => {
-			return (
-				<li>
-					<a
-						class='control flex items-center p-2.5'
-						href={`/posts/${id}/`}>
-						<div class='flex min-w-0 flex-1 items-center space-x-2'>
-							<div class='flex h-6 w-6 shrink-0 items-center justify-center'>
-								<Icon name={icon} />
-							</div>
-							<div class='min-w-0 flex-1'>
-								<p
-									class='truncate font-semibold'
-									title={title}>
-									{title}
-								</p>
-								<FormattedDate
-									class='block text-sm sm:hidden'
-									date={publishedAt}
-								/>
-							</div>
-						</div>
-						<FormattedDate
-							class='ml-4 hidden shrink-0 text-sm sm:block'
-							date={publishedAt}
-						/>
-					</a>
-				</li>
-			);
-		})}
+<Section
+	id='posts'
+	title='Posts'>
+	<ul role='list'>
+		{shown.map((post) => (
+			<Item {...toItem(post)} />
+		))}
 	</ul>
-</Card>
+	{more.length > 0 && (
+		<details class='expander group flex flex-col'>
+			<summary class='control border-line order-last flex cursor-pointer items-center justify-between border-t px-6 py-4 text-sm sm:px-7'>
+				<span class='group-open:hidden'>View more</span>
+				<span class='hidden group-open:inline'>View less</span>
+				<span
+					aria-hidden='true'
+					class='default-transition h-2 w-2 -translate-y-0.5 rotate-45 border-r-2 border-b-2 group-open:translate-y-0.5 group-open:-rotate-135 motion-reduce:transition-none'
+				/>
+			</summary>
+			<ul
+				class='border-line border-t'
+				role='list'>
+				{more.map((post) => (
+					<Item {...toItem(post)} />
+				))}
+			</ul>
+		</details>
+	)}
+</Section>

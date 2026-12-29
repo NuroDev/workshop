@@ -1,0 +1,45 @@
+---
+import FormattedDate from '#/components/date.astro';
+import Icon from '#/components/icon.astro';
+
+interface Props {
+	date: Date;
+	external?: boolean;
+	href?: string | undefined;
+	icon: string;
+	title: string;
+}
+
+const { date, external = false, href, icon, title } = Astro.props;
+
+const Item = href ? 'a' : 'div';
+const link =
+	href && external
+		? {
+				rel: 'noopener noreferrer',
+				target: '_blank',
+			}
+		: {};
+---
+
+<li class='border-line border-t first:border-t-0'>
+	<Item
+		class:list={[
+			'flex items-center gap-4 px-6 py-3 sm:px-7',
+			href && 'default-transition hover:bg-surface-muted',
+		]}
+		href={href}
+		{...link}>
+		<div class='min-w-0 flex-1 space-y-1'>
+			<FormattedDate
+				class='text-ink-muted text-2xs block'
+				date={date}
+			/>
+			<p class='leading-snug font-medium'>{title}</p>
+		</div>
+		<Icon
+			class='text-ink-muted shrink-0'
+			name={icon}
+		/>
+	</Item>
+</li>

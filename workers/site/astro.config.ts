@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 import cloudflare from '@astrojs/cloudflare';
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import preact from '@astrojs/preact';
@@ -9,6 +12,10 @@ import rehypeExternalLinks from 'rehype-external-links';
 import { rehypePrettyCode } from 'rehype-pretty-code';
 
 import site from '#/site.config.ts';
+
+// `document.astro` writes this script into each page as it is, so Astro cannot hash it.
+const themeScript = readFileSync(new URL('./src/scripts/theme.js', import.meta.url));
+const themeScriptHash = createHash('sha256').update(themeScript).digest('base64');
 
 export default defineConfig({
 	adapter: cloudflare({
@@ -78,6 +85,7 @@ export default defineConfig({
 				"img-src 'self' i.scdn.co",
 			],
 			scriptDirective: {
+				hashes: [`sha256-${themeScriptHash}`],
 				resources: ["'self'", 'static.cloudflareinsights.com'],
 			},
 			styleDirective: {

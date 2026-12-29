@@ -32,6 +32,7 @@
 		"@nurodev/workers-utils": "workspace:*",
 		"@tailwindcss/typography": "catalog:astro",
 		"@tailwindcss/vite": "catalog:tools",
+		"@web-kits/audio": "catalog:utils",
 		"astro": "catalog:astro",
 		"better-result": "catalog:utils",
 		"preact": "catalog:astro",

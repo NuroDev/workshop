@@ -2,11 +2,11 @@
 
 @plugin '@tailwindcss/typography';
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
 	--animate-confetti: confetti 4s linear both;
-	--animate-meteor: meteor 5s linear both;
+	--animate-hero-wave: hero-wave 1.25s ease-in-out infinite alternate;
 
 	--color-gray-50: theme(color.zinc.50);
 	--color-gray-100: theme(color.zinc.100);
@@ -60,17 +60,12 @@
 		}
 	}
 
-	@keyframes meteor {
-		0% {
-			opacity: 1;
-			transform: rotate(215deg) translateX(0);
+	@keyframes hero-wave {
+		from {
+			transform: translateX(-32px) scale(1.25, 0.5);
 		}
-		70% {
-			opacity: 1;
-		}
-		100% {
-			opacity: 0;
-			transform: rotate(215deg) translateX(-500px);
+		to {
+			transform: translateX(32px) scale(1.25, 1.2);
 		}
 	}
 }
@@ -89,12 +84,11 @@
 	--color-ink: theme(color.gray.800);
 	--color-ink-muted: theme(color.gray.500);
 	--color-ink-strong: theme(color.black);
-	--color-line: theme(color.gray.100);
-	--color-line-strong: theme(color.gray.200);
+	--color-line: theme(color.gray.200);
 	--color-surface: theme(color.white);
 	--color-surface-muted: theme(color.gray.50);
 
-	--spacing-gutter: 1rem;
+	--spacing-gutter: 1.5rem;
 }
 
 @layer theme {
@@ -105,23 +99,26 @@
 			--color-ink: theme(color.gray.100);
 			--color-ink-muted: theme(color.gray.400);
 			--color-ink-strong: theme(color.white);
-			--color-line: theme(color.gray.900);
-			--color-line-strong: theme(color.gray.800);
+			--color-line: theme(color.gray.800);
 			--color-surface: theme(color.gray.950);
 			--color-surface-muted: theme(color.gray.900);
 		}
 
 		@variant sm {
-			--spacing-gutter: 1.5rem;
-		}
-
-		@variant lg {
-			--spacing-gutter: 2rem;
+			--spacing-gutter: 2.5rem;
 		}
 	}
 }
 
 @layer base {
+	:root {
+		color-scheme: light;
+
+		@variant dark {
+			color-scheme: dark;
+		}
+	}
+
 	/* Set on every element, so that the outline of a focused one does not fade in from its text colour. */
 	* {
 		outline-color: var(--color-accent);
@@ -134,35 +131,63 @@
 	}
 }
 
-@utility card {
-	@apply border-line bg-surface rounded-xl border-2 px-2 pt-5 pb-2;
-}
-
-@utility card-capped {
-	/* Takes no height from its content, so the other cards in its row set how tall it is. */
-	@apply md:scrollbar-hidden md:overflow-auto md:contain-size;
-}
-
-@utility card-title {
-	/*
-	 * Sits on the top border of its card: the margin undoes the card's top padding, then half
-	 * of its own height. No ancestor is positioned, so a card that scrolls does not clip it.
-	 */
-	@apply border-line bg-surface text-ink absolute z-30 -mt-8 ml-4 rounded-full border-2 px-4 text-sm font-bold;
+@utility cell {
+	/* A square as tall as the header, the footer and a bar. */
+	@apply flex h-16 w-16 shrink-0 items-center justify-center;
 }
 
 @utility control {
-	@apply default-transition border-line bg-surface text-ink-muted hover:border-line-strong hover:bg-surface-muted hover:text-ink rounded-md border-2;
+	@apply default-transition text-ink-muted hover:bg-surface-muted hover:text-ink;
 }
 
 @utility default-transition {
 	@apply transition duration-300 ease-in-out;
 }
 
-@utility heading {
-	@apply text-ink-strong text-4xl font-semibold tracking-tight;
+@utility expander {
+	/* Opens and closes a `<details>` smoothly, in a browser that can size `::details-content`. */
+	interpolate-size: allow-keywords;
+
+	&::details-content {
+		block-size: 0;
+		overflow: hidden;
+		transition:
+			block-size 300ms ease-in-out,
+			content-visibility 300ms allow-discrete;
+	}
+
+	&[open]::details-content {
+		block-size: auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&::details-content {
+			transition: none;
+		}
+	}
 }
 
-@utility scrollbar-hidden {
-	scrollbar-width: none;
+@utility heading {
+	@apply text-ink-strong text-3xl font-semibold tracking-tight;
+}
+
+@utility theme-icon {
+	/* The moon and the sun of the theme toggle lie on each other. One turns and shrinks as it leaves. */
+	@apply absolute inset-0 transition-[opacity,scale,rotate] duration-500 ease-out motion-reduce:transition-none;
+}
+
+@utility theme-icon-moon {
+	@apply theme-icon;
+
+	@variant dark {
+		@apply scale-50 rotate-90 opacity-0;
+	}
+}
+
+@utility theme-icon-sun {
+	@apply theme-icon scale-50 -rotate-90 opacity-0;
+
+	@variant dark {
+		@apply scale-100 rotate-0 opacity-100;
+	}
 }

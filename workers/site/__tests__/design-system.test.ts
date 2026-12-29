@@ -6,7 +6,7 @@ import { describe, it } from 'vite-plus/test';
 // the Open Graph images has a palette of its own.
 const EXEMPT = new Set([
 	'src/components/confetti.tsx',
-	'src/components/meteors.tsx',
+	'src/components/wave.astro',
 	'src/pages/[...page]/og.png.ts',
 ]);
 const PALETTE_CLASS =

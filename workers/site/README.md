@@ -37,11 +37,21 @@ Cloudflare applies `public/_headers` to static files only. The home page sends t
 
 The Content-Security-Policy is in `astro.config.ts` instead, because Astro adds a hash for each inline script that hydrates the widgets. The dev server sends no policy, so check a change to it with `pnpm test:visual`. Astro does not officially support a policy together with `<ClientRouter />`, so one of those tests moves between pages.
 
-## Meteors and confetti
+## Theme
 
-Every visitor sees the same meteors at the same moment, without a server. A new wave starts every 8 seconds, and its number since the Unix epoch seeds the random positions, so all browsers with a correct clock agree. A page that opens during a wave joins it partway.
+The site follows the colour scheme of the system until the visitor uses the toggle in the header. The toggle saves its choice in `localStorage`, under `theme`.
 
-Confetti falls when a page opens on the site owner's birthday, which `site.config.ts` sets. Neither effect shows when the visitor prefers reduced motion.
+`src/scripts/theme.js` sets the `dark` class on `<html>`. `document.astro` writes the script into the `<head>` as it is, so that it runs before the first paint and a saved theme does not flash. Astro does not hash a script that it does not bundle, so `astro.config.ts` adds the hash of the file to the policy. For the same reason the script is plain JavaScript and imports nothing.
+
+## Confetti
+
+Confetti falls when a page opens on the site owner's birthday, which `site.config.ts` sets. It does not show when the visitor prefers reduced motion.
+
+## Sounds
+
+The toggle in the header turns on a click sound, which plays each time the visitor presses the mouse. The sounds start off. The toggle saves its choice in `localStorage`, under `sound-effects`.
+
+`src/scripts/sound.ts` makes the sound with [`@web-kits/audio`](https://github.com/raphaelsalaja/audio). Astro bundles this script, so the policy needs no hash for it.
 
 ## Icons
 
@@ -53,34 +63,33 @@ The icons in `src/icons` and `src/components/widget-icons.tsx` come from [Nucleo
 
 ## Design system
 
-The tokens and the shared styles are in `src/styles/global.css`. Each token changes with the colour scheme, so a component needs no `dark:` variant. A test fails when a component names a palette colour, such as `gray-400`, or a `dark:` variant.
+Every page is one column of rows and cells that share 1 px rules, with square corners. The tokens and the shared styles are in `src/styles/global.css`. Each token changes with the theme, so a component needs no `dark:` variant. A test fails when a component names a palette colour, such as `gray-400`, or a `dark:` variant. The wave of the hero and the confetti are exempt, because they are decoration.
 
-| Token            | Use it for                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `surface`        | The page, a card, and a control.                                                      |
-| `surface-muted`  | A hovered control, a code block, and a key.                                           |
-| `line`           | A border or a rule.                                                                   |
-| `line-strong`    | The border of a hovered control, and of anything on `surface-muted`.                  |
-| `ink-strong`     | A page heading.                                                                       |
-| `ink`            | Text that leads, such as a card title, and the text of a hovered link.                |
-| `ink-muted`      | All other text. It passes WCAG AA on `surface`.                                       |
-| `accent`         | A link in a post, the focus outline, and selected text.                               |
-| `accent-strong`  | A hovered link in a post.                                                             |
-| `text-2xs`       | The idle note of the Music widget, at 11 px. No other text is this small.             |
-| `spacing-gutter` | The space beside a page, as `px-gutter`: 16 px, 24 px from `sm`, and 32 px from `lg`. |
+| Token            | Use it for                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `surface`        | The page.                                                                          |
+| `surface-muted`  | A hovered control or link, a code block, and a key.                                |
+| `line`           | A border or a rule.                                                                |
+| `ink-strong`     | A page heading.                                                                    |
+| `ink`            | Text that leads, such as the title of a post, and the text of a hovered control.   |
+| `ink-muted`      | All other text, and an icon. It passes WCAG AA on `surface`.                       |
+| `accent`         | A link in a post, the focus outline, and selected text.                            |
+| `accent-strong`  | A hovered link in a post.                                                          |
+| `text-2xs`       | The date of a post or an event in a list, at 11 px. No other text is this small.   |
+| `spacing-gutter` | The space beside the content of a row, as `px-gutter`: 24 px, and 40 px from `sm`. |
 
-The shared styles are five utilities.
+The shared styles are these utilities.
 
-- `card` draws a bordered box. It pads its content by 8 px, and by 20 px at the top to clear its `card-title`. A card that holds one row, such as Music, adds `pb-5`, so that the row sits in the middle.
-- `card-title` is the label on the top border of a card.
-- `card-capped` makes a card as tall as its row from `md`, and scrolls what does not fit. The other cards in the row set that height. Below `md` the card grows, so that a phone scrolls the page only.
-- `heading` is the heading of a page: 36 px, semibold, and tightly tracked. A post makes it 48 px from `sm`.
-- `control` is a link with a border in both colour schemes. One that stands alone, such as the back link, is 40 px tall.
+- `cell` is a square of 64 px, which is the height of the header, the footer and a bar. It centres what it holds, such as an icon.
+- `control` is a link or a button that fills a cell or a row. It changes its background and text under the pointer.
+- `heading` is the heading of a page: 30 px, semibold, and tightly tracked.
+- `expander` opens and closes a `<details>` smoothly.
+- `theme-icon-moon` and `theme-icon-sun` swap the two icons of the theme toggle.
 
 No check enforces these rules.
 
-- Draw the border of a box, and a rule, 2 px wide. Only a key is thinner.
-- Round a container, such as a card, a code block or an image, with `rounded-xl`. Round a control with `rounded-md`. Round a label or an avatar with `rounded-full`.
+- Draw a rule 1 px wide, in `line`. Two rows share one rule, so give a row a border on one side only.
+- Keep corners square. Only an image in a post and a key are rounded.
 - Give a hover style to a link only. An element that does not respond to a click must not change under the pointer.
 - Do not style the focus outline. Every element gets the same one from `global.css`.
 
@@ -98,7 +107,7 @@ The tests build the Worker, start it with `@cloudflare/test-server`, and send it
 pnpm test:visual
 ```
 
-This compares each page of the built site with the screenshots in `__tests__/visual/__screenshots__`, in light and dark, on desktop and mobile. It also compares a few of the Open Graph images that link previews show. It also checks that the widgets do not flicker when the live presence arrives. It needs Docker, because the browser runs in Playwright's Linux image so that the screenshots match on every machine and in CI. The first run downloads that image, about 2.5 GB.
+This compares each page of the built site with the screenshots in `__tests__/visual/__screenshots__`, in light and dark, on desktop and mobile. It also compares a few of the Open Graph images that link previews show. It also checks that the widgets do not flicker when the live presence arrives, and that the toggles in the header keep their choices. It needs Docker, because the browser runs in Playwright's Linux image so that the screenshots match on every machine and in CI. The first run downloads that image, about 2.5 GB.
 
 When a page changes on purpose, update the screenshots and commit them. The pull request then shows each image before and after.
 

@@ -77,6 +77,10 @@ export default defineConfig({
 			testMatch: 'og-images.spec.ts',
 		},
 		{
+			name: 'toggles',
+			testMatch: 'toggles.spec.ts',
+		},
+		{
 			name: 'widgets',
 			testMatch: 'widgets.spec.ts',
 		},
@@ -100,7 +104,7 @@ export default defineConfig({
 			wsEndpoint: `ws://127.0.0.1:${BROWSER_PORT}/`,
 		},
 		contextOptions: {
-			// Hides the meteors, which change how the text above them is smoothed.
+			// Stops the wave of the hero, which would differ in every screenshot.
 			reducedMotion: 'reduce',
 		},
 	},

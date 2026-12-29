@@ -28,10 +28,9 @@ describe('the content schemas', () => {
 		});
 	});
 
-	it('publish a post unless it is a draft or archived', ({ expect }) => {
+	it('publish a post unless it is a draft', ({ expect }) => {
 		expect(PostSchema.parse(POST)).toEqual({
 			...POST,
-			archived: false,
 			draft: false,
 			publishedAt: new Date(POST.publishedAt),
 		});

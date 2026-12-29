@@ -168,7 +168,7 @@ test('come alive after a move from a static page', async ({ page }) => {
 		current: null,
 		update: ACTIVE_PRESENCE,
 	});
-	await page.goto('/posts/');
+	await page.goto('/posts/hello_world/');
 	await page.evaluate(() => {
 		document.documentElement.dataset.moved = 'false';
 		document.addEventListener('astro:after-swap', () => {

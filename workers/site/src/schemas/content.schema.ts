@@ -16,7 +16,6 @@ export const EventSchema = z.strictObject({
 });
 
 export const PostSchema = z.strictObject({
-	archived: z.boolean().default(false),
 	description: z.string(),
 	draft: z.boolean().default(false),
 	icon: IconSchema,

@@ -1,15 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 
-import Card from '#/components/card.astro';
-import FormattedDate from '#/components/date.astro';
-import Icon from '#/components/icon.astro';
-
-interface Props {
-	class?: string;
-}
-
-const { class: className } = Astro.props;
+import Item from '#/components/item.astro';
+import Section from '#/components/section.astro';
 
 const events = await getCollection('events', ({ data }) => !data.hidden);
 const newestFirst = events.toSorted(
@@ -17,52 +10,18 @@ const newestFirst = events.toSorted(
 );
 ---
 
-<Card
-	class={className}
+<Section
 	id='events'
 	title='Events'>
-	<ul
-		class='flex flex-col'
-		role='list'>
-		{newestFirst.map(({ data: { date, icon, title, url } }) => {
-			const Item = url ? 'a' : 'div';
-
-			return (
-				<li class='relative last:*:data-connector:hidden'>
-					<span
-						class='bg-line absolute top-5 left-6 z-0 -ml-px h-full w-0.5'
-						data-connector
-					/>
-					<Item
-						class:list={[
-							'text-ink-muted relative flex items-center gap-3 rounded-md px-2 py-1',
-							url && 'default-transition group hover:text-ink',
-						]}
-						href={url}
-						rel={url && 'noopener noreferrer'}
-						target={url && '_blank'}>
-						<div
-							class:list={[
-								'border-line bg-surface ring-surface z-20 flex h-8 w-8 items-center justify-center rounded-md border-2 ring-2',
-								url &&
-									'default-transition group-hover:border-line-strong',
-							]}>
-							<Icon name={icon} />
-						</div>
-						<div class='flex min-w-0 flex-1 items-baseline justify-between gap-4 text-xs'>
-							<p
-								class='truncate font-semibold'
-								title={title}>
-								{title}
-							</p>
-							<FormattedDate
-								class='whitespace-nowrap'
-								date={date}
-							/>
-						</div>
-					</Item>
-				</li>
-			);
-		})}
+	<ul role='list'>
+		{newestFirst.map(({ data: { date, icon, title, url } }) => (
+			<Item
+				date={date}
+				external
+				href={url}
+				icon={icon}
+				title={title}
+			/>
+		))}
 	</ul>
-</Card>
+</Section>

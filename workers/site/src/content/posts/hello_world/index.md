@@ -1,6 +1,4 @@
 ---
-archived: true
-
 title: Hello World
 description: This site has been long overdue a re-design & fresh lick of paint, so here's how I did it.
 icon: 'hand-wave-2'
