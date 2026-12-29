@@ -1,4 +1,4 @@
-# @workers/site
+# @workers/site-classic
 
 Read [`README.md`](./README.md) before you change the presence widgets, the security headers, the effects, the icons, or the styles.
 

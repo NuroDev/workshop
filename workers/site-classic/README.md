@@ -1,6 +1,6 @@
-# @workers/site
+# @workers/site-classic
 
-The personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build) and served by a Worker. The [Cloudflare adapter](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) supplies the Worker's entrypoint and its assets binding, so `cloudflare.config.ts` names neither.
+The classic design of the personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build) and served by a Worker. The [Cloudflare adapter](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) supplies the Worker's entrypoint and its assets binding, so `cloudflare.config.ts` names neither.
 
 ## Setup
 
@@ -31,7 +31,7 @@ pnpm preview
 
 The Music widget shows the track from the Discord presence that the [`discord-presence`](../discord-presence) Worker keeps. The Worker renders the home page on each request, so the first paint already shows the current presence. The browser then follows changes over a WebSocket at `/presence/<userId>`.
 
-`site` reaches `discord-presence` through a service binding, so deploy that Worker first. When the presence cannot be read within a second, or that Worker is not running locally, the widget is idle.
+`site-classic` reaches `discord-presence` through a service binding, so deploy that Worker first. When the presence cannot be read within a second, or that Worker is not running locally, the widget is idle.
 
 Cloudflare applies `public/_headers` to static files only. The home page sends the same headers from `src/utils/security-headers.ts`, and a test keeps the two equal.
 

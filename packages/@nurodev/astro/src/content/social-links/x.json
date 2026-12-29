@@ -1,5 +1,5 @@
 {
-	"$schema": "../../../../../../workers/site/.astro/collections/socialLinks.schema.json",
+	"$schema": "../../../../../../workers/site-classic/.astro/collections/socialLinks.schema.json",
 	"icon": "x",
 	"name": "X",
 	"url": "https://x.com/intent/follow?screen_name=nurodev&twgr=nurodev&twterm=follow"

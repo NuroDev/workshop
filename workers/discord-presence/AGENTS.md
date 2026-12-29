@@ -6,4 +6,4 @@ Read [`README.md`](./README.md) before you run the dev server or change a bindin
 
 - Use a test bot's token locally. The production token cuts off the deployed Worker, because one token holds one gateway session.
 - The tests start the built Worker. Run them with `pnpm test`, which builds it first.
-- `workers/site` reads the presence through a service binding to this Worker.
+- `workers/site-classic` reads the presence through a service binding to this Worker.

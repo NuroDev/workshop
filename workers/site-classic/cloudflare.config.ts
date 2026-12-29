@@ -1,16 +1,15 @@
 import { compatibilityDate } from '@nurodev/workspace/cloudflare';
 import { bindings, defineConfig } from 'cf/config';
 
-export default defineConfig((ctx) => ({
+export default defineConfig({
 	worker: {
 		compatibilityDate,
-		domains: ctx.isPreview ? [] : ['nuro.dev'],
 		env: {
 			PRESENCE: bindings.worker({
 				worker: 'discord-presence',
 			}),
 		},
-		name: 'site',
+		name: 'site-classic',
 		observability: {
 			issues: {
 				enabled: true,
@@ -24,4 +23,4 @@ export default defineConfig((ctx) => ({
 		},
 		previewUrls: true,
 	},
-}));
+});

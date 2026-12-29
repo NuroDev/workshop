@@ -1,5 +1,5 @@
 {
-	"$schema": "../../../../../../workers/site/.astro/collections/events.schema.json",
+	"$schema": "../../../../../../workers/site-classic/.astro/collections/events.schema.json",
 	"date": "2021-10-22T00:00:00.000Z",
 	"hidden": false,
 	"icon": "rocket",

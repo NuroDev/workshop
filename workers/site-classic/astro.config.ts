@@ -14,6 +14,7 @@ export default defineConfig({
 		imageService: 'compile',
 	}),
 	build: {
+		assets: '_design/classic',
 		inlineStylesheets: 'always',
 	},
 	fonts: [
