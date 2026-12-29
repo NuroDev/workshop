@@ -1,13 +1,16 @@
 import { compatibilityDate } from '@nurodev/workspace/cloudflare';
 import { bindings, defineConfig } from 'cf/config';
 
+import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
+
 export default defineConfig((ctx) => ({
 	worker: {
 		compatibilityDate,
 		domains: ctx.isPreview ? [] : ['nuro.dev'],
+		entrypoint,
 		env: {
-			PRESENCE: bindings.worker({
-				worker: 'discord-presence',
+			DESIGN_CLASSIC: bindings.worker({
+				worker: 'site-classic',
 			}),
 		},
 		name: 'site',

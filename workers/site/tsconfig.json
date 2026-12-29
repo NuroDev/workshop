@@ -1,8 +1,4 @@
 {
 	"extends": "@nurodev/workspace/tsconfig.json",
-	"compilerOptions": {
-		"jsx": "react-jsx",
-		"jsxImportSource": "preact"
-	},
-	"include": [".astro/types.d.ts", ".cloudflare/types", "src", "*.config.ts"]
+	"include": [".cloudflare/types", "scripts", "src", "*.config.ts"]
 }

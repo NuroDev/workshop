@@ -29,15 +29,16 @@ Each package is published to npm, and has its own README with setup and usage.
 
 Each Worker documents its own setup and secrets in its README.
 
-| Worker                                                   | What it does                                                                                         |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [`site`](./workers/site)                                 | The personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build).       |
-| [`pds`](./workers/pds)                                   | A single-user [AT Protocol](https://atproto.com) Personal Data Server.                               |
-| [`discord-presence`](./workers/discord-presence)         | Serves live Discord presence. It hosts `@nurodev/durable-discord-presence`.                          |
-| [`valor`](./workers/valor)                               | Follows the matches of the Valorant Champions Tour in a Discord forum.                               |
-| [`synology-registry`](./workers/synology-registry)       | A package source for Synology Package Center. It hosts `@nurodev/synology-registry`.                 |
-| [`build-notifier`](./workers/build-notifier)             | Posts finished [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to Discord. |
-| [`cf-careers-forwarder`](./workers/cf-careers-forwarder) | Posts new Cloudflare roles to Discord.                                                               |
+| Worker                                                   | What it does                                                                                                                |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`site`](./workers/site)                                 | The gateway of the personal website at [nuro.dev](https://nuro.dev). It forwards each request to one of the site's designs. |
+| [`site-classic`](./workers/site-classic)                 | The classic design of the personal website, built with [Astro](https://astro.build).                                        |
+| [`pds`](./workers/pds)                                   | A single-user [AT Protocol](https://atproto.com) Personal Data Server.                                                      |
+| [`discord-presence`](./workers/discord-presence)         | Serves live Discord presence. It hosts `@nurodev/durable-discord-presence`.                                                 |
+| [`valor`](./workers/valor)                               | Follows the matches of the Valorant Champions Tour in a Discord forum.                                                      |
+| [`synology-registry`](./workers/synology-registry)       | A package source for Synology Package Center. It hosts `@nurodev/synology-registry`.                                        |
+| [`build-notifier`](./workers/build-notifier)             | Posts finished [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to Discord.                        |
+| [`cf-careers-forwarder`](./workers/cf-careers-forwarder) | Posts new Cloudflare roles to Discord.                                                                                      |
 
 ## Setup
 
@@ -89,4 +90,4 @@ Issues are welcome. Pull requests are open to collaborators only, so open an iss
 
 ## License
 
-[MIT](./LICENSE). The icons of the site are the exception: they come from [Nucleo](https://nucleoapp.com) and stay under the Nucleo license. Read [Icons](./workers/site/README.md#icons) in the site README.
+[MIT](./LICENSE). The icons of the site are the exception: they come from [Nucleo](https://nucleoapp.com) and stay under the Nucleo license. Read [Icons](./workers/site-classic/README.md#icons) in the site README.

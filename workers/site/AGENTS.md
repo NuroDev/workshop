@@ -1,7 +1,8 @@
 # @workers/site
 
-Read [`README.md`](./README.md) before you change the presence widgets, the security headers, the effects, the icons, or the styles.
+This Worker only picks a design and forwards the request to it. Change a page in the Worker of its design, such as [`workers/site-classic`](../site-classic/AGENTS.md).
 
-- After a change to how a page looks, run `pnpm test:visual`, which needs Docker. When the difference is intended, add `--update-snapshots` and look at each changed image.
-- After a change to the Content-Security-Policy or an inline script, also run `pnpm test:visual`. The dev server sends no policy.
-- `pnpm test` builds this Worker and `discord-presence` first. `vp test run` alone tests the last build.
+Read [`README.md`](./README.md) before you change a route or add a design.
+
+- `src/designs.ts` names the designs and the folder of their assets. A design repeats that folder in its `build.assets`, and `__tests__/site.test.ts` fails when the two differ.
+- The tests start the built Workers. Run them with `pnpm test`, which builds all three first.

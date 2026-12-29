@@ -614,6 +614,46 @@ importers:
 
   workers/site:
     dependencies:
+      '@logtape/logtape':
+        specifier: catalog:utils
+        version: 2.4.3
+      '@nurodev/workers-utils':
+        specifier: workspace:*
+        version: link:../../packages/@nurodev/workers-utils
+      better-result:
+        specifier: catalog:utils
+        version: 3.0.1
+    devDependencies:
+      '@cloudflare/test-server':
+        specifier: catalog:cloudflare
+        version: 0.3.2(@cloudflare/workers-types@5.20261223.1)(@types/node@26.6.12)
+      '@cloudflare/vite-plugin':
+        specifier: catalog:cloudflare
+        version: 2.2.3(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(workerd@1.20261217.1)
+      '@nurodev/workspace':
+        specifier: workspace:*
+        version: link:../../packages/@nurodev/workspace
+      '@types/node':
+        specifier: catalog:tools
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: catalog:tools
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      cf:
+        specifier: catalog:cloudflare
+        version: 1.4.0(@types/node@26.6.12)
+      tsrs:
+        specifier: catalog:tools
+        version: 7.1.0
+      vite:
+        specifier: catalog:tools
+        version: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: catalog:tools
+        version: 1.12.0(@astrojs/compiler-rs@0.6.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.13(patch_hash=a5f7d383ffe5fd6e45b4a73eb517db6515c133f589200171a33a7e3a046d6c76)(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(playwright@1.66.1)(typescript@6.0.3)(yaml@2.9.1)
+
+  workers/site-classic:
+    dependencies:
       '@astrojs/cloudflare':
         specifier: catalog:astro
         version: 15.0.0(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(workerd@1.20261217.1)(yaml@2.9.1)

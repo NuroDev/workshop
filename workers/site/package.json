@@ -4,54 +4,33 @@
 	"private": true,
 	"type": "module",
 	"imports": {
-		"#/*": "./src/*",
-		"#/tests/*": "./__tests__/*"
+		"#/*": "./src/*"
 	},
 	"scripts": {
-		"astro-check": "vp run task:astro-check",
 		"build": "vp run task:build",
 		"cf-typegen": "vp run task:cf-typegen",
 		"deploy": "vp run task:deploy",
 		"deploy:preview": "vp run task:deploy:preview",
-		"dev": "vp run task:dev",
 		"preview": "vp run task:preview",
 		"set-watch-paths": "vp run task:set-watch-paths",
 		"test": "vp run task:test",
 		"test:coverage": "vp run task:test:coverage",
-		"test:visual": "vp run task:test:visual",
 		"typecheck": "vp run task:typecheck"
 	},
 	"dependencies": {
-		"@astrojs/cloudflare": "catalog:astro",
-		"@astrojs/markdown-remark": "catalog:astro",
-		"@astrojs/preact": "catalog:astro",
-		"@astrojs/rss": "catalog:astro",
-		"@cf-wasm/og": "catalog:astro",
-		"@nurodev/astro": "workspace:*",
-		"@nurodev/durable-discord-presence": "workspace:*",
+		"@logtape/logtape": "catalog:utils",
 		"@nurodev/workers-utils": "workspace:*",
-		"@tailwindcss/typography": "catalog:astro",
-		"@tailwindcss/vite": "catalog:tools",
-		"astro": "catalog:astro",
-		"better-result": "catalog:utils",
-		"preact": "catalog:astro",
-		"rehype-accessible-emojis": "catalog:astro",
-		"rehype-autolink-headings": "catalog:astro",
-		"rehype-external-links": "catalog:astro",
-		"rehype-pretty-code": "catalog:astro",
-		"shiki": "catalog:astro",
-		"tailwindcss": "catalog:tools"
+		"better-result": "catalog:utils"
 	},
 	"devDependencies": {
-		"@astrojs/check": "catalog:astro",
 		"@cloudflare/test-server": "catalog:cloudflare",
+		"@cloudflare/vite-plugin": "catalog:cloudflare",
 		"@nurodev/workspace": "workspace:*",
-		"@playwright/test": "catalog:tools",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
 		"cf": "catalog:cloudflare",
 		"tsrs": "catalog:tools",
-		"typescript": "catalog:astro",
+		"vite": "catalog:tools",
 		"vite-plus": "catalog:tools"
 	}
 }

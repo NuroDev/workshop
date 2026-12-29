@@ -149,6 +149,24 @@ export const oxlint = {
 			},
 		},
 		{
+			// A dev server of the gateway cannot serve its designs, so it has a preview of the built Workers instead.
+			files: ['workers/site/vite.config.ts'],
+			rules: {
+				'nurodev/vite-plus/require-workspace-tasks': [
+					'error',
+					{
+						tasks: [
+							'task:build',
+							'task:cf-typegen',
+							'task:preview',
+							'task:set-watch-paths',
+							'task:typecheck',
+						],
+					},
+				],
+			},
+		},
+		{
 			files: ['**/src/**'],
 			rules: {
 				'eslint/no-restricted-imports': [

@@ -30,13 +30,13 @@ Each collection is a folder in `src/content`. `src/schemas/content.schema.ts` ho
 - **An event** is a JSON file in `src/content/events`, named after its date.
 - **A social link** is a JSON file in `src/content/social-links`.
 
-The `$schema` of a JSON entry points at a file that `astro sync` writes in `workers/site/.astro`. An editor uses it to check the entry, and the build does not read it.
+The `$schema` of a JSON entry points at a file that `astro sync` writes in `workers/site-classic/.astro`. An editor uses it to check the entry, and the build does not read it.
 
 ## Icons
 
 A post, event or social link names its icon after a file in `src/icons`, such as `rocket` for `rocket.svg`. An unknown name fails the build. A new icon needs `currentColor` instead of a fixed colour, so that it shows in light and dark.
 
-The icons come from [Nucleo](https://nucleoapp.com). They stay under the [Nucleo licence](https://nucleoapp.com/license), and the MIT licence of this repository does not cover them. To use them in your own project, get a Nucleo licence. The Nucleo licence allows up to 100 icons in public source files, so count the icons here and in `workers/site/src/components/widget-icons.tsx` before you add one.
+The icons come from [Nucleo](https://nucleoapp.com). They stay under the [Nucleo licence](https://nucleoapp.com/license), and the MIT licence of this repository does not cover them. To use them in your own project, get a Nucleo licence. The Nucleo licence allows up to 100 icons in public source files, so count the icons here and in `workers/site-classic/src/components/widget-icons.tsx` before you add one.
 
 ## Tests
 
