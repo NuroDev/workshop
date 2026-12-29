@@ -1,6 +1,6 @@
 import { describe, it } from 'vite-plus/test';
 
-import { getAssetsPath } from '#/designs.ts';
+import { ASSETS_FOLDER } from '#/designs.ts';
 import worker from '#/index.ts';
 
 describe('the classic design', () => {
@@ -11,7 +11,7 @@ describe('the classic design', () => {
 		},
 		{
 			content: 'an asset that it built',
-			path: `/${getAssetsPath('classic')}/app.js`,
+			path: `/${ASSETS_FOLDER}/classic/app.js`,
 		},
 	])(
 		'serves $content to a visitor who picked no design',

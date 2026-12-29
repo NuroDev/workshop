@@ -730,9 +730,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: catalog:tools
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
-      '@workers/site':
-        specifier: workspace:*
-        version: link:../site
       cf:
         specifier: catalog:cloudflare
         version: 1.4.0(@types/node@26.6.12)

@@ -6,9 +6,6 @@
 	"imports": {
 		"#/*": "./src/*"
 	},
-	"exports": {
-		"./designs": "./src/designs.ts"
-	},
 	"scripts": {
 		"build": "vp run task:build",
 		"cf-typegen": "vp run task:cf-typegen",
