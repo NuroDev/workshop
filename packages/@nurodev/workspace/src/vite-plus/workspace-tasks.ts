@@ -8,12 +8,13 @@ import type { Task, TaskOptions, TestTaskOptions } from '#/vite-plus/tasks.ts';
 export type WorkspaceTestTaskOptions = Omit<TestTaskOptions, 'maxWorkers'>;
 
 function getTestCommand(options: WorkspaceTestTaskOptions): string {
-	if (options.watch) return options.coverage ? 'vp test --coverage' : 'vp test';
-	if (options.coverage) return 'vp test run --coverage';
+	const buildWorkers = `vp run --concurrency-limit 10 --filter './workers/*' task:build`;
+	if (options.watch) {
+		return `${buildWorkers} && ${options.coverage ? 'vp test --coverage' : 'vp test'}`;
+	}
 
-	// The Workers are already built, and no test waits for the tests of another workspace,
-	// so the run ignores every dependency.
-	return 'vp run -r --parallel --ignore-depends-on --no-bail task:test';
+	const task = options.coverage ? 'task:test:coverage' : 'task:test';
+	return `${buildWorkers} && vp run -r --parallel --ignore-depends-on --no-bail ${task}`;
 }
 
 function withDependsOn(task: Task, options: TaskOptions): Task {
@@ -147,14 +148,15 @@ export function setWatchPaths(options: TaskOptions = {}): Task {
  * Builds every Worker, then runs `task:test` in every workspace at once, each in its own
  * process, even when one fails.
  *
- * With `coverage` or `watch` set, one `vp test` process runs every test project instead,
- * because one coverage report and one watcher each need a single process.
+ * With `coverage` set, it runs `task:test:coverage` instead, so each workspace writes its
+ * own report and meets the thresholds alone. With `watch` set, one `vp test` process runs
+ * every test project.
  *
  * @param options Coverage, watch mode and extra dependencies
  * @returns The task definition
  */
 export function test(options: WorkspaceTestTaskOptions = {}): Task {
-	const command = `vp run --concurrency-limit 10 --filter './workers/*' task:build && ${getTestCommand(options)}`;
+	const command = getTestCommand(options);
 
 	return withDependsOn(
 		options.watch

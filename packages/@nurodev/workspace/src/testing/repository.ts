@@ -34,7 +34,7 @@ export async function readEntries(
 }
 
 /**
- * Opens a repository. `find` skips `dist` and `node_modules`, and sorts what it finds.
+ * Opens a repository.
  *
  * @param root The repository root, ending in `/`
  */
@@ -43,7 +43,7 @@ export function openRepository(root: URL): Repository {
 		const paths = await Array.fromAsync(
 			glob(pattern, {
 				cwd: root,
-				exclude: ['**/dist/**', '**/node_modules/**'],
+				exclude: ['**/coverage/**', '**/dist/**', '**/node_modules/**'],
 			}),
 		);
 

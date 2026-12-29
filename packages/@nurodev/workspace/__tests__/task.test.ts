@@ -508,8 +508,9 @@ describe('task.workspace', () => {
 			options: {},
 		},
 		{
-			command: 'vp test run --coverage',
-			name: 'collects coverage in one process, for one report',
+			command:
+				'vp run -r --parallel --ignore-depends-on --no-bail task:test:coverage',
+			name: 'collects coverage of every workspace at once, each in its own process',
 			options: {
 				coverage: true,
 			},
