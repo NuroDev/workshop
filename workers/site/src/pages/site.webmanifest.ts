@@ -1,6 +1,5 @@
+import site from '@nurodev/astro/site';
 import type { APIRoute } from 'astro';
-
-import site from '#/site.config.ts';
 
 export const prerender = true;
 

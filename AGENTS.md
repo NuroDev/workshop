@@ -37,7 +37,7 @@ Write docs, READMEs, changesets, code comments, and PR descriptions in plain lan
 - **Understandable**: use short sentences, active voice, and common words. Use one term per concept.
 - **Usable**: give exact commands, paths, and next steps. In procedures, write one instruction per sentence, and put any condition before the instruction.
 
-Keep the author's voice in blog posts (`workers/site/src/content/posts`).
+Keep the author's voice in blog posts (`packages/@nurodev/astro/src/content/posts`).
 
 ## Handing off for review
 

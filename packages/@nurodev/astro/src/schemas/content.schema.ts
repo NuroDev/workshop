@@ -1,10 +1,8 @@
 import { z } from 'astro/zod';
 
-const IconSchema = z.enum(
-	Object.keys(import.meta.glob('#/icons/*.svg')).map((path) =>
-		path.slice(path.lastIndexOf('/') + 1, -'.svg'.length),
-	),
-);
+import { icons } from '#/icons.ts';
+
+const IconSchema = z.enum(Object.keys(icons));
 
 export const EventSchema = z.strictObject({
 	$schema: z.string().optional(),

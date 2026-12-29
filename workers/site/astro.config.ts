@@ -1,14 +1,13 @@
 import cloudflare from '@astrojs/cloudflare';
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import preact from '@astrojs/preact';
+import site from '@nurodev/astro/site';
 import tailwind from '@tailwindcss/vite';
 import { defineConfig, fontProviders, sharpImageService } from 'astro/config';
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeExternalLinks from 'rehype-external-links';
 import { rehypePrettyCode } from 'rehype-pretty-code';
-
-import site from '#/site.config.ts';
 
 export default defineConfig({
 	adapter: cloudflare({

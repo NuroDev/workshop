@@ -120,6 +120,18 @@ export const oxlint = {
 			},
 		},
 		{
+			// The package exports its source and its content, so it has no build to run or to watch.
+			files: ['packages/@nurodev/astro/vite.config.ts'],
+			rules: {
+				'nurodev/vite-plus/require-workspace-tasks': [
+					'error',
+					{
+						tasks: ['task:typecheck'],
+					},
+				],
+			},
+		},
+		{
 			files: ['workers/*/vite.config.ts'],
 			rules: {
 				'nurodev/vite-plus/require-workspace-tasks': [
