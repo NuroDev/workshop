@@ -27,7 +27,7 @@ pnpm build
 pnpm preview
 ```
 
-To see the design through the gateway, as a visitor does, run `pnpm dev` in [`workers/site`](../site). It serves the built Workers, so run it again after a change.
+To see the design through the gateway, as a visitor does, run `pnpm preview` in [`workers/site`](../site). It serves the built Workers, so run it again after a change.
 
 `astro dev` and `astro preview` run in the background when they detect an AI agent. Set `ASTRO_DEV_BACKGROUND` or `ASTRO_PREVIEW_BACKGROUND` to any value to turn that detection off and keep the server in the foreground.
 

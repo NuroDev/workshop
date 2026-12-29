@@ -11,7 +11,7 @@
 		"cf-typegen": "vp run task:cf-typegen",
 		"deploy": "vp run task:deploy",
 		"deploy:preview": "vp run task:deploy:preview",
-		"dev": "vp run task:dev",
+		"preview": "vp run task:preview",
 		"set-watch-paths": "vp run task:set-watch-paths",
 		"test": "vp run task:test",
 		"test:coverage": "vp run task:test:coverage",

@@ -19,13 +19,13 @@ export default defineConfig(({ mode }) => ({
 			'task:deploy:preview': vp.task.deploy({
 				preview: true,
 			}),
-			'task:dev': vp.task.script({
+			'task:preview': vp.task.script({
 				dependsOn: [
 					'task:build',
 					'@workers/site-classic#task:build',
 					'@workers/discord-presence#task:build',
 				],
-				file: 'scripts/dev.ts',
+				file: 'scripts/preview.ts',
 			}),
 			'task:set-watch-paths': vp.task.setWatchPaths({
 				configUrl: import.meta.url,

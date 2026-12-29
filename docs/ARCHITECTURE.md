@@ -38,7 +38,7 @@ The website can serve several designs at once, and a visitor picks one. Each des
 
 A cookie picks the design of a page, but the path picks the design of an asset. A visitor can switch designs in one tab while a page of the old design is open in another. That page still asks for the images and scripts of the old design, and the cookie would send those requests to the new one. The path also lets a cache keep an asset without regard to the cookie.
 
-`pnpm dev` in the gateway serves built Workers. The Cloudflare Vite plugin can run other Workers beside the gateway as auxiliary Workers, but it serves no assets for them, and a design is mostly assets.
+The gateway has no dev server. `pnpm preview` in the gateway serves built Workers. The Cloudflare Vite plugin can run other Workers beside the gateway as auxiliary Workers, but it serves no assets for them, and a design is mostly assets.
 
 ## Versions live in catalogs
 

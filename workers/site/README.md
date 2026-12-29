@@ -35,17 +35,19 @@ When a design does not answer, the gateway logs the error and answers `502`.
 2. Add the design to `DESIGNS` in `src/designs.ts`, with a name for its service binding.
 3. Add that binding to `cloudflare.config.ts`. The typecheck fails until you do.
 4. In `astro.config.ts` of the design, set `build.assets` to `_design/<name>`. The gateway routes a request for an asset by this path.
-5. Add the folder of the design to `scripts/dev.ts` and `__tests__/site.test.ts`. Give the design a test that finds an asset of a page under `/_design/<name>/`, as `site-classic` has. It fails when the design builds its assets somewhere else.
-6. Add the build of the design to `task:dev`, `task:test`, and `task:test:coverage` in `vite.config.ts`.
+5. Add the folder of the design to `scripts/preview.ts` and `__tests__/site.test.ts`. Give the design a test that finds an asset of a page under `/_design/<name>/`, as `site-classic` has. It fails when the design builds its assets somewhere else.
+6. Add the build of the design to `task:preview`, `task:test`, and `task:test:coverage` in `vite.config.ts`.
 
 A design must not define a route under `/design/` or `/_design/`. Both belong to the gateway.
 
-## Local development
+## Local preview
 
-Build and serve the website as it runs in production, with the gateway in front of every design.
+The gateway has no dev server. A dev server of the gateway answers the requests that a design's dev server needs, so the scripts of a page fail to load.
+
+To see the website as it runs in production, build it and serve it with the gateway in front of every design.
 
 ```bash
-pnpm dev
+pnpm preview
 ```
 
 The command prints the URL, which has a new port each time. It serves the built Workers, so run it again after a change. The Music widget stays idle, because the Discord gateway is off.
