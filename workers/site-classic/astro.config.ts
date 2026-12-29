@@ -3,6 +3,7 @@ import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import preact from '@astrojs/preact';
 import site from '@nurodev/astro/site';
 import tailwind from '@tailwindcss/vite';
+import { getAssetsPath } from '@workers/site/designs';
 import { defineConfig, fontProviders, sharpImageService } from 'astro/config';
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
@@ -14,7 +15,7 @@ export default defineConfig({
 		imageService: 'compile',
 	}),
 	build: {
-		assets: '_design/classic',
+		assets: getAssetsPath('classic'),
 		inlineStylesheets: 'always',
 	},
 	fonts: [

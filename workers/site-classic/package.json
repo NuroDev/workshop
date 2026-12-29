@@ -49,6 +49,7 @@
 		"@playwright/test": "catalog:tools",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
+		"@workers/site": "workspace:*",
 		"cf": "catalog:cloudflare",
 		"tsrs": "catalog:tools",
 		"typescript": "catalog:astro",

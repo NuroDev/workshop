@@ -2,6 +2,8 @@
 
 The classic design of the personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build) and served by a Worker. The [Cloudflare adapter](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) supplies the Worker's entrypoint and its assets binding, so `cloudflare.config.ts` names neither.
 
+This Worker has no domain. The gateway, [`workers/site`](../site), holds the domain and forwards requests here over a service binding. The built assets are under `/_design/classic/`, so that the gateway can tell whose they are.
+
 ## Setup
 
 ```bash
@@ -12,7 +14,7 @@ The Worker has no secrets.
 
 ## Local development
 
-Start the dev server from this folder. It listens on http://localhost:4321.
+To work on this design alone, start the dev server from this folder. It listens on http://localhost:4321.
 
 ```bash
 pnpm dev
@@ -24,6 +26,8 @@ Build the Worker, then serve the build.
 pnpm build
 pnpm preview
 ```
+
+To see the design through the gateway, as a visitor does, run `pnpm dev` in [`workers/site`](../site). It serves the built Workers, so run it again after a change.
 
 `astro dev` and `astro preview` run in the background when they detect an AI agent. Set `ASTRO_DEV_BACKGROUND` or `ASTRO_PREVIEW_BACKGROUND` to any value to turn that detection off and keep the server in the foreground.
 

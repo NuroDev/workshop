@@ -30,6 +30,16 @@ A Worker is configured through `cloudflare.config.ts` and deployed with the [`cf
 
 A Worker is tested in one of two ways. A Worker with code of its own runs its tests inside the Workers runtime, through `@cloudflare/vitest-plugin`. A Worker that only re-exports a package has no source to import, so its tests start the built Worker with `@cloudflare/test-server` and send it requests.
 
+The gateway in [`workers/site`](../workers/site) is the exception. It has code of its own, but all its tests run in Node.js, because a test project uses one runtime and `@cloudflare/test-server` needs Node.js to start the built Workers.
+
+## The website is a gateway in front of its designs
+
+The website can serve several designs at once, and a visitor picks one. Each design is a Worker of its own, so it has its own dependencies, build, and deploy, and a change to one design cannot break another. A domain belongs to one Worker, so the gateway, [`workers/site`](../workers/site), holds it and forwards each request to a design over a service binding. The content is in [`@nurodev/astro`](../packages/@nurodev/astro), which every design reads.
+
+A cookie picks the design of a page, but the path picks the design of an asset. A visitor can switch designs in one tab while a page of the old design is open in another. That page still asks for the images and scripts of the old design, and the cookie would send those requests to the new one. The path also lets a cache keep an asset without regard to the cookie.
+
+`pnpm dev` in the gateway serves built Workers. The Cloudflare Vite plugin can run other Workers beside the gateway as auxiliary Workers, but it serves no assets for them, and a design is mostly assets.
+
 ## Versions live in catalogs
 
 A workspace never names a version. It references a catalog in [`pnpm-workspace.yaml`](../pnpm-workspace.yaml), or `workspace:*`.

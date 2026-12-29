@@ -93,6 +93,7 @@ jobs:
                     - cf-careers-forwarder
                     - discord-presence
                     - pds
+                    - site
                     - site-classic
                     - synology-registry
                     - valor
