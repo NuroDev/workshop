@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+
+import Icon from '#/components/icon.astro';
+
+interface Props {
+	class: string;
+}
+
+const { class: className } = Astro.props;
+
+const socialLinks = await getCollection('socialLinks');
+const byName = socialLinks.toSorted((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<footer
+	class:list={[
+		'px-gutter mx-auto flex flex-col items-center gap-4 pb-16 md:flex-row-reverse md:justify-between',
+		className,
+	]}>
+	<div class='flex gap-2'>
+		{byName.map(({ data: { icon, name, url } }) => (
+			<a
+				aria-label={name}
+				class='control p-2.25'
+				href={url}
+				rel='noopener noreferrer'
+				target='_blank'
+				title={name}>
+				<Icon name={icon} />
+			</a>
+		))}
+	</div>
+
+	<slot />
+</footer>

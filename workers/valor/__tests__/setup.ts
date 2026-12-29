@@ -1,17 +1,32 @@
 import { afterAll, afterEach, beforeAll } from 'vite-plus/test';
 
-import { server } from './mocks/server';
+import { server } from '#/tests/mocks/server.mock.ts';
 
-beforeAll(async () => {
-	server.listen({
-		onUnhandledRequest: 'bypass',
+const unhandledRequests: Array<string> = [];
+
+beforeAll(() => {
+	server.configure({
+		onUnhandledFrame: async ({ frame }) => {
+			const message = await frame.getUnhandledMessage();
+			unhandledRequests.push(message);
+			throw new Error(message);
+		},
 	});
+	server.enable();
 });
 
 afterEach(() => {
 	server.resetHandlers();
+	failOnUnhandledRequests();
 });
 
 afterAll(() => {
-	server.close();
+	server.disable();
 });
+
+function failOnUnhandledRequests(): void {
+	const messages = unhandledRequests.splice(0);
+	if (messages.length > 0) {
+		throw new Error(messages.join('\n'));
+	}
+}

@@ -1,49 +1,58 @@
 ---
-import { getCollection } from 'astro:content';
+import { PresenceSchema } from '@nurodev/durable-discord-presence/schemas';
+import { Result } from 'better-result';
 import { env } from 'cloudflare:workers';
 
-import { Building } from '#components/Widgets/Building';
-import { filterPosts } from '#utils/content';
-import { Music } from '#components/Widgets/Music';
-import Document from '#layouts/Document.astro';
-import Footer from '#components/Footer.astro';
-import Head from '#components/Head.astro';
-import Hero from '#components/Hero.astro';
-import List from '#components/Widgets/List.astro';
-import Timeline from '#components/Widgets/Timeline.astro';
-import { fetchPresenceData } from '#utils/dora';
+import Events from '#/components/events.astro';
+import Footer from '#/components/footer.astro';
+import Hero from '#/components/hero.astro';
+import Posts from '#/components/posts.astro';
+import { Widgets } from '#/components/widgets.tsx';
+import Document from '#/layouts/document.astro';
+import site from '#/site.config.ts';
+import { SECURITY_HEADERS } from '#/utils/security-headers.ts';
 
-export const prerender = false;
+const PRESENCE_TIMEOUT_MS = 1_000;
 
-const [events, posts, presenceData] = await Promise.all([
-	getCollection('events').then((e) =>
-		e
-			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-			.map(({ data }) => data)
-			.filter((event) => event.hidden === false),
-	),
-	getCollection('posts', filterPosts).then((p) =>
-		p
-			.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-			.map(({ data, id }) => ({ ...data, href: `/posts/${id}` })),
-	),
-	fetchPresenceData(env.DISCORD_USER_ID),
-]);
+const presence = await Result.tryPromise(async () => {
+	const response = await env.PRESENCE.fetch(
+		new URL(`/presence/${site.discordUserId}`, Astro.url),
+		{
+			signal: AbortSignal.timeout(PRESENCE_TIMEOUT_MS),
+		},
+	);
+	const body: unknown = await response.json();
+	return PresenceSchema.safeParse(body).data ?? null;
+});
+
+for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+	Astro.response.headers.set(name, value);
+}
 ---
 
-<Head />
-
 <Document>
-	<main>
+	<main class='px-gutter mx-auto flex h-full max-w-4xl flex-col space-y-10 pt-16 pb-8'>
 		<Hero />
 
-		<div class="grid grid-cols-1 border-b border-gray-200 sm:grid-cols-2 dark:border-gray-800">
-			<Building client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
-			<Music client:load initial={presenceData} userId={env.DISCORD_USER_ID} />
+		<div class='grid grid-cols-1 gap-6 md:grid-cols-10'>
+			<Posts
+				class='card-capped md:col-span-6 md:row-span-2'
+				href='/posts/'
+				id='posts'
+				title='Posts'
+			/>
+			<Events class='md:col-span-4' />
+			<Widgets
+				client:load
+				initialPresence={presence.unwrapOr(null)}
+				userId={site.discordUserId}
+			/>
 		</div>
-		<List id="posts" items={posts} title="Posts" />
-		<Timeline id="events" events={events} title="Events" />
 	</main>
 
-	<Footer />
+	<Footer class='max-w-4xl'>
+		<p class='text-ink-muted text-xs font-medium'>
+			&copy; {new Date().getFullYear()}
+		</p>
+	</Footer>
 </Document>

@@ -1,0 +1,79 @@
+---
+import '#/styles/markdown.css';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, render } from 'astro:content';
+
+import Avatar from '#/components/avatar.astro';
+import BackLink from '#/components/back-link.astro';
+import FormattedDate from '#/components/date.astro';
+import Footer from '#/components/footer.astro';
+import Icon from '#/components/icon.astro';
+import Document from '#/layouts/document.astro';
+
+export const prerender = true;
+
+export const getStaticPaths = (async () => {
+	const posts = await getCollection('posts');
+	return posts.map((post) => ({
+		params: {
+			slug: post.id,
+		},
+		props: {
+			post,
+		},
+	}));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Document
+	title={post.data.title}
+	description={post.data.description}
+	publishedAt={post.data.publishedAt}>
+	<main class='px-gutter mx-auto flex h-full max-w-3xl flex-col space-y-8 pt-16 pb-8'>
+		<article class='space-y-8'>
+			<header class='space-y-8'>
+				<Icon
+					name={post.data.icon}
+					size={36}
+				/>
+
+				<h1 class='heading sm:text-5xl'>{post.data.title}</h1>
+
+				<div class='inline-flex w-full items-center gap-8'>
+					<FormattedDate
+						class='text-ink-muted'
+						date={post.data.publishedAt}
+					/>
+					<hr class='border-line grow border-t-2' />
+					<a
+						aria-label='Home'
+						class='h-12 w-12 rounded-full'
+						href='/'
+						transition:name='avatar'>
+						<Avatar class='h-12 w-12' />
+					</a>
+				</div>
+			</header>
+
+			<section
+				class:list={[
+					'prose mx-auto max-w-4xl',
+					'prose-h1:font-bold',
+					'prose-hr:mb-8 prose-hr:border-t-2',
+					'prose-img:rounded-xl',
+					'prose-kbd:bg-surface-muted prose-kbd:rounded-md prose-kbd:text-xs prose-kbd:uppercase',
+				]}>
+				<Content />
+			</section>
+		</article>
+	</main>
+
+	<Footer class='max-w-3xl'>
+		<BackLink />
+	</Footer>
+</Document>

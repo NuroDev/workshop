@@ -1,13 +1,9 @@
-# AT Protocol PDS Worker
+# @workers/pds
 
-- Keep the Worker as a thin re-export of `@getcirrus/pds`; upstream owns routing, storage, and identity logic.
-- Never change `DATA_LOCATION` after the PDS is live because it pins Durable Object placement.
-- Keep secrets out of source and use `.dev.vars` locally or `cf workers secrets update` in production.
-- Preserve the Vite alias for `pino`.
-- Run operator workflows through `pnpm --filter @workers/pds pds -- <command>` and follow the repository runbooks.
-- Run `pnpm --filter @workers/pds build` after changes and `pnpm --filter @workers/pds types` after binding changes.
+The live AT Protocol server of a real account. The code is [`@getcirrus/pds`](https://github.com/ascorbic/cirrus/tree/main/packages/pds), and this Worker only configures it.
 
-## Cloudflare build watch paths
+- `DID` and `DATA_LOCATION` in `cloudflare.config.ts` are permanent. A change to either can cut the account off from its data.
+- `pnpm pds` commands act on production unless you pass `--dev`. Ask before you run one without it.
+- The tests start the built Worker. Run them with `pnpm test`, which builds it first.
 
-- Include (repository-relative): `workers/pds/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `vite.config.ts`, `tsconfig.json`.
-- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.
+Read [`README.md`](./README.md) for setup, secrets, and the `pds` commands. To change the hostname, follow [`renaming-the-pds.md`](./guides/renaming-the-pds.md). To move the account away, follow [`migrating-back-to-bluesky.md`](./guides/migrating-back-to-bluesky.md).

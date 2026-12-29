@@ -1,6 +1,8 @@
-export { MatchDiscoveryWorkflow } from '#workflows/match-discovery';
-export { MatchTrackerWorkflow } from '#workflows/match-tracker';
+export { ValorWorkflow } from '#/workflows/valor.workflow.ts';
 
-// Discovery runs from the `MATCH_DISCOVERY` Workflow schedule.
-// The default export has no HTTP or scheduled handlers.
-export default {} satisfies ExportedHandler<Env>;
+export default {
+	fetch: () =>
+		new Response(null, {
+			status: 404,
+		}),
+} satisfies ExportedHandler<Env>;

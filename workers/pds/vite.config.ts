@@ -1,72 +1,54 @@
-import { cloudflare } from '@cloudflare/vite-plugin';
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-export default defineConfig({
-	plugins: lazyPlugins(() => [cloudflare()]),
+export default defineConfig(({ mode }) => ({
+	build: {
+		minify: true,
+		rolldownOptions: {
+			output: {
+				// `jose` and `pino` read the names of errors from their classes.
+				keepNames: true,
+			},
+		},
+	},
+	plugins: lazyPlugins(async () => {
+		if (mode === 'test') return [];
+
+		const { cloudflare } = await import('@cloudflare/vite-plugin');
+		return [cloudflare()];
+	}),
 	resolve: {
 		alias: {
-			// Required for dev mode - pino (used by @atproto) doesn't work in Workers
+			// Required for dev mode because pino (used by @atproto) doesn't work in Workers
 			pino: 'pino/browser.js',
 		},
 	},
 	run: {
 		tasks: {
-			'task:build': {
-				cache: {
-					env: ['CLOUDFLARE_PREVIEW_BUILD'],
-					input: [
-						{
-							auto: true,
-						},
-						'!.cloudflare/**',
-					],
-				},
-				command: 'vp build',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:cf-typegen': {
-				cache: false,
-				command: 'cf workers types',
-			},
-			'task:deploy': {
-				cache: false,
-				command: 'cf deploy',
+			'task:build': vp.task.build(),
+			'task:cf-typegen': vp.task.typegen(),
+			'task:deploy': vp.task.deploy(),
+			'task:deploy:preview': vp.task.deploy({
+				preview: true,
+			}),
+			'task:dev': vp.task.dev(),
+			'task:preview': vp.task.preview(),
+			'task:set-watch-paths': vp.task.setWatchPaths({
+				configUrl: import.meta.url,
+			}),
+			'task:test': vp.task.test({
 				dependsOn: ['task:build'],
-			},
-			'task:deploy:preview': {
-				cache: false,
-				command: 'cf previews deploy',
+			}),
+			'task:test:coverage': vp.task.test({
+				coverage: true,
 				dependsOn: ['task:build'],
-			},
-			'task:dev': {
-				cache: false,
-				command: 'vp dev',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:preview': {
-				cache: false,
-				command: 'vp preview',
-				dependsOn: [
-					{
-						from: ['dependencies', 'devDependencies'],
-						task: 'task:build',
-					},
-				],
-			},
-			'task:typecheck': {
-				command: 'tsc --noEmit',
+			}),
+			'task:typecheck': vp.task.typecheck({
 				dependsOn: ['task:cf-typegen'],
-			},
+			}),
 		},
 	},
-});
+	test: vp.test({
+		isolate: false,
+	}),
+}));

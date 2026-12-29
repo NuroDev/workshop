@@ -1,70 +1,92 @@
-# Workshop
+<div align="center">
 
-pnpm + Vite+ monorepo for Cloudflare Workers and shared TypeScript/Rust packages.
+# 🧰 Workshop
+
+**A personal monorepo of Cloudflare Workers, and the TypeScript packages that they share.**
+
+[![CI](https://github.com/NuroDev/workshop/actions/workflows/ci.yml/badge.svg)](https://github.com/NuroDev/workshop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![Runs on Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![Built with Vite+](https://img.shields.io/badge/built%20with-Vite%2B-646cff)](https://viteplus.dev/)
+
+[Packages](#packages) · [Workers](#workers) · [Setup](#setup) · [Commands](#commands) · [Documentation](#documentation) · [Releasing](#releasing) · [Contributing](#contributing) · [License](#license)
+
+</div>
+
+## Packages
+
+Each package is published to npm, and has its own README with setup and usage.
+
+| Package                                                                             | Version                                                                                                                                   | What it does                                                                                                                                              |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@nurodev/workspace`](./packages/@nurodev/workspace)                               | [![npm](https://img.shields.io/npm/v/@nurodev/workspace)](https://www.npmjs.com/package/@nurodev/workspace)                               | Shared tooling for a [Vite+](https://viteplus.dev/) monorepo: task helpers, format and lint presets, a test config, a lint plugin, and a base `tsconfig`. |
+| [`@nurodev/workers-utils`](./packages/@nurodev/workers-utils)                       | [![npm](https://img.shields.io/npm/v/@nurodev/workers-utils)](https://www.npmjs.com/package/@nurodev/workers-utils)                       | Utilities for Workers: `fetch` and `JSON.parse` wrappers that return a `Result`, a typed logger, and typed controllers for Queues and Cron Triggers.      |
+| [`@nurodev/durable-discord-presence`](./packages/@nurodev/durable-discord-presence) | [![npm](https://img.shields.io/npm/v/@nurodev/durable-discord-presence)](https://www.npmjs.com/package/@nurodev/durable-discord-presence) | A Durable Object that holds a Discord Gateway session and serves the live presence of chosen users.                                                       |
+| [`@nurodev/synology-registry`](./packages/@nurodev/synology-registry)               | [![npm](https://img.shields.io/npm/v/@nurodev/synology-registry)](https://www.npmjs.com/package/@nurodev/synology-registry)               | A package source for Synology Package Center, served from a Worker.                                                                                       |
+| [`@nurodev/vlr-gg`](./packages/@nurodev/vlr-gg)                                     | [![npm](https://img.shields.io/npm/v/@nurodev/vlr-gg)](https://www.npmjs.com/package/@nurodev/vlr-gg)                                     | Reads Valorant esports matches and events from [VLR.gg](https://www.vlr.gg), and follows matches live.                                                    |
+
+## Workers
+
+Each Worker documents its own setup and secrets in its README.
+
+| Worker                                                   | What it does                                                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [`site`](./workers/site)                                 | The personal website at [nuro.dev](https://nuro.dev), built with [Astro](https://astro.build).       |
+| [`pds`](./workers/pds)                                   | A single-user [AT Protocol](https://atproto.com) Personal Data Server.                               |
+| [`discord-presence`](./workers/discord-presence)         | Serves live Discord presence. It hosts `@nurodev/durable-discord-presence`.                          |
+| [`valor`](./workers/valor)                               | Follows the matches of the Valorant Champions Tour in a Discord forum.                               |
+| [`synology-registry`](./workers/synology-registry)       | A package source for Synology Package Center. It hosts `@nurodev/synology-registry`.                 |
+| [`build-notifier`](./workers/build-notifier)             | Posts finished [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to Discord. |
+| [`cf-careers-forwarder`](./workers/cf-careers-forwarder) | Posts new Cloudflare roles to Discord.                                                               |
 
 ## Setup
 
+Use the Node.js version in `engines` and the [pnpm](https://pnpm.io/) version in `packageManager`, both in the root `package.json`. If you use [Corepack](https://github.com/nodejs/corepack) to select that version, install it separately because Node.js 26 doesn't bundle it.
+
 ```bash
-# Install dependencies
 pnpm install
 ```
 
-Requires [pnpm](https://pnpm.io/) 12+ and Node `^24.11.0`. The pinned pnpm version is provisioned automatically by [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`).
-
-## Project Structure
-
-```
-workshop/
-├── crates/                   # Rust crates
-│   └── hello/
-├── packages/
-│   ├── @discord/             # Discord integrations
-│   │   └── listener/
-│   ├── @result/              # better-result helpers
-│   ├── @vlr-gg/              # VALORANT esports libraries
-│   │   ├── parser/
-│   │   └── vlr-client/
-│   └── @workers/             # Worker utilities
-│       └── utils/
-└── workers/
-    ├── foundation/           # Foundation worker
-    ├── ios-app-landing/      # iOS app landing page
-    ├── pds/                  # AT Proto PDS
-    ├── pod/                  # Pod worker
-    ├── site/                 # Site worker
-    └── valor/                # Valor worker
-```
+Workspaces live in `packages/*`, `packages/@nurodev/*`, and `workers/*`.
 
 ## Commands
 
-| Command                | Description                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| `pnpm build`           | Build all packages via Vite+ tasks                                                |
-| `pnpm build:<worker>`  | Build a specific worker (`foundation`, `ios-app-landing`, `pds`, `site`, `valor`) |
-| `pnpm build:rust`      | Build Rust crates                                                                 |
-| `pnpm cf-typegen`      | Generate Cloudflare Worker type definitions                                       |
-| `pnpm check`           | Vite+ format check + lint                                                         |
-| `pnpm deploy:<worker>` | Deploy a specific worker via cf CLI                                               |
-| `pnpm dev`             | Run dev servers for all packages                                                  |
-| `pnpm format`          | Auto-format with Vite+                                                            |
-| `pnpm lint`            | Auto-fix lint issues with Vite+                                                   |
-| `pnpm test`            | Run all JavaScript tests with Vite+                                               |
-| `pnpm test:rust`       | Run Rust crate tests                                                              |
-| `pnpm typecheck`       | TypeScript type checking across all packages                                      |
+The root `package.json` scripts are the entry points. Each one runs a Vite+ task defined under `run.tasks` in a workspace's `vite.config.ts`.
 
-Tasks live in each workspace's `vite.config.ts` under `run.tasks`. Existing pnpm scripts delegate to these tasks. Run them directly with `pnpm exec vp run @workers/valor#task:build` or `pnpm exec vp run -r task:build`. Builds run up to ten tasks concurrently, respect dependency order, and cache their outputs. Run `pnpm build` before tests so workspace dependency bundles are available; test tasks remain decoupled from builds. Mocked library test tasks cache their results; the full suite, development, deployment, and type generation remain uncached. Cargo uses its own incremental cache. Astro tasks keep the Astro CLI.
+```bash
+pnpm build         # every workspace
+pnpm check         # typecheck, unused code, format check, lint
+pnpm dev           # every dev task
+pnpm test          # every test project
+pnpm test:coverage # every covered workspace, held to the coverage thresholds
+pnpm test:visual   # screenshots of the site, needs Docker
+```
 
-## Toolchain
+## Documentation
 
-- **Package manager**: [pnpm](https://pnpm.io/)
-- **Toolchain and tasks**: [Vite+](https://viteplus.dev/) 1.0.0
-- **Languages**: [TypeScript](https://www.typescriptlang.org/) (strict mode), Rust
-- **Formatter**: Vite+ Format (Oxfmt)
-- **Linter**: Vite+ Lint (Oxlint)
-- **Build (libraries)**: Vite+ Pack (tsdown)
-- **Test runner**: Vite+ Test (Vitest), with Worker tests in Miniflare via `@cloudflare/vitest-plugin`
-- **Workers**: [Cloudflare CLI](https://developers.cloudflare.com/cf/) for deployment, [Vite+ with the Cloudflare plugin](https://developers.cloudflare.com/workers/vite-plugin/) for bundling
+- [Architecture](./docs/ARCHITECTURE.md) explains the ideas behind the repository that no single file states.
+- [Conventions](./docs/CONVENTIONS.md) explains where each check lives, and what no check enforces.
+- [`AGENTS.md`](./AGENTS.md) holds the instructions for coding agents.
 
-## Environment
+## Releasing
 
-Each worker has its own `.env` / `.dev.vars` file for local secrets. `.example` templates are tracked in git: copy and fill in values before running.
+Each package in [Packages](#packages) has its own version, and [changesets](https://changesets.dev) decides the next one.
+
+1. Run `pnpm changeset` with a change that affects users of a package. Commit the file that it writes to `.changeset/`.
+2. Push to `main`. CI opens or updates a release pull request with the new versions and changelogs.
+3. Merge the release pull request. CI [stages](https://docs.npmjs.com/staged-publishing) each new version on npm, then creates its tag and GitHub release.
+4. Run `pnpm stage approve` and select the staged versions, or approve them on npmjs.com. Approval needs 2FA, and no version is public before it.
+
+Approve each version before you push to `main` again. While one waits, a push with no pending changeset fails the Release workflow, because npm refuses to stage the same version twice. If only some packages were staged, approve those, then rerun the workflow for the rest.
+
+To replace a bad version, reject it and delete its tag and GitHub release. Then push the fix with a new changeset, which moves the package to the next version. Without a changeset, the next push stages the rejected version again.
+
+The release pull request needs **Allow GitHub Actions to create and approve pull requests**, under **Settings > Actions > General**. GitHub holds the CI of a pull request that a workflow opens until you approve the run.
+
+## Contributing
+
+Issues are welcome. Pull requests are open to collaborators only, so open an issue to suggest a change.
+
+## License
+
+[MIT](./LICENSE). The icons of the site are the exception: they come from [Nucleo](https://nucleoapp.com) and stay under the Nucleo license. Read [Icons](./workers/site/README.md#icons) in the site README.

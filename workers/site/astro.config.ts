@@ -1,52 +1,26 @@
-import fs from 'node:fs/promises';
-
 import cloudflare from '@astrojs/cloudflare';
-import mdx from '@astrojs/mdx';
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import preact from '@astrojs/preact';
-import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
-import robotsTxt from 'astro-robots-txt';
-import { defineConfig, fontProviders } from 'astro/config';
-import { fileTypeFromBuffer } from 'file-type';
-import type { Plugin } from 'vite';
+import { defineConfig, fontProviders, sharpImageService } from 'astro/config';
+import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
+import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import rehypeExternalLinks from 'rehype-external-links';
+import { rehypePrettyCode } from 'rehype-pretty-code';
 
-import { rehypePlugins, remarkPlugins } from './src/utils/markdown.ts';
+import site from '#/site.config.ts';
 
-function base64(): Plugin {
-	return {
-		enforce: 'pre',
-		load: async (id) => {
-			const [path, query] = id.split('?');
-			if (!path || query !== 'base64') return null;
-
-			const buffer = await fs.readFile(path);
-			const bufferBase64 = buffer.toString('base64');
-
-			const mimeTypeResult = await fileTypeFromBuffer(buffer);
-			const mimeType = mimeTypeResult?.mime ?? 'application/octet-stream';
-
-			return `export default 'data:${mimeType};base64,${bufferBase64}';`;
-		},
-		name: 'base64',
-	};
-}
-
-// https://astro.build/config
 export default defineConfig({
 	adapter: cloudflare({
-		imageService: import.meta.env.PROD ? 'cloudflare-binding' : 'passthrough',
-		prerenderEnvironment: 'node',
+		imageService: 'compile',
 	}),
-	devToolbar: {
-		enabled: false,
-	},
-	experimental: {
-		incrementalBuild: true,
+	build: {
+		inlineStylesheets: 'always',
 	},
 	fonts: [
 		{
 			cssVariable: '--font-inter',
-			formats: ['woff', 'woff2'],
+			formats: ['woff2'],
 			name: 'Inter',
 			provider: fontProviders.fontsource(),
 			styles: ['normal', 'italic'],
@@ -54,23 +28,72 @@ export default defineConfig({
 			weights: [400, 500, 600, 700],
 		},
 	],
-	integrations: [mdx(), preact(), robotsTxt(), sitemap()],
+	image: {
+		service: sharpImageService({
+			// Sharp counts the pixels of every frame, so a long GIF exceeds its default limit.
+			limitInputPixels: false,
+		}),
+	},
+	integrations: [preact()],
 	markdown: {
-		rehypePlugins,
-		remarkPlugins,
-		// Note: We disable syntax highlighting here because we're using `rehype-pretty-code` instead
+		processor: unified({
+			rehypePlugins: [
+				rehypeHeadingIds,
+				[
+					rehypeAutolinkHeadings,
+					{
+						behavior: 'prepend',
+					},
+				],
+				[
+					rehypePrettyCode,
+					{
+						theme: {
+							dark: 'github-dark',
+							light: 'github-light',
+						},
+					},
+				],
+				() => (tree) => {
+					rehypeAccessibleEmojis()(tree);
+				},
+				[
+					rehypeExternalLinks,
+					{
+						rel: ['noopener', 'noreferrer'],
+						target: '_blank',
+					},
+				],
+			],
+		}),
 		syntaxHighlight: false,
 	},
-	output: 'static',
-	server: {
-		allowedHosts: ['astro.dev.local'],
-	},
-	session: false,
-	site: 'https://nuro.dev',
-	vite: {
-		css: {
-			transformer: 'lightningcss',
+	// A static build has no Worker, only assets.
+	output: 'server',
+	security: {
+		csp: {
+			directives: [
+				"default-src 'self'",
+				"connect-src 'self' cloudflareinsights.com",
+				"img-src 'self' i.scdn.co",
+			],
+			scriptDirective: {
+				resources: ["'self'", 'static.cloudflareinsights.com'],
+			},
+			styleDirective: {
+				resources: ["'self'", "'unsafe-inline'"],
+			},
 		},
-		plugins: [base64(), tailwind()],
+	},
+	// The default provisions a KV namespace, which nothing uses.
+	session: false,
+	site: site.url,
+	vite: {
+		optimizeDeps: {
+			// Vite's scan misses both, because Astro and Preact add the imports while they transform
+			// a file. Without them, the first page load on an empty cache bundles again and reloads.
+			include: ['astro/virtual-modules/transitions-*.js', 'preact/devtools'],
+		},
+		plugins: [tailwind()],
 	},
 });

@@ -1,0 +1,9 @@
+{
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"compilerOptions": {
+		"lib": ["DOM", "ESNext"],
+		"types": ["@cloudflare/vitest-plugin/types", "@cloudflare/workers-types"]
+	},
+	"include": ["**/*.ts"],
+	"exclude": ["node_modules"]
+}

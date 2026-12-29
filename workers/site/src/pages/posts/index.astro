@@ -1,0 +1,31 @@
+---
+import BackLink from '#/components/back-link.astro';
+import Footer from '#/components/footer.astro';
+import Hero from '#/components/hero.astro';
+import Posts from '#/components/posts.astro';
+import Document from '#/layouts/document.astro';
+
+export const prerender = true;
+---
+
+<Document title='Posts'>
+	<main class='px-gutter mx-auto flex h-full max-w-4xl flex-col space-y-10 pt-16 pb-8'>
+		<Hero />
+
+		<div class='grid grid-cols-1 gap-6'>
+			<Posts
+				id='posts'
+				title='Posts'
+			/>
+			<Posts
+				archived
+				id='archived'
+				title='Archived'
+			/>
+		</div>
+	</main>
+
+	<Footer class='max-w-4xl'>
+		<BackLink />
+	</Footer>
+</Document>

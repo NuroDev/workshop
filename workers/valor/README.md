@@ -1,121 +1,66 @@
-# valor
+# @workers/valor
 
-Personal Valorant esports tracker that monitors VLR.gg matches and posts updates to a Discord channel, deployed as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
+A Worker that follows the matches of the Valorant Champions Tour in a Discord forum. Each match gets a thread, which pings `@here` once when the match starts. The first message is a live scoreboard. The score of each map and the result follow as messages, each with the player stats in a section that starts closed, and then the thread is archived.
 
-This is **not** an HTTP API — there are no routes and no fetch handler. The worker runs entirely from [Cloudflare Workflows](https://developers.cloudflare.com/workflows/): an hourly cron-triggered `MatchDiscoveryWorkflow` that finds matches to track, and a `MatchTrackerWorkflow` per tracked match.
+It has no public URL. It runs only as a [Workflow](https://developers.cloudflare.com/workflows/), every hour.
 
 ## Setup
 
+Run the commands from this folder.
+
+1. Install the dependencies.
+
+    ```bash
+    pnpm install
+    ```
+
+2. In Discord, create a forum channel. The Worker sets the tags below on a thread when the forum has them, and skips the others.
+    - The region: `Americas`, `China`, `EMEA`, `Pacific`, or `International`
+    - The event: `Kickoff`, `Stage`, `Masters`, or `Champions`
+    - The tier: `VCT`
+    - The status: `Live`, `Completed`, or `Forfeited`
+3. Create a [bot](https://discord.com/developers/applications) and add it to the server. In the forum it needs **View Channel**, **Send Messages**, **Send Messages in Threads**, **Create Public Threads**, **Manage Threads**, and **Mention @everyone, @here, and All Roles**.
+4. Write both [secrets](#secrets) to a file outside the repository, such as `~/valor.env`, in the format of `.env.example`. Deploy with that file, then delete it. The first deploy needs the file, because a Worker that does not exist yet cannot hold secrets.
+
+    ```bash
+    pnpm run deploy --secrets-file ~/valor.env
+    ```
+
+## Secrets
+
+- `DISCORD_BOT_TOKEN`: the token of the bot.
+- `DISCORD_CHANNEL_ID`: the id of the forum channel.
+
+To replace one, run this command, which prompts for the value.
+
 ```bash
-pnpm install
+pnpm exec cf workers secrets update DISCORD_BOT_TOKEN --worker valor --type secret_text
 ```
 
-Create `.env` in this directory with the Discord webhook URL to use locally:
+## Local development
 
-```ini
-DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+A local run posts to the real forum, so develop against the tests. They run the Workflow with VLR.gg and Discord mocked.
+
+```bash
+pnpm test:watch
 ```
 
-For production: `cf workers secrets update DISCORD_WEBHOOK_URL`.
+The tests cannot show how Discord renders a message. After a change to one, deploy with the id of a test forum first.
 
-## Commands
+## How it works
 
-| Command           | Action                                                                |
-| :---------------- | :-------------------------------------------------------------------- |
-| `pnpm build`      | Bundle the Worker with Vite and the Cloudflare plugin                 |
-| `pnpm cf-typegen` | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` |
-| `pnpm deploy`     | Deploy to Cloudflare Workers via cf                                   |
-| `pnpm dev`        | Local dev with `pnpm dev` (see below)                                 |
-| `pnpm preview`    | Preview the built Worker locally with `vite preview`                  |
-| `pnpm test`       | Run vitest once                                                       |
-| `pnpm test:watch` | Run vitest in watch mode                                              |
-| `pnpm typecheck`  | Type-check via `tsc` (TypeScript native compiler)                     |
+`ValorWorkflow` extends the `ValorantWorkflowEntrypoint` of [`@nurodev/vlr-gg`](../../packages/@nurodev/vlr-gg), which finds the matches, polls them, and calls the hooks. Its README explains the timing and the retries. This Worker adds only what goes to Discord.
 
-Run `pnpm check`, `pnpm format`, and `pnpm lint` from the **monorepo root**.
+- The state that the hooks pass on is the id of the thread. The first message of a forum thread has the same id.
+- When the first post fails, the next message starts the thread instead, without a ping or a scoreboard.
+- When the tracking ends, the scoreboard gets its last edit, which says how the match ended.
+- A failed scoreboard edit is logged and not retried. The next round replaces it, and a failed last edit does not stop the archive.
+- The last map gets no message of its own, because the result has its score.
+- An archived thread is not locked, so a reply opens it again.
 
-### Triggering discovery locally
+## Operations
 
-Discovery is a cron-scheduled Workflow, not a `scheduled` handler. With `pnpm dev` running, kick off a run manually with:
-
-```sh
-cf workflows trigger valor-match-discovery
-```
-
-Inspect runs with `cf workflows instances list valor-match-discovery`.
-
-## Project Structure
-
-```text
-src/
-├── utils/
-│   ├── discord.ts                # Embed builders + webhook sender
-│   ├── match-tracker-helpers.ts  # Stale detection, sleep helpers, round counting
-│   └── matches.ts                # Discovery building blocks (fetch / select / dispatch)
-├── workflows/
-│   ├── match-discovery.ts        # `MatchDiscoveryWorkflow` — hourly cron-triggered discovery
-│   └── match-tracker.ts          # `MatchTrackerWorkflow` — per-match polling state machine
-└── index.ts                      # Workflow class exports + empty default handler
-```
-
-## Architecture
-
-### Discovery flow
-
-```
-cron schedule (0 * * * *) on the MATCH_DISCOVERY binding
-  → a new MatchDiscoveryWorkflow instance is created automatically
-  → step 'fetch-event-names'  — fetch /events?tier=vct, build allowed event-name list
-  → step 'select-matches'     — fetch /matches, parse + filter by team validity, status, event
-  → step 'dispatch-trackers'  — env.MATCH_TRACKER.createBatch(...) dispatches trackers
-```
-
-Each step retries independently, so a transient VLR.gg outage no longer drops the whole hourly run.
-
-The default tier is **VCT only** — Challengers (VCL), Game Changers, T3, etc. are excluded by filtering against the events list. Pass `{ tier: null }` to dispatch any live/upcoming match regardless of tier.
-
-### Workflow state machine
-
-`MatchTrackerWorkflow` (`src/workflows/match-tracker.ts`) polls a single match through its lifecycle and acts on each transition:
-
-| Hook            | Fires when                                                              |
-| :-------------- | :---------------------------------------------------------------------- |
-| `onStart`       | The match transitions `upcoming → live` (or starts already live)        |
-| `onComplete`    | The match transitions to `completed`                                    |
-| `onDelayed`     | An upcoming match's scheduled start is more than 30 minutes in the past |
-| `onRoundUpdate` | A new round completes (cumulative round count grows between polls)      |
-
-Each transition fires at most once per instance (round updates fire per round). `onStart`/`onComplete` post Discord embeds inline (start includes an `@here` ping); `onDelayed`/`onRoundUpdate` are currently **log-only**, pending dedicated embeds.
-
-Key behaviors:
-
-- **Polling**: 15 s default interval, 6 h max lifetime → up to 1 440 iterations per match.
-- **Smart upcoming sleep**: if the match is scheduled in the future, the workflow sleeps until the start time rather than busy-polling.
-- **Stale detection**: a `live` match still showing as such >24 h after its scheduled start exits with `status: 'stale'`.
-- **Soft fetch**: in-loop fetch failures are swallowed and counted; after 5 consecutive nulls the workflow exits with `status: 'max_poll_overrun'`.
-
-### VLR.gg quirk
-
-The `data-utc-ts` attribute on match pages is **mislabeled** — it actually contains US Eastern time, not UTC. The parser handles this; logs and `step.sleepUntil` use true UTC.
-
-## Internal Dependencies
-
-- `@vlr-gg/parser` — HTML parser for VLR.gg pages
-- `@vlr-gg/vlr-client` — typed HTTP client for VLR.gg endpoints
-
-## Cloudflare Bindings
-
-Defined in `cloudflare.config.ts`:
-
-- `DISCORD_WEBHOOK_URL` — required secret
-- `MATCH_DISCOVERY` — Workflow binding for `MatchDiscoveryWorkflow` (carries the hourly `schedules` cron)
-- `MATCH_TRACKER` — Workflow binding for `MatchTrackerWorkflow`
-
-## Testing
-
-- **Runner**: Vite+ Test via `@cloudflare/vitest-plugin` (Miniflare)
-- **HTTP mocking**: MSW. `__tests__/setup.ts` calls `server.listen({ onUnhandledRequest: 'bypass' })` and resets handlers between tests.
-- **Workflow tests**: use `introspectWorkflowInstance` from `cloudflare:test` and `env.MATCH_DISCOVERY.create({ id })` / `env.MATCH_TRACKER.create({ id, params })`. Use `instance.modify(m => m.disableRetryDelays())` when asserting on errored states.
-
-## License
-
-[MIT](../../LICENSE)
+- To list the runs, run `pnpm exec cf workflows instances list valor`. The run of a match has the id `match-<id>`, with the id from its VLR.gg URL.
+- To follow the logs, run `pnpm exec cf observability tail --worker valor`.
+- To stop following a match, pause its run. The next hourly run restarts one that was terminated.
+- When Discord creates a thread but its answer is lost, the retry creates a second one, because Discord cannot tell that they are the same. Delete either.

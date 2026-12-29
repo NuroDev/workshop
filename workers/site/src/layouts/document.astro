@@ -1,0 +1,25 @@
+---
+import '#/styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+
+import { Confetti } from '#/components/confetti.tsx';
+import Head from '#/components/head.astro';
+import type { Props as HeadProps } from '#/components/head.astro';
+import { Meteors } from '#/components/meteors.tsx';
+
+type Props = HeadProps;
+---
+
+<!doctype html>
+<html
+	class='selection:bg-accent selection:text-surface scroll-smooth antialiased scheme-light-dark'
+	lang='en'>
+	<Head {...Astro.props}>
+		<ClientRouter />
+	</Head>
+	<body class='bg-surface text-ink font-sans'>
+		<Meteors client:only='preact' />
+		<Confetti client:only='preact' />
+		<slot />
+	</body>
+</html>

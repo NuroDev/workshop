@@ -1,7 +1,9 @@
 ---
+archived: true
+
 title: Hello World
 description: This site has been long overdue a re-design & fresh lick of paint, so here's how I did it.
-icon: 'Sparkles'
+icon: 'hand-wave-2'
 publishedAt: 2021-10-22
 ---
 

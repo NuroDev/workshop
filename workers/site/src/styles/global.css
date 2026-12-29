@@ -1,15 +1,12 @@
 @import 'tailwindcss';
 
-/* @see https://github.com/tailwindlabs/tailwindcss/issues/15794 */
-@source '../components/';
-
 @plugin '@tailwindcss/typography';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme {
-	--animate-confetti-effect: confetti 4s linear both;
-	--animate-hero-wave: hero-wave 1.25s ease-in-out infinite alternate;
+	--animate-confetti: confetti 4s linear both;
+	--animate-meteor: meteor 5s linear both;
 
 	--color-gray-50: theme(color.zinc.50);
 	--color-gray-100: theme(color.zinc.100);
@@ -35,6 +32,9 @@
 	--color-primary-900: theme(color.blue.900);
 	--color-primary-950: theme(color.blue.950);
 
+	--text-2xs: 0.6875rem;
+	--text-2xs--line-height: 1rem;
+
 	@keyframes confetti {
 		0% {
 			animation-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -43,8 +43,8 @@
 		}
 		45% {
 			animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53);
-			transform: translate3d(var(--confetti-x, 0vw), var(--confetti-y, -60vh), 0)
-				rotate(calc(var(--confetti-spin, 540deg) * 0.45));
+			transform: translate3d(var(--confetti-x), var(--confetti-y), 0)
+				rotate(calc(var(--confetti-spin) * 0.45));
 		}
 		85% {
 			opacity: 1;
@@ -52,20 +52,25 @@
 		100% {
 			opacity: 0;
 			transform: translate3d(
-					calc(var(--confetti-x, 0vw) + var(--confetti-drift, 0vw)),
+					calc(var(--confetti-x) + var(--confetti-drift)),
 					6vh,
 					0
 				)
-				rotate(var(--confetti-spin, 540deg));
+				rotate(var(--confetti-spin));
 		}
 	}
 
-	@keyframes hero-wave {
-		from {
-			transform: translateX(-32px) scale(1.25, 0.5);
+	@keyframes meteor {
+		0% {
+			opacity: 1;
+			transform: rotate(215deg) translateX(0);
 		}
-		to {
-			transform: translateX(32px) scale(1.25, 1.2);
+		70% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: rotate(215deg) translateX(-500px);
 		}
 	}
 }
@@ -75,37 +80,89 @@
 }
 
 /*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+ * The semantic tokens. A component names one of these, not a colour from the palette, so it
+ * needs no `dark:` variant.
+ */
+@theme static {
+	--color-accent: theme(color.primary.600);
+	--color-accent-strong: theme(color.primary.700);
+	--color-ink: theme(color.gray.800);
+	--color-ink-muted: theme(color.gray.500);
+	--color-ink-strong: theme(color.black);
+	--color-line: theme(color.gray.100);
+	--color-line-strong: theme(color.gray.200);
+	--color-surface: theme(color.white);
+	--color-surface-muted: theme(color.gray.50);
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-	*,
-	::after,
-	::before,
-	::backdrop,
-	::file-selector-button {
-		border-color: var(--color-gray-200, currentColor);
+	--spacing-gutter: 1rem;
+}
+
+@layer theme {
+	:root {
+		@variant dark {
+			--color-accent: theme(color.primary.400);
+			--color-accent-strong: theme(color.primary.300);
+			--color-ink: theme(color.gray.100);
+			--color-ink-muted: theme(color.gray.400);
+			--color-ink-strong: theme(color.white);
+			--color-line: theme(color.gray.900);
+			--color-line-strong: theme(color.gray.800);
+			--color-surface: theme(color.gray.950);
+			--color-surface-muted: theme(color.gray.900);
+		}
+
+		@variant sm {
+			--spacing-gutter: 1.5rem;
+		}
+
+		@variant lg {
+			--spacing-gutter: 2rem;
+		}
 	}
 }
 
-@utility default-focus {
-	@apply focus:ring-primary-500 dark:focus:ring-primary-600 focus:relative focus:z-10 focus:ring-3 focus:ring-offset-2 focus:outline-hidden dark:focus:ring-offset-gray-900;
+@layer base {
+	/* Set on every element, so that the outline of a focused one does not fade in from its text colour. */
+	* {
+		outline-color: var(--color-accent);
+	}
+
+	:focus-visible {
+		outline-offset: 2px;
+		outline-style: solid;
+		outline-width: 3px;
+	}
+}
+
+@utility card {
+	@apply border-line bg-surface rounded-xl border-2 px-2 pt-5 pb-2;
+}
+
+@utility card-capped {
+	/* Takes no height from its content, so the other cards in its row set how tall it is. */
+	@apply md:scrollbar-hidden md:overflow-auto md:contain-size;
+}
+
+@utility card-title {
+	/*
+	 * Sits on the top border of its card: the margin undoes the card's top padding, then half
+	 * of its own height. No ancestor is positioned, so a card that scrolls does not clip it.
+	 */
+	@apply border-line bg-surface text-ink absolute z-30 -mt-8 ml-4 rounded-full border-2 px-4 text-sm font-bold;
+}
+
+@utility control {
+	@apply default-transition border-line bg-surface text-ink-muted hover:border-line-strong hover:bg-surface-muted hover:text-ink rounded-md border-2;
 }
 
 @utility default-transition {
 	@apply transition duration-300 ease-in-out;
 }
 
-@utility scrollbar-hidden {
-	-ms-overflow-style: none; /* IE and Edge */
-	scrollbar-width: none; /* Firefox */
+@utility heading {
+	@apply text-ink-strong text-4xl font-semibold tracking-tight;
+}
 
-	/* Chrome, Safari and Opera */
-	&::-webkit-scrollbar {
-		display: none;
-	}
+@utility scrollbar-hidden {
+	scrollbar-width: none;
 }

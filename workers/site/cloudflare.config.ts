@@ -1,37 +1,24 @@
-import { bindings, defineConfig, exports } from 'cf/config';
-
-import * as entrypoint from './src/worker' with { type: 'cf-worker' };
-
-const WORKER_NAME = 'site';
+import { compatibilityDate } from '@nurodev/workspace/cloudflare';
+import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => ({
 	worker: {
-		compatibilityDate: '2026-10-01',
+		compatibilityDate,
 		domains: ctx.isPreview ? [] : ['nuro.dev'],
-		entrypoint,
 		env: {
-			DISCORD_USER_ID: bindings.text('84300695947218944'),
-			DORA: bindings.durableObject({
-				exportName: 'Dora',
-				worker: WORKER_NAME,
-			}),
-			DORA_DISCORD_BOT_TOKEN: bindings.secret(),
-		},
-		exports: {
-			Dora: exports.durableObject({
-				storage: 'sqlite',
-			}),
-			Universe: exports.durableObject({
-				state: 'deleted',
+			PRESENCE: bindings.worker({
+				worker: 'discord-presence',
 			}),
 		},
-		name: WORKER_NAME,
+		name: 'site',
 		observability: {
-			enabled: true,
 			issues: {
 				enabled: true,
 			},
 			logs: {
+				enabled: true,
+			},
+			traces: {
 				enabled: true,
 			},
 		},

@@ -1,197 +1,56 @@
+import { glob } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
+
+import * as vp from '@nurodev/workspace/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 // Keep Wrangler errors visible without repeated secret-source notices.
 process.env.WRANGLER_LOG ??= 'error';
 
-export default defineConfig({
-	fmt: {
-		arrowParens: 'always',
-		bracketSameLine: true,
-		bracketSpacing: true,
-		endOfLine: 'lf',
-		ignorePatterns: [
-			'.astro/**/*',
-			'.cloudflare/**/*',
-			'.wrangler/',
-			'crates/**/target/**',
-			'dist/**/*',
-			'node_modules/**/*',
-			'**/fixtures/html/snapshots/**',
-			'pnpm-lock.yaml',
-			'target/**/*',
-		],
-		jsxSingleQuote: true,
-		printWidth: 90,
-		semi: true,
-		singleAttributePerLine: true,
-		singleQuote: true,
-		sortImports: true,
-		sortTailwindcss: {
-			functions: ['clsx', 'cn', 'cva'],
+export default defineConfig(async () => {
+	const testFolders = await Array.fromAsync(
+		glob('{packages,workers}/**/__tests__', {
+			exclude: ['**/node_modules/**'],
+		}),
+	);
+
+	return {
+		fmt: vp.oxfmt,
+		lint: {
+			env: vp.oxlint.env,
+			extends: [vp.oxlint],
+			ignorePatterns: vp.oxlint.ignorePatterns,
 		},
-		tabWidth: 4,
-		trailingComma: 'all',
-		useTabs: true,
-	},
-	lint: {
-		categories: {
-			correctness: 'error',
-			suspicious: 'warn',
-		},
-		globals: {
-			Astro: 'readonly',
-		},
-		ignorePatterns: ['crates/**/*', 'target/**/*'],
-		jsPlugins: [
-			'./rules/plugin.mjs',
-			{
-				name: 'vite-plus',
-				specifier: 'vite-plus/oxlint-plugin',
-			},
-		],
-		plugins: ['import', 'jsx-a11y', 'node', 'oxc', 'react', 'typescript'],
-		rules: {
-			'@typescript-eslint/no-deprecated': 'warn',
-			'array-type': [
-				'warn',
-				{
-					default: 'generic',
-				},
-			],
-			'arrow-body-style': [
-				'warn',
-				'as-needed',
-				{
-					requireReturnForObjectLiteral: false,
-				},
-			],
-			'bombshell-dev/require-export-jsdoc': 'warn',
-			'consistent-generic-constructors': 'warn',
-			'consistent-type-definitions': ['warn', 'interface'],
-			curly: 'off',
-			'default-param-last': 'error',
-			eqeqeq: 'warn',
-			'func-style': [
-				'error',
-				'declaration',
-				{
-					allowArrowFunctions: true,
-				},
-			],
-			'id-length': 'off',
-			'import/no-commonjs': 'error',
-			'import/no-named-export': 'off',
-			'import/no-unassigned-import': 'off',
-			'jsx-a11y/control-has-associated-label': 'off',
-			'jsx-a11y/no-autofocus': 'off',
-			'max-params': [
-				'error',
-				{
-					max: 3,
-				},
-			],
-			'max-statements': 'off',
-			'no-default-export': 'off',
-			'no-else-return': 'error',
-			'no-inferrable-types': 'error',
-			'no-magic-numbers': 'off',
-			'no-param-reassign': 'error',
-			'no-restricted-imports': [
-				'error',
-				{
-					paths: [
-						{
-							message:
-								'Use File URLs (`new URL()`) instead. Only use `fileURLToPath()` at third-party module boundaries.',
-							name: 'node:path',
-						},
-						{
-							message:
-								'Use File URLs (`new URL()`) instead. Only use `fileURLToPath()` at third-party module boundaries.',
-							name: 'path',
-						},
-						{
-							message: 'Use File URLs (`new URL()`) instead.',
-							name: 'node:path/posix',
-						},
-						{
-							message: 'Use File URLs (`new URL()`) instead.',
-							name: 'node:path/win32',
-						},
-					],
-				},
-			],
-			'no-shadow': 'error',
-			'no-ternary': 'off',
-			'no-underscore-dangle': 'off',
-			'no-unnecessary-template-expression': 'error',
-			'no-var': 'error',
-			'node/no-path-concat': 'error',
-			'prefer-as-const': 'error',
-			'prefer-const': 'error',
-			'prefer-enum-initializers': 'error',
-			'prefer-object-spread': 'off',
-			'prefer-template': 'warn',
-			'react/no-array-index-key': 'warn',
-			'react/react-in-jsx-scope': 'off',
-			'react/self-closing-comp': 'error',
-			'sort-imports': 'off',
-			'sort-keys': 'warn',
-			'triple-slash-reference': 'off',
-			'typescript/consistent-type-imports': 'error',
-			'typescript/explicit-function-return-type': [
-				'warn',
-				{
-					allowExpressions: true,
-				},
-			],
-			'unicorn/filename-case': [
-				'error',
-				{
-					case: 'kebabCase',
-				},
-			],
-			'unicorn/no-lonely-if': 'error',
-			'unicorn/no-nested-ternary': 'error',
-			'unicorn/prefer-node-protocol': 'error',
-			'unicorn/switch-case-braces': 'error',
-			'vite-plus/prefer-vite-plus-imports': 'error',
-		},
-	},
-	run: {
-		tasks: {
-			'repo:check': {
-				command: 'vp check',
-			},
-			'repo:format': {
-				cache: false,
-				command: 'vp fmt',
-			},
-			'repo:lint': {
-				cache: false,
-				command: 'vp lint --fix',
-			},
-			'repo:test': {
-				cache: false,
-				command: 'vp test run',
+		run: {
+			tasks: {
+				'workspace:build': vp.task.workspace.build(),
+				'workspace:cf-typegen': vp.task.workspace.typegen(),
+				'workspace:check': vp.task.workspace.check({
+					dependsOn: ['workspace:knip'],
+				}),
+				'workspace:dev': vp.task.workspace.dev(),
+				'workspace:format': vp.task.workspace.format(),
+				'workspace:knip': vp.task.workspace.knip(),
+				'workspace:lint': vp.task.workspace.lint(),
+				'workspace:set-watch-paths': vp.task.workspace.setWatchPaths(),
+				'workspace:test': vp.task.workspace.test(),
+				'workspace:test:coverage': vp.task.workspace.test({
+					coverage: true,
+				}),
+				'workspace:typecheck': vp.task.workspace.typecheck(),
 			},
 		},
-	},
-	test: {
-		// Keep forked workers below Node's shared output-stream listener limit.
-		maxWorkers: 10,
-		projects: [
-			'packages/@discord/listener',
-			'packages/@result/fetch',
-			'packages/@vlr-gg/parser',
-			'packages/@vlr-gg/vlr-client',
-			'packages/@workers/utils',
-			'workers/foundation',
-			'workers/ios-app-landing',
-			'workers/secretary',
-			'workers/site',
-			'workers/valor',
-		],
-		silent: 'passed-only',
-	},
+		staged: vp.staged,
+		test: {
+			coverage: {
+				exclude: vp.coverage.exclude,
+				include: ['packages/**/src/**/*.ts', 'workers/**/src/**/*.ts'],
+				provider: vp.coverage.provider,
+				thresholds: vp.coverage.thresholds,
+			},
+			maxWorkers: availableParallelism(),
+			projects: testFolders.map((folder) => folder.replace(/\/__tests__$/u, '')),
+			silent: 'passed-only',
+		},
+	};
 });

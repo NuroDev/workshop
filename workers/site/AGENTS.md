@@ -1,13 +1,7 @@
-# Nuro.dev site Worker
+# @workers/site
 
-- Keep this Astro site mostly static and use Preact only for interactive islands.
-- Run tests in Node rather than the Cloudflare Workers pool.
-- Keep `src/worker.ts` as the Worker entrypoint and re-export `Dora` for its Durable Object binding.
-- Set `export const prerender = false` on server-rendered Astro endpoints.
-- Keep `DORA_DISCORD_BOT_TOKEN` secret and preserve the `?base64` Vite import plugin.
-- Run `pnpm --filter @workers/site typecheck`, `build`, and `test` after changes.
+Read [`README.md`](./README.md) before you change the presence widgets, the security headers, the effects, the icons, or the styles.
 
-## Cloudflare build watch paths
-
-- Include (repository-relative): `workers/site/*`, `packages/@discord/listener/*`, `packages/@result/fetch/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `vite.config.ts`, `tsconfig.json`.
-- Exclude: none. Keep these dashboard settings in sync when workspace dependencies change.
+- After a change to how a page looks, run `pnpm test:visual`, which needs Docker. When the difference is intended, add `--update-snapshots` and look at each changed image.
+- After a change to the Content-Security-Policy or an inline script, also run `pnpm test:visual`. The dev server sends no policy.
+- `pnpm test` builds this Worker and `discord-presence` first. `vp test run` alone tests the last build.

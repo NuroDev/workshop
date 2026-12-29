@@ -1,40 +1,48 @@
-# Monorepo guidance
+# AGENTS.md
 
-This is a pnpm and Vite+ workspace for Cloudflare Workers and shared TypeScript and Rust libraries.
+pnpm + [Vite+](https://viteplus.dev/) (`vp`) monorepo for Cloudflare Workers and shared TypeScript packages. `pnpm check` and `pnpm test` enforce this repo's conventions. Run both before finishing.
 
-Repository-wide guidance lives in `ARCHITECTURE.md`, `TOOLCHAIN.md`, and `STYLE_GUIDE.md`.
+The code is the source of truth. [`docs/`](./docs) holds only what the code cannot tell you.
 
-## Commands
+- [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md): the ideas behind the task model, the package exports, the Workers setup, and releases.
+- [`CONVENTIONS.md`](./docs/CONVENTIONS.md): where each check lives, and the conventions that no check enforces. Read it before you write code.
 
-- `pnpm install`: install workspace dependencies.
-- `pnpm build`: build every workspace in dependency order.
-- `pnpm check`: check formatting and linting.
-- `pnpm typecheck`: type-check every workspace.
-- `pnpm test`: run JavaScript tests.
-- `pnpm test:rust`: run Rust tests.
-- `pnpm dev`: start persistent workspace development tasks.
-- `pnpm cf-typegen`: refresh generated Cloudflare binding types.
+When a mistake repeats, add a check as [`CONVENTIONS.md`](./docs/CONVENTIONS.md#add-a-check-when-a-mistake-repeats) describes, not a sentence here.
 
-## Rules
+## Tasks
 
-- Use Ponytail for coding tasks. Prefer existing code, platform features, and the smallest correct change.
-- Run commands from the repository root unless a workspace's `AGENTS.md` says otherwise.
-- Add JavaScript dependencies to the root pnpm catalog, then reference them with `catalog:` from workspaces.
-- Keep TypeScript strict. Do not use `any` or hardcode secrets.
-- Use directory package imports such as `#components/` and `#lib/` within a workspace and package names across workspaces.
-- Put Vitest tests in `__tests__/` and name them `*.test.ts` or `*.test.tsx`.
-- Do not hard-wrap generated Markdown. Let editors and renderers apply soft wrapping.
-- Keep repository-local skills, plugins, and marketplace metadata under `.agents/`.
-- Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before declaring coding work complete.
+GitHub issues hold every task that outlives the session. Use `gh issue` to read and write them.
 
-<!-- polylane:start -->
+- To find work, run `gh issue list`.
+- To record a task, first search for an existing issue. If none exists, run `gh issue create`.
+- Title an issue as a semantic commit message, such as `feat(site): add Workers cache`. Start the body with a `## Summary` section.
+- The repo is public. Keep secrets and private details out of issues.
+- When a change finishes an issue, end its suggested commit message with `Closes #<number>`.
 
-## Investigating production with Polylane
+## Feedback loop
 
-[Polylane](https://polylane.com/?ref=github.onboarding-pr) is an AI production engineer: it watches deploys, telemetry, incidents, and the infrastructure this repository ships to, investigates problems as they happen, and proposes fixes as pull requests. It is connected to this repository and available to coding agents through the [Polylane MCP server](https://mcp.polylane.com/mcp).
+- `vp install` installs dependencies. `vpr <script>` runs a root script, such as `vpr typecheck`.
+- After each edit, run `vp check --fix` (format, lint, and type-aware lint), then `vp test run --sinceLastRun` (experimental). It reruns the tests whose imports changed and the tests that failed last time.
+- `--sinceLastRun` cannot see the tests in `workers/pds` and `workers/discord-presence`, which load the built Worker. When it prints `No changed files found`, or the edit touches config, dependencies, or a package a Worker bundles, run `vp test run` or `pnpm test`.
+- Use `vp test run --lastFailed` only to retry known failures, never to pick tests after a new edit.
+- Before finishing, run `pnpm check` and `pnpm test`. `pnpm test` builds the Workers, then runs every test.
+- To find why a cached task missed, run `vp run --dry-run --json <task>`, such as `workspace:test`.
 
-- When a question involves production behaviour (an error, a spike, a deploy, a missing signal), query Polylane through its MCP tools before reasoning from the code alone.
-- When debugging a failure, start from the incident or issue Polylane recorded: it carries the evidence an investigation already gathered.
-- Polylane reviews pull requests in this repository against the live infrastructure. Read its review comment before merging changes that touch production paths.
+## Writing
 
-<!-- polylane:end -->
+Write docs, READMEs, changesets, code comments, and PR descriptions in plain language, following the principles of ISO 24495-1:2023:
+
+- **Relevant**: include only what the reader needs to act or decide.
+- **Findable**: lead with the main point. Use headings that say what the section covers.
+- **Understandable**: use short sentences, active voice, and common words. Use one term per concept.
+- **Usable**: give exact commands, paths, and next steps. In procedures, write one instruction per sentence, and put any condition before the instruction.
+
+Keep the author's voice in blog posts (`workers/site/src/content/posts`).
+
+## Handing off for review
+
+Leave finished work uncommitted and ask for a human review. Commit only after the human approves. List each change separately, in this form:
+
+- **Summary**: what changed, in one or two lines.
+- **Commit message**: a suggested semantic commit message.
+- **Files**: every file the change touches.

@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+
+import Card from '#/components/card.astro';
+import FormattedDate from '#/components/date.astro';
+import Icon from '#/components/icon.astro';
+
+interface Props {
+	archived?: boolean;
+	class?: string;
+	href?: string;
+	id: string;
+	title: string;
+}
+
+const { archived = false, ...card } = Astro.props;
+
+const posts = await getCollection(
+	'posts',
+	({ data }) => data.archived === archived && (import.meta.env.DEV || !data.draft),
+);
+const newestFirst = posts.toSorted(
+	(a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+---
+
+<Card {...card}>
+	<ul
+		class='flex flex-col gap-2'
+		role='list'>
+		{newestFirst.map(({ data: { icon, publishedAt, title }, id }) => {
+			return (
+				<li>
+					<a
+						class='control flex items-center p-2.5'
+						href={`/posts/${id}/`}>
+						<div class='flex min-w-0 flex-1 items-center space-x-2'>
+							<div class='flex h-6 w-6 shrink-0 items-center justify-center'>
+								<Icon name={icon} />
+							</div>
+							<div class='min-w-0 flex-1'>
+								<p
+									class='truncate font-semibold'
+									title={title}>
+									{title}
+								</p>
+								<FormattedDate
+									class='block text-sm sm:hidden'
+									date={publishedAt}
+								/>
+							</div>
+						</div>
+						<FormattedDate
+							class='ml-4 hidden shrink-0 text-sm sm:block'
+							date={publishedAt}
+						/>
+					</a>
+				</li>
+			);
+		})}
+	</ul>
+</Card>

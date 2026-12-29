@@ -1,13 +1,11 @@
-export interface BirthdayDate {
-	/** 1-based day of the month (1–31). */
-	day: number;
-	/** 1-based month (1 = January, 12 = December). */
-	month: number;
-}
+import site from '#/site.config.ts';
 
 /**
- * Whether the given date falls on the birthday (visitor-local time), ignoring the year.
+ * Whether a date is the site owner's birthday, in the visitor's time zone.
  */
-export function isBirthday(date: Date, birthday: BirthdayDate): boolean {
-	return date.getDate() === birthday.day && date.getMonth() + 1 === birthday.month;
+export function isBirthday(date: Date): boolean {
+	return (
+		date.getDate() === site.birthday.day &&
+		date.getMonth() + 1 === site.birthday.month
+	);
 }

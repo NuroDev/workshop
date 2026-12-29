@@ -1,0 +1,25 @@
+---
+interface Props {
+	class?: string;
+	date: Date;
+}
+
+const { class: className, date } = Astro.props;
+
+const long = new Intl.DateTimeFormat('en-GB', {
+	dateStyle: 'long',
+	timeZone: 'UTC',
+}).format(date);
+// `en-GB` shortens September to four letters, and every other month to three.
+const month = new Intl.DateTimeFormat('en-US', {
+	month: 'short',
+	timeZone: 'UTC',
+}).format(date);
+---
+
+<time
+	class:list={['tabular-nums', className]}
+	datetime={date.toISOString()}
+	title={long}>
+	{`${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`}
+</time>

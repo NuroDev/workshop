@@ -1,49 +1,28 @@
 import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
-const events = defineCollection({
-	loader: glob({ base: './src/content/events', pattern: '**/[^_]*.json' }),
-	schema: z
-		.object({
-			$schema: z.string().optional(),
-			date: z.coerce.date(),
-			hidden: z.boolean().optional().default(false),
-			icon: z.string(),
-			title: z.string(),
-			url: z.string().optional(),
-		})
-		.strict(),
-});
-
-const posts = defineCollection({
-	loader: glob({ base: './src/content/posts', pattern: '**/[^_]*.{md,mdx}' }),
-	schema: z
-		.object({
-			description: z.string(),
-			draft: z.boolean().optional().default(false),
-			icon: z.string().default('Newspaper'),
-			lastModifiedAt: z.coerce.date().optional(),
-			publishedAt: z.coerce.date(),
-			title: z.string(),
-		})
-		.strict(),
-});
-
-const socialLinks = defineCollection({
-	loader: glob({ base: './src/content/social-links', pattern: '**/[^_]*.json' }),
-	schema: z
-		.object({
-			$schema: z.string().optional(),
-			icon: z.string(),
-			name: z.string(),
-			url: z.url(),
-		})
-		.strict(),
-});
+import { EventSchema, PostSchema, SocialLinkSchema } from '#/schemas/content.schema.ts';
 
 export const collections = {
-	events,
-	posts,
-	socialLinks,
+	events: defineCollection({
+		loader: glob({
+			base: './src/content/events',
+			pattern: '*.json',
+		}),
+		schema: EventSchema,
+	}),
+	posts: defineCollection({
+		loader: glob({
+			base: './src/content/posts',
+			pattern: '**/*.md',
+		}),
+		schema: PostSchema,
+	}),
+	socialLinks: defineCollection({
+		loader: glob({
+			base: './src/content/social-links',
+			pattern: '*.json',
+		}),
+		schema: SocialLinkSchema,
+	}),
 };

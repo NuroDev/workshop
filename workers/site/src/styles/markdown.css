@@ -1,23 +1,41 @@
 @reference "./global.css";
 
+.prose {
+	--tw-prose-body: var(--color-ink-muted);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-bullets: var(--color-ink-muted);
+	--tw-prose-captions: var(--color-ink-muted);
+	--tw-prose-code: var(--color-ink);
+	--tw-prose-counters: var(--color-ink-muted);
+	--tw-prose-headings: var(--color-ink-strong);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-kbd: var(--color-ink-muted);
+	--tw-prose-kbd-shadows: var(--color-line-strong);
+	--tw-prose-lead: var(--color-ink-muted);
+	--tw-prose-links: var(--color-accent);
+	--tw-prose-quote-borders: var(--color-line-strong);
+	--tw-prose-quotes: var(--color-ink-muted);
+	--tw-prose-td-borders: var(--color-line);
+	--tw-prose-th-borders: var(--color-line-strong);
+}
+
 code[data-theme*=' '],
 code[data-theme*=' '] span {
-	/* Note: We don't apply the background color CSS var here as we are using our own custom color palette */
-	/* https://rehype-pretty.pages.dev/#multiple-themes-dark-and-light-mode */
-	@apply !bg-transparent;
 	color: var(--shiki-light);
-	/* background-color: var(--shiki-light-bg); */
+}
+
+figcaption + pre {
+	@apply !rounded-t-none;
 }
 
 .prose pre,
 [data-rehype-pretty-code-figure] pre {
-	@apply !rounded-none !bg-gray-50;
-	@apply border border-gray-200;
+	@apply border-line-strong !bg-surface-muted rounded-xl border-2;
 }
 
 [data-rehype-pretty-code-title] {
-	@apply inline-flex w-full items-center border border-b-0 p-3 text-sm font-medium tracking-wide;
-	@apply border-gray-200 bg-gray-50 text-gray-400;
+	@apply inline-flex w-full items-center rounded-t-xl border-2 border-b-0 p-3 text-sm font-medium tracking-wide;
+	@apply border-line-strong bg-surface-muted text-ink-muted;
 }
 
 .prose h1 > a,
@@ -26,11 +44,11 @@ code[data-theme*=' '] span {
 .prose h4 > a,
 .prose h5 > a,
 .prose h6 > a {
-	@apply float-left -ml-5 rounded-md border-none no-underline opacity-0 hover:opacity-100;
+	@apply float-left -ml-5 rounded-md border-none no-underline opacity-0 hover:opacity-100 focus-visible:opacity-100;
 
 	@apply transition duration-300 ease-in-out;
 
-	@apply !text-gray-900;
+	@apply !text-ink-strong;
 
 	.icon-link:before {
 		content: '#';
@@ -38,35 +56,13 @@ code[data-theme*=' '] span {
 }
 
 .prose a {
-	/* default-transition */
-	@apply transition duration-300 ease-in-out;
-	/* default-focus */
-	@apply focus:ring-primary-500 dark:focus:ring-primary-600 focus:ring focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-900;
+	@apply default-transition hover:text-accent-strong rounded-xs;
 }
 
-html.dark {
+@media (prefers-color-scheme: dark) {
 	code[data-theme*=' '],
 	code[data-theme*=' '] span {
 		color: var(--shiki-dark);
-		/* background-color: var(--shiki-dark-bg); */
-	}
-
-	.prose pre,
-	[data-rehype-pretty-code-figure] pre {
-		@apply border-gray-800 !bg-gray-900/40;
-	}
-
-	[data-rehype-pretty-code-title] {
-		@apply border-gray-800 bg-gray-900/40 text-gray-400;
-	}
-
-	.prose h1 > a,
-	.prose h2 > a,
-	.prose h3 > a,
-	.prose h4 > a,
-	.prose h5 > a,
-	.prose h6 > a {
-		@apply !text-white;
 	}
 
 	figcaption[data-language='astro'] {
@@ -81,17 +77,7 @@ html.dark {
 			@apply invert;
 		}
 	}
-
-	figure pre[data-language='sh'],
-	figure pre[data-language='bash'],
-	figure pre[data-language='zsh'] {
-		&::before {
-			@apply text-white;
-		}
-	}
 }
-
-/** ------------------------------------------------------------------------------ */
 
 figcaption[data-language='js'],
 figcaption[data-language='javascript'] {
@@ -147,7 +133,7 @@ figure pre[data-language='zsh'] {
 	}
 
 	&::before {
-		@apply mr-2 inline-flex items-start justify-center font-bold text-gray-300;
+		@apply text-ink-muted mr-2 inline-flex items-start justify-center font-bold;
 		content: '$';
 	}
 }

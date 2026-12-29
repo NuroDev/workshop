@@ -1,20 +1,17 @@
 import type { APIRoute } from 'astro';
 
-import { SITE_DESCRIPTION, SITE_TITLE } from '#constants';
+import site from '#/site.config.ts';
 
 export const prerender = true;
 
-// Note: We cannot currently load the colors from the Tailwind CSS config
-// because it the `tailwindcss/loadConfig` relies entirely on Node.js which
-// is not compatible with the Cloudflare environment.
 export const GET: APIRoute = () =>
 	Response.json({
 		background_color: '#ffffff',
-		description: SITE_DESCRIPTION,
+		description: site.description,
 		display: 'standalone',
 		lang: 'en',
-		name: `${SITE_TITLE} ─ engineer`,
-		short_name: SITE_TITLE,
+		name: `${site.title} ─ engineer`,
+		short_name: site.title,
 		start_url: '/',
 		theme_color: '#ffffff',
 	});

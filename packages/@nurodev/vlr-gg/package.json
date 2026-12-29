@@ -1,0 +1,62 @@
+{
+	"name": "@nurodev/vlr-gg",
+	"version": "0.2.0",
+	"private": false,
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/NuroDev/workshop.git",
+		"directory": "packages/@nurodev/vlr-gg"
+	},
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*",
+		"#/tests/*": "./__tests__/*"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./client": "./src/client.ts",
+		"./parser": "./src/parser.ts",
+		"./workflows": "./src/workflows.ts",
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"exports": {
+			".": "./dist/index.mjs",
+			"./client": "./dist/client.mjs",
+			"./parser": "./dist/parser.mjs",
+			"./workflows": "./dist/workflows.mjs",
+			"./package.json": "./package.json"
+		},
+		"access": "public"
+	},
+	"scripts": {
+		"build": "vp run task:build",
+		"dev": "vp run task:dev",
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"dependencies": {
+		"@nurodev/workers-utils": "workspace:*",
+		"better-result": "catalog:utils",
+		"domutils": "catalog:utils",
+		"htmlparser2": "catalog:utils"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "catalog:cloudflare",
+		"@cloudflare/workers-types": "catalog:cloudflare",
+		"@msw/cloudflare": "catalog:cloudflare",
+		"@nurodev/workspace": "workspace:*",
+		"@types/node": "catalog:tools",
+		"@vitest/coverage-v8": "catalog:tools",
+		"domhandler": "catalog:utils",
+		"msw": "catalog:tools",
+		"tsrs": "catalog:tools",
+		"vite-plus": "catalog:tools"
+	}
+}
