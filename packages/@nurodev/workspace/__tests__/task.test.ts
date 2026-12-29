@@ -76,9 +76,7 @@ async function createWorkspaceWithWorker(): Promise<{ configUrl: string }> {
 }
 
 describe('task.astro', () => {
-	it('builds after workspace dependencies, keyed on preview builds and ignoring generated files', ({
-		expect,
-	}) => {
+	it('builds keyed on preview builds and ignoring generated files', ({ expect }) => {
 		expect(task.astro('build')).toEqual({
 			cache: {
 				env: ['CLOUDFLARE_PREVIEW_BUILD'],
@@ -90,7 +88,6 @@ describe('task.astro', () => {
 				],
 			},
 			command: 'astro build',
-			dependsOn: [WORKSPACE_BUILDS],
 		});
 	});
 
@@ -122,25 +119,22 @@ describe('task.astro', () => {
 		});
 	});
 
-	it('appends extra dependencies after the defaults', ({ expect }) => {
+	it('passes dependencies through', ({ expect }) => {
 		const options = {
 			dependsOn: ['task:cf-typegen'],
 		};
 
-		expect(task.astro('build', options).dependsOn).toEqual([
-			WORKSPACE_BUILDS,
-			'task:cf-typegen',
-		]);
+		expect(task.astro('build', options).dependsOn).toEqual(['task:cf-typegen']);
 		expect(task.astro('check', options).dependsOn).toEqual(['task:cf-typegen']);
 	});
 });
 
 describe('task.build', () => {
-	it('builds with vp after workspace dependencies', ({ expect }) => {
+	it('builds with vp without building workspace dependencies', ({ expect }) => {
 		const definition = task.build();
 
 		expect(definition.command).toBe('vp build');
-		expect(definition.dependsOn).toEqual([WORKSPACE_BUILDS]);
+		expect(definition.dependsOn).toBeUndefined();
 	});
 
 	it('keys the cache on preview builds and ignores generated Cloudflare files', ({
@@ -152,12 +146,12 @@ describe('task.build', () => {
 		});
 	});
 
-	it('appends extra dependencies after the defaults', ({ expect }) => {
+	it('passes dependencies through', ({ expect }) => {
 		expect(
 			task.build({
 				dependsOn: ['task:typecheck'],
 			}).dependsOn,
-		).toEqual([WORKSPACE_BUILDS, 'task:typecheck']);
+		).toEqual(['task:typecheck']);
 	});
 });
 
@@ -522,7 +516,7 @@ describe('task.workspace', () => {
 		},
 	])('builds every Worker, then $name, cached', ({ command, options }, { expect }) => {
 		expect(task.workspace.test(options)).toEqual({
-			command: `vp run --filter './workers/*' task:build && ${command}`,
+			command: `vp run --concurrency-limit 10 --filter './workers/*' task:build && ${command}`,
 		});
 	});
 
@@ -545,7 +539,7 @@ describe('task.workspace', () => {
 		({ command, options }, { expect }) => {
 			expect(task.workspace.test(options)).toEqual({
 				cache: false,
-				command: `vp run --filter './workers/*' task:build && ${command}`,
+				command: `vp run --concurrency-limit 10 --filter './workers/*' task:build && ${command}`,
 			});
 		},
 	);

@@ -154,7 +154,7 @@ export function setWatchPaths(options: TaskOptions = {}): Task {
  * @returns The task definition
  */
 export function test(options: WorkspaceTestTaskOptions = {}): Task {
-	const command = `vp run --filter './workers/*' task:build && ${getTestCommand(options)}`;
+	const command = `vp run --concurrency-limit 10 --filter './workers/*' task:build && ${getTestCommand(options)}`;
 
 	return withDependsOn(
 		options.watch

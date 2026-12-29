@@ -103,7 +103,6 @@ const ASTRO_TASKS = {
 			input: INPUT_WITHOUT_GENERATED_FILES,
 		},
 		command: 'astro build',
-		dependsOn: getWorkspaceBuilds(),
 	},
 	check: {
 		cache: {
@@ -122,7 +121,8 @@ const ASTRO_TASKS = {
 } satisfies Record<AstroCommand, Task>;
 
 /**
- * Runs an Astro CLI command. `build` runs after the workspace dependencies are built.
+ * Runs an Astro CLI command. `build` does not build the workspace dependencies first. If
+ * one exports built files instead of source, pass its `task:build` in `dependsOn`.
  *
  * @param command The Astro command
  * @param options Extra dependencies
@@ -133,27 +133,33 @@ export function astro(command: AstroCommand, options: TaskOptions = {}): Task {
 		...ASTRO_TASKS[command],
 	};
 	if (options.dependsOn) {
-		task.dependsOn = [...(task.dependsOn ?? []), ...options.dependsOn];
+		task.dependsOn = options.dependsOn;
 	}
 
 	return task;
 }
 
 /**
- * Builds an app or Worker with `vp build`, after its workspace dependencies.
+ * Builds an app or Worker with `vp build`. It does not build the workspace dependencies
+ * first. If one exports built files instead of source, pass its `task:build` in
+ * `dependsOn`.
  *
  * @param options Extra dependencies
  * @returns The task definition
  */
 export function build(options: TaskOptions = {}): Task {
-	return {
+	const task: Task = {
 		cache: {
 			env: ['CLOUDFLARE_PREVIEW_BUILD'],
 			input: [...INPUT_WITHOUT_TOOL_CACHES, '!.cloudflare/**'],
 		},
 		command: 'vp build',
-		dependsOn: [...getWorkspaceBuilds(), ...(options.dependsOn ?? [])],
 	};
+	if (options.dependsOn) {
+		task.dependsOn = options.dependsOn;
+	}
+
+	return task;
 }
 
 /**
