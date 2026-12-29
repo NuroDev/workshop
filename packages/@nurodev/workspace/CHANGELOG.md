@@ -1,5 +1,13 @@
 # @nurodev/workspace
 
+## 0.4.0
+
+### Minor Changes
+
+- [`45874ff`](https://github.com/NuroDev/workshop/commit/45874ffeb9ad40e81730878eb08a866ca03aaaa1) - Stop `vp.task.build` and `vp.task.astro('build')` from building the workspace dependencies first, because the `exports` that `vp.pack` writes point at source. If a dependency exports built files, pass its `task:build` in `dependsOn`. `vp.task.workspace.test` also builds up to 10 Workers at once.
+
+- [`b415159`](https://github.com/NuroDev/workshop/commit/b41515987b7578a39e07ca25608d5ca2071b4b0c) - Run `task:test:coverage` of every workspace in its own process from `vp.task.workspace.test({ coverage: true })`, so an edit reruns only the workspaces that it affects. Each workspace now writes its own report and must meet the coverage thresholds alone. Every workspace needs a `task:test:coverage` task. The repository tests also skip `coverage` folders.
+
 ## 0.3.1
 
 ### Patch Changes
