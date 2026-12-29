@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 
 import { createTestServer } from '@cloudflare/test-server';
+import site from '@nurodev/astro/site';
 import { subscribeToPresence } from '@nurodev/durable-discord-presence/client';
 import type { Presence } from '@nurodev/durable-discord-presence/client';
 import { bindings } from 'cf/config';
 import { afterAll, beforeAll, describe, it } from 'vite-plus/test';
 
-import site from '#/site.config.ts';
 import { listSources, readPolicy } from '#/tests/helpers/policy.ts';
 import { SECURITY_HEADERS } from '#/utils/security-headers.ts';
 

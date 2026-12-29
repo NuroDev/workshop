@@ -1,0 +1,30 @@
+{
+	"name": "@nurodev/astro",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#/*": "./src/*"
+	},
+	"exports": {
+		"./content": "./src/content.config.ts",
+		"./icons": "./src/icons.ts",
+		"./site": "./src/site.config.ts"
+	},
+	"scripts": {
+		"test": "vp run task:test",
+		"test:coverage": "vp run task:test:coverage",
+		"test:watch": "vp run task:test:watch",
+		"typecheck": "vp run task:typecheck"
+	},
+	"devDependencies": {
+		"@nurodev/workspace": "workspace:*",
+		"@vitest/coverage-v8": "catalog:tools",
+		"astro": "catalog:astro",
+		"tsrs": "catalog:tools",
+		"vite-plus": "catalog:tools"
+	},
+	"peerDependencies": {
+		"astro": "catalog:astro"
+	}
+}

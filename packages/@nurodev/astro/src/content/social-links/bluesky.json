@@ -1,0 +1,6 @@
+{
+	"$schema": "../../../../../../workers/site/.astro/collections/socialLinks.schema.json",
+	"icon": "bluesky",
+	"name": "Bluesky",
+	"url": "https://bsky.app/profile/nuro.dev"
+}

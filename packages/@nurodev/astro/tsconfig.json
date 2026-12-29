@@ -1,0 +1,7 @@
+{
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"compilerOptions": {
+		"types": ["astro/client"]
+	},
+	"include": ["src", "*.config.ts"]
+}

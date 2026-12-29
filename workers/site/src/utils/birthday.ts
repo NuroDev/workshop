@@ -1,4 +1,4 @@
-import site from '#/site.config.ts';
+import site from '@nurodev/astro/site';
 
 /**
  * Whether a date is the site owner's birthday, in the visitor's time zone.

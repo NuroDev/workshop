@@ -41,15 +41,13 @@ The Content-Security-Policy is in `astro.config.ts` instead, because Astro adds 
 
 Every visitor sees the same meteors at the same moment, without a server. A new wave starts every 8 seconds, and its number since the Unix epoch seeds the random positions, so all browsers with a correct clock agree. A page that opens during a wave joins it partway.
 
-Confetti falls when a page opens on the site owner's birthday, which `site.config.ts` sets. Neither effect shows when the visitor prefers reduced motion.
+Confetti falls when a page opens on the site owner's birthday, which [`@nurodev/astro`](../../packages/@nurodev/astro) sets in `site.config.ts`. Neither effect shows when the visitor prefers reduced motion.
 
 ## Icons
 
-A post, event or social link names its icon after a file in `src/icons`, such as `rocket` for `rocket.svg`. An unknown name fails the build. A new icon needs `currentColor` instead of a fixed colour, so that it shows in light and dark.
+`icon.astro` draws an icon from [`@nurodev/astro`](../../packages/@nurodev/astro#icons) by its name, such as `rocket`. The icons are drawn on a grid of 18 px. `icon.astro` draws one 18 px wide, or 36 px wide with `size={36}`. Any size between those blurs its edges.
 
-The icons are drawn on a grid of 18 px. `icon.astro` draws one 18 px wide, or 36 px wide with `size={36}`. Any size between those blurs its edges.
-
-The icons in `src/icons` and `src/components/widget-icons.tsx` come from [Nucleo](https://nucleoapp.com). They stay under the [Nucleo licence](https://nucleoapp.com/license), and the MIT licence of this repository does not cover them. To use them in your own project, get a Nucleo licence. The Nucleo licence allows up to 100 icons in public source files, so count the icons in both places before you add one.
+The icons in `src/components/widget-icons.tsx` come from [Nucleo](https://nucleoapp.com), as the icons of that package do. They stay under the [Nucleo licence](https://nucleoapp.com/license), and the MIT licence of this repository does not cover them. To use them in your own project, get a Nucleo licence. The Nucleo licence allows up to 100 icons in public source files, so count the icons in both places before you add one.
 
 ## Design system
 

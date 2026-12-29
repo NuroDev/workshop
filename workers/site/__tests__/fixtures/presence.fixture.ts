@@ -1,6 +1,5 @@
+import site from '@nurodev/astro/site';
 import type { Presence } from '@nurodev/durable-discord-presence/client';
-
-import site from '#/site.config.ts';
 
 export const ACTIVE_PRESENCE = {
 	activeOn: {

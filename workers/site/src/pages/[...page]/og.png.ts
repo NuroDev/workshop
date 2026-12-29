@@ -1,12 +1,12 @@
 import { render } from '@cf-wasm/og';
 import type { VNode } from '@cf-wasm/og';
+import site from '@nurodev/astro/site';
 import { safeFetch } from '@nurodev/workers-utils/fetch';
 import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { experimental_getFontFileURL, fontData } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
 import avatar from '#/assets/avatar.jpg?inline';
-import site from '#/site.config.ts';
 
 export const prerender = true;
 

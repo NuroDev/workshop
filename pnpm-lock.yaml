@@ -201,6 +201,24 @@ importers:
         specifier: catalog:tools
         version: 1.12.0(@astrojs/compiler-rs@0.6.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.13(patch_hash=a5f7d383ffe5fd6e45b4a73eb517db6515c133f589200171a33a7e3a046d6c76)(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(playwright@1.66.1)(typescript@6.0.3)(yaml@2.9.1)
 
+  packages/@nurodev/astro:
+    devDependencies:
+      '@nurodev/workspace':
+        specifier: workspace:*
+        version: link:../workspace
+      '@vitest/coverage-v8':
+        specifier: catalog:tools
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      astro:
+        specifier: catalog:astro
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)
+      tsrs:
+        specifier: catalog:tools
+        version: 7.1.0
+      vite-plus:
+        specifier: catalog:tools
+        version: 1.12.0(@astrojs/compiler-rs@0.6.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.13(patch_hash=a5f7d383ffe5fd6e45b4a73eb517db6515c133f589200171a33a7e3a046d6c76)(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(playwright@1.66.1)(typescript@6.0.3)(yaml@2.9.1)
+
   packages/@nurodev/durable-discord-presence:
     dependencies:
       '@nurodev/workers-utils':
@@ -611,6 +629,9 @@ importers:
       '@cf-wasm/og':
         specifier: catalog:astro
         version: 0.8.1(react@19.3.1)
+      '@nurodev/astro':
+        specifier: workspace:*
+        version: link:../../packages/@nurodev/astro
       '@nurodev/durable-discord-presence':
         specifier: workspace:*
         version: link:../../packages/@nurodev/durable-discord-presence
@@ -992,6 +1013,7 @@ packages:
 
   '@atcute/mst@1.1.1':
     resolution: {integrity: sha512-QWoW69Pg5RWrc0B98Cp5K4UjeXI+2vzBrWmoBUW4nSR51LsamOnG9HsWovcOoCRhnj1ZYAMlnAc5Eh8+gJFoSA==}
+    deprecated: use atcute/repo instead
     peerDependencies:
       '@atcute/cbor': ^2.0.0
       '@atcute/cid': ^2.5.0
