@@ -1,8 +1,9 @@
+import { postEmbed } from '@nurodev/workers-utils/discord';
 import { QueueController } from '@nurodev/workers-utils/queues';
 import type { QueueBody, QueueHandlerResult } from '@nurodev/workers-utils/queues';
 
 import { fetchDeployedUrl, fetchLog } from '#/lib/cloudflare.ts';
-import { buildEmbed, postEmbed } from '#/lib/discord.ts';
+import { buildEmbed } from '#/lib/discord.ts';
 import type { Outcome } from '#/lib/discord.ts';
 import { logger } from '#/logger.ts';
 import { BuildEventSchema } from '#/schemas/build-event.schema.ts';

@@ -9,6 +9,7 @@ export default defineConfig({
 			onlyBundle: ['@standard-schema/spec'],
 		},
 		entry: {
+			discord: 'src/discord.ts',
 			fetch: 'src/fetch.ts',
 			id: 'src/id.ts',
 			index: 'src/index.ts',
