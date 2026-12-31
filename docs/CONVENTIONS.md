@@ -32,9 +32,23 @@ These depend on the author.
 - A lint rule requires a type to derive from its schema, but only when both are in one file.
 - A test asserts what a caller can observe, such as a response or a returned `Result`, not how the code produced it.
 - The README of a Worker covers its setup, secrets, and operations. A lint rule checks only that it names each secret, and a test checks only that the file exists.
-- After you connect a Worker to Workers Builds, or change the workspace dependencies of one, run `pnpm set-watch-paths` in its folder, from `main`. It sets which paths start a build, and Cloudflare keeps them outside the repository.
-- After you connect a new Worker to Workers Builds, also run `pnpm subscribe` in `workers/build-notifier`. Until you do, its builds are not posted to Discord, and nothing reports the gap.
-- A newly published package needs a trusted publisher on npm before its first release. Allow it to stage only, not to publish directly.
+
+## Steps for a new Worker or package
+
+`pnpm test` fails until a new Worker has a `cloudflare.config.ts`, a `README.md`, its root scripts, and its entry in the `worker` matrix of `ci.yml`. No check covers the steps below, because they change settings that Cloudflare and npm keep outside the repository.
+
+### A new Worker
+
+1. Add the Worker to the table in the root [`README.md`](../README.md).
+2. If the Worker has secrets, deploy it once from its folder with `--secrets-file`, as its README describes. A Worker that does not exist yet cannot hold secrets.
+3. Connect the Worker to Workers Builds.
+4. From `main`, run `pnpm set-watch-paths` in the Worker's folder. It sets which paths start a build. Run it again when the workspace dependencies of the Worker change.
+5. Run `pnpm subscribe` in `workers/build-notifier`. Until you do, the builds of the Worker are not posted to Discord, and nothing reports the gap.
+
+### A new published package
+
+1. Add a trusted publisher for the package on npm before its first release. Allow it to stage only, not to publish directly.
+2. Add the package to the packages that the `NPM_STAGE_TOKEN` of [`release-notifier`](../workers/release-notifier) can read. Until you do, its staged releases are not posted to Discord, and nothing reports the gap.
 
 ## Rules for the rules
 
