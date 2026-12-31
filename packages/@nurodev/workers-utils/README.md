@@ -1,6 +1,6 @@
 # @nurodev/workers-utils
 
-Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, a typed [LogTape](https://logtape.org) logger for Workers Logs, and typed controllers for Queues and Cron Triggers.
+Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, a typed [LogTape](https://logtape.org) logger for Workers Logs, typed controllers for Queues and Cron Triggers, and a function that posts an embed to a Discord webhook.
 
 ## Setup
 
@@ -10,7 +10,27 @@ pnpm add @nurodev/workers-utils better-result
 
 `better-result` is a peer dependency. To use `logger`, also install `@logtape/logtape`. To work on the package inside this repository, run `pnpm install` at the repository root.
 
-Import from a subpath: `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
+Import from a subpath: `discord`, `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
+
+## `postEmbed`
+
+`postEmbed` posts one embed to a Discord webhook and never throws.
+
+```ts
+import { postEmbed } from '@nurodev/workers-utils/discord';
+import type { APIEmbed } from 'discord-api-types/v10';
+
+const embed: APIEmbed & { title: string } = {
+	color: 0x57f287,
+	title: 'my-worker deployed',
+};
+const posted = await postEmbed(env.DISCORD_WEBHOOK_URL, embed);
+if (posted.isErr()) logger.error(posted.error.message); // 'Discord did not accept "my-worker deployed": HTTP 429'
+```
+
+The embed needs a `title`, which names it in the error. The package does not know the other fields, so type the embed with `APIEmbed` from [`discord-api-types`](https://github.com/discordjs/discord-api-types) and pass it as a variable. The request waits for Discord to save the message, and times out after 10 seconds.
+
+A failure resolves to a `DiscordPostError`. Its message has the HTTP status but leaves out the webhook URL, so it is safe to log. `isPermanent` is `true` when Discord refused the post with a `4xx` status other than `408` or `429`, so do not retry it.
 
 ## `safeFetch`
 

@@ -18,6 +18,7 @@
 	},
 	"exports": {
 		".": "./src/index.ts",
+		"./discord": "./src/discord.ts",
 		"./fetch": "./src/fetch.ts",
 		"./id": "./src/id.ts",
 		"./json": "./src/json.ts",
@@ -29,6 +30,7 @@
 	"publishConfig": {
 		"exports": {
 			".": "./dist/index.mjs",
+			"./discord": "./dist/discord.mjs",
 			"./fetch": "./dist/fetch.mjs",
 			"./id": "./dist/id.mjs",
 			"./json": "./dist/json.mjs",
