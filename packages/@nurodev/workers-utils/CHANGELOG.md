@@ -1,5 +1,13 @@
 # @nurodev/workers-utils
 
+## 0.3.0
+
+### Minor Changes
+
+- [#114](https://github.com/NuroDev/workshop/pull/114) [`21b8c0f`](https://github.com/NuroDev/workshop/commit/21b8c0fbd8b9ab0571fe4a8de15b940df2400e31) - Add `postEmbed` at `@nurodev/workers-utils/discord`.
+  
+  It posts one embed to a Discord webhook and returns a `Result`. A failure is a `DiscordPostError`, which leaves out the webhook URL and says in `isPermanent` whether a retry can help.
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @nurodev/durable-discord-presence
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`21b8c0f`](https://github.com/NuroDev/workshop/commit/21b8c0fbd8b9ab0571fe4a8de15b940df2400e31)]:
+  - @nurodev/workers-utils@0.3.0
+
 ## 0.1.3
 
 ### Patch Changes
