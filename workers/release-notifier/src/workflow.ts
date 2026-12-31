@@ -1,9 +1,10 @@
+import { postEmbed } from '@nurodev/workers-utils/discord';
 import { isPermanentHttpError } from '@nurodev/workers-utils/fetch';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
 
-import { buildEmbed, buildTitle, postEmbed } from '#/lib/discord.ts';
+import { buildEmbed, buildTitle } from '#/lib/discord.ts';
 import { fetchIsPublic, fetchStagedReleases } from '#/lib/npm.ts';
 import { planRun, settleRun } from '#/lib/plan.ts';
 import type { Visibility } from '#/lib/plan.ts';

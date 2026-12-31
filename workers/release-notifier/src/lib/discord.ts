@@ -1,16 +1,8 @@
-import { HttpError, isPermanentHttpError, safeFetch } from '@nurodev/workers-utils/fetch';
-import type { NetworkError, TimeoutError } from '@nurodev/workers-utils/fetch';
-import { TaggedError } from 'better-result';
-import type { Result } from 'better-result';
-import type {
-	APIEmbed,
-	RESTPostAPIWebhookWithTokenJSONBody,
-} from 'discord-api-types/v10';
+import type { APIEmbed } from 'discord-api-types/v10';
 
 import type { Announcement } from '#/lib/plan.ts';
 
 const PACKAGE_URL = 'https://www.npmjs.com/package';
-const POST_TIMEOUT_MS = 10_000;
 
 const COLORS = {
 	rejected: 0xed4245,
@@ -19,52 +11,6 @@ const COLORS = {
 } satisfies Record<Announcement['event'], number>;
 
 type ReleaseEmbed = APIEmbed & { title: string };
-
-/**
- * Discord did not accept an embed. It leaves out the URL of the webhook, which holds a
- * secret, so it is safe to log.
- */
-export class DiscordPostError extends TaggedError('DiscordPostError')<{
-	isPermanent: boolean;
-	message: string;
-}> {
-	constructor(args: { cause: HttpError | NetworkError | TimeoutError; title: string }) {
-		const { cause, title } = args;
-		const reason = HttpError.is(cause) ? `HTTP ${cause.status}` : cause._tag;
-		super({
-			isPermanent: isPermanentHttpError(cause),
-			message: `Discord did not accept "${title}": ${reason}`,
-		});
-	}
-}
-
-/**
- * Posts an embed to a webhook.
- */
-export async function postEmbed(
-	webhookUrl: string,
-	embed: ReleaseEmbed,
-): Promise<Result<Response, DiscordPostError>> {
-	// Without `wait`, Discord reports success for a message that it did not save.
-	const posted = await safeFetch(`${webhookUrl}?wait=true`, {
-		body: JSON.stringify({
-			embeds: [embed],
-		} satisfies RESTPostAPIWebhookWithTokenJSONBody),
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		method: 'POST',
-		timeout: POST_TIMEOUT_MS,
-	});
-
-	return posted.mapError(
-		(cause) =>
-			new DiscordPostError({
-				cause,
-				title: embed.title,
-			}),
-	);
-}
 
 /**
  * Builds the embed that announces a release.
