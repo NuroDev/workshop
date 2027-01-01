@@ -35,8 +35,8 @@ export interface TestStorage {
 }
 
 /**
- * Runs `callback` with the storage of a new object, under a name no other test uses, and
- * a `DurableKV` of {@link KEYS} over it.
+ * Runs `callback` with the storage of a new object, and a `DurableKV` of {@link KEYS} over
+ * it.
  */
 export async function withStorage(
 	callback: (context: TestStorage) => void,
@@ -55,9 +55,9 @@ export async function withStorage(
 }
 
 /**
- * Stores a presence for the IDs `1`, `2`, and `3`, and a value under each other entry.
+ * Stores a value under each entry, with a presence for the IDs `1`, `2`, and `3`.
  */
-export function createPresences({ kv }: TestStorage): void {
+export function createEntries({ kv }: TestStorage): void {
 	kv.put.gateway({
 		failures: 0,
 	});

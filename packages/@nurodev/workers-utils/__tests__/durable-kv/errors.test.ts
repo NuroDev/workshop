@@ -8,7 +8,7 @@ import {
 	DurableKVValidationError,
 } from '#/durable-kv.ts';
 import type { DurableKVError } from '#/durable-kv.ts';
-import { createPresences, withStorage } from '#/tests/durable-kv/helpers.ts';
+import { createEntries, withStorage } from '#/tests/durable-kv/helpers.ts';
 import { getError } from '#/tests/helpers.ts';
 
 function readPrivateValue(): string {
@@ -40,7 +40,7 @@ describe('validation', () => {
 
 	it('fails a whole `list` for one value that fails its schema', async ({ expect }) => {
 		await withStorage((context) => {
-			createPresences(context);
+			createEntries(context);
 			context.storage.kv.put('app:presence:2', 'not a presence');
 
 			const error = getError(context.kv.list.presence());

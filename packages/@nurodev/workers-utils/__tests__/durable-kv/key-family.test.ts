@@ -1,7 +1,7 @@
 import { Result } from 'better-result';
 import { describe, it } from 'vite-plus/test';
 
-import { createPresences, readIds, withStorage } from '#/tests/durable-kv/helpers.ts';
+import { createEntries, readIds, withStorage } from '#/tests/durable-kv/helpers.ts';
 
 describe('key family', () => {
 	it('returns the value of each ID, under the prefix followed by the ID', async ({
@@ -9,7 +9,7 @@ describe('key family', () => {
 	}) => {
 		await withStorage((context) => {
 			const { kv, storage } = context;
-			createPresences(context);
+			createEntries(context);
 
 			expect(kv.get.presence('1')).toEqual(
 				Result.ok({
@@ -29,7 +29,7 @@ describe('key family', () => {
 
 	it('is `undefined` for an ID with no value', async ({ expect }) => {
 		await withStorage((context) => {
-			createPresences(context);
+			createEntries(context);
 
 			expect(context.kv.get.presence('4')).toEqual(Result.ok(undefined));
 		});
@@ -40,7 +40,7 @@ describe('key family', () => {
 	}) => {
 		await withStorage((context) => {
 			const { kv } = context;
-			createPresences(context);
+			createEntries(context);
 
 			expect(kv.delete.presence('1')).toEqual(Result.ok(true));
 			expect(kv.get.presence('1')).toEqual(Result.ok(undefined));
@@ -53,7 +53,7 @@ describe('key family', () => {
 		expect,
 	}) => {
 		await withStorage((context) => {
-			createPresences(context);
+			createEntries(context);
 
 			expect(context.kv.list.presence()).toEqual(
 				Result.ok([
@@ -111,7 +111,7 @@ describe('key family', () => {
 		},
 	])('lists the IDs that $name selects', async ({ expected, options }, { expect }) => {
 		await withStorage((context) => {
-			createPresences(context);
+			createEntries(context);
 
 			const ids = readIds(context.kv.list.presence(options));
 

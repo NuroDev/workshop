@@ -1,8 +1,5 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-/**
- * One value, stored under `key`.
- */
 export interface SingleKey {
 	/**
 	 * The stored key, exactly as written.
@@ -15,9 +12,6 @@ export interface SingleKey {
 	schema: StandardSchemaV1;
 }
 
-/**
- * One value for each ID, stored under `prefix` followed by the ID.
- */
 export interface KeyFamily {
 	key?: never;
 	/**
@@ -84,10 +78,6 @@ type CheckedKey<Text extends string, Prefix extends string, Key extends string> 
 	? CheckedText<Text, Prefix>
 	: KeyRuleError<'Another entry has the same `key`'>;
 
-/**
- * Intersect `K` with this in a parameter. It gives a `key` or `prefix` that breaks a rule
- * a type that no string satisfies, so the compiler reports the reason on that property.
- */
 export type CheckedKeys<K extends Keys> = {
 	readonly [Name in keyof K]: K[Name] extends KeyFamily
 		? {
@@ -102,4 +92,4 @@ export type CheckedKeys<K extends Keys> = {
 					>;
 				}
 			: unknown;
-};
+} & K;

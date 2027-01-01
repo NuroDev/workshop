@@ -16,14 +16,13 @@ export { DurableKVStorageError, DurableKVValidationError } from '#/durable-kv/st
 export type { DurableKVError } from '#/durable-kv/storage.ts';
 
 /**
- * Returns `keys` as it is, with the exact type that the values are inferred from. Call it
- * at module scope, so that other modules can import the keys and their value types.
+ * Returns `keys` as it is, with the exact type that the values are inferred from.
  *
  * A `key` or `prefix` that starts with `durable-orm:`, or with the `prefix` of another
  * entry, does not compile. Neither does a `key` that another entry has. The compiler can
  * check only a literal string.
  */
-export function defineKeys<const K extends Keys>(keys: CheckedKeys<K> & K): K {
+export function defineKeys<const K extends Keys>(keys: CheckedKeys<K>): K {
 	return keys;
 }
 
@@ -78,7 +77,6 @@ function createKeyFamilyOperations(
  * Typed access to the synchronous key-value storage of a Durable Object, `storage.kv`.
  *
  * Each operation is one storage call, and returns a {@link Result} instead of throwing.
- * `get` and `list` validate what they read. `put` does not validate.
  *
  * ```ts
  * const keys = defineKeys({
@@ -134,7 +132,7 @@ export class DurableKV<const K extends Keys> {
 		keys,
 		storage,
 	}: {
-		keys: CheckedKeys<K> & K;
+		keys: CheckedKeys<K>;
 		storage: DurableObjectStorage;
 	}) {
 		const entries = Object.entries<KeyEntry>(keys).map(

@@ -2,7 +2,7 @@ import { Result } from 'better-result';
 import { describe, it } from 'vite-plus/test';
 
 import type { DurableKV } from '#/durable-kv.ts';
-import { createPresences, readIds, withStorage } from '#/tests/durable-kv/helpers.ts';
+import { createEntries, readIds, withStorage } from '#/tests/durable-kv/helpers.ts';
 import type { KEYS, TestStorage } from '#/tests/durable-kv/helpers.ts';
 
 function replacePresence(kv: DurableKV<typeof KEYS>): void {
@@ -30,7 +30,7 @@ function replaceInFailedTransaction({ kv, storage }: TestStorage): Result<void, 
 describe('transaction of the caller', () => {
 	it('commits the writes of each operation inside it', async ({ expect }) => {
 		await withStorage((context) => {
-			createPresences(context);
+			createEntries(context);
 
 			replaceInTransaction(context);
 
@@ -40,7 +40,7 @@ describe('transaction of the caller', () => {
 
 	it('undoes the writes of each operation when it rolls back', async ({ expect }) => {
 		await withStorage((context) => {
-			createPresences(context);
+			createEntries(context);
 
 			const outcome = replaceInFailedTransaction(context);
 
