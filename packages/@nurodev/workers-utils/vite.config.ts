@@ -10,6 +10,7 @@ export default defineConfig({
 		},
 		entry: {
 			discord: 'src/discord.ts',
+			'durable-orm': 'src/durable-orm.ts',
 			fetch: 'src/fetch.ts',
 			id: 'src/id.ts',
 			index: 'src/index.ts',
@@ -23,8 +24,15 @@ export default defineConfig({
 		const { cloudflareTest } = await import('@cloudflare/vitest-plugin');
 		return [
 			cloudflareTest({
+				main: './__tests__/worker.ts',
 				miniflare: {
 					compatibilityDate,
+					durableObjects: {
+						SQLITE_OBJECT: {
+							className: 'SqliteObject',
+							useSQLite: true,
+						},
+					},
 					queueProducers: {
 						MY_QUEUE: 'my-queue',
 					},

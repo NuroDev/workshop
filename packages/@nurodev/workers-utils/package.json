@@ -19,6 +19,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./discord": "./src/discord.ts",
+		"./durable-orm": "./src/durable-orm.ts",
 		"./fetch": "./src/fetch.ts",
 		"./id": "./src/id.ts",
 		"./json": "./src/json.ts",
@@ -31,6 +32,7 @@
 		"exports": {
 			".": "./dist/index.mjs",
 			"./discord": "./dist/discord.mjs",
+			"./durable-orm": "./dist/durable-orm.mjs",
 			"./fetch": "./dist/fetch.mjs",
 			"./id": "./dist/id.mjs",
 			"./json": "./dist/json.mjs",

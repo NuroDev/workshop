@@ -1,6 +1,6 @@
 # @nurodev/workers-utils
 
-Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, a typed [LogTape](https://logtape.org) logger for Workers Logs, typed controllers for Queues and Cron Triggers, and a function that posts an embed to a Discord webhook.
+Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, a typed [LogTape](https://logtape.org) logger for Workers Logs, typed controllers for Queues and Cron Triggers, typed SQL for Durable Objects, and a function that posts an embed to a Discord webhook.
 
 ## Setup
 
@@ -10,7 +10,7 @@ pnpm add @nurodev/workers-utils better-result
 
 `better-result` is a peer dependency. To use `logger`, also install `@logtape/logtape`. To work on the package inside this repository, run `pnpm install` at the repository root.
 
-Import from a subpath: `discord`, `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
+Import from a subpath: `discord`, `durable-orm`, `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
 
 ## `postEmbed`
 
@@ -31,6 +31,128 @@ if (posted.isErr()) logger.error(posted.error.message); // 'Discord did not acce
 The embed needs a `title`, which names it in the error. The package does not know the other fields, so type the embed with `APIEmbed` from [`discord-api-types`](https://github.com/discordjs/discord-api-types) and pass it as a variable. The request waits for Discord to save the message, and times out after 10 seconds.
 
 A failure resolves to a `DiscordPostError`. Its message has the HTTP status but leaves out the webhook URL, so it is safe to log. `isPermanent` is `true` when Discord refused the post with a `4xx` status other than `408` or `429`, so do not retry it.
+
+## `DurableORM`
+
+`DurableORM` gives a Durable Object typed SQL from a schema written in code, with no build step. It needs a Durable Object that stores its data in SQLite.
+
+```ts
+import { DurableORM, defineSchema } from '@nurodev/workers-utils/durable-orm';
+
+const schema = defineSchema({
+	users: {
+		createdAt: { default: () => new Date(), type: 'date' },
+		email: { type: 'string', unique: true },
+		id: { default: () => crypto.randomUUID(), primaryKey: true, type: 'string' },
+		name: { optional: true, type: 'string' },
+	},
+});
+
+export class MyDurableObject extends DurableObject {
+	private readonly orm = new DurableORM({
+		schema,
+		storage: this.ctx.storage,
+	});
+
+	public listUsers() {
+		const users = this.orm.query.users();
+		// Result<Array<{ createdAt: Date; email: string; id: string; name: string | null }>, DurableORMError>
+		return users.unwrapOr(null);
+	}
+}
+```
+
+Every operation returns a `Result` and never throws. RPC cannot serialize a `Result`, so return its value from a method that a Worker calls.
+
+```ts
+orm.create.users({ email: 'ada@example.com' }); // the stored row, with its defaults
+orm.query.users({
+	limit: 10,
+	orderBy: [{ column: 'createdAt', direction: 'desc' }],
+	where: { name: null },
+});
+orm.update.users({ set: { name: 'Ada' }, where: { email: 'ada@example.com' } }); // the updated rows
+orm.delete.users({ where: { id } }); // the deleted rows
+```
+
+- `where` matches the rows that equal every value in it. `null` matches an empty column.
+- `update` and `delete` need a `where`. `{}` matches every row. An `undefined` value is an error, so that a missing ID never matches every row.
+- `orderBy` sorts by each entry in turn.
+- For a join or any other statement, use `ctx.storage.sql`.
+- To name a row type, use `InferRow<typeof schema, 'users'>`. For the values that `create` takes, use `InferCreate<typeof schema, 'users'>`.
+
+A failed operation changes nothing and returns a `DurableORMQueryError`, with the `table` and the `cause`.
+
+### Columns
+
+| Option       | Effect                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`       | `boolean`, `date`, `json`, `number`, or `string`. Required.                                                                                                         |
+| `optional`   | The column can hold `null`, and `create` can leave it out.                                                                                                          |
+| `default`    | A value, or a function that runs on each `create`. `create` can leave the column out.                                                                               |
+| `primaryKey` | Makes the column the primary key. A table can have one.                                                                                                             |
+| `unique`     | Adds a unique index.                                                                                                                                                |
+| `index`      | Adds an index.                                                                                                                                                      |
+| `schema`     | For `json` only. Types the column and validates each value that is read, with any [Standard Schema](https://standardschema.dev). Without it, the type is `unknown`. |
+
+A write does not validate a `json` value against its `schema`. Use a schema that accepts its own output, because a row that fails validation cannot be read.
+
+The key `createdAt` becomes the column `created_at`. Table names stay as you write them. When you write your own SQL, use the stored form of each value:
+
+| Type      | SQLite type | Stored as                                |
+| --------- | ----------- | ---------------------------------------- |
+| `boolean` | `INTEGER`   | `1` or `0`                               |
+| `date`    | `INTEGER`   | Milliseconds since 1970, as in `getTime` |
+| `json`    | `TEXT`      | The output of `JSON.stringify`           |
+| `number`  | `REAL`      | The number                               |
+| `string`  | `TEXT`      | The string                               |
+
+### Migrations
+
+When the object starts, the constructor compares the stored tables with the schema and adds what is missing: tables, columns, and indexes. It applies every change or none. `orm.migration` is a `Result` with the outcome.
+
+Some changes are blocked, because they need a decision from you. `orm.migration` is then a `DurableORMMigrationError` whose `blocked` lists each column with the reason, and every operation returns the same error.
+
+| Blocked change                                              | Fix                                                                                                             |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A new required column with no default or a function default | Give it a literal `default`, which fills the existing rows, or make it `optional`.                              |
+| A different `type`, `optional`, or `primaryKey`             | Undo the change, or rebuild the table with your own SQL in `ctx.storage.sql` before you construct `DurableORM`. |
+| A new primary key column                                    | The same as above.                                                                                              |
+
+The constructor of the object runs on every start, so check in your own SQL that the change is still needed.
+
+A migration never removes anything, so that the previous version of your code still works after a rollback:
+
+- A table or column that you remove from the schema stays in the storage. To remove it, run your own SQL.
+- An index stays too, so a column that is no longer `unique` still rejects duplicates. To allow them, run `DROP INDEX "users__email__unique"`, with your own table and column.
+- A rename is not detected. The new name counts as a new column without the old values, and the old column keeps them. To rename a column, run `ALTER TABLE ... RENAME COLUMN` before you construct `DurableORM`.
+
+### Check a schema change in a test
+
+`checkMigration` tells you, without an object, whether every object can migrate to a new schema. Call it in a test, so that a blocked change fails before a deploy.
+
+It compares the schema with a snapshot, which is a JSON file that lists the columns and indexes that the objects hold. Create the file with `{}` in it, and commit it.
+
+```ts
+import { checkMigration } from '@nurodev/workers-utils/durable-orm';
+
+import { schema } from '../src/schema.ts';
+import snapshot from './schema.snapshot.json';
+
+it('migrates from the last schema', async ({ expect }) => {
+	const next = checkMigration({ from: snapshot, to: schema });
+
+	expect(next.isOk()).toBe(true);
+	await expect(
+		`${JSON.stringify(next.unwrapOr(null), null, '\t')}\n`,
+	).toMatchFileSnapshot('./schema.snapshot.json');
+});
+```
+
+- When the schema has a blocked change, `next` is the same `DurableORMMigrationError` that an object would return, and the test fails.
+- When the schema has a change that migrates, the test fails because the file is out of date. Run the test with `-u` to update the file, and commit it. The diff of the file shows the columns and indexes that each object will add.
+- The snapshot keeps a column that you remove from the schema, because the objects keep it too.
+- After your own SQL changes a table, edit the snapshot to match.
 
 ## `safeFetch`
 

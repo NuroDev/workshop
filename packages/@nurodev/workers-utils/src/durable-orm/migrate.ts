@@ -1,0 +1,327 @@
+import { Result } from 'better-result';
+
+import { DurableORMMigrationError } from '#/durable-orm/errors.ts';
+import type { BlockedColumn } from '#/durable-orm/errors.ts';
+import { defineTables, quoteIdentifier } from '#/durable-orm/schema.ts';
+import type {
+	ColumnDefinition,
+	IndexDefinition,
+	Schema,
+	TableDefinition,
+} from '#/durable-orm/schema.ts';
+
+const FINGERPRINT_KEY = 'durable-orm:schema';
+
+interface StoredTable {
+	columns: ReadonlyMap<string, string>;
+	indexes: ReadonlySet<string>;
+}
+
+interface TableSnapshot {
+	/**
+	 * The declaration of each column by its name, such as `TEXT NOT NULL`.
+	 */
+	columns: Readonly<Record<string, string>>;
+	/**
+	 * The column of each index by the name of the index, such as `email UNIQUE`.
+	 */
+	indexes: Readonly<Record<string, string>>;
+}
+
+/**
+ * The tables that the objects of a class hold, by name. Keep it in a file beside your
+ * tests, and let {@link checkMigration} update it.
+ */
+export type SchemaSnapshot = Readonly<Record<string, TableSnapshot>>;
+
+type Step =
+	| {
+			blocked: BlockedColumn;
+			kind: 'blocked';
+	  }
+	| {
+			column: ColumnDefinition;
+			kind: 'addColumn';
+			table: string;
+	  }
+	| {
+			index: IndexDefinition;
+			kind: 'createIndex';
+			table: string;
+	  }
+	| {
+			kind: 'createTable';
+			table: TableDefinition;
+	  };
+
+type ApplicableStep = Exclude<Step, { kind: 'blocked' }>;
+
+function declareColumn(column: {
+	notNull: boolean;
+	primaryKey: boolean;
+	sqlType: string;
+}): string {
+	return `${column.sqlType}${column.primaryKey ? ' PRIMARY KEY' : ''}${column.notNull ? ' NOT NULL' : ''}`;
+}
+
+function readTable(sql: SqlStorage, table: string): StoredTable | null {
+	const columns = sql
+		.exec<{ name: string; notnull: number; pk: number; type: string }>(
+			'SELECT name, type, "notnull", pk FROM pragma_table_info(?)',
+			table,
+		)
+		.toArray();
+	if (columns.length === 0) return null;
+
+	const indexes = sql
+		.exec<{ name: string }>(
+			"SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ?",
+			table,
+		)
+		.toArray();
+
+	return {
+		columns: new Map(
+			columns.map((column) => [
+				column.name,
+				declareColumn({
+					notNull: column.notnull === 1,
+					primaryKey: column.pk > 0,
+					sqlType: column.type,
+				}),
+			]),
+		),
+		indexes: new Set(indexes.map((index) => index.name)),
+	};
+}
+
+function findBlocker(
+	column: ColumnDefinition,
+	stored: string | undefined,
+): string | null {
+	const declared = declareColumn(column);
+	if (stored !== undefined) {
+		return stored === declared
+			? null
+			: `is stored as ${stored}, but the schema declares ${declared}. Undo the change, or rebuild the table with your own SQL`;
+	}
+	if (column.primaryKey) {
+		return `is a new primary key, which SQLite cannot add to an existing table. Undo the change, or rebuild the table with your own SQL`;
+	}
+	if (column.notNull && column.sqlDefault === null) {
+		return `is new and required, so it needs a literal \`default\` or \`optional: true\` for the rows that already exist`;
+	}
+
+	return null;
+}
+
+function diffColumn(
+	table: string,
+	column: ColumnDefinition,
+	stored: string | undefined,
+): Array<Step> {
+	const reason = findBlocker(column, stored);
+	if (reason !== null) {
+		return [
+			{
+				blocked: {
+					column: column.name,
+					reason,
+					table,
+				},
+				kind: 'blocked',
+			},
+		];
+	}
+	if (stored !== undefined) return [];
+
+	return [
+		{
+			column,
+			kind: 'addColumn',
+			table,
+		},
+	];
+}
+
+function diffAdditions(
+	stored: StoredTable | null,
+	desired: TableDefinition,
+): Array<Step> {
+	const columnSteps: Array<Step> = stored
+		? desired.columns.flatMap((column) =>
+				diffColumn(desired.name, column, stored.columns.get(column.name)),
+			)
+		: [
+				{
+					kind: 'createTable',
+					table: desired,
+				},
+			];
+	const indexSteps = desired.indexes
+		.filter((index) => !stored?.indexes.has(index.name))
+		.map((index): Step => ({
+			index,
+			kind: 'createIndex',
+			table: desired.name,
+		}));
+
+	return [...columnSteps, ...indexSteps];
+}
+
+function toColumnSql(column: ColumnDefinition): string {
+	const sqlDefault = column.sqlDefault === null ? '' : ` DEFAULT ${column.sqlDefault}`;
+	return `${quoteIdentifier(column.name)} ${declareColumn(column)}${sqlDefault}`;
+}
+
+function toSql(step: ApplicableStep): string {
+	if (step.kind === 'createTable') {
+		return `CREATE TABLE ${quoteIdentifier(step.table.name)} (${step.table.columns.map(toColumnSql).join(', ')})`;
+	}
+	if (step.kind === 'addColumn') {
+		return `ALTER TABLE ${quoteIdentifier(step.table)} ADD COLUMN ${toColumnSql(step.column)}`;
+	}
+
+	const { column, name, unique } = step.index;
+	return `CREATE ${unique ? 'UNIQUE ' : ''}INDEX ${quoteIdentifier(name)} ON ${quoteIdentifier(step.table)} (${quoteIdentifier(column)})`;
+}
+
+function planSteps(
+	tables: ReadonlyArray<TableDefinition>,
+	read: (table: string) => StoredTable | null,
+): Result<Array<ApplicableStep>, DurableORMMigrationError> {
+	const steps = tables.flatMap((table) => diffAdditions(read(table.name), table));
+	const blocked = steps.flatMap((step) =>
+		step.kind === 'blocked' ? [step.blocked] : [],
+	);
+	if (blocked.length > 0) {
+		return Result.err(
+			new DurableORMMigrationError({
+				blocked,
+			}),
+		);
+	}
+
+	return Result.ok(steps.filter((step) => step.kind !== 'blocked'));
+}
+
+function applyTables(
+	storage: DurableObjectStorage,
+	tables: ReadonlyArray<TableDefinition>,
+): Result<void, DurableORMMigrationError> {
+	const fingerprint = JSON.stringify(tables);
+	if (storage.kv.get(FINGERPRINT_KEY) === fingerprint) return Result.ok();
+
+	const steps = planSteps(tables, (table) => readTable(storage.sql, table));
+	if (steps.isErr()) return Result.err(steps.error);
+
+	storage.transactionSync(() => {
+		for (const step of steps.value) {
+			storage.sql.exec(toSql(step));
+		}
+		storage.kv.put(FINGERPRINT_KEY, fingerprint);
+	});
+
+	return Result.ok();
+}
+
+/**
+ * Creates the tables, columns, and indexes of `schema` that `storage` does not have yet.
+ * Applies all of them or none, and never removes anything.
+ */
+export function migrate(
+	storage: DurableObjectStorage,
+	schema: Schema,
+): Result<void, DurableORMMigrationError> {
+	const tables = defineTables(schema);
+	if (tables.isErr()) return Result.err(tables.error);
+
+	return Result.try({
+		catch: (cause) =>
+			new DurableORMMigrationError({
+				cause,
+			}),
+		try: () => applyTables(storage, tables.value),
+	}).andThen((result) => result);
+}
+
+function toStoredTable(table: TableSnapshot | undefined): StoredTable | null {
+	if (!table) return null;
+
+	return {
+		columns: new Map(Object.entries(table.columns)),
+		indexes: new Set(Object.keys(table.indexes)),
+	};
+}
+
+function mergeTableSnapshot(
+	previous: TableSnapshot | undefined,
+	table: TableDefinition,
+): TableSnapshot {
+	return {
+		columns: {
+			...previous?.columns,
+			...Object.fromEntries(
+				table.columns.map((column) => [column.name, declareColumn(column)]),
+			),
+		},
+		indexes: {
+			...previous?.indexes,
+			...Object.fromEntries(
+				table.indexes.map(({ column, name, unique }) => [
+					name,
+					`${column}${unique ? ' UNIQUE' : ''}`,
+				]),
+			),
+		},
+	};
+}
+
+/**
+ * Checks, without an object, that every object which holds the tables of `from` can
+ * migrate to the schema `to`. Call it in a test, so that a blocked change fails before a
+ * deploy.
+ *
+ * ```ts
+ * import snapshot from './schema.snapshot.json';
+ *
+ * it('migrates from the last schema', async ({ expect }) => {
+ * 	const next = checkMigration({ from: snapshot, to: schema });
+ * 	// Result<SchemaSnapshot, DurableORMMigrationError>
+ *
+ * 	expect(next.isOk()).toBe(true);
+ * 	await expect(
+ * 		`${JSON.stringify(next.unwrapOr(null), null, '\t')}\n`,
+ * 	).toMatchFileSnapshot('./schema.snapshot.json');
+ * });
+ * ```
+ *
+ * @param options.from The snapshot that the last check returned, or `{}` for the first
+ * @param options.to The schema to migrate to
+ * @returns `Ok` with the snapshot to store for the next check, or
+ *   `Err(DurableORMMigrationError)` with the columns that block the migration
+ */
+export function checkMigration({
+	from,
+	to,
+}: {
+	from: SchemaSnapshot;
+	to: Schema;
+}): Result<SchemaSnapshot, DurableORMMigrationError> {
+	const tables = defineTables(to);
+	if (tables.isErr()) return Result.err(tables.error);
+
+	const stored = new Map(Object.entries(from));
+	const steps = planSteps(tables.value, (table) => toStoredTable(stored.get(table)));
+	if (steps.isErr()) return Result.err(steps.error);
+
+	return Result.ok({
+		...from,
+		...Object.fromEntries(
+			tables.value.map((table) => [
+				table.name,
+				mergeTableSnapshot(stored.get(table.name), table),
+			]),
+		),
+	});
+}

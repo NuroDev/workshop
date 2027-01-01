@@ -1,0 +1,185 @@
+import type { Result } from 'better-result';
+import { runInDurableObject } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
+import { z } from 'zod';
+
+import { DurableORM, defineSchema } from '#/durable-orm.ts';
+import type { DurableORMError } from '#/durable-orm.ts';
+
+export const CREATED_AT = new Date('2026-01-02T03:04:05.678Z');
+
+export const USERS = defineSchema({
+	users: {
+		createdAt: {
+			default: () => CREATED_AT,
+			type: 'date',
+		},
+		email: {
+			type: 'string',
+			unique: true,
+		},
+		id: {
+			default: () => crypto.randomUUID(),
+			primaryKey: true,
+			type: 'string',
+		},
+		name: {
+			optional: true,
+			type: 'string',
+		},
+	},
+});
+
+export const TASKS = defineSchema({
+	tasks: {
+		id: {
+			primaryKey: true,
+			type: 'number',
+		},
+		owner: {
+			optional: true,
+			type: 'string',
+		},
+		title: {
+			type: 'string',
+		},
+	},
+});
+
+export const VALUES = defineSchema({
+	values: {
+		data: {
+			optional: true,
+			type: 'json',
+		},
+		dueAt: {
+			optional: true,
+			type: 'date',
+		},
+		id: {
+			primaryKey: true,
+			type: 'number',
+		},
+		isActive: {
+			optional: true,
+			type: 'boolean',
+		},
+		label: {
+			optional: true,
+			type: 'string',
+		},
+		score: {
+			optional: true,
+			type: 'number',
+		},
+	},
+});
+
+export const PROFILES = defineSchema({
+	profiles: {
+		id: {
+			primaryKey: true,
+			type: 'number',
+		},
+		settings: {
+			schema: z.object({
+				theme: z.string(),
+			}),
+			type: 'json',
+		},
+	},
+});
+
+export const ITEMS = defineSchema({
+	items: {
+		id: {
+			primaryKey: true,
+			type: 'number',
+		},
+		title: {
+			type: 'string',
+		},
+	},
+});
+
+/**
+ * Runs `callback` with the storage of a new object, under a name no other test uses.
+ */
+export async function withStorage(
+	callback: (storage: DurableObjectStorage) => void,
+): Promise<void> {
+	const stub = env.SQLITE_OBJECT.getByName(crypto.randomUUID());
+	await runInDurableObject(stub, (_, { storage }) => {
+		callback(storage);
+	});
+}
+
+/**
+ * Runs `statement` on the storage directly, and returns the rows as SQLite stores them.
+ */
+export function readRaw(
+	storage: DurableObjectStorage,
+	statement: string,
+): Array<Record<string, SqlStorageValue>> {
+	return storage.sql.exec(statement).toArray();
+}
+
+/**
+ * Returns the names of the columns that `table` holds in the storage.
+ */
+export function readColumnNames(
+	storage: DurableObjectStorage,
+	table: string,
+): Array<SqlStorageValue> {
+	return storage.sql
+		.exec<{ name: string }>('SELECT name FROM pragma_table_info(?)', table)
+		.toArray()
+		.map(({ name }) => name);
+}
+
+/**
+ * Creates the `tasks` table with three rows, and returns its ORM.
+ */
+export function createTasks(storage: DurableObjectStorage): DurableORM<typeof TASKS> {
+	const orm = new DurableORM({
+		schema: TASKS,
+		storage,
+	});
+	orm.create.tasks({
+		id: 1,
+		owner: 'ada',
+		title: 'b',
+	});
+	orm.create.tasks({
+		id: 2,
+		title: 'a',
+	});
+	orm.create.tasks({
+		id: 3,
+		title: 'b',
+	});
+
+	return orm;
+}
+
+/**
+ * Creates the `items` table with one row.
+ */
+export function createItems(storage: DurableObjectStorage): void {
+	new DurableORM({
+		schema: ITEMS,
+		storage,
+	}).create.items({
+		id: 1,
+		title: 'first',
+	});
+}
+
+/**
+ * Returns the `id` of each row in `result`, or `null` for an `Err`.
+ */
+export function readIds(
+	result: Result<Array<{ id: number }>, DurableORMError>,
+): Array<number> | null {
+	return result.map((rows) => rows.map(({ id }) => id)).unwrapOr(null);
+}

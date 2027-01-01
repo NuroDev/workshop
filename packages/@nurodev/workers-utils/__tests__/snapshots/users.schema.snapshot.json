@@ -1,0 +1,13 @@
+{
+	"users": {
+		"columns": {
+			"created_at": "INTEGER NOT NULL",
+			"email": "TEXT NOT NULL",
+			"id": "TEXT PRIMARY KEY NOT NULL",
+			"name": "TEXT"
+		},
+		"indexes": {
+			"users__email__unique": "email UNIQUE"
+		}
+	}
+}
