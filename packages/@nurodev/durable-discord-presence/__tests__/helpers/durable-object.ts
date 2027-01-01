@@ -17,3 +17,10 @@ export async function roundTrip(
 ): Promise<void> {
 	await stub.getHealth();
 }
+
+/**
+ * Stands in for a method of the key-value storage whose call fails.
+ */
+export function failStorageCall(): never {
+	throw new Error('The storage failed');
+}

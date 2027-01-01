@@ -1,3 +1,4 @@
+import { DurableKV, defineKeys } from '@nurodev/workers-utils/durable-kv';
 import { panic } from 'better-result';
 import { DurableObject } from 'cloudflare:workers';
 
@@ -20,13 +21,22 @@ import type { Presence } from '#/schemas/presence.schema.ts';
 import { createPresenceSocket } from '#/socket.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import { GatewayDispatchEvents } from '#/utils/discord-enums.ts';
+import { panicOnStorageError } from '#/utils/storage.ts';
 import {
 	transformGuildMemberUpdate,
 	transformPresenceUpdate,
 } from '#/utils/transformers.ts';
 
-const PRESENCE_KEY_PREFIX = 'durable-discord-presence:presence:';
-const PROFILE_KEY_PREFIX = 'durable-discord-presence:profile:';
+const KEYS = defineKeys({
+	presence: {
+		prefix: 'durable-discord-presence:presence:',
+		schema: PresenceSchema,
+	},
+	profile: {
+		prefix: 'durable-discord-presence:profile:',
+		schema: PresenceUserSchema,
+	},
+});
 
 const DISABLED_HEALTH = {
 	connected: false,
@@ -96,6 +106,10 @@ export class DurableDiscordPresence<
 	Env = DurableDiscordPresenceEnv,
 > extends DurableObject<Env> {
 	readonly #gateway: Gateway | null;
+	readonly #kv = new DurableKV({
+		keys: KEYS,
+		storage: this.ctx.storage,
+	});
 	readonly #revisions = new Map<string, number>();
 	// Any socket routes a connection's frames to the socket of the connection's channel.
 	readonly #router: PresenceSocket | undefined;
@@ -211,8 +225,7 @@ export class DurableDiscordPresence<
 	getPresence(userId: string): Presence | null {
 		if (!this.#sockets.has(userId)) return null;
 
-		const stored = this.ctx.storage.kv.get(`${PRESENCE_KEY_PREFIX}${userId}`);
-		return PresenceSchema.safeParse(stored).data ?? null;
+		return panicOnStorageError(this.#kv.get.presence(userId)) ?? null;
 	}
 
 	/**
@@ -296,9 +309,8 @@ export class DurableDiscordPresence<
 	}
 
 	#storeProfile(data: GuildMemberUpdateData): void {
-		this.ctx.storage.kv.put(
-			`${PROFILE_KEY_PREFIX}${data.user.id}`,
-			transformGuildMemberUpdate(data),
+		panicOnStorageError(
+			this.#kv.put.profile(data.user.id, transformGuildMemberUpdate(data)),
 		);
 	}
 
@@ -315,13 +327,11 @@ export class DurableDiscordPresence<
 		isLatest: () => boolean,
 	): Promise<void> {
 		const userId = data.user.id;
-		const profile = PresenceUserSchema.safeParse(
-			this.ctx.storage.kv.get(`${PROFILE_KEY_PREFIX}${userId}`),
-		).data;
+		const profile = panicOnStorageError(this.#kv.get.profile(userId));
 		const presence = await transformPresenceUpdate(data, profile);
 		if (!isLatest()) return;
 
-		this.ctx.storage.kv.put(`${PRESENCE_KEY_PREFIX}${userId}`, presence);
+		panicOnStorageError(this.#kv.put.presence(userId, presence));
 		socket.presence(presence);
 		await this.onPresenceUpdate(presence);
 	}

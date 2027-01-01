@@ -1,3 +1,4 @@
+import { DurableKV, defineKeys } from '@nurodev/workers-utils/durable-kv';
 import { Result } from 'better-result';
 import type {
 	GatewayIdentifyProperties,
@@ -20,11 +21,18 @@ import {
 	GatewayOpcodes,
 } from '#/utils/discord-enums.ts';
 import { getGatewayUrl } from '#/utils/gateway-url.ts';
+import { panicOnStorageError } from '#/utils/storage.ts';
 
 export type { GatewayDispatch } from '#/schemas/discord.schema.ts';
 
 const ALARM_CHANNEL = 'durable-discord-presence:gateway';
-const RECORD_KEY = 'durable-discord-presence:gateway';
+
+const KEYS = defineKeys({
+	gateway: {
+		key: 'durable-discord-presence:gateway',
+		schema: GatewayRecordSchema,
+	},
+});
 
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_CAP_MS = 60_000;
@@ -198,9 +206,14 @@ export class Gateway {
 	#connection: Connection = {
 		status: 'disconnected',
 	};
+	readonly #kv: DurableKV<typeof KEYS>;
 	readonly #options: GatewayOptions;
 
 	constructor(options: GatewayOptions) {
+		this.#kv = new DurableKV({
+			keys: KEYS,
+			storage: options.context.storage,
+		});
 		this.#options = options;
 		this.#alarms = new DurabilityAlarms({
 			channel: ALARM_CHANNEL,
@@ -312,7 +325,6 @@ export class Gateway {
 			watchdogAt,
 		};
 		socket.addEventListener('message', (event) => {
-			// oxlint-disable-next-line durability/no-deferred-storage-writes -- This socket is outbound, so no response waits on the write.
 			void this.#onMessage(socket, event.data);
 		});
 		socket.addEventListener('close', (event) => {
@@ -573,14 +585,11 @@ export class Gateway {
 	}
 
 	#readRecord(): GatewayRecord {
-		const parsed = GatewayRecordSchema.safeParse(
-			this.#options.context.storage.kv.get(RECORD_KEY),
-		);
-		return parsed.success ? parsed.data : EMPTY_RECORD;
+		return panicOnStorageError(this.#kv.get.gateway()) ?? EMPTY_RECORD;
 	}
 
 	#writeRecord(record: GatewayRecord): void {
-		this.#options.context.storage.kv.put(RECORD_KEY, record);
+		panicOnStorageError(this.#kv.put.gateway(record));
 	}
 }
 
