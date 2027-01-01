@@ -58,6 +58,16 @@ describe('types', () => {
 		>();
 	});
 
+	it('compares a `json` column only with `null` in `where`', () => {
+		type Where = NonNullable<
+			Parameters<DurableORM<typeof VALUES>['delete']['values']>[0]
+		>['where'];
+
+		expectTypeOf<Where['data']>().toEqualTypeOf<null | undefined>();
+		expectTypeOf<Where['label']>().toEqualTypeOf<string | null | undefined>();
+		expectTypeOf<{ data: { a: 1 } }>().not.toExtend<Where>();
+	});
+
 	it('accepts only a `default` that matches the `type`', () => {
 		type Column = Schema[string][string];
 

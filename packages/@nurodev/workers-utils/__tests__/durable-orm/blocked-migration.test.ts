@@ -13,6 +13,18 @@ import {
 } from '#/tests/durable-orm/helpers.ts';
 import { getError } from '#/tests/helpers.ts';
 
+/**
+ * Makes `title` optional with the steps that the README gives.
+ */
+function rebuildItems(storage: DurableObjectStorage): void {
+	storage.transactionSync(() => {
+		storage.sql.exec('ALTER TABLE items RENAME TO items_old');
+		storage.sql.exec('CREATE TABLE items (id REAL PRIMARY KEY NOT NULL, title TEXT)');
+		storage.sql.exec('INSERT INTO items (id, title) SELECT id, title FROM items_old');
+		storage.sql.exec('DROP TABLE items_old');
+	});
+}
+
 describe('blocked migration', () => {
 	interface BlockedCase {
 		column: string;
@@ -76,6 +88,21 @@ describe('blocked migration', () => {
 			},
 			name: 'a literal default that cannot be stored',
 			reason: 'has a `default` that cannot be stored',
+		},
+		{
+			column: 'user_id',
+			columns: {
+				userID: {
+					optional: true,
+					type: 'string',
+				},
+				userId: {
+					optional: true,
+					type: 'string',
+				},
+			},
+			name: 'two keys that map to one column',
+			reason: 'is the column of both `userID` and `userId`',
 		},
 	])(
 		'reports $name, and applies nothing',
@@ -166,29 +193,43 @@ describe('blocked migration', () => {
 		});
 	});
 
-	it('goes through once your own SQL has rebuilt the table', async ({ expect }) => {
+	it('goes through once your own SQL has rebuilt a table with an index', async ({
+		expect,
+	}) => {
 		await withStorage((storage) => {
-			createItems(storage);
 			const schema = {
 				items: {
 					...ITEMS.items,
 					title: {
+						index: true,
 						optional: true,
 						type: 'string',
 					},
 				},
 			} as const;
+			const older = new DurableORM({
+				schema: {
+					items: {
+						...ITEMS.items,
+						title: {
+							index: true,
+							type: 'string',
+						},
+					},
+				},
+				storage,
+			});
+			older.create.items({
+				id: 1,
+				title: 'first',
+			});
 			const blocked = new DurableORM({
 				schema,
 				storage,
 			});
 			expect(blocked.migration.isErr()).toBe(true);
 
-			storage.sql.exec('ALTER TABLE items RENAME TO items_old');
-			storage.sql.exec(
-				'CREATE TABLE items (id REAL PRIMARY KEY NOT NULL, title TEXT)',
-			);
-			storage.sql.exec('INSERT INTO items SELECT id, title FROM items_old');
+			rebuildItems(storage);
 			const orm = new DurableORM({
 				schema,
 				storage,
@@ -196,6 +237,16 @@ describe('blocked migration', () => {
 
 			expect(orm.migration.isOk()).toBe(true);
 			expect(readIds(orm.query.items())).toEqual([1]);
+			expect(
+				readRaw(
+					storage,
+					"SELECT tbl_name FROM sqlite_master WHERE name = 'items__title__idx'",
+				),
+			).toEqual([
+				{
+					tbl_name: 'items',
+				},
+			]);
 		});
 	});
 });

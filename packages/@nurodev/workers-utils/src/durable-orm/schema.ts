@@ -79,6 +79,16 @@ export type InferCreate<S extends Schema, Table extends keyof S> = Flatten<
 		Partial<Pick<InferRow<S, Table>, OptionalOnCreate<S[Table]>>>
 >;
 
+/**
+ * The values that select rows of `Table`. Equal JSON values can differ as text, so a
+ * `json` column can only be compared with `null`.
+ */
+export type InferWhere<S extends Schema, Table extends keyof S> = {
+	-readonly [K in keyof S[Table]]?: S[Table][K] extends { type: 'json' }
+		? null
+		: InferRow<S, Table>[K];
+};
+
 class UnstorableValueError extends TaggedError('UnstorableValueError')<{
 	message: string;
 	value: unknown;
@@ -140,10 +150,12 @@ const STORAGE_CODECS = {
  * Converts `value` to the form that `column` stores.
  *
  * SQLite stores `undefined` and `NaN` as `NULL` without an error, so they are an `Err`
- * here.
+ * here. `null` is a JSON value, so a required `json` column stores it as JSON.
  */
 export function encodeValue(column: Column, value: unknown): Result<SqlValue, unknown> {
-	if (value === null) return Result.ok(null);
+	if (value === null && (column.type !== 'json' || column.optional)) {
+		return Result.ok(null);
+	}
 
 	return Result.try({
 		catch: (cause) => cause,
@@ -176,10 +188,13 @@ function isFactory(value: unknown): value is () => AnyRow[string] {
 }
 
 /**
- * Returns the value of a column that `create` leaves out.
+ * Returns the value of a column that `create` leaves out, or `undefined` when `create`
+ * needs one.
  */
 export function resolveDefault(column: Column): AnyRow[string] {
-	return isFactory(column.default) ? column.default() : (column.default ?? null);
+	if (column.default === undefined) return column.optional ? null : undefined;
+
+	return isFactory(column.default) ? column.default() : column.default;
 }
 
 /**
@@ -231,11 +246,12 @@ function defineColumn(
 	column: Column,
 ): Result<ColumnDefinition, { column: string; reason: string }> {
 	const name = toColumnName(key);
+	const sqlDefault =
+		column.default === undefined || isFactory(column.default)
+			? Result.ok(null)
+			: encodeValue(column, column.default);
 
-	return encodeValue(
-		column,
-		isFactory(column.default) ? null : (column.default ?? null),
-	)
+	return sqlDefault
 		.map((value) => ({
 			name,
 			notNull: !column.optional,
@@ -253,6 +269,14 @@ function defineColumn(
  * The double underscores keep `user.session_id` and `user_session.id` apart, because one
  * object cannot hold two indexes of the same name.
  */
+/**
+ * Returns the name of the index on `column`. The name says whether the index is unique,
+ * because the name is all that the migration reads back from the storage.
+ */
+export function toIndexName(table: string, column: string, unique: boolean): string {
+	return `${table}__${column}__${unique ? 'unique' : 'idx'}`;
+}
+
 function defineIndexes(table: string, columns: Columns): Array<IndexDefinition> {
 	return Object.entries(columns)
 		.filter(([, column]) => column.index === true || column.unique === true)
@@ -261,7 +285,7 @@ function defineIndexes(table: string, columns: Columns): Array<IndexDefinition> 
 			const unique = column.unique ?? false;
 			return {
 				column: name,
-				name: `${table}__${name}__${unique ? 'unique' : 'idx'}`,
+				name: toIndexName(table, name, unique),
 				unique,
 			};
 		});
@@ -271,8 +295,19 @@ function defineTable(
 	name: string,
 	columns: Columns,
 ): Result<TableDefinition, DurableORMMigrationError> {
+	const keys = Object.keys(columns);
+	const names = keys.map(toColumnName);
+
 	return Result.all(
-		Object.entries(columns).map(([key, column]) => defineColumn(key, column)),
+		Object.entries(columns).map(([key, column], index) => {
+			const first = names.indexOf(toColumnName(key));
+			return first === index
+				? defineColumn(key, column)
+				: Result.err({
+						column: toColumnName(key),
+						reason: `is the column of both \`${keys[first]}\` and \`${key}\`. Rename one of the two keys`,
+					});
+		}),
 	)
 		.map((definitions) => ({
 			columns: definitions,

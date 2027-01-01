@@ -6,19 +6,56 @@ import {
 	checkMigration,
 	defineSchema,
 } from '#/durable-orm.ts';
-import { ITEMS, USERS, createItems, withStorage } from '#/tests/durable-orm/helpers.ts';
+import type { SchemaSnapshot } from '#/durable-orm.ts';
+import {
+	ITEMS,
+	USERS,
+	checkVersions,
+	createItems,
+	startVersions,
+	withStorage,
+} from '#/tests/durable-orm/helpers.ts';
 import { getError } from '#/tests/helpers.ts';
 import usersSnapshot from '#/tests/snapshots/users.schema.snapshot.json' with { type: 'json' };
 
 const ITEMS_SNAPSHOT = {
 	items: {
 		columns: {
-			id: 'REAL PRIMARY KEY NOT NULL',
-			title: 'TEXT NOT NULL',
+			id: {
+				hasDefault: false,
+				mayBeMissing: false,
+				notNull: true,
+				primaryKey: true,
+				sqlType: 'REAL',
+			},
+			title: {
+				hasDefault: false,
+				mayBeMissing: false,
+				notNull: true,
+				primaryKey: false,
+				sqlType: 'TEXT',
+			},
 		},
 		indexes: {},
 	},
-};
+} as const satisfies SchemaSnapshot;
+
+const NOTES_SNAPSHOT = {
+	notes: {
+		columns: {
+			body: {
+				hasDefault: false,
+				mayBeMissing: false,
+				notNull: false,
+				primaryKey: false,
+				sqlType: 'TEXT',
+			},
+		},
+		indexes: {
+			notes__body__idx: 'body',
+		},
+	},
+} as const satisfies SchemaSnapshot;
 
 describe('checkMigration', () => {
 	it('returns the snapshot of a first schema', ({ expect }) => {
@@ -45,27 +82,29 @@ describe('checkMigration', () => {
 	});
 
 	it('adds what is new, and keeps what the schema no longer names', ({ expect }) => {
+		const { id, title } = ITEMS_SNAPSHOT.items.columns;
+		const note = NOTES_SNAPSHOT.notes.columns.body;
+
 		const next = checkMigration({
 			from: {
-				...ITEMS_SNAPSHOT,
-				notes: {
+				items: {
 					columns: {
-						body: 'TEXT',
+						id,
+						note,
+						title,
 					},
 					indexes: {
-						notes__body__idx: 'body',
+						items__note__idx: 'note',
 					},
 				},
+				...NOTES_SNAPSHOT,
 			},
 			to: {
 				items: {
+					...ITEMS.items,
 					done: {
 						default: false,
 						type: 'boolean',
-					},
-					id: {
-						primaryKey: true,
-						type: 'number',
 					},
 					ownerId: {
 						index: true,
@@ -79,23 +118,33 @@ describe('checkMigration', () => {
 		expect(next.unwrapOr(null)).toEqual({
 			items: {
 				columns: {
-					done: 'INTEGER NOT NULL',
-					id: 'REAL PRIMARY KEY NOT NULL',
-					owner_id: 'TEXT',
-					title: 'TEXT NOT NULL',
+					done: {
+						hasDefault: true,
+						mayBeMissing: true,
+						notNull: true,
+						primaryKey: false,
+						sqlType: 'INTEGER',
+					},
+					id,
+					note: {
+						...note,
+						mayBeMissing: true,
+					},
+					owner_id: {
+						hasDefault: false,
+						mayBeMissing: true,
+						notNull: false,
+						primaryKey: false,
+						sqlType: 'TEXT',
+					},
+					title,
 				},
 				indexes: {
+					items__note__idx: 'note',
 					items__owner_id__idx: 'owner_id',
 				},
 			},
-			notes: {
-				columns: {
-					body: 'TEXT',
-				},
-				indexes: {
-					notes__body__idx: 'body',
-				},
-			},
+			...NOTES_SNAPSHOT,
 		});
 	});
 
@@ -137,6 +186,23 @@ describe('checkMigration', () => {
 				},
 			}),
 		},
+		{
+			column: 'owner_id',
+			name: 'two keys that map to one column',
+			to: defineSchema({
+				items: {
+					...ITEMS.items,
+					ownerID: {
+						optional: true,
+						type: 'string',
+					},
+					ownerId: {
+						optional: true,
+						type: 'string',
+					},
+				},
+			}),
+		},
 	])('returns `DurableORMMigrationError` for $name', ({ column, to }, { expect }) => {
 		const error = getError(
 			checkMigration({
@@ -147,6 +213,28 @@ describe('checkMigration', () => {
 
 		expect(DurableORMMigrationError.is(error)).toBe(true);
 		expect(error?.blocked.map((blocked) => blocked.column)).toEqual([column]);
+	});
+
+	it('accepts a new `unique` on an existing column, which fails on an object that holds duplicates', async ({
+		expect,
+	}) => {
+		const schema = defineSchema({
+			items: {
+				...ITEMS.items,
+				title: {
+					type: 'string',
+					unique: true,
+				},
+			},
+		});
+
+		await withStorage((storage) => {
+			createItems(storage);
+			storage.sql.exec("INSERT INTO items VALUES (2, 'first')");
+
+			expect(checkVersions([ITEMS, schema]).isOk()).toBe(true);
+			expect(startVersions(storage, [schema]).isErr()).toBe(true);
+		});
 	});
 
 	it.for([

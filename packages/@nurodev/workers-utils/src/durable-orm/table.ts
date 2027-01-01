@@ -19,7 +19,7 @@ interface OrderBy<Row> {
 	direction: Direction;
 }
 
-export interface QueryOptions<Row = AnyRow> {
+export interface QueryOptions<Row = AnyRow, Where = Partial<Row>> {
 	/**
 	 * The most rows to return. Defaults to all of them.
 	 */
@@ -31,25 +31,26 @@ export interface QueryOptions<Row = AnyRow> {
 	/**
 	 * The values that a row must equal, all of them. `null` matches an empty column.
 	 */
-	where?: Partial<Row>;
+	where?: Where;
 }
 
-export interface UpdateOptions<Row = AnyRow> {
+export interface UpdateOptions<Row = AnyRow, Where = Partial<Row>> {
 	/**
-	 * The new values. A column that is left out or `undefined` keeps its value.
+	 * The new values. A column that is left out or `undefined` keeps its value. With
+	 * nothing to set, the rows that match are returned unchanged.
 	 */
 	set: Partial<Row>;
 	/**
 	 * The values that a row must equal, all of them. `{}` matches every row.
 	 */
-	where: Partial<Row>;
+	where: Where;
 }
 
-export interface DeleteOptions<Row = AnyRow> {
+export interface DeleteOptions<Where = Partial<AnyRow>> {
 	/**
 	 * The values that a row must equal, all of them. `{}` matches every row.
 	 */
-	where: Partial<Row>;
+	where: Where;
 }
 
 interface TableColumn {
@@ -144,6 +145,11 @@ export class TableStore {
 
 	update({ set, where }: UpdateOptions): Result<Array<AnyRow>, DurableORMQueryError> {
 		const changes = Object.entries(set).filter(([, value]) => value !== undefined);
+		if (changes.length === 0) {
+			return this.query({
+				where,
+			});
+		}
 
 		return Result.all([this._encode(changes), this._filter(where)]).andThen(
 			([{ bindings, columns }, filter]) =>
@@ -217,7 +223,23 @@ export class TableStore {
 	 * `IS` equals `=`, except that it also matches `NULL`.
 	 */
 	private _filter(where: Partial<AnyRow>): Result<Filter, DurableORMQueryError> {
-		return this._encode(Object.entries(where)).map(({ bindings, columns }) => ({
+		const entries = Object.entries(where);
+		const json = entries.find(
+			([key, value]) =>
+				value !== null && this._columns.get(key)?.config.type === 'json',
+		);
+		if (json) {
+			return Result.err(
+				this._fail(
+					new Error(
+						'`where` can compare a `json` column only with `null`, because equal JSON values can be stored as different text',
+					),
+					json[0],
+				),
+			);
+		}
+
+		return this._encode(entries).map(({ bindings, columns }) => ({
 			bindings,
 			condition: ['TRUE', ...columns.map((column) => `${column} IS ?`)].join(
 				' AND ',

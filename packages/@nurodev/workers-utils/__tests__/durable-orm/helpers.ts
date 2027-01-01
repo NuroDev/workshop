@@ -1,10 +1,16 @@
-import type { Result } from 'better-result';
+import { Result } from 'better-result';
 import { runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 
-import { DurableORM, defineSchema } from '#/durable-orm.ts';
-import type { DurableORMError } from '#/durable-orm.ts';
+import { DurableORM, checkMigration, defineSchema } from '#/durable-orm.ts';
+import type {
+	DurableORMError,
+	DurableORMMigrationError,
+	Schema,
+	SchemaSnapshot,
+} from '#/durable-orm.ts';
+import { getError } from '#/tests/helpers.ts';
 
 export const CREATED_AT = new Date('2026-01-02T03:04:05.678Z');
 
@@ -182,4 +188,53 @@ export function readIds(
 	result: Result<Array<{ id: number }>, DurableORMError>,
 ): Array<number> | null {
 	return result.map((rows) => rows.map(({ id }) => id)).unwrapOr(null);
+}
+
+/**
+ * Checks each version of a schema in turn, as the snapshot file does from one release to
+ * the next, and returns the outcome of the last.
+ */
+export function checkVersions(
+	versions: ReadonlyArray<Schema>,
+): Result<SchemaSnapshot, DurableORMMigrationError> {
+	return versions.reduce<Result<SchemaSnapshot, DurableORMMigrationError>>(
+		(previous, to) =>
+			previous.andThen((from) =>
+				checkMigration({
+					from,
+					to,
+				}),
+			),
+		Result.ok({}),
+	);
+}
+
+/**
+ * Starts one object with each version of a schema in turn, and returns the outcome of the
+ * last.
+ */
+export function startVersions(
+	storage: DurableObjectStorage,
+	versions: ReadonlyArray<Schema>,
+): Result<void, DurableORMMigrationError> {
+	return versions.reduce<Result<void, DurableORMMigrationError>>(
+		(_, schema) =>
+			new DurableORM({
+				schema,
+				storage,
+			}).migration,
+		Result.ok(),
+	);
+}
+
+/**
+ * Returns the columns that block a migration, such as `items.title`, and none for an
+ * `Ok`.
+ */
+export function readBlocked(
+	result: Result<unknown, DurableORMMigrationError>,
+): Array<string> {
+	return (getError(result)?.blocked ?? []).map(
+		({ column, table }) => `${table}.${column}`,
+	);
 }

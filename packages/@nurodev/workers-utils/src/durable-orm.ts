@@ -5,7 +5,13 @@ import type {
 	DurableORMQueryError,
 } from '#/durable-orm/errors.ts';
 import { migrate } from '#/durable-orm/migrate.ts';
-import type { AnyRow, InferCreate, InferRow, Schema } from '#/durable-orm/schema.ts';
+import type {
+	AnyRow,
+	InferCreate,
+	InferRow,
+	InferWhere,
+	Schema,
+} from '#/durable-orm/schema.ts';
 import { TableStore } from '#/durable-orm/table.ts';
 import type { DeleteOptions, QueryOptions, UpdateOptions } from '#/durable-orm/table.ts';
 
@@ -36,19 +42,19 @@ type CreateOperations<S extends Schema> = {
 
 type DeleteOperations<S extends Schema> = {
 	readonly [Table in keyof S]: (
-		options: DeleteOptions<InferRow<S, Table>>,
+		options: DeleteOptions<InferWhere<S, Table>>,
 	) => Result<Array<InferRow<S, Table>>, DurableORMError>;
 };
 
 type QueryOperations<S extends Schema> = {
 	readonly [Table in keyof S]: (
-		options?: QueryOptions<InferRow<S, Table>>,
+		options?: QueryOptions<InferRow<S, Table>, InferWhere<S, Table>>,
 	) => Result<Array<InferRow<S, Table>>, DurableORMError>;
 };
 
 type UpdateOperations<S extends Schema> = {
 	readonly [Table in keyof S]: (
-		options: UpdateOptions<InferRow<S, Table>>,
+		options: UpdateOptions<InferRow<S, Table>, InferWhere<S, Table>>,
 	) => Result<Array<InferRow<S, Table>>, DurableORMError>;
 };
 

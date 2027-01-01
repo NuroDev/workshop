@@ -76,7 +76,9 @@ orm.delete.users({ where: { id } }); // the deleted rows
 ```
 
 - `where` matches the rows that equal every value in it. `null` matches an empty column.
+- `where` can compare a `json` column only with `null`. Any other value is an error, because equal JSON values can be stored as different text.
 - `update` and `delete` need a `where`. `{}` matches every row. An `undefined` value is an error, so that a missing ID never matches every row.
+- `update` leaves out each `undefined` value in `set`. With nothing left to set, it changes nothing and returns the rows that match.
 - `orderBy` sorts by each entry in turn.
 - For a join or any other statement, use `ctx.storage.sql`.
 - To name a row type, use `InferRow<typeof schema, 'users'>`. For the values that `create` takes, use `InferCreate<typeof schema, 'users'>`.
@@ -95,9 +97,11 @@ A failed operation changes nothing and returns a `DurableORMQueryError`, with th
 | `index`      | Adds an index.                                                                                                                                                      |
 | `schema`     | For `json` only. Types the column and validates each value that is read, with any [Standard Schema](https://standardschema.dev). Without it, the type is `unknown`. |
 
-A write does not validate a `json` value against its `schema`. Use a schema that accepts its own output, because a row that fails validation cannot be read.
+`create` and `update` read the written row back through the `schema` of each `json` column. When a value fails it, they return an error and store nothing. Use a schema that accepts its own output, because it validates what is stored each time a row is read.
 
-The key `createdAt` becomes the column `created_at`. Table names stay as you write them. When you write your own SQL, use the stored form of each value:
+The key `createdAt` becomes the column `created_at`. Two keys that become the same column, such as `userId` and `userID`, block the migration. Table names stay as you write them.
+
+When you write your own SQL, use the stored form of each value:
 
 | Type      | SQLite type | Stored as                                |
 | --------- | ----------- | ---------------------------------------- |
@@ -107,29 +111,55 @@ The key `createdAt` becomes the column `created_at`. Table names stay as you wri
 | `number`  | `REAL`      | The number                               |
 | `string`  | `TEXT`      | The string                               |
 
+A `null` is stored as SQL `NULL`. A required `json` column cannot hold that, so it stores a `null` that its `schema` allows as the JSON text `null`.
+
 ### Migrations
 
 When the object starts, the constructor compares the stored tables with the schema and adds what is missing: tables, columns, and indexes. It applies every change or none. `orm.migration` is a `Result` with the outcome.
 
 Some changes are blocked, because they need a decision from you. `orm.migration` is then a `DurableORMMigrationError` whose `blocked` lists each column with the reason, and every operation returns the same error.
 
-| Blocked change                                              | Fix                                                                                                             |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| A new required column with no default or a function default | Give it a literal `default`, which fills the existing rows, or make it `optional`.                              |
-| A different `type`, `optional`, or `primaryKey`             | Undo the change, or rebuild the table with your own SQL in `ctx.storage.sql` before you construct `DurableORM`. |
-| A new primary key column                                    | The same as above.                                                                                              |
+| Blocked change                                                 | Fix                                                                                                                                        |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A new required column with no default or a function default    | Give it a literal `default`, which fills the existing rows, or make it `optional`.                                                         |
+| A new `unique` column with a literal `default`                 | Remove `unique`, or make the column `optional` with no `default`. Every existing row would get the same value.                             |
+| A removed column that is required and has no literal `default` | Restore the column, or drop it with your own SQL. It stays in the storage, so every `create` would fail without a value for it.            |
+| A removed column that is `unique` and has a literal `default`  | Restore the column, or drop its index with your own SQL. It stays in the storage, so the second `create` would store the same value again. |
+| A different `type`, `optional`, or `primaryKey`                | Undo the change, or [rebuild the table](#rebuild-a-table).                                                                                 |
+| A new primary key column                                       | Undo the change, or [rebuild the table](#rebuild-a-table).                                                                                 |
+| Two keys that become the same column                           | Rename one of the keys.                                                                                                                    |
 
-The constructor of the object runs on every start, so check in your own SQL that the change is still needed.
+A new `unique` on an existing column is not blocked, but the migration fails when two rows hold the same value. `orm.migration` is then an error with an empty `blocked`, and its `cause` is the error from SQLite.
 
 A migration never removes anything, so that the previous version of your code still works after a rollback:
 
-- A table or column that you remove from the schema stays in the storage. To remove it, run your own SQL.
+- A table that you remove from the schema stays in the storage. So does a column that is `optional` or has a literal `default`, unless the table above blocks it. To remove one, run your own SQL.
 - An index stays too, so a column that is no longer `unique` still rejects duplicates. To allow them, run `DROP INDEX "users__email__unique"`, with your own table and column.
-- A rename is not detected. The new name counts as a new column without the old values, and the old column keeps them. To rename a column, run `ALTER TABLE ... RENAME COLUMN` before you construct `DurableORM`.
+- A rename is not detected. The new name counts as a new column without the old values, and the old name counts as a removed column. To rename a column, run `ALTER TABLE ... RENAME COLUMN` before you construct `DurableORM`.
+
+#### Drop a column
+
+Run these steps with `ctx.storage.sql`, before you construct `DurableORM`. The constructor of the object runs on every start, so first check that the table still has the column.
+
+1. If the column has an index, drop the index, such as `DROP INDEX "users__email__unique"`. SQLite cannot drop a column that has one.
+2. Run `ALTER TABLE users DROP COLUMN email`.
+3. If you use `checkMigration`, delete the column and its index from the snapshot file by hand.
+
+#### Rebuild a table
+
+Run these steps with `ctx.storage.sql`, in one `ctx.storage.transactionSync`, before you construct `DurableORM`. The constructor of the object runs on every start, so first check that the table still has the old columns.
+
+1. Rename the table, such as `ALTER TABLE items RENAME TO items_old`.
+2. Create the table again under its own name, with the columns that the schema declares, such as `CREATE TABLE items (id REAL PRIMARY KEY NOT NULL, title TEXT)`. Give a column with a literal `default` the same `DEFAULT`.
+3. Copy the rows, such as `INSERT INTO items (id, title) SELECT id, title FROM items_old`.
+4. Drop the old table with `DROP TABLE items_old`. Until you do, it keeps the names of its indexes, and the migration fails with `index ... already exists`.
+5. If you use `checkMigration`, edit the table in the snapshot file to match.
+
+`DurableORM` then creates the indexes of the new table.
 
 ### Check a schema change in a test
 
-`checkMigration` tells you, without an object, whether every object can migrate to a new schema. Call it in a test, so that a blocked change fails before a deploy.
+`checkMigration` tells you, without an object, whether a schema has a change that is blocked for an object of an earlier version. Call it in a test, so that a blocked change fails before a deploy.
 
 It compares the schema with a snapshot, which is a JSON file that lists the columns and indexes that the objects hold. Create the file with `{}` in it, and commit it.
 
@@ -149,10 +179,43 @@ it('migrates from the last schema', async ({ expect }) => {
 });
 ```
 
-- When the schema has a blocked change, `next` is the same `DurableORMMigrationError` that an object would return, and the test fails.
+- When the schema has a blocked change, `next` is a `DurableORMMigrationError` that lists the blocked columns, and the test fails.
 - When the schema has a change that migrates, the test fails because the file is out of date. Run the test with `-u` to update the file, and commit it. The diff of the file shows the columns and indexes that each object will add.
-- The snapshot keeps a column that you remove from the schema, because the objects keep it too.
-- After your own SQL changes a table, edit the snapshot to match.
+- The snapshot keeps a table, column, or index that you remove from the schema, because the objects keep it too.
+- After your own SQL changes a table, edit the snapshot to match. For a column that you dropped, delete its entry.
+
+The check cannot see the rows of an object. It passes a new `unique` on an existing column, and that migration fails on an object that holds duplicates.
+
+Each object migrates when it next starts, so an object can skip a version of the schema. The snapshot records what the check needs to allow for that:
+
+```json
+{
+	"items": {
+		"columns": {
+			"id": {
+				"hasDefault": false,
+				"mayBeMissing": false,
+				"notNull": true,
+				"primaryKey": true,
+				"sqlType": "REAL"
+			},
+			"status": {
+				"hasDefault": true,
+				"mayBeMissing": true,
+				"notNull": true,
+				"primaryKey": false,
+				"sqlType": "TEXT"
+			}
+		},
+		"indexes": {
+			"items__status__idx": "status"
+		}
+	}
+}
+```
+
+- `hasDefault` is `true` when the column had a literal `default` in every version. Only then can you remove a required column.
+- `mayBeMissing` is `true` when an object can hold the table without the column, because you added the column after the table, or removed it for a time. Such a column must stay `optional` or keep a literal `default`, so that every object can still add it.
 
 ## `safeFetch`
 
