@@ -1,6 +1,6 @@
 # @nurodev/workers-utils
 
-Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, a typed [LogTape](https://logtape.org) logger for Workers Logs, typed controllers for Queues and Cron Triggers, typed SQL for Durable Objects, and a function that posts an embed to a Discord webhook.
+Utilities for Cloudflare Workers: `fetch` and `JSON.parse` wrappers that return a `Result` instead of throwing, a typed [LogTape](https://logtape.org) logger for Workers Logs, typed controllers for Queues and Cron Triggers, typed key-value storage and typed SQL for Durable Objects, and a function that posts an embed to a Discord webhook.
 
 ## Setup
 
@@ -10,7 +10,7 @@ pnpm add @nurodev/workers-utils better-result
 
 `better-result` is a peer dependency. To use `logger`, also install `@logtape/logtape`. To work on the package inside this repository, run `pnpm install` at the repository root.
 
-Import from a subpath: `discord`, `durable-orm`, `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
+Import from a subpath: `discord`, `durable-kv`, `durable-orm`, `fetch`, `id`, `json`, `logger`, `queues`, or `scheduled`. The root export is empty. `queues` imports `cloudflare:workers`, so it runs only inside the Workers runtime.
 
 ## `postEmbed`
 
@@ -31,6 +31,90 @@ if (posted.isErr()) logger.error(posted.error.message); // 'Discord did not acce
 The embed needs a `title`, which names it in the error. The package does not know the other fields, so type the embed with `APIEmbed` from [`discord-api-types`](https://github.com/discordjs/discord-api-types) and pass it as a variable. The request waits for Discord to save the message, and times out after 10 seconds.
 
 A failure resolves to a `DiscordPostError`. Its message has the HTTP status but leaves out the webhook URL, so it is safe to log. `isPermanent` is `true` when Discord refused the post with a `4xx` status other than `408` or `429`, so do not retry it.
+
+## `DurableKV`
+
+`DurableKV` gives a Durable Object typed access to its synchronous key-value storage, `ctx.storage.kv`. You declare each key with a schema, and every read returns a validated value. It needs a Durable Object that stores its data in SQLite.
+
+```ts
+import { DurableKV, defineKeys } from '@nurodev/workers-utils/durable-kv';
+import { z } from 'zod';
+
+const keys = defineKeys({
+	presence: {
+		prefix: 'presence:',
+		schema: z.object({ status: z.string() }),
+	},
+	updatedAt: {
+		key: 'updated-at',
+		schema: z.date(),
+	},
+});
+
+export class MyDurableObject extends DurableObject {
+	private readonly kv = new DurableKV({
+		keys,
+		storage: this.ctx.storage,
+	});
+
+	public getPresence(userId: string) {
+		const presence = this.kv.get.presence(userId);
+		// Result<{ status: string } | undefined, DurableKVError>
+		return presence.unwrapOr(undefined) ?? null;
+	}
+}
+```
+
+Every operation returns a `Result` and never throws. RPC cannot serialize a `Result`, so return its value from a method that a Worker calls.
+
+### Keys
+
+Each entry is one of two kinds:
+
+| Kind       | Declared with | Stored key                | Use                   |
+| ---------- | ------------- | ------------------------- | --------------------- |
+| Single key | `key`         | The `key`                 | One value             |
+| Key family | `prefix`      | The `prefix`, then the ID | One value for each ID |
+
+The `key` or `prefix` is stored exactly as you write it. The `schema` is any [Standard Schema](https://standardschema.dev) that validates synchronously. To name a value type, use `InferValue<typeof keys, 'presence'>`.
+
+These mistakes do not compile, because two entries would share a stored key or `list` would return values of another entry:
+
+- A `key` or `prefix` that starts with `durable-orm:`, which is reserved.
+- A `key` that starts with the `prefix` of a family.
+- A `prefix` that starts with another `prefix`.
+- A `key` that another entry has.
+
+The compiler can check only a literal string, so check a `key` or `prefix` that you build at runtime yourself.
+
+### Operations
+
+```ts
+kv.put.updatedAt(new Date());
+kv.get.updatedAt(); // the value, or `undefined` when the key is missing
+kv.delete.updatedAt(); // `true` when a value existed
+
+kv.put.presence(userId, { status: 'online' });
+kv.get.presence(userId);
+kv.delete.presence(userId);
+kv.list.presence({ limit: 10, reverse: true }); // [{ id, value }], in descending order of ID
+```
+
+- `list` exists only for a key family. `limit` and `reverse` are optional.
+- Each operation is one storage call, so it commits or rolls back with a `transactionSync` around it.
+
+### Validation and errors
+
+`get` and `list` validate each value that they read. One value that fails makes the whole `list` fail. `put` does not validate, so use a schema that accepts its own output. Otherwise you cannot read what you stored.
+
+| Error                      | Cause                                                                                                                                                                  | Properties      |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `DurableKVValidationError` | A stored value failed its schema, or the schema threw or is asynchronous.                                                                                              | `key`, `issues` |
+| `DurableKVStorageError`    | The storage call threw, for example because the value cannot be [cloned](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm). | `key`, `cause`  |
+
+`key` is the full stored key, or the `prefix` when a `list` call threw.
+
+`DurableKV` does not cover the asynchronous `ctx.storage.get()` and `ctx.storage.put()`, the Workers KV binding, or the migration of stored values. When the shape of a value changes, handle the old shape in the schema.
 
 ## `DurableORM`
 
