@@ -1,0 +1,8 @@
+{
+	"extends": "@nurodev/workspace/tsconfig.json",
+	"compilerOptions": {
+		// The default entry of `@cloudflare/workers-types` declares `Buffer` as `any`, which hides the type that `node:buffer` gives it.
+		"types": ["@cloudflare/workers-types/experimental", "node"]
+	},
+	"include": ["src", "*.config.ts", "__tests__/env.d.ts"]
+}
