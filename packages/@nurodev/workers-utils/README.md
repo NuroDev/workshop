@@ -115,6 +115,8 @@ When you write your own SQL, use the stored form of each value:
 
 A `null` is stored as SQL `NULL`. A required `json` column cannot hold that, so it stores a `null` that its `schema` allows as the JSON text `null`.
 
+Some values have no stored form, so they are an error: `NaN`, an invalid date, and a string that is not [well-formed](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/isWellFormed), such as one that `slice` cut through an emoji. A `json` column can hold such a string.
+
 ### Migrations
 
 When the object starts, the constructor compares the stored tables with the schema and adds what is missing: tables, columns, and indexes. It applies every change or none. `orm.migration` is a `Result` with the outcome.
@@ -130,6 +132,7 @@ Some changes are blocked, because they need a decision from you. `orm.migration`
 | A different `type`, `optional`, or `primaryKey`                                   | Undo the change, or [rebuild the table](#rebuild-a-table).                                                                                                                                                            |
 | A new primary key column                                                          | Undo the change, or [rebuild the table](#rebuild-a-table).                                                                                                                                                            |
 | Two keys that become the same column                                              | Rename one of the keys.                                                                                                                                                                                               |
+| A literal `default` that cannot be stored                                         | Change the `default`.                                                                                                                                                                                                 |
 
 A new `unique` on an existing column is not blocked, but the migration fails when two rows hold the same value. `orm.migration` is then an error with an empty `blocked`, and its `cause` is the error from SQLite.
 

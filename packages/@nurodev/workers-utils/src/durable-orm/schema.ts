@@ -138,7 +138,10 @@ const STORAGE_CODECS = {
 	},
 	string: {
 		decode: (stored) => Result.ok(stored),
-		encode: String,
+		encode: (value): string | undefined => {
+			const text = String(value);
+			return text.isWellFormed() ? text : undefined;
+		},
 		sqlType: 'TEXT',
 	},
 } as const satisfies Record<ColumnType, Codec>;
@@ -146,8 +149,8 @@ const STORAGE_CODECS = {
 /**
  * Converts `value` to the form that `column` stores.
  *
- * SQLite stores `undefined` and `NaN` as `NULL` without an error, so they are an `Err`
- * here.
+ * SQLite stores `undefined` and `NaN` as `NULL`, and half of a surrogate pair as U+FFFD,
+ * without an error, so they are an `Err` here.
  */
 export function encodeValue(column: Column, value: unknown): Result<SqlValue, unknown> {
 	const storesNullAsJson = column.type === 'json' && !column.optional;
