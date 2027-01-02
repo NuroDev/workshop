@@ -145,8 +145,8 @@ catalogs:
       specifier: ^4.1.2
       version: 4.1.2
     gunshi:
-      specifier: ^0.37.3
-      version: 0.37.3
+      specifier: ^1.0.0
+      version: 1.0.0
     hono:
       specifier: ^5.0.7
       version: 5.0.7
@@ -422,7 +422,7 @@ importers:
         version: 3.0.1
       gunshi:
         specifier: catalog:utils
-        version: 0.37.3
+        version: 1.0.0
     devDependencies:
       '@types/node':
         specifier: catalog:tools
@@ -4172,8 +4172,8 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  gunshi@0.37.3:
-    resolution: {integrity: sha512-uwm23bguqDcleEetknuQnF5okLcgmQPM3iv4aWVHTPDbiSs9shh02F079NCY0mWkrIRjHqNhgmzW6k0FCXhy1g==}
+  gunshi@1.0.0:
+    resolution: {integrity: sha512-WiQBC7RS7Dk7LOp1prTNfAYALS2eFq/0wGlzXt044l1KOmCf6ARo2HzNik8DJTvIfx22DFS3KaCL76lDC586CA==}
     engines: {node: '>= 22'}
 
   h3@1.15.11:
@@ -8990,7 +8990,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  gunshi@0.37.3: {}
+  gunshi@1.0.0: {}
 
   h3@1.15.11:
     dependencies:

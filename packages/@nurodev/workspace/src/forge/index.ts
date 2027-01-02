@@ -23,7 +23,7 @@ export async function forge(argv: Array<string>): Promise<void> {
 			cli(argv, entryCommand, {
 				name: 'forge',
 				renderHeader: null,
-				// Rendered below on stderr, because gunshi prints them on stdout.
+				// Rendered below, so that every failure ends with the same hint.
 				renderValidationErrors: null,
 				strict: true,
 				subCommands: {
