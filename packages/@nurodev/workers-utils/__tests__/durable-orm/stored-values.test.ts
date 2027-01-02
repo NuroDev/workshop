@@ -52,6 +52,30 @@ describe('stored values', () => {
 				tags: ['a'],
 			},
 		},
+		{
+			key: 'data',
+			raw: '123',
+			storage: 'text',
+			value: 123,
+		},
+		{
+			key: 'data',
+			raw: 'true',
+			storage: 'text',
+			value: true,
+		},
+		{
+			key: 'label',
+			raw: '123',
+			storage: 'text',
+			value: '123',
+		},
+		{
+			key: 'score',
+			raw: 2,
+			storage: 'real',
+			value: 2,
+		},
 	])(
 		'stores `$value` in `$key` as $storage `$raw`',
 		async ({ key, raw, storage: type, value }, { expect }) => {

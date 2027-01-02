@@ -111,8 +111,6 @@ class UnstorableValueError extends TaggedError('UnstorableValueError')<{
 
 export type SqlValue = number | string | null;
 
-type SqlType = 'INTEGER' | 'REAL' | 'TEXT';
-
 interface Codec {
 	decode: (stored: unknown, schema?: StandardSchemaV1) => Result<unknown, JsonError>;
 	/**
@@ -120,19 +118,23 @@ interface Codec {
 	 * its type says.
 	 */
 	encode: (value: unknown) => number | string | undefined;
-	sqlType: SqlType;
+	/**
+	 * Different for each type, so that SQLite itself records which one a column holds. It
+	 * derives how it stores a value from the `INTEGER` or `TEXT` inside the name.
+	 */
+	sqlType: string;
 }
 
 const STORAGE_CODECS = {
 	boolean: {
 		decode: (stored) => Result.ok(Boolean(stored)),
 		encode: Number,
-		sqlType: 'INTEGER',
+		sqlType: 'BOOLEAN_INTEGER',
 	},
 	date: {
 		decode: (stored) => Result.ok(new Date(Number(stored))),
 		encode: Number,
-		sqlType: 'INTEGER',
+		sqlType: 'DATE_INTEGER',
 	},
 	json: {
 		decode: (stored, schema) =>
@@ -140,7 +142,7 @@ const STORAGE_CODECS = {
 				? safeJsonParse(String(stored), schema)
 				: safeJsonParse(String(stored)),
 		encode: (value): string | undefined => JSON.stringify(value),
-		sqlType: 'TEXT',
+		sqlType: 'JSON_TEXT',
 	},
 	number: {
 		decode: (stored) => Result.ok(stored),

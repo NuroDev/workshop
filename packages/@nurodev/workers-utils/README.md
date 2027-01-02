@@ -105,13 +105,15 @@ The key `createdAt` becomes the column `created_at`. Two keys that become the sa
 
 When you write your own SQL, use the stored form of each value:
 
-| Type      | SQLite type | Stored as                                |
-| --------- | ----------- | ---------------------------------------- |
-| `boolean` | `INTEGER`   | `1` or `0`                               |
-| `date`    | `INTEGER`   | Milliseconds since 1970, as in `getTime` |
-| `json`    | `TEXT`      | The output of `JSON.stringify`           |
-| `number`  | `REAL`      | The number                               |
-| `string`  | `TEXT`      | The string                               |
+| Type      | SQLite type       | Stored as                                |
+| --------- | ----------------- | ---------------------------------------- |
+| `boolean` | `BOOLEAN_INTEGER` | `1` or `0`                               |
+| `date`    | `DATE_INTEGER`    | Milliseconds since 1970, as in `getTime` |
+| `json`    | `JSON_TEXT`       | The output of `JSON.stringify`           |
+| `number`  | `REAL`            | The number                               |
+| `string`  | `TEXT`            | The string                               |
+
+Each type has its own SQLite type, so that `DurableORM` can tell a `date` from a `boolean` when you change the `type` of a column. SQLite accepts any name, and stores the value as the `INTEGER` or `TEXT` inside it says. When you create a table with your own SQL, use these exact names. They do not work in a `STRICT` table.
 
 A `null` is stored as SQL `NULL`. A required `json` column cannot hold that, so it stores a `null` that its `schema` allows as the JSON text `null`.
 
@@ -156,8 +158,8 @@ Run these steps with `ctx.storage.sql`, before you construct `DurableORM`. The c
 Run these steps with `ctx.storage.sql`, in one `ctx.storage.transactionSync`, before you construct `DurableORM`. The constructor of the object runs on every start, so first check that the table still has the old columns.
 
 1. Rename the table, such as `ALTER TABLE items RENAME TO items_old`.
-2. Create the table again under its own name, with the columns that the schema declares, such as `CREATE TABLE items (id REAL PRIMARY KEY NOT NULL, title TEXT)`. Give a column with a literal `default` the same `DEFAULT`.
-3. Copy the rows, such as `INSERT INTO items (id, title) SELECT id, title FROM items_old`.
+2. Create the table again under its own name, with the columns that the schema declares, such as `CREATE TABLE items (id REAL PRIMARY KEY NOT NULL, due_at DATE_INTEGER, title TEXT)`. Use the SQLite types from [Columns](#columns), and add `NOT NULL` to each column that is not `optional`. Give a column with a literal `default` the same `DEFAULT`.
+3. Copy the rows, such as `INSERT INTO items (id, due_at, title) SELECT id, due_at, title FROM items_old`. If the `type` of a column changed, convert its values to the new stored form.
 4. Drop the old table with `DROP TABLE items_old`. Until you do, it keeps the names of its indexes, and the migration fails with `index ... already exists`.
 5. If you use `checkMigration`, delete the table from the snapshot file by hand, and run the test with `-u`. The check then adds the table as the schema declares it.
 
@@ -224,6 +226,7 @@ Each object migrates when it next starts, so objects of one class can hold the s
 
 - `null` is a table that does not have the column. Its object has not started since you added the column, or was created while the schema did not have it. `DurableORM` must still be able to add the column there, so keep it `optional` or keep its literal `default`.
 - `sqlDefault` is the literal `default` that the column was stored with, as SQL. SQLite cannot change it later, so a new `default` adds a state.
+- `sqlType` is the SQLite type from [Columns](#columns), which tells the `type` of the column.
 - `index` and `unique` tell whether the column has that index.
 
 ## `safeFetch`

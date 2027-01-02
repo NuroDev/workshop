@@ -6,7 +6,7 @@
 				"notNull": true,
 				"primaryKey": false,
 				"sqlDefault": null,
-				"sqlType": "INTEGER",
+				"sqlType": "DATE_INTEGER",
 				"unique": false
 			}
 		],
