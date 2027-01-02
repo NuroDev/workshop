@@ -94,13 +94,18 @@ async function getMatchingPaths(
 	workspace: URL,
 	patterns: Array<string>,
 ): Promise<Array<string>> {
-	const paths = await Array.fromAsync(
+	const entries = await Array.fromAsync(
 		glob(patterns, {
 			cwd: workspace,
 			exclude: ['**/node_modules/**'],
+			withFileTypes: true,
 		}),
 	);
-	return paths.map((path) => new URL(path, workspace).href);
+	// A matched name is not a URL reference. `new URL()` would read `#`, `?`, or `%2e%2e` in
+	// it as syntax, and so name a different path. `pathToFileURL` escapes them.
+	return entries.map(
+		(entry) => pathToFileURL(`${entry.parentPath}/${entry.name}`).href,
+	);
 }
 
 async function removePath(href: string): Promise<void> {

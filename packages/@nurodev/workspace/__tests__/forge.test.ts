@@ -1,6 +1,6 @@
 import { chmod, mkdir, mkdtemp, readdir, realpath, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterEach, describe, it, vi } from 'vite-plus/test';
 
@@ -17,7 +17,7 @@ async function createProject(files: Array<string>): Promise<URL> {
 	const root = pathToFileURL(`${await mkdtemp(`${tmpdir()}/forge-`)}/`);
 	await Promise.all(
 		files.map(async (file) => {
-			const url = new URL(file, root);
+			const url = pathToFileURL(`${fileURLToPath(root)}${file}`);
 			await mkdir(new URL('.', url), {
 				recursive: true,
 			});
@@ -47,8 +47,8 @@ async function listFiles(root: URL): Promise<Array<string>> {
 	return entries
 		.filter((entry) => entry.isFile())
 		.map((entry) =>
-			new URL(entry.name, pathToFileURL(`${entry.parentPath}/`)).href.slice(
-				root.href.length,
+			fileURLToPath(pathToFileURL(`${entry.parentPath}/${entry.name}`)).slice(
+				fileURLToPath(root).length,
 			),
 		)
 		.toSorted();
@@ -127,6 +127,65 @@ describe.concurrent('clean', () => {
 			'nested/package.json',
 			'package.json',
 		]);
+	});
+
+	it.for([
+		{
+			name: '%2e%2e/victim#.tsbuildinfo',
+		},
+		{
+			name: String.raw`a\..\..\victim#.tsbuildinfo`,
+		},
+		{
+			name: 'data?.tsbuildinfo',
+		},
+		{
+			name: 'file:/forge-missing/#.tsbuildinfo',
+		},
+		{
+			name: 'src/#internal/tsconfig.tsbuildinfo',
+		},
+		{
+			name: 'x:y.tsbuildinfo',
+		},
+	])(
+		'deletes only the matched file when it is named $name',
+		async ({ name }, { expect }) => {
+			const kept = [
+				'victim/keep.txt',
+				'ws/data/keep.txt',
+				'ws/package.json',
+				'ws/src/index.ts',
+			];
+			const root = await createProject([...kept, `ws/${name}`]);
+			const workspace = new URL('ws/', root);
+			const matched = [`${fileURLToPath(workspace)}${name}`];
+
+			const dryRun = await clean(workspace, PATTERNS, {
+				dryRun: true,
+			});
+			expect(dryRun.isOk() && dryRun.value).toEqual(matched);
+
+			const result = await clean(workspace, PATTERNS, {
+				dryRun: false,
+			});
+			expect(result.isOk() && result.value).toEqual(matched);
+
+			const files = await listFiles(root);
+			expect(files).toEqual(kept);
+		},
+	);
+
+	it('deletes what an absolute pattern matches', async ({ expect }) => {
+		const root = await createProject(['package.json', 'dist/index.js']);
+
+		const result = await clean(root, [`${fileURLToPath(root)}dist`], {
+			dryRun: false,
+		});
+		expect(result.isOk()).toBe(true);
+
+		const files = await listFiles(root);
+		expect(files).toEqual(['package.json']);
 	});
 
 	it('returns an error outside a project', async ({ expect }) => {
