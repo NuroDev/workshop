@@ -193,14 +193,16 @@ Each object migrates when it next starts, so an object can skip a version of the
 	"items": {
 		"columns": {
 			"id": {
-				"hasDefault": false,
+				"alwaysHadDefault": false,
+				"everHadDefault": false,
 				"mayBeMissing": false,
 				"notNull": true,
 				"primaryKey": true,
 				"sqlType": "REAL"
 			},
 			"status": {
-				"hasDefault": true,
+				"alwaysHadDefault": true,
+				"everHadDefault": true,
 				"mayBeMissing": true,
 				"notNull": true,
 				"primaryKey": false,
@@ -214,7 +216,8 @@ Each object migrates when it next starts, so an object can skip a version of the
 }
 ```
 
-- `hasDefault` is `true` when the column had a literal `default` in every version. Only then can you remove a required column.
+- `alwaysHadDefault` is `true` when the column had a literal `default` in every version. Only then can you remove a required column.
+- `everHadDefault` is `true` when the column had a literal `default` in at least one version. You cannot then remove a `unique` column, because an object from that version stores the same value in every new row.
 - `mayBeMissing` is `true` when an object can hold the table without the column, because you added the column after the table, or removed it for a time. Such a column must stay `optional` or keep a literal `default`, so that every object can still add it.
 
 ## `safeFetch`

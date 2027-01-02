@@ -178,6 +178,39 @@ describe('removed column', () => {
 		});
 	});
 
+	it('blocks while it is unique and an earlier version had a literal default', async ({
+		expect,
+	}) => {
+		const code = {
+			optional: true,
+			type: 'string',
+			unique: true,
+		} as const;
+		const versions = [
+			{
+				items: {
+					...ITEMS.items,
+					code: {
+						...code,
+						default: 'none',
+					},
+				},
+			},
+			{
+				items: {
+					...ITEMS.items,
+					code,
+				},
+			},
+			ITEMS,
+		] as const;
+
+		await withStorage((storage) => {
+			expect(readBlocked(startVersions(storage, versions))).toEqual(['items.code']);
+			expect(readBlocked(checkVersions(versions))).toEqual(['items.code']);
+		});
+	});
+
 	it('blocks when an earlier version had no default for it', async ({ expect }) => {
 		const required = {
 			items: {

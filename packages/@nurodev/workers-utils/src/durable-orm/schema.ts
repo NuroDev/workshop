@@ -266,12 +266,11 @@ function defineColumn(
 }
 
 /**
- * The double underscores keep `user.session_id` and `user_session.id` apart, because one
- * object cannot hold two indexes of the same name.
- */
-/**
  * Returns the name of the index on `column`. The name says whether the index is unique,
  * because the name is all that the migration reads back from the storage.
+ *
+ * The double underscores keep `user.session_id` and `user_session.id` apart, because one
+ * object cannot hold two indexes of the same name.
  */
 export function toIndexName(table: string, column: string, unique: boolean): string {
 	return `${table}__${column}__${unique ? 'unique' : 'idx'}`;

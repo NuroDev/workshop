@@ -22,14 +22,16 @@ const ITEMS_SNAPSHOT = {
 	items: {
 		columns: {
 			id: {
-				hasDefault: false,
+				alwaysHadDefault: false,
+				everHadDefault: false,
 				mayBeMissing: false,
 				notNull: true,
 				primaryKey: true,
 				sqlType: 'REAL',
 			},
 			title: {
-				hasDefault: false,
+				alwaysHadDefault: false,
+				everHadDefault: false,
 				mayBeMissing: false,
 				notNull: true,
 				primaryKey: false,
@@ -44,7 +46,8 @@ const NOTES_SNAPSHOT = {
 	notes: {
 		columns: {
 			body: {
-				hasDefault: false,
+				alwaysHadDefault: false,
+				everHadDefault: false,
 				mayBeMissing: false,
 				notNull: false,
 				primaryKey: false,
@@ -119,7 +122,8 @@ describe('checkMigration', () => {
 			items: {
 				columns: {
 					done: {
-						hasDefault: true,
+						alwaysHadDefault: true,
+						everHadDefault: true,
 						mayBeMissing: true,
 						notNull: true,
 						primaryKey: false,
@@ -131,7 +135,8 @@ describe('checkMigration', () => {
 						mayBeMissing: true,
 					},
 					owner_id: {
-						hasDefault: false,
+						alwaysHadDefault: false,
+						everHadDefault: false,
 						mayBeMissing: true,
 						notNull: false,
 						primaryKey: false,

@@ -2,28 +2,32 @@
 	"users": {
 		"columns": {
 			"created_at": {
-				"hasDefault": false,
+				"alwaysHadDefault": false,
+				"everHadDefault": false,
 				"mayBeMissing": false,
 				"notNull": true,
 				"primaryKey": false,
 				"sqlType": "INTEGER"
 			},
 			"email": {
-				"hasDefault": false,
+				"alwaysHadDefault": false,
+				"everHadDefault": false,
 				"mayBeMissing": false,
 				"notNull": true,
 				"primaryKey": false,
 				"sqlType": "TEXT"
 			},
 			"id": {
-				"hasDefault": false,
+				"alwaysHadDefault": false,
+				"everHadDefault": false,
 				"mayBeMissing": false,
 				"notNull": true,
 				"primaryKey": true,
 				"sqlType": "TEXT"
 			},
 			"name": {
-				"hasDefault": false,
+				"alwaysHadDefault": false,
+				"everHadDefault": false,
 				"mayBeMissing": false,
 				"notNull": false,
 				"primaryKey": false,

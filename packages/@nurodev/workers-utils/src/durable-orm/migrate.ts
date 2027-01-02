@@ -16,7 +16,13 @@ interface StoredColumn {
 	/**
 	 * Whether the column has a SQL default in every table that holds it.
 	 */
-	hasDefault: boolean;
+	alwaysHadDefault: boolean;
+	/**
+	 * Whether the column has a SQL default in a table of at least one version. It differs
+	 * from `alwaysHadDefault` only in a snapshot, because SQLite cannot change a
+	 * default.
+	 */
+	everHadDefault: boolean;
 	/**
 	 * Whether some object can hold the table without the column, because it never started
 	 * with a version of the schema that has both. Always `false` for the column of a real
@@ -102,7 +108,8 @@ function readTable(sql: SqlStorage, table: string): StoredTable | null {
 			columns.map((column) => [
 				column.name,
 				{
-					hasDefault: column.dflt_value !== null,
+					alwaysHadDefault: column.dflt_value !== null,
+					everHadDefault: column.dflt_value !== null,
 					mayBeMissing: false,
 					notNull: column.notnull === 1,
 					primaryKey: column.pk > 0,
@@ -182,13 +189,13 @@ function diffColumn(
 }
 
 function findRemovalBlocker(
-	{ hasDefault, notNull }: StoredColumn,
+	{ alwaysHadDefault, everHadDefault, notNull }: StoredColumn,
 	isUnique: boolean,
 ): string | null {
-	if (notNull && !hasDefault) {
+	if (notNull && !alwaysHadDefault) {
 		return `is not in the schema, but it is stored as required and without a SQL default, so every \`create\` would fail. Restore the column, or drop it with your own SQL before you construct \`DurableORM\``;
 	}
-	if (hasDefault && isUnique) {
+	if (isUnique && everHadDefault) {
 		return `is not in the schema, but it is stored with a SQL default and a unique index, so the second \`create\` would fail. Restore the column, or drop its index with your own SQL before you construct \`DurableORM\``;
 	}
 
@@ -343,10 +350,12 @@ function mergeColumns(
 	);
 	const current = table.columns.map((column): [string, StoredColumn] => {
 		const previous = stored?.columns.get(column.name);
+		const hasDefault = column.sqlDefault !== null;
 		return [
 			column.name,
 			{
-				hasDefault: column.sqlDefault !== null && previous?.hasDefault !== false,
+				alwaysHadDefault: hasDefault && previous?.alwaysHadDefault !== false,
+				everHadDefault: hasDefault || previous?.everHadDefault === true,
 				mayBeMissing: previous ? previous.mayBeMissing : stored !== null,
 				notNull: column.notNull,
 				primaryKey: column.primaryKey,
