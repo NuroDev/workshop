@@ -6,6 +6,7 @@ import { MarkupError } from '#/errors.ts';
 import {
 	find,
 	findAll,
+	findInnermost,
 	hasClass,
 	parsePage,
 	readId,
@@ -115,8 +116,8 @@ function parseTeam(
 }
 
 function parseEventLink(link: Element | undefined): MatchEvent {
-	const name = findAll(link, 'div').find(
-		(div) => !hasClass(div, 'match-header-event-series') && !find(div, 'div'),
+	const name = findInnermost(link, 'div').find(
+		(div) => !hasClass(div, 'match-header-event-series'),
 	);
 
 	return {

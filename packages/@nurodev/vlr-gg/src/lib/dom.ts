@@ -1,5 +1,5 @@
-import type { Document, Element, ParentNode } from 'domhandler';
-import { findAll as findAllElements, textContent } from 'domutils';
+import type { ChildNode, Document, Element, ParentNode } from 'domhandler';
+import { existsOne, findAll as findAllElements, textContent } from 'domutils';
 import { parseDocument } from 'htmlparser2';
 
 import { BASE_URL } from '#/constants.ts';
@@ -28,10 +28,40 @@ function createMatcher(selector: string): (element: Element) => boolean {
 }
 
 /**
- * Finds every element inside a node, in the order of the page.
+ * Finds the elements inside a node, in the order of the page. It skips an element that is
+ * inside another one that it finds. So the results never overlap, and a search inside
+ * each of them passes each element of the page at most once.
  */
 export function findAll(root: ParentNode | undefined, selector: string): Array<Element> {
-	return root ? findAllElements(createMatcher(selector), root.children) : [];
+	const isMatch = createMatcher(selector);
+	const matches: Array<Element> = [];
+	const pending: Array<ChildNode> = root?.children.toReversed() ?? [];
+	for (let node = pending.pop(); node; node = pending.pop()) {
+		if ('attribs' in node && isMatch(node)) {
+			matches.push(node);
+		} else if ('children' in node) {
+			for (const child of node.children.toReversed()) {
+				pending.push(child);
+			}
+		}
+	}
+	return matches;
+}
+
+/**
+ * Finds the elements inside a node that have no other match inside them, in the order of
+ * the page. The check of a match stops at the next match, so the checks never overlap.
+ */
+export function findInnermost(
+	root: ParentNode | undefined,
+	selector: string,
+): Array<Element> {
+	const isMatch = createMatcher(selector);
+	return root
+		? findAllElements(isMatch, root.children).filter(
+				(element) => !existsOne(isMatch, element.children),
+			)
+		: [];
 }
 
 /**
