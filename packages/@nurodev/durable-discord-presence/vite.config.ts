@@ -10,6 +10,7 @@ export default defineConfig({
 		},
 		entry: {
 			client: 'src/client.ts',
+			config: 'src/config.ts',
 			gateway: 'src/gateway.ts',
 			index: 'src/index.ts',
 			schemas: 'src/schemas.ts',

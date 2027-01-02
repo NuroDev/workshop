@@ -19,6 +19,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./client": "./src/client.ts",
+		"./config": "./src/config.ts",
 		"./gateway": "./src/gateway.ts",
 		"./schemas": "./src/schemas.ts",
 		"./package.json": "./package.json"
@@ -27,6 +28,7 @@
 		"exports": {
 			".": "./dist/index.mjs",
 			"./client": "./dist/client.mjs",
+			"./config": "./dist/config.mjs",
 			"./gateway": "./dist/gateway.mjs",
 			"./schemas": "./dist/schemas.mjs",
 			"./package.json": "./package.json"
@@ -55,8 +57,17 @@
 		"@nurodev/workspace": "workspace:*",
 		"@types/node": "catalog:tools",
 		"@vitest/coverage-v8": "catalog:tools",
+		"cf": "catalog:cloudflare",
 		"msw": "catalog:tools",
 		"tsrs": "catalog:tools",
 		"vite-plus": "catalog:tools"
+	},
+	"peerDependencies": {
+		"cf": "catalog:cloudflare"
+	},
+	"peerDependenciesMeta": {
+		"cf": {
+			"optional": true
+		}
 	}
 }

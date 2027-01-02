@@ -14,36 +14,54 @@ You need a Discord bot with the **Server Members Intent** and the **Presence Int
 
 ## Worker
 
-```ts
-// src/index.ts
-export { default, DurableDiscordPresence } from '@nurodev/durable-discord-presence';
-```
+The package is a complete Worker, so a `cloudflare.config.ts` is the only file you write. In a project that `cf init` created, replace the config with this one. Delete `src` and `test`, which this Worker does not need.
 
 ```ts
 // cloudflare.config.ts
-import { bindings, defineConfig, exports } from 'cf/config';
-
-import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
+import * as entrypoint from '@nurodev/durable-discord-presence' with { type: 'cf-worker' };
+import { env, exports } from '@nurodev/durable-discord-presence/config';
+import { defineConfig } from 'cf/config';
 
 export default defineConfig({
 	worker: {
 		compatibilityDate: '2026-10-01',
 		entrypoint,
-		env: {
-			DISCORD_BOT_TOKEN: bindings.secret(),
-			DISCORD_USER_IDS: bindings.text('123456789012345678'),
-		},
-		exports: {
-			DurableDiscordPresence: exports.durableObject({
-				storage: 'sqlite',
-			}),
-		},
+		env,
+		exports,
 		name: 'presence',
 	},
 });
 ```
 
-`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. The Worker finds the object by its export name, so keep the name `DurableDiscordPresence`. The object needs no binding. A `GET` to `/health`, under any route prefix, returns the health of the gateway as JSON.
+`env` binds two secrets. Put both in `.env`, and keep that file out of Git.
+
+```bash
+DISCORD_BOT_TOKEN="your-bot-token"
+DISCORD_USER_IDS="123456789012345678, 234567890123456789"
+```
+
+`DISCORD_USER_IDS` is a comma-separated list, and the object serves no other users. Deploy with the file, because a Worker that does not exist yet cannot hold secrets.
+
+```bash
+pnpm exec cf deploy --secrets-file .env
+```
+
+A `GET` to `/health`, under any route prefix, returns the health of the gateway as JSON.
+
+To set a variable in the config instead, import `bindings` from `cf/config` and override it. This example also turns the gateway off in a preview.
+
+```ts
+export default defineConfig((ctx) => ({
+	worker: {
+		// The other options stay the same.
+		env: {
+			...env,
+			DISCORD_GATEWAY_ENABLED: bindings.text(ctx.isPreview ? 'false' : 'true'),
+			DISCORD_USER_IDS: bindings.text('123456789012345678'),
+		},
+	},
+}));
+```
 
 ## Client
 
@@ -70,6 +88,8 @@ if (result.isOk()) render(result.value);
 `getPresence` reads the presence once, or `null` when there is none yet, then closes the connection. Its `Result`, from `better-result`, is an error as soon as the connection fails, or when no answer comes within 5 seconds.
 
 ## Your own Worker
+
+To add the object to a Worker that has code of its own, export the class from your entrypoint, and spread `env` and `exports` from `@nurodev/durable-discord-presence/config` into your config. Keep the export name `DurableDiscordPresence`. The object needs no binding.
 
 The object serves the user named by the last path segment of the URL, so any route can forward to it. A WebSocket upgrade subscribes, and a plain `GET` returns the presence as JSON. Validate that JSON with `PresenceSchema`, a Zod schema from `@nurodev/durable-discord-presence/schemas`.
 
