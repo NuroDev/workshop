@@ -21,7 +21,6 @@ import {
 	GatewayOpcodes,
 } from '#/utils/discord-enums.ts';
 import { getGatewayUrl } from '#/utils/gateway-url.ts';
-import { panicOnStorageError } from '#/utils/storage.ts';
 
 export type { GatewayDispatch } from '#/schemas/discord.schema.ts';
 
@@ -585,11 +584,11 @@ export class Gateway {
 	}
 
 	#readRecord(): GatewayRecord {
-		return panicOnStorageError(this.#kv.get.gateway()) ?? EMPTY_RECORD;
+		return this.#kv.get.gateway().unwrapOr(undefined) ?? EMPTY_RECORD;
 	}
 
 	#writeRecord(record: GatewayRecord): void {
-		panicOnStorageError(this.#kv.put.gateway(record));
+		this.#kv.put.gateway(record);
 	}
 }
 

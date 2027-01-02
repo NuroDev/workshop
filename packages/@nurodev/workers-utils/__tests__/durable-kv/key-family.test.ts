@@ -42,10 +42,10 @@ describe('key family', () => {
 			const { kv } = context;
 			createEntries(context);
 
-			expect(kv.delete.presence('1')).toEqual(Result.ok(true));
+			expect(kv.delete.presence('1')).toBe(true);
 			expect(kv.get.presence('1')).toEqual(Result.ok(undefined));
 			expect(kv.get.presence('2').unwrapOr(undefined)).toBeDefined();
-			expect(kv.delete.presence('1')).toEqual(Result.ok(false));
+			expect(kv.delete.presence('1')).toBe(false);
 		});
 	});
 

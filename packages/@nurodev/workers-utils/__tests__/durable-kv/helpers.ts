@@ -4,7 +4,7 @@ import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 
 import { DurableKV, defineKeys } from '#/durable-kv.ts';
-import type { DurableKVError } from '#/durable-kv.ts';
+import type { DurableKVValidationError } from '#/durable-kv.ts';
 
 const PresenceSchema = z.object({
 	status: z.string(),
@@ -28,6 +28,15 @@ export const KEYS = defineKeys({
 		}),
 	},
 });
+
+/**
+ * A presence to the compiler that the storage cannot store, because a function cannot be
+ * cloned.
+ */
+export const UNCLONEABLE_PRESENCE = {
+	format: () => 'online',
+	status: 'online',
+};
 
 export interface TestStorage {
 	kv: DurableKV<typeof KEYS>;
@@ -79,7 +88,7 @@ export function createEntries({ kv }: TestStorage): void {
  * Returns the ID of each value in `result`, or `null` for an `Err`.
  */
 export function readIds(
-	result: Result<Array<{ id: string }>, DurableKVError>,
+	result: Result<Array<{ id: string }>, DurableKVValidationError>,
 ): Array<string> | null {
 	return result.map((values) => values.map(({ id }) => id)).unwrapOr(null);
 }

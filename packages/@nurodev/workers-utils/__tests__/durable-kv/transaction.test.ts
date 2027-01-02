@@ -1,9 +1,15 @@
 import { Result } from 'better-result';
 import { describe, it } from 'vite-plus/test';
 
-import type { DurableKV, DurableKVError } from '#/durable-kv.ts';
-import { createEntries, readIds, withStorage } from '#/tests/durable-kv/helpers.ts';
+import type { DurableKV } from '#/durable-kv.ts';
+import {
+	createEntries,
+	readIds,
+	UNCLONEABLE_PRESENCE,
+	withStorage,
+} from '#/tests/durable-kv/helpers.ts';
 import type { KEYS, TestStorage } from '#/tests/durable-kv/helpers.ts';
+import { getError } from '#/tests/helpers.ts';
 
 function replacePresence(kv: DurableKV<typeof KEYS>): void {
 	kv.delete.presence('1');
@@ -27,15 +33,13 @@ function replaceInFailedTransaction({ kv, storage }: TestStorage): Result<void, 
 	);
 }
 
-function putThenFail({ kv, storage }: TestStorage): Result<unknown, DurableKVError> {
-	return storage.transactionSync(() => {
-		kv.put.presence('4', {
-			status: 'online',
-		});
-		return kv.list.presence({
-			limit: 0,
-		});
-	});
+function replaceThenFailToPut({ kv, storage }: TestStorage): Result<void, unknown> {
+	return Result.try(() =>
+		storage.transactionSync(() => {
+			replacePresence(kv);
+			kv.put.presence('5', UNCLONEABLE_PRESENCE);
+		}),
+	);
 }
 
 describe('transaction of the caller', () => {
@@ -49,16 +53,18 @@ describe('transaction of the caller', () => {
 		});
 	});
 
-	it('keeps the earlier writes when an operation returns an `Err` and nothing throws', async ({
-		expect,
-	}) => {
+	it('throws and rolls back when a `put` inside it fails', async ({ expect }) => {
 		await withStorage((context) => {
 			createEntries(context);
 
-			const failed = putThenFail(context);
+			const outcome = replaceThenFailToPut(context);
 
-			expect(failed.isErr()).toBe(true);
-			expect(readIds(context.kv.list.presence())).toEqual(['1', '2', '3', '4']);
+			expect(getError(outcome)).toMatchObject({
+				cause: {
+					name: 'DataCloneError',
+				},
+			});
+			expect(readIds(context.kv.list.presence())).toEqual(['1', '2', '3']);
 		});
 	});
 

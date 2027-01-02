@@ -1,4 +1,4 @@
-import type { Result } from 'better-result';
+import { Result } from 'better-result';
 
 import type {
 	CheckedKeys,
@@ -8,12 +8,11 @@ import type {
 	Keys,
 	SingleKey,
 } from '#/durable-kv/keys.ts';
-import { listValues, readValue, removeValue, writeValue } from '#/durable-kv/storage.ts';
-import type { DurableKVError, ListedValue, ListOptions } from '#/durable-kv/storage.ts';
+import { validateValue } from '#/durable-kv/validation.ts';
+import type { DurableKVValidationError } from '#/durable-kv/validation.ts';
 
 export type { InferValue } from '#/durable-kv/keys.ts';
-export { DurableKVStorageError, DurableKVValidationError } from '#/durable-kv/storage.ts';
-export type { DurableKVError } from '#/durable-kv/storage.ts';
+export { DurableKVValidationError } from '#/durable-kv/validation.ts';
 
 /**
  * Returns `keys` as it is, with the exact type that the values are inferred from.
@@ -26,17 +25,38 @@ export function defineKeys<const K extends Keys>(keys: CheckedKeys<K>): K {
 	return keys;
 }
 
+interface ListOptions {
+	/**
+	 * The most values to return.
+	 */
+	limit?: number;
+	/**
+	 * Returns the values in descending order of their IDs.
+	 */
+	reverse?: boolean;
+}
+
+interface ListedValue<Value> {
+	/**
+	 * The stored key without the prefix.
+	 */
+	id: string;
+	value: Value;
+}
+
 interface SingleKeyOperations<Value> {
-	delete: () => Result<boolean, DurableKVError>;
-	get: () => Result<Value | undefined, DurableKVError>;
-	put: (value: Value) => Result<void, DurableKVError>;
+	delete: () => boolean;
+	get: () => Result<Value | undefined, DurableKVValidationError>;
+	put: (value: Value) => void;
 }
 
 interface KeyFamilyOperations<Value> {
-	delete: (id: string) => Result<boolean, DurableKVError>;
-	get: (id: string) => Result<Value | undefined, DurableKVError>;
-	list: (options?: ListOptions) => Result<Array<ListedValue<Value>>, DurableKVError>;
-	put: (id: string, value: Value) => Result<void, DurableKVError>;
+	delete: (id: string) => boolean;
+	get: (id: string) => Result<Value | undefined, DurableKVValidationError>;
+	list: (
+		options?: ListOptions,
+	) => Result<Array<ListedValue<Value>>, DurableKVValidationError>;
+	put: (id: string, value: Value) => void;
 }
 
 type EntryOperations<K extends Keys, Name extends keyof K> = K[Name] extends KeyFamily
@@ -49,14 +69,46 @@ type Operations<K extends Keys, Operation extends keyof KeyFamilyOperations<unkn
 	]: EntryOperations<K, Name>[Operation & keyof EntryOperations<K, Name>];
 };
 
-function createSingleKeyOperations(
+function readValue(
 	storage: DurableObjectStorage,
 	{ key, schema }: SingleKey,
+): Result<unknown, DurableKVValidationError> {
+	const stored = storage.kv.get(key);
+	return stored === undefined ? Result.ok(stored) : validateValue(key, stored, schema);
+}
+
+function listValues(
+	storage: DurableObjectStorage,
+	{ prefix, schema }: KeyFamily,
+	options?: ListOptions,
+): Result<Array<ListedValue<unknown>>, DurableKVValidationError> {
+	const entries = [
+		...storage.kv.list({
+			...options,
+			prefix,
+		}),
+	];
+
+	return Result.all(
+		entries.map(([key, stored]) =>
+			validateValue(key, stored, schema).map((value) => ({
+				id: key.slice(prefix.length),
+				value,
+			})),
+		),
+	);
+}
+
+function createSingleKeyOperations(
+	storage: DurableObjectStorage,
+	entry: SingleKey,
 ): SingleKeyOperations<unknown> {
 	return {
-		delete: () => removeValue(storage, key),
-		get: () => readValue(storage, key, schema),
-		put: (value) => writeValue(storage, key, value),
+		delete: () => storage.kv.delete(entry.key),
+		get: () => readValue(storage, entry),
+		put: (value) => {
+			storage.kv.put(entry.key, value);
+		},
 	};
 }
 
@@ -66,17 +118,24 @@ function createKeyFamilyOperations(
 ): KeyFamilyOperations<unknown> {
 	const { prefix, schema } = family;
 	return {
-		delete: (id) => removeValue(storage, `${prefix}${id}`),
-		get: (id) => readValue(storage, `${prefix}${id}`, schema),
+		delete: (id) => storage.kv.delete(`${prefix}${id}`),
+		get: (id) =>
+			readValue(storage, {
+				key: `${prefix}${id}`,
+				schema,
+			}),
 		list: (options) => listValues(storage, family, options),
-		put: (id, value) => writeValue(storage, `${prefix}${id}`, value),
+		put: (id, value) => {
+			storage.kv.put(`${prefix}${id}`, value);
+		},
 	};
 }
 
 /**
  * Typed access to the synchronous key-value storage of a Durable Object, `storage.kv`.
  *
- * Each operation is one storage call, and returns a {@link Result} instead of throwing.
+ * `get` and `list` return a {@link Result}, whose error is a stored value that fails its
+ * schema. A storage call that fails throws, as it does on `storage.kv`.
  *
  * ```ts
  * const keys = defineKeys({
@@ -100,7 +159,7 @@ function createKeyFamilyOperations(
  *
  * 	public getPresence(userId: string) {
  * 		const presence = this.kv.get.presence(userId);
- * 		// Result<{ status: string } | undefined, DurableKVError>
+ * 		// Result<{ status: string } | undefined, DurableKVValidationError>
  * 		return presence.unwrapOr(undefined) ?? null;
  * 	}
  * }

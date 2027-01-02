@@ -21,7 +21,6 @@ import type { Presence } from '#/schemas/presence.schema.ts';
 import { createPresenceSocket } from '#/socket.ts';
 import type { PresenceSocket } from '#/socket.ts';
 import { GatewayDispatchEvents } from '#/utils/discord-enums.ts';
-import { panicOnStorageError } from '#/utils/storage.ts';
 import {
 	transformGuildMemberUpdate,
 	transformPresenceUpdate,
@@ -225,7 +224,7 @@ export class DurableDiscordPresence<
 	getPresence(userId: string): Presence | null {
 		if (!this.#sockets.has(userId)) return null;
 
-		return panicOnStorageError(this.#kv.get.presence(userId)) ?? null;
+		return this.#kv.get.presence(userId).unwrapOr(undefined) ?? null;
 	}
 
 	/**
@@ -309,9 +308,7 @@ export class DurableDiscordPresence<
 	}
 
 	#storeProfile(data: GuildMemberUpdateData): void {
-		panicOnStorageError(
-			this.#kv.put.profile(data.user.id, transformGuildMemberUpdate(data)),
-		);
+		this.#kv.put.profile(data.user.id, transformGuildMemberUpdate(data));
 	}
 
 	async #updatePresence(data: PresenceUpdateData): Promise<void> {
@@ -327,11 +324,11 @@ export class DurableDiscordPresence<
 		isLatest: () => boolean,
 	): Promise<void> {
 		const userId = data.user.id;
-		const profile = panicOnStorageError(this.#kv.get.profile(userId));
+		const profile = this.#kv.get.profile(userId).unwrapOr(undefined);
 		const presence = await transformPresenceUpdate(data, profile);
 		if (!isLatest()) return;
 
-		panicOnStorageError(this.#kv.put.presence(userId, presence));
+		this.#kv.put.presence(userId, presence);
 		socket.presence(presence);
 		await this.onPresenceUpdate(presence);
 	}

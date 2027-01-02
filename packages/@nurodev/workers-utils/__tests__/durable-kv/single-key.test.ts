@@ -8,11 +8,10 @@ import { withStorage } from '#/tests/durable-kv/helpers.ts';
 describe('single key', () => {
 	it('returns the value it stored, under the key as written', async ({ expect }) => {
 		await withStorage(({ kv, storage }) => {
-			const stored = kv.put.gateway({
+			kv.put.gateway({
 				failures: 2,
 			});
 
-			expect(stored.isOk()).toBe(true);
 			expect(kv.get.gateway()).toEqual(
 				Result.ok({
 					failures: 2,
@@ -36,9 +35,9 @@ describe('single key', () => {
 				failures: 2,
 			});
 
-			expect(kv.delete.gateway()).toEqual(Result.ok(true));
+			expect(kv.delete.gateway()).toBe(true);
 			expect(kv.get.gateway()).toEqual(Result.ok(undefined));
-			expect(kv.delete.gateway()).toEqual(Result.ok(false));
+			expect(kv.delete.gateway()).toBe(false);
 		});
 	});
 

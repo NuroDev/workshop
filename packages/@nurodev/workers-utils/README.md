@@ -59,13 +59,13 @@ export class MyDurableObject extends DurableObject {
 
 	public getPresence(userId: string) {
 		const presence = this.kv.get.presence(userId);
-		// Result<{ status: string } | undefined, DurableKVError>
+		// Result<{ status: string } | undefined, DurableKVValidationError>
 		return presence.unwrapOr(undefined) ?? null;
 	}
 }
 ```
 
-Every operation returns a `Result` and never throws. RPC cannot serialize a `Result`, so return its value from a method that a Worker calls.
+`get` and `list` return a `Result`. RPC cannot serialize a `Result`, so return its value from a method that a Worker calls.
 
 ### Keys
 
@@ -91,28 +91,29 @@ The compiler can check only a literal string, so check a `key` or `prefix` that 
 
 ```ts
 kv.put.updatedAt(new Date());
-kv.get.updatedAt(); // the value, or `undefined` when the key is missing
+kv.get.updatedAt(); // a `Result` with the value, or `undefined` when the key is missing
 kv.delete.updatedAt(); // `true` when a value existed
 
 kv.put.presence(userId, { status: 'online' });
 kv.get.presence(userId);
 kv.delete.presence(userId);
-kv.list.presence({ limit: 10, reverse: true }); // [{ id, value }], in descending order of ID
+kv.list.presence({ limit: 10, reverse: true }); // a `Result` with [{ id, value }], in descending order of ID
 ```
 
 - `list` exists only for a key family. `limit` and `reverse` are optional.
-- Each operation is one storage call, so it takes part in a `transactionSync` around it. The transaction rolls back only when its callback throws, and an operation never throws. To roll back after an `Err`, check the `Result` and throw, for example with `panic` from `better-result`.
+- An operation takes part in a `transactionSync` around it. A write that fails throws, so the transaction rolls back.
 
 ### Validation and errors
 
 `get` and `list` validate each value that they read. One value that fails makes the whole `list` fail. `put` does not validate, so use a schema that accepts its own output. Otherwise you cannot read what you stored.
 
-| Error                      | Cause                                                                                                                                                                  | Properties      |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `DurableKVValidationError` | A stored value failed its schema, or the schema threw or is asynchronous.                                                                                              | `key`, `issues` |
-| `DurableKVStorageError`    | The storage call threw, for example because the value cannot be [cloned](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm). | `key`, `cause`  |
+| Error                      | Cause                                                                     | Properties      |
+| -------------------------- | ------------------------------------------------------------------------- | --------------- |
+| `DurableKVValidationError` | A stored value failed its schema, or the schema threw or is asynchronous. | `key`, `issues` |
 
-`key` is the full stored key, or the `prefix` when a `list` call threw.
+`key` is the full stored key.
+
+Only a failed validation is an `Err`, because a schema can change after a value is stored, and the caller decides what to do with the old value. A storage call that fails throws, as it does on `ctx.storage.kv`. For example, `put` throws for a value that cannot be [cloned](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm), and `list` throws for a `limit` of `0`.
 
 `DurableKV` does not cover the asynchronous `ctx.storage.get()` and `ctx.storage.put()`, the Workers KV binding, or the migration of stored values. When the shape of a value changes, handle the old shape in the schema.
 

@@ -3,7 +3,7 @@ import { describe, expectTypeOf, it } from 'vite-plus/test';
 import { z } from 'zod';
 
 import { DurableKV, defineKeys } from '#/durable-kv.ts';
-import type { DurableKVError, InferValue } from '#/durable-kv.ts';
+import type { DurableKVValidationError, InferValue } from '#/durable-kv.ts';
 import { withStorage } from '#/tests/durable-kv/helpers.ts';
 import type { KEYS } from '#/tests/durable-kv/helpers.ts';
 
@@ -33,33 +33,31 @@ describe('types', () => {
 	});
 
 	it('takes no ID for a single key', () => {
-		expectTypeOf<TestKV['delete']['gateway']>().toEqualTypeOf<
-			() => Result<boolean, DurableKVError>
-		>();
+		expectTypeOf<TestKV['delete']['gateway']>().toEqualTypeOf<() => boolean>();
 		expectTypeOf<TestKV['get']['gateway']>().toEqualTypeOf<
-			() => Result<Gateway | undefined, DurableKVError>
+			() => Result<Gateway | undefined, DurableKVValidationError>
 		>();
 		expectTypeOf<TestKV['put']['gateway']>().toEqualTypeOf<
-			(value: Gateway) => Result<void, DurableKVError>
+			(value: Gateway) => void
 		>();
 	});
 
 	it('takes an ID for a key family', () => {
 		expectTypeOf<TestKV['delete']['presence']>().toEqualTypeOf<
-			(id: string) => Result<boolean, DurableKVError>
+			(id: string) => boolean
 		>();
 		expectTypeOf<TestKV['get']['presence']>().toEqualTypeOf<
-			(id: string) => Result<Presence | undefined, DurableKVError>
+			(id: string) => Result<Presence | undefined, DurableKVValidationError>
 		>();
 		expectTypeOf<TestKV['put']['presence']>().toEqualTypeOf<
-			(id: string, value: Presence) => Result<void, DurableKVError>
+			(id: string, value: Presence) => void
 		>();
 	});
 
 	it('has a `list` for a key family only', () => {
 		expectTypeOf<keyof TestKV['list']>().toEqualTypeOf<'presence' | 'profile'>();
 		expectTypeOf<ReturnType<TestKV['list']['presence']>>().toEqualTypeOf<
-			Result<Array<{ id: string; value: Presence }>, DurableKVError>
+			Result<Array<{ id: string; value: Presence }>, DurableKVValidationError>
 		>();
 		expectTypeOf<Parameters<TestKV['list']['presence']>>().toEqualTypeOf<
 			[options?: { limit?: number; reverse?: boolean }]

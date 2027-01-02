@@ -1,18 +1,20 @@
-import { matchError } from 'better-result';
+import { Result } from 'better-result';
 import { describe, it } from 'vite-plus/test';
 import { z } from 'zod';
 
+import { DurableKV, DurableKVValidationError } from '#/durable-kv.ts';
 import {
-	DurableKV,
-	DurableKVStorageError,
-	DurableKVValidationError,
-} from '#/durable-kv.ts';
-import type { DurableKVError } from '#/durable-kv.ts';
-import { createEntries, withStorage } from '#/tests/durable-kv/helpers.ts';
+	createEntries,
+	UNCLONEABLE_PRESENCE,
+	withStorage,
+} from '#/tests/durable-kv/helpers.ts';
+import type { KEYS } from '#/tests/durable-kv/helpers.ts';
 import { getError } from '#/tests/helpers.ts';
 
-function readPrivateValue(): string {
-	return 'a private value';
+function putUncloneable(kv: DurableKV<typeof KEYS>): Result<void, unknown> {
+	return Result.try(() => {
+		kv.put.presence('1', UNCLONEABLE_PRESENCE);
+	});
 }
 
 describe('validation', () => {
@@ -103,75 +105,36 @@ describe('validation', () => {
 				storage,
 			});
 
-			expect(kv.put.name('Al').isOk()).toBe(true);
+			kv.put.name('Al');
+
 			expect(storage.kv.get('name')).toBe('Al');
 		});
 	});
 });
 
 describe('storage failure', () => {
-	it('returns an error for a value that cannot be cloned, and stores nothing', async ({
+	it('throws for a value that cannot be cloned, and stores nothing', async ({
 		expect,
 	}) => {
-		await withStorage(({ storage }) => {
-			const kv = new DurableKV({
-				keys: {
-					callback: {
-						key: 'callback',
-						schema: z.custom<() => string>(),
-					},
-				},
-				storage,
-			});
+		await withStorage(({ kv, storage }) => {
+			const outcome = putUncloneable(kv);
 
-			const error = getError(kv.put.callback(readPrivateValue));
-
-			expect(error).toBeInstanceOf(DurableKVStorageError);
-			expect(error).toMatchObject({
+			expect(getError(outcome)).toMatchObject({
 				cause: {
 					name: 'DataCloneError',
 				},
-				key: 'callback',
 			});
-			expect(error?.message).not.toContain('a private value');
-			expect(storage.kv.get('callback')).toBeUndefined();
+			expect(storage.kv.get('app:presence:1')).toBeUndefined();
 		});
 	});
 
-	it('returns an error for a `limit` that the storage rejects', async ({ expect }) => {
-		await withStorage(({ kv }) => {
-			const error = getError(
-				kv.list.presence({
-					limit: 0,
-				}),
-			);
-
-			expect(error).toBeInstanceOf(DurableKVStorageError);
-			expect(error).toMatchObject({
-				key: 'app:presence:',
+	it('throws for a `limit` that the storage rejects', async ({ expect }) => {
+		const listing = withStorage(({ kv }) => {
+			kv.list.presence({
+				limit: 0,
 			});
 		});
-	});
 
-	it('matches exhaustively over `DurableKVError`', ({ expect }) => {
-		const errors: Array<DurableKVError> = [
-			new DurableKVStorageError({
-				cause: 'x',
-				key: 'a',
-			}),
-			new DurableKVValidationError({
-				issues: [],
-				key: 'a',
-			}),
-		];
-
-		const tags = errors.map((error) =>
-			matchError(error, {
-				DurableKVStorageError: () => 'storage',
-				DurableKVValidationError: () => 'validation',
-			}),
-		);
-
-		expect(tags).toEqual(['storage', 'validation']);
+		await expect(listing).rejects.toThrow(TypeError);
 	});
 });
