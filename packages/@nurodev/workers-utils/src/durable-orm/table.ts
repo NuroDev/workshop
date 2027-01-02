@@ -65,7 +65,7 @@ interface EncodedValues {
 
 interface Filter {
 	bindings: ReadonlyArray<SqlValue>;
-	condition: string;
+	clause: string;
 }
 
 /**
@@ -120,10 +120,10 @@ export class TableStore {
 	}
 
 	delete({ where }: DeleteOptions): Result<Array<AnyRow>, DurableORMQueryError> {
-		return this._filter(where).andThen(({ bindings, condition }) =>
+		return this._filter(where).andThen(({ bindings, clause }) =>
 			this._runInTransaction(
 				// oxlint-disable-next-line nurodev/no-interpolated-sql -- Only quoted identifiers from the schema are interpolated, and every value is bound.
-				`DELETE FROM ${this._identifier} WHERE ${condition} RETURNING *`,
+				`DELETE FROM ${this._identifier}${clause} RETURNING *`,
 				bindings,
 			),
 		);
@@ -134,10 +134,10 @@ export class TableStore {
 		DurableORMQueryError
 	> {
 		return Result.all([this._filter(where), this._order(orderBy)]).andThen(
-			([{ bindings, condition }, order]) =>
+			([{ bindings, clause }, order]) =>
 				this._runInTransaction(
 					// oxlint-disable-next-line nurodev/no-interpolated-sql -- Only quoted identifiers from the schema are interpolated, and every value is bound.
-					`SELECT * FROM ${this._identifier} WHERE ${condition}${order} LIMIT ?`,
+					`SELECT * FROM ${this._identifier}${clause}${order} LIMIT ?`,
 					[...bindings, limit],
 				),
 		);
@@ -155,7 +155,7 @@ export class TableStore {
 			([{ bindings, columns }, filter]) =>
 				this._runInTransaction(
 					// oxlint-disable-next-line nurodev/no-interpolated-sql -- Only quoted identifiers from the schema are interpolated, and every value is bound.
-					`UPDATE ${this._identifier} SET ${columns.map((column) => `${column} = ?`).join(', ')} WHERE ${filter.condition} RETURNING *`,
+					`UPDATE ${this._identifier} SET ${columns.map((column) => `${column} = ?`).join(', ')}${filter.clause} RETURNING *`,
 					[...bindings, ...filter.bindings],
 				),
 		);
@@ -241,9 +241,10 @@ export class TableStore {
 
 		return this._encode(entries).map(({ bindings, columns }) => ({
 			bindings,
-			condition: ['TRUE', ...columns.map((column) => `${column} IS ?`)].join(
-				' AND ',
-			),
+			clause:
+				columns.length === 0
+					? ''
+					: ` WHERE ${columns.map((column) => `${column} IS ?`).join(' AND ')}`,
 		}));
 	}
 
