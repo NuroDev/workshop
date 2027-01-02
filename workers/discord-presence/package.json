@@ -4,7 +4,6 @@
 	"private": true,
 	"type": "module",
 	"imports": {
-		"#/*": "./src/*",
 		"#/cloudflare.config.ts": "./cloudflare.config.ts"
 	},
 	"scripts": {

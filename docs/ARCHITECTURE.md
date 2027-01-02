@@ -28,7 +28,7 @@ A Worker is configured through `cloudflare.config.ts` and deployed with the [`cf
 - Every Worker and every Workers test project takes one compatibility date from `@nurodev/workspace/cloudflare`, so the runtimes cannot diverge.
 - A preview deploy runs the same config with `ctx.isPreview` set. A config that binds stored data picks a separate resource for a preview, so a preview never reads or writes production data.
 
-A Worker is tested in one of two ways. A Worker with code of its own runs its tests inside the Workers runtime, through `@cloudflare/vitest-plugin`. A Worker that only re-exports a package has no source to import, so its tests start the built Worker with `@cloudflare/test-server` and send it requests.
+A Worker is tested in one of two ways. A Worker with code of its own runs its tests inside the Workers runtime, through `@cloudflare/vitest-plugin`. A Worker that only hosts a package has no source to import, so its tests start the built Worker with `@cloudflare/test-server` and send it requests.
 
 The gateway in [`workers/site`](../workers/site) is the exception. It has code of its own, but all its tests run in Node.js, because a test project uses one runtime and `@cloudflare/test-server` needs Node.js to start the built Workers.
 

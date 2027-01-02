@@ -1,7 +1,7 @@
+import * as entrypoint from '@nurodev/durable-discord-presence' with { type: 'cf-worker' };
+import { exports } from '@nurodev/durable-discord-presence/config';
 import { compatibilityDate } from '@nurodev/workspace/cloudflare';
-import { bindings, defineConfig, exports } from 'cf/config';
-
-import * as entrypoint from '#/index.ts' with { type: 'cf-worker' };
+import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => ({
 	worker: {
@@ -13,11 +13,7 @@ export default defineConfig((ctx) => ({
 			DISCORD_GATEWAY_ENABLED: bindings.text(ctx.isPreview ? 'false' : 'true'),
 			DISCORD_USER_IDS: bindings.text(['84300695947218944'].join(', ')),
 		},
-		exports: {
-			DurableDiscordPresence: exports.durableObject({
-				storage: 'sqlite',
-			}),
-		},
+		exports,
 		name: 'discord-presence',
 		observability: {
 			issues: {
