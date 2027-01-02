@@ -111,8 +111,8 @@ function buildLogBlock(log: Array<string>): string | undefined {
 		.filter((line) => line.trim() !== '')
 		.slice(-LOG_LINE_LIMIT)
 		.join('\n')
-		// A zero-width space between the backticks, so that they cannot close the block.
-		.replaceAll('```', '`\u200B`\u200B`')
+		// A zero-width space between all adjacent backticks, so that they cannot close the block.
+		.replaceAll(/`(?=`)/gu, '`\u200B')
 		.slice(-LOG_CHARACTER_LIMIT)
 		.toWellFormed();
 
