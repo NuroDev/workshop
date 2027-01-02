@@ -1,5 +1,11 @@
 # @nurodev/durable-discord-presence
 
+## 0.2.0
+
+### Minor Changes
+
+- [`87bc041`](https://github.com/NuroDev/workshop/commit/87bc04123229f4ad5b3ba8f73325ddb24ea963c9) - Add the `@nurodev/durable-discord-presence/config` export, with the `env` and `exports` that a `cloudflare.config.ts` needs. With the package as the `entrypoint`, a Worker that serves presence needs no source file. `env` reads `DISCORD_BOT_TOKEN` and `DISCORD_USER_IDS` from secrets. The export needs `cf`, which is now an optional peer dependency.
+
 ## 0.1.4
 
 ### Patch Changes
