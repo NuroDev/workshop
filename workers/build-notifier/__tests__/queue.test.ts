@@ -250,14 +250,36 @@ describe('a failed build', () => {
 		expect(embeds[0]?.description).toBe(`\`\`\`\n\uFFFD${'x'.repeat(1_499)}\n\`\`\``);
 	});
 
-	it('keeps a code fence in the log from closing the block', async ({ expect }) => {
-		mockLog([['```', '````js', 'after']]);
+	it.for(
+		[3, 4, 5, 6, 7, 8].map((length) => ({
+			length,
+		})),
+	)(
+		'keeps a run of $length backticks in the log from closing the block',
+		async ({ length }, { expect }) => {
+			const run = '`'.repeat(length);
+			mockLog([
+				[run, `${run}[link](https://example.com)`, `before ${run}`, 'after'],
+			]);
+			const embeds = mockDiscord();
+
+			await deliver(failedEvent);
+			const description = embeds[0]?.description;
+			expect(description?.match(/`{3}/gu)).toHaveLength(2);
+			expect(description).toMatch(/^```\n[^]*after\n```$/u);
+		},
+	);
+
+	it('keeps backticks that the limit cuts from closing the block', async ({
+		expect,
+	}) => {
+		mockLog([[`${'`'.repeat(5)}${'x'.repeat(1_497)}`]]);
 		const embeds = mockDiscord();
 
 		await deliver(failedEvent);
-		const description = embeds[0]?.description;
-		expect(description?.match(/`{3}/gu)).toHaveLength(2);
-		expect(description).toMatch(/^```\n[^]*after\n```$/u);
+		expect(embeds[0]?.description).toBe(
+			`\`\`\`\n\`\u200B\`${'x'.repeat(1_497)}\n\`\`\``,
+		);
 	});
 
 	it('has no description when its log is blank', async ({ expect }) => {
