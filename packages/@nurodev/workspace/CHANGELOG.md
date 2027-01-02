@@ -1,5 +1,13 @@
 # @nurodev/workspace
 
+## 0.4.1
+
+### Patch Changes
+
+- [#124](https://github.com/NuroDev/workshop/pull/124) [`50f1795`](https://github.com/NuroDev/workshop/commit/50f17955942fa4c5a76f510abd015677b2eeabbf) - Fix `forge clean` so that it deletes only the paths that a pattern matches. Before, a matched file or folder with `#`, `?`, `%2e%2e`, or a backslash in its name could make it delete a different path, even outside the workspace.
+
+- [`7e87565`](https://github.com/NuroDev/workshop/commit/7e8756570e32857cbf1bcbf18c08b0a061a1462f) - Upgrade `gunshi` to version 1. `forge clean --dry-run=false` now deletes what the patterns match. Before, it did a dry run.
+
 ## 0.4.0
 
 ### Minor Changes
