@@ -1,7 +1,7 @@
 import { Result } from 'better-result';
 import { describe, it } from 'vite-plus/test';
 
-import type { DurableKV } from '#/durable-kv.ts';
+import type { DurableKV, DurableKVError } from '#/durable-kv.ts';
 import { createEntries, readIds, withStorage } from '#/tests/durable-kv/helpers.ts';
 import type { KEYS, TestStorage } from '#/tests/durable-kv/helpers.ts';
 
@@ -27,6 +27,17 @@ function replaceInFailedTransaction({ kv, storage }: TestStorage): Result<void, 
 	);
 }
 
+function putThenFail({ kv, storage }: TestStorage): Result<unknown, DurableKVError> {
+	return storage.transactionSync(() => {
+		kv.put.presence('4', {
+			status: 'online',
+		});
+		return kv.list.presence({
+			limit: 0,
+		});
+	});
+}
+
 describe('transaction of the caller', () => {
 	it('commits the writes of each operation inside it', async ({ expect }) => {
 		await withStorage((context) => {
@@ -35,6 +46,19 @@ describe('transaction of the caller', () => {
 			replaceInTransaction(context);
 
 			expect(readIds(context.kv.list.presence())).toEqual(['2', '3', '4']);
+		});
+	});
+
+	it('keeps the earlier writes when an operation returns an `Err` and nothing throws', async ({
+		expect,
+	}) => {
+		await withStorage((context) => {
+			createEntries(context);
+
+			const failed = putThenFail(context);
+
+			expect(failed.isErr()).toBe(true);
+			expect(readIds(context.kv.list.presence())).toEqual(['1', '2', '3', '4']);
 		});
 	});
 

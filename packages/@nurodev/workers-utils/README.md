@@ -101,7 +101,7 @@ kv.list.presence({ limit: 10, reverse: true }); // [{ id, value }], in descendin
 ```
 
 - `list` exists only for a key family. `limit` and `reverse` are optional.
-- Each operation is one storage call, so it commits or rolls back with a `transactionSync` around it.
+- Each operation is one storage call, so it takes part in a `transactionSync` around it. The transaction rolls back only when its callback throws, and an operation never throws. To roll back after an `Err`, check the `Result` and throw, for example with `panic` from `better-result`.
 
 ### Validation and errors
 
