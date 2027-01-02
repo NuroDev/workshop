@@ -70,6 +70,11 @@ jobs:
                   node-version-file: package.json
                   run-install: |
                       args: ['--frozen-lockfile']
+            - name: Start pulling the browser image
+              working-directory: workers/site-classic
+              run: |
+                  image=$(node --print "require('./playwright.config.ts').BROWSER_IMAGE")
+                  docker pull --quiet "$image" > /dev/null 2>&1 &
             # Restore only, so this job never races `verify` to save the same key.
             - name: Restore Vite+ task cache
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
