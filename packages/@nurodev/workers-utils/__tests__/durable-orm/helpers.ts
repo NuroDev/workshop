@@ -108,6 +108,16 @@ export const ITEMS = defineSchema({
 	},
 });
 
+export const UNIQUE_ITEMS = defineSchema({
+	items: {
+		...ITEMS.items,
+		title: {
+			...ITEMS.items.title,
+			unique: true,
+		},
+	},
+});
+
 /**
  * Returns {@link ITEMS} with `status` as one more column.
  */
@@ -156,6 +166,16 @@ export function readColumnNames(
 }
 
 /**
+ * Returns the names of the indexes that a `CREATE INDEX` statement made.
+ */
+export function readIndexNames(storage: DurableObjectStorage): Array<unknown> {
+	return readRaw(
+		storage,
+		"SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL ORDER BY name",
+	).map(({ name }) => name);
+}
+
+/**
  * Creates the `tasks` table with three rows, and returns its ORM.
  */
 export function createTasks(storage: DurableObjectStorage): DurableORM<typeof TASKS> {
@@ -191,6 +211,14 @@ export function createItems(storage: DurableObjectStorage): void {
 		id: 1,
 		title: 'first',
 	});
+}
+
+/**
+ * Creates the `items` table with one row, and a unique index on `title`.
+ */
+export function createUniqueItems(storage: DurableObjectStorage): void {
+	createItems(storage);
+	startVersions(storage, [UNIQUE_ITEMS]);
 }
 
 /**

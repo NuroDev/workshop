@@ -5,8 +5,6 @@ import type { BlockedColumn } from '#/durable-orm/errors.ts';
 import { defineTables, quoteIdentifier } from '#/durable-orm/schema.ts';
 import type { ColumnState, Schema, TableDefinition } from '#/durable-orm/schema.ts';
 
-const FINGERPRINT_KEY = 'durable-orm:schema';
-
 /**
  * The different states of one column. `null` is a table that does not have the column.
  */
@@ -291,9 +289,6 @@ function applyTables(
 	storage: DurableObjectStorage,
 	tables: ReadonlyArray<TableDefinition>,
 ): Result<void, DurableORMMigrationError> {
-	const fingerprint = JSON.stringify(tables);
-	if (storage.kv.get(FINGERPRINT_KEY) === fingerprint) return Result.ok();
-
 	const stored = new Map(
 		tables.flatMap(({ name }) => {
 			const columns = readTable(storage.sql, name);
@@ -314,7 +309,6 @@ function applyTables(
 		for (const statement of statements) {
 			storage.sql.exec(statement);
 		}
-		storage.kv.put(FINGERPRINT_KEY, fingerprint);
 	});
 
 	return Result.ok();

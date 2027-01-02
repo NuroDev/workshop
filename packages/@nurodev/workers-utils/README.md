@@ -121,7 +121,7 @@ Some values have no stored form, so they are an error: `NaN`, an invalid date, a
 
 ### Migrations
 
-When the object starts, the constructor compares the stored tables with the schema and adds what is missing: tables, columns, and indexes. It applies every change or none. `orm.migration` is a `Result` with the outcome.
+Each time the object starts, the constructor compares the stored tables with the schema and adds what is missing: tables, columns, and indexes. It applies every change or none. `orm.migration` is a `Result` with the outcome.
 
 Some changes are blocked, because they need a decision from you. `orm.migration` is then a `DurableORMMigrationError` whose `blocked` lists each column with the reason, and every operation returns the same error.
 
