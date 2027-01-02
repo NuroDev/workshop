@@ -288,6 +288,32 @@ describe('the site Worker', () => {
 
 	it.for([
 		{
+			path: '/',
+		},
+		{
+			path: '/posts/',
+		},
+		{
+			path: '/posts/hello_world/',
+		},
+		{
+			path: '/missing',
+		},
+	])(
+		'serves $path with font styles that hold no markup',
+		async ({ path }, { expect }) => {
+			const response = await server.fetch(path);
+			const html = await response.text();
+
+			// Astro writes the font faces, then the variable that names them, without escaping either.
+			const styles = /@font-face.*--font-inter:/su.exec(html)?.[0];
+			expect(styles).toContain('font-family:Inter');
+			expect(styles).not.toContain('<');
+		},
+	);
+
+	it.for([
+		{
 			kind: 'a rendered page',
 			path: '/',
 		},

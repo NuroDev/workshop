@@ -53,6 +53,10 @@ Confetti falls when a page opens on the site owner's birthday, which [`@nurodev/
 
 The icons in `src/components/widget-icons.tsx` come from [Nucleo](https://nucleoapp.com), as the icons of that package do. They stay under the [Nucleo licence](https://nucleoapp.com/license), and the MIT licence of this repository does not cover them. To use them in your own project, get a Nucleo licence. The Nucleo licence allows up to 100 icons in public source files, so count the icons in both places before you add one.
 
+## Fonts
+
+The build loads Inter from `src/assets/fonts`, so it makes no request to a font API. The files are the latin subset of [`@fontsource/inter`](https://www.npmjs.com/package/@fontsource/inter) 6.0.3. They stay under the SIL Open Font License in `src/assets/fonts/LICENSE`, and the MIT licence of this repository does not cover them.
+
 ## Design system
 
 The tokens and the shared styles are in `src/styles/global.css`. Each token changes with the colour scheme, so a component needs no `dark:` variant. A test fails when a component names a palette colour, such as `gray-400`, or a `dark:` variant.

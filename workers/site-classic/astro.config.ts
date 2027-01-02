@@ -20,12 +20,52 @@ export default defineConfig({
 	fonts: [
 		{
 			cssVariable: '--font-inter',
-			formats: ['woff2'],
 			name: 'Inter',
-			provider: fontProviders.fontsource(),
-			styles: ['normal', 'italic'],
-			subsets: ['latin'],
-			weights: [400, 500, 600, 700],
+			options: {
+				variants: [
+					{
+						src: ['./src/assets/fonts/inter-latin-400-normal.woff2'],
+						style: 'normal',
+						weight: 400,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-500-normal.woff2'],
+						style: 'normal',
+						weight: 500,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-600-normal.woff2'],
+						style: 'normal',
+						weight: 600,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-700-normal.woff2'],
+						style: 'normal',
+						weight: 700,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-400-italic.woff2'],
+						style: 'italic',
+						weight: 400,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-500-italic.woff2'],
+						style: 'italic',
+						weight: 500,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-600-italic.woff2'],
+						style: 'italic',
+						weight: 600,
+					},
+					{
+						src: ['./src/assets/fonts/inter-latin-700-italic.woff2'],
+						style: 'italic',
+						weight: 700,
+					},
+				],
+			},
+			provider: fontProviders.local(),
 		},
 	],
 	image: {
