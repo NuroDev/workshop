@@ -38,26 +38,26 @@ verifyStoreIntegrity: true
 catalogs:
     astro:
         '@astrojs/check': ^0.9.12
-        '@astrojs/cloudflare': 15.0.0
+        '@astrojs/cloudflare': 15.0.1
         '@astrojs/markdown-remark': ^7.4.0
         '@astrojs/preact': ^6.1.7
         '@astrojs/rss': ^4.0.20
         '@cf-wasm/og': ^0.8.1
         '@tailwindcss/typography': ^0.5.20
-        astro: 7.5.3
+        astro: 7.5.8
         preact: ^11.3.0
         rehype-accessible-emojis: ^0.3.2
         rehype-autolink-headings: ^7.1.0
         rehype-external-links: ^3.0.0
         rehype-pretty-code: ^0.14.6
-        shiki: ^4.8.2
+        shiki: ^4.8.3
         # Only for `astro check`, which needs TypeScript 5 or 6.
         typescript: ^6.0.3
     cloudflare:
         '@cloudflare/test-server': ^0.3.2
         '@cloudflare/vite-plugin': ^2.2.3
         '@cloudflare/vitest-plugin': ^1.13.2
-        '@cloudflare/workers-types': ^5.20261223.1
+        '@cloudflare/workers-types': ^5.20261229.1
         '@msw/cloudflare': ^0.2.0
         cf: ^1.4.0
         durability: ^5.7.2
@@ -82,7 +82,7 @@ catalogs:
         vitest: 5.1.2
     utils:
         '@getcirrus/pds': ^0.20.2
-        '@hono/zod-validator': ^0.9.3
+        '@hono/zod-validator': ^0.9.4
         '@logtape/logtape': ^2.4.3
         '@standard-schema/spec': ^1.1.0
         better-result: ^3.0.1
@@ -92,7 +92,7 @@ catalogs:
         domhandler: ^6.0.1
         domutils: ^4.1.2
         gunshi: ^0.37.3
-        hono: ^5.0.6
+        hono: ^5.0.7
         htmlparser2: ^12.0.0
         nanoid: ^6.0.2
         zod: ^4.6.7
