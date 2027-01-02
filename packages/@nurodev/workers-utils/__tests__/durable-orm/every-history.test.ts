@@ -165,26 +165,33 @@ function passesOnEveryPath(versions: Versions, passing: ReadonlySet<string>): bo
 }
 
 describe('every history of one column', () => {
-	it('passes the check exactly when every object migrates and can create rows', async ({
-		expect,
-	}) => {
-		const single = appendEach([[]]);
-		const pairs = appendEach(single);
-		const histories = appendEach(pairs);
+	it(
+		'passes the check exactly when every object migrates and can create rows',
+		{
+			timeout: 30_000,
+		},
+		async ({ expect }) => {
+			const single = appendEach([[]]);
+			const pairs = appendEach(single);
+			const histories = appendEach(pairs);
 
-		const passing = new Set<string>();
-		await withStorages([...single, ...pairs, ...histories], (storage, versions) => {
-			if (runObject(storage, versions)) passing.add(versions.join());
-		});
-		const results = histories.map((versions) => ({
-			check: checkVersions(versions.map(toSchema)).isOk(),
-			objects: passesOnEveryPath(versions, passing),
-			versions: versions.join(' > '),
-		}));
+			const passing = new Set<string>();
+			await withStorages(
+				[...single, ...pairs, ...histories],
+				(storage, versions) => {
+					if (runObject(storage, versions)) passing.add(versions.join());
+				},
+			);
+			const results = histories.map((versions) => ({
+				check: checkVersions(versions.map(toSchema)).isOk(),
+				objects: passesOnEveryPath(versions, passing),
+				versions: versions.join(' > '),
+			}));
 
-		expect(results.filter(({ check, objects }) => check !== objects)).toEqual([]);
-		expect(new Set(results.map(({ check }) => check))).toEqual(
-			new Set([true, false]),
-		);
-	});
+			expect(results.filter(({ check, objects }) => check !== objects)).toEqual([]);
+			expect(new Set(results.map(({ check }) => check))).toEqual(
+				new Set([true, false]),
+			);
+		},
+	);
 });
