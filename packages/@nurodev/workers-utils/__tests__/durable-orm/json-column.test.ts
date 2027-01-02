@@ -1,3 +1,4 @@
+import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { describe, it } from 'vite-plus/test';
 import { z } from 'zod';
 
@@ -9,9 +10,10 @@ import {
 	createItems,
 	readIds,
 	readRaw,
+	startVersions,
 	withStorage,
 } from '#/tests/durable-orm/helpers.ts';
-import { getError } from '#/tests/helpers.ts';
+import { CountSchema, getError } from '#/tests/helpers.ts';
 
 const NOTES = defineSchema({
 	notes: {
@@ -29,6 +31,16 @@ const NOTES = defineSchema({
 		},
 	},
 });
+
+const THROWING_SCHEMA: StandardSchemaV1<string> = {
+	'~standard': {
+		validate: () => {
+			throw new Error('No such theme');
+		},
+		vendor: 'test',
+		version: 1,
+	},
+};
 
 function createNotes(storage: DurableObjectStorage): DurableORM<typeof NOTES> {
 	const orm = new DurableORM({
@@ -234,4 +246,77 @@ describe('value that the `schema` of a `json` column rejects', () => {
 			]);
 		});
 	});
+});
+
+describe('literal default that the `schema` of a `json` column rejects', () => {
+	const themeSchema = z.object({
+		theme: z.string(),
+	});
+
+	it.for([
+		{
+			name: 'has another type',
+			settings: {
+				default: {
+					theme: 1,
+				},
+				schema: themeSchema,
+				type: 'json',
+			},
+		},
+		{
+			name: 'passes only before the `schema` transforms it',
+			settings: {
+				default: {
+					count: 1,
+				},
+				schema: CountSchema,
+				type: 'json',
+			},
+		},
+		{
+			name: 'makes the `schema` throw',
+			settings: {
+				default: 'dark',
+				schema: THROWING_SCHEMA,
+				type: 'json',
+			},
+		},
+	] as const)(
+		'blocks the migration and the check, and leaves the rows readable, when it $name',
+		async ({ settings }, { expect }) => {
+			const schema = {
+				items: {
+					...ITEMS.items,
+					userSettings: settings,
+				},
+			};
+			const blocked = [
+				{
+					column: 'user_settings',
+					reason: expect.stringContaining(
+						'has a `default` that cannot be stored',
+					),
+					table: 'items',
+				},
+			];
+
+			await withStorage((storage) => {
+				createItems(storage);
+
+				expect(getError(startVersions(storage, [schema]))?.blocked).toEqual(
+					blocked,
+				);
+				expect(getError(checkVersions([ITEMS, schema]))?.blocked).toEqual(
+					blocked,
+				);
+				expect(readRaw(storage, 'SELECT * FROM items')).toEqual([
+					{
+						id: 1,
+						title: 'first',
+					},
+				]);
+			});
+		},
+	);
 });

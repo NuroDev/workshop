@@ -99,7 +99,7 @@ A failed operation changes nothing and returns a `DurableORMQueryError`, with th
 | `index`      | Adds an index.                                                                                                                                                      |
 | `schema`     | For `json` only. Types the column and validates each value that is read, with any [Standard Schema](https://standardschema.dev). Without it, the type is `unknown`. |
 
-`create` and `update` read the written row back through the `schema` of each `json` column. When a value fails it, they return an error and store nothing. Use a schema that accepts its own output, because it validates what is stored each time a row is read.
+`create` and `update` read the written row back through the `schema` of each `json` column. When a value fails it, they return an error and store nothing. Use a schema that accepts its own output, because it validates what is stored each time a row is read. A literal `default` that the `schema` rejects blocks the migration.
 
 The key `createdAt` becomes the column `created_at`. Two keys that become the same column, such as `userId` and `userID`, block the migration. Table names stay as you write them.
 
@@ -133,7 +133,7 @@ Some changes are blocked, because they need a decision from you. `orm.migration`
 | A new primary key column                                                          | Undo the change, or [rebuild the table](#rebuild-a-table).                                                                                                                                                            |
 | Two keys that become the same column                                              | Rename one of the keys.                                                                                                                                                                                               |
 | A primary key that is `optional`                                                  | Remove one of the two. SQLite would let many rows hold `null` in it.                                                                                                                                                  |
-| A literal `default` that cannot be stored                                         | Change the `default`.                                                                                                                                                                                                 |
+| A literal `default` that cannot be stored, or that the `schema` rejects           | Change the `default`.                                                                                                                                                                                                 |
 
 A new `unique` on an existing column is not blocked, but the migration fails when two rows hold the same value. `orm.migration` is then an error with an empty `blocked`, and its `cause` is the error from SQLite.
 

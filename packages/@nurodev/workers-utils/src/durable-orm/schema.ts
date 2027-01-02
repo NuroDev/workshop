@@ -36,7 +36,7 @@ interface ColumnOptions<Type extends ColumnType> {
 	/**
 	 * Used when `create` leaves the column out. A function runs on each `create`. A
 	 * literal also becomes the SQL default, which fills the existing rows of a new
-	 * column.
+	 * column, so the `schema` of a `json` column must accept it.
 	 */
 	default?: ColumnTypes[Type] | (() => ColumnTypes[Type]);
 	index?: boolean;
@@ -261,6 +261,19 @@ function toSqlLiteral(value: SqlValue): string | null {
 	return String(value).replace('Infinity', '9e999');
 }
 
+function defineDefault(column: Column): Result<string | null, unknown> {
+	if (column.default === undefined || isFactory(column.default)) return Result.ok(null);
+
+	return encodeValue(column, column.default).andThen((stored) =>
+		Result.try({
+			catch: (cause) => cause,
+			try: () => decodeValue(column, stored),
+		})
+			.andThen((decoded) => decoded)
+			.map(() => toSqlLiteral(stored)),
+	);
+}
+
 function isOptionalPrimaryKey({
 	optional,
 	primaryKey,
@@ -284,21 +297,16 @@ function defineColumn(
 	}
 
 	const unique = column.unique ?? false;
-	const sqlDefault =
-		column.default === undefined || isFactory(column.default)
-			? Result.ok(null)
-			: encodeValue(column, column.default);
-
-	return sqlDefault
+	return defineDefault(column)
 		.map(
-			(value) =>
+			(sqlDefault) =>
 				[
 					name,
 					{
 						index: !unique && (column.index ?? false),
 						notNull: !column.optional,
 						primaryKey: column.primaryKey ?? false,
-						sqlDefault: toSqlLiteral(value),
+						sqlDefault,
 						sqlType: STORAGE_CODECS[column.type].sqlType,
 						unique,
 					},
