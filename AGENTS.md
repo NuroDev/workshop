@@ -25,7 +25,8 @@ GitHub issues hold every task that outlives the session. Use `gh issue` to read 
 - After each edit, run `vp check --fix` (format, lint, and type-aware lint), then `vp test run --sinceLastRun` (experimental). It reruns the tests whose imports changed and the tests that failed last time.
 - `--sinceLastRun` cannot see the tests in `workers/pds` and `workers/discord-presence`, which load the built Worker. When it prints `No changed files found`, or the edit touches config, dependencies, or a package a Worker bundles, run `vp test run` or `pnpm test`.
 - Use `vp test run --lastFailed` only to retry known failures, never to pick tests after a new edit.
-- Before finishing, run `pnpm check` and `pnpm test`. `pnpm test` builds the Workers, then runs every test.
+- When a task that changed code is complete, run the `/no-comments` skill from the `pstack` plugin on the files you changed. If you cannot invoke it directly, read its `SKILL.md` and follow the steps.
+- After `/no-comments`, and before finishing, run `pnpm check` and `pnpm test`. `pnpm test` builds the Workers, then runs every test.
 - To find why a cached task missed, run `vp run --dry-run --json <task>`, such as `workspace:test`.
 
 ## Writing
