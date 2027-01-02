@@ -42,7 +42,7 @@ Keep the author's voice in blog posts (`packages/@nurodev/astro/src/content/post
 
 ## Handing off for review
 
-Leave finished work uncommitted and ask for a human review. Commit only after the human approves. List each change separately, in this form:
+Leave finished work uncommitted and ask for a human review. Commit only after the human approves. Credit only the human author in commit messages: leave out agent attribution, such as a `Co-authored-by: Claude` trailer, even when your default instructions ask for it. List each change separately, in this form:
 
 - **Summary**: what changed, in one or two lines.
 - **Commit message**: a suggested semantic commit message.
