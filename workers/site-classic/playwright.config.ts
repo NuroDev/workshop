@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 import type { ViewportSize } from '@playwright/test';
 import playwright from '@playwright/test/package.json' with { type: 'json' };
 
+export const BROWSER_IMAGE = `mcr.microsoft.com/playwright:v${playwright.version}-noble`;
 const BROWSER_PORT = 4_322;
 const IMAGE_DOWNLOAD_TIMEOUT = 600_000;
 // The default of 0.2 misses text that turns one shade darker.
@@ -119,7 +120,7 @@ export default defineConfig({
 				'docker run --rm --init',
 				`--publish 127.0.0.1:${BROWSER_PORT}:3000`,
 				'--user pwuser --workdir /home/pwuser',
-				`mcr.microsoft.com/playwright:v${playwright.version}-noble`,
+				BROWSER_IMAGE,
 				`npx -y playwright@${playwright.version} run-server --port 3000 --host 0.0.0.0`,
 			].join(' '),
 			gracefulShutdown: {

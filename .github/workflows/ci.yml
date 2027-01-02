@@ -37,6 +37,12 @@ jobs:
                   restore-keys: vp-task-v1-${{ runner.os }}-
             - name: Typecheck, check formatting and lint
               run: pnpm check
+            - name: Restore Astro image cache
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: workers/site-classic/node_modules/.astro/assets
+                  key: astro-images-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'packages/@nurodev/astro/src/content/**', 'workers/site-classic/src/assets/**') }}
+                  restore-keys: astro-images-${{ runner.os }}-
             - name: Build
               run: pnpm build
             - name: Restore Vitest cache
@@ -64,6 +70,11 @@ jobs:
                   node-version-file: package.json
                   run-install: |
                       args: ['--frozen-lockfile']
+            - name: Start pulling the browser image
+              working-directory: workers/site-classic
+              run: |
+                  image=$(node --print "require('./playwright.config.ts').BROWSER_IMAGE")
+                  docker pull --quiet "$image" > /dev/null 2>&1 &
             # Restore only, so this job never races `verify` to save the same key.
             - name: Restore Vite+ task cache
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -71,6 +82,12 @@ jobs:
                   path: node_modules/.vite/task-cache
                   key: vp-task-v1-${{ runner.os }}-${{ github.sha }}
                   restore-keys: vp-task-v1-${{ runner.os }}-
+            - name: Restore Astro image cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: workers/site-classic/node_modules/.astro/assets
+                  key: astro-images-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'packages/@nurodev/astro/src/content/**', 'workers/site-classic/src/assets/**') }}
+                  restore-keys: astro-images-${{ runner.os }}-
             - name: Compare screenshots
               run: pnpm test:visual
             - name: Upload the report
