@@ -28,7 +28,7 @@ jobs:
               with:
                   persist-credentials: false
             - name: Set up Vite+ and install dependencies
-              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
               with:
                   node-version-file: package.json
                   run-install: |
@@ -53,7 +53,7 @@ jobs:
                   fetch-depth: 0 # changesets looks up the commit that added each changeset
                   persist-credentials: false
             - name: Set up Vite+ and install dependencies
-              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
               with:
                   node-version-file: package.json
                   run-install: |
@@ -80,7 +80,7 @@ jobs:
               with:
                   persist-credentials: false
             - name: Set up Vite+ and install dependencies
-              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
               with:
                   node-version-file: package.json
                   run-install: |
@@ -111,7 +111,7 @@ jobs:
               with:
                   persist-credentials: false
             - name: Set up Vite+ and install dependencies
-              uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+              uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
               with:
                   node-version-file: package.json
                   run-install: |
