@@ -231,7 +231,7 @@ export function toColumnName(key: string): string {
  */
 export interface ColumnState {
 	/**
-	 * Whether the column has the index that `index` adds.
+	 * Whether an index that is not unique covers exactly this column.
 	 */
 	index: boolean;
 	notNull: boolean;
@@ -242,7 +242,7 @@ export interface ColumnState {
 	sqlDefault: string | null;
 	sqlType: string;
 	/**
-	 * Whether the column has the index that `unique` adds.
+	 * Whether a unique index or a `UNIQUE` constraint covers exactly this column.
 	 */
 	unique: boolean;
 }

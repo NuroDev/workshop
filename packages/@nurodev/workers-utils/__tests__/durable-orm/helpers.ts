@@ -222,6 +222,26 @@ export function createUniqueItems(storage: DurableObjectStorage): void {
 }
 
 /**
+ * Creates two items with the same title under {@link UNIQUE_ITEMS}, and returns whether
+ * each was stored.
+ */
+export function tryCreateDuplicates(storage: DurableObjectStorage): Array<boolean> {
+	const orm = new DurableORM({
+		schema: UNIQUE_ITEMS,
+		storage,
+	});
+
+	return [1, 2].map((itemId) =>
+		orm.create
+			.items({
+				id: itemId,
+				title: 'same',
+			})
+			.isOk(),
+	);
+}
+
+/**
  * Returns the `id` of each row in `result`, or `null` for an `Err`.
  */
 export function readIds(

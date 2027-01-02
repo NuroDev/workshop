@@ -29,7 +29,15 @@ interface ColumnChange {
 	table: string;
 }
 
+interface NewIndex {
+	column: string;
+	name: string;
+	statement: string;
+	table: string;
+}
+
 interface MigratedColumn {
+	indexes: ReadonlyArray<NewIndex>;
 	state: ColumnState | null;
 	statements: ReadonlyArray<string>;
 }
@@ -58,34 +66,28 @@ function toIndexName(table: string, column: string, kind: 'index' | 'unique'): s
 	return `${table}__${column}__${kind === 'index' ? 'idx' : 'unique'}`;
 }
 
-function toIndexSql(
+function findNewIndexes(
 	{ column, table }: Pick<ColumnChange, 'column' | 'table'>,
 	from: ColumnState | null,
 	to: ColumnState,
-): Array<string> {
-	return (['index', 'unique'] as const).flatMap((kind) =>
-		to[kind] && !from?.[kind]
-			? [
-					`CREATE ${kind === 'unique' ? 'UNIQUE ' : ''}INDEX ${quoteIdentifier(toIndexName(table, column, kind))} ON ${quoteIdentifier(table)} (${quoteIdentifier(column)})`,
-				]
-			: [],
-	);
+): Array<NewIndex> {
+	return (['index', 'unique'] as const).flatMap((kind) => {
+		if (!to[kind] || from?.[kind]) return [];
+
+		const name = toIndexName(table, column, kind);
+		return [
+			{
+				column,
+				name,
+				statement: `CREATE ${kind === 'unique' ? 'UNIQUE ' : ''}INDEX ${quoteIdentifier(name)} ON ${quoteIdentifier(table)} (${quoteIdentifier(column)})`,
+				table,
+			},
+		];
+	});
 }
 
-function toTableSql({ columns, name }: TableDefinition): Array<string> {
-	return [
-		`CREATE TABLE ${quoteIdentifier(name)} (${columns.map(([column, state]) => toColumnSql(column, state)).join(', ')})`,
-		...columns.flatMap(([column, state]) =>
-			toIndexSql(
-				{
-					column,
-					table: name,
-				},
-				null,
-				state,
-			),
-		),
-	];
+function toTableSql({ columns, name }: TableDefinition): string {
+	return `CREATE TABLE ${quoteIdentifier(name)} (${columns.map(([column, state]) => toColumnSql(column, state)).join(', ')})`;
 }
 
 function addColumn(
@@ -112,10 +114,10 @@ function addColumn(
 	}
 
 	return Result.ok({
+		indexes: findNewIndexes(change, null, created),
 		state: created,
 		statements: [
 			`ALTER TABLE ${quoteIdentifier(change.table)} ADD COLUMN ${toColumnSql(change.column, created)}`,
-			...toIndexSql(change, null, created),
 		],
 	});
 }
@@ -139,8 +141,9 @@ function keepColumn(
 		unique: state.unique || created.unique,
 	};
 	return Result.ok({
+		indexes: findNewIndexes(change, state, indexed),
 		state: indexed,
-		statements: toIndexSql(change, state, indexed),
+		statements: [],
 	});
 }
 
@@ -164,6 +167,7 @@ function leaveColumn(state: ColumnState | null): Result<MigratedColumn, string> 
 	}
 
 	return Result.ok({
+		indexes: [],
 		state,
 		statements: [],
 	});
@@ -258,14 +262,18 @@ function readTable(sql: SqlStorage, table: string): TableStates | null {
 		.toArray();
 	if (columns.length === 0) return null;
 
-	const indexes = new Set(
-		sql
-			.exec<{ name: string }>(
-				"SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ?",
-				table,
-			)
-			.toArray()
-			.map(({ name }) => name),
+	// `RENAME COLUMN` keeps the name of an index, so only what the index covers tells which column it is for.
+	const indexes = sql
+		.exec<{ column: string | null; unique: number }>(
+			`SELECT info.name AS "column", list."unique" FROM pragma_index_list(?) AS list JOIN pragma_index_info(list.name) AS info WHERE list.origin <> 'pk' AND list.partial = 0 GROUP BY list.name HAVING COUNT(*) = 1`,
+			table,
+		)
+		.toArray();
+	const indexed = new Set(
+		indexes.filter(({ unique }) => unique === 0).map(({ column }) => column),
+	);
+	const unique = new Set(
+		indexes.filter((index) => index.unique === 1).map(({ column }) => column),
 	);
 
 	return Object.fromEntries(
@@ -273,15 +281,34 @@ function readTable(sql: SqlStorage, table: string): TableStates | null {
 			name,
 			[
 				{
-					index: indexes.has(toIndexName(table, name, 'index')),
+					index: indexed.has(name),
 					notNull: notnull === 1,
 					primaryKey: pk > 0,
 					sqlDefault: dflt_value,
 					sqlType: type,
-					unique: indexes.has(toIndexName(table, name, 'unique')),
+					unique: unique.has(name),
 				},
 			],
 		]),
+	);
+}
+
+function findTakenNames(
+	sql: SqlStorage,
+	indexes: ReadonlyArray<NewIndex>,
+): Array<BlockedColumn> {
+	return indexes.flatMap(({ column, name, table }) =>
+		sql
+			.exec<{ owner: string }>(
+				"SELECT tbl_name AS owner FROM sqlite_master WHERE type = 'index' AND name = ? COLLATE NOCASE",
+				name,
+			)
+			.toArray()
+			.map(({ owner }) => ({
+				column,
+				reason: `needs the index \`${name}\`, but a different index on the table \`${owner}\` has that name. Run \`DROP INDEX ${quoteIdentifier(name)}\` before you construct \`DurableORM\`, which then creates every index that the schema declares`,
+				table,
+			})),
 	);
 }
 
@@ -299,11 +326,36 @@ function applyTables(
 	const plans = planColumns(Object.fromEntries(stored), tables);
 	if (plans.isErr()) return Result.err(plans.error);
 
+	const newTables = tables.filter(({ name }) => !stored.has(name));
+	const migrated = plans.value.flatMap((plan) => plan.migrated);
+	const indexes = [
+		...newTables.flatMap(({ columns, name: table }) =>
+			columns.flatMap(([column, state]) =>
+				findNewIndexes(
+					{
+						column,
+						table,
+					},
+					null,
+					state,
+				),
+			),
+		),
+		...migrated.flatMap((column) => column.indexes),
+	];
+	const blocked = findTakenNames(storage.sql, indexes);
+	if (blocked.length > 0) {
+		return Result.err(
+			new DurableORMMigrationError({
+				blocked,
+			}),
+		);
+	}
+
 	const statements = [
-		...tables.filter(({ name }) => !stored.has(name)).flatMap(toTableSql),
-		...plans.value
-			.flatMap(({ migrated }) => migrated)
-			.flatMap((column) => column.statements),
+		...newTables.map(toTableSql),
+		...migrated.flatMap((column) => column.statements),
+		...indexes.map(({ statement }) => statement),
 	];
 	storage.transactionSync(() => {
 		for (const statement of statements) {
@@ -367,8 +419,8 @@ function collectTable(plans: ReadonlyArray<ColumnPlan>): TableStates {
  * An object can skip versions, so the snapshot holds the states of every version, not
  * only of the last.
  *
- * It does not see the rows of an object. A new `unique` on an existing column passes, but
- * its migration fails on an object that holds duplicates.
+ * It does not see the rows of an object, or the names of its indexes. A new `unique` on
+ * an existing column passes, but its migration fails on an object that holds duplicates.
  *
  * ```ts
  * import snapshot from './schema.snapshot.json';

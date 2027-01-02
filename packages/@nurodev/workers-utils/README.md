@@ -136,6 +136,7 @@ Some changes are blocked, because they need a decision from you. `orm.migration`
 | Two keys that become the same column                                              | Rename one of the keys.                                                                                                                                                                                               |
 | A primary key that is `optional`                                                  | Remove one of the two. SQLite would let many rows hold `null` in it.                                                                                                                                                  |
 | A literal `default` that cannot be stored, or that the `schema` rejects           | Change the `default`.                                                                                                                                                                                                 |
+| A new index whose name another index has                                          | Run `DROP INDEX` with that name. This happens after you rename a column or a table, because SQLite keeps the names of its indexes.                                                                                    |
 
 A new `unique` on an existing column is not blocked, but the migration fails when two rows hold the same value. `orm.migration` is then an error with an empty `blocked`, and its `cause` is the error from SQLite.
 
@@ -143,7 +144,20 @@ A migration never removes anything, so that the previous version of your code st
 
 - A table that you remove from the schema stays in the storage. So does a column that is `optional` or has a literal `default`, unless the table above blocks it. To remove one, run your own SQL.
 - An index stays too, so a column that is no longer `unique` still rejects duplicates. To allow them, run `DROP INDEX "users__email__unique"`, with your own table and column.
-- A rename is not detected. The new name counts as a new column without the old values, and the old name counts as a removed column. To rename a column, run `ALTER TABLE ... RENAME COLUMN` before you construct `DurableORM`.
+- A rename is not detected. The new name counts as a new column without the old values, and the old name counts as a removed column. To keep the values, [rename the column](#rename-a-column) with your own SQL.
+
+`DurableORM` recognises an index by what it covers, not by its name. An index of your own counts as `index` or `unique` when it covers exactly one column and every row, and so does a `UNIQUE` constraint. An index on several columns, on an expression, or with a `WHERE` does not count.
+
+#### Rename a column
+
+Run these steps with `ctx.storage.sql`, before you construct `DurableORM`. The constructor of the object runs on every start, so first check that the table still has the old column.
+
+1. If the column has an index, drop the index, such as `DROP INDEX "users__email__unique"`. SQLite would keep its old name, which blocks a new indexed column called `email` later.
+2. Run `ALTER TABLE users RENAME COLUMN email TO contact_email`.
+3. Rename the key in the schema, such as `email` to `contactEmail`.
+4. If you use `checkMigration`, rename the column in the snapshot file by hand.
+
+`DurableORM` then creates the index again under its new name.
 
 #### Drop a column
 
@@ -160,7 +174,7 @@ Run these steps with `ctx.storage.sql`, in one `ctx.storage.transactionSync`, be
 1. Rename the table, such as `ALTER TABLE items RENAME TO items_old`.
 2. Create the table again under its own name, with the columns that the schema declares, such as `CREATE TABLE items (id REAL PRIMARY KEY NOT NULL, due_at DATE_INTEGER, title TEXT)`. Use the SQLite types from [Columns](#columns), and add `NOT NULL` to each column that is not `optional`. Give a column with a literal `default` the same `DEFAULT`.
 3. Copy the rows, such as `INSERT INTO items (id, due_at, title) SELECT id, due_at, title FROM items_old`. If the `type` of a column changed, convert its values to the new stored form.
-4. Drop the old table with `DROP TABLE items_old`. Until you do, it keeps the names of its indexes, and the migration fails with `index ... already exists`.
+4. Drop the old table with `DROP TABLE items_old`. Until you do, it keeps the names of its indexes, and the migration is blocked.
 5. If you use `checkMigration`, delete the table from the snapshot file by hand, and run the test with `-u`. The check then adds the table as the schema declares it.
 
 `DurableORM` then creates the indexes of the new table.
@@ -192,7 +206,7 @@ it('migrates from the last schema', async ({ expect }) => {
 - The snapshot keeps every earlier state, and every table and column that you remove from the schema, because objects still hold them.
 - After your own SQL changes a table, edit the snapshot to match. For a column that you dropped, delete its entry. For an index that you dropped, set `index` or `unique` to `false` in each state of the column.
 
-The check cannot see the rows of an object. It passes a new `unique` on an existing column, and that migration fails on an object that holds duplicates.
+The check cannot see the rows of an object, or the names of its indexes. It passes a new `unique` on an existing column, and that migration fails on an object that holds duplicates. It also passes a new index whose name another index has.
 
 Each object migrates when it next starts, so objects of one class can hold the same column in different states. The check tries the schema on each state, and is blocked when one of them is. In this snapshot, `status` is a column that was added after the table:
 
