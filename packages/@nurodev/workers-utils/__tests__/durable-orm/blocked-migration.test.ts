@@ -13,9 +13,6 @@ import {
 } from '#/tests/durable-orm/helpers.ts';
 import { getError } from '#/tests/helpers.ts';
 
-/**
- * Makes `title` optional with the steps that the README gives.
- */
 function rebuildItems(storage: DurableObjectStorage): void {
 	storage.transactionSync(() => {
 		storage.sql.exec('ALTER TABLE items RENAME TO items_old');

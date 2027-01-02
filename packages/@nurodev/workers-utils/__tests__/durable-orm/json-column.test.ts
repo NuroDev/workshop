@@ -30,9 +30,6 @@ const NOTES = defineSchema({
 	},
 });
 
-/**
- * Creates the `notes` table with a row whose `text` is `null` and a row whose is not.
- */
 function createNotes(storage: DurableObjectStorage): DurableORM<typeof NOTES> {
 	const orm = new DurableORM({
 		schema: NOTES,

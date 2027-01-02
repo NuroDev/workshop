@@ -191,8 +191,8 @@ export function readIds(
 }
 
 /**
- * Checks each version of a schema in turn, as the snapshot file does from one release to
- * the next, and returns the outcome of the last.
+ * Checks each version of a schema against the snapshot of the one before, and stops at
+ * the first that is blocked.
  */
 export function checkVersions(
 	versions: ReadonlyArray<Schema>,

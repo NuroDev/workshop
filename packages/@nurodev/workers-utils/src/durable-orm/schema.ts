@@ -79,10 +79,6 @@ export type InferCreate<S extends Schema, Table extends keyof S> = Flatten<
 		Partial<Pick<InferRow<S, Table>, OptionalOnCreate<S[Table]>>>
 >;
 
-/**
- * The values that select rows of `Table`. Equal JSON values can differ as text, so a
- * `json` column can only be compared with `null`.
- */
 export type InferWhere<S extends Schema, Table extends keyof S> = {
 	-readonly [K in keyof S[Table]]?: S[Table][K] extends { type: 'json' }
 		? null
@@ -150,12 +146,11 @@ const STORAGE_CODECS = {
  * Converts `value` to the form that `column` stores.
  *
  * SQLite stores `undefined` and `NaN` as `NULL` without an error, so they are an `Err`
- * here. `null` is a JSON value, so a required `json` column stores it as JSON.
+ * here.
  */
 export function encodeValue(column: Column, value: unknown): Result<SqlValue, unknown> {
-	if (value === null && (column.type !== 'json' || column.optional)) {
-		return Result.ok(null);
-	}
+	const storesNullAsJson = column.type === 'json' && !column.optional;
+	if (value === null && !storesNullAsJson) return Result.ok(null);
 
 	return Result.try({
 		catch: (cause) => cause,
@@ -266,9 +261,6 @@ function defineColumn(
 }
 
 /**
- * Returns the name of the index on `column`. The name says whether the index is unique,
- * because the name is all that the migration reads back from the storage.
- *
  * The double underscores keep `user.session_id` and `user_session.id` apart, because one
  * object cannot hold two indexes of the same name.
  */

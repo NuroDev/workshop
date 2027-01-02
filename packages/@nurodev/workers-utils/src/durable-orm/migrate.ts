@@ -25,8 +25,7 @@ interface StoredColumn {
 	everHadDefault: boolean;
 	/**
 	 * Whether some object can hold the table without the column, because it never started
-	 * with a version of the schema that has both. Always `false` for the column of a real
-	 * table.
+	 * with a version of the schema that has both.
 	 */
 	mayBeMissing: boolean;
 	notNull: boolean;
@@ -202,11 +201,7 @@ function findRemovalBlocker(
 	return null;
 }
 
-/**
- * `create` writes only the columns of the schema, so SQLite fills every other column of
- * the table, and a removed column must accept what SQLite fills in.
- */
-function diffRemovals(stored: StoredTable, desired: TableDefinition): Array<Step> {
+function blockRemovals(stored: StoredTable, desired: TableDefinition): Array<Step> {
 	const names = new Set(desired.columns.map((column) => column.name));
 
 	return [...stored.columns].flatMap(([name, column]) => {
@@ -226,7 +221,7 @@ function diffTable(stored: StoredTable | null, desired: TableDefinition): Array<
 				...desired.columns.flatMap((column) =>
 					diffColumn(desired, column, stored.columns.get(column.name)),
 				),
-				...diffRemovals(stored, desired),
+				...blockRemovals(stored, desired),
 			]
 		: [
 				{
@@ -330,16 +325,11 @@ function toStoredTable(table: TableSnapshot | undefined): StoredTable | null {
 	};
 }
 
-/**
- * The objects of a class are not all at the same version, so a fact about a column must
- * hold for every version so far. A column that the schema drops may be missing from then
- * on, because a new object creates the table without it.
- */
 function mergeColumns(
 	stored: StoredTable | null,
 	table: TableDefinition,
 ): Array<[name: string, column: StoredColumn]> {
-	const dropped = [...(stored?.columns ?? [])].map(
+	const asDropped = [...(stored?.columns ?? [])].map(
 		([name, column]): [string, StoredColumn] => [
 			name,
 			{
@@ -364,7 +354,7 @@ function mergeColumns(
 		];
 	});
 
-	return [...dropped, ...current];
+	return [...asDropped, ...current];
 }
 
 function mergeTable(

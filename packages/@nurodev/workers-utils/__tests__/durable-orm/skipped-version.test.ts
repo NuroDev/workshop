@@ -9,9 +9,6 @@ import {
 	withStorage,
 } from '#/tests/durable-orm/helpers.ts';
 
-/**
- * Returns {@link ITEMS} with a `status` column.
- */
 function withStatus(status: Schema[string][string]): Schema {
 	return {
 		items: {
