@@ -100,11 +100,16 @@ export class TableStore {
 	create(values: Partial<AnyRow>): Result<AnyRow | undefined, DurableORMQueryError> {
 		const row = Result.try({
 			catch: (cause) => this._fail(cause),
-			try: () =>
-				[...this._columns].map(([key, { config }]): [string, AnyRow[string]] => [
-					key,
-					values[key] === undefined ? resolveDefault(config) : values[key],
-				]),
+			try: () => {
+				const given = new Map(
+					Object.entries(values).filter(([, value]) => value !== undefined),
+				);
+				const defaults = [...this._columns].flatMap(
+					([key, { config }]): Array<[string, AnyRow[string]]> =>
+						given.has(key) ? [] : [[key, resolveDefault(config)]],
+				);
+				return [...given, ...defaults];
+			},
 		});
 
 		return row
@@ -250,7 +255,7 @@ export class TableStore {
 
 	/**
 	 * TypeScript accepts a variable with keys that the schema does not have. To ignore
-	 * such a key in `where` would match too many rows.
+	 * such a key would match too many rows in `where`, and lose a value in `create`.
 	 */
 	private _find(key: string): Result<TableColumn, DurableORMQueryError> {
 		const column = this._columns.get(key);

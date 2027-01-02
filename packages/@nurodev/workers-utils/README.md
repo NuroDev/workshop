@@ -78,6 +78,8 @@ orm.delete.users({ where: { id } }); // the deleted rows
 - `where` matches the rows that equal every value in it. `null` matches an empty column.
 - `where` can compare a `json` column only with `null`. Any other value is an error, because equal JSON values can be stored as different text.
 - `update` and `delete` need a `where`. `{}` matches every row. An `undefined` value is an error, so that a missing ID never matches every row.
+- A key that the schema does not have is an error in `create`, `set`, and `where`. `create` and `set` ignore one whose value is `undefined`.
+- `create`, `set`, and `where` read only the own properties of an object. They do not see a getter of a class.
 - `update` leaves out each `undefined` value in `set`. With nothing left to set, it changes nothing and returns the rows that match.
 - `orderBy` sorts by each entry in turn.
 - For a join or any other statement, use `ctx.storage.sql`.

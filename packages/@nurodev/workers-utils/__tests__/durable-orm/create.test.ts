@@ -148,4 +148,41 @@ describe('create', () => {
 			expect(error?.cause).toBe(cause);
 		});
 	});
+
+	it.for([
+		{
+			name: 'returns an `Err` that names a key that the schema does not have, and stores nothing',
+			outcome: {
+				column: 'items.titel',
+				count: 0,
+			},
+			titel: 'a',
+		},
+		{
+			name: 'leaves out a key that the schema does not have when it is `undefined`, as `set` does',
+			outcome: {
+				column: '',
+				count: 1,
+			},
+			titel: undefined,
+		},
+	])('$name', async ({ outcome, titel }, { expect }) => {
+		const values = {
+			id: 1,
+			titel,
+			title: 'first',
+		};
+
+		await withStorage((storage) => {
+			const orm = new DurableORM({
+				schema: ITEMS,
+				storage,
+			});
+
+			const created = orm.create.items(values);
+
+			expect(getError(created)?.message ?? '').toContain(outcome.column);
+			expect(orm.query.items().unwrapOr(null)).toHaveLength(outcome.count);
+		});
+	});
 });
