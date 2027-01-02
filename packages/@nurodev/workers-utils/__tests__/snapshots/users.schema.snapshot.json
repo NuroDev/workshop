@@ -1,0 +1,44 @@
+{
+	"users": {
+		"created_at": [
+			{
+				"index": false,
+				"notNull": true,
+				"primaryKey": false,
+				"sqlDefault": null,
+				"sqlType": "DATE_INTEGER",
+				"unique": false
+			}
+		],
+		"email": [
+			{
+				"index": false,
+				"notNull": true,
+				"primaryKey": false,
+				"sqlDefault": null,
+				"sqlType": "TEXT",
+				"unique": true
+			}
+		],
+		"id": [
+			{
+				"index": false,
+				"notNull": true,
+				"primaryKey": true,
+				"sqlDefault": null,
+				"sqlType": "TEXT",
+				"unique": false
+			}
+		],
+		"name": [
+			{
+				"index": false,
+				"notNull": false,
+				"primaryKey": false,
+				"sqlDefault": null,
+				"sqlType": "TEXT",
+				"unique": false
+			}
+		]
+	}
+}

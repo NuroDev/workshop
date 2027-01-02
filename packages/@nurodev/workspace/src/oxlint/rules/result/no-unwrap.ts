@@ -1,6 +1,7 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 
 const RESULT_SOURCES = new Set([
+	'@nurodev/workers-utils/durable-orm',
 	'@nurodev/workers-utils/fetch',
 	'@nurodev/workers-utils/json',
 	'better-result',
@@ -36,7 +37,7 @@ export const noUnwrap = defineRule({
 	},
 	meta: {
 		docs: {
-			description: `Disallow \`unwrap()\` in a file that imports \`better-result\`, or the \`fetch\` or \`json\` export of \`@nurodev/workers-utils\`, because it throws the error that the \`Result\` was holding.`,
+			description: `Disallow \`unwrap()\` in a file that imports \`better-result\`, or the \`durable-orm\`, \`fetch\`, or \`json\` export of \`@nurodev/workers-utils\`, because it throws the error that the \`Result\` was holding.`,
 		},
 		messages: {
 			noUnwrap: `\`unwrap()\` throws when the \`Result\` holds an error. Handle both outcomes with \`match()\`, or fall back with \`unwrapOr()\`.`,

@@ -69,6 +69,19 @@ ruleTester.run('result/no-unwrap', noUnwrap, {
 			],
 			name: 'a `Result` from `safeJsonParse`',
 		},
+		{
+			code: dedent /* javascript */ `
+				import { DurableORM } from '@nurodev/workers-utils/durable-orm';
+				const orm = new DurableORM({ schema, storage });
+				const users = orm.query.users().unwrap();
+			`,
+			errors: [
+				{
+					messageId: 'noUnwrap',
+				},
+			],
+			name: 'a `Result` from `DurableORM`',
+		},
 	],
 	valid: [
 		{
