@@ -178,6 +178,37 @@ describe('removed column', () => {
 		});
 	});
 
+	it('blocks while it is the primary key with a literal default', async ({
+		expect,
+	}) => {
+		const { title } = ITEMS.items;
+		const versions = [
+			{
+				items: {
+					id: {
+						default: 1,
+						primaryKey: true,
+						type: 'number',
+					},
+					title,
+				},
+			},
+			{
+				items: {
+					title,
+				},
+			},
+		] as const;
+
+		await withStorage((storage) => {
+			const migration = startVersions(storage, versions);
+
+			expect(readBlocked(migration)).toEqual(['items.id']);
+			expect(getError(migration)?.message).toContain('rebuild the table');
+			expect(readBlocked(checkVersions(versions))).toEqual(['items.id']);
+		});
+	});
+
 	it('blocks while it is unique and an earlier version had a literal default', async ({
 		expect,
 	}) => {

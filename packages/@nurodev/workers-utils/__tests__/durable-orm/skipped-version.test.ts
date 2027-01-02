@@ -6,17 +6,9 @@ import {
 	checkVersions,
 	readBlocked,
 	startVersions,
+	withStatus,
 	withStorage,
 } from '#/tests/durable-orm/helpers.ts';
-
-function withStatus(status: Schema[string][string]): Schema {
-	return {
-		items: {
-			...ITEMS.items,
-			status,
-		},
-	};
-}
 
 describe('object that skips a version of the schema', () => {
 	interface SkippedCase {

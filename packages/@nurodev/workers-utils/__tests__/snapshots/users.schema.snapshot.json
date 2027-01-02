@@ -1,41 +1,44 @@
 {
 	"users": {
-		"columns": {
-			"created_at": {
-				"alwaysHadDefault": false,
-				"everHadDefault": false,
-				"mayBeMissing": false,
+		"created_at": [
+			{
+				"index": false,
 				"notNull": true,
 				"primaryKey": false,
-				"sqlType": "INTEGER"
-			},
-			"email": {
-				"alwaysHadDefault": false,
-				"everHadDefault": false,
-				"mayBeMissing": false,
+				"sqlDefault": null,
+				"sqlType": "INTEGER",
+				"unique": false
+			}
+		],
+		"email": [
+			{
+				"index": false,
 				"notNull": true,
 				"primaryKey": false,
-				"sqlType": "TEXT"
-			},
-			"id": {
-				"alwaysHadDefault": false,
-				"everHadDefault": false,
-				"mayBeMissing": false,
+				"sqlDefault": null,
+				"sqlType": "TEXT",
+				"unique": true
+			}
+		],
+		"id": [
+			{
+				"index": false,
 				"notNull": true,
 				"primaryKey": true,
-				"sqlType": "TEXT"
-			},
-			"name": {
-				"alwaysHadDefault": false,
-				"everHadDefault": false,
-				"mayBeMissing": false,
+				"sqlDefault": null,
+				"sqlType": "TEXT",
+				"unique": false
+			}
+		],
+		"name": [
+			{
+				"index": false,
 				"notNull": false,
 				"primaryKey": false,
-				"sqlType": "TEXT"
+				"sqlDefault": null,
+				"sqlType": "TEXT",
+				"unique": false
 			}
-		},
-		"indexes": {
-			"users__email__unique": "email UNIQUE"
-		}
+		]
 	}
 }

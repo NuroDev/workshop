@@ -1,11 +1,6 @@
 import { describe, it } from 'vite-plus/test';
 
-import {
-	DurableORM,
-	DurableORMMigrationError,
-	checkMigration,
-	defineSchema,
-} from '#/durable-orm.ts';
+import { DurableORMMigrationError, checkMigration, defineSchema } from '#/durable-orm.ts';
 import type { SchemaSnapshot } from '#/durable-orm.ts';
 import {
 	ITEMS,
@@ -13,50 +8,37 @@ import {
 	checkVersions,
 	createItems,
 	startVersions,
+	withStatus,
 	withStorage,
 } from '#/tests/durable-orm/helpers.ts';
 import { getError } from '#/tests/helpers.ts';
 import usersSnapshot from '#/tests/snapshots/users.schema.snapshot.json' with { type: 'json' };
 
+const TEXT = {
+	index: false,
+	notNull: false,
+	primaryKey: false,
+	sqlDefault: null,
+	sqlType: 'TEXT',
+	unique: false,
+} as const;
+
 const ITEMS_SNAPSHOT = {
 	items: {
-		columns: {
-			id: {
-				alwaysHadDefault: false,
-				everHadDefault: false,
-				mayBeMissing: false,
+		id: [
+			{
+				...TEXT,
 				notNull: true,
 				primaryKey: true,
 				sqlType: 'REAL',
 			},
-			title: {
-				alwaysHadDefault: false,
-				everHadDefault: false,
-				mayBeMissing: false,
+		],
+		title: [
+			{
+				...TEXT,
 				notNull: true,
-				primaryKey: false,
-				sqlType: 'TEXT',
 			},
-		},
-		indexes: {},
-	},
-} as const satisfies SchemaSnapshot;
-
-const NOTES_SNAPSHOT = {
-	notes: {
-		columns: {
-			body: {
-				alwaysHadDefault: false,
-				everHadDefault: false,
-				mayBeMissing: false,
-				notNull: false,
-				primaryKey: false,
-				sqlType: 'TEXT',
-			},
-		},
-		indexes: {
-			notes__body__idx: 'body',
-		},
+		],
 	},
 } as const satisfies SchemaSnapshot;
 
@@ -84,73 +66,129 @@ describe('checkMigration', () => {
 		).toMatchFileSnapshot('../snapshots/users.schema.snapshot.json');
 	});
 
-	it('adds what is new, and keeps what the schema no longer names', ({ expect }) => {
-		const { id, title } = ITEMS_SNAPSHOT.items.columns;
-		const note = NOTES_SNAPSHOT.notes.columns.body;
+	it('adds the states that a version leads to, and keeps every state before it', ({
+		expect,
+	}) => {
+		const open = {
+			...TEXT,
+			notNull: true,
+			sqlDefault: "'open'",
+		};
+		const versions = [
+			ITEMS,
+			withStatus({
+				default: 'open',
+				type: 'string',
+			}),
+			withStatus({
+				default: 'done',
+				index: true,
+				type: 'string',
+			}),
+		];
 
-		const next = checkMigration({
-			from: {
-				items: {
-					columns: {
-						id,
-						note,
-						title,
-					},
-					indexes: {
-						items__note__idx: 'note',
-					},
-				},
-				...NOTES_SNAPSHOT,
-			},
-			to: {
-				items: {
-					...ITEMS.items,
-					done: {
-						default: false,
-						type: 'boolean',
-					},
-					ownerId: {
-						index: true,
-						optional: true,
-						type: 'string',
-					},
-				},
-			},
-		});
-
-		expect(next.unwrapOr(null)).toEqual({
+		expect(checkVersions(versions).unwrapOr(null)).toEqual({
 			items: {
-				columns: {
-					done: {
-						alwaysHadDefault: true,
-						everHadDefault: true,
-						mayBeMissing: true,
-						notNull: true,
-						primaryKey: false,
-						sqlType: 'INTEGER',
+				...ITEMS_SNAPSHOT.items,
+				status: [
+					null,
+					open,
+					{
+						...open,
+						index: true,
+						sqlDefault: "'done'",
 					},
-					id,
-					note: {
-						...note,
-						mayBeMissing: true,
+					{
+						...open,
+						index: true,
 					},
-					owner_id: {
-						alwaysHadDefault: false,
-						everHadDefault: false,
-						mayBeMissing: true,
-						notNull: false,
-						primaryKey: false,
-						sqlType: 'TEXT',
-					},
-					title,
-				},
-				indexes: {
-					items__note__idx: 'note',
-					items__owner_id__idx: 'owner_id',
-				},
+				],
 			},
-			...NOTES_SNAPSHOT,
 		});
+	});
+
+	it('keeps a table and a column that the schema no longer names', ({ expect }) => {
+		const from = {
+			...ITEMS_SNAPSHOT,
+			notes: {
+				body: [TEXT],
+			},
+		};
+
+		expect(
+			checkMigration({
+				from,
+				to: {
+					notes: {
+						text: {
+							optional: true,
+							type: 'string',
+						},
+					},
+				},
+			}).unwrapOr(null),
+		).toEqual({
+			...ITEMS_SNAPSHOT,
+			notes: {
+				body: [TEXT, null],
+				text: [null, TEXT],
+			},
+		});
+	});
+
+	it('lists a state once, whatever the order of its keys in the file', ({ expect }) => {
+		const [{ index, ...title }] = ITEMS_SNAPSHOT.items.title;
+		const reordered = {
+			items: {
+				...ITEMS_SNAPSHOT.items,
+				title: [
+					{
+						...title,
+						index,
+					},
+				],
+			},
+		};
+
+		expect(
+			checkMigration({
+				from: reordered,
+				to: ITEMS,
+			}).unwrapOr(null),
+		).toEqual(ITEMS_SNAPSHOT);
+	});
+
+	it('reports each reason once, and suggests only what every object allows', ({
+		expect,
+	}) => {
+		const text = {
+			default: 'open',
+			type: 'string',
+		} as const;
+		const versions = [
+			ITEMS,
+			withStatus(text),
+			withStatus({
+				...text,
+				index: true,
+			}),
+			withStatus({
+				type: 'number',
+			}),
+		];
+
+		expect(getError(checkVersions(versions))?.blocked).toEqual([
+			{
+				column: 'status',
+				reason: 'cannot be added to an object whose table does not have it yet, because it is required and has no literal `default` to fill the existing rows with. Give it a literal `default` and no `unique`',
+				table: 'items',
+			},
+			{
+				column: 'status',
+				reason: expect.stringContaining('is stored as TEXT NOT NULL'),
+				table: 'items',
+			},
+		]);
 	});
 
 	it.for([
@@ -241,48 +279,4 @@ describe('checkMigration', () => {
 			expect(startVersions(storage, [schema]).isErr()).toBe(true);
 		});
 	});
-
-	it.for([
-		{
-			expected: false,
-			name: 'rejects a change that',
-			owner: {
-				type: 'string',
-			},
-		},
-		{
-			expected: true,
-			name: 'accepts a change that',
-			owner: {
-				optional: true,
-				type: 'string',
-			},
-		},
-	] as const)(
-		'$name a real object does too',
-		async ({ expected, owner }, { expect }) => {
-			const schema = defineSchema({
-				items: {
-					...ITEMS.items,
-					owner,
-				},
-			});
-
-			await withStorage((storage) => {
-				createItems(storage);
-
-				const checked = checkMigration({
-					from: ITEMS_SNAPSHOT,
-					to: schema,
-				});
-				const orm = new DurableORM({
-					schema,
-					storage,
-				});
-
-				expect(checked.isOk()).toBe(expected);
-				expect(orm.migration.isOk()).toBe(expected);
-			});
-		},
-	);
 });

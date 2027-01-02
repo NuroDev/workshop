@@ -40,7 +40,7 @@ describe('blocked migration', () => {
 				},
 			},
 			name: 'a new required column without a literal default',
-			reason: 'needs a literal `default` or `optional: true`',
+			reason: 'Give it a literal `default` and no `unique`, or make it `optional`',
 		},
 		{
 			column: 'title',
@@ -73,7 +73,7 @@ describe('blocked migration', () => {
 				},
 			},
 			name: 'a new primary key',
-			reason: 'is a new primary key',
+			reason: 'SQLite cannot add a primary key',
 		},
 		{
 			column: 'due_at',

@@ -2,6 +2,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { Result, TaggedError } from 'better-result';
 
 import { DurableORMMigrationError } from '#/durable-orm/errors.ts';
+import type { BlockedColumn } from '#/durable-orm/errors.ts';
 import { safeJsonParse } from '#/json.ts';
 import type { JsonError } from '#/json.ts';
 
@@ -208,23 +209,33 @@ export function toColumnName(key: string): string {
 		.toLowerCase();
 }
 
-export interface ColumnDefinition {
-	name: string;
+/**
+ * A column as a table holds it. Once the column exists, a migration can only add its
+ * indexes.
+ */
+export interface ColumnState {
+	/**
+	 * Whether the column has the index that `index` adds.
+	 */
+	index: boolean;
 	notNull: boolean;
 	primaryKey: boolean;
+	/**
+	 * The SQL of the default, such as `'open'` with its quotes.
+	 */
 	sqlDefault: string | null;
-	sqlType: SqlType;
-}
-
-export interface IndexDefinition {
-	column: string;
-	name: string;
+	sqlType: string;
+	/**
+	 * Whether the column has the index that `unique` adds.
+	 */
 	unique: boolean;
 }
 
 export interface TableDefinition {
-	columns: ReadonlyArray<ColumnDefinition>;
-	indexes: ReadonlyArray<IndexDefinition>;
+	/**
+	 * The state of each column in a table that is created from the schema.
+	 */
+	columns: ReadonlyArray<readonly [name: string, state: ColumnState]>;
 	name: string;
 }
 
@@ -239,47 +250,33 @@ function toSqlLiteral(value: SqlValue): string | null {
 function defineColumn(
 	key: string,
 	column: Column,
-): Result<ColumnDefinition, { column: string; reason: string }> {
+): Result<readonly [name: string, state: ColumnState], Omit<BlockedColumn, 'table'>> {
 	const name = toColumnName(key);
+	const unique = column.unique ?? false;
 	const sqlDefault =
 		column.default === undefined || isFactory(column.default)
 			? Result.ok(null)
 			: encodeValue(column, column.default);
 
 	return sqlDefault
-		.map((value) => ({
-			name,
-			notNull: !column.optional,
-			primaryKey: column.primaryKey ?? false,
-			sqlDefault: toSqlLiteral(value),
-			sqlType: STORAGE_CODECS[column.type].sqlType,
-		}))
+		.map(
+			(value) =>
+				[
+					name,
+					{
+						index: !unique && (column.index ?? false),
+						notNull: !column.optional,
+						primaryKey: column.primaryKey ?? false,
+						sqlDefault: toSqlLiteral(value),
+						sqlType: STORAGE_CODECS[column.type].sqlType,
+						unique,
+					},
+				] as const,
+		)
 		.mapError((cause) => ({
 			column: name,
 			reason: `has a \`default\` that cannot be stored: ${String(cause)}`,
 		}));
-}
-
-/**
- * The double underscores keep `user.session_id` and `user_session.id` apart, because one
- * object cannot hold two indexes of the same name.
- */
-export function toIndexName(table: string, column: string, unique: boolean): string {
-	return `${table}__${column}__${unique ? 'unique' : 'idx'}`;
-}
-
-function defineIndexes(table: string, columns: Columns): Array<IndexDefinition> {
-	return Object.entries(columns)
-		.filter(([, column]) => column.index === true || column.unique === true)
-		.map(([key, column]) => {
-			const name = toColumnName(key);
-			const unique = column.unique ?? false;
-			return {
-				column: name,
-				name: toIndexName(table, name, unique),
-				unique,
-			};
-		});
 }
 
 function defineTable(
@@ -302,7 +299,6 @@ function defineTable(
 	)
 		.map((definitions) => ({
 			columns: definitions,
-			indexes: defineIndexes(name, columns),
 			name,
 		}))
 		.mapError(

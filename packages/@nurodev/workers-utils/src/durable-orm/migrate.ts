@@ -2,85 +2,250 @@ import { Result } from 'better-result';
 
 import { DurableORMMigrationError } from '#/durable-orm/errors.ts';
 import type { BlockedColumn } from '#/durable-orm/errors.ts';
-import { defineTables, quoteIdentifier, toIndexName } from '#/durable-orm/schema.ts';
-import type {
-	ColumnDefinition,
-	IndexDefinition,
-	Schema,
-	TableDefinition,
-} from '#/durable-orm/schema.ts';
+import { defineTables, quoteIdentifier } from '#/durable-orm/schema.ts';
+import type { ColumnState, Schema, TableDefinition } from '#/durable-orm/schema.ts';
 
 const FINGERPRINT_KEY = 'durable-orm:schema';
 
-interface StoredColumn {
+/**
+ * The different states of one column. `null` is a table that does not have the column.
+ */
+type ColumnStates = ReadonlyArray<ColumnState | null>;
+
+type TableStates = Readonly<Record<string, ColumnStates>>;
+
+/**
+ * Every state that an object of a class can hold each column in, by table and column.
+ * Keep it in a file beside your tests, and let {@link checkMigration} update it.
+ */
+export type SchemaSnapshot = Readonly<Record<string, TableStates>>;
+
+interface ColumnChange {
+	column: string;
 	/**
-	 * Whether the column has a SQL default in every table that holds it.
+	 * The state in a table that is created from the schema, or `null` when the schema
+	 * does not name the column.
 	 */
-	alwaysHadDefault: boolean;
-	/**
-	 * Whether the column has a SQL default in a table of at least one version. It differs
-	 * from `alwaysHadDefault` only in a snapshot, because SQLite cannot change a
-	 * default.
-	 */
-	everHadDefault: boolean;
-	/**
-	 * Whether some object can hold the table without the column, because it never started
-	 * with a version of the schema that has both.
-	 */
-	mayBeMissing: boolean;
-	notNull: boolean;
-	primaryKey: boolean;
-	sqlType: string;
+	created: ColumnState | null;
+	stored: ColumnStates;
+	table: string;
 }
 
-interface StoredTable {
-	columns: ReadonlyMap<string, StoredColumn>;
-	indexes: ReadonlySet<string>;
+interface MigratedColumn {
+	state: ColumnState | null;
+	statements: ReadonlyArray<string>;
 }
 
-interface TableSnapshot {
-	columns: Readonly<Record<string, StoredColumn>>;
+interface ColumnPlan extends ColumnChange {
 	/**
-	 * The column of each index by the name of the index, such as `email UNIQUE`.
+	 * The outcome for each stored state.
 	 */
-	indexes: Readonly<Record<string, string>>;
+	migrated: ReadonlyArray<MigratedColumn>;
+}
+
+function declareColumn({ notNull, primaryKey, sqlType }: ColumnState): string {
+	return `${sqlType}${primaryKey ? ' PRIMARY KEY' : ''}${notNull ? ' NOT NULL' : ''}`;
+}
+
+function toColumnSql(name: string, state: ColumnState): string {
+	const sqlDefault = state.sqlDefault === null ? '' : ` DEFAULT ${state.sqlDefault}`;
+	return `${quoteIdentifier(name)} ${declareColumn(state)}${sqlDefault}`;
 }
 
 /**
- * The tables that the objects of a class hold, by name. Keep it in a file beside your
- * tests, and let {@link checkMigration} update it.
+ * The double underscores keep `user.session_id` and `user_session.id` apart, because one
+ * object cannot hold two indexes of the same name.
  */
-export type SchemaSnapshot = Readonly<Record<string, TableSnapshot>>;
-
-type Step =
-	| {
-			blocked: BlockedColumn;
-			kind: 'blocked';
-	  }
-	| {
-			column: ColumnDefinition;
-			kind: 'addColumn';
-			table: string;
-	  }
-	| {
-			index: IndexDefinition;
-			kind: 'createIndex';
-			table: string;
-	  }
-	| {
-			kind: 'createTable';
-			table: TableDefinition;
-	  };
-
-type ApplicableStep = Exclude<Step, { kind: 'blocked' }>;
-
-function declareColumn(
-	column: Pick<StoredColumn, 'notNull' | 'primaryKey' | 'sqlType'>,
-): string {
-	return `${column.sqlType}${column.primaryKey ? ' PRIMARY KEY' : ''}${column.notNull ? ' NOT NULL' : ''}`;
+function toIndexName(table: string, column: string, kind: 'index' | 'unique'): string {
+	return `${table}__${column}__${kind === 'index' ? 'idx' : 'unique'}`;
 }
 
-function readTable(sql: SqlStorage, table: string): StoredTable | null {
+function toIndexSql(
+	{ column, table }: Pick<ColumnChange, 'column' | 'table'>,
+	from: ColumnState | null,
+	to: ColumnState,
+): Array<string> {
+	return (['index', 'unique'] as const).flatMap((kind) =>
+		to[kind] && !from?.[kind]
+			? [
+					`CREATE ${kind === 'unique' ? 'UNIQUE ' : ''}INDEX ${quoteIdentifier(toIndexName(table, column, kind))} ON ${quoteIdentifier(table)} (${quoteIdentifier(column)})`,
+				]
+			: [],
+	);
+}
+
+function toTableSql({ columns, name }: TableDefinition): Array<string> {
+	return [
+		`CREATE TABLE ${quoteIdentifier(name)} (${columns.map(([column, state]) => toColumnSql(column, state)).join(', ')})`,
+		...columns.flatMap(([column, state]) =>
+			toIndexSql(
+				{
+					column,
+					table: name,
+				},
+				null,
+				state,
+			),
+		),
+	];
+}
+
+function addColumn(
+	change: ColumnChange,
+	created: ColumnState,
+): Result<MigratedColumn, string> {
+	const subject = `cannot be added to an object whose table does not have it yet, because`;
+	if (created.primaryKey) {
+		return Result.err(
+			`${subject} SQLite cannot add a primary key. Undo the change, or rebuild the table with your own SQL`,
+		);
+	}
+
+	const isRequired = created.sqlDefault === null && created.notNull;
+	const isRepeated = created.sqlDefault !== null && created.unique;
+	if (isRequired || isRepeated) {
+		const problem = isRequired
+			? `it is required and has no literal \`default\` to fill the existing rows with`
+			: `it is \`unique\` and its literal \`default\` would give every existing row the same value`;
+		const canBecomeOptional = change.stored.every((state) => !state?.notNull);
+		return Result.err(
+			`${subject} ${problem}. Give it a literal \`default\` and no \`unique\`${canBecomeOptional ? `, or make it \`optional\` with no literal \`default\`` : ''}`,
+		);
+	}
+
+	return Result.ok({
+		state: created,
+		statements: [
+			`ALTER TABLE ${quoteIdentifier(change.table)} ADD COLUMN ${toColumnSql(change.column, created)}`,
+			...toIndexSql(change, null, created),
+		],
+	});
+}
+
+function keepColumn(
+	change: ColumnChange,
+	created: ColumnState,
+	state: ColumnState,
+): Result<MigratedColumn, string> {
+	const from = declareColumn(state);
+	const to = declareColumn(created);
+	if (from !== to) {
+		return Result.err(
+			`is stored as ${from}, but the schema declares ${to}. Undo the change, or rebuild the table with your own SQL`,
+		);
+	}
+
+	const indexed = {
+		...state,
+		index: state.index || created.index,
+		unique: state.unique || created.unique,
+	};
+	return Result.ok({
+		state: indexed,
+		statements: toIndexSql(change, state, indexed),
+	});
+}
+
+/**
+ * `create` names only the columns of the schema, so SQLite gives a leftover one the same
+ * value in every new row: its default, or `NULL`.
+ */
+function leaveColumn(state: ColumnState | null): Result<MigratedColumn, string> {
+	if (state?.sqlDefault === null && state.notNull) {
+		return Result.err(
+			`is not in the schema, but it is stored as required and without a SQL default, so every \`create\` would fail. Restore the column, or drop it with your own SQL before you construct \`DurableORM\``,
+		);
+	}
+	if (state && state.sqlDefault !== null && (state.primaryKey || state.unique)) {
+		const [constraint, remedy] = state.primaryKey
+			? ['as the primary key', 'rebuild the table']
+			: ['with a unique index', 'drop its index'];
+		return Result.err(
+			`is not in the schema, but it is stored ${constraint} and with a SQL default, so the second \`create\` would fail. Restore the column, or ${remedy} with your own SQL before you construct \`DurableORM\``,
+		);
+	}
+
+	return Result.ok({
+		state,
+		statements: [],
+	});
+}
+
+/**
+ * Brings a column from one stored state to the schema. An `Err` holds the reason why it
+ * cannot.
+ */
+function migrateColumn(
+	change: ColumnChange,
+	state: ColumnState | null,
+): Result<MigratedColumn, string> {
+	if (!change.created) return leaveColumn(state);
+	if (!state) return addColumn(change, change.created);
+
+	return keepColumn(change, change.created, state);
+}
+
+function planColumn(change: ColumnChange): Result<ColumnPlan, Array<BlockedColumn>> {
+	const [migrated, reasons] = Result.partition(
+		change.stored.map((state) => migrateColumn(change, state)),
+	);
+	if (reasons.length === 0) {
+		return Result.ok({
+			...change,
+			migrated,
+		});
+	}
+
+	return Result.err(
+		[...new Set(reasons)].map((reason) => ({
+			column: change.column,
+			reason,
+			table: change.table,
+		})),
+	);
+}
+
+function findChanges(
+	{ columns, name: table }: TableDefinition,
+	from: TableStates | undefined,
+): Array<ColumnChange> {
+	const created = new Map(columns);
+	const stored = new Map(Object.entries(from ?? {}));
+	const withoutColumn = from ? [null] : [];
+
+	return [...new Set([...stored.keys(), ...created.keys()])].map((column) => ({
+		column,
+		created: created.get(column) ?? null,
+		stored: stored.get(column) ?? withoutColumn,
+		table,
+	}));
+}
+
+/**
+ * Plans each column in every state that `from` gives it. An object is a snapshot too,
+ * with one state for each column.
+ */
+function planColumns(
+	from: SchemaSnapshot,
+	tables: ReadonlyArray<TableDefinition>,
+): Result<Array<ColumnPlan>, DurableORMMigrationError> {
+	const stored = new Map(Object.entries(from));
+	const [plans, blocked] = Result.partition(
+		tables.flatMap((table) =>
+			findChanges(table, stored.get(table.name)).map(planColumn),
+		),
+	);
+
+	return blocked.length === 0
+		? Result.ok(plans)
+		: Result.err(
+				new DurableORMMigrationError({
+					blocked: blocked.flat(),
+				}),
+			);
+}
+
+function readTable(sql: SqlStorage, table: string): TableStates | null {
 	const columns = sql
 		.exec<{
 			dflt_value: string | null;
@@ -95,185 +260,31 @@ function readTable(sql: SqlStorage, table: string): StoredTable | null {
 		.toArray();
 	if (columns.length === 0) return null;
 
-	const indexes = sql
-		.exec<{ name: string }>(
-			"SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ?",
-			table,
-		)
-		.toArray();
-
-	return {
-		columns: new Map(
-			columns.map((column) => [
-				column.name,
-				{
-					alwaysHadDefault: column.dflt_value !== null,
-					everHadDefault: column.dflt_value !== null,
-					mayBeMissing: false,
-					notNull: column.notnull === 1,
-					primaryKey: column.pk > 0,
-					sqlType: column.type,
-				},
-			]),
-		),
-		indexes: new Set(indexes.map((index) => index.name)),
-	};
-}
-
-function block(table: string, column: string, reason: string): Step {
-	return {
-		blocked: {
-			column,
-			reason,
-			table,
-		},
-		kind: 'blocked',
-	};
-}
-
-function findAddBlocker(
-	{ name, notNull, primaryKey, sqlDefault }: ColumnDefinition,
-	indexes: ReadonlyArray<IndexDefinition>,
-): string | null {
-	if (primaryKey) {
-		return `is a new primary key, which SQLite cannot add to an existing table. Undo the change, or rebuild the table with your own SQL`;
-	}
-	if (sqlDefault === null) {
-		return notNull
-			? `is new and required, so it needs a literal \`default\` or \`optional: true\` for the rows that already exist`
-			: null;
-	}
-
-	return indexes.some((index) => index.column === name && index.unique)
-		? `is new and \`unique\`, but its literal \`default\` would give every row that already exists the same value. Remove \`unique\`, or make it \`optional\` with no literal \`default\``
-		: null;
-}
-
-function findBlocker(
-	column: ColumnDefinition,
-	indexes: ReadonlyArray<IndexDefinition>,
-	stored: StoredColumn | undefined,
-): string | null {
-	if (!stored) return findAddBlocker(column, indexes);
-
-	const from = declareColumn(stored);
-	const to = declareColumn(column);
-	if (from !== to) {
-		return `is stored as ${from}, but the schema declares ${to}. Undo the change, or rebuild the table with your own SQL`;
-	}
-	if (!stored.mayBeMissing) return null;
-
-	const reason = findAddBlocker(column, indexes);
-	return reason === null
-		? null
-		: `is not in every object that has the table, because it was added later or removed for a time. In the other objects it ${reason}`;
-}
-
-function diffColumn(
-	{ indexes, name: table }: TableDefinition,
-	column: ColumnDefinition,
-	stored: StoredColumn | undefined,
-): Array<Step> {
-	const reason = findBlocker(column, indexes, stored);
-	if (reason !== null) return [block(table, column.name, reason)];
-	if (stored) return [];
-
-	return [
-		{
-			column,
-			kind: 'addColumn',
-			table,
-		},
-	];
-}
-
-function findRemovalBlocker(
-	{ alwaysHadDefault, everHadDefault, notNull }: StoredColumn,
-	isUnique: boolean,
-): string | null {
-	if (notNull && !alwaysHadDefault) {
-		return `is not in the schema, but it is stored as required and without a SQL default, so every \`create\` would fail. Restore the column, or drop it with your own SQL before you construct \`DurableORM\``;
-	}
-	if (isUnique && everHadDefault) {
-		return `is not in the schema, but it is stored with a SQL default and a unique index, so the second \`create\` would fail. Restore the column, or drop its index with your own SQL before you construct \`DurableORM\``;
-	}
-
-	return null;
-}
-
-function blockRemovals(stored: StoredTable, desired: TableDefinition): Array<Step> {
-	const names = new Set(desired.columns.map((column) => column.name));
-
-	return [...stored.columns].flatMap(([name, column]) => {
-		if (names.has(name)) return [];
-
-		const reason = findRemovalBlocker(
-			column,
-			stored.indexes.has(toIndexName(desired.name, name, true)),
-		);
-		return reason === null ? [] : [block(desired.name, name, reason)];
-	});
-}
-
-function diffTable(stored: StoredTable | null, desired: TableDefinition): Array<Step> {
-	const columnSteps: Array<Step> = stored
-		? [
-				...desired.columns.flatMap((column) =>
-					diffColumn(desired, column, stored.columns.get(column.name)),
-				),
-				...blockRemovals(stored, desired),
-			]
-		: [
-				{
-					kind: 'createTable',
-					table: desired,
-				},
-			];
-	const indexSteps = desired.indexes
-		.filter((index) => !stored?.indexes.has(index.name))
-		.map((index): Step => ({
-			index,
-			kind: 'createIndex',
-			table: desired.name,
-		}));
-
-	return [...columnSteps, ...indexSteps];
-}
-
-function toColumnSql(column: ColumnDefinition): string {
-	const sqlDefault = column.sqlDefault === null ? '' : ` DEFAULT ${column.sqlDefault}`;
-	return `${quoteIdentifier(column.name)} ${declareColumn(column)}${sqlDefault}`;
-}
-
-function toSql(step: ApplicableStep): string {
-	if (step.kind === 'createTable') {
-		return `CREATE TABLE ${quoteIdentifier(step.table.name)} (${step.table.columns.map(toColumnSql).join(', ')})`;
-	}
-	if (step.kind === 'addColumn') {
-		return `ALTER TABLE ${quoteIdentifier(step.table)} ADD COLUMN ${toColumnSql(step.column)}`;
-	}
-
-	const { column, name, unique } = step.index;
-	return `CREATE ${unique ? 'UNIQUE ' : ''}INDEX ${quoteIdentifier(name)} ON ${quoteIdentifier(step.table)} (${quoteIdentifier(column)})`;
-}
-
-function planSteps(
-	tables: ReadonlyArray<TableDefinition>,
-	read: (table: string) => StoredTable | null,
-): Result<Array<ApplicableStep>, DurableORMMigrationError> {
-	const steps = tables.flatMap((table) => diffTable(read(table.name), table));
-	const blocked = steps.flatMap((step) =>
-		step.kind === 'blocked' ? [step.blocked] : [],
+	const indexes = new Set(
+		sql
+			.exec<{ name: string }>(
+				"SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ?",
+				table,
+			)
+			.toArray()
+			.map(({ name }) => name),
 	);
-	if (blocked.length > 0) {
-		return Result.err(
-			new DurableORMMigrationError({
-				blocked,
-			}),
-		);
-	}
 
-	return Result.ok(steps.filter((step) => step.kind !== 'blocked'));
+	return Object.fromEntries(
+		columns.map(({ dflt_value, name, notnull, pk, type }) => [
+			name,
+			[
+				{
+					index: indexes.has(toIndexName(table, name, 'index')),
+					notNull: notnull === 1,
+					primaryKey: pk > 0,
+					sqlDefault: dflt_value,
+					sqlType: type,
+					unique: indexes.has(toIndexName(table, name, 'unique')),
+				},
+			],
+		]),
+	);
 }
 
 function applyTables(
@@ -283,12 +294,25 @@ function applyTables(
 	const fingerprint = JSON.stringify(tables);
 	if (storage.kv.get(FINGERPRINT_KEY) === fingerprint) return Result.ok();
 
-	const steps = planSteps(tables, (table) => readTable(storage.sql, table));
-	if (steps.isErr()) return Result.err(steps.error);
+	const stored = new Map(
+		tables.flatMap(({ name }) => {
+			const columns = readTable(storage.sql, name);
+			return columns ? [[name, columns] as const] : [];
+		}),
+	);
 
+	const plans = planColumns(Object.fromEntries(stored), tables);
+	if (plans.isErr()) return Result.err(plans.error);
+
+	const statements = [
+		...tables.filter(({ name }) => !stored.has(name)).flatMap(toTableSql),
+		...plans.value
+			.flatMap(({ migrated }) => migrated)
+			.flatMap((column) => column.statements),
+	];
 	storage.transactionSync(() => {
-		for (const step of steps.value) {
-			storage.sql.exec(toSql(step));
+		for (const statement of statements) {
+			storage.sql.exec(statement);
 		}
 		storage.kv.put(FINGERPRINT_KEY, fingerprint);
 	});
@@ -316,70 +340,38 @@ export function migrate(
 	}).andThen((result) => result);
 }
 
-function toStoredTable(table: TableSnapshot | undefined): StoredTable | null {
-	if (!table) return null;
-
-	return {
-		columns: new Map(Object.entries(table.columns)),
-		indexes: new Set(Object.keys(table.indexes)),
-	};
-}
-
-function mergeColumns(
-	stored: StoredTable | null,
-	table: TableDefinition,
-): Array<[name: string, column: StoredColumn]> {
-	const asDropped = [...(stored?.columns ?? [])].map(
-		([name, column]): [string, StoredColumn] => [
-			name,
-			{
-				...column,
-				mayBeMissing: true,
-			},
-		],
-	);
-	const current = table.columns.map((column): [string, StoredColumn] => {
-		const previous = stored?.columns.get(column.name);
-		const hasDefault = column.sqlDefault !== null;
-		return [
-			column.name,
-			{
-				alwaysHadDefault: hasDefault && previous?.alwaysHadDefault !== false,
-				everHadDefault: hasDefault || previous?.everHadDefault === true,
-				mayBeMissing: previous ? previous.mayBeMissing : stored !== null,
-				notNull: column.notNull,
-				primaryKey: column.primaryKey,
-				sqlType: column.sqlType,
-			},
-		];
-	});
-
-	return [...asDropped, ...current];
-}
-
-function mergeTable(
-	previous: TableSnapshot | undefined,
-	table: TableDefinition,
-): TableSnapshot {
-	return {
-		columns: Object.fromEntries(mergeColumns(toStoredTable(previous), table)),
-		indexes: {
-			...previous?.indexes,
-			...Object.fromEntries(
-				table.indexes.map(({ column, name, unique }) => [
-					name,
-					`${column}${unique ? ' UNIQUE' : ''}`,
-				]),
+/**
+ * Keeps the stored states too, for the objects that have not started since.
+ */
+function collectStates({ created, migrated, stored }: ColumnPlan): ColumnStates {
+	const states = [...stored, ...migrated.map(({ state }) => state), created];
+	const byContent = new Map(
+		states.map((state) => [
+			JSON.stringify(
+				state && [
+					declareColumn(state),
+					state.sqlDefault,
+					state.index,
+					state.unique,
+				],
 			),
-		},
-	};
+			state,
+		]),
+	);
+
+	return [...byContent.values()];
+}
+
+function collectTable(plans: ReadonlyArray<ColumnPlan>): TableStates {
+	return Object.fromEntries(plans.map((plan) => [plan.column, collectStates(plan)]));
 }
 
 /**
- * Checks, without an object, that the schema `to` has no change that is blocked for an
- * object of an earlier version. An object can skip versions, so the snapshot also records
- * which columns it may lack. Call it in a test, so that a blocked change fails before a
- * deploy.
+ * Checks, without an object, that no object of an earlier version is blocked by the
+ * schema `to`. Call it in a test, so that a blocked change fails before a deploy.
+ *
+ * An object can skip versions, so the snapshot holds the states of every version, not
+ * only of the last.
  *
  * It does not see the rows of an object. A new `unique` on an existing column passes, but
  * its migration fails on an object that holds duplicates.
@@ -410,20 +402,14 @@ export function checkMigration({
 	from: SchemaSnapshot;
 	to: Schema;
 }): Result<SchemaSnapshot, DurableORMMigrationError> {
-	const tables = defineTables(to);
-	if (tables.isErr()) return Result.err(tables.error);
+	const plans = defineTables(to).andThen((tables) => planColumns(from, tables));
+	if (plans.isErr()) return Result.err(plans.error);
 
-	const stored = new Map(Object.entries(from));
-	const steps = planSteps(tables.value, (table) => toStoredTable(stored.get(table)));
-	if (steps.isErr()) return Result.err(steps.error);
-
+	const tables = Map.groupBy(plans.value, ({ table }) => table);
 	return Result.ok({
 		...from,
 		...Object.fromEntries(
-			tables.value.map((table) => [
-				table.name,
-				mergeTable(stored.get(table.name), table),
-			]),
+			[...tables].map(([table, columns]) => [table, collectTable(columns)]),
 		),
 	});
 }

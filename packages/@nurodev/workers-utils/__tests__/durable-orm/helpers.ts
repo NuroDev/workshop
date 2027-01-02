@@ -109,6 +109,18 @@ export const ITEMS = defineSchema({
 });
 
 /**
+ * Returns {@link ITEMS} with `status` as one more column.
+ */
+export function withStatus(status: Schema[string][string]): Schema {
+	return {
+		items: {
+			...ITEMS.items,
+			status,
+		},
+	};
+}
+
+/**
  * Runs `callback` with the storage of a new object, under a name no other test uses.
  */
 export async function withStorage(
