@@ -77,6 +77,27 @@ describe('types', () => {
 		expectTypeOf<{ default: 1; type: 'string' }>().not.toExtend<Column>();
 	});
 
+	it('rejects `optional` on a primary key', () => {
+		type Column = Schema[string][string];
+
+		expectTypeOf<{ primaryKey: true; type: 'string' }>().toExtend<Column>();
+		expectTypeOf<{
+			optional: false;
+			primaryKey: true;
+			type: 'string';
+		}>().toExtend<Column>();
+		expectTypeOf<{
+			optional: true;
+			primaryKey: false;
+			type: 'string';
+		}>().toExtend<Column>();
+		expectTypeOf<{
+			optional: true;
+			primaryKey: true;
+			type: 'string';
+		}>().not.toExtend<Column>();
+	});
+
 	it('match exhaustively over `DurableORMError`', ({ expect }) => {
 		const errors: Array<DurableORMError> = [
 			new DurableORMMigrationError({

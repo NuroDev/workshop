@@ -16,6 +16,22 @@ interface ColumnTypes {
 
 type ColumnType = keyof ColumnTypes;
 
+/**
+ * SQLite lets any number of rows hold `NULL` in a primary key, so one cannot be optional.
+ */
+type Presence =
+	| {
+			/**
+			 * Lets the column hold `null`. A primary key cannot.
+			 */
+			optional?: boolean;
+			primaryKey?: false;
+	  }
+	| {
+			optional?: false;
+			primaryKey?: boolean;
+	  };
+
 interface ColumnOptions<Type extends ColumnType> {
 	/**
 	 * Used when `create` leaves the column out. A function runs on each `create`. A
@@ -25,11 +41,6 @@ interface ColumnOptions<Type extends ColumnType> {
 	default?: ColumnTypes[Type] | (() => ColumnTypes[Type]);
 	index?: boolean;
 	/**
-	 * Lets the column hold `null`.
-	 */
-	optional?: boolean;
-	primaryKey?: boolean;
-	/**
 	 * Validates each value read from a `json` column, and types it.
 	 */
 	schema?: Type extends 'json' ? StandardSchemaV1 : never;
@@ -38,7 +49,7 @@ interface ColumnOptions<Type extends ColumnType> {
 }
 
 export type Column = {
-	[Type in ColumnType]: ColumnOptions<Type>;
+	[Type in ColumnType]: ColumnOptions<Type> & Presence;
 }[ColumnType];
 
 export type Columns = Readonly<Record<string, Column>>;
@@ -250,11 +261,28 @@ function toSqlLiteral(value: SqlValue): string | null {
 	return String(value).replace('Infinity', '9e999');
 }
 
+function isOptionalPrimaryKey({
+	optional,
+	primaryKey,
+}: {
+	optional?: boolean;
+	primaryKey?: boolean;
+}): boolean {
+	return Boolean(optional && primaryKey);
+}
+
 function defineColumn(
 	key: string,
 	column: Column,
 ): Result<readonly [name: string, state: ColumnState], Omit<BlockedColumn, 'table'>> {
 	const name = toColumnName(key);
+	if (isOptionalPrimaryKey(column)) {
+		return Result.err({
+			column: name,
+			reason: 'is both `optional` and the primary key, but SQLite would let many rows hold `null` in it. Remove one of the two',
+		});
+	}
+
 	const unique = column.unique ?? false;
 	const sqlDefault =
 		column.default === undefined || isFactory(column.default)
