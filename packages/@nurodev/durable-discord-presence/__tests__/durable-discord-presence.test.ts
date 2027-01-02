@@ -37,7 +37,7 @@ import {
 	elapse,
 	fakeDateInEachTest,
 } from '#/tests/helpers/clock.ts';
-import { createStub } from '#/tests/helpers/durable-object.ts';
+import { createStub, failStorageCall } from '#/tests/helpers/durable-object.ts';
 import { takeUnhandledRejection } from '#/tests/helpers/unhandled-rejection.ts';
 import { subscribe } from '#/tests/mocks/client.mock.ts';
 import {
@@ -874,6 +874,21 @@ describe('DurableDiscordPresence getPresence', () => {
 		);
 		const [, next] = await client.received(2);
 		expect(next).toEqual(expectedPresence(TRACKED_ID, 'idle'));
+	});
+
+	it('throws, rather than report no presence, when the storage fails', async ({
+		expect,
+	}) => {
+		const stub = createStub(env.GATEWAY_OFF_PRESENCE);
+
+		await runInDurableObject(stub, (_, { storage }) => {
+			vi.spyOn(storage.kv, 'get').mockImplementation(failStorageCall);
+		});
+		const read = runInDurableObject(stub, (instance) =>
+			instance.getPresence(TRACKED_ID),
+		);
+
+		await expect(read).rejects.toThrow('failed');
 	});
 });
 

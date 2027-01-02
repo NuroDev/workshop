@@ -1,17 +1,83 @@
 import type { ESTree, SourceCode } from 'vite-plus/lint/plugins';
 
+import { getMethodName } from '#/oxlint/utils/chain.ts';
+
 export type StorageAccess = 'read' | 'write';
 
-const STORAGE_METHODS = new Map<string, StorageAccess>([
-	['delete', 'write'],
-	['deleteAll', 'write'],
-	['get', 'read'],
-	['list', 'read'],
-	['put', 'write'],
-]);
-const READ_SQL = /^['"`]\s*select\b/iu;
+interface StorageApi {
+	/**
+	 * Module that a file must import before its calls count, for an API whose calls look
+	 * like those of other objects.
+	 */
+	module?: string;
+	operations: ReadonlyMap<string, StorageAccess>;
+	readOperation: (call: ESTree.CallExpression, source: SourceCode) => string | null;
+}
+
+const STORAGE_APIS: ReadonlyArray<StorageApi> = [
+	{
+		operations: new Map([
+			['delete', 'write'],
+			['deleteAll', 'write'],
+			['get', 'read'],
+			['list', 'read'],
+			['put', 'write'],
+		]),
+		readOperation: getStorageMethod,
+	},
+	{
+		operations: new Map([
+			['delete', 'write'],
+			['get', 'read'],
+			['list', 'read'],
+			['put', 'write'],
+		]),
+		readOperation: getStorageKVMethod,
+	},
+	{
+		operations: new Map([
+			['alter', 'write'],
+			['create', 'write'],
+			['delete', 'write'],
+			['drop', 'write'],
+			['insert', 'write'],
+			['replace', 'write'],
+			['select', 'read'],
+			['update', 'write'],
+		]),
+		readOperation: getSqlKeyword,
+	},
+	{
+		module: '@nurodev/workers-utils/durable-kv',
+		operations: new Map([
+			['delete', 'write'],
+			['get', 'read'],
+			['list', 'read'],
+			['put', 'write'],
+		]),
+		readOperation: getHelperOperation,
+	},
+	{
+		module: '@nurodev/workers-utils/durable-orm',
+		operations: new Map([
+			['create', 'write'],
+			['delete', 'write'],
+			['query', 'read'],
+			['update', 'write'],
+		]),
+		readOperation: getHelperOperation,
+	},
+];
 const SCHEMA_SQL = /^['"`]\s*(?:alter|create|drop)\b/iu;
-const WRITE_SQL = /^['"`]\s*(?:alter|create|delete|drop|insert|replace|update)\b/iu;
+const SQL_KEYWORD = /^['"`]\s*(?<keyword>\w+)/u;
+
+function isMember(node: ESTree.Node, name: string): node is ESTree.MemberExpression {
+	return (
+		node.type === 'MemberExpression' &&
+		node.property.type === 'Identifier' &&
+		node.property.name === name
+	);
+}
 
 /**
  * Reads the method that a call invokes on the storage of a Durable Object.
@@ -49,17 +115,37 @@ export function isBlockConcurrencyWhile({ callee }: ESTree.CallExpression): bool
 	);
 }
 
+/**
+ * Reads the method that a call invokes on the synchronous key-value storage of a Durable
+ * Object, such as `put` for `this.ctx.storage.kv.put()`.
+ */
+function getStorageKVMethod(call: ESTree.CallExpression): string | null {
+	const { callee } = call;
+	return callee.type === 'MemberExpression' &&
+		isMember(callee.object, 'kv') &&
+		isMember(callee.object.object, 'storage')
+		? getMethodName(call)
+		: null;
+}
+
+/**
+ * Reads the operation of a call on a `DurableKV` or a `DurableORM`, which comes before
+ * the name of the entry or the table, such as `put` for `this.#kv.put.presence()`.
+ */
+function getHelperOperation({ callee }: ESTree.CallExpression): string | null {
+	return callee.type === 'MemberExpression' &&
+		callee.object.type === 'MemberExpression' &&
+		!callee.object.computed &&
+		callee.object.property.type === 'Identifier'
+		? callee.object.property.name
+		: null;
+}
+
 function isSqlExec({ callee }: ESTree.CallExpression): boolean {
 	return (
-		callee.type === 'MemberExpression' &&
-		callee.property.type === 'Identifier' &&
-		callee.property.name === 'exec' &&
-		callee.object.type === 'MemberExpression' &&
-		callee.object.property.type === 'Identifier' &&
-		callee.object.property.name === 'sql' &&
-		callee.object.object.type === 'MemberExpression' &&
-		callee.object.object.property.type === 'Identifier' &&
-		callee.object.object.property.name === 'storage'
+		isMember(callee, 'exec') &&
+		isMember(callee.object, 'sql') &&
+		isMember(callee.object.object, 'storage')
 	);
 }
 
@@ -94,12 +180,29 @@ export function isSchemaChange(call: ESTree.CallExpression, source: SourceCode):
 	return text !== null && SCHEMA_SQL.test(text);
 }
 
+function getSqlKeyword(call: ESTree.CallExpression, source: SourceCode): string | null {
+	const keyword = getSqlText(call, source)?.match(SQL_KEYWORD)?.groups?.keyword;
+	return keyword?.toLowerCase() ?? null;
+}
+
+function importsModule({ ast }: SourceCode, module: string): boolean {
+	return ast.body.some(
+		(statement) =>
+			statement.type === 'ImportDeclaration' && statement.source.value === module,
+	);
+}
+
 /**
- * Tells whether a call reads or writes the storage of a Durable Object, through a method
- * such as `storage.put()`, or through SQL in a literal that `storage.sql.exec()` runs.
+ * Tells whether a call reads or writes the storage of a Durable Object. It knows these
+ * calls:
+ *
+ * - A method of `storage` or `storage.kv`, such as `storage.put()`.
+ * - `storage.sql.exec()` with SQL in a literal.
+ * - An operation of a `DurableKV` or a `DurableORM`, such as `kv.put.presence()`, in a file
+ *   that imports the module of that class.
  *
  * @param call Call to check
- * @param source Source code of the file, to read the SQL
+ * @param source Source code of the file, to read the SQL and the imports
  * @returns How the call touches storage, or `null` when it does not, or when it cannot
  *   tell
  */
@@ -107,14 +210,13 @@ export function getStorageAccess(
 	call: ESTree.CallExpression,
 	source: SourceCode,
 ): StorageAccess | null {
-	const text = getSqlText(call, source);
-	if (text !== null && READ_SQL.test(text)) return 'read';
-	if (text !== null && WRITE_SQL.test(text)) return 'write';
+	for (const { module, operations, readOperation } of STORAGE_APIS) {
+		const access = operations.get(readOperation(call, source) ?? '');
+		if (access === undefined) continue;
+		if (module === undefined || importsModule(source, module)) return access;
+	}
 
-	const method = getStorageMethod(call);
-	if (method === null) return null;
-
-	return STORAGE_METHODS.get(method) ?? null;
+	return null;
 }
 
 function isFetch({ callee }: ESTree.CallExpression): boolean {

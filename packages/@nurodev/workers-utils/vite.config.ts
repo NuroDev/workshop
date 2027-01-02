@@ -10,6 +10,7 @@ export default defineConfig({
 		},
 		entry: {
 			discord: 'src/discord.ts',
+			'durable-kv': 'src/durable-kv.ts',
 			'durable-orm': 'src/durable-orm.ts',
 			fetch: 'src/fetch.ts',
 			id: 'src/id.ts',

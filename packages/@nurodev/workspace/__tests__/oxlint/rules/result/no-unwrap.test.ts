@@ -82,6 +82,19 @@ ruleTester.run('result/no-unwrap', noUnwrap, {
 			],
 			name: 'a `Result` from `DurableORM`',
 		},
+		{
+			code: dedent /* javascript */ `
+				import { DurableKV } from '@nurodev/workers-utils/durable-kv';
+				const kv = new DurableKV({ keys, storage });
+				const presence = kv.get.presence(userId).unwrap();
+			`,
+			errors: [
+				{
+					messageId: 'noUnwrap',
+				},
+			],
+			name: 'a `Result` from `DurableKV`',
+		},
 	],
 	valid: [
 		{

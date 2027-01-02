@@ -28,7 +28,7 @@ Lint rules enforce both, but learn them before you design a module. A late fix m
 
 These depend on the author.
 
-- Lint rules forbid `throw`, `try` with a `catch`, and a promise `.catch()`, but no check sees a call that throws or rejects on its own. Wrap such a call so that it returns a `Result`.
+- Lint rules forbid `throw`, `try` with a `catch`, and a promise `.catch()`, but no check sees a call that throws or rejects on its own. Wrap such a call so that it returns a `Result`. Leave it unwrapped only when no caller can act on the failure and the platform needs the throw. `DurableKV` does not wrap a storage call, because `transactionSync` rolls back, and an alarm retries, only when the call throws.
 - A lint rule requires a type to derive from its schema, but only when both are in one file.
 - A test asserts what a caller can observe, such as a response or a returned `Result`, not how the code produced it.
 - The README of a Worker covers its setup, secrets, and operations. A lint rule checks only that it names each secret, and a test checks only that the file exists.

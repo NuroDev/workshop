@@ -23,7 +23,7 @@ import {
 	elapse,
 	fakeDateInEachTest,
 } from '#/tests/helpers/clock.ts';
-import { createStub } from '#/tests/helpers/durable-object.ts';
+import { createStub, failStorageCall } from '#/tests/helpers/durable-object.ts';
 import {
 	GATEWAY_URL,
 	HEARTBEAT_INTERVAL_MS,
@@ -442,6 +442,25 @@ describe('Gateway reconnect', () => {
 				},
 				sessionId: SESSION_ID,
 			});
+	});
+
+	it('rejects, and opens no connection, when it cannot store its record', async ({
+		expect,
+	}) => {
+		const { first, stub } = await connect();
+		await first.close(GatewayCloseCodes.DisallowedIntents);
+		await expect
+			.poll(async () => stub.health())
+			.toMatchObject({
+				status: 'disconnected',
+			});
+
+		await runInDurableObject(stub, async (instance, { storage }) => {
+			vi.spyOn(storage.kv, 'put').mockImplementation(failStorageCall);
+
+			await expect(instance.reconnect()).rejects.toThrow('failed');
+			expect(instance.health().status).toBe('disconnected');
+		});
 	});
 
 	it('opens no other connection when the skipped retry comes due', async ({
